@@ -7,6 +7,9 @@ struct Ff5Step {
     int skip_after = -1;
 };
 constexpr Id ff5_id(int flag) { return static_cast<Id>(static_cast<int>(Id::Ff5Scenario) + flag); }
+constexpr int kLibraryFirstPuzzleRoom = 275;
+constexpr int kLibraryLastRoom = 283;
+constexpr bool ff5_library_objective(Id id) { return id >= ff5_id(48) && id <= ff5_id(50); }
 constexpr Ff5Step ff5_contact(int flag, std::wstring_view label, int map, int entity,
                              Type type = Type::NPC, Kind kind = Kind::Interact, int skip_after = -1)
 {
@@ -207,4 +210,10 @@ Stage ff5_stage(const Ff5Receipts& scenario)
         return {step.target};
     }
     return {};
+}
+
+bool ff5_library_guide(ObjectiveId objective, int origin_map)
+{
+    return ff5_library_objective(objective) &&
+        origin_map >= kLibraryFirstPuzzleRoom && origin_map <= kLibraryLastRoom;
 }

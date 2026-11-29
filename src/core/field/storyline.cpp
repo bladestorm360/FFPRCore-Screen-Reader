@@ -205,6 +205,11 @@ std::wstring_view selection_label_key(const Stage& selected, bool spoilers)
 std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int origin_map)
 {
     auto next = objective;
+    // The first puzzle room has a native entry independent of its shelf
+    // layout. A route from outside must reach that entry before attempting
+    // any of the three objectives beyond the shelves.
+    const bool library_approach = ff5_library_objective(next.id) && !ff5_library_guide(next.id, origin_map);
+    if (library_approach) next.map = kLibraryFirstPuzzleRoom;
     // The acquired ship lives on the Overworld. Plan the first leg to the
     // actual town exit so the next request can use the live docked vessel.
     if (objective.id == ObjectiveId::FindCrown && origin_map == 13) {
@@ -226,6 +231,18 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
     const auto* map = baked::submap_by_map_id(next.map);
     if (!map) return targets;
     const auto& objects = baked::grids(*map).objects;
+    if (library_approach) {
+        const baked::Object* entry = nullptr;
+        for (const auto& object : objects) {
+            if (object.type != Type::PointIn || object.a != 1) continue;
+            if (entry) return targets;
+            entry = &object;
+        }
+        if (!entry) return targets;
+        next.kind = Kind::Spot;
+        next.contacts = {-1, -1, -1};
+        next.authored_spawn = baked_route::Cell{entry->layer, entry->tx, entry->ty};
+    }
     if (next.kind == Kind::Spot && next.contacts[0] < 0 && next.authored_spawn) {
         baked_nav::MapGoal goal;
         goal.map_id = next.map;

@@ -775,6 +775,52 @@ void verify_ff5_karnak_resume()
     const auto onward = ff5_stage(karnak).objective;
     check(onward && onward->map == 271 && onward->contacts[0] == 1,
           "Completing the ship scene advances to Liquid Flame with the Walse conversation still skipped");
+
+    karnak[45] = karnak[46] = karnak[47] = 1;
+    const auto after_escape = ff5_stage(karnak).objective;
+    check(after_escape && after_escape->map == 279 && after_escape->contacts[0] == 4,
+          "Leaving Karnak selects Ifrit as the next Storyline objective");
+    if (!after_escape) return;
+    const auto approach = contacts(*after_escape, 1);
+    check(approach.size() == 1 && approach.front().goal.map_id == 275 &&
+          approach.front().goal.storyline && approach.front().kind == TargetKind::Spot,
+          "The world route stages Ifrit at the first Library puzzle room");
+    if (approach.size() != 1) return;
+
+    std::copy(karnak.begin(), karnak.end(), state.scenario.begin());
+    auto at = baked_route::Cell{1,87,76};
+    int map = 1;
+    for (int leg = 0; leg < 5 && map != 275; ++leg) {
+        state.current_map_id = map;
+        state.current_area_id = map == 1 ? 1 : 25;
+        const auto result = exdeath_routes::route(map, at, state, approach.front().goal, approach.front().kind);
+        const auto& receipt = result.pending.incoming_transition;
+        if (!result.path.success || !receipt) {
+            std::printf("Library Storyline route from map %d: %ls / %ls\n", map,
+                result.path.reason.c_str(), result.path.error.c_str());
+            check(false, "Every leg to Library B1 has a native arrival");
+            break;
+        }
+        if (map == 1) {
+            check(result.path.next_map_id == 272 && receipt->entry == baked_route::Cell{1,79,119},
+                  "From the logged tile outside Karnak, follow the road to the actual Library entrance");
+        }
+        at = receipt->arrival;
+        map = receipt->destination;
+    }
+    check(map == 275 && at == approach.front().goal.cell &&
+          ff5_library_guide(after_escape->id, map) && !ff5_library_guide(after_escape->id, 272),
+          "On the native B1 arrival Storyline switches to the existing shelf guidance");
+    for (const int completed : {48, 49}) {
+        karnak[completed] = 1;
+        const auto next = ff5_stage(karnak).objective;
+        check(next && ff5_library_guide(next->id, 281) && !ff5_library_guide(next->id, 1),
+              "Byblos and Mid use Library guidance only after entering the puzzle floors");
+    }
+    karnak[50] = 1;
+    const auto cid = ff5_stage(karnak).objective;
+    check(cid && cid->map == 92 && !ff5_library_guide(cid->id, 281),
+          "After Mid, Storyline returns to its ordinary route to Cid");
 }
 
 int verify_ff5()

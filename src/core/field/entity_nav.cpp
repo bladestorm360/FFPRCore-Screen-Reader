@@ -126,6 +126,8 @@ storyline::Stage storyline_stage(bool cycle = false)
         storyline::Ff5Receipts receipts;
         map_state::read_scenario_flags(receipts);
         stage = storyline::ff5_stage(receipts);
+        if (stage.objective)
+            stage.local_guide = storyline::ff5_library_guide(stage.objective->id, current_map_id());
     } else if (game::is(game::Id::FF6)) {
         storyline::Ff6Receipts receipts;
         map_state::read_scenario_flags(receipts);
@@ -151,6 +153,7 @@ void route_to_storyline(bool walking, double requested_at, bool automatic = fals
     const auto& objective = stage.objective;
     if (!objective) { speak(storyline_label(stage)); return; }
     if (stage.local_guide && actions::defined("GameModule.PuzzleGuide")) {
+        readout::cancel();
         actions::run("GameModule.PuzzleGuide");
         return;
     }

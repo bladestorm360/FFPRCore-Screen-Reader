@@ -1,5 +1,10 @@
 # Native FFPR durable memory
 
+**November 29 FFV Library approach.** Storyline leads from Karnak to the
+Library's first basement and then uses the existing shelf guidance for Ifrit,
+Byblos, and Mid. The world-map Library doorway appears under Map Exits.
+[Native contacts and verification](docs/re/FF5_EVENT_CONTACTS_20261106.md#november-29-library-entrance-and-storyline).
+
 **November 29 FFV Fire Crystal and Karnak.** The supported visual cues use
 the committed native action and the verified particle or clip onset. The
 reported duct and floor descriptions played in V1.1. [Scene evidence and

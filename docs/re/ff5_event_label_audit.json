@@ -2805,8 +2805,8 @@
     "id": 266,
     "raw": "17:古代図書館",
     "type": 2,
-    "label": "Scene trigger",
-    "reason": "script action; outcome withheld",
+    "label": "Map entrance",
+    "reason": "all native branches enter the same Library of the Ancients doorway; one branch starts its story scene after entering",
     "trap_hint": false
   },
   {

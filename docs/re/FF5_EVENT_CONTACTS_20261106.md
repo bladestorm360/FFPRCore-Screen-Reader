@@ -1,5 +1,30 @@
 # FFV cave routes, recovery springs, boss actors and job confirmation
 
+## November 29 Library entrance and Storyline
+
+The FFV log at 578368.265 recorded a failed Storyline route from world map 1
+at (87,76) outside Karnak. The objective was Ifrit, whose contact on map 279
+requires operating the Library's movable shelves. Storyline keeps the
+selected objective and routes across the world and through the Library to
+the first basement entrance on map 275. On puzzle floors, it calls the
+existing Library guide for Ifrit, Byblos, and Mid and honors the navigation
+puzzle guidance setting. After Mid, Storyline resumes with Cid in Karnak.
+The shelf states and reachable controls are covered by the
+[Library witness fixture](FF5_LIBRARY_WITNESSES_20261102.md).
+
+World map 1 at (79,119) carries the Library door at entity 32. All branches
+enter map 272 at the same native point. One branch starts an interior
+story scene and later returns the party to the world map. The exact
+review pins both continuations and identifies the doorway as a Map Exit.
+The FFV map bake changes one byte to mark the existing portal as an exit.
+Arrival, movement, and collision data are byte-for-byte identical.
+
+The Storyline fixture follows the logged Karnak origin through actual map
+arrivals to the first basement. The contextual scanner fixture covers
+both publication paths, the Map Exits category, and “Exit to Library of
+the Ancients.” Build and payload receipts are under
+`build_check/ff5-storyline-library-20261129/`. Gameplay confirmation is pending.
+
 - The FFV log at 74052.078 reports the first Pirates' Hideout approach as
   “12 North, 2 East, step on the warp.” Native `Map_30020/sc_e_0008` runs its
   conversation before the transfer to Cave 1F. The two alternative contacts

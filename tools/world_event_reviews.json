@@ -762,6 +762,34 @@
   },
   {
     "game": 5,
+    "submap": "Map_10010",
+    "group": "entity_default",
+    "id": 266,
+    "entity_id": 32,
+    "raw": "17:古代図書館",
+    "action_id": 2,
+    "script_id": 1128,
+    "script_name": "sc_world1_to_20221",
+    "script_sha256": "7fa80ac3907b4dfb9c28508a6d3b82b2dcd20007c8bef8ef81812d2023229859",
+    "label": "Map entrance",
+    "reason": "all native branches enter the same Library of the Ancients doorway; one branch starts its story scene after entering",
+    "review_grammar": "contextual_transfer",
+    "primary_transfer": [272, 1, ""],
+    "continuations": [
+      {
+        "submap": "Map_20221_1",
+        "script": "sc_e_0059",
+        "body_sha256": "29daa9de6a5413e0e74482f4163c38b1b186e1faf12672b4b2f0e38f68deca3d"
+      },
+      {
+        "submap": "Map_10010",
+        "script": "sc_e_0059_1",
+        "body_sha256": "e6f1ff199d67e5bacbfd0b66cc39fec83fd43bc2e1ca5d91393ef6effecf05e1"
+      }
+    ]
+  },
+  {
+    "game": 5,
     "submap": "Map_20221_1",
     "group": "entity_default",
     "id": 123,

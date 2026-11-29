@@ -1215,5 +1215,6 @@
   "@boss:401:60:5:sc_e_0269": "@name:カーバンクル",
   "@boss:494:8:5:sc_e_0166 ものまねしゴゴ": "@name:ものまね師　ゴゴ",
   "@object:209:26:2:sc_e_0210:アビリティシステム説明": "Warp Tile",
-  "@object:192:22:2:海賊のアジト入口": "Map entrance"
+  "@object:192:22:2:海賊のアジト入口": "Map entrance",
+  "@object:1:32:2:17:古代図書館": "Map entrance"
 }

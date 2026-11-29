@@ -59,6 +59,13 @@ int main(int argc,char** argv){
     if(transfer)expect(expected_exit&&published[0]->dest_map_id==expected_exit->a,"remote exit retains the same playable destination");
     else expect(published[0]->name==row.get(L"label")->s,"remote functional label agrees with native output");
    }
+   if(n==5&&map->first_map_id==1&&fixture::talk.id==32){
+    expect(expected_exit&&expected_exit->a==272&&expected_exit->b==1,
+           "Library contact keeps the same native doorway");
+    const std::wstring_view name=L"Exit to Library of the Ancients";
+    expect(native&&native->name==name&&published.size()==1&&published[0]->name==name,
+           "Library entrance speaks the actual exit name on both producers");
+   }
    if(failures!=prior_failures)std::printf("FF%d map %d entity %d: native kind %d destination %d, baked exit %d\n",
        n,map->first_map_id,source->entity_id(),native?int(native->kind):-1,native?native->dest_map_id:0,expected_exit?expected_exit->a:0);
    ++checked;if(transfer)++transfers;else ++mechanisms;

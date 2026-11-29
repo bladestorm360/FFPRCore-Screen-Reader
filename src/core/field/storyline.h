@@ -63,6 +63,7 @@ using Ff4Receipts = std::array<std::optional<int>, 274>;
 Stage ff4_stage(const Ff4Receipts& scenario);
 using Ff5Receipts = std::array<std::optional<int>, 429>;
 Stage ff5_stage(const Ff5Receipts& scenario);
+bool ff5_library_guide(ObjectiveId objective, int origin_map);
 using Ff6Receipts = std::array<std::optional<int>, 592>;
 Stage ff6_stage(const Ff6Receipts& scenario, int origin_map, std::optional<bool> has_dried_meat = {});
 
