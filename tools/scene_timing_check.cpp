@@ -17,18 +17,29 @@ Array cores{&puppet};
 Interpreter interpreter{true, true, false, &cores};
 uint64_t generation = 1;
 bool fade_covers = false, drawn = false, enabled = true, first = true, advance_tile = true;
+bool accepted = true, actor_active = true;
 int map_id = 271;
 double clock_seconds = 0;
 std::wstring scene = L"sc_e_0046";
 int forwarded = 0;
 std::vector<std::wstring> spoken_cues;
 std::vector<frame::Step> observations;
+std::vector<std::pair<double, frame::Task>> delayed;
 
 void tick()
 {
     for (auto& observe : observations) if (observe && !observe()) observe = {};
+    for (auto& [time, task] : delayed)
+        if (task && clock_seconds >= time) { auto speak = std::move(task); speak(); }
 }
 int show(void*, const void*) { ++forwarded; effect.playing = true; return 2; }
+int play(void*, const void*) {
+    ++forwarded;
+    // Native can finish its first clock before returning to the detour.
+    first = false;
+    effect.playing = accepted;
+    return 2;
+}
 int position(void*, const void*) { ++forwarded; effect.position.x = 5; return 3; }
 int move(void*, const void*) { ++forwarded; return 4; }
 int cue_anim(void*, const void*) { ++forwarded; if (advance_tile) ++effect.tile_frame; return 5; }
@@ -64,10 +75,13 @@ int every_frame(Step step, const char*, int cap) {
     fixture::observations.push_back(std::move(step));
     return 1;
 }
-void after_seconds(double, Task, const char*) { std::abort(); }
+void after_seconds(double delay, Task task, const char*) {
+    fixture::delayed.emplace_back(fixture::clock_seconds + delay, std::move(task));
+}
 }
 namespace unity {
 bool alive(void* object) { return object != nullptr; }
+bool active_in_hierarchy(void* object) { return object && fixture::actor_active; }
 int array_length(void* array) { return array == &fixture::cores ? 2 : array ? 1 : 0; }
 void* array_at(void* array, int) { return static_cast<fixture::Array*>(array)->item; }
 void* get_component(void* object, ref::Class&) { return object; }
@@ -110,7 +124,7 @@ int main()
     native_show = fixture::show;
     native_set_pos = fixture::position;
     native_move = fixture::move;
-    native_play = fixture::show;
+    native_play = fixture::play;
     native_cue_anim = fixture::cue_anim;
     int failures = 0;
     auto expect = [&](bool passed, const char* why) {
@@ -152,16 +166,20 @@ int main()
     scene = L"sc_e_0046_1";
     drawn = false;
     play_anim(&puppet, nullptr);
-    for (int i = 1; i <= 40; ++i) { clock_seconds = i * .01; tick(); }
-    expect(spoken_cues.size() == 3, "The engine cue waits through late particle emission");
-    drawn = true;
+    clock_seconds = .39;
+    tick();
+    expect(spoken_cues.size() == 3, "The engine cue waits for the asset's explosion burst");
+    puppet.id = 99; // the native track can exit before a late emitter plays
+    clock_seconds = .40;
     tick();
     expect(spoken_cues.size() == 4 && spoken_cues.back() == L"Fire-Powered Ship engine blasts cue",
-           "The first actual blast beyond the old 16-frame limit queues once");
+           "The committed effect survives puppet reuse and needs no renderer sample");
     ++generation;
+    first = true;
+    puppet.id = 42;
     play_anim(&puppet, nullptr);
     fade_covers = true;
-    clock_seconds = .88;
+    clock_seconds = .88; // fade still covers the exact onset
     tick();
     expect(spoken_cues.size() == 4, "An opaque loading fade still blocks presentation");
     fade_covers = false;
@@ -170,6 +188,7 @@ int main()
     expect(spoken_cues.size() == 4, "An observation cannot linger beyond its verified time window");
 
     ++generation;
+    first = true;
     map_id = 104;
     scene = L"sc_e_0047";
     puppet.id = 204;
@@ -179,19 +198,51 @@ int main()
     advance_tile = true;
     ffpr::dialogue::cue_anim(&puppet, nullptr);
     expect(spoken_cues.size() == 5 && spoken_cues.back() == L"Fire Crystal right duct cue", "An applied tile frame has a cue");
+    puppet.id = 75;
+    puppet.pc = 877;
+    accepted = false;
+    play_anim(&puppet, nullptr);
+    expect(delayed.size() == 2, "A native effect that fails to start does not schedule narration");
+    accepted = first = true;
+    play_anim(&puppet, nullptr);
+    clock_seconds = 1.93;
+    tick();
+    expect(spoken_cues.size() == 5, "The crystal stays quiet until the shatter effect's first flash");
+    clock_seconds = 1.95;
+    tick();
+    expect(spoken_cues.size() == 6 && spoken_cues.back() == L"Fire Crystal shatters cue",
+           "The crystal narrates the verified late flash");
+
+    first = true;
     puppet.id = 100;
     puppet.pc = 888;
     drawn = false;
     play_anim(&puppet, nullptr);
+    clock_seconds += .19;
     tick();
-    expect(spoken_cues.size() == 5, "An actor already hidden cannot prove that a flicker started");
-    drawn = true;
+    expect(spoken_cues.size() == 6, "The werewolf's initial opaque frame stays quiet");
+    clock_seconds += .02;
     tick();
-    expect(spoken_cues.size() == 5, "The first unchanged drawn frame does not describe a flicker");
-    drawn = false;
+    expect(spoken_cues.size() == 7 && spoken_cues.back() == L"Fire Crystal werewolf flickers cue",
+           "The authored alpha drop speaks after the verified frame interval");
+    ++generation;
+    first = true;
+    map_id = 1;
+    scene = L"sc_e_0048_2";
+    puppet.id = 320;
+    puppet.pc = 43;
+    play_anim(&puppet, nullptr);
+    clock_seconds += .41;
     tick();
-    expect(spoken_cues.size() == 6 && spoken_cues.back() == L"Fire Crystal werewolf flickers cue",
-           "The visible pose losing its alpha produces the flicker cue");
+    expect(spoken_cues.size() == 8 && spoken_cues.back() == L"Karnak Castle blasts cue",
+           "The exterior destruction scene speaks once at the authored explosion onset");
+    ++generation;
+    first = true;
+    play_anim(&puppet, nullptr);
+    map_id = 581;
+    clock_seconds += .41;
+    tick();
+    expect(spoken_cues.size() == 8, "A map transition discards the prior scene's scheduled cue");
     std::printf("Scene presentation phases: %d failures\n", failures);
     return failures ? 1 : 0;
 }

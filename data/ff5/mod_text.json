@@ -4088,18 +4088,18 @@
     "pt": "O chão cede sob os pés do grupo."
   },
   "Fire Crystal shatters cue": {
-    "en": "The Fire Crystal shatters.",
-    "ja": "火のクリスタルが砕け散る。",
-    "fr": "Le cristal de feu vole en éclats.",
-    "it": "Il Cristallo del Fuoco va in frantumi.",
-    "de": "Der Feuerkristall zerspringt.",
-    "es": "El cristal de fuego se hace añicos.",
-    "ko": "불의 크리스털이 산산조각 납니다.",
-    "zht": "火之水晶碎裂了。",
-    "zhc": "火之水晶碎裂了。",
-    "ru": "Кристалл огня разлетается на осколки.",
-    "th": "ผลึกไฟแตกกระจาย",
-    "pt": "O Cristal do Fogo se estilhaça."
+    "en": "The Fire Crystal bursts in a flash, scattering shards.",
+    "ja": "閃光とともに火のクリスタルが砕け、破片が飛び散る。",
+    "fr": "Le cristal de feu vole en éclats dans un éclair de lumière.",
+    "it": "Il Cristallo del Fuoco esplode in un lampo, spargendo frammenti.",
+    "de": "Der Feuerkristall zerbirst in einem Lichtblitz und schleudert Splitter umher.",
+    "es": "El cristal de fuego estalla en un destello y esparce fragmentos.",
+    "ko": "섬광과 함께 불의 크리스털이 터지며 파편이 흩어집니다.",
+    "zht": "火之水晶在閃光中爆裂，碎片四散。",
+    "zhc": "火之水晶在闪光中爆裂，碎片四散。",
+    "ru": "Кристалл огня вспыхивает и разлетается на осколки.",
+    "th": "ผลึกไฟระเบิดวาบ เศษผลึกกระเด็นกระจาย",
+    "pt": "O Cristal do Fogo explode num clarão e espalha fragmentos."
   },
   "Fire Crystal werewolf flickers cue": {
     "en": "The werewolf flickers in the red glow.",

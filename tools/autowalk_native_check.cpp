@@ -548,6 +548,39 @@ template<class Expect> void check_interaction_after_last_step(Expect expect)
            fixture::dispatched_candidate == &fixture::interactible,
         "Only the exact actionable elevator receives Confirm, then waits for its map");
     walk::cancel();
+
+    // The town chest lands on Upper after its approach. The ordinary route
+    // and puzzle guide both use the same native confirmation owner.
+    fixture::map_id = 87;
+    fixture::ready = true;
+    fixture::confirm_starts_event = false;
+    const int chest_type = int(field::baked::ObjType::TreasureBox);
+    fixture::interactible = {144, chest_type, 2, true, true, false, {12,39,0}};
+    field::baked_nav::MapGoal chest{87,{2,12,39}};
+    chest.entity_id = 144;
+    chest.object_type = chest_type;
+    approach.cells = {{2,12,37},{2,12,38}};
+    approach.manual_after = false;
+    approach.action_after.clear();
+    approach.arrival_direction = 2;
+    approach.arrival_interaction = field::route_progress::InteractionTarget{{2,12,39},144,chest_type};
+    path.walk_phases = {approach};
+    path.next_map_id = 0;
+    path.step_count = 1;
+    for (bool keep_destination : {true, false}) {
+        const auto chest_before = fixture::interaction_calls;
+        fixture::cell = approach.cells.front();
+        walk::start(path, &chest, field::TargetKind::Interact, {}, keep_destination);
+        const auto move = walk::d_InputAxis(nullptr, nullptr);
+        expect(move.y == -1, "Both ordinary and guided chest approaches take their last step");
+        fixture::cell = approach.cells.back();
+        pulse();
+        pulse();
+        pulse();
+        expect(fixture::interaction_calls == chest_before + 1 && !walk::active() &&
+               fixture::dispatched_candidate == &fixture::interactible,
+            "A settled chest stance confirms once and releases ordinary and guided walking");
+    }
     fixture::auto_interact = fixture::confirm_starts_event = false;
     fixture::ready = true;
     fixture::interactible = saved_target;

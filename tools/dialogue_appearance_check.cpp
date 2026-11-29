@@ -132,6 +132,7 @@ int current_map_id() { return current_map; }
 namespace field::cache { void* get(ref::Class&) { return player_map; } }
 namespace unity {
 bool alive(void* p) { return p != nullptr; }
+bool active_in_hierarchy(void* p) { return p && static_cast<Node*>(p)->visible; }
 void* transform(void* p) { return p; }
 Vec3 position(void* p) { return static_cast<Node*>(p)->position; }
 std::wstring name(void* p) { return p ? static_cast<Node*>(p)->value : L""; }
@@ -230,8 +231,10 @@ void check_effect_cues()
         instruction = cue.instruction;
         const bool is_sprite = !cue.art.empty();
         const bool is_color = cue.trigger == CueTrigger::ColorFade;
-        const bool immediate = is_color || cue.tile_region;
-        expected_native_plays += immediate ? 7 : 8;
+        const bool tile_frame = cue.evidence == CueEvidence::TileFrame;
+        const bool native_start = cue.evidence == CueEvidence::NativeStart;
+        const bool immediate = is_color || tile_frame;
+        expected_native_plays += native_start ? 6 : immediate ? 7 : 8;
         auto dispatch = play_anim;
         if (cue.trigger == CueTrigger::Show) dispatch = show;
         if (cue.trigger == CueTrigger::MoveBirdView) dispatch = move_bird_view;
@@ -239,11 +242,11 @@ void check_effect_cues()
         if (cue.trigger == CueTrigger::SetPos) dispatch = motion<CueTrigger::SetPos,native_set_pos>;
         if (cue.trigger == CueTrigger::CueAnim) {
             dispatch = cue_anim;
-            native_cue_anim = cue.tile_region ? native_region_animation : native_animation;
+            native_cue_anim = tile_frame ? native_region_animation : native_animation;
         }
         if (is_color) dispatch = color_fade;
         put(core, "<coreID>k__BackingField", reinterpret_cast<void*>(is_color ? uintptr_t{0} : uintptr_t{1}));
-        put(core, "<entity>k__BackingField", cue.tile_region ? &tile_region : is_sprite ? &card : &effect);
+        put(core, "<entity>k__BackingField", tile_frame ? &tile_region : is_sprite ? &card : &effect);
         put(core, "<entityID>k__BackingField", reinterpret_cast<void*>(static_cast<uintptr_t>(cue.actor)));
         ++event_generation;
         spoken.clear();
@@ -263,8 +266,23 @@ void check_effect_cues()
         dispatch(&core, nullptr);
         require(!observation && spoken.empty(), "another instruction on the same actor is silent");
         --instruction;
+        if (native_start) {
+            dispatch(&core, nullptr);
+            require(!observation, "A verified native start has no per-frame renderer scan");
+            if (cue.settle_seconds > 0) {
+                require(reveal && reveal_delay == cue.settle_seconds && spoken.empty(),
+                    "Native playback waits for the authored frame or emitter");
+                auto due = std::move(reveal);
+                if (due) due();
+            }
+            require(spoken == cue.text && !speech_interrupted, "The exact native visual onset queues once");
+            spoken.clear();
+            dispatch(&core, nullptr);
+            require(!observation && !reveal && spoken.empty(), "Repeating the same native onset is silent");
+            continue;
+        }
         if (immediate) {
-            if (cue.tile_region) {
+            if (tile_frame) {
                 advance_tile = false;
                 dispatch(&core, nullptr);
                 require(spoken.empty(), "an unchanged tile frame remains silent");
@@ -309,10 +327,6 @@ void check_effect_cues()
             if (!cue.pose.empty()) {
                 require(observation() && spoken.empty(), "the same atlas in an idle pose cannot claim a motion cue");
                 card_sprite.value = std::wstring(cue.pose) + L"(Clone)";
-            }
-            if (cue.flicker) {
-                require(observation() && spoken.empty(), "the flicker waits for the first visible drop");
-                card_renderer.visible = false;
             }
             require(!observation() && spoken == cue.text && !speech_interrupted,
                     "the exact visible sprite queues one description without interrupting");

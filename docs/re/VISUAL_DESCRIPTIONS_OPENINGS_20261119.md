@@ -1,5 +1,48 @@
 # Opening and prologue visual actions
 
+## November 29 FFV Fire Crystal and Karnak playback
+
+The owner confirmed the duct panels and both floor breaks in the FFV log.
+The four lines occur at 574340.546, 574343.218, 574369.031 and 574373.093.
+The last werewolf page plays at 574375.578. The crystal and werewolf cues
+are absent before the next map transition at 574394.093. The castle escape
+log likewise has a separate exterior event before the shard scene and has
+no blast description. These observations describe the public V1.1 build.
+
+The chamber and castle use short puppet tracks. A deferred renderer
+observer tied to one slot can lose its actor before a delayed emitter
+begins. The revised PlayAnim and SetPos hooks capture the exact first
+instruction before the native call. These five reviewed on-camera actions
+use their native start or placement as evidence. Particle starts require
+the native playing flag and a populated emitter array. The scheduled cue
+holds only the event identity and its registry entry. A different event,
+script or map, an obscuring fade, or disabled descriptions prevents speech.
+
+| Visible beat | Native source and onset |
+| --- | --- |
+| Fire-Powered Ship engine blasts | Map 271, `sc_e_0046_1`, actor 42, instruction 172. The explosion emitter in `ef_ff4_e_003` starts at 0.40 seconds. |
+| Flames rise from the chamber floor | Map 104, `sc_e_0047`, actor 105, instruction 643. The already playing flame moves into the shot on completion of SetPos. |
+| Fire Crystal flashes and scatters shards | Map 104, same script, actor 75, instruction 877. The first shatter flash in `ef_ff5_e_004` starts at 0.94 seconds. Its later shard effects stay part of the same line. |
+| The werewolf flickers in red light | Map 104, same script, actor 100, instruction 888. The revealed actor's native `Flash3` clip starts with an opaque pose and changes alpha at 0.20 seconds. |
+| Karnak Castle's exterior explodes | Map 1, `sc_e_0048_2`, actor 320, instruction 43. The camera has already completed its opening fade. The first explosion emitter starts at 0.40 seconds. Later bursts belong to the same shot. |
+
+The displaced flame, shatter, flicker and castle timings follow the
+installed assets at simulation speed 1. The script replay covers the four
+field scripts at 30, 60 and 144 Hz. It verifies the scene and dialogue order
+and checks all 140 registered bindings against the twelve-language catalogs.
+The source-only receipts and external native asset evidence are indexed
+under `build_check/ff5-fire-chests-20261129` and
+`../tools/ff5_fire_crystal_20261129`. Audible confirmation of these revised
+cues remains open.
+
+The combined build passed the native scene and dialogue presentation
+fixtures, the chest and Karnak guide checks, and 2,959 ship route legs.
+The isolated smoke verified all 47 exports and Defender reported no
+threats across the 22 exact local files. The scanner's exclusion query was
+protected. The FFV installer verified 22 installed hashes and 23 protected
+states. Installed DLL SHA-256 is
+`988dbf7682ad6f260e717335e354e910cd62866a66d23f409b1080d301cb438d`.
+
 ## November 27 FFV field timing and repeatable replay
 
 The owner's FFV log identified omissions both before and after Liquid Flame

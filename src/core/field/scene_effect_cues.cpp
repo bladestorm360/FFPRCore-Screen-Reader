@@ -33,6 +33,7 @@ ref::Class kIntegrator{"Last.Interpreter", "Integrator"};
 ref::Field fCores{kIntegrator, "cores"}, fScript{kIntegrator, "<scriptName>k__BackingField"};
 ref::Field fField{kIntegrator, "isFieldScript"}, fWorking{kIntegrator, "working"}, fPause{kIntegrator, "isPauseScript"};
 ref::Class kEffect{"Last.Entity.Field", "FieldEffectParticleEntity"};
+ref::Class kSceneActorSprite{"Last.Entity.Field", "FieldSpriteEntity", game::kFF5};
 ref::Field fPlaying{kEffect, "isPlaying"}, fParticles{kEffect, "particleArray"};
 ref::Class kParticle{"UnityEngine", "ParticleSystem"}, kParticleRenderer{"UnityEngine", "ParticleSystemRenderer"};
 ref::Method mParticleCount{kParticle, "get_particleCount", 0};
@@ -40,6 +41,7 @@ ref::Class kTileAnim{"Last.Entity.Field", "FieldTileAnimRegionEntity", game::kFF
 ref::Method mTileAnimFrame{kTileAnim, "GetElapsedFrame", 0};
 
 enum class CueTrigger { PlayAnim, Show, MoveBirdView, ColorFade, SetPos, Move, CueAnim };
+enum class CueEvidence { Draw, TileFrame, NativeStart };
 struct Cue {
     game::Id title;
     int map, actor, instruction;
@@ -48,8 +50,7 @@ struct Cue {
     std::wstring_view art{}, pose{};
     double settle_seconds = 0;
     double observe_seconds = 0;
-    bool tile_region = false;
-    bool flicker = false;
+    CueEvidence evidence = CueEvidence::Draw;
 };
 // The planet fracture is the largest inspected prefab in this registry.
 // Only eight emitters are checked on any one owner frame.
@@ -159,17 +160,17 @@ constexpr std::array cues{
     Cue{game::Id::FF5, 271, 21, 110, L"sc_e_0046", L"Queen Karnak mist cue", CueTrigger::Show, {}, {}, 0, 0.28},
     Cue{game::Id::FF5, 271, 8, 117, L"sc_e_0046", L"Queen Karnak flames appear cue", CueTrigger::SetPos},
     Cue{game::Id::FF5, 271, 8, 197, L"sc_e_0046", L"Queen Karnak flames sweep cue", CueTrigger::Move},
-    Cue{game::Id::FF5, 271, 42, 172, L"sc_e_0046_1", L"Fire-Powered Ship engine blasts cue", CueTrigger::PlayAnim, {}, {}, 0, 0.48},
+    Cue{game::Id::FF5, 271, 42, 172, L"sc_e_0046_1", L"Fire-Powered Ship engine blasts cue", CueTrigger::PlayAnim, {}, {}, 0.40, 0, CueEvidence::NativeStart},
     Cue{game::Id::FF5, 271, 6, 262, L"sc_e_0046_1", L"Queen Karnak falls cue", CueTrigger::CueAnim, L"mo_ff5_n014_c00", L"down_00"},
-    Cue{game::Id::FF5, 104, 204, 517, L"sc_e_0047", L"Fire Crystal right duct cue", CueTrigger::CueAnim, {}, {}, 0, 0, true},
-    Cue{game::Id::FF5, 104, 207, 568, L"sc_e_0047", L"Fire Crystal left duct cue", CueTrigger::CueAnim, {}, {}, 0, 0, true},
+    Cue{game::Id::FF5, 104, 204, 517, L"sc_e_0047", L"Fire Crystal right duct cue", CueTrigger::CueAnim, {}, {}, 0, 0, CueEvidence::TileFrame},
+    Cue{game::Id::FF5, 104, 207, 568, L"sc_e_0047", L"Fire Crystal left duct cue", CueTrigger::CueAnim, {}, {}, 0, 0, CueEvidence::TileFrame},
     Cue{game::Id::FF5, 104, 100, 614, L"sc_e_0047", L"Fire Crystal werewolf braces cue", CueTrigger::CueAnim, L"mo_ff5_n024_c00", L"handsup_00"},
-    Cue{game::Id::FF5, 104, 105, 643, L"sc_e_0047", L"Fire Crystal flames rise cue", CueTrigger::SetPos},
-    Cue{game::Id::FF5, 104, 201, 787, L"sc_e_0047", L"Fire Crystal floor breaks cue", CueTrigger::CueAnim, {}, {}, 0, 0, true},
-    Cue{game::Id::FF5, 104, 200, 858, L"sc_e_0047", L"Fire Crystal party falls cue", CueTrigger::CueAnim, {}, {}, 0, 0, true},
-    Cue{game::Id::FF5, 104, 75, 877, L"sc_e_0047", L"Fire Crystal shatters cue", CueTrigger::PlayAnim, {}, {}, 0, 1.25},
-    Cue{game::Id::FF5, 104, 100, 888, L"sc_e_0047", L"Fire Crystal werewolf flickers cue", CueTrigger::PlayAnim, L"mo_ff5_n024_c00", L"lookdown_00", 0, 0.48, false, true},
-    Cue{game::Id::FF5, 1, 320, 43, L"sc_e_0048_2", L"Karnak Castle blasts cue"},
+    Cue{game::Id::FF5, 104, 105, 643, L"sc_e_0047", L"Fire Crystal flames rise cue", CueTrigger::SetPos, {}, {}, 0, 0, CueEvidence::NativeStart},
+    Cue{game::Id::FF5, 104, 201, 787, L"sc_e_0047", L"Fire Crystal floor breaks cue", CueTrigger::CueAnim, {}, {}, 0, 0, CueEvidence::TileFrame},
+    Cue{game::Id::FF5, 104, 200, 858, L"sc_e_0047", L"Fire Crystal party falls cue", CueTrigger::CueAnim, {}, {}, 0, 0, CueEvidence::TileFrame},
+    Cue{game::Id::FF5, 104, 75, 877, L"sc_e_0047", L"Fire Crystal shatters cue", CueTrigger::PlayAnim, {}, {}, 0.94, 0, CueEvidence::NativeStart},
+    Cue{game::Id::FF5, 104, 100, 888, L"sc_e_0047", L"Fire Crystal werewolf flickers cue", CueTrigger::PlayAnim, L"mo_ff5_n024_c00", L"lookdown_00", 0.20, 0, CueEvidence::NativeStart},
+    Cue{game::Id::FF5, 1, 320, 43, L"sc_e_0048_2", L"Karnak Castle blasts cue", CueTrigger::PlayAnim, {}, {}, 0.40, 0, CueEvidence::NativeStart},
     Cue{game::Id::FF5, 1, 162, 33, L"sc_e_0066_1", L"Catapult hatch opens cue", CueTrigger::PlayAnim, L"mo_ff5_b052_c00"},
     Cue{game::Id::FF5, 1, 500, 51, L"sc_e_0066_1", L"Catapult airship launch cue", CueTrigger::PlayAnim, L"mo_ff5_v004_c00"},
     Cue{game::Id::FF5, 584, 16, 187, L"sc_e_0084_1", L"Meteor journey light cue"},
@@ -241,7 +242,7 @@ void schedule_scene_cue(size_t index, int core_index, uint64_t generation, unity
     const auto deadline = duration > 0 ? frame::now() + duration : 0;
     // Retain only an authored row, the fixed core index and the native event
     // generation. Each deferred observation resolves its current renderer.
-    auto observe = [index, core_index, generation, origin, deadline, next = 0, seen_drawn = false]() mutable {
+    auto observe = [index, core_index, generation, origin, deadline, next = 0]() mutable {
         if (system::field_event_generation() != generation || !ui::prefs::visual_descriptions_enabled()) return false;
         if (deadline > 0 && frame::now() > deadline) return false;
         const auto& cue = cues[index];
@@ -263,12 +264,7 @@ void schedule_scene_cue(size_t index, int core_index, uint64_t generation, unity
         const bool drawn = cue.art.empty()
             ? shown_particles(actor, next)
             : drawn_field_actor_art(actor, cue.pose) == cue.art;
-        if (cue.flicker) {
-            // Flash3 alternates the alpha of one pose. Its first shown frame
-            // has the standing art, so wait for the first visible drop.
-            if (drawn) seen_drawn = true;
-            if (drawn || !seen_drawn || !unity::alive(actor)) return true;
-        } else if (!drawn) return true;
+        if (!drawn) return true;
         say(T(cue.text), false);
         return false;
     };
@@ -317,6 +313,32 @@ size_t current_cue(void* core, CueTrigger trigger, int& core_index, uint64_t& ge
     return cues.size();
 }
 
+void queue_native_start(size_t index, uint64_t generation, void* actor)
+{
+    const auto& cue = cues[index];
+    if (queued[index] || system::field_event_generation() != generation ||
+        !unity::alive(actor) || !unity::active_in_hierarchy(actor)) return;
+    // PlayEffect sets isPlaying after starting its emitter array. For an
+    // authored sprite clip, the command and its staged actor own the onset.
+    if (cue.art.empty() ?
+        !kEffect.is(actor) || !ref::rd<bool>(actor, fPlaying) ||
+            unity::array_length(ref::rd<void*>(actor, fParticles)) <= 0 :
+        !kSceneActorSprite.is(actor)) return;
+    queued[index] = true;
+    const auto speak = [index, generation] {
+        if (system::field_event_generation() != generation ||
+            !ui::prefs::visual_descriptions_enabled() || fieldnav::map_transition::is_screen_fading()) return;
+        const auto& row = cues[index];
+        auto* interpreter = running_scene();
+        if (interpreter && ::field::current_map_id() == row.map &&
+            ref::rd_str_bounded(interpreter, fScript, 48) == row.script) say(T(row.text), false);
+    };
+    // The asset's actual first flash can occur after a short-lived puppet
+    // track returns. Carry only the event identity and cue to that moment.
+    if (cue.settle_seconds > 0) frame::after_seconds(cue.settle_seconds, speak, "SceneEffects.NativeStart");
+    else speak();
+}
+
 void observe_first_play(void* core, CueTrigger trigger)
 {
     int core_index = 0;
@@ -343,9 +365,18 @@ void observe_first_play(void* core, CueTrigger trigger)
 
 int play_anim(void* core, const void* method)
 {
-    const int result = native_play(core, method);
+    size_t index = cues.size();
+    int core_index = 0;
+    uint64_t generation = 0;
     if (frame::on_main_thread())
-        hooks::guarded("SceneEffects.PlayAnim", [&] { observe_first_play(core, CueTrigger::PlayAnim); });
+        hooks::guarded("SceneEffects.PlayAnimBefore", [&] { index = current_cue(core, CueTrigger::PlayAnim, core_index, generation); });
+    const int result = native_play(core, method);
+    if (index != cues.size() && system::field_event_generation() == generation)
+        hooks::guarded("SceneEffects.PlayAnimAfter", [&] {
+            auto* actor = ref::rd<void*>(core, fActor);
+            if (cues[index].evidence == CueEvidence::NativeStart) queue_native_start(index, generation, actor);
+            else if (!cues[index].art.empty() || kEffect.is(actor)) schedule_scene_cue(index, core_index, generation, {});
+        });
     return result;
 }
 
@@ -381,8 +412,18 @@ int motion(void* core, const void* method)
         if (frame::on_main_thread()) hooks::guarded("SceneEffects.Move", [&] { observe_first_play(core, trigger); });
         return native(core, method);
     } else {
+        size_t index = cues.size();
+        int core_index = 0;
+        uint64_t generation = 0;
+        if (frame::on_main_thread())
+            hooks::guarded("SceneEffects.SetPosBefore", [&] { index = current_cue(core, trigger, core_index, generation); });
         const int result = native(core, method);
-        if (frame::on_main_thread()) hooks::guarded("SceneEffects.SetPos", [&] { observe_first_play(core, trigger); });
+        if (index != cues.size() && system::field_event_generation() == generation)
+            hooks::guarded("SceneEffects.SetPosAfter", [&] {
+                auto* actor = ref::rd<void*>(core, fActor);
+                if (cues[index].evidence == CueEvidence::NativeStart) queue_native_start(index, generation, actor);
+                else if (kEffect.is(actor)) schedule_scene_cue(index, core_index, generation, {});
+            });
         return result;
     }
 }
@@ -396,7 +437,7 @@ int cue_anim(void* core, const void* method)
     void* tile_region = nullptr;
     if (frame::on_main_thread()) hooks::guarded("SceneEffects.CueAnimBefore", [&] {
         index = current_cue(core, CueTrigger::CueAnim, core_index, generation);
-        if (index == cues.size() || !cues[index].tile_region) return;
+        if (index == cues.size() || cues[index].evidence != CueEvidence::TileFrame) return;
         auto* actor = ref::rd<void*>(core, fActor);
         if (!kTileAnim.is(actor) || !mTileAnimFrame.ptr()) return;
         tile_frame = ref::call<int>(mTileAnimFrame, actor);
@@ -405,7 +446,7 @@ int cue_anim(void* core, const void* method)
     const int result = native_cue_anim(core, method);
     if (index == cues.size() || system::field_event_generation() != generation) return result;
     hooks::guarded("SceneEffects.CueAnimAfter", [&] {
-        if (!cues[index].tile_region) {
+        if (cues[index].evidence != CueEvidence::TileFrame) {
             schedule_scene_cue(index, core_index, generation, {});
             return;
         }

@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VISUAL = {"ColorFade", "CueAnim", "FadeIn", "FadeOut", "Flash", "Hide", "LookAt",
           "Move", "MoveBirdView", "MoveTo", "PlayAnim", "SetPos", "Shake", "Show"}
 OTHER = {"Blank", "Nop", "PitchEnvSe", "PlayBGM", "PlayEnvSe", "PlaySE",
-         "SetFlag", "StopBGM", "StopEnvSe"}
+         "SetFlag", "StopBGM", "StopEnvSe", "SetEntities", "HidePlayer"}
 TRANSITIONS = {"ChangeMap", "EncountBoss", "Encount"}
 LANGUAGES = {"en", "ja", "fr", "it", "de", "es", "ko", "zht", "zhc", "ru", "th", "pt"}
 
@@ -223,6 +223,7 @@ def verify_fire_scenes(extract):
             (271, "sc_e_0046", (110, 17, 117, 197, 45)),
             (271, "sc_e_0046_1", (6, 172, 262, 24)),
             (104, "sc_e_0047", (70, 517, 568, 614, 112, 643, 132, 787, 858, 160, 877, 888, 176)),
+            (1, "sc_e_0048_2", (8, 43, 45, 47, 14)),
         ):
             # Allow a native update for a nonzero-length puppet move. Actual
             # speed and presentation are independently witnessed by the mod.
@@ -232,13 +233,25 @@ def verify_fire_scenes(extract):
             ticks = [by_pc[pc].tick for pc in expected]
             need(ticks == sorted(ticks) and all(earlier < later for earlier, later in zip(ticks, ticks[1:])),
                  f"Unexpected phase ordering in {scene} at {fps} Hz")
-            need(len(bound) == {"sc_e_0046": 3, "sc_e_0046_1": 2, "sc_e_0047": 8}[scene],
+            need(len(bound) == {"sc_e_0046": 3, "sc_e_0046_1": 2, "sc_e_0047": 8, "sc_e_0048_2": 1}[scene],
                  f"Unexpected registered cue coverage for {scene}")
             if scene == "sc_e_0046":
                 need(by_pc[110].tick + model.ticks(.21) < by_pc[17].tick, "Late mist must fit ahead of the page")
             if scene == "sc_e_0046_1":
                 need(by_pc[6].tick + model.ticks(.7) < by_pc[172].tick, "Blasts must follow the return fade")
                 need(by_pc[172].tick + model.ticks(.4) < by_pc[262].tick, "Late blast must fit before the queen falls")
+            if scene == "sc_e_0047":
+                need(by_pc[877].tick + model.ticks(.94) < by_pc[888].tick,
+                     "The crystal flash must precede the werewolf's flicker")
+                need(by_pc[888].tick + model.ticks(.2) < by_pc[176].tick,
+                     "The werewolf's first alpha drop must precede the map transfer")
+            if scene == "sc_e_0048_2":
+                need(by_pc[8].tick + model.ticks(.7) < by_pc[43].tick,
+                     "The exterior has to be visible before triggering the blasts")
+                need(by_pc[43].tick + model.ticks(.4) < by_pc[45].tick,
+                     "One description must fit before the next explosion")
+                need(by_pc[43].tick + model.ticks(.4) < by_pc[12].tick,
+                     "The first explosion precedes the scene's closing fade")
             print(f"{scene} at {fps} Hz: {len(bound)} reachable cues, phase order verified")
 
 

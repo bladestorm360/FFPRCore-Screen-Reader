@@ -29,6 +29,14 @@ logs record the exact route actor only when Confirm is about to dispatch.
 Gameplay confirmation remains open. The affected scope is the interaction
 arrival and input handoff. The preceding map and route audit remains closed.
 
+The subsequent chest report was also from the public V1.1 build. The log
+shows an encounter chest in the castle at 574581.718 and the town chest at
+575240.546. The selected town chest's route settles beside actor 144 on
+layer 2. The native regression replays that stance for an ordinary selected
+chest and a guided chest, with no final axis callback in either case. It
+requires one Confirm against the unopened native chest and one end to the
+walk. Native item and chest encounter results keep their existing owners.
+
 The focused build ran `autowalk_native_check`, `autowalk_check`, and
 `ff5_fire_ship_route_check` with zero failures. The ship replay covered
 1,491 assertions, 2,959 route legs, 64 playable arrivals, and 71 objectives.

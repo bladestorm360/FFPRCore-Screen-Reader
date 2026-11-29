@@ -1,5 +1,10 @@
 # Native FFPR durable memory
 
+**November 29 FFV Fire Crystal and Karnak.** The supported visual cues use
+the committed native action and the verified particle or clip onset. The
+reported duct and floor descriptions played in V1.1. [Scene evidence and
+timing](docs/re/VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#november-29-ffv-fire-crystal-and-karnak-playback).
+
 **November 29 FFV elevator interaction.** A last walking step to a
 planned control waits for the settled stance and fresh native target before
 Confirm. The field input update can handle arrival without another axis
