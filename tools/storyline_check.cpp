@@ -792,7 +792,7 @@ void verify_ff5_karnak_resume()
     int map = 1;
     for (int leg = 0; leg < 5 && map != 275; ++leg) {
         state.current_map_id = map;
-        state.current_area_id = map == 1 ? 1 : 25;
+        state.current_area_id = map == 1 ? 1 : 28;
         const auto result = exdeath_routes::route(map, at, state, approach.front().goal, approach.front().kind);
         const auto& receipt = result.pending.incoming_transition;
         if (!result.path.success || !receipt) {
