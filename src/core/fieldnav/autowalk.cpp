@@ -125,6 +125,7 @@ struct InteractionArrival {
     std::wstring instruction;
 };
 std::optional<InteractionArrival> g_interaction;
+std::optional<Cell> g_interaction_approach; // owned endpoint of the last verified walk edge
 bool g_native_door = false;
 std::optional<uint64_t> g_door_script_frame;
 struct FieldActionWait {
@@ -245,6 +246,13 @@ void begin(const field::PathInfo& path, bool speak_path=true)
     if (!path.walk_phases.empty() && !path.walk_phases.front().cells.empty())
         g_last_cell = path.walk_phases.front().cells.front();
     g_progress_at = frame::now();
+    g_interaction_approach.reset();
+    if (!g_verify_interaction && path.walk_phases.size() == 1 &&
+        path.walk_phases.front().cells.size() == 1 && path.walk_phases.front().arrival_interaction)
+        g_interaction_approach = path.walk_phases.front().cells.front();
+    // An already-reached manual stance still needs Confirm before the expected map is possible.
+    if (g_exit_approach && (path.walk_phases.front().manual_after || g_interaction_approach))
+        g_exit_approach = false;
     g_active = true;
     // The asynchronous scanner may finish after movement is ready. Keep its destination
     // token even on the final floor until arrival/cancellation, so it and the beacon select
@@ -269,6 +277,29 @@ void finish_arrival(Result result, std::wstring instruction, bool faced)
     else ffpr::say(T(L"Arrived") + (faced || instruction.empty() ? L"" : L", " + instruction), false);
 }
 
+void begin_interaction_arrival(const Step& step, void* player, const Cell& at)
+{
+    g_interaction_approach.reset();
+    const bool faced = step.face_direction >= 0 && field::face_player(player, step.face_direction);
+    if (!faced || !g_interact_hooked || !ui::prefs::auto_interact_enabled()) {
+        finish_arrival(step.result, step.instruction, faced);
+        return;
+    }
+    const auto& target = *step.interaction;
+    if (target.continue_route && g_last_prerequisite &&
+        target.entity_id == g_last_prerequisite->target.entity_id &&
+        target.object_type == g_last_prerequisite->target.object_type &&
+        target.cell == g_last_prerequisite->target.cell && step.face_direction == g_last_prerequisite->direction) {
+        finish_arrival(step.result, step.instruction, true);
+        return;
+    }
+    const bool selected_here = !target.continue_route && g_has_goal &&
+        g_goal->map_id == g_map && g_entity_map == g_map && g_goal->entity_id == target.entity_id;
+    g_interaction = InteractionArrival{target, at, step.face_direction,
+        selected_here ? g_entity_identity : nullptr, nullptr, frame::now() + .25,
+        step.result, step.instruction};
+}
+
 void check_interaction_arrival()
 {
     auto& arrival = *g_interaction;
@@ -289,6 +320,8 @@ void check_interaction_arrival()
     auto* candidate = field::autowalk_interaction_candidate(map, player, observed_by, arrival.direction,
         arrival.target, arrival.identity);
     if (!candidate) return;
+    LOGF("[Autowalk] confirming route interaction map %d, actor %d at (%d,%d) L%d",
+        g_map, arrival.target.entity_id, arrival.target.cell.x, arrival.target.cell.y, arrival.target.cell.layer);
     const auto result = arrival.result;
     auto instruction = std::move(arrival.instruction);
     const bool continue_route = g_has_goal && arrival.target.continue_route;
@@ -342,6 +375,7 @@ unity::Vec2 axis(unity::Vec2 native)
         }
     }
     if (!context_ok()) {
+        if (g_interaction_approach && frame::now() - g_progress_at <= 2.) return {};
         if (g_boundary_deadline > frame::now()) return {};
         if (g_has_goal && g_exit_approach && g_transition.begin(frame::now())) return native;
         cancel(); return native;
@@ -351,6 +385,7 @@ unity::Vec2 axis(unity::Vec2 native)
     if (pl && map && unity::alive(pl) && field::current_map_id() == g_map && !controller_ok(pl)
         && g_has_goal && g_exit_approach && g_transition.begin(frame::now())) return native;
     if (!pl || !map || !unity::alive(pl) || !controller_ok(pl) || field::current_map_id() != g_map) {
+        if (g_interaction_approach && frame::now() - g_progress_at <= 2.) return {};
         if (pl && map && field::current_map_id() == g_map && g_boundary_deadline > frame::now()) return {};
         cancel(); return native;
     }
@@ -421,7 +456,9 @@ unity::Vec2 axis(unity::Vec2 native)
             else {cancel();ffpr::say(T(L"Autowalk blocked"));}
             return {};
         }
-        g_exit_approach = step.goal_edge && g_next_map > 0;
+        g_exit_approach = step.goal_edge && !step.manual_endpoint && g_next_map > 0;
+        g_interaction_approach = step.interaction_approach && !g_verify_interaction ?
+            std::optional<Cell>(step.next) : std::nullopt;
         if (step.vehicle_action == VehicleAction::WalkOn || step.vehicle_action == VehicleAction::WalkOff) {
             g_boundary_deadline = frame::now() + 10.0;
             g_boundary_target = step.next; g_boundary_action = step.vehicle_action; g_boundary_vehicle = step.transportation_id;
@@ -465,6 +502,10 @@ unity::Vec2 axis(unity::Vec2 native)
         retry_obstacle();
         return {};
     }
+    if (step.interaction) {
+        begin_interaction_arrival(step, pl, at);
+        return {};
+    }
     const bool faced = step.face_direction >= 0 && field::face_player(pl, step.face_direction);
     if (step.result == Result::Action && step.vehicle_action != VehicleAction::None) {
         if (step.face_direction >= 0 && !faced) { cancel(); ffpr::say(T(L"Autowalk blocked")); return {}; }
@@ -478,20 +519,6 @@ unity::Vec2 axis(unity::Vec2 native)
         LOGF("[Autowalk] off route map %d cell (%d,%d) L%d vehicle %d type %d",
             g_map, at.x, at.y, at.layer, field::current_vehicle().id, field::current_vehicle().type);
         ffpr::say(T(L"Autowalk stopped. Route changed."));
-    } else if (faced && step.interaction && g_interact_hooked && ui::prefs::auto_interact_enabled()) {
-        const auto& target = *step.interaction;
-        if (target.continue_route && g_last_prerequisite &&
-            target.entity_id == g_last_prerequisite->target.entity_id &&
-            target.object_type == g_last_prerequisite->target.object_type &&
-            target.cell == g_last_prerequisite->target.cell && step.face_direction == g_last_prerequisite->direction) {
-            finish_arrival(step.result, step.instruction, true);
-            return {};
-        }
-        const bool selected_here = !target.continue_route && g_has_goal &&
-            g_goal->map_id == g_map && g_entity_map == g_map && g_goal->entity_id == target.entity_id;
-        g_interaction = InteractionArrival{*step.interaction, at, step.face_direction,
-            selected_here ? g_entity_identity : nullptr, nullptr, frame::now() + .25,
-            step.result, step.instruction};
     } else {
         finish_arrival(step.result, step.instruction, faced);
     }
@@ -576,6 +603,7 @@ int install()
         g_vehicle_action = VehicleAction::None;
         g_boundary_deadline = 0;
         g_interaction.reset();
+        g_interaction_approach.reset();
         g_field_action_wait.reset();
         g_last_prerequisite.reset();
         g_door_script_frame.reset();
@@ -588,6 +616,7 @@ int install()
         g_active=g_planning=false;g_key_action=-1;
         g_battle_pause = BattlePause::None;
         g_interaction.reset();
+        g_interaction_approach.reset();
         g_field_action_wait.reset();
         g_last_prerequisite.reset();
         g_door_script_frame.reset();
@@ -597,6 +626,7 @@ int install()
     events::on(events::Kind::MapChanging, [] {
         if (!g_active) {g_planning=false;return;}
         g_interaction.reset();
+        g_interaction_approach.reset();
         g_field_action_wait.reset();
         g_last_prerequisite.reset();
         g_door_script_frame.reset();
@@ -668,6 +698,7 @@ void cancel(bool announce)
     g_turning=false;
     g_verify_interaction = false;
     g_interaction.reset();
+    g_interaction_approach.reset();
     g_field_action_wait.reset();
     g_last_prerequisite.reset();
     g_door_script_frame.reset();
@@ -876,6 +907,25 @@ void input_updated()
         return;
     }
     if (g_planning && !g_active) return; // no native movement while worker plans or input handoff settles
+    if (g_interaction_approach && !g_planning && !g_replan_needed) {
+        if (request_key) return;
+        // The native input getter can be skipped at the end of a move. The regular
+        // input tick may service this one planned endpoint once the field is ready.
+        auto* player = context_ok() ? field::player() : nullptr;
+        if (!player || !controller_ok(player)) {
+            if (frame::now() - g_progress_at > 2.) cancel();
+            return;
+        }
+        auto* map = field::map_handle();
+        if (!map || field::current_map_id() != g_map) { cancel(); return; }
+        Cell at;
+        if (ref::call<bool>(mIsMoving, player) || !field::baked_nav::player_cell(map, player, at) ||
+            at != *g_interaction_approach) return;
+        const auto step = g_route->next(at);
+        if (step.interaction) begin_interaction_arrival(step, player, at);
+        else g_interaction_approach.reset();
+        return;
+    }
     if (g_vehicle_action == VehicleAction::None && g_boundary_deadline <= frame::now() && (!context_ok() || !controller_ok(field::player()))) {
         if (!g_has_goal || !g_exit_approach || !g_transition.begin(frame::now())) cancel();
     }

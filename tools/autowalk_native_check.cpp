@@ -486,6 +486,74 @@ template<class Expect> void check_arrival_interaction(Expect expect)
     fixture::auto_interact = false;
 }
 
+template<class Expect> void check_interaction_after_last_step(Expect expect)
+{
+    namespace walk = ffpr::fieldnav::autowalk;
+    const auto saved_target = fixture::interactible;
+    const auto saved_other = fixture::wrong_interactible;
+    fixture::map_id = 257;
+    fixture::auto_interact = fixture::confirm_starts_event = fixture::ready = true;
+    fixture::interactible = {5, int(field::baked::ObjType::Entity), 2, true, true, false, {3,6,0}};
+    fixture::wrong_interactible = {22, int(field::baked::ObjType::NPC), 2, true, true, false, {3,6,0}};
+    fixture::interaction_observer.candidate = &fixture::wrong_interactible;
+    const auto before = fixture::interaction_calls;
+    const field::baked_nav::MapGoal destination{269, {1,5,4}};
+    field::PathInfo path;
+    path.success = true;
+    path.next_map_id = 634;
+    path.step_count = 3;
+    walk::Phase approach;
+    approach.cells = {{2,5,8},{2,4,8},{2,4,7},{2,4,6}};
+    approach.manual_after = true;
+    approach.action_after = L"Interact: Elevator";
+    approach.arrival_direction = 3;
+    approach.arrival_interaction = field::route_progress::InteractionTarget{
+        {2,3,6}, 5, int(field::baked::ObjType::Entity), true};
+    path.walk_phases = {approach};
+    fixture::cell = approach.cells.front();
+    walk::start(path, &destination, field::TargetKind::Transition);
+    const auto pulse = [] {
+        walk::d_search_interactions(&fixture::interaction_observer, nullptr);
+        fixture::step();
+        walk::input_updated();
+    };
+    for (size_t i = 1; i < approach.cells.size(); ++i) {
+        const auto move = walk::d_InputAxis(nullptr, nullptr);
+        expect(move.x || move.y, "The multi-step elevator approach still emits native walking");
+        if (i + 1 == approach.cells.size()) break;
+        fixture::cell = approach.cells[i];
+        pulse();
+        expect(fixture::interaction_calls == before, "A native NPC prompt along the route does not trigger an action");
+    }
+    fixture::player.moving = true;
+    fixture::controller.enabled = false;
+    walk::input_updated();
+    expect(walk::active() && !walk::g_transition.waiting() && fixture::interaction_calls == before,
+        "The final step toward an elevator does not arm a map transition while input settles");
+
+    fixture::player.moving = false;
+    fixture::controller.enabled = true;
+    fixture::cell = approach.cells.back();
+    // No final native axis getter is needed after the new stance has settled.
+    pulse();
+    expect(walk::active() && !walk::g_transition.waiting() && fixture::facing == 3,
+        "The regular field input update faces the exact elevator at its planned stance");
+    pulse();
+    expect(fixture::interaction_calls == before,
+        "An unrelated native NPC candidate at the destination is rejected");
+    fixture::interaction_observer.candidate = &fixture::interactible;
+    pulse();
+    pulse();
+    expect(fixture::interaction_calls == before + 1 && walk::g_transition.waiting() &&
+           fixture::dispatched_candidate == &fixture::interactible,
+        "Only the exact actionable elevator receives Confirm, then waits for its map");
+    walk::cancel();
+    fixture::auto_interact = fixture::confirm_starts_event = false;
+    fixture::ready = true;
+    fixture::interactible = saved_target;
+    fixture::wrong_interactible = saved_other;
+}
+
 template<class Expect> void check_prerequisite_interaction(Expect expect)
 {
     namespace walk = ffpr::fieldnav::autowalk;
@@ -949,6 +1017,7 @@ int main(){
  }
  std::printf("All-six live obstruction detour/wait/rate/cancellation/timeout checks complete\n");
  check_arrival_interaction(expect);
+ check_interaction_after_last_step(expect);
  check_prerequisite_interaction(expect);
  check_door_continuation(expect);
  check_route_refresh(expect);

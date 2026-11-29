@@ -1,5 +1,43 @@
 # Shared autowalk and simultaneous navigation, 2026-10-11
 
+## November 29 confirmed interaction stance after walking
+
+The owner's FFV log shows Auto-interact enabled at 573595.781 and a
+three-step elevator approach on maps 257 and 635. The game announced the
+native interaction cue at 573636.718 and 573750.703. The next recorded stop
+was the player's cancellation. The ordinary visual interaction cue can
+appear while the walk is still waiting. It does not establish that Confirm ran.
+
+The shared follower now treats the last step to an examined control as an
+interaction stance. Only a walk-on transition can use that walking edge to
+arm a map wait. A temporary input handoff on the last elevator step can
+otherwise enter the map wait before Confirm has been sent. The regular input
+update services the exact settled stance even if the final movement getter
+does not run. This check is scoped to one planned endpoint and does no native
+work while the field is unready. Manual input and cancellation still win.
+
+After the turn, the existing native observer confirms the actionable actor
+against the plan's identity, tile, layer, type and heading. No candidate is
+acted on while walking past a prompt. Confirm at a required control keeps
+the route and arms the expected native continuation before dispatch.
+Confirm at the selected final actor ends the walk. The regression fixture
+exercises a three-step lift approach on map 257, a disabled controller during
+the last step, a settled stance without a final axis callback, and an
+unrelated NPC reported both along the route and at the stance. The runtime
+logs record the exact route actor only when Confirm is about to dispatch.
+
+Gameplay confirmation remains open. The affected scope is the interaction
+arrival and input handoff. The preceding map and route audit remains closed.
+
+The focused build ran `autowalk_native_check`, `autowalk_check`, and
+`ff5_fire_ship_route_check` with zero failures. The ship replay covered
+1,491 assertions, 2,959 route legs, 64 playable arrivals, and 71 objectives.
+The exact local candidate verified 73 embedded resources and all 47 proxy
+exports in the isolated smoke host. Defender reported no threats and zero
+matching detections for the 22 local payload files. The exclusion query
+was protected. The candidate hash, resource and scan receipts are in
+`build_check/ff5-elevator-autointeract-20261129`.
+
 ## November 28 automatic interaction and continuation
 
 Auto-interact uses the native Confirm action at the selected endpoint and
@@ -346,11 +384,11 @@ when `SpeakAutowalkPath` is off. There is no new speech deduplication or keyboar
 
 ## Scope, verification and remaining gameplay checks
 
-The walker applies to ordinary tile movement on field maps and world maps, including
-native tile-controlled vehicles and automatic canoe/snowcraft traversal. Boarding, landing,
-examining a warp, confirming interactions and special airship flight controllers remain
-manual. Manual phase boundaries announce the required action and stop; custom flight/choice
-controllers are explicitly rejected rather than driven with an incorrect tile axis.
+The walker applies to ordinary tile movement on field maps and world maps,
+including native tile-controlled vehicles and automatic canoe/snowcraft
+traversal. Auto-interact uses the verified Confirm boundaries described above.
+Manual phase boundaries announce the required action and stop. Custom
+flight and choice controllers require their supported input route.
 Unreachable/story-gated destinations retain the existing route explanation.
 
 Offline production-follower tests cover turns, duplicate native cell points, zero-movement

@@ -1,5 +1,10 @@
 # Native FFPR durable memory
 
+**November 29 FFV elevator interaction.** A last walking step to a
+planned control waits for the settled stance and fresh native target before
+Confirm. The field input update can handle arrival without another axis
+callback. [Behavior and evidence](docs/re/AUTOWALK.md#november-29-confirmed-interaction-stance-after-walking).
+
 **November 28 V1.1.** Published as Latest and verified the exact public
 downloads and installer. The matching DLL is installed in FFV.
 [Release record and evidence](docs/release.md#v11-november-28).

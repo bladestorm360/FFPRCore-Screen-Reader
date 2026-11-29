@@ -23,6 +23,8 @@ struct Step {
     float axis_x=0,axis_y=0;
     field::route_progress::PrecisionPoint precision_from,precision_to;
     std::optional<field::route_progress::InteractionTarget> interaction;
+    bool manual_endpoint = false; // the walking edge does not start a map transition
+    bool interaction_approach = false; // this edge reaches the named Confirm stance
 };
 struct PrecisionPosition {double x2=0,y2=0;};
 class Route {
@@ -95,8 +97,12 @@ public:
                 if (std::max(std::abs(dx),std::abs(dy)) != 1 || (cardinal_only_ && dx && dy)) return {};
                 // Ordinary diagonals retain native baked stair edges. Reviewed
                 // sub-tile passages use the separate bounded branch above.
-                return {Result::Move, to, dx, -dy, {}, cell_ + 2 == p.cells.size(), -1,
+                Step move{Result::Move, to, dx, -dy, {}, cell_ + 2 == p.cells.size(), -1,
                     automatic && cell_ == 0 ? p.vehicle_before : VehicleAction::None, p.transportation_id};
+                move.interaction_approach = move.goal_edge && p.arrival_interaction &&
+                    (p.manual_after || phase_ + 1 == phases_.size());
+                move.manual_endpoint = move.goal_edge && (p.manual_after || move.interaction_approach);
+                return move;
             }
             if (p.wait_for_npc) return {Result::Wait, {}, 0, 0, p.action_after};
             if (p.manual_after || phase_ + 1 == phases_.size()) {
