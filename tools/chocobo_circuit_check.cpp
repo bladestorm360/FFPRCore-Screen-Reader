@@ -4,6 +4,7 @@
 #include <map>
 #include <chrono>
 #include "../src/games/ff3/chocobo_circuit.cpp"
+#include "../src/core/fieldnav/route_readout.cpp"
 namespace fixture {
 bool ready=true,blocked=false,battle=false,menu=false; int map=1,vehicle=12,reads=0,flags=0,requests=0,clears=0,verbosity=-1;
 std::optional<int> flag=0; field::baked_route::Cell cell{1,20,93};
@@ -17,6 +18,8 @@ void next(){}void move(){}void stop(bool){}
 namespace core {Install::Install(const char*n,int(*f)(),int o,uint8_t g):name(n),fn(f),order(o),games(g){} }
 namespace hooks {void note_fault(const char*){std::abort();}}
 namespace menu_state {bool any_active(){return fixture::menu;}}
+namespace frame {int every_frame(Step,const char*,int){return 1;}}
+namespace ffpr::system {bool input_transition_blocked(){return fixture::blocked;}bool is_field_navigation_ready(){return fixture::ready;}}
 namespace actions {void define(const char*,Fn){} bool run(const char*){return false;}}
 namespace queries {bool is(const char*n){std::string s(n);return s=="GameStatePatches.IsFieldNavigationReady"?fixture::ready:s=="GameStatePatches.IsInputTransitionBlocked"?fixture::blocked:s=="BattleStateHelper.IsInBattle"?fixture::battle:false;}void define(const char*,std::function<bool()>){} }
 namespace events {void on(Kind k,Handler f){fixture::handlers[k]=std::move(f);} }
@@ -25,7 +28,7 @@ namespace modtext {std::wstring T(std::wstring_view s){return std::wstring(s);}s
 namespace settings {bool get_bool(const char*,bool v){return v;}int get_int(const char* key,int v){return std::string(key)==ui::prefs::kPuzzleGuideVerbosity&&fixture::verbosity>=0?fixture::verbosity:v;}}
 namespace field {int current_map_id(){return fixture::map;}void* map_handle(){return nullptr;}void* player(){return nullptr;}VehicleState current_vehicle(){++fixture::reads;return {true,fixture::vehicle,9,{}};}const std::wstring& scene_name(){return fixture::scene;}}
 namespace field::map_state {std::optional<int> scenario_flag(int n){++fixture::flags;if(n!=192)std::abort();return fixture::flag;}}
-namespace field::baked_nav {bool player_cell(void*,void*,baked_route::Cell& c){c=fixture::cell;return true;}void clear_preview_destination(const MapGoal&){++fixture::clears;}void request_route(MapGoal,TargetKind k,std::wstring,std::function<void(PathInfo)> f,bool keep){if(k!=TargetKind::Spot||keep)std::abort();++fixture::requests;fixture::callbacks.push_back(std::move(f));}}
+namespace field::baked_nav {unity::Vec3 world_of(void*,const baked_route::Cell& cell){return {float(cell.x),float(cell.y),0};}bool player_cell(void*,void*,baked_route::Cell& c){c=fixture::cell;return true;}void clear_preview_destination(const MapGoal&){++fixture::clears;}void request_route(MapGoal,TargetKind k,std::wstring,std::function<void(PathInfo)> f,bool keep){if(k!=TargetKind::Spot||keep)std::abort();++fixture::requests;fixture::callbacks.push_back(std::move(f));}}
 int main(){using namespace ff3::chocobo_circuit;int failures=0;auto expect=[&](bool b,const char*s){if(!b){++failures;std::printf("FAIL %s\n",s);}};
  install();next();expect(active&&fixture::requests==1&&fixture::flags==1,"start requests first route and one flag");
  auto stale=fixture::callbacks.back();field::PathInfo result;result.success=true;result.description=L"East";

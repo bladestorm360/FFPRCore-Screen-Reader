@@ -31,6 +31,8 @@ bool action_started = false;
 bool battle_interrupted = false;
 bool refresh_queued = false;
 bool obstacle_tracking = false;
+const Guide* guide_owner = nullptr;
+int guide_arrival_map = 0;
 constexpr int settle_frames = 24;
 constexpr int return_ready_frames = 1800;
 
@@ -52,6 +54,8 @@ void cancel()
     refresh_route = {};
     battle_interrupted = false;
     obstacle_tracking = false;
+    guide_owner = nullptr;
+    guide_arrival_map = 0;
 }
 
 std::uint64_t begin(std::function<void()> refresh)
@@ -66,6 +70,30 @@ std::uint64_t begin(std::function<void()> refresh)
 
 bool current(std::uint64_t token) { return token == generation; }
 
+std::uint64_t Guide::begin(std::function<void()> refresh) const
+{
+    const auto token = route_readout::begin(std::move(refresh));
+    guide_owner = this;
+    return token;
+}
+
+void Guide::cancel() const
+{
+    if (guide_owner == this) route_readout::cancel();
+}
+
+bool Guide::resuming() const
+{
+    return guide_owner == this && (refresh_queued || battle_interrupted ||
+        (guide_arrival_map > 0 && guide_arrival_map == ::field::current_map_id()));
+}
+
+bool guide_transition_pending()
+{
+    return guide_owner && refresh_route && guide_arrival_map > 0 &&
+        guide_arrival_map == ::field::current_map_id();
+}
+
 int leg_limit()
 {
     return ui::prefs::full_route_readout() ? 0 : ui::prefs::route_legs_per_readout();
@@ -77,6 +105,8 @@ void follow(::field::PathInfo& path, std::uint64_t token, std::function<void()> 
     if (token != generation || !ui::prefs::auto_route_readout()) return;
     if (!path.success || path.walk_phases.empty()) { refresh_route = {}; return; }
     const int map = ::field::current_map_id();
+    if (guide_owner && !path.readout_limited && path.next_map_id != map)
+        guide_arrival_map = path.next_map_id;
     const auto& last = path.walk_phases.back();
     // Keep the spoken interaction when walking to its stance did not finish
     // the route. The entry observation precedes any switch carry or hide.
@@ -217,7 +247,11 @@ int install()
         invalidate_observation();
     });
     events::on(events::Kind::BattleStart, [] { issued.reset(); field_action.reset(); });
-    events::on(events::Kind::MapChanged, [] { if (!battle_interrupted) cancel(); });
+    events::on(events::Kind::MapChanged, [] {
+        if (battle_interrupted) return;
+        if (guide_transition_pending()) queue_refresh();
+        else cancel();
+    });
     for (auto event : {events::Kind::MenuOpened, events::Kind::TitleScreen})
         events::on(event, [] { cancel(); });
     for (const char* event : {"Settings.Changed.FullRouteReadout", "Settings.Changed.RouteLegsPerReadout",

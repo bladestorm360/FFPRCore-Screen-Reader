@@ -14,10 +14,13 @@
 #include "../../core/field/field_api.h"
 #include "../../core/field/map_state.h"
 #include "../../core/field/scene_events.h"
+#include "../../core/fieldnav/route_readout.h"
 #include "../../core/ui/preferences.h"
 
 namespace ff3::puzzles {
 namespace {
+namespace readout = ffpr::fieldnav::route_readout;
+readout::Guide guide_readout;
 struct Entry {std::wstring id,text,arg;int step=0;bool manual=false;field::baked_nav::MapGoal goal;};
 struct Definition {Family family=Family::None;int count=0;std::vector<Entry> actions;};
 std::vector<Definition> definitions;
@@ -99,15 +102,15 @@ Snapshot capture(bool explicit_request) {
     }
     snapshot.mini=mini;snapshot.frog=frog;return snapshot;
 }
-void refresh(bool explicit_request) {
+void refresh(bool explicit_request, bool repeat_route = false) {
     if(!ui::prefs::navigation_puzzle_guidance()){stop(false);return;}
     if(current==Family::None||!ready())return;
-    const auto snapshot=capture(explicit_request);const auto decision=select(current,snapshot);
+    const auto snapshot=capture(explicit_request||repeat_route);const auto decision=select(current,snapshot);
     receipt=decision.receipt;
     if(decision.action==Action::Outside){stop(false);return;}
     if(decision.action==Action::Finished){stop(false);ffpr::say(T(L"Puzzle guide finished"),explicit_request);return;}
-    if(!explicit_request&&decision.action==last)return; // native operation identity, never text deduplication
-    ++epoch;clear_preview();last=decision.action;
+    if(!explicit_request&&!repeat_route&&decision.action==last)return; // native operation identity
+    guide_readout.cancel();++epoch;clear_preview();last=decision.action;
     if(decision.action==Action::Loading) {
         owned_step=owned_count=0;
         owned_line=T(explicit_request?L"Navigation data is loading":L"Repeat the guide to check the party's current form.");
@@ -123,15 +126,22 @@ void refresh(bool explicit_request) {
     if((decision.action==Action::RemoveMini&&snapshot.mini==2)||(decision.action==Action::RemoveFrog&&snapshot.frog==2))
         instruction=TF(L"Cast {0} only on members who still have its effect, then repeat the guide.",{argument});
     owned_line=std::move(instruction);owned_step=entry->step;owned_count=definition->count;
-    if(entry->manual){ffpr::say(presented_line(),explicit_request);return;}
+    if(entry->manual||(!explicit_request&&!ui::prefs::auto_route_readout())) {
+        ffpr::say(presented_line(),explicit_request);return;
+    }
     preview=entry->goal;const auto context=epoch;const auto family=current;auto line=presented_line();
-    field::baked_nav::request_route(entry->goal,entry->goal.examine?field::TargetKind::Interact:field::TargetKind::Spot,L"",
-        [context,family,line=std::move(line),explicit_request](field::PathInfo path) mutable {
-            if(current!=family||epoch!=context||!ready()||!ui::prefs::navigation_puzzle_guidance())return;
-            if(path.success) {if(!path.description.empty()&&path.description!=T(L"No movement needed"))line+=L". "+path.description;}
+    auto goal=entry->goal;goal.spoken_leg_limit=readout::leg_limit();
+    const auto resume=[family] {if(current==family)refresh(false,true);};
+    const auto readout_token=guide_readout.begin(resume);
+    field::baked_nav::request_route(std::move(goal),entry->goal.examine?field::TargetKind::Interact:field::TargetKind::Spot,L"",
+        [context,family,line=std::move(line),explicit_request,readout_token,resume](field::PathInfo path) mutable {
+            if(!readout::current(readout_token)||current!=family||epoch!=context||!ready()||!ui::prefs::navigation_puzzle_guidance())return;
+            if(path.readout_limited)line=path.description;
+            else if(path.success) {if(!path.description.empty()&&path.description!=T(L"No movement needed"))line+=L". "+path.description;}
             else line+=L". "+(!path.reason.empty()?path.reason:T(L"No path to the next step"));
             if(ui::prefs::mod_warnings_enabled()&&!path.warning.empty())ffpr::say_sequence({path.warning,std::move(line)},explicit_request);
             else ffpr::say(line,explicit_request);
+            readout::follow(path,readout_token,resume);
         },false);
 }
 void schedule() {
@@ -140,7 +150,7 @@ void schedule() {
     frame::every_frame([] {
         if(!pending||current==Family::None)return false;
         if(!ready())return true;
-        pending=false;refresh(false);return false;
+        pending=false;if(!guide_readout.resuming())refresh(false);return false;
     },"FF3.PuzzleGuide.Ready",INT_MAX);
 }
 void invalidate_forms() {mini.reset();frog.reset();++epoch;}
@@ -179,6 +189,7 @@ void move() {
     if(field::map_state::scenario_flag(receipt)==1)schedule();
 }
 void stop(bool announce) {
+    guide_readout.cancel();
     const bool was_active=active();++epoch;pending=false;frame::cancel_label("FF3.PuzzleGuide.Ready");clear_preview();
     current=Family::None;receipt=-1;last=Action::Loading;mini.reset();frog.reset();owned_line.clear();owned_step=owned_count=0;
     if(announce&&was_active)ffpr::say(T(L"Puzzle guide stopped"),true);

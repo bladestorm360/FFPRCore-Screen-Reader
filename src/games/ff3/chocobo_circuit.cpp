@@ -6,6 +6,7 @@
 #include "../../core/field/field_api.h"
 #include "../../core/field/map_state.h"
 #include "../../core/field/scene_events.h"
+#include "../../core/fieldnav/route_readout.h"
 #include "../../core/core.h"
 #include "../../core/hooks.h"
 #include "../../core/modtext.h"
@@ -16,6 +17,8 @@
 namespace ff3::chocobo_circuit {
 namespace {
 using field::baked_route::Cell;
+namespace readout = ffpr::fieldnav::route_readout;
+readout::Guide guide_readout;
 bool active = false, have_cell = false;
 int step = 0;
 Cell last_cell{};
@@ -31,7 +34,8 @@ bool mounted() { const auto v = field::current_vehicle(); return v.valid && v.id
 field::baked_nav::MapGoal goal() {
     field::baked_nav::MapGoal g; g.map_id=1; g.cell=points[step]; return g;
 }
-void retire(bool clear) {
+void retire(bool clear, bool cancel_readout = true) {
+    if(cancel_readout)guide_readout.cancel();
     if (active && clear) field::baked_nav::clear_preview_destination(goal());
     ++epoch; active=false; step=0; have_cell=false;
 }
@@ -45,17 +49,22 @@ void announce(bool interrupt) {
     auto line=T(key);
     if(ui::prefs::puzzle_guide_verbose())
         line=TF(L"Step {0} of {1}: {2}", {text::num(step+1),text::num(14),line});
-    field::baked_nav::request_route(goal(), field::TargetKind::Spot, L"",
-        [requested_epoch,requested_step,line=std::move(line),interrupt](field::PathInfo info) mutable {
-            if (!active || epoch!=requested_epoch || step!=requested_step || !ready() || field::current_map_id()!=1 || !ui::prefs::navigation_puzzle_guidance()) return;
+    auto destination=goal();destination.spoken_leg_limit=readout::leg_limit();
+    const auto resume=[requested_step] {if(active&&step==requested_step)announce(false);};
+    const auto readout_token=guide_readout.begin(resume);
+    field::baked_nav::request_route(std::move(destination), field::TargetKind::Spot, L"",
+        [requested_epoch,requested_step,line=std::move(line),interrupt,readout_token,resume](field::PathInfo info) mutable {
+            if (!readout::current(readout_token) || !active || epoch!=requested_epoch || step!=requested_step || !ready() || field::current_map_id()!=1 || !ui::prefs::navigation_puzzle_guidance()) return;
             if (!mounted()) { invalid_vehicle(); return; }
-            if (info.success) {
-                const auto& directions=info.full_description.empty()?info.description:info.full_description;
+            if (info.readout_limited) line=info.description;
+            else if (info.success) {
+                const auto& directions=info.description;
                 if (!directions.empty() && directions!=T(L"No movement needed")) line+=L". "+directions;
             } else line+=L". "+(!info.reason.empty()?info.reason:T(L"No path to the next step"));
             if (ui::prefs::mod_warnings_enabled() && !info.warning.empty())
                 ffpr::say_sequence({info.warning,std::move(line)},interrupt);
             else ffpr::say(line,interrupt);
+            readout::follow(info,readout_token,resume);
         },false);
 }
 // The checkpoint sets only bit 192. Reaching the return cell is not proof it fired.
@@ -65,14 +74,15 @@ void finish() {
     ffpr::say(T(!recorded ? L"Circuit completion could not be checked" :
         *recorded ? L"Chocobo circuit recorded" : L"Circuit route finished, but the game has not recorded it"),true);
 }
-void advance_at(const Cell& cell, bool interrupt) {
+void advance_at(const Cell& cell, bool interrupt, bool requested = false) {
     if (!(cell==points[step])) return;
     if (step==13) { finish(); return; }
+    guide_readout.cancel();
     field::baked_nav::clear_preview_destination(goal());
     ++step; ++epoch;
     const bool verbose=ui::prefs::puzzle_guide_verbose();
     if(verbose)ffpr::say(T(L"Step done"),interrupt);
-    announce(interrupt&&!verbose);
+    if(requested||ui::prefs::auto_route_readout())announce(interrupt&&!verbose);
 }
 void next() {
     if(!ui::prefs::navigation_puzzle_guidance()){retire(true);ffpr::say(T(L"Navigation puzzle guidance is off"),true);return;}
@@ -83,7 +93,7 @@ void next() {
         Cell cell;
         if (field::baked_nav::player_cell(field::map_handle(),field::player(),cell)) {
             last_cell=cell; have_cell=true;
-            if (cell==points[step]) { advance_at(cell,true); return; }
+            if (cell==points[step]) { advance_at(cell,true,true); return; }
         }
         announce(true); return;
     }
@@ -95,7 +105,7 @@ void next() {
     Cell cell;
     if (field::baked_nav::player_cell(field::map_handle(),field::player(),cell)) {
         last_cell=cell; have_cell=true;
-        if (cell==points[0]) { advance_at(cell,!verbose); return; }
+        if (cell==points[0]) { advance_at(cell,!verbose,true); return; }
     }
     announce(!verbose);
 }
@@ -122,8 +132,8 @@ int install() {
     queries::define("GameModule.HasPuzzleGuide",[]{return ::ff3::puzzles::active()||::ff3::puzzles::supported(field::current_map_id())||(field::current_map_id()==1 && (active || mounted()));});
     queries::define("GameModule.PuzzleGuideActive",[]{return active||::ff3::puzzles::active();});
     queries::define("GameModule.PuzzleGuideDuringEvent",[]{return ::ff3::puzzles::repeatable();});
-    events::on(events::Kind::MapChanging,[]{retire(false);});
-    events::on(events::Kind::BattleEntering,[]{retire(false);});
+    events::on(events::Kind::MapChanging,[]{retire(false,false);});
+    events::on(events::Kind::BattleEntering,[]{retire(false,false);});
     events::on(events::Kind::TitleScreen,[]{retire(false);});
     events::on(events::Kind::SceneLoaded,[]{if(field::scene_name()==L"Title")retire(false);});
     return 0;

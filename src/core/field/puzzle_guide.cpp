@@ -29,6 +29,7 @@
 #include "puzzle_entry_notice.h"
 #include "scene_events.h"
 #include "../core.h"
+#include "../fieldnav/route_readout.h"
 #include "../frame.h"
 #include "../hooks.h"
 #include "../json.h"
@@ -40,6 +41,8 @@
 
 namespace field::puzzle_guide {
 namespace {
+namespace readout = ffpr::fieldnav::route_readout;
+readout::Guide guide_readout;
 
 struct Step {
     int map_id = 0;
@@ -176,8 +179,10 @@ std::wstring puzzle_name(const Puzzle& p)
     return name.empty() ? p.id : name;
 }
 
-/// "Step 2 of 4: Step on switch 2. North 3, East 1."
-void announce_step(bool interrupt)
+void on_move(bool interrupt = true,bool observe_controls = false);
+
+/// A walking chunk gives only the movement the player can follow now.
+void announce_step(bool interrupt, bool requested = false)
 {
     const Puzzle* p = active();
     if (!p) return;
@@ -199,6 +204,10 @@ void announce_step(bool interrupt)
         return;
     }
     if(!field_ready())return;
+    if (!requested && !ui::prefs::auto_route_readout()) {
+        ffpr::say(caption(step_text(s)), interrupt);
+        return;
+    }
 
     baked_nav::MapGoal goal;
     goal.map_id = s.map_id;
@@ -207,6 +216,7 @@ void announce_step(bool interrupt)
     goal.examine = s.examine;
     goal.entity_id = s.entity_id;
     goal.raw_name = s.raw_name;
+    goal.spoken_leg_limit = readout::leg_limit();
     const bool treasury = p->id == L"troia_castle_treasury" && current_map_id() == s.map_id;
     goal.avoid_other_events = treasury;
     if(s.before_scenario>=0) {
@@ -222,20 +232,29 @@ void announce_step(bool interrupt)
     }
     const int step = g_step;
     const auto context = g_context;
-    auto publish = [p, step, context, caption, treasury, interrupt](PathInfo info) {
-        if (!field_ready() || context != g_context || active() != p || g_step != step || !enabled(*p,p->steps[static_cast<size_t>(step)])) return;
+    const auto resume = [p, step] {
+        if (!field_ready() || active() != p || g_step != step) return;
+        on_move(false);
+        if (active() == p && g_step == step) announce_step(false, true);
+    };
+    const auto readout_token = guide_readout.begin(resume);
+    auto publish = [p, step, context, caption, treasury, interrupt, readout_token, resume](PathInfo info) {
+        if (!readout::current(readout_token) || !field_ready() || context != g_context || active() != p ||
+            g_step != step || !enabled(*p,p->steps[static_cast<size_t>(step)])) return;
         auto instruction = step_text(p->steps[static_cast<size_t>(step)]);
         if (treasury && info.success && info.step_count == 0)
             instruction = T(L"Step off and back onto the switch");
         else if (treasury && info.success && info.guidance_index == 1)
             instruction = T(L"Step on the entrance switch");
-        auto line = caption(std::move(instruction));
+        auto line = info.readout_limited ? caption(info.description) : caption(std::move(instruction));
         if (info.success) {
-            if (!info.description.empty() && info.description != T(L"No movement needed")) line += L". " + info.description;
+            if (!info.readout_limited && !info.description.empty() && info.description != T(L"No movement needed"))
+                line += L". " + info.description;
         } else line += L". " + (!info.reason.empty() ? info.reason : T(L"No path to the next step"));
         if (ui::prefs::mod_warnings_enabled() && !info.warning.empty())
             ffpr::say_sequence({info.warning, std::move(line)}, interrupt);
         else ffpr::say(line, interrupt);
+        readout::follow(info, readout_token, resume);
     };
     if (treasury && step > 0) {
         // The live callback opens the gate and leaves the next contact usable.
@@ -253,11 +272,10 @@ void announce_step(bool interrupt)
     }
 }
 
-void on_move(bool interrupt = true,bool observe_controls = false);
 void start_or_repeat()
 {
     if(!policy().any()){ffpr::say(T(L"Puzzle guidance is off"),true);return;}
-    if(can_repeat_during_event()){announce_step(true);return;}
+    if(can_repeat_during_event()){announce_step(true, true);return;}
     if(!field_ready()) {
         if(!queries::is("GameModule.PuzzleGuideDuringEvent")&&!queries::is("GameModule.PuzzleGuideReadyDuringEvent")&&
            !queries::is("GameModule.PuzzleGuideRepeatDuringEvent"))return;
@@ -307,12 +325,12 @@ void start_or_repeat()
         const int initial_step=g_step;
         on_move(!verbose,true);
         if(!active()||g_step!=initial_step)return;
-        announce_step(!verbose);
+        announce_step(!verbose, true);
         return;
     }
     const int initial_step=g_step;
     on_move(true,true);
-    if(active()&&g_step==initial_step)announce_step(true);
+    if(active()&&g_step==initial_step)announce_step(true, true);
 }
 
 void stop()
@@ -322,6 +340,7 @@ void stop()
     const bool module=queries::is("GameModule.PuzzleGuideActive");
     if(module)actions::run("GameModule.StopPuzzleGuide");
     if (!active()) return;
+    guide_readout.cancel();
     const auto& step = active()->steps[static_cast<size_t>(g_step)];
     baked_nav::MapGoal goal; goal.map_id=step.map_id;goal.cell=step.cell;
     baked_nav::clear_preview_destination(goal);
@@ -335,6 +354,7 @@ void stop()
 void policy_changed() {
     // Settings changes retire guide-owned continuations and previews only.
     // Ordinary selected-object routes and native menu readers retain ownership.
+    guide_readout.cancel();
     if(const auto* p=active()) {
         const auto& s=p->steps[static_cast<size_t>(g_step)];baked_nav::MapGoal goal;
         goal.map_id=s.map_id;goal.cell=s.cell;baked_nav::clear_preview_destination(goal);
@@ -368,6 +388,7 @@ void on_move(bool interrupt,bool observe_controls)
     // The native end receipt outranks an optional earlier dependency or an
     // unavailable learned-word observation on a completed/resumed family.
     if(p->done_scenario>=0&&map_state::scenario_flag(p->done_scenario)==1) {
+        guide_readout.cancel();
         baked_nav::MapGoal previous;previous.map_id=s.map_id;previous.cell=s.cell;
         baked_nav::clear_preview_destination(previous);++g_context;
         g_active=-1;g_step=0;g_arrived_step=-1;ffpr::say(T(L"Puzzle guide finished"),interrupt);return;
@@ -389,6 +410,7 @@ void on_move(bool interrupt,bool observe_controls)
     baked_nav::clear_preview_destination(previous);
     ++g_context; // an old route cannot speak after its operation completed
     if (g_step + 1 >= static_cast<int>(p->steps.size())) {
+        guide_readout.cancel();
         ffpr::say(T(L"Puzzle guide finished"), interrupt);
         g_active = -1;
         g_step = 0;
@@ -404,10 +426,11 @@ void on_move(bool interrupt,bool observe_controls)
         ++g_step;
     }
     if(g_step==static_cast<int>(p->steps.size())) {
+        guide_readout.cancel();
         ffpr::say(T(L"Puzzle guide finished"),interrupt&&!verbose);
         g_active=-1;g_step=0;g_arrived_step=-1;return;
     }
-    announce_step(interrupt&&!verbose);
+    announce_step(interrupt&&!verbose, observe_controls);
 }
 
 void on_map_changed()
@@ -424,11 +447,11 @@ void on_map_changed()
         const bool module=(game::is(game::Id::FF3)||game::is(game::Id::FF5))&&queries::is("GameModule.HasPuzzleGuide");
         if(entry_guide_available(data::game_json("puzzles"),map,module,[](int bit){return map_state::scenario_flag(bit);},policy()))
             ffpr::say(T(L"Puzzle guide active"),false);
-        if(context!=g_context||!active())return false;
+        if(context!=g_context||!active()||guide_readout.resuming())return false;
         const int step = g_step;
         on_move(false);
         if (!active() || g_step != step) return false;
-        announce_step(false);
+        if (ui::prefs::auto_route_readout()) announce_step(false);
         return false;
     }, "PuzzleGuide.MapChanged", INT_MAX);
 }

@@ -327,10 +327,12 @@ std::optional<int> local_value(int map_id,int index)
 std::optional<bool> entity_hidden(int map_id,int entity_id,const std::wstring& raw_name)
 {
     if(!game::is(game::Id::FF5)||map_id!=current_map_id()||entity_id<=0||raw_name.empty()||
-       !mGetFieldEntity||r::fFieldController.get()<0||r::fEntityList.get()<0||
+       !mGetFieldEntity||r::fEntityList.get()<0||
        r::fPropEntityId.get()<0||r::fPropName.get()<0)return {};
-    void* handle=map_handle();if(!handle)return {};
-    void* controller=ref::rd<void*>(handle,r::fFieldController);
+    // FFV's player map handle is the IMapAccessor implemented by
+    // Last.Map.FieldController. FieldMap.fieldController is only valid on
+    // the scene root, not on this accessor.
+    void* controller=map_handle();
     if(!controller||!r::kFieldController.is(controller))return {};
     void* list=ref::rd<void*>(controller,r::fEntityList);
     const int count=unity::list_count(list);

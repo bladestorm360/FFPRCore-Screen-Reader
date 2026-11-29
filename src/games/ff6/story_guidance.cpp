@@ -21,11 +21,14 @@
 #include "../../core/field/scene_events.h"
 #include "../../core/field/map_names.h"
 #include "../../core/fieldnav/audio_loops.h"
+#include "../../core/fieldnav/route_readout.h"
 #include "../../core/ui/preferences.h"
 #include "../../core/input/input.h"
 
 namespace ffpr::ff6::story {
 namespace {
+namespace readout = fieldnav::route_readout;
+readout::Guide guide_readout;
 ref::Class kUser{"Last.Management", "UserDataManager",game::kFF6};
 ref::Method mParty{kUser,"set_CorpsSlotIndex",1};
 ref::Class kSaveManager{"Last.Map","SaveMapManager",game::kFF6};
@@ -184,12 +187,13 @@ void schedule_refresh() {
             g_roof_resume=false;
             if(g_active&&g_roof_pending&&g_roof_pending->armed)release_roof(false);
         }
-        // Script/battle/party changes invalidate advice, but ordinary directions
-        // are requested with Shift+G. Only the defense watcher speaks urgent alerts.
+        // The shared readout handles eligible route continuations. Defense
+        // and timed crossings keep their own native alert producers.
         return false;
     },"FF6.StoryGuide.Ready",INT_MAX);
 }
 void stop(bool announce) {
+    guide_readout.cancel();
     g_active=false;++g_context;g_work.cancel();retire_preview();
     g_bridge_pending.reset();
     g_repeat_instruction.clear();
@@ -328,10 +332,12 @@ void next(bool explicit_request) {
     if(snapshot.flags.global[4]&&*snapshot.flags.global[4]>=0&&*snapshot.flags.global[4]<3)g_slot=*snapshot.flags.global[4];
     g_count=snapshot.flags.global[5].value_or(1);
     g_active=true;const auto context=++g_context;g_work.cancel();
+    const auto resume=[] {if(g_active)next(false);};
+    const auto readout_token=guide_readout.begin(resume);
     const auto epoch=g_work.epoch();const auto generation=epoch->load();
     snapshot.cancelled=[epoch,generation]{return epoch->load()!=generation;};
-    worker_job::start(g_work,std::move(snapshot),&plan,[context,explicit_request,requested_at,starting](Plan result) {
-        if(context!=g_context||!g_active||!ready()||result.map!=field::current_map_id()||!policy().allows_mask(result.puzzle_types))return;
+    worker_job::start(g_work,std::move(snapshot),&plan,[context,explicit_request,requested_at,starting,readout_token,resume](Plan result) {
+        if(!readout::current(readout_token)||context!=g_context||!g_active||!ready()||result.map!=field::current_map_id()||!policy().allows_mask(result.puzzle_types))return;
         if(!result.supported||result.finished) {
             stop(false);
             if(explicit_request&&!result.note.empty())ffpr::say(result.note,true);
@@ -386,10 +392,15 @@ void next(bool explicit_request) {
             const auto pending=std::find_if(result.targets.begin(),result.targets.end(),same);
             if(pending!=result.targets.end())std::rotate(result.targets.begin(),pending,std::next(pending));
         }
+        // The roof preview must describe the complete memorized crossing
+        // before its separate native Go cue releases that exact path.
+        if(!result.roof_timed)
+            for(auto& target:result.targets)target.goal.spoken_leg_limit=readout::leg_limit();
         auto goals=std::make_shared<std::vector<field::baked_nav::GuideTarget>>(result.targets);
-        field::baked_nav::request_guidance(std::move(result.targets),[context,explicit_request,requested_at,types=result.puzzle_types,prefix=std::move(prefix),goals,hold_note=std::move(result.hold_note),roof_timed=result.roof_timed,roof_start=result.roof_start](field::PathInfo path) {
-            if(context!=g_context||!g_active||!ready()||!policy().allows_mask(types))return;
+        field::baked_nav::request_guidance(std::move(result.targets),[context,explicit_request,requested_at,types=result.puzzle_types,prefix=std::move(prefix),goals,hold_note=std::move(result.hold_note),roof_timed=result.roof_timed,roof_start=result.roof_start,readout_token,resume](field::PathInfo path) {
+            if(!readout::current(readout_token)||context!=g_context||!g_active||!ready()||!policy().allows_mask(types))return;
             if(roof_timed) {
+                guide_readout.cancel();
                 const auto discard=[&] {
                     retire_preview();for(const auto& goal:*goals)field::baked_nav::clear_preview_destination(goal.goal);
                     field::baked_nav::invalidate();
@@ -427,6 +438,7 @@ void next(bool explicit_request) {
             const speech::Timing timing{speech::Feature::Directions,requested_at,requested_at};
             if(ui::prefs::mod_warnings_enabled()&&!path.warning.empty())ffpr::say_sequence({path.warning,std::move(line)},explicit_request,timing);
             else ffpr::say(line,explicit_request,timing);
+            readout::follow(path,readout_token,resume);
         },result.anticipated_release?&*result.anticipated_release:nullptr,result.defense?&*result.defense:nullptr);
     },background::Lane::Navigation);
 }

@@ -1,5 +1,11 @@
 # Native FFPR durable memory
 
+**November 29 puzzle route readout and FFV shelf controls.** Shift+G uses
+the pathfinder's walking-chunk and automatic-readout settings. The Library
+captures shelf visibility from FFV's typed map accessor.
+[Directions and verification](docs/re/AUTOWALK.md#november-29-shiftg-route-readout) and
+[Library native evidence](docs/re/FF5_PUZZLE_GUIDES_20261101.md#november-29-library-shelf-readiness).
+
 **November 29 FFV Library approach.** Storyline leads from Karnak to the
 Library's first basement and then uses the existing shelf guidance for Ifrit,
 Byblos, and Mid. The world-map Library doorway appears under Map Exits.

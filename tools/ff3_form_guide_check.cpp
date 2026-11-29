@@ -7,6 +7,7 @@
 #include "../src/games/ff3/puzzle_model.cpp"
 #include "../src/games/ff3/puzzle_guide.cpp"
 #include "../src/games/ff3/chocobo_circuit.cpp"
+#include "../src/core/fieldnav/route_readout.cpp"
 namespace fixture {
 bool ready=true,blocked=false,battle=false,menu=false,event_item=false;
 int verbosity=-1;
@@ -40,7 +41,8 @@ namespace frame {int every_frame(Step fn,const char*n,int){fixture::frames[n]=st
 namespace data {bool game_data_ready(){return true;}const json::Value& game_json(const char*){return fixture::data;}}
 namespace ffpr {void say(std::wstring_view text,bool){fixture::spoken.emplace_back(text);}void say_sequence(std::vector<std::wstring> lines,bool){for(auto& line:lines)fixture::spoken.push_back(std::move(line));}}
 namespace modtext {std::wstring T(std::wstring_view s){return std::wstring(s);}std::wstring TF(std::wstring_view s,std::initializer_list<std::wstring> args){auto result=std::wstring(s);int i=0;for(const auto& arg:args){const auto token=L"{"+std::to_wstring(i++)+L"}";auto at=result.find(token);if(at!=result.npos)result.replace(at,token.size(),arg);}return result;}}
-namespace settings {bool get_bool(const char* key,bool value){return std::string(key)==ui::prefs::kNavigationPuzzleGuidance?fixture::nav_guidance:value;}int get_int(const char* key,int value){return std::string(key)==ui::prefs::kPuzzleGuideVerbosity&&fixture::verbosity>=0?fixture::verbosity:value;}}
+namespace settings {bool get_bool(const char* key,bool value){return std::string(key)==ui::prefs::kNavigationPuzzleGuidance?fixture::nav_guidance:std::string(key)==ui::prefs::kAutoRouteReadout?true:value;}int get_int(const char* key,int value){return std::string(key)==ui::prefs::kPuzzleGuideVerbosity&&fixture::verbosity>=0?fixture::verbosity:value;}}
+namespace ffpr::system {bool input_transition_blocked(){return fixture::blocked;}bool is_field_navigation_ready(){return fixture::ready;}}
 namespace field {
 int current_map_id(){return fixture::map;}void* map_handle(){return nullptr;}void* player(){return nullptr;}
 VehicleState current_vehicle(){++fixture::vehicle_reads;return {true,fixture::vehicle,fixture::vehicle,{}};}
@@ -51,6 +53,7 @@ std::optional<int> scenario_flag(int n){++fixture::flag_reads;auto i=fixture::fl
 std::optional<int> party_condition_state(int n){++fixture::form_reads;return n==401?fixture::mini:fixture::frog;}
 }
 namespace field::baked_nav {
+unity::Vec3 world_of(void*,const baked_route::Cell& cell){return {float(cell.x),float(cell.y),0};}
 bool player_cell(void*,void*,baked_route::Cell& out){out=fixture::cell;return true;}
 void clear_preview_destination(const MapGoal&){++fixture::clears;}
 void request_route(MapGoal goal,TargetKind,std::wstring,std::function<void(PathInfo)> callback,bool keep){if(keep)std::abort();++fixture::requests;fixture::goal=std::move(goal);fixture::callbacks.push_back(std::move(callback));}

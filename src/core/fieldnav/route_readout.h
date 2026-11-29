@@ -12,6 +12,14 @@ bool current(std::uint64_t token);
 int leg_limit();
 void follow(::field::PathInfo& path, std::uint64_t generation, std::function<void()> next,
             std::function<void()> refresh = {});
+// A guide owns its own refresh and may retire it without cancelling an
+// intervening ordinary pathfinder request.
+struct Guide {
+    std::uint64_t begin(std::function<void()> refresh) const;
+    void cancel() const;
+    bool resuming() const;
+};
+bool guide_transition_pending();
 void cancel();
 void motion_input();
 bool expects_field_action();

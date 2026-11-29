@@ -54,10 +54,9 @@ struct MiniCondition { int type=0; };
 struct ControlProperty {int id=13;void* name=nullptr;} control_property;
 struct Control {ControlProperty* property=&control_property;bool own_hidden=false;} control;
 List controls{&control};
-struct Controller {void* entities=&controls;} controller;
-struct Handle {void* controller=&fixture::controller;} handle;
+struct Controller {uint8_t prefix[0x138]{};void* entities=&controls;} controller;
 std::wstring control_name=L"スイッチ";
-void* control_entity(void*,int id,const void*){native();++native_control_reads;if(missing_control)return nullptr;
+void* control_entity(void* owner,int id,const void*){native();++native_control_reads;if(missing_control||owner!=&controller)return nullptr;
  for(void* row:controls){auto* actor=static_cast<Control*>(row);if(actor&&actor->property&&actor->property->id==id)return actor;}return nullptr;}
 #ifdef FFPR_LIBRARY_OWNER_CHECK
 std::map<events::Kind,std::vector<events::Handler>> event_handlers;
@@ -80,7 +79,7 @@ Method::Method(Class& c, const char* n, int a) : cls(c), name(n), argc(a) {}
 int32_t Field::get() {
     fixture::native();
     if(fixture::unresolved_flag_field && (std::strcmp(name,"scenario")==0 || std::strcmp(name,"bits")==0 || std::strcmp(name,"length")==0)) return -1;
-    if(std::strcmp(name,"fieldController")==0)return offsetof(fixture::Handle,controller);
+    if(std::strcmp(name,"fieldController")==0)return 0x90;
     if(std::strcmp(name,"entityList")==0)return offsetof(fixture::Controller,entities);
     if(std::strcmp(name,"entity_id")==0)return offsetof(fixture::ControlProperty,id);
     if(std::strcmp(name,"name")==0)return offsetof(fixture::ControlProperty,name);
@@ -164,7 +163,7 @@ ref::Method mUserDataInstance{kUserDataManager, "Instance", 0};
 }
 namespace field {
 int current_map_id(){fixture::native();return fixture::current_map;}
-void* map_handle(){fixture::native();return &fixture::handle;}
+void* map_handle(){fixture::native();return &fixture::controller;}
 bool live_entity(void*p){fixture::native();return p&&!fixture::dead_control;}
 void* entity_property(void*p){fixture::native();return p?static_cast<fixture::Control*>(p)->property:nullptr;}
 }

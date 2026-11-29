@@ -5,6 +5,7 @@
 #include "../src/games/ff6/owzer_doors.cpp"
 #include "../src/games/ff6/sealed_gate_bridges.cpp"
 #include "../src/games/ff6/defense_watch.cpp"
+#include "../src/core/fieldnav/route_readout.cpp"
 #include <cstdio>
 #include <thread>
 #include <chrono>
@@ -101,6 +102,7 @@ void define(const char* n,std::function<bool()> f){fixture::queries[n]=std::move
 bool is(const char*n){fixture::native();if(std::string(n)=="GameStatePatches.IsFieldNavigationReady")return fixture::ready;if(std::string(n)=="TimerHelper.TimersFrozen")return fixture::timers_frozen;if(std::string(n)=="ModMenu.IsOpen")return fixture::mod_menu;if(std::string(n)=="MessageChoice.IsOpen")return fixture::choice;if(std::string(n)=="MessageWindowPatches.IsInDialogue")return fixture::dialogue;if(auto at=fixture::queries.find(n);at!=fixture::queries.end())return at->second();return false;}
 }
 namespace menu_state {bool any_active(){fixture::native();return false;} }
+namespace ffpr::system {bool input_transition_blocked(){return !fixture::ready;}bool is_field_navigation_ready(){return fixture::ready;}}
 namespace events {
 void on(Kind kind,Handler h){fixture::handlers[kind].push_back(std::move(h));}
 void fire(Kind kind){fixture::native();if(kind==Kind::PartyChanging)++fixture::party_events;for(auto& h:fixture::handlers[kind])h();}
@@ -143,6 +145,7 @@ std::wstring map_exit_name(int id){fixture::native();return std::to_wstring(id);
 namespace field::map_state {Flags snapshot(){fixture::native();++fixture::state_reads;return fixture::flags;} std::optional<int> scenario_flag(int n){fixture::native();++fixture::scalar_reads;return n>=0&&n<1024?fixture::flags.scenario[size_t(n)]:std::optional<int>{};} }
 namespace field::scanner {void invalidate_map(){fixture::native();} }
 namespace field::baked_nav {
+unity::Vec3 world_of(void*,const baked_route::Cell& cell){return {float(cell.x),float(cell.y),0};}
 std::wstring map_name_of(int){fixture::native();return L"Fixture map";}
 struct ExitSnapshot {std::array<std::optional<baked_route::Cell>,64> cells;};
 std::shared_ptr<ExitSnapshot> begin_exit_capture(bool,bool,bool){fixture::native();auto out=std::make_shared<ExitSnapshot>();out->cells=ffpr::ff6::defense_watch::cells;return out;}

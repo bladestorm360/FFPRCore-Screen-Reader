@@ -157,6 +157,26 @@ directions. The latest route and movement generations must still match.
 The same held direction at the same tile speaks once. Map and battle entry
 retire the observation before it can read the native player again.
 
+## November 29 Shift+G route readout
+
+The shared authored guide, FFIII form and circuit guides, FFV guide and
+FFVI story guide pass the same leg limit as manual pathfinder directions.
+The route worker supplies the spoken prefix and keeps the underlying
+walking phases. The next action stays with the route that reaches it.
+Guide-owned automatic readout observes the spoken tiles and restarts the
+current guide from the live position after the chunk, a confirmed obstacle
+or field return, or the expected map arrival. Native action receipts still
+decide guide progress. Automatic readout off leaves further walking
+directions to Shift+G. Timed crossings keep their separately timed cues and
+their complete movement preview where one is needed.
+
+In Karnak, the existing Autowalk and Auto-interact settings still control
+movement and chest interaction. Ending Autowalk gives one manual readout.
+The cutoff still announces that it is time to leave. Offline evidence for
+the setting, chunk completion, and native-ready arrival is recorded under
+`build_check/ff5-library-guide-readout-20261129/`. Natural play remains
+pending.
+
 ## November 27 manual route readout
 
 The shared Navigation menu saves the full readout switch, the chunk size

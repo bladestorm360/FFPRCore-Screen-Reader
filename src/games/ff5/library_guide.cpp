@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <climits>
 #include <type_traits>
+#include <utility>
 #include <variant>
 #include "../../core/core.h"
 #include "../../core/frame.h"
@@ -23,13 +24,16 @@
 #include "../../core/field/scene_events.h"
 #include "../../core/field/puzzle_policy.h"
 #include "../../core/fieldnav/autowalk.h"
+#include "../../core/fieldnav/route_readout.h"
 #include "../../core/ui/preferences.h"
 
 namespace ff5::library {
 namespace {
 namespace autowalk = ffpr::fieldnav::autowalk;
+namespace readout = ffpr::fieldnav::route_readout;
+readout::Guide guide_readout;
 worker_job::Owner work;
-bool active=false,pending=false;
+bool active=false,pending=false,resume_readout=false;
 uint64_t context=0;
 std::optional<field::baked_nav::MapGoal> preview;
 std::wstring instruction;
@@ -61,7 +65,8 @@ void retire(){
  preview.reset();
 }
 void stop(bool announce) {
- const bool was=active;active=pending=false;++context;work.cancel();retire();instruction.clear();rule_id.clear();
+ guide_readout.cancel();
+ const bool was=active;active=pending=resume_readout=false;++context;work.cancel();retire();instruction.clear();rule_id.clear();
  if(follow_karnak&&autowalk::following_guide())autowalk::cancel();
  follow_karnak=karnak_replan=false;karnak_chest_receipt=karnak_story_receipt=-1;
  finish_map=finish_source=0;finish_departed=false;finish_types=0;
@@ -138,6 +143,7 @@ void invalidate();
 void replan_karnak()
 {
  if (!active || rule_id!=L"karnak_escape") return;
+ guide_readout.cancel();
  if (autowalk::following_guide()) autowalk::cancel();
  karnak_replan=true;
  invalidate();
@@ -170,9 +176,10 @@ bool watch_karnak_cutoff(int seconds, double requested)
  return true;
 }
 
-void refresh(bool explicit_request) {
+void refresh(bool explicit_request, bool resumed = false) {
  if(!enabled()){stop(false);if(explicit_request)ffpr::say(T(field::puzzle_policy::disabled_key(kind())),true);return;}
  if(!ready())return;
+ if(!explicit_request&&!resumed&&guide_readout.resuming())return;
  if(!explicit_request&&follow_karnak&&autowalk::active())return;
  if(!data::game_data_ready()||!field::baked_nav::prepared()){if(explicit_request)ffpr::say(T(L"Navigation data is loading"),true);return;}
  if(!supports(field::current_map_id())){const bool complete=finish_map==field::current_map_id()&&finish_departed;stop(false);if(complete)ffpr::say(T(L"Puzzle guide finished"),explicit_request);return;}
@@ -186,7 +193,9 @@ void refresh(bool explicit_request) {
   if(!state || (karnak_chest_receipt>=0 && state->flags.treasure[size_t(karnak_chest_receipt)]!=1) ||
      (karnak_story_receipt>=0 && state->flags.scenario[size_t(karnak_story_receipt)]!=1))return;
  }
- karnak_replan=false;
+ const bool karnak_changed=std::exchange(karnak_replan,false);
+ const auto resume=[] {refresh(false,true);};
+ const auto readout_token=explicit_request||resumed||follow_karnak||ui::prefs::auto_route_readout()?guide_readout.begin(resume):0;
  active=true;const auto token=++context;work.cancel();const auto epoch=work.epoch();const auto generation=epoch->load();
  std::visit([epoch,generation](auto& s){s.cancelled=[epoch,generation]{return epoch->load()!=generation;};},snapshot);
  worker_job::start(work,std::move(snapshot),[](const CurrentSnapshot& s){return std::visit([](const auto& input){
@@ -198,8 +207,8 @@ void refresh(bool explicit_request) {
    else if constexpr(std::is_same_v<std::decay_t<decltype(input)>,jachol::Snapshot>)return jachol::plan(input,data::game_json("puzzles"));
    else return mechanics::plan(input,data::game_json("puzzles"));
   },s);},
-  [token,requested,explicit_request,cutoff_clock](Plan result) {
-   if(!active||context!=token||!ready()||result.map!=field::current_map_id()||!publication_enabled(result.puzzle_types))return;
+  [token,requested,explicit_request,cutoff_clock,karnak_changed,readout_token,resume](Plan result) {
+   if(!active||context!=token||(readout_token&&!readout::current(readout_token))||!ready()||result.map!=field::current_map_id()||!publication_enabled(result.puzzle_types))return;
    if(!result.supported){stop(false);if(explicit_request)ffpr::say(T(L"No puzzle guide for this map"),true);return;}
    rule_id=result.guide_id;
    if(explicit_request)follow_karnak=rule_id==L"karnak_escape"&&ui::prefs::autowalk_enabled();
@@ -208,9 +217,15 @@ void refresh(bool explicit_request) {
    if(result.finished){stop(false);ffpr::say(T(L"Puzzle guide finished"),explicit_request);return;}
    if(result.targets.empty()){retire();instruction=result.note;if(!instruction.empty())ffpr::say(instruction,explicit_request);return;}
    retire();
+   if(!readout_token) {
+    if(karnak_changed&&cutoff_clock&&*cutoff_clock<=karnak::exit_seconds)
+     ffpr::say(T(L"Time is short. Head for the exit."),false);
+    return;
+   }
+   for(auto& target:result.targets)target.goal.spoken_leg_limit=readout::leg_limit();
    auto targets=std::make_shared<std::vector<field::baked_nav::GuideTarget>>(result.targets);
-   field::baked_nav::request_guidance(std::move(result.targets),[targets,token,requested,explicit_request,phase=result.floor_phase,phase_map=result.phase_map,finish=result.finish_map,source=result.map,types=result.puzzle_types,chest=result.karnak_treasure_flag,cutoff_clock](field::PathInfo path) {
-    if(!active||context!=token||!ready()||!publication_enabled(types))return;
+   field::baked_nav::request_guidance(std::move(result.targets),[targets,token,requested,explicit_request,phase=result.floor_phase,phase_map=result.phase_map,finish=result.finish_map,source=result.map,types=result.puzzle_types,chest=result.karnak_treasure_flag,cutoff_clock,readout_token,resume](field::PathInfo path) {
+    if(!active||context!=token||!readout::current(readout_token)||!ready()||!publication_enabled(types))return;
     if(!phase_ready(phase,phase_map)){for(const auto& target:*targets)field::baked_nav::clear_preview_destination(target.goal);retire();instruction=wait_note(phase_map);ffpr::say(instruction,explicit_request);return;}
     if(path.success&&finish){finish_map=finish;finish_source=source;finish_departed=false;finish_types=types;}
     preview.reset();instruction.clear();
@@ -224,6 +239,7 @@ void refresh(bool explicit_request) {
      const auto& chosen=(*targets)[size_t(path.guidance_index)];
      autowalk::start(path,&chosen.goal,chosen.kind,{},false);
      if(autowalk::following_guide()) {
+      guide_readout.cancel();
       // The native chest interaction supplies its own audio. A manual chest
       // or a rapid-escape instruction still needs the guide's cue.
       if(chest<0||!ui::prefs::auto_interact_enabled())ffpr::say(instruction,false);
@@ -235,12 +251,13 @@ void refresh(bool explicit_request) {
     const speech::Timing timing{speech::Feature::Directions,requested,requested};
     if(ui::prefs::mod_warnings_enabled()&&!path.warning.empty())ffpr::say_sequence({path.warning,std::move(line)},explicit_request,timing);
     else ffpr::say(line,explicit_request,timing);
+    readout::follow(path,readout_token,resume);
    });
   },background::Lane::Navigation);
 }
 void schedule() {
  if(!active||pending)return;pending=true;
- frame::every_frame([]{if(!active||!pending)return false;if(!ready())return true;pending=false;refresh(false);return false;},"FF5.Library.Ready",INT_MAX);
+ frame::every_frame([]{if(!active||!pending)return false;if(!ready())return true;pending=false;refresh(false,std::exchange(resume_readout,false));return false;},"FF5.Library.Ready",INT_MAX);
 }
 void invalidate(){if(!active||(follow_karnak&&autowalk::following_guide()))return;++context;work.interrupt();if(field::current_map_id()==424){field::baked_nav::interrupt_requests();retire();instruction=wait_note(424);actions::run("Autowalk.Cancel");}schedule();}
 void jachol_phase_changed(){if(!active||field::current_map_id()!=284)return;field::baked_nav::interrupt_requests();retire();instruction=wait_note(284);actions::run("Autowalk.Cancel");invalidate();}
@@ -265,6 +282,8 @@ int install() {
  actions::define("GameModule.AutowalkDisabled",[]{
   if(!follow_karnak)return;
   follow_karnak=false;
+  // Turning off an active guided walk requests one spoken replacement.
+  resume_readout=true;
   invalidate();
  });
  actions::define("Settings.Changed.KarnakEscapeRoute",[]{replan_karnak();});

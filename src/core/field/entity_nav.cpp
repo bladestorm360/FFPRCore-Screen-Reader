@@ -652,7 +652,8 @@ int install()
     // A route that goes on past a transition (user, 2026-10-11): 0.8 s after "Entering X", the
     // next leg to the remembered destination from where the player arrived.
     events::on(events::Kind::MapChanged, [] {
-        if (ffpr::fieldnav::autowalk::active() || readout::battle_refresh_pending()) return;
+        if (ffpr::fieldnav::autowalk::active() || readout::battle_refresh_pending() ||
+            readout::guide_transition_pending()) return;
         const auto generation = g_category_generation;
         frame::every_frame([generation] {
             if (generation != g_category_generation) return false;

@@ -5,9 +5,12 @@
 #include "mapstate_native_check.cpp"
 #undef main
 #include "../src/games/ff5/library_guide.cpp"
+#include "../src/core/fieldnav/route_readout.cpp"
 namespace owner {
 bool ready=true,menu=false,battle=false,busy=false,position_valid=true;
 bool nav_guidance=true,other_guidance=true;
+bool automatic_readout=true,full_readout=false;
+int route_legs=3;
 bool auto_walk=false,auto_interact=false,walk_active=false,mod_menu_open=false;
 int karnak_route=0;
 std::optional<int> karnak_time;
@@ -61,13 +64,15 @@ std::wstring TF(std::wstring_view key,std::initializer_list<std::wstring> args){
 }
 namespace data {bool game_data_ready(){return true;}}
 namespace settings {
-int get_int(const char* key,int fallback){return std::string_view(key)==ff5::karnak::preference?owner::karnak_route:fallback;}
+int get_int(const char* key,int fallback){const std::string_view name=key;return name==ff5::karnak::preference?owner::karnak_route:name==ui::prefs::kRouteLegsPerReadout?owner::route_legs:fallback;}
 bool get_bool(const char* key,bool fallback){
  const std::string_view name=key;
  if(name==ui::prefs::kNavigationPuzzleGuidance)return owner::nav_guidance;
  if(name==ui::prefs::kOtherPuzzleGuidance)return owner::other_guidance;
  if(name==ui::prefs::kAutowalk)return owner::auto_walk;
  if(name==ui::prefs::kAutoInteract)return owner::auto_interact;
+ if(name==ui::prefs::kAutoRouteReadout)return owner::automatic_readout;
+ if(name==ui::prefs::kFullRouteReadout)return owner::full_readout;
  return fallback;
 }
 }
@@ -89,6 +94,7 @@ std::wstring translate_entity_name_snapshot(const std::wstring& value){return va
 const std::wstring& scene_name(){static std::wstring scene=L"Field";return scene;}
 }
 namespace field::baked_nav {
+unity::Vec3 world_of(void*,const baked_route::Cell& cell){return {float(cell.x),float(cell.y),0};}
 bool prepared(){return true;}
 void interrupt_requests(){++owner::interruptions;}
 bool player_cell(void*,void*,baked_route::Cell& cell){fixture::native();cell=owner::position;return owner::position_valid;}
@@ -102,6 +108,7 @@ void say(std::wstring_view value,bool interrupt,speech::Timing){say(value,interr
 void say_sequence(std::vector<std::wstring> values,bool interrupt,speech::Timing){for(const auto& value:values)say(value,interrupt);}
 }
 namespace menu_state {bool any_active(){return owner::menu;}}
+namespace ffpr::system {bool input_transition_blocked(){return !owner::ready;}}
 namespace actions {
 void define(const char* name,Fn fn){owner::actions[name]=std::move(fn);}
 bool defined(const char* name){return owner::actions.count(name)>0;}
@@ -133,10 +140,13 @@ int FFPR_LIBRARY_OWNER_MAIN(){
  auto data=fixture::read("data/ff5/maps.bin");if(!field::baked::load(data.data(),data.size())||!json::parse(fixture::read("data/ff5/puzzles.json"),fixture::records))return 2;
  fixture::current=&fixture::storage;fixture::storage.scenario=&fixture::scenario_flags;fixture::scenario_flags.bits=&fixture::scenario;fixture::scenario_flags.length=1024;fixture::scenario.length=128;
  ff5::library::installed.fn();flags({});native_scene(275);
+ position={1,8,11};  // Native B1 arrival in the failure log.
  const int before=fixture::native_control_reads;actions::run("GameModule.PuzzleGuide");
  check(fixture::native_control_reads-before==8,"one explicit upper capture reads exactly eight controls");
  check(jobs.size()==1&&routes==0,"no layout or route work runs inline on native owner");
- drain();check(routes==1&&!targets.empty(),"actual worker model produces native-owner route request");respond();check(beacon.has_value(),"first published guide retains beacon preview");
+ drain();check(routes==1&&!targets.empty()&&targets.front().goal.entity_id==9,
+               "the logged B1 position resolves the live accessor and selects the first bookshelf");
+ respond();check(beacon.has_value(),"first published guide retains beacon preview");
  const auto first_speech=spoken.size();actions::run("GameModule.PuzzleGuide");drain();respond();
  check(spoken.size()==first_speech+1&&beacon.has_value(),"identical explicit repeat speaks and does not erase its new preview");
  menu=true;ready=false;const int before_repeat=fixture::native_control_reads;actions::run("GameModule.PuzzleGuide");
@@ -321,15 +331,43 @@ int FFPR_LIBRARY_OWNER_MAIN(){
  }
  auto_walk=auto_interact=true;
  actions::run("GameModule.PuzzleGuide");drain();
- mod_menu_open=true;auto_walk=false;
+ mod_menu_open=true;auto_walk=false;automatic_readout=false;
  actions::run("GameModule.AutowalkDisabled");
  const int after_disable=routes;
  respond();pulse();drain();
  check(!walk_active&&routes==after_disable,"disabling Autowalk retires the queued walking route during the menu");
  mod_menu_open=false;pulse();drain();respond();
  check(!walk_active&&spoken.back()==L"Owned route. Open the chest.",
-       "after disabling Autowalk the current guide returns to spoken directions");
+       "disabling Autowalk gives one manual readout even with automatic continuation off");
  actions::run("GameModule.StopPuzzleGuide");
+ automatic_readout=true;
+ flags({});native_scene(275);position={1,8,11};
+ route_legs=1;
+ const auto say_chunk=[&](bool limited){
+  if(!publish||targets.empty()){check(false,"the chunk needs a pending guide route");return;}
+  field::PathInfo path;path.success=true;path.guidance_index=0;path.step_count=2;
+  path.description=L"1 North";path.readout_limited=limited;
+  field::route_progress::Phase phase;phase.cells={{1,8,11},{1,8,10},{1,8,9}};
+  path.walk_phases={phase};
+  if(limited)path.readout_cells={{1,8,11},{1,8,10}};
+  auto callback=std::move(publish);publish={};callback(std::move(path));
+ };
+ actions::run("GameModule.PuzzleGuide");drain();
+ check(targets.front().goal.spoken_leg_limit==1,"Shift+G passes the configured leg count to the real planner");
+ say_chunk(true);check(spoken.back()==L"1 North","a partial guide route speaks only the current walking chunk");
+ const int chunk_routes=routes;
+ ffpr::fieldnav::route_readout::motion_input();position={1,8,10};pulse();drain();
+ check(routes==chunk_routes+1,"completing a spoken Library chunk requests exactly one route from the new tile");
+ respond();actions::run("GameModule.StopPuzzleGuide");
+ automatic_readout=false;position={1,8,11};
+ actions::run("GameModule.PuzzleGuide");drain();say_chunk(true);
+ const int silent_routes=routes;
+ ffpr::fieldnav::route_readout::motion_input();position={1,8,10};pulse();drain();
+ check(routes==silent_routes,"reaching a Library chunk remains silent with automatic readout off");
+ full_readout=true;actions::run("GameModule.PuzzleGuide");drain();
+ check(targets.front().goal.spoken_leg_limit==0,"Shift+G uses the same full route setting as the pathfinder");
+ respond();actions::run("GameModule.StopPuzzleGuide");
+ automatic_readout=true;full_readout=false;route_legs=3;
  check(fixture::wrong_owner==0,"no native read or speech on layout worker");
  std::printf("FFV native guide owner: %d cases/%d failures; bounded controls, no blocked-frame/movement scans, cancellation/repeat/preview/native completion verified\n",cases,fixture::failures);return fixture::failures?1:0;
 }

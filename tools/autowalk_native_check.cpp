@@ -867,6 +867,30 @@ template<class Expect> void check_route_refresh(Expect expect)
     expect(refreshes==6&&route_origin==Cell{1,10,25}&&fixture::obstacle_queries==4&&
            fixture::attempted_destination.y==32,
            "a held direction that moved during sampling still detects the obstacle at its new tile");
+
+    readout::Guide guide;
+    path=walking();
+    path.readout_cells.clear();
+    path.next_map_id=271;
+    readout::follow(path,guide.begin(refresh),next_chunk);
+    events::fire(Kind::MapChanging);
+    fixture::map_id=271;
+    events::fire(Kind::MapChanged);
+    expect(guide.resuming()&&readout::guide_transition_pending(),
+           "a spoken guide exit owns the expected floor arrival");
+    const int before_arrival=fixture::pose_reads;
+    fixture::ready=false;pump();
+    expect(refreshes==6&&fixture::pose_reads==before_arrival,
+           "the guide does not sample during the arrival transition");
+    fixture::ready=true;fixture::cell={1,5,7};pump();pump();
+    expect(refreshes==7&&route_origin==Cell{1,5,7},
+           "the guide rereads exactly once from the ready arrival tile");
+    path.next_map_id=272;
+    readout::follow(path,guide.begin(refresh),next_chunk);
+    events::fire(Kind::MapChanging);fixture::map_id=273;events::fire(Kind::MapChanged);pump();
+    expect(refreshes==7&&!readout::guide_transition_pending(),"an unrelated exit never replays the guide's route");
+    const auto ordinary=readout::begin(refresh);guide.cancel();
+    expect(readout::current(ordinary),"stopping a guide preserves a later ordinary directions request");
 }
 
 int main(){

@@ -1,5 +1,22 @@
 # FFV unique puzzle audit — active
 
+## November 29 Library shelf readiness
+
+The FFV log at 587983.625 through 588001.125 recorded repeated loading
+speech on B1 even though field navigation could use the shelf contact.
+FFV's `FieldPlayerController.mapHandle` is an `IMapAccessor`. The native
+`Last.Map.FieldController` implements it and owns the actor list.
+`FieldMap.fieldController` is on the separate scene root. Reading that
+offset on the accessor instead returned its touch asset holder, which
+failed the controller type check before any shelf state was read.
+
+The observer now validates and uses the accessor itself. It keeps the
+64-entry list bound, exact actor identity, active-parent validation and
+native-ready owner phase. The native-shaped fixture separates the scene
+root and controller offsets and starts the guide at the logged B1 tile
+(8,11) on layer 1. The existing shelf model and navigation data are reused.
+The same observer also supplies other verified FFV puzzle controls.
+
 November2 ordinary-route fixture integration is source/focused Closed. The five
 retained failures expected walking through unopened shelf layouts. All nine
 static profiles now assert four reachable/five explicit Story gated results;

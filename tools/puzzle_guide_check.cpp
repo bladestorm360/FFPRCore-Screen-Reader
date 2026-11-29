@@ -4,11 +4,12 @@
 #include <cstdlib>
 #include <fstream>
 #include "../src/core/field/puzzle_guide.cpp"
+#include "../src/core/fieldnav/route_readout.cpp"
 namespace fixture {
 json::Value puzzles;
 bool ready=true,blocked=false,module_active=false;
 int verbosity=-1;std::vector<bool> interruptions;
-bool nav_guidance=true,other_guidance=true;
+bool nav_guidance=true,other_guidance=true,automatic_readout=true;
 std::map<std::string,actions::Fn> commands;
 bool choice=false,dialogue=false,battle=false,module_has=false,keyword=false,event_item=false;
 bool module_during=false,native_menu=false,module_ready=false,module_repeat=false;
@@ -61,10 +62,12 @@ namespace events {void on(Kind kind,Handler fn){fixture::handlers[kind]=std::mov
 namespace frame {int every_frame(Step s,const char*,int){fixture::step=std::move(s);return 1;} void cancel_label(const char*){fixture::step={};} }
 namespace ffpr {void say(std::wstring_view s,bool interrupt){fixture::spoken.emplace_back(s);fixture::interruptions.push_back(interrupt);} void say_sequence(std::vector<std::wstring> parts,bool interrupt){for(auto& s:parts){fixture::spoken.push_back(std::move(s));fixture::interruptions.push_back(interrupt);interrupt=false;}} }
 namespace modtext {std::wstring T(std::wstring_view s){return s==L"FF2 keyword Wyverns"?L"Wyverns":s==L"FF2 item Wyvern Egg"?L"Wyvern Egg":std::wstring(s);} std::wstring TF(std::wstring_view s,std::initializer_list<std::wstring> args){auto out=std::wstring(s);int i=0;for(const auto& a:args){auto token=L"{"+std::to_wstring(i++)+L"}";auto at=out.find(token);if(at!=out.npos)out.replace(at,token.size(),a);}return out;} }
-namespace settings {bool get_bool(const char* key,bool v){return std::string(key)==ui::prefs::kNavigationPuzzleGuidance?fixture::nav_guidance:std::string(key)==ui::prefs::kOtherPuzzleGuidance?fixture::other_guidance:v;} int get_int(const char* key,int v){return std::string(key)==ui::prefs::kPuzzleGuideVerbosity&&fixture::verbosity>=0?fixture::verbosity:v;} }
+namespace settings {bool get_bool(const char* key,bool v){return std::string(key)==ui::prefs::kNavigationPuzzleGuidance?fixture::nav_guidance:std::string(key)==ui::prefs::kOtherPuzzleGuidance?fixture::other_guidance:std::string(key)==ui::prefs::kAutoRouteReadout?fixture::automatic_readout:v;} int get_int(const char* key,int v){return std::string(key)==ui::prefs::kPuzzleGuideVerbosity&&fixture::verbosity>=0?fixture::verbosity:v;} }
+namespace ffpr::system {bool input_transition_blocked(){return fixture::blocked;}bool is_field_navigation_ready(){return fixture::ready;}}
 namespace field {int current_map_id(){return fixture::map;} void* map_handle(){return nullptr;} void* player(){return nullptr;} }
 namespace field {const std::wstring& scene_name(){return fixture::scene;}}
 namespace field::baked_nav {
+unity::Vec3 world_of(void*,const baked_route::Cell& cell){return {float(cell.x),float(cell.y),0};}
 std::wstring map_name_of(int id){return id==187 ? L"Deist Cavern B5":L"Deist Cavern";}
 bool player_cell(void*,void*,baked_route::Cell& out){out=fixture::cell;return true;}
 void clear_preview_destination(const MapGoal&){++fixture::retired;}
