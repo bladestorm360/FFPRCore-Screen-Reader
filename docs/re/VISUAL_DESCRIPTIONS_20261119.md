@@ -377,6 +377,32 @@ embedded resources.
 
 ## Direct and scripted dialogue appearance reader
 
+### November 29 FFV party speakers
+
+The FFV log records Cid's description immediately before and after Bartz's
+silent page at 605927.968. The supplied screenshot confirms that Lenna
+and the other party sprites are visible on her Fire-Powered Ship page
+at 606076.203. The previous reader searched the list of placed map actors.
+The native `Last.Map.FieldController` keeps the player, staged party slots
+and character-keyed resident actors in separate fields. The FFV build's
+`GetFieldEntity` and `GetPartyPuppetEntity` call paths establish those owners.
+
+On I, a visible scripted field page identifies Bartz, Lenna, Galuf,
+Faris or Krile through a table of 1,397 native message IDs. The generated
+table takes Bartz's canonical tag independently of his custom name.
+`tools/check_ff5_party_dialogue.py` verifies the same bindings in all twelve
+languages against the external field script and speaker indexes. The lookup
+uses the five existing localized field descriptions and requires the
+speaker's exact atlas on a currently visible renderer. It reads the player,
+at most five staged party slots, and a keyed resident actor. Bartz has
+two native identities sharing one atlas. The existing placed-actor path
+still handles NPCs. No new hook or polling is needed.
+
+The offline controller fixture covers the logged Bartz and Cid pages,
+the screenshot's Lenna page, a hidden speaker, a wrong costume, and a
+native transition. Build and installation evidence is under
+`build_check/ff5-party-dialogue-20261129/`. In-game confirmation is pending.
+
 ### November 24 I during a visible conversation
 
 The owner reported silence on I in conversations. The FFIV log records

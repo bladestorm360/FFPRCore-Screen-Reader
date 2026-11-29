@@ -55,6 +55,12 @@ def main():
         shipped = load(directory / "appearances.json")
         overrides = load(directory / "mod_text.json")
         bindings = shipped.pop("field_dialogue", None)
+        party_pages = shipped.pop("field_party_dialogue", None)
+        if party_pages is not None and (title != "ff5" or not isinstance(party_pages, dict) or not party_pages or
+                                        any(not message or type(character) is not int or not 1 <= character <= 5
+                                            for message, character in party_pages.items())):
+            print(f"{title} invalid party dialogue bindings")
+            failures += 1
         if bindings is not None:
             if not isinstance(bindings, dict) or any(
                 not location.isdecimal() or not isinstance(scripts, dict) or

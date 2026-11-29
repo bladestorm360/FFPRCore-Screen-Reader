@@ -1,5 +1,9 @@
 # Native FFPR durable memory
 
+**November 29 FFV party dialogue sprites.** I uses the current field page's
+native speaker ID and the matching rendered sprite from the player or the
+resident scene actors. [Bartz and Lenna regression evidence](docs/re/VISUAL_DESCRIPTIONS_20261119.md#november-29-ffv-party-speakers).
+
 **November 29 puzzle route readout and FFV shelf controls.** Shift+G uses
 the pathfinder's walking-chunk and automatic-readout settings. The Library
 captures shelf visibility from FFV's typed map accessor.

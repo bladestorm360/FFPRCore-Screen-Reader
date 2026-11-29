@@ -45,6 +45,10 @@ ref::Field fScriptName{kScriptAction, "scriptName"};
 ref::Field fObserver{r::kFieldController, "interactiveTargetObserver"};
 ref::Class kObserver{"Last.Map", "InteractiveTargetObserver"};
 ref::Field fTarget{kObserver, "interactiveTargetEntity"};
+ref::Class kFf5Controller{"Last.Map", "FieldController", game::kFF5};
+ref::Field fFf5Player{kFf5Controller, "player"};
+ref::Field fFf5PartyPuppets{kFf5Controller, "residentPartyEntityList"};
+ref::Field fFf5CharacterPuppets{kFf5Controller, "residentCharaEntityList"};
 
 ref::Class kSpriteEntity{"Last.Entity.Field", "FieldSpriteEntity"};
 ref::Field fRenderer{kSpriteEntity, "spriteRenderer"};
@@ -235,6 +239,41 @@ std::wstring atlas_art(void* sprite)
 
 std::wstring visible_art(void* actor) { return atlas_art(actor_sprite(actor)); }
 
+std::wstring ff5_party_art(void* controller, const std::wstring& message)
+{
+    if (!game::is(game::Id::FF5)) return {};
+    // Native speaker tags identify the character even if the player renamed
+    // Bartz. The live sprite still has to show that character's exact art.
+    const auto* pages = data::game_json("appearances").get(L"field_party_dialogue");
+    const auto* row = pages ? pages->get(message) : nullptr;
+    constexpr std::wstring_view art[] = {
+        L"mo_ff5_p001_c00", L"mo_ff5_p002_c00", L"mo_ff5_p003_c00",
+        L"mo_ff5_p004_c00", L"mo_ff5_p005_c00",
+    };
+    if (!row || row->type != json::Value::Type::Number || !(row->n >= 1 && row->n <= std::size(art))) return {};
+    const int character = static_cast<int>(row->n);
+    if (row->n != character) return {};
+    const auto expected = art[character - 1];
+    const auto drawn = [expected](void* actor) {
+        return kSpriteEntity.is(actor) && ::field::live_entity(actor) &&
+               displayed::renderer_visible(ref::rd<void*>(actor, fRenderer)) &&
+               visible_art(actor) == expected;
+    };
+    if (drawn(ref::rd<void*>(controller, fFf5Player))) return std::wstring(expected);
+
+    // Negative script actor IDs use the resident party slots or the
+    // character-keyed pool. Neither pool is part of the placed NPC list.
+    auto* party = ref::rd<void*>(controller, fFf5PartyPuppets);
+    const int count = unity::list_count(party);
+    if (count >= 1 && count <= 5)
+        for (int i = 0; i < count; ++i)
+            if (drawn(unity::list_at(party, i))) return std::wstring(expected);
+    auto* residents = ref::rd<void*>(controller, fFf5CharacterPuppets);
+    if (drawn(unity::dict_reference(residents, character)) ||
+        (character == 1 && drawn(unity::dict_reference(residents, 6)))) return std::wstring(expected);
+    return {};
+}
+
 bool matches_pose(void* sprite, std::wstring_view expected)
 {
     if (expected.empty()) return true;
@@ -369,10 +408,11 @@ bool read_dialogue_appearance()
     // The direct Talk task finishes after starting the separate message
     // coroutine. Its action slot can clear while that page is still visible.
     // A running script still owns its pages and cannot borrow a direct speaker.
-    const auto active = action ? std::wstring{} : active_field_script();
+    const auto active = action && !kScriptAction.is(action) ? std::wstring{} : active_field_script();
     const bool scripted = kScriptAction.is(action) || !active.empty();
-    const auto art = visible_art(scripted ? scripted_talk_actor(controller, action, message, active)
-                                          : direct_talk_actor(controller, message));
+    auto art = visible_art(scripted ? scripted_talk_actor(controller, action, message, active)
+                                    : direct_talk_actor(controller, message));
+    if (art.empty() && !active.empty()) art = ff5_party_art(controller, message);
     if (art.empty()) return false;
     const auto key = L"Field appearance " + art;
     if (!modtext::has(key)) return false;

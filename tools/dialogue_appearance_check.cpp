@@ -12,7 +12,7 @@
 
 namespace {
 struct Node {
-    std::array<void*, 48> fields{};
+    std::array<void*, 56> fields{};
     const char* type = "";
     std::wstring value;
     bool visible = true;
@@ -138,6 +138,13 @@ Vec3 position(void* p) { return static_cast<Node*>(p)->position; }
 std::wstring name(void* p) { return p ? static_cast<Node*>(p)->value : L""; }
 int list_count(void* p) { return p ? static_cast<int>(static_cast<std::vector<void*>*>(p)->size()) : 0; }
 void* list_at(void* p, int n) { ++actor_reads; return (*static_cast<std::vector<void*>*>(p))[n]; }
+void* dict_reference(void* p, int32_t key)
+{
+    if (!p) return nullptr;
+    const auto& rows = *static_cast<const std::map<int, void*>*>(p);
+    const auto entry = rows.find(key);
+    return entry == rows.end() ? nullptr : entry->second;
+}
 int array_length(void* p) { return list_count(p); }
 void* array_at(void* p, int n) { return (*static_cast<std::vector<void*>*>(p))[n]; }
 void* get_component(void* p, ref::Class&) { return p; }
@@ -869,6 +876,68 @@ int main()
             "the shipped stationary speaker binding describes Edward during dialogue");
     renderer.visible = false;
     require(!read(), "a named but hidden stationary speaker stays silent");
+
+    std::ifstream ff5_appearances("data/ff5/appearances.json", std::ios::binary);
+    const std::string ff5_bytes{std::istreambuf_iterator<char>(ff5_appearances), {}};
+    require(json::parse(ff5_bytes, fixture_appearances), "load the shipped FFV party speaker bindings");
+    current_game = game::Id::FF5;
+    current_map = 251;
+    battle_script.value = L"sc_e_0053_1";
+    id.value = L"E0053_01_251_a_02";
+    Node player_actor, player_renderer, player_sprite, player_texture;
+    Node puppet, puppet_renderer, puppet_sprite, puppet_texture;
+    player_actor.type = "FieldSpriteEntity";
+    puppet.type = "FieldNonPlayer";
+    put(player_actor, "spriteRenderer", &player_renderer);
+    put(puppet, "spriteRenderer", &puppet_renderer);
+    player_renderer.fields.back() = &player_sprite;
+    puppet_renderer.fields.back() = &puppet_sprite;
+    player_sprite.fields.back() = &player_texture;
+    puppet_sprite.fields.back() = &puppet_texture;
+    player_texture.value = L"sactx-64x64-Uncompressed-MO_FF5_P001_C00-12345678";
+    puppet_texture.value = L"sactx-64x64-Uncompressed-MO_FF5_P002_C00-12345678";
+    std::vector<void*> party{&puppet};
+    std::map<int, void*> residents;
+    put(controller, "player", &player_actor);
+    put(controller, "residentPartyEntityList", &party);
+    put(controller, "residentCharaEntityList", &residents);
+    actor_reads = 0;
+    require(read() && spoken == L"Field appearance mo_ff5_p002_c00" && actor_reads == 1,
+            "the screenshot's Lenna page selects her drawn party puppet instead of the player");
+    puppet_renderer.visible = false;
+    require(!read(), "the other visible party member cannot substitute for hidden Lenna");
+    puppet_renderer.visible = true;
+    party.assign(6, &puppet);
+    actor_reads = 0;
+    require(!read() && !actor_reads, "an oversized party pool never fans out into a sprite scan");
+    residents[2] = &puppet;
+    require(read() && spoken == L"Field appearance mo_ff5_p002_c00",
+            "a drawn named character in the resident cutscene pool qualifies");
+    puppet_texture.value = L"sactx-64x64-Uncompressed-MO_FF5_P004_C00-12345678";
+    require(!read(), "a character-keyed slot still needs the speaker's actual rendered costume");
+
+    current_map = 93;
+    battle_script.value = L"sc_e_0052_1";
+    id.value = L"E0052_00_093_a_16";
+    require(read() && spoken == L"Field appearance mo_ff5_p001_c00",
+            "the logged Bartz dialogue describes the drawn player using the native tag");
+    residents.clear();
+    residents[6] = &player_actor;
+    put(controller, "player", nullptr);
+    require(read(), "Bartz's alternate native actor identity has the same exact field art");
+    put(interpreter, "isFieldScript", nullptr);
+    require(!read(), "party dialogue rejects a visible page without an active field script");
+    put(interpreter, "isFieldScript", reinterpret_cast<void*>(1));
+    transition = true;
+    require(!read(), "party dialogue stays quiet during a native transition");
+    transition = false;
+    id.value = L"E0052_00_093_a_15";
+    put(property, "entityId", reinterpret_cast<void*>(3));
+    renderer.visible = true;
+    texture.value = L"sactx-64x64-Uncompressed-MO_FF5_N016_C00-12345678";
+    require(read() && spoken == L"Field appearance mo_ff5_n016_c00",
+            "the adjacent Cid page keeps its exact existing NPC description");
+
     check_effect_cues();
     std::puts("Dialogue appearance checks passed");
 }
