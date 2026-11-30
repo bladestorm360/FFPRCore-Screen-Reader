@@ -83,7 +83,7 @@ bool physical_witnesses(const std::vector<policy::Vertex>& graph){
 // native comparison, independent of the shipped layout-effect descriptions.
 bool directions(const char* label, journey::Node& node, int target_map, int id, baked::ObjType type,
                 bool needs_shelf, double& slowest, int occupied_shelf = -1,
-                std::initializer_list<std::pair<int,int>> needed = {}) {
+                std::initializer_list<std::pair<int,int>> needed = {}, bool shifted_maze_prop = false) {
  const auto& objects=baked::grids(*baked::submap_by_map_id(target_map)).objects;
  const auto target=std::find_if(objects.begin(),objects.end(),[&](const auto& o){return o.type==type&&o.entity_id()==id;});
  if(target==objects.end())return false;
@@ -96,6 +96,7 @@ bool directions(const char* label, journey::Node& node, int target_map, int id, 
  std::set<std::wstring> visited;
  Pending pending;
  int shelves=0;
+ bool captured_maze=false;
  const auto start_actions=node.actions.size();
  std::printf("Backslash %s:",label);
  for(int hop=0;hop<30&&visited.insert(journey::identity(node)).second;++hop){
@@ -103,6 +104,15 @@ bool directions(const char* label, journey::Node& node, int target_map, int id, 
   snapshot.goal=goal;snapshot.kind=kind;snapshot.pending=pending;
   if(hop==0&&occupied_shelf>=0)for(auto& actor:snapshot.obstacles)
    if(actor.id==occupied_shelf&&actor.cell==node.state.at)actor.trigger=false;
+  if(shifted_maze_prop&&node.map==281){
+   const auto prop=std::find_if(snapshot.obstacles.begin(),snapshot.obstacles.end(),[](const auto& actor){
+    return actor.id==21&&actor.type==int(baked::ObjType::Entity)&&actor.cell.x<0;
+   });
+   if(prop!=snapshot.obstacles.end()){
+    ++prop->cell.y; // A captured off-map book prop need not occupy its baked pose.
+    captured_maze=true;
+   }
+  }
   const auto began=std::chrono::steady_clock::now();
   const auto route=plan_snapshot(snapshot);
   slowest=std::max(slowest,std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-began).count());
@@ -138,7 +148,7 @@ bool directions(const char* label, journey::Node& node, int target_map, int id, 
    for(const auto& prerequisite:needed)if(std::find(node.actions.begin()+start_actions,node.actions.end(),prerequisite)==node.actions.end()){
     std::printf("FAIL %s missing prerequisite %d/%d\n",label,prerequisite.first,prerequisite.second);return false;
    }
-   return !needs_shelf||shelves>0;
+   return (!needs_shelf||shelves>0)&&(!shifted_maze_prop||captured_maze);
   }
   if(!actual||!route.pending.valid||route.pending.goal.map_id!=goal.map_id||route.pending.goal.entity_id!=goal.entity_id){
    std::printf(" FAIL %d no matching action: %ls\n",node.map,route.path.description.c_str());return false;
@@ -206,6 +216,15 @@ bool backslash_witnesses() {
                     {{279,4},{278,17},{283,7}});
  auto before_mid=library_at(281,1,{48,163,396,397});
  pass &= directions("lower maze before Mid",before_mid,282,9,baked::ObjType::SavePoint,true,slowest);
+ auto b3=library_at(281,1,{48,49,50,53,163,396});
+ auto shelf=b3;
+ pass &= directions("B3 entry to examined shelf with displaced prop",shelf,281,16,baked::ObjType::Entity,true,slowest,-1,
+                    {{281,13}},true);
+ pass &= directions("B3 entry to save point with displaced prop",b3,282,9,baked::ObjType::SavePoint,true,slowest,-1,
+                    {{281,13},{281,15},{281,14}},true);
+ auto arrival=library_at(280,1,{48,49,50,53,163,396});
+ pass &= directions("B3 handoff from passage through to save point",arrival,282,9,baked::ObjType::SavePoint,true,slowest,-1,
+                    {{277,30},{281,13},{281,15},{281,14}},true);
  std::printf("Backslash fixtures: maximum worker planning %.3f ms; owner%d\n",slowest,fixture::wrong_owner.load());
  return pass;
 }

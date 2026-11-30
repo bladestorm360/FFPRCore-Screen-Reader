@@ -83,6 +83,20 @@ bool matches(const NativeObstacle& raw, const baked::Object& object, int type) {
         raw.raw_name == baked::object_identifier(object);
 }
 
+const NativeObstacle* maze_actor(const RouteSnapshot& view, const baked::Object& object) {
+    if (view.map_id != 281) return nullptr;
+    for (const auto& raw : view.obstacles)
+        if (raw.enabled && raw.applies && matches(raw, object, int(object.type))) return &raw;
+    return nullptr;
+}
+
+baked::Object at_cell(baked::Object object, Cell at) {
+    object.layer = static_cast<uint8_t>(at.layer);
+    object.tx = static_cast<int16_t>(at.x);
+    object.ty = static_cast<int16_t>(at.y);
+    return object;
+}
+
 struct Layout {
     uint32_t visible = 0, unpowered = 0;
 };
@@ -100,6 +114,7 @@ struct Leg {
     Phase phase;
     const Control* shelf = nullptr;
     const baked::Object* actor = nullptr;
+    Cell contact;
     Cell arrival;
 };
 
@@ -117,9 +132,10 @@ bool loaded_layout(const RouteSnapshot& snapshot, Node& node) {
             // Away from that exact contact, retain the observed power state.
             if (actor.type == ObjType::Event && !raw.trigger && raw.cell != node.at)
                 node.layout.unpowered |= bit;
-            // Native shelf position writes match the actors' logical baked
-            // cells, including the three explicit B1 return placements.
-            if (raw.cell != cell(actor)) return false;
+            // B3's layout scripts show and hide actors without moving
+            // them. Keep captured positions, including off-map book props.
+            // B1 has explicit placements and still requires their baked poses.
+            if (snapshot.map_id != 281 && raw.cell != cell(actor)) return false;
         }
     }
     return true;
@@ -182,8 +198,9 @@ NativeObstacle projected_actor(map_state::Resolver& state, const baked::Submap& 
 }
 
 struct Board {
+    struct Operation { const baked::Object* actor; const Control* control; Cell contact; };
     baked_route::Request movement;
-    std::vector<std::pair<const baked::Object*, const Control*>> operations;
+    std::vector<Operation> operations;
     baked_route::Reach reach;
 };
 
@@ -199,13 +216,16 @@ Board board(const Node& node, RouteSnapshot& view) {
                     return raw.trigger && raw.enabled && raw.applies && raw.cell == cell(object) &&
                         matches(raw, object, int(ObjType::Event));
                 });
-            if (usable) result.operations.emplace_back(&object, nullptr);
+            if (usable) result.operations.push_back({&object, nullptr, cell(object)});
         }
         if (!layout_actor(node.map, object)) continue;
         const auto bit = actor_bit(object.entity_id());
         if (!((node.layout.visible & ~node.layout.unpowered) & bit)) continue;
+        const auto* seen = maze_actor(view, object);
+        const auto contact = seen ? seen->cell : cell(object);
+        if (contact.layer < 0 || contact.layer > 2 || !baked::in_bounds(grid, contact.x, contact.y)) continue;
         for (const auto& shelf : controls) if (shelf.map == node.map && shelf.actor == object.entity_id())
-            result.operations.emplace_back(&object, &shelf);
+            result.operations.push_back({&object, &shelf, contact});
     }
     const auto live = live_blockers(sm, grid, {});
     result.movement = walk_request(sm, node.at);
@@ -213,10 +233,10 @@ Board board(const Node& node, RouteSnapshot& view) {
     result.movement.directional = live.directional;
     result.movement.live_hazards = result.movement.live_traps = true;
     result.movement.hazards = live.triggers;
-    for (const auto& [actor, control] : result.operations) {
+    for (const auto& [actor, control, contact] : result.operations) {
         // Even if power is off while standing here, treat re-entry as a
         // separate operation. No other walking leg can cross the rearmed tile.
-        if (control && actor->type == ObjType::Event && cell(*actor) == node.at)
+        if (control && actor->type == ObjType::Event && contact == node.at)
             result.movement.hazards.push_back(node.at);
     }
     result.movement.traps = live.traps;
@@ -243,8 +263,9 @@ RouteSnapshot view_after_action(const RouteSnapshot& origin, const Node& node) {
         if (layout_actor(node.map, object)) {
             const auto bit = actor_bit(object.entity_id());
             if (!(node.layout.visible & bit)) continue;
-            auto raw = projected_actor(view.state, sm, object, cell(object));
-            raw.trigger = raw.trigger && !(node.layout.unpowered & bit);
+            const auto* seen = node.loaded ? maze_actor(origin, object) : nullptr;
+            auto raw = seen ? *seen : projected_actor(view.state, sm, object, cell(object));
+            raw.trigger = baked_route::step_event(object) && !(node.layout.unpowered & bit);
             view.obstacles.push_back(std::move(raw));
         } else if (!node.loaded && view.state.active(sm, object, true)) {
             switch (object.type) {
@@ -277,15 +298,24 @@ bool reaches_goal(const RouteSnapshot& origin, const Node& node, const Board& bo
         origin.kind == TargetKind::Transition ? GoalKind::Transition :
         origin.kind == TargetKind::Infer ? GoalKind::Infer : GoalKind::Spot;
     const baked::Object* actor = nullptr;
+    baked::Object observed_actor{};
     if (goal.entity_id >= 0) for (const auto& object : grid.objects) {
-        if (object.entity_id() != goal.entity_id || object.layer != goal.cell.layer ||
+        if (object.entity_id() != goal.entity_id ||
             (!goal.raw_name.empty() && baked::object_identifier(object) != goal.raw_name)) continue;
-        if (layout_actor(node.map, object)) {
-            if (!(node.layout.visible & actor_bit(object.entity_id())) || cell(object) != goal.cell) continue;
-        } else if (!view.state.active(*movement.submap, object) || !object.contains(goal.cell.x, goal.cell.y)) continue;
         if (goal.object_type >= 0 && int(object.type) != goal.object_type && object.type != ObjType::Warp) continue;
         if (kind == GoalKind::Transition && !baked::transition_bits(object)) continue;
-        actor = &object;
+        if (layout_actor(node.map, object)) {
+            const auto* seen = maze_actor(view, object);
+            const auto contact = seen ? seen->cell : cell(object);
+            if (!(node.layout.visible & actor_bit(object.entity_id())) || contact != goal.cell ||
+                contact.layer < 0 || contact.layer > 2 || !baked::in_bounds(grid, contact.x, contact.y)) continue;
+            observed_actor = at_cell(object, contact);
+            actor = &observed_actor;
+        } else {
+            if (object.layer != goal.cell.layer || !view.state.active(*movement.submap, object) ||
+                !object.contains(goal.cell.x, goal.cell.y)) continue;
+            actor = &object;
+        }
         break;
     }
     if (goal.entity_id >= 0 && !actor) return false;
@@ -321,13 +351,15 @@ std::optional<Leg> search(RouteSnapshot& origin, Node root) {
             if (node.first_leg >= 0) return first_legs[node.first_leg];
             return {}; // existing direct planner owns the actual destination route
         }
-        for (const auto& [actor, shelf] : current.operations) {
+        for (const auto& [actor, shelf, at] : current.operations) {
             if (planning_cancelled()) return {};
-            const auto at = cell(*actor);
             const bool examine = shelf && actor->type == ObjType::Entity;
             auto movement = current.movement;
             baked_route::Goals stances;
-            if (examine) stances = baked_route::goals_for(movement, at, GoalKind::Interact, actor);
+            if (examine) {
+                const auto contact = at_cell(*actor, at);
+                stances = baked_route::goals_for(movement, at, GoalKind::Interact, &contact);
+            }
             else stances.cells = {at};
             // The reviewed scripted staircases can occupy closed edge tiles,
             // just as ordinary GotoMap stairs do. Admit only the selected edge.
@@ -354,7 +386,7 @@ std::optional<Leg> search(RouteSnapshot& origin, Node root) {
                     phase.cells = std::move(cells);
                     if (examine) annotate_facing(phase, stances);
                     child.first_leg = static_cast<int>(first_legs.size());
-                    first_legs.push_back({std::move(phase), shelf, actor, child.at});
+                    first_legs.push_back({std::move(phase), shelf, actor, at, child.at});
                 }
                 enqueue(child);
             }
@@ -394,7 +426,7 @@ bool prepare_library_passage(RouteSnapshot& snapshot, PathInfo& path) {
         }
         phase.manual_after = true;
         if (examine) phase.arrival_interaction = route_progress::InteractionTarget{
-            cell(*leg->actor),
+            leg->contact,
             leg->actor->entity_id(), int(leg->actor->type), true};
     } else {
         next_map = leg->actor->a;

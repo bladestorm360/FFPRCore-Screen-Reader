@@ -1,5 +1,43 @@
 # Library ordinary-route fixture integration — source/focused Closed
 
+## November 30 continuing through B3 on arrival
+
+The owner's FFV log shows the route to the save point passing through
+the Library passage from map 280, then taking passage door 277/30 into
+the B3 maze. On arrival at (4,10) on map 281, Backslash and Autowalk
+reported a story gate to the original save point on map 282. The same
+capture still gave a four-step route to the first floor-contact
+bookshelf and treated the examined bookshelf as story-gated.
+
+The live B3 check now keeps each recognized actor's captured position.
+B3 shelf scripts change those actors' visibility while retaining their
+poses. A pose disagreement in a book prop can no longer invalidate the
+whole room. The worker retains observed collision as it considers shelf
+changes and uses the real contact tile for a floor trigger or examination.
+Unloaded B3 still uses the baked initializer, and requests capture the
+actors again after arrival and after each action.
+
+The regression starts at the logged B3 entry and also follows the same
+passage door with the save point selected. It exercises a deliberately
+displaced off-map book prop and requires the route to continue through
+both shelves and the book encounter. A separate request reaches the
+examined bookshelf identified in the log.
+
+All 11 Backslash replays and 18 geometry and native-operation checks
+pass. The Shift+G replay completes 525 episodes and 6,977 native
+operations. The bounded offline worker peaked at 24.164 ms with zero
+worker-native reads. The matching DLL contains 73 verified embedded
+resources. Receipts are under `build_check/library-b3-20261130/`.
+
+The isolated smoke test resolved all 47 exports. Defender reported no
+threats for the 22 exact payload files. Windows denied the exclusions
+query and the signing store had no code-signing certificate. The Steam
+FFV install matched all 22 scanned files and preserved 23 protected file
+states. The installed DLL SHA-256 is
+`1991b675e4940d0365d6a015c079c0e84aa277bc86d45b6e0db5ca160a228be4`.
+This build also delivers the first-visit routing verified below.
+In-game confirmation of the B3 continuation remains pending.
+
 ## November 30 first-visit Backslash directions
 
 Backslash now uses the Library shelf routing on the first visit and on
