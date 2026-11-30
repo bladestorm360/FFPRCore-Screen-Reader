@@ -125,6 +125,15 @@ public:
     std::vector<baked_route::Cell> route_positions(const baked::Submap& sm,const baked::Object& object);
     // Read only the already copied scenario bank; no native access on workers.
     std::optional<int> scenario_value(size_t index) const { return index < flags_.scenario.size() ? flags_.scenario[index] : std::nullopt; }
+    // A hypothetical floor load starts with fresh local state and must never
+    // inherit the loaded floor's observed groups or cached actor projections.
+    Resolver after_floor_load(int map_id, std::span<const std::pair<int, int>> scenario_updates) const {
+        auto flags = flags_;
+        flags.current_map_id = map_id;
+        flags.local.fill(0);
+        for (const auto& [index, value] : scenario_updates) flags.scenario.at(index) = value;
+        return Resolver(std::move(flags), records_);
+    }
     bool sunk_walse_tower_entrance(int source_map, int entity, int destination) const;
     std::optional<int> treasure_value(size_t index) const { return index < flags_.treasure.size() ? flags_.treasure[index] : std::nullopt; }
     uint64_t signature() const; // copied persistent state only; worker-safe

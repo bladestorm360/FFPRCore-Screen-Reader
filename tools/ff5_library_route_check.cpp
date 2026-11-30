@@ -6,6 +6,7 @@
 // Source-bearing comparison programs remain external to every Git tree.
 #define FFPR_LIBRARY_PRODUCTION_CHECK
 #include "ff5_library_policy_check.cpp"
+#include <chrono>
 namespace {
 int failures=0,cases=0;
 struct Witness {const char* name;int map,target_map,entity;std::vector<int> completed;bool gated;};
@@ -72,6 +73,123 @@ bool physical_witnesses(const std::vector<policy::Vertex>& graph){
  for(size_t i=0;i<witnesses.size();++i){++cases;if(found[i]<0)++failures;std::printf("Library native %s target%d/%d physical-operations%d\n",witnesses[i].name,witnesses[i].target_map,witnesses[i].entity,found[i]);}
  return failures==0;
 }
+
+// Keep one selected destination while simulating ordinary Backslash requests.
+// The actual first contact and its results are replayed with the external
+// native comparison, independent of the shipped layout-effect descriptions.
+bool directions(const char* label, journey::Node& node, int target_map, int id, baked::ObjType type,
+                bool needs_shelf, double& slowest, int occupied_shelf = -1) {
+ const auto& objects=baked::grids(*baked::submap_by_map_id(target_map)).objects;
+ const auto target=std::find_if(objects.begin(),objects.end(),[&](const auto& o){return o.type==type&&o.entity_id()==id;});
+ if(target==objects.end())return false;
+ const Cell target_cell{target->layer,target->tx,target->ty};
+ const auto kind=type==baked::ObjType::TreasureBox?TargetKind::Interact:
+                 baked::transition_bits(*target)?TargetKind::Transition:TargetKind::Spot;
+ MapGoal goal;
+ goal.map_id=target_map;goal.cell=target_cell;goal.entity_id=id;goal.examine=kind==TargetKind::Interact;
+ goal.raw_name=baked::object_identifier(*target);
+ std::set<std::wstring> visited;
+ Pending pending;
+ int shelves=0;
+ std::printf("Backslash %s:",label);
+ for(int hop=0;hop<30&&visited.insert(journey::identity(node)).second;++hop){
+  auto snapshot=journey::snapshot(node,{});
+  snapshot.goal=goal;snapshot.kind=kind;snapshot.pending=pending;
+  if(hop==0&&occupied_shelf>=0)for(auto& actor:snapshot.obstacles)
+   if(actor.id==occupied_shelf&&actor.cell==node.state.at)actor.trigger=false;
+  const auto began=std::chrono::steady_clock::now();
+  const auto route=plan_snapshot(snapshot);
+  slowest=std::max(slowest,std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-began).count());
+  if(!route.path.success||route.path.walk_phases.size()!=1||route.path.npc_approach){
+   std::printf(" FAIL %d L%d %d,%d: %ls / %ls\n",node.map,node.state.at.layer,node.state.at.x,node.state.at.y,
+               route.path.reason.c_str(),route.path.error.c_str());return false;
+  }
+  const auto& phase=route.path.walk_phases.front();
+  const auto ops=journey::operations(node);
+  const journey::Operation* actual=nullptr;
+  for(size_t i=1;i<phase.cells.size();++i){
+   const auto at=phase.cells[i];
+   for(const auto& op:ops)if(op.object&&(op.portal||baked_route::step_event(*op.object))&&
+      op.cell.layer==at.layer&&op.object->contains(at.x,at.y)){
+    if(i+1!=phase.cells.size())return false; // directions must stop at the first native step trigger
+    actual=&op;break;
+   }
+   if(actual)break;
+  }
+  if(phase.arrival_interaction&&phase.arrival_interaction->continue_route){
+   if(actual)return false;
+   for(const auto& op:ops)if(op.object&&op.id==phase.arrival_interaction->entity_id&&op.cell==phase.arrival_interaction->cell){actual=&op;break;}
+   if(!actual||!phase.manual_after||phase.arrival_direction<0)return false;
+  }
+  const auto end=phase.cells.back();
+  if(hop==0&&occupied_shelf>=0&&(!actual||actual->id!=occupied_shelf||
+      phase.cells.size()!=3||end!=node.state.at))return false;
+  if(!phase.manual_after&&node.map==target_map&&(!actual||actual->object==&*target)&&
+     (end==target_cell||(goal.examine&&baked_route::direction_towards(end,target_cell)==phase.arrival_direction&&
+                        std::abs(end.x-target_cell.x)+std::abs(end.y-target_cell.y)==1))){
+   node.state.at=end;
+   std::printf(" reached %d/%d via %d shelf actions\n",target_map,id,shelves);
+   return !needs_shelf||shelves>0;
+  }
+  if(!actual||!route.pending.valid||route.pending.goal.map_id!=goal.map_id||route.pending.goal.entity_id!=goal.entity_id){
+   std::printf(" FAIL %d no matching action: %ls\n",node.map,route.path.description.c_str());return false;
+  }
+  if(actual->portal){
+   const auto& receipt=route.pending.incoming_transition;
+   if(route.path.next_map_id!=actual->object->a||!receipt||receipt->entity_id!=actual->id)return false;
+  }else{
+   if(!phase.manual_after||phase.action_after.empty()||phase.action_before.size()||!route.path.warning.empty())return false;
+   if(node.map!=281||actual->id!=14)++shelves;
+  }
+  std::printf(" %d/%d",node.map,actual->id);
+  pending=route.pending;
+  if(!journey::apply(node,*actual,end))return false;
+ }
+ std::puts(" FAIL repeated layout or route limit");
+ return false;
+}
+
+journey::Node completed_library(int map, int point) {
+ journey::Node node;
+ node.state.flags.scenario.fill(0);node.state.flags.local.fill(0);node.state.flags.area.fill(0);
+ node.state.flags.global.fill(0);node.state.flags.treasure.fill(0);
+ for(int bit:{48,49,50,163})node.state.flags.scenario[bit]=1;
+ if(map==272){
+  node.map=map;node.state.flags.current_map_id=map;node.state.flags.current_area_id=28;
+  const auto* sm=baked::submap_by_map_id(map);
+  map_state::Resolver state(node.state.flags,fixture::records);
+  const auto* arrival=point_in(*sm,point,state);
+  if(!arrival)node.map=0;
+  else node.state.at={arrival->layer,arrival->tx,arrival->ty};
+  return node;
+ }
+ if(!journey::enter(node,map,point))node.map=0;
+ return node;
+}
+
+bool backslash_witnesses() {
+ double slowest=0;
+ bool pass=true;
+ auto exterior=completed_library(272,3);
+ auto upper=completed_library(275,1);
+ if(!exterior.map||!upper.map){std::puts("FAIL Library re-entry fixture");return false;}
+ // B1 return location from the gameplay log, with the reversible mechanism
+ // in the six-gate layout with the (10,12) floor contact and (8,7) bookcase.
+ for(int id:{9,10,15,20}){
+  const auto controls=journey::operations(upper);
+  const auto shelf=std::find_if(controls.begin(),controls.end(),[&](const auto& op){return op.id==id&&!op.portal;});
+  if(shelf==controls.end()||!journey::apply(upper,*shelf,shelf->cell)){
+   std::printf("FAIL B1 entry shelf fixture %d\n",id);return false;
+  }
+ }
+ upper.state.at={1,10,12};
+ pass &= directions("logged B1 return from occupied shelf",upper,275,2,baked::ObjType::GotoMap,true,slowest,14);
+ pass &= directions("exterior to encounter floor",exterior,276,5,baked::ObjType::TreasureBox,true,slowest);
+ pass &= directions("encounter floor to save point",exterior,282,9,baked::ObjType::SavePoint,true,slowest);
+ pass &= directions("deep return to exterior exit",exterior,275,2,baked::ObjType::GotoMap,true,slowest);
+ std::printf("Backslash fixtures: maximum worker planning %.3f ms; owner%d\n",slowest,fixture::wrong_owner.load());
+ return pass;
+}
 }
 int main(int argc,char**argv){
  using namespace field;using namespace baked_nav;std::setvbuf(stdout,nullptr,_IONBF,0);
@@ -89,6 +207,7 @@ int main(int argc,char**argv){
   std::puts("Diagnostic legacy hidden-cover override enabled on owned grids");
  }else if(argc!=1)return 2;
  for(const auto& spec:witnesses)witness(spec);
+ bool backslash=false;std::thread ordinary([&]{backslash=backslash_witnesses();});ordinary.join();
  int native_result=2;std::thread worker([&]{native_result=policy::compile(physical_witnesses);});worker.join();
- std::printf("FFV Library witnesses: %d cases, failures%d native%d owner%d\n",cases,failures,native_result,fixture::wrong_owner.load());return failures||native_result||fixture::wrong_owner?1:0;
+ std::printf("FFV Library witnesses: %d cases, failures%d backslash%d native%d owner%d\n",cases,failures,backslash,native_result,fixture::wrong_owner.load());return failures||!backslash||native_result||fixture::wrong_owner?1:0;
 }

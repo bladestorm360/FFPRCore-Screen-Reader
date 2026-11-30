@@ -1,5 +1,9 @@
 # Native FFPR durable memory
 
+**November 30 FFV Library directions.** Backslash keeps the selected
+destination while following the Library’s movable shelves after Mid.
+[Shelf routing and verification](docs/re/FF5_LIBRARY_WITNESSES_20261102.md#november-30-backslash-directions-after-mid).
+
 **November 30 FFV and FFVI terrain.** Alt+M reads the native world tile,
 local environment, or battle terrain. [Field, encounter, and battle sources
 and verification](docs/re/TERRAIN_20261130.md). [FFI–IV encounter audit](docs/re/TERRAIN_20261130.md#ffiiv-encounter-audit)

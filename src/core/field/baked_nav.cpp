@@ -4622,6 +4622,7 @@ struct Planned {
 #include "magnetic_cavern.inl"
 #include "lunar_whale_landing.inl"
 #include "fire_ship_passages.inl"
+#include "library_passages.inl"
 void annotate_selected_interaction(const RouteSnapshot& snapshot, PathInfo& path)
 {
     const auto& goal = snapshot.goal;
@@ -4776,6 +4777,9 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     } else if (snapshot.map_id == 160 && magnetic_cavern_target(snapshot.goal, snapshot.kind)) {
         prepare_magnetic_cavern_prefix(snapshot, result.path);
     } else if(vehicle_missing)result.path.reason=T(L"Destination is no longer available");
+    else if (snapshot.map_id != snapshot.goal.map_id && prepare_library_passage(snapshot, result.path)) {
+        // The first physical leg has been proved in the current shelf layout.
+    }
     else if (!route_to_goal(nullptr, nullptr, snapshot.goal, snapshot.kind, snapshot.name, result.path)) {
         result.path.reason = result.path.error = T(L"Navigation map data unavailable");
     }
@@ -4794,6 +4798,8 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     prepare_baron_gate_prefix(snapshot,result.path);
     prepare_pirate_cave_prefix(snapshot,result.path);
     prepare_fire_ship_prefix(snapshot, result.path);
+    if (snapshot.map_id == snapshot.goal.map_id && (!result.path.success || result.path.event_on_route))
+        prepare_library_passage(snapshot, result.path);
     if (snapshot.map_id == 1) prepare_magnetic_cavern_prefix(snapshot, result.path);
     annotate_selected_interaction(snapshot, result.path);
     if (waterfall_state == 0 && !result.path.success && result.path.reason.empty() &&

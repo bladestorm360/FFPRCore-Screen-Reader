@@ -1,5 +1,58 @@
 # Library ordinary-route fixture integration — source/focused Closed
 
+## November 30 Backslash directions after Mid
+
+The owner's FFV log at 674927.234 and 674931.234 reported `Story gated`
+from B1 layer 1 tile (10,12) to the exit at (8,12). The same visit
+reported a gate to the Ether chest, lower passages, and save point.
+The active shelf positions can close these routes again after Mid,
+regardless of the completed storyline.
+
+Ordinary directions with a destination selected in the Library now use
+the captured actors and the normal tile router to find the next shelf
+or doorway. A shelf can require stepping onto a tile or examining a
+bookcase. The directions end at that action and keep the original
+destination selected. After the movement or interaction, Backslash
+uses the newly observed layout. An occupied floor trigger can require
+stepping off and back on. The [native trigger lifetime](ARRIVALS_TRIGGER_POWER_20261029.md#power-is-current-native-state)
+explains when this contact rearms. The lower maze's book is reported
+as a battle prerequisite when it blocks the selected route.
+
+The worker compares the exact shelf effects and both scripted
+return-door flag resets against the route geometry. The search
+visits at most 192 layouts and arrival positions and respects normal
+route cancellation. It uses the existing
+navigation capture and introduces no native reads. The puzzle guide
+continues to use its own authored goals.
+
+Maps 276–281 and 283 have ordinary encounter sets in the FFV map
+master. The verified scope is the Library exterior and its connected
+interior maps after Mid. The native comparison data stays outside Git
+under `../tools/ff5_library_20261101/`. The replay uses the Backslash
+planner and applies interactions with that comparison data between
+requests.
+
+The four replays reach the B1 exit from the occupied shelf in the log,
+the Ether chest from the exterior, the save point from the encounter
+floor, and the B1 exit from the save point. Both scripted stair returns
+work and the destination is retained after each prerequisite. Maximum
+worker planning time was 5.166 ms in these throttled fixture replays,
+with zero worker-native reads. This measures offline planning time.
+The existing Shift+G check passes 525 complete episodes with 6,977
+native operations. Live player confirmation remains pending.
+
+The focused build verified 73 embedded resources. The isolated smoke
+test loaded the build and resolved all 47 exports. Defender reported no
+threats for the 22 exact payload files. Windows denied the exclusion
+query and the local signing store had no code-signing certificate.
+The Steam FFV installation matched all 22 scanned files and preserved
+23 protected file states. The installed DLL SHA-256 is
+`83efdee47bcc3bede29c75f04e874605aea13ecbfb362992f27e3eca58b7d600`.
+Receipts and the previous FFV DLL hash are in
+`build_check/library-backslash-20261130/`.
+
+## November 2 fixture integration
+
 The retained nine-witness test expected every destination to be directly
 reachable from PointIn1 plus permanent story flags. Five expectations were
 incompatible with the already-qualified native puzzle: unopened shelves block
