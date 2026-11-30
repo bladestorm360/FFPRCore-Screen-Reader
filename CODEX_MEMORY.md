@@ -2,7 +2,9 @@
 
 **November 30 FFV and FFVI terrain.** Alt+M reads the native world tile,
 local environment, or battle terrain. [Field, encounter, and battle sources
-and verification](docs/re/TERRAIN_20261130.md).
+and verification](docs/re/TERRAIN_20261130.md). [FFI–IV encounter audit](docs/re/TERRAIN_20261130.md#ffiiv-encounter-audit)
+finds world terrain differences in I and II, regional enemy pools in III and
+IV, and backdrop-dependent Geomancer in III.
 
 **November 30 FFV Castle Tycoon courtyard.** The doorway into Castle Tycoon
 1F is listed under Map Exits. [Native doorway evidence and verification](docs/re/FF5_EVENT_CONTACTS_20261106.md#november-30-castle-tycoon-courtyard-doorway).
