@@ -15,6 +15,7 @@ bool interception=true,focused=true;
 bool guide_active=false,choice_repeat=false,information=false,key_help=false;
 bool shop=false,shop_panel=false;
 bool text_input=false;
+int terrain_field_reads=0, terrain_battle_reads=0;
 struct Controller { void* player=reinterpret_cast<void*>(1); } controller;
 int keymap = 0;int modifier=0;
 std::string last_action;
@@ -37,6 +38,11 @@ bool alive(void*) { ++fixture::native_reads; return false; }
 void* get_component(void*, ref::Class&) { ++fixture::native_reads; return nullptr; }
 }
 namespace field::cache { void* get(ref::Class&) { ++fixture::native_reads; return &fixture::controller; } }
+namespace field::terrain {
+bool supported() { return true; }
+void announce_field() { ++fixture::terrain_field_reads; ++fixture::actions; }
+void announce_battle() { ++fixture::terrain_battle_reads; ++fixture::actions; }
+}
 namespace log_ { void write(const char*, ...) {} }
 namespace actions {
 bool defined(const char*) { return false; }
@@ -152,6 +158,14 @@ int main() {
                "only the selected navigation keymap dispatches its exact action");
     };
     using K = input::Key; using M = input::Mod;
+    using C = input::Context;
+    expect(fixture::execute(K::M,M::Alt,C::Field) && fixture::terrain_field_reads==1,
+           "Alt+M reports the field terrain");
+    expect(fixture::execute(K::M,M::Alt,C::Battle) && fixture::terrain_battle_reads==1,
+           "Alt+M reports the battle terrain");
+    expect(!fixture::execute(K::M,M::Alt,C::Global) && !fixture::execute(K::M,M::Ctrl,C::Field),
+           "neither menus nor the reserved Ctrl+M chord dispatch terrain");
+    binding(K::M,M::None,"Mod.AnnounceCurrentMap");
     for (int layout = 0; layout < 2; ++layout) {
         fixture::keymap = layout;
         binding(K::P, M::None, layout ? "Mod.AnnounceEntityOnly" : "Mod.NavigateToEntity");

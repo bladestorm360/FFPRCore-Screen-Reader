@@ -19,6 +19,7 @@
 #include "bindings.h"
 #include "../fieldnav/autowalk.h"
 #include "../field/object_cache.h"
+#include "../field/terrain.h"
 #include "../battle/battle.h"
 #include "../core.h"
 #include "../frame.h"
@@ -229,6 +230,12 @@ void initialize_bindings()
     reg(Key::Backslash, Mod::Alt, Context::Field, "Mod.ToggleEventGroupFilter", "Toggle event group filter");
     reg(Key::Backslash, Mod::CtrlShift, Context::Field, "Mod.ToggleStoryGateFilter", "Toggle story gate filter");
     reg(Key::M, Mod::None, Context::Global, "Mod.AnnounceCurrentMap", "Announce current map");
+    if (field::terrain::supported()) {
+        register_binding(Key::M, Mod::Alt, Context::Field, &field::terrain::announce_field,
+                         "Announce terrain");
+        register_binding(Key::M, Mod::Alt, Context::Battle, &field::terrain::announce_battle,
+                         "Announce terrain");
+    }
     register_binding(Key::Tab, Mod::None, Context::Global, &handle_tab_key, "Clear battle state fallback");
 
     // --- Global: V (movement state) ---

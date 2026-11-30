@@ -327,6 +327,7 @@ Checked in this order:
 | G | `Mod.AnnounceGilAmount` | Global |
 | H | `Mod.AnnounceCharacterStatus` | Global |
 | M | `Mod.AnnounceCurrentMap` | Global |
+| Alt+M | Announce terrain from the current field or battle, FFV and FFVI | Field, Battle |
 | Shift+M | `Mod.ToggleMapExitFilter` | Global |
 | Alt+Backslash | `Mod.ToggleEventGroupFilter`: persistent Navigation event grouping, default off; both keymaps | Field |
 | Tab | clears a stuck battle flag: if `BattleStateHelper.IsInBattle` and not `BattleStateHelper.IsBattleControllerAlive`, runs `BattleStateHelper.ForceClearBattleState` | Global |

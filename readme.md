@@ -100,6 +100,7 @@ Common commands in both layouts:
 
 - Backtick, above Tab: rescan the map.
 - Shift+M: toggle the map exit filter, grouping exits by destination on each floor and retaining the nearest usable exit per floor.
+- Alt+M (FFV and FFVI): announce the current terrain on world and local maps, or the battle terrain during combat.
 - Alt+Backslash: toggle the event group filter, grouping repeated triggers for the same event and preferring the closest reachable trigger. Also available under Navigation in the mod menu.
 - Ctrl+Shift+Backslash: toggle Hide story-gated destinations (default Off). Also under F8 > Navigation. This hides proven story barriers while keeping uncertain destinations and ordinary NPC obstructions. Visible story-gated destinations on your floor also give their straight-line bearing when highlighted or repeated with K or P.
 - Ctrl+arrow: teleport north, south, west or east of the selected destination, if Navigation / Teleport shortcuts is enabled (default off).
