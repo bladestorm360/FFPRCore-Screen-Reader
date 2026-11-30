@@ -36,6 +36,32 @@ def expected_placements(directory, baseline, coverage, title):
                 yield f"{kind} appearance {art}"
 
 
+def valid_party_bindings(title, actors, pages, catalog):
+    if actors is None and pages is None:
+        return True
+    if (title == "ff1" or not isinstance(actors, dict) or not isinstance(pages, dict) or not pages or
+            any(not key or type(value) is not int or not 1 <= value <= 64 for key, value in pages.items()) or
+            set(actors) != {str(value) for value in pages.values()}):
+        return False
+    for profile in actors.values():
+        if not isinstance(profile, dict):
+            return False
+        art = profile.get("art")
+        ids = profile.get("ids")
+        if (not isinstance(art, list) or not 1 <= len(art) <= 4 or
+                any(not isinstance(key, str) or f"Field appearance {key}" not in catalog for key in art)):
+            return False
+        if title == "ff3":
+            if ids is not None:
+                return False
+        elif (not isinstance(ids, list) or not 1 <= len(ids) <= 4 or
+              any(type(value) is not int or not 1 <= value <= 64 for value in ids)):
+            return False
+        if "shared" in profile and (title != "ff6" or profile["shared"] is not True):
+            return False
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("index_dir", type=Path, help="The external frozen artwork index directory")
@@ -56,9 +82,8 @@ def main():
         overrides = load(directory / "mod_text.json")
         bindings = shipped.pop("field_dialogue", None)
         party_pages = shipped.pop("field_party_dialogue", None)
-        if party_pages is not None and (title != "ff5" or not isinstance(party_pages, dict) or not party_pages or
-                                        any(not message or type(character) is not int or not 1 <= character <= 5
-                                            for message, character in party_pages.items())):
+        party_actors = shipped.pop("field_party_actors", None)
+        if not valid_party_bindings(title, party_actors, party_pages, shipped):
             print(f"{title} invalid party dialogue bindings")
             failures += 1
         if bindings is not None:

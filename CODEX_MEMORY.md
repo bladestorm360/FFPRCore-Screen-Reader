@@ -1,5 +1,10 @@
 # Native FFPR durable memory
 
+**November 30 party dialogue review.** I uses named party dialogue in
+FFII, FFIV, FFV and FFVI and also recognizes FFIII's named companions.
+FFI's field dialogue has no individually named party speakers.
+[All-six speaker and renderer evidence](docs/re/VISUAL_DESCRIPTIONS_20261119.md#november-30-party-speakers-across-the-series).
+
 **November 29 FFV party dialogue sprites.** I uses the current field page's
 native speaker ID and the matching rendered sprite from the player or the
 resident scene actors. [Bartz and Lenna regression evidence](docs/re/VISUAL_DESCRIPTIONS_20261119.md#november-29-ffv-party-speakers).

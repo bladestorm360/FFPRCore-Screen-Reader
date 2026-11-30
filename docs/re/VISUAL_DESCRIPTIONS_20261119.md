@@ -377,6 +377,41 @@ embedded resources.
 
 ## Direct and scripted dialogue appearance reader
 
+### November 30 party speakers across the series
+
+The local FFII, FFIV and FFVI logs identify field pages for Firion in Fynn
+(`E0089_02_043_a_17`), Cecil near the ending
+(`E0074_19_329_a_14`) and Locke after the moogle battle
+(`E0018_02_318_a_02`). None of those pages had a placed-actor binding.
+The game scripts stage their party speakers through their resident actor
+pools. FFIII also uses a separate companion puppet. The native comparison
+includes Sara's map 27 page `E0017_00_027_a_02`.
+
+The shared I reader first tries an established placed-actor binding. Its
+party lookup uses the current native field page, the owned player or actor
+pool, and the matching renderer's live art. It supports the visible variant
+when a character has multiple costumes, including Cecil's dark knight and
+paladin sprites. If a costume is shared by different FFVI characters, the
+reader requires the character-keyed resident actor or the exact slot from
+the native party lookup. A failed slot lookup leaves no result. FFIII's
+guest lookup reads only the companion and its staged counterpart. A hidden
+speaker or unresolved conflicting costumes leave the page silent on I.
+
+The installed message assets in all 12 languages agree on 191 FFII field
+pages, 104 FFIII companion pages, 1,246 FFIV pages, the 1,397 existing FFV
+pages and 1,411 FFVI pages. The FFII source also distinguishes Ricard's Thai
+story spelling from his status-screen spelling. FFI and the four permanent
+FFIII adventurers have no individually named field speaker pages. The first
+game keeps its existing NPC and scripted speaker reader. All 12 locales
+supply the corresponding costume descriptions.
+
+`tools/check_party_dialogue.py` regenerates and verifies the source-derived
+bindings from the external map and current localized message indexes.
+The production controller fixture covers the cited named pages, FFV's
+original witnesses, FFIV's conflicting costumes, and FFVI's same-art
+actors. The checks use no running game. Exact build and installation
+evidence is under `build_check/party-dialogue-all-20261130/`.
+
 ### November 29 FFV party speakers
 
 The FFV log records Cid's description immediately before and after Bartz's
@@ -390,7 +425,7 @@ and character-keyed resident actors in separate fields. The FFV build's
 On I, a visible scripted field page identifies Bartz, Lenna, Galuf,
 Faris or Krile through a table of 1,397 native message IDs. The generated
 table takes Bartz's canonical tag independently of his custom name.
-`tools/check_ff5_party_dialogue.py` verifies the same bindings in all twelve
+`tools/check_party_dialogue.py` verifies the same bindings in all twelve
 languages against the external field script and speaker indexes. The lookup
 uses the five existing localized field descriptions and requires the
 speaker's exact atlas on a currently visible renderer. It reads the player,

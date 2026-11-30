@@ -1,5 +1,6 @@
 // check-sources: json.cpp text.cpp
 #include <array>
+#include <cstddef>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
@@ -33,6 +34,8 @@ bool transition = false;
 bool fading = false;
 int current_map = 3;
 int actor_reads = 0;
+std::map<int, int> resident_slots;
+std::vector<void*> staged_slots;
 game::Id current_game = game::Id::FF1;
 std::wstring spoken;
 bool speech_interrupted = false;
@@ -96,7 +99,12 @@ int32_t Field::get()
     const auto it = offsets.find(name);
     return it != offsets.end() ? static_cast<int32_t>(it->second * sizeof(void*)) : -1;
 }
-il2cpp::Method* Method::get() { return nullptr; }
+il2cpp::Method* Method::get()
+{
+    const std::string_view method = name;
+    return method == "GetResidentPartyEntityId" || method == "GetPartyPuppetEntity"
+        ? reinterpret_cast<il2cpp::Method*>(this) : nullptr;
+}
 void* Method::ptr()
 {
     const std::string_view method = name;
@@ -105,6 +113,9 @@ void* Method::ptr()
     if (method == "IsFirstClock") return reinterpret_cast<void*>(+[](void*, const void*) { return first_clock; });
     if (method == "get_particleCount") return reinterpret_cast<void*>(+[](void*, const void*) { return particle_count; });
     if (method == "GetElapsedFrame") return reinterpret_cast<void*>(+[](void*, const void*) { return tile_frame; });
+    if (method == "GetPartyPuppetEntity") return reinterpret_cast<void*>(+[](void*, int slot, const void*) {
+        return staged_slots.at(static_cast<size_t>(slot));
+    });
     return reinterpret_cast<void*>(&sprite);
 }
 void* instance(Class& cls) { return std::string_view(cls.name) == "Integrator" ? battle_interpreter : manager; }
@@ -115,6 +126,17 @@ std::wstring rd_str_bounded(void* object, Field& field, size_t size)
     return text && text->value.size() <= size ? text->value : L"";
 }
 } // namespace ref
+namespace il2cpp {
+void* invoke_raw(Method* method, void*, void** args, int argc)
+{
+    require(method && argc == 1, "one exact boxed party identity lookup");
+    const auto slot = resident_slots.find(*static_cast<int*>(args[0]));
+    if (slot == resident_slots.end()) return nullptr;
+    static struct { std::array<std::byte, kObjectHeaderSize> header; int slot; } boxed;
+    boxed.slot = slot->second;
+    return &boxed;
+}
+}
 
 namespace field::r {
 ref::Class kFieldMap{"", "FieldMap"}, kFieldController{"Last.Map", "FieldController"};
@@ -937,6 +959,64 @@ int main()
     texture.value = L"sactx-64x64-Uncompressed-MO_FF5_N016_C00-12345678";
     require(read() && spoken == L"Field appearance mo_ff5_n016_c00",
             "the adjacent Cid page keeps its exact existing NPC description");
+
+    const auto load_party_page = [&](game::Id title, int map, const wchar_t* script_name, const wchar_t* page) {
+        current_game = title;
+        current_map = map;
+        battle_script.value = script_name;
+        id.value = page;
+        std::ifstream file("data/ff" + std::to_string(static_cast<int>(title)) + "/appearances.json", std::ios::binary);
+        require(json::parse(std::string(std::istreambuf_iterator<char>(file), {}), fixture_appearances),
+                "load the shipped speaker catalog for this title");
+    };
+    actors.clear();
+    residents.clear();
+    party = {&puppet};
+    put(controller, "player", &player_actor);
+    load_party_page(game::Id::FF2, 43, L"sc_e_0089_2", L"E0089_02_043_a_17");
+    player_texture.value = L"sactx-64x64-Uncompressed-MO_FF2_P001_C00-12345678";
+    require(read() && spoken == L"Field appearance mo_ff2_p001_c00", "FFII logged Firion line describes the visible party speaker");
+
+    load_party_page(game::Id::FF3, 27, L"sc_e_0017", L"E0017_00_027_a_02");
+    put(controller, "companionPuppetEntity", &puppet);
+    puppet_texture.value = L"sactx-64x64-Uncompressed-MO_FF3_N001_C00-12345678";
+    require(read() && spoken == L"Field appearance mo_ff3_n001_c00", "FFIII Sara can speak from the native companion puppet");
+    put(controller, "companionPuppetEntity", nullptr);
+    put(controller, "companionEntity", &puppet);
+    require(read(), "FFIII Sara can also speak while the ordinary companion is drawn");
+    puppet_renderer.visible = false;
+    require(!read(), "FFIII companion still requires a printed sprite");
+    puppet_renderer.visible = true;
+
+    load_party_page(game::Id::FF4, 329, L"sc_e_0074_19", L"E0074_19_329_a_14");
+    player_texture.value = L"sactx-64x64-Uncompressed-MO_FF4_P013_C00-12345678";
+    require(read() && spoken == L"Field appearance mo_ff4_p013_c00", "FFIV logged ending Cecil line chooses his drawn paladin art");
+    puppet_texture.value = L"sactx-64x64-Uncompressed-MO_FF4_P001_C00-12345678";
+    require(!read(), "two conflicting FFIV costumes without identity ownership cannot be assigned by proximity");
+    residents[13] = &player_actor;
+    require(read() && spoken == L"Field appearance mo_ff4_p013_c00", "a keyed FFIV actor takes precedence over a different costume");
+    residents.clear();
+    current_map = 342;
+    battle_script.value = L"sc_e_0001_1";
+    id.value = L"E0001_01_342_a_02";
+    player_renderer.visible = false;
+    require(read() && spoken == L"Field appearance mo_ff4_p001_c00", "FFIV opening Cecil line reads the drawn dark knight art");
+    player_renderer.visible = true;
+
+    load_party_page(game::Id::FF6, 318, L"sc_e_0018_2", L"E0018_02_318_a_02");
+    player_texture.value = L"sactx-64x64-Uncompressed-MO_FF6_P005-12345678";
+    puppet_texture.value = L"sactx-64x64-Uncompressed-MO_FF6_P002-12345678";
+    require(read() && spoken == L"Field appearance mo_ff6_p002", "FFVI logged Locke line selects his staged puppet");
+    current_map = 20;
+    battle_script.value = L"sc_e_0438_2";
+    id.value = L"E0438_02_020_a_01";
+    player_texture.value = puppet_texture.value = L"sactx-64x64-Uncompressed-MO_FF6_P011-12345678";
+    staged_slots = party;
+    require(!read(), "a failed FFVI identity lookup cannot substitute another actor with Mog's art");
+    resident_slots[11] = 0;
+    require(read() && spoken == L"Field appearance mo_ff6_p011", "a verified FFVI party slot may describe shared art");
+    puppet_renderer.visible = false;
+    require(!read(), "FFVI stays quiet when the exact Mog is hidden beside an identical visible sprite");
 
     check_effect_cues();
     std::puts("Dialogue appearance checks passed");
