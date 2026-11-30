@@ -21,30 +21,31 @@ constexpr uint32_t actor_mask(std::initializer_list<int> ids) {
 enum class Instruction { Shelves, BattleBook, FireSeal, StepBattle };
 struct Control {
     int map, actor;
+    std::wstring_view script;
     uint32_t hide, show;
     int flag_slot = -1, value = 0;
     Instruction instruction = Instruction::Shelves;
 };
 constexpr Control controls[]{
-    {275, 20, actor_mask({18,20}), 0, UpperPassage,1},
-    {275, 17, actor_mask({17,21}), actor_mask({9,22,23}), UpperShelves,0},
-    {275, 9, actor_mask({9,21,22,23}), actor_mask({10,17,24,25}), UpperShelves,1},
-    {275, 10, actor_mask({10,14,24,25}), actor_mask({15,21,22,23}), UpperShelves,0},
-    {275, 14, actor_mask({10,24,25}), actor_mask({15,21,22,23}), UpperShelves,0},
-    {275, 15, actor_mask({15,27,29}), actor_mask({14,16,24,25,26}), UpperShelves,1},
-    {275, 16, actor_mask({16,26}), actor_mask({15,27,29}), UpperShelves,0},
-    {275, 27, actor_mask({15,27,29}), actor_mask({14,16,24,25,26}), UpperShelves,1},
-    {275, 21, actor_mask({9,21,22,23}), actor_mask({10,17,24,25}), UpperShelves,1},
-    {277, 31, actor_mask({31}), 0, LowerPassage,1},
-    {278, 12, actor_mask({12}), actor_mask({13,15}), LowerStair,1},
-    {278, 13, actor_mask({13,15}), actor_mask({12}), LowerStair,0},
-    {278, 17, actor_mask({17}), 0, FireSealCleared,1, Instruction::FireSeal},
-    {279, 4, actor_mask({4,5}), 0, IfritWon,1, Instruction::BattleBook},
-    {281, 13, actor_mask({13,16,17,18}), actor_mask({15,19,20})},
-    {281, 16, actor_mask({13,16,17,18}), actor_mask({15,19,20})},
-    {281, 15, actor_mask({15,19,20}), actor_mask({16,17,18})},
-    {281, 14, actor_mask({14,21}), 0, -1,0, Instruction::BattleBook},
-    {283, 7, actor_mask({7,13,14}), actor_mask({1}), ByblosWon,1, Instruction::StepBattle},
+    {275, 20, L"sc_e_0220", actor_mask({18,20}), 0, UpperPassage,1},
+    {275, 17, L"sc_e_0220_1", actor_mask({17,21}), actor_mask({9,22,23}), UpperShelves,0},
+    {275, 9, L"sc_e_0220_2", actor_mask({9,21,22,23}), actor_mask({10,17,24,25}), UpperShelves,1},
+    {275, 10, L"sc_e_0220_3", actor_mask({10,14,24,25}), actor_mask({15,21,22,23}), UpperShelves,0},
+    {275, 14, L"sc_e_0220_4", actor_mask({10,24,25}), actor_mask({15,21,22,23}), UpperShelves,0},
+    {275, 15, L"sc_e_0220_5", actor_mask({15,27,29}), actor_mask({14,16,24,25,26}), UpperShelves,1},
+    {275, 16, L"sc_e_0220_6", actor_mask({16,26}), actor_mask({15,27,29}), UpperShelves,0},
+    {275, 27, L"sc_e_0220_7", actor_mask({15,27,29}), actor_mask({14,16,24,25,26}), UpperShelves,1},
+    {275, 21, L"sc_e_0220_8", actor_mask({9,21,22,23}), actor_mask({10,17,24,25}), UpperShelves,1},
+    {277, 31, L"sc_e_0221", actor_mask({31}), 0, LowerPassage,1},
+    {278, 12, L"sc_e_0222", actor_mask({12}), actor_mask({13,15}), LowerStair,1},
+    {278, 13, L"sc_e_0222_1", actor_mask({13,15}), actor_mask({12}), LowerStair,0},
+    {278, 17, L"sc_e_0430", actor_mask({17}), 0, FireSealCleared,1, Instruction::FireSeal},
+    {279, 4, L"sc_e_0049", actor_mask({4,5}), 0, IfritWon,1, Instruction::BattleBook},
+    {281, 13, L"sc_e_0223", actor_mask({13,16,17,18}), actor_mask({15,19,20})},
+    {281, 16, L"sc_e_0223_1", actor_mask({13,16,17,18}), actor_mask({15,19,20})},
+    {281, 15, L"sc_e_0223_2", actor_mask({15,19,20}), actor_mask({16,17,18})},
+    {281, 14, L"sc_e_0431", actor_mask({14,21}), 0, -1,0, Instruction::BattleBook},
+    {283, 7, L"sc_e_0050", actor_mask({7,13,14}), actor_mask({1}), ByblosWon,1, Instruction::StepBattle},
 };
 
 std::wstring_view shelf_group(int map) {
@@ -425,6 +426,7 @@ bool prepare_library_passage(RouteSnapshot& snapshot, PathInfo& path) {
             L"Follow the route to move the shelves, then wait."); break;
         }
         phase.manual_after = true;
+        phase.field_action_script = leg->shelf->script;
         if (examine) phase.arrival_interaction = route_progress::InteractionTarget{
             leg->contact,
             leg->actor->entity_id(), int(leg->actor->type), true};

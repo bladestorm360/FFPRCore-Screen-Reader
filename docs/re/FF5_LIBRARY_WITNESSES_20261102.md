@@ -1,5 +1,27 @@
 # Library ordinary-route fixture integration — source/focused Closed
 
+## November 30 B1 one-way return approach and shelf actions
+
+The owner's return-route log picked floor shelf 275/27 on the way to
+the world-map exit. Two walk attempts left the party at (18,8) on the
+ground floor. The ground face of the layer-switch tile at (18,9) is
+closed from the north. The same tile on the upper floor is open, which
+previously admitted the invalid approach into the route. The router
+excludes that exact edge, and preserves the other directions and the
+separate descent. The return replay uses the logged start and the
+actual exterior world-map exit.
+
+The 12 Backslash episodes and 18 geometry and native-operation checks
+pass. The corrected return reaches the world-map exit through four
+shelf actions. The independent Shift+G check passes all 525 episodes
+and 6,977 native operations. Peak planning was 26.736 ms in the bounded
+offline build fixture, with zero worker-native reads. The earlier
+targeted replay peaked at 22.791 ms. These are worker timings.
+
+The route also carries the asset for its required shelf action so
+Autowalk can continue on the same floor. See the [native shelf action
+handoff](AUTOWALK.md#november-30-library-bookshelf-continuation).
+
 ## November 30 continuing through B3 on arrival
 
 The owner's FFV log shows the route to the save point passing through
@@ -36,7 +58,9 @@ FFV install matched all 22 scanned files and preserved 23 protected file
 states. The installed DLL SHA-256 is
 `1991b675e4940d0365d6a015c079c0e84aa277bc86d45b6e0db5ca160a228be4`.
 This build also delivers the first-visit routing verified below.
-In-game confirmation of the B3 continuation remains pending.
+The subsequent owner's log gives the correct next B3 shelf at
+681505.468 and reaches the save-room map by 681667.203. Its later
+Autowalk stops are covered by the bookshelf continuation fix above.
 
 ## November 30 first-visit Backslash directions
 

@@ -3,6 +3,9 @@
 **November 30 FFV Library directions.** Backslash keeps the selected
 destination through the Library’s movable shelves before and after Mid.
 Shift+G guides the full puzzle. [B3 arrival and shelf routing verification](docs/re/FF5_LIBRARY_WITNESSES_20261102.md#november-30-continuing-through-b3-on-arrival).
+Autowalk continues after the Library shelves finish moving. [Native action
+handoff](docs/re/AUTOWALK.md#november-30-library-bookshelf-continuation) and
+[B1 return route](docs/re/FF5_LIBRARY_WITNESSES_20261102.md#november-30-b1-one-way-return-approach-and-shelf-actions).
 
 **November 30 FFV and FFVI terrain.** Alt+M reads the native world tile,
 local environment, or battle terrain. [Field, encounter, and battle sources

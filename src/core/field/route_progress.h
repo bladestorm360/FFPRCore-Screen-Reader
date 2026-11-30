@@ -1,6 +1,7 @@
 #pragma once
 #include "baked_router.h"
 #include <string>
+#include <string_view>
 #include <optional>
 #include <vector>
 #include <algorithm>
@@ -44,6 +45,9 @@ struct Phase {
     std::vector<PrecisionPoint> precision;
     bool announce_arrival_facing = false; // a stand-on interaction needs its turn after the walking directions
     std::optional<InteractionTarget> arrival_interaction; // one verified native confirm at this phase's endpoint
+    // Exact, immutable asset name for a reviewed same-floor route action.
+    // The follower resumes from a fresh layout after the native script returns.
+    std::wstring_view field_action_script;
 };
 inline int steps(const Phase& phase) {
     if(!phase.precision.empty()) {

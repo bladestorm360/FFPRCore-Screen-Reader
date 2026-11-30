@@ -158,12 +158,25 @@ bool directions(const char* label, journey::Node& node, int target_map, int id, 
    if(route.path.next_map_id!=actual->object->a||!receipt||receipt->entity_id!=actual->id)return false;
   }else{
    if(!phase.manual_after||phase.action_after.empty()||phase.action_before.size()||!route.path.warning.empty())return false;
+   const auto* script=journey::script(node.map,actual->id);
+   if(*script&&phase.field_action_script!=script)return false;
    if(phase.action_after==T(L"Examine the bookcase to move the shelves.")||
       phase.action_after==T(L"Follow the route to move the shelves, then wait."))++shelves;
   }
   std::printf(" %d/%d",node.map,actual->id);
   pending=route.pending;
   if(!journey::apply(node,*actual,end))return false;
+  if(actual->portal&&node.map==272){
+   // The older campaign fixture stops at the exterior. Ordinary selections
+   // can continue from the actual stair landing to the world-map door.
+   const auto* room=baked::submap_by_map_id(272);
+   node.state.flags.current_map_id=272;
+   map_state::Resolver state(node.state.flags,fixture::records);
+   const auto* landing=point_in(*room,actual->object->b,state);
+   if(!landing)return false;
+   node.state.at={landing->layer,landing->tx,landing->ty};
+   node.state.entities=journey::base(node).entities;
+  }
  }
  std::puts(" FAIL repeated layout or route limit");
  return false;
@@ -225,6 +238,15 @@ bool backslash_witnesses() {
  auto arrival=library_at(280,1,{48,49,50,53,163,396});
  pass &= directions("B3 handoff from passage through to save point",arrival,282,9,baked::ObjType::SavePoint,true,slowest,-1,
                     {{277,30},{281,13},{281,15},{281,14}},true);
+ auto upper_return=library_at(275,2,{48,49,50,53,163,396});
+ upper_return.state.at={1,18,8};
+ baked_route::Request stair;
+ stair.submap=baked::submap_by_map_id(275);
+ const auto& grid=baked::grids(*stair.submap);
+ pass &= baked_route::layer_after(grid,1,18,9)==2 &&
+     !baked_route::edge_allowed(stair,grid,{1,18,8},{2,18,9}) &&
+     baked_route::edge_allowed(stair,grid,{2,18,9},{1,18,10});
+ pass &= directions("B1 blocked stair detour to world exit",upper_return,272,24,baked::ObjType::Warp,true,slowest);
  std::printf("Backslash fixtures: maximum worker planning %.3f ms; owner%d\n",slowest,fixture::wrong_owner.load());
  return pass;
 }

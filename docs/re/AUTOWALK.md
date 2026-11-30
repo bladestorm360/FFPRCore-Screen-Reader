@@ -1,5 +1,49 @@
 # Shared autowalk and simultaneous navigation, 2026-10-11
 
+## November 30 Library bookshelf continuation
+
+The owner's FFV log records the B3 floor shelf entering Event at
+681505.765. The walk dropped its onward leg before the field returned.
+Auto-interact confirmed the examined shelf at 681514.484. A later
+confirmation at 681671.625 hit the one-second route wait limit at
+681672.640, before the native Event started at 681673.625.
+
+Library route phases carry the exact native asset name from the reviewed
+control and the normal collision approach. For a step-on shelf, only the
+final verified movement arms the continuation. For an examined shelf,
+one native Confirm follows the existing identity, facing and stance
+checks. The queued Library action has three seconds to start, covering
+the observed two-second wait. A matching accepted native script can
+resume once from the next ready field snapshot. Manual input keeps its
+existing cancellation path on the input owner. The game owns the axis
+during the shelf handoff and no route capture or plan runs during it.
+
+The exact FFV script master resolves actors 13, 15 and 16 to their three
+B3 assets. The same existing script hook observes acceptance for other
+reviewed Library prerequisites. It checks the bounded native name only
+when a planned contact or a confirmed interaction is pending. FFV's
+`EventActionScript.RunScript` calls `EventProcedure.EventRunScript`
+before requesting its native state. The exact-build static comparison
+uses the existing FFV DLL SHA-256 `355bb0eccd3cf6a2cb70d48f2329379eb98d4b5085971d46985154a882dcfb17`.
+The source-bearing output and its extractor are outside Git in
+`../tools/ff5_library_20261101/autowalk_entry_trace.txt` and `.py`.
+
+The native-shaped checks cover a step-on shelf with Auto-interact off,
+one examined-shelf Confirm followed by a two-second queued start,
+native axis ownership during the wait, and an unrelated script that
+cannot resume the walk. They require one fresh route to the original
+save point after native readiness. The shared six-game Autowalk checks
+pass. In-game confirmation of the installed fix remains pending.
+
+The focused build verified 73 embedded resources. The smoke host loaded
+the DLL and resolved all 47 exports. Defender reported no threats for
+the 22 scanned payload files. Windows denied the exclusion query and
+the local signing store had no code-signing certificate. The Steam FFV
+installation matched all scanned files and preserved 23 protected file
+states. The installed DLL SHA-256 is
+`0b596eb35fc1135bb33330c015849274fcb3bd9b3bfb0146d808afcd19ff122f`.
+The receipts are under `build_check/library-autowalk-20261130/`.
+
 ## November 29 confirmed interaction stance after walking
 
 The owner's FFV log shows Auto-interact enabled at 573595.781 and a

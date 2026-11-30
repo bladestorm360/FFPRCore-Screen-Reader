@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <cwchar>
 #include "../src/core/text.h"
 #include "../src/core/fieldnav/autowalk.cpp"
 #include "../src/core/fieldnav/route_readout.cpp"
@@ -685,6 +686,108 @@ template<class Expect> void check_prerequisite_interaction(Expect expect)
     fixture::route_results.clear();
 }
 
+template<class Expect> void check_library_shelf_continuation(Expect expect)
+{
+    namespace walk = ffpr::fieldnav::autowalk;
+    using field::TargetKind;
+    fixture::game = game::Id::FF5;
+    fixture::map_id = 281;
+    fixture::ready = fixture::door_changes_state = fixture::controller.enabled = true;
+    fixture::auto_interact = fixture::transition_blocked = fixture::manual = false;
+    fixture::native = {};
+    fixture::confirm_starts_event = false; // Confirm queues the native coroutine.
+    fixture::map.observer = &fixture::interaction_observer;
+    fixture::interaction_observer.player = &fixture::player;
+    fixture::interaction_observer.candidate = &fixture::interactible;
+    fixture::interaction_observer.observing = true;
+    fixture::interactible = {15,5,1,true,true,false,{8,2,0}};
+    walk::o_run_script = &fixture::run_script;
+    const field::baked_nav::MapGoal destination{282, {1,5,8}};
+    const int confirms = fixture::interaction_calls;
+    int requested = fixture::requests;
+    auto accept = [](const wchar_t* name) {
+        fixture::ScriptName script{{}, static_cast<int32_t>(std::wcslen(name)), name};
+        walk::d_run_script(nullptr, &script, nullptr, nullptr);
+    };
+    auto native_returns = [&](bool resumes) {
+        fixture::transition_blocked = true;
+        walk::field_action_returned(281);
+        walk::input_updated();
+        expect(fixture::requests == requested, "A shelf cannot replan during the native return");
+        fixture::ready = true;
+        fixture::transition_blocked = false;
+        walk::input_updated();
+        walk::input_updated();
+        if (resumes) ++requested;
+        expect(fixture::requests == requested && (!resumes || fixture::last_requested.map_id == destination.map_id),
+            "Only the expected shelf script resumes once toward the selected save point");
+    };
+
+    field::PathInfo path;
+    path.success = true;
+    path.step_count = 1;
+    walk::Phase approach;
+    fixture::cell = {1,3,8};
+    approach.cells = {fixture::cell,{1,3,7}};
+    approach.manual_after = true;
+    approach.action_after = L"Follow the route to move the shelves, then wait.";
+    approach.field_action_script = L"sc_e_0223";
+    path.walk_phases = {approach};
+    walk::start(path, &destination, TargetKind::Spot);
+    const auto axis = walk::d_InputAxis(nullptr, nullptr);
+    expect(axis.y == 1 && !axis.x, "The step-on shelf receives the last native movement edge");
+    fixture::cell = {1,3,7};
+    accept(L"sc_e_0223");
+    expect(walk::field_action_started(true), "The accepted floor contact retains the walk at Event entry");
+    fixture::ready = false;
+    walk::input_updated();
+    expect(fixture::requests == requested && fixture::interaction_calls == confirms,
+        "A floor contact runs without Confirm or route work during the scene");
+    native_returns(true);
+
+    fixture::cell = {1,7,2};
+    fixture::auto_interact = true;
+    approach.cells = {fixture::cell};
+    approach.action_after = L"Examine the bookcase to move the shelves.";
+    approach.arrival_direction = 1;
+    approach.arrival_interaction = field::route_progress::InteractionTarget{{1,8,2},15,5,true};
+    approach.field_action_script = L"sc_e_0223_2";
+    path.step_count = 0;
+    path.walk_phases = {approach};
+    walk::start(path, &destination, TargetKind::Spot);
+    walk::d_InputAxis(nullptr, nullptr);
+    walk::d_search_interactions(&fixture::interaction_observer, nullptr);
+    walk::input_updated();
+    expect(fixture::interaction_calls == confirms + 1, "Auto-interact confirms the examined shelf once");
+    fixture::seconds += 2.; // The live return-side shelf queued its script for two seconds.
+    fixture::native = {1,0};
+    const auto game_axis = walk::d_InputAxis(nullptr, nullptr);
+    fixture::native = {};
+    walk::input_updated();
+    expect(walk::active() && game_axis.x == 1 && fixture::requests == requested &&
+        fixture::interaction_calls == confirms + 1, "A queued shelf keeps the route and lets the game own its axis");
+    accept(L"sc_e_0223_2");
+    expect(walk::field_action_started(true), "The examined shelf starts its native Event");
+    fixture::ready = false;
+    native_returns(true);
+
+    fixture::cell = {1,3,8};
+    path.walk_phases.front().cells = {fixture::cell,{1,3,7}};
+    path.walk_phases.front().arrival_interaction.reset();
+    path.walk_phases.front().field_action_script = L"sc_e_0223";
+    walk::start(path, &destination, TargetKind::Spot);
+    walk::d_InputAxis(nullptr, nullptr);
+    expect(walk::field_action_started(true), "An armed contact can wait for the script identity at Event entry");
+    accept(L"unrelated_event");
+    fixture::ready = false;
+    native_returns(false);
+    expect(!walk::active(), "An unrelated event cannot resume the planned shelf route");
+
+    walk::cancel();
+    fixture::auto_interact = false;
+    fixture::route_results.clear();
+}
+
 template<class Expect> void check_route_refresh(Expect expect)
 {
     namespace readout=ffpr::fieldnav::route_readout;
@@ -1076,6 +1179,7 @@ int main(){
  check_arrival_interaction(expect);
  check_interaction_after_last_step(expect);
  check_prerequisite_interaction(expect);
+ check_library_shelf_continuation(expect);
  check_door_continuation(expect);
  check_route_refresh(expect);
  std::printf("Autowalk native input, vehicle waits and route refresh: %d failures\n",failures);return failures?1:0;

@@ -123,6 +123,7 @@ struct InteractionArrival {
     double deadline;
     Result result;
     std::wstring instruction;
+    std::wstring_view field_action_script;
 };
 std::optional<InteractionArrival> g_interaction;
 std::optional<Cell> g_interaction_approach; // owned endpoint of the last verified walk edge
@@ -133,8 +134,16 @@ struct FieldActionWait {
     bool started = false;
     bool returned = false;
     std::wstring instruction;
+    std::wstring_view script;
+    bool script_accepted = false;
 };
 std::optional<FieldActionWait> g_field_action_wait;
+// FFV can queue a shelf action before the Event state owns the controller.
+// Controller input remains free during the handoff. No route work starts
+// until the exact script and the native return have both been observed.
+constexpr double kShelfStartSeconds = 3.;
+struct StepContact { std::wstring_view script; double deadline; };
+std::optional<StepContact> g_step_contact;
 struct ConfirmedPrerequisite {
     field::route_progress::InteractionTarget target;
     int direction;
@@ -151,6 +160,18 @@ bool walking_to_goal()
 {
     return g_active && g_has_goal && !g_interaction && !g_field_action_wait && !g_transition.waiting() &&
         g_vehicle_action == VehicleAction::None;
+}
+
+bool step_contact_pending()
+{
+    return g_step_contact && frame::now() < g_step_contact->deadline;
+}
+
+void wait_for_step_contact(std::wstring_view script, std::wstring instruction = {})
+{
+    g_field_action_wait = FieldActionWait{frame::now() + kShelfStartSeconds, false, false,
+        std::move(instruction), script};
+    g_step_contact.reset();
 }
 
 using OpenTrigger = void (*)(void*, int32_t, void*, int32_t, const void*);
@@ -180,7 +201,23 @@ using RunScript = bool (*)(void*, void*, void*, const void*);
 RunScript o_run_script = nullptr;
 bool d_run_script(void* self, void* name, void* callbacks, const void* mi)
 {
+    std::wstring_view expected;
+    if (name && frame::on_main_thread()) {
+        if (g_field_action_wait && !g_field_action_wait->returned) expected = g_field_action_wait->script;
+        else if (step_contact_pending()) expected = g_step_contact->script;
+    }
+    const bool shelf = !expected.empty() && hooks::guarded_r("Autowalk.ShelfScript", false, [&] {
+        return il2cpp::read_field<int32_t>(name, static_cast<int32_t>(il2cpp::kStringLengthOff)) ==
+            static_cast<int>(expected.size()) && ref::str(name) == expected;
+    });
+    const bool step_starts = shelf && !g_field_action_wait;
+    if (step_starts) wait_for_step_contact(expected);
+    const auto generation = shelf ? g_walk_generation : 0;
     const bool accepted = o_run_script(self, name, callbacks, mi);
+    if (shelf && generation == g_walk_generation && g_field_action_wait && g_field_action_wait->script == expected) {
+        if (accepted) g_field_action_wait->script_accepted = true;
+        else if (step_starts && !g_field_action_wait->started) g_field_action_wait.reset();
+    }
     const bool walk_open = accepted && name && frame::on_main_thread() && walking_to_goal() &&
         hooks::guarded_r("Autowalk.DoorScript", false, [&] {
             const auto length = il2cpp::read_field<int32_t>(name, static_cast<int32_t>(il2cpp::kStringLengthOff));
@@ -247,6 +284,7 @@ void begin(const field::PathInfo& path, bool speak_path=true)
         g_last_cell = path.walk_phases.front().cells.front();
     g_progress_at = frame::now();
     g_interaction_approach.reset();
+    g_step_contact.reset();
     if (!g_verify_interaction && path.walk_phases.size() == 1 &&
         path.walk_phases.front().cells.size() == 1 && path.walk_phases.front().arrival_interaction)
         g_interaction_approach = path.walk_phases.front().cells.front();
@@ -264,6 +302,7 @@ void begin(const field::PathInfo& path, bool speak_path=true)
 
 void retry_obstacle(std::wstring instruction={})
 {
+    g_step_contact.reset();
     if(!g_replan_needed && g_retry_at<frame::now())g_retry_at=frame::now();
     if(g_retry_until==0)g_retry_until=frame::now()+30.0;
     g_replan_needed=true;
@@ -297,7 +336,7 @@ void begin_interaction_arrival(const Step& step, void* player, const Cell& at)
         g_goal->map_id == g_map && g_entity_map == g_map && g_goal->entity_id == target.entity_id;
     g_interaction = InteractionArrival{target, at, step.face_direction,
         selected_here ? g_entity_identity : nullptr, nullptr, frame::now() + .25,
-        step.result, step.instruction};
+        step.result, step.instruction, step.field_action_script};
 }
 
 void check_interaction_arrival()
@@ -331,7 +370,9 @@ void check_interaction_arrival()
         // Arm continuation before confirming. Neither wait emits movement.
         if (!g_transition.begin(frame::now())) {
             g_last_prerequisite = ConfirmedPrerequisite{arrival.target, arrival.direction};
-            g_field_action_wait = FieldActionWait{frame::now() + 1., false, false, instruction};
+            const auto script = arrival.field_action_script;
+            g_field_action_wait = FieldActionWait{frame::now() + (script.empty() ? 1. : kShelfStartSeconds),
+                false, false, instruction, script};
         }
         g_interaction.reset();
     } else {
@@ -353,12 +394,15 @@ void d_search_interactions(void* observer, const void* mi)
 unity::Vec2 axis(unity::Vec2 native)
 {
     if (!g_active) return native;
+    // During a reviewed shelf handoff the axis is game-owned. The regular
+    // input owner still honours manual keys, controller input and cancellation.
+    if (g_field_action_wait && !g_field_action_wait->script.empty()) return native;
     if (std::fabs(native.x) > .1f || std::fabs(native.y) > .1f) {
         cancel(true); return native; // native remaps/touch input take immediate priority
     }
     if (g_transition.waiting()) return native;
     if (g_field_action_wait) return {};
-    if (!safe_context()) { cancel(); return native; }
+    if (!safe_context()) { if (!step_contact_pending()) cancel(); return native; }
     if (g_interaction) return {};
     if(g_planning || g_replan_needed)return {}; // release movement until a fresh route is published
     if (g_vehicle_action != VehicleAction::None) {
@@ -375,6 +419,7 @@ unity::Vec2 axis(unity::Vec2 native)
         }
     }
     if (!context_ok()) {
+        if (step_contact_pending()) return native;
         if (g_interaction_approach && frame::now() - g_progress_at <= 2.) return {};
         if (g_boundary_deadline > frame::now()) return {};
         if (g_has_goal && g_exit_approach && g_transition.begin(frame::now())) return native;
@@ -385,6 +430,7 @@ unity::Vec2 axis(unity::Vec2 native)
     if (pl && map && unity::alive(pl) && field::current_map_id() == g_map && !controller_ok(pl)
         && g_has_goal && g_exit_approach && g_transition.begin(frame::now())) return native;
     if (!pl || !map || !unity::alive(pl) || !controller_ok(pl) || field::current_map_id() != g_map) {
+        if (step_contact_pending()) return native;
         if (g_interaction_approach && frame::now() - g_progress_at <= 2.) return {};
         if (pl && map && field::current_map_id() == g_map && g_boundary_deadline > frame::now()) return {};
         cancel(); return native;
@@ -457,6 +503,8 @@ unity::Vec2 axis(unity::Vec2 native)
             return {};
         }
         g_exit_approach = step.goal_edge && !step.manual_endpoint && g_next_map > 0;
+        if (!step.field_action_script.empty() && !g_step_contact && g_has_goal)
+            g_step_contact = StepContact{step.field_action_script, frame::now() + kShelfStartSeconds};
         g_interaction_approach = step.interaction_approach && !g_verify_interaction ?
             std::optional<Cell>(step.next) : std::nullopt;
         if (step.vehicle_action == VehicleAction::WalkOn || step.vehicle_action == VehicleAction::WalkOff) {
@@ -504,6 +552,10 @@ unity::Vec2 axis(unity::Vec2 native)
     }
     if (step.interaction) {
         begin_interaction_arrival(step, pl, at);
+        return {};
+    }
+    if (step.result == Result::Action && step_contact_pending() && step.field_action_script == g_step_contact->script) {
+        wait_for_step_contact(step.field_action_script, step.instruction);
         return {};
     }
     const bool faced = step.face_direction >= 0 && field::face_player(pl, step.face_direction);
@@ -605,6 +657,7 @@ int install()
         g_interaction.reset();
         g_interaction_approach.reset();
         g_field_action_wait.reset();
+        g_step_contact.reset();
         g_last_prerequisite.reset();
         g_door_script_frame.reset();
     });
@@ -618,6 +671,7 @@ int install()
         g_interaction.reset();
         g_interaction_approach.reset();
         g_field_action_wait.reset();
+        g_step_contact.reset();
         g_last_prerequisite.reset();
         g_door_script_frame.reset();
     });
@@ -628,6 +682,7 @@ int install()
         g_interaction.reset();
         g_interaction_approach.reset();
         g_field_action_wait.reset();
+        g_step_contact.reset();
         g_last_prerequisite.reset();
         g_door_script_frame.reset();
         if (g_next_map > 0 && g_has_goal) {
@@ -668,6 +723,9 @@ bool following_guide() { return active() && !g_keep_destination; }
 bool field_action_started(bool scripted)
 {
     const auto script_frame = std::exchange(g_door_script_frame, std::nullopt);
+    // Event can be requested before or inside the exact script call. An
+    // armed final movement may suspend here, but only its script can resume.
+    if (scripted && step_contact_pending()) wait_for_step_contact(g_step_contact->script);
     if (g_field_action_wait && !g_field_action_wait->started) {
         g_field_action_wait->started = true;
         g_field_action_wait->deadline = frame::now() + 30.;
@@ -700,6 +758,7 @@ void cancel(bool announce)
     g_interaction.reset();
     g_interaction_approach.reset();
     g_field_action_wait.reset();
+    g_step_contact.reset();
     g_last_prerequisite.reset();
     g_door_script_frame.reset();
     g_vehicle_action = VehicleAction::None; g_key_action = -1; g_key_frame = 0; g_boundary_deadline = 0;
@@ -834,6 +893,9 @@ void input_updated()
             return;
         }
         if (!g_field_action_wait->returned || !context_ok()) return;
+        if (!g_field_action_wait->script.empty() && !g_field_action_wait->script_accepted) {
+            cancel(); ffpr::say(T(L"Autowalk stopped. Route changed.")); return;
+        }
         if (field::current_map_id() != g_map) { cancel(); return; }
         auto* player = field::player();
         if (!controller_ok(player) || ref::call<bool>(mIsMoving, player)) return;
@@ -927,6 +989,7 @@ void input_updated()
         return;
     }
     if (g_vehicle_action == VehicleAction::None && g_boundary_deadline <= frame::now() && (!context_ok() || !controller_ok(field::player()))) {
+        if (step_contact_pending()) return;
         if (!g_has_goal || !g_exit_approach || !g_transition.begin(frame::now())) cancel();
     }
 }

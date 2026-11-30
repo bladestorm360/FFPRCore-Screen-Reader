@@ -25,6 +25,7 @@ struct Step {
     std::optional<field::route_progress::InteractionTarget> interaction;
     bool manual_endpoint = false; // the walking edge does not start a map transition
     bool interaction_approach = false; // this edge reaches the named Confirm stance
+    std::wstring_view field_action_script;
 };
 struct PrecisionPosition {double x2=0,y2=0;};
 class Route {
@@ -102,6 +103,7 @@ public:
                 move.interaction_approach = move.goal_edge && p.arrival_interaction &&
                     (p.manual_after || phase_ + 1 == phases_.size());
                 move.manual_endpoint = move.goal_edge && (p.manual_after || move.interaction_approach);
+                if (move.goal_edge && !p.arrival_interaction) move.field_action_script = p.field_action_script;
                 return move;
             }
             if (p.wait_for_npc) return {Result::Wait, {}, 0, 0, p.action_after};
@@ -109,6 +111,7 @@ public:
                 Step arrival{p.manual_after ? Result::Action : Result::Arrived, at, 0, 0,
                     p.manual_after ? p.action_after : p.arrival_facing, false, p.arrival_direction};
                 arrival.interaction = p.arrival_interaction;
+                arrival.field_action_script = p.field_action_script;
                 return arrival;
             }
             ++phase_; cell_ = 0; action_done_ = false;
