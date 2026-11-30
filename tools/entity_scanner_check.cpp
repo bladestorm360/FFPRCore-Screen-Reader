@@ -179,7 +179,18 @@ std::wstring safe_event_label(const std::wstring&, const std::wstring&) { return
 std::wstring safe_event_label(const std::wstring& raw, const std::wstring& type, int map, int id, int native_type) {
     return fixture::real_event_labels?tested_safe_event_label(raw,type,map,id,native_type):L"Conversation";
 }
-std::wstring resolve_map_name(int map) { fixture::native();switch(map){case 144:return L"Falgabard";case 242:return L"Temple of Time";case 234:return L"Saronia Catacombs";case 269:return L"Sunken Cave";case 272:return fixture::selected_game==game::Id::FF5?L"Library of the Ancients":L"";default:return L"";} }
+std::wstring resolve_map_name(int map) {
+    fixture::native();
+    switch (map) {
+    case 72: return fixture::selected_game == game::Id::FF5 ? L"Castle Tycoon 1F" : L"";
+    case 144: return L"Falgabard";
+    case 242: return L"Temple of Time";
+    case 234: return L"Saronia Catacombs";
+    case 269: return L"Sunken Cave";
+    case 272: return fixture::selected_game == game::Id::FF5 ? L"Library of the Ancients" : L"";
+    default: return L"";
+    }
+}
 std::wstring resolve_item_name(int) { fixture::native(); return {}; }
 std::wstring current_map_asset_name() { fixture::native(); return {}; }
 std::wstring translate_entity_name(const std::wstring& name) { fixture::native(); return name; }

@@ -38,6 +38,7 @@ SPRINGS = {
 WIND_SHRINE_WARP = (5, 'Map_30041_8', 'entity_default', 72)
 MAP_ENTRANCES = {
     (5, 'Map_10010', 'entity_default', 266),
+    (5, 'Map_20050', 'entity_default', 167),
     (5, 'Map_30021_1', 'entity_default', 22),
 }
 

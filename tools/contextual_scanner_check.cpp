@@ -66,6 +66,14 @@ int main(int argc,char** argv){
     expect(native&&native->name==name&&published.size()==1&&published[0]->name==name,
            "Library entrance speaks the actual exit name on both producers");
    }
+   if(n==5&&map->first_map_id==70&&fixture::talk.id==167){
+    expect(expected_exit&&expected_exit->tx==32&&expected_exit->ty==23&&
+           expected_exit->a==72&&expected_exit->b==1,
+           "Tycoon courtyard doorway keeps its contact tile and 1F entrance");
+    const std::wstring_view name=L"Exit to Castle Tycoon 1F";
+    expect(native&&native->name==name&&published.size()==1&&published[0]->name==name,
+           "Tycoon doorway speaks the 1F exit name on both producers");
+   }
    if(failures!=prior_failures)std::printf("FF%d map %d entity %d: native kind %d destination %d, baked exit %d\n",
        n,map->first_map_id,source->entity_id(),native?int(native->kind):-1,native?native->dest_map_id:0,expected_exit?expected_exit->a:0);
    ++checked;if(transfer)++transfers;else ++mechanisms;

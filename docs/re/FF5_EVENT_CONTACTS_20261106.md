@@ -1,5 +1,36 @@
 # FFV cave routes, recovery springs, boss actors and job confirmation
 
+## November 30 Castle Tycoon courtyard doorway
+
+The FFV log at 664735.015–664735.031 and 664780.453–664780.468
+pairs “Scene trigger” with the courtyard's baked contact at (32, 23) on
+map 70. Native entity 167 runs script 1036. All six transfers in the
+doorway script enter Castle Tycoon 1F (map 72, PointIn 1). Five start
+story-dependent arrival scripts inside 1F. The exact review pins the
+doorway and those scripts while preserving the existing baked arrival.
+
+The existing scanner and other-floor list use the ordinary-travel bit
+to classify the entrance under Map Exits and speak “Exit to Castle
+Tycoon 1F” in English. The name uses the game's floor translation and
+the existing localized exit template. The focused change reuses the
+existing baked exit lookup, capture and publication work.
+
+The FFV collision round trip passed for all 655 submaps. Comparing
+the bake with the preceding checkpoint showed a single changed byte,
+the ordinary-travel flag on the existing contact. The contextual
+scanner passed 385 live and other-floor classifications, including
+the exact Tycoon label and arrival. The all-six source audit passed
+1,366 records and checked 12 locales. The focused build verified 73
+embedded resources and 9,312 native names. The isolated smoke host
+resolved all 47 proxy exports.
+
+Defender reported no threats on the 22 exact payload files. The
+exclusion query was denied by Windows and the local signing store had
+no code-signing certificates. The verified DLL SHA-256 was
+`fa3f53eb938c4cc7d80d3ebf99f0a91ed74a0b0856796f9d3867df8b2a8247d9`.
+Build and scan receipts are in `build_check/ff5-tycoon-courtyard-20261130/`.
+Gameplay confirmation remains pending.
+
 ## November 29 Library entrance and Storyline
 
 The FFV log at 578368.265 recorded a failed Storyline route from world map 1

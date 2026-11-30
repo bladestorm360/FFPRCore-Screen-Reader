@@ -6659,8 +6659,8 @@
     "id": 167,
     "raw": "屋内へ",
     "type": 2,
-    "label": "Scene trigger",
-    "reason": "script action; outcome withheld",
+    "label": "Map entrance",
+    "reason": "Castle Tycoon courtyard doorway always enters 1F at the same PointIn before any optional arrival scene",
     "trap_hint": false
   },
   {

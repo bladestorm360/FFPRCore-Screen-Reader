@@ -1,5 +1,8 @@
 # Native FFPR durable memory
 
+**November 30 FFV Castle Tycoon courtyard.** The doorway into Castle Tycoon
+1F is listed under Map Exits. [Native doorway evidence and verification](docs/re/FF5_EVENT_CONTACTS_20261106.md#november-30-castle-tycoon-courtyard-doorway).
+
 **November 30 party dialogue review.** I uses named party dialogue in
 FFII, FFIV, FFV and FFVI and also recognizes FFIII's named companions.
 FFI's field dialogue has no individually named party speakers.

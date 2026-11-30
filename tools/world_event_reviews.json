@@ -468,6 +468,49 @@
   },
   {
     "game": 5,
+    "submap": "Map_20050",
+    "group": "entity_default",
+    "id": 167,
+    "entity_id": 167,
+    "raw": "屋内へ",
+    "action_id": 2,
+    "script_id": 1036,
+    "script_name": "sc_20050_to_20051_1",
+    "script_sha256": "d6cbc309965e2b5027457ab20603fcbcc049f342c7458dd50655edbdd787b4c8",
+    "label": "Map entrance",
+    "reason": "Castle Tycoon courtyard doorway always enters 1F at the same PointIn before any optional arrival scene",
+    "review_grammar": "contextual_transfer",
+    "primary_transfer": [72, 1, "sc_e_0037"],
+    "continuations": [
+      {
+        "submap": "Map_20051_1",
+        "script": "sc_e_0037",
+        "body_sha256": "fb06982c64ce3c011ff7e244f7282e5e98e79a3fa5a124319f8ac4973a872417"
+      },
+      {
+        "submap": "Map_20051_1",
+        "script": "sc_e_0187",
+        "body_sha256": "6765a72edcfed113714e158c2c4049f0124013a38fa40790ba2c10484e94d41c"
+      },
+      {
+        "submap": "Map_20051_1",
+        "script": "sc_e_0188",
+        "body_sha256": "f4cfff5c4a7d492bf6a4455be15d3ea5a6024b7613dd6c827bc6ae225edff329"
+      },
+      {
+        "submap": "Map_20051_1",
+        "script": "sc_e_0424",
+        "body_sha256": "255a6c57392d9096bda76752b97ce2138d78431d4bd0f3e6c7a9ff53b1abf520"
+      },
+      {
+        "submap": "Map_20051_1",
+        "script": "sc_e_0126",
+        "body_sha256": "03134e373c1858b79aa9b6de8ff87fda44a81f7e15466f87234f0f1bf5ae65cc"
+      }
+    ]
+  },
+  {
+    "game": 5,
     "submap": "Map_20060",
     "group": "entity_default",
     "id": 98,
