@@ -93,9 +93,15 @@ bool face_player(void* player, int direction);
 /// the planned ID, cell, heading and optional exact live identity.
 void* autowalk_interaction_candidate(void* map, void* player, const void* observed_by, int direction,
     const route_progress::InteractionTarget& expected, const void* identity);
-/// Dispatch the same target action used by ordinary native field confirmation.
-/// The caller releases navigation before this call can enter a different phase.
-bool confirm_autowalk_interaction(void* player, void* candidate);
+/// FFV's keyboard/controller Confirm finds its own candidate after the player
+/// settles. The touch route controller still uses an observed exact candidate.
+bool install_ff5_autowalk_confirm();
+bool autowalk_uses_key_confirm(void* controller);
+bool autowalk_key_confirm_ready(void* player);
+/// Dispatch after releasing movement or arming continuation. FFV reports
+/// whether the native controller queued an event action for the planned actor.
+bool confirm_autowalk_interaction(void* map, void* controller, void* player, int direction,
+    const route_progress::InteractionTarget& expected, const void* identity, void* candidate);
 /// FFI_ScreenReaderMod.GetCurrentMapId: the current map id, or -1.
 int current_map_id();
 /// World positions of the current map's exits (for wall tones near exits).

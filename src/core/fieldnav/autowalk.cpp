@@ -320,7 +320,8 @@ void begin_interaction_arrival(const Step& step, void* player, const Cell& at)
 {
     g_interaction_approach.reset();
     const bool faced = step.face_direction >= 0 && field::face_player(player, step.face_direction);
-    if (!faced || !g_interact_hooked || !ui::prefs::auto_interact_enabled()) {
+    if (!faced || !ui::prefs::auto_interact_enabled() ||
+        (!g_interact_hooked && !field::autowalk_uses_key_confirm(field::player_controller()))) {
         finish_arrival(step.result, step.instruction, faced);
         return;
     }
@@ -353,33 +354,41 @@ void check_interaction_arrival()
         finish_arrival(arrival.result, arrival.instruction, true);
         return;
     }
-    // Only the native search, after turning, can authorize the action.
-    const auto* observed_by = std::exchange(arrival.observed_by, nullptr);
-    if (!observed_by) return;
-    auto* candidate = field::autowalk_interaction_candidate(map, player, observed_by, arrival.direction,
-        arrival.target, arrival.identity);
-    if (!candidate) return;
-    LOGF("[Autowalk] confirming route interaction map %d, actor %d at (%d,%d) L%d",
-        g_map, arrival.target.entity_id, arrival.target.cell.x, arrival.target.cell.y, arrival.target.cell.layer);
-    const auto result = arrival.result;
-    auto instruction = std::move(arrival.instruction);
-    const bool continue_route = g_has_goal && arrival.target.continue_route;
+    auto* controller = field::player_controller();
+    void* candidate = nullptr;
+    if (field::autowalk_uses_key_confirm(controller)) {
+        if (!field::autowalk_key_confirm_ready(player)) return;
+    } else {
+        // These native controllers still need an observation after the turn.
+        const auto* observed_by = std::exchange(arrival.observed_by, nullptr);
+        if (!observed_by) return;
+        candidate = field::autowalk_interaction_candidate(map, player, observed_by, arrival.direction,
+            arrival.target, arrival.identity);
+        if (!candidate) return;
+    }
+    auto action = std::move(arrival);
+    LOGF("[Autowalk] requesting route Confirm on map %d, actor %d at (%d,%d) L%d",
+        g_map, action.target.entity_id, action.target.cell.x, action.target.cell.y, action.target.cell.layer);
+    const bool continue_route = g_has_goal && action.target.continue_route;
     if (continue_route) {
         // The native call can request Event immediately, or change the map ID
         // inside its script with no separate ChangeMap state (ship elevators).
         // Arm continuation before confirming. Neither wait emits movement.
         if (!g_transition.begin(frame::now())) {
-            g_last_prerequisite = ConfirmedPrerequisite{arrival.target, arrival.direction};
-            const auto script = arrival.field_action_script;
+            g_last_prerequisite = ConfirmedPrerequisite{action.target, action.direction};
+            const auto script = action.field_action_script;
             g_field_action_wait = FieldActionWait{frame::now() + (script.empty() ? 1. : kShelfStartSeconds),
-                false, false, instruction, script};
+                false, false, action.instruction, script};
         }
         g_interaction.reset();
     } else {
         cancel(); // the selected target owns the final action
     }
-    if (!field::confirm_autowalk_interaction(player, candidate))
-        finish_arrival(result, std::move(instruction), true);
+    const auto generation = g_walk_generation;
+    const bool dispatched = field::confirm_autowalk_interaction(map, controller, player, action.direction,
+        action.target, action.identity, candidate);
+    if (!dispatched && generation == g_walk_generation && context_ok())
+        finish_arrival(action.result, std::move(action.instruction), true);
 }
 
 void d_search_interactions(void* observer, const void* mi)
@@ -630,6 +639,7 @@ int install()
     g_key_bird.left_scale=&fLeftScale;g_key_bird.right_scale=&fRightScale;
     g_hooked = mIsMoving.ptr() && hooks::attach(mInputAxis, &d_InputAxis, &o_InputAxis);
     g_interact_hooked = g_hooked && hooks::attach(mSearchInteractions, &d_search_interactions, &o_search_interactions);
+    const bool ff5_confirm_hooked = g_hooked && field::install_ff5_autowalk_confirm();
     const bool open_hooked = g_hooked && hooks::attach(mOpenTrigger, &d_open_trigger, &o_open_trigger);
     const bool script_hooked = g_hooked && game::in(game::kFF4|game::kFF5|game::kFF6) &&
         hooks::attach(mRunScript, &d_run_script, &o_run_script);
@@ -713,7 +723,7 @@ int install()
             return false;
         }, "Autowalk.Continue", 3600);
     });
-    return int(g_hooked) + int(g_interact_hooked) + int(open_hooked) + int(script_hooked);
+    return int(g_hooked) + int(g_interact_hooked) + int(ff5_confirm_hooked) + int(open_hooked) + int(script_hooked);
 }
 core::Install s_install{"Autowalk", &install, 120};
 }

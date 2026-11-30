@@ -1,5 +1,67 @@
 # Shared autowalk and simultaneous navigation, 2026-10-11
 
+## November 30 FFV field Confirm
+
+The owner's FFV log records the return from the Library's one-way shelf
+detour. Autowalk kept the world-map exit through two step-on bookshelf events.
+It attempted the examined B1 shelf, actor 21 on map 275 at 683684.359.
+The ordinary interaction cue followed. The log confirms Auto-interact was
+enabled. That build logged its call to the player helper before any native
+event receipt, so the cue and subsequent event do not establish how it started.
+The retained Karnak log does not contain a current unopened-chest attempt.
+
+FFV's keyboard and gamepad field Confirm run through
+`FieldPlayerKeyController.OnKeyDown` (RVA `0x7C5EE0`). It searches the
+current cell and forward positions through `IsExistInteractiveIconByPosition`
+(`0x7C4B00`). It checks player operation and requests the actual action
+through `EventProcedure.RequestEntityAction` (`0x8E3590`). That method
+creates and enqueues the field task, either directly or through
+`RequestActionTask` (`0x8E3360`). FFV's interactive actor getter
+`IntaractiveFieldEntity` (`0x34D680`) returns the same live object.
+The later `FieldPlayer.TakeAction`
+(`0xF017E0`) call is conditional on the action type. Calling that helper
+directly missed the normal task request for examined controls and treasure.
+The route-touch controller uses its exact `IInteractiveEntity` overload at
+`0x7CDA70`, which sends the same event request. All addresses are for the
+FFV binary SHA-256 recorded in the Library section below. The local extractor
+and trace are in `../tools/ff5_autointeract_20261129/confirm_dispatch_trace.py`
+and `.txt` outside Git.
+
+A settled keyboard/controller arrival now issues one normal Confirm. The
+native lookup is constrained to the planned actor's live identity where
+available, ID, type, tile, and layer. It also checks that the actor can
+act and any chest is still closed. A different current-cell result is
+cleared so FFV can look forward for the actual target. The visual marker
+for a zone passed on the way cannot veto or authorize this Confirm.
+Manual Confirm keeps the game's target priority. The route-touch path
+uses the fresh native observer's exact candidate. FFV logs the request
+and, separately, a returned native event action for the exact actor.
+
+The normal field input owner runs the check after checking manual input,
+field readiness, pose, and facing. The extra target filter exists only
+for the synchronous call and stores no game references after it. Outside
+the call both detours pass through. A rejected request retires the attempt
+without automatic repeats. Planned shelf continuation is armed first and
+still waits for the expected script to return. The native-input fixture
+covers an unrelated interaction seen while walking and at the stance,
+selected and guided unopened chests, native rejection, manual priority,
+the touch route, and continuation through an examined shelf that queues
+its action without a separate player-helper call. Gameplay and actual
+game-thread timing await user confirmation.
+
+The focused production build passed `autowalk_native_check`,
+`autowalk_check`, and all 18 Library route witnesses. It verified 73
+embedded resources. The smoke host loaded the exact DLL and resolved all
+47 exports. Defender reported no threats in the 22-file payload. Windows
+denied its exclusion query and no code-signing certificate was available.
+The installed Steam FFV payload matched all 22 scanned files and preserved
+23 protected file states. The installed DLL SHA-256 is
+`9f9dde8c88ea74b9ed5fa17b1b802ab2ad96a69e8e02866a544dd1bb2fc076e8`.
+The previous verified install is reproducible from commit
+`e098493b6a2faad46b689ffd039ce32e83d8d5c8` using its focused build
+and deployment procedure below. Receipts are under
+`build_check/ff5-confirm-20261130/`.
+
 ## November 30 Library bookshelf continuation
 
 The owner's FFV log records the B3 floor shelf entering Event at

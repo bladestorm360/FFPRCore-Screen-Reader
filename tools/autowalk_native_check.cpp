@@ -13,7 +13,7 @@
 #include "../src/core/input/input_passthrough.cpp"
 namespace fixture {
 struct Node { void* player=nullptr; void* controller=nullptr; bool enabled=true, airship=false, moving=false, up=false, down=false; float angle=0; unity::Vec2 cached{}; int mode=0;float acceleration=0,left_scale=1,right_scale=1;bool translation=false;
-    void* observer=nullptr; void* candidate=nullptr; bool observing=true; unity::Vec2 heading{}; };
+    void* observer=nullptr; void* candidate=nullptr; bool observing=true, moving_to_destination=false; unity::Vec2 heading{}; };
 Node player, controller, map, field_controller;
 Node interaction_observer, wrong_observer;
 struct Interactive { int id = 19, type = 5, floor = 1; bool active = true, actionable = true, opened = false; unity::Vec3 position{2,1,0}; };
@@ -21,6 +21,10 @@ Interactive interactible, wrong_interactible;
 bool auto_walk=true, auto_interact=false, request_pressed=false, face_available=true;
 std::function<void()> autowalk_setting_changed;
 int interaction_calls=0, guided_battle_returns=0;
+int confirm_keys=0, confirm_taps=0;
+void* same_cell_interaction=nullptr;
+void* forward_interaction=nullptr;
+bool native_accepts_confirm=true;
 bool guide_can_replan=false;
 bool dispatched_while_walking=false;
 void* dispatched_candidate=nullptr;
@@ -56,6 +60,7 @@ void open_trigger(void*, int32_t, void*, int32_t, const void*) { start_native_do
 bool run_script(void*, void*, void*, const void*) { return door_changes_state; }
 void step() { ++tick; seconds+=.016; }
 bool moving(void* o,const void*) { return static_cast<Node*>(o)->moving; }
+bool moving_to_destination(void* o,const void*) { return static_cast<Node*>(o)->moving_to_destination; }
 void look_at(void* self, unity::Vec2 heading, bool, const void*) {
     static_cast<Node*>(self)->heading = heading;
     facing = heading.y > 0 ? 0 : heading.x > 0 ? 1 : heading.y < 0 ? 2 : 3;
@@ -65,6 +70,31 @@ void take_action(void*, void* target, const void*) {
     dispatched_while_walking |= ffpr::fieldnav::autowalk::active();
     dispatched_candidate = target;
     if (confirm_starts_event) start_native_door(true);
+}
+void* request_entity_action(void*, void* target, const void*) {
+    if (!native_accepts_confirm) return nullptr;
+    // Bookshelves and chests queue their actions here. Some native event
+    // types need no later FieldPlayer.TakeAction call.
+    take_action(&player, target, nullptr);
+    return target;
+}
+bool find_confirm_target(void*, unity::Vec2 query, void** target, void*, const void*) {
+    *target = query.x == 0 ? same_cell_interaction : forward_interaction;
+    return *target != nullptr;
+}
+void confirm_key(void* owner, int key, const void*) {
+    if (key != 0 || player.moving_to_destination) return;
+    ++confirm_keys;
+    void* target = nullptr;
+    // The native current-cell search reads the out argument, independently
+    // of the Boolean used by its forward search.
+    field::d_find_confirm_target(owner, {0,0}, &target, nullptr, nullptr);
+    if (!target && !field::d_find_confirm_target(owner, {1,0}, &target, nullptr, nullptr)) return;
+    if (target) field::d_request_action(nullptr, target, nullptr);
+}
+void confirm_tap(void*, void* target, const void*) {
+    ++confirm_taps;
+    field::d_request_action(nullptr, target, nullptr);
 }
 void search_interactions(void*, const void*) {}
 float angle(void* o,const void*) { return static_cast<Node*>(o)->angle; }
@@ -97,6 +127,7 @@ bool Class::is(void* p){
  if(type=="FieldPlayerKeyAirshipController")return n->airship;
  if(type=="FieldPlayerKeyController")return !n->airship&&(n->mode==0||n->mode==6);
  if(type=="FieldPlayerTouchBaseController")return n->mode==1||n->mode==2||n->mode==4||n->mode==5;
+ if(type=="FieldPlayerTouchRouteMoveController")return n->mode==1;
  if(type=="FieldPlayerTouchAirshipController")return n->mode==5;
  if(type=="FieldPlayerKeyGroundBirdController")return n->mode==3;
  if(type=="FieldPlayerTouchGroundBirdController")return n->mode==4;
@@ -113,6 +144,10 @@ int32_t Field::get(){std::string n=name;if(n=="fieldPlayer"||n=="fieldPlayerEnti
  return -1;}
 void* Method::ptr(){std::string n=name;if(n=="get_IsMoving")return reinterpret_cast<void*>(&fixture::moving);if(n=="GetZAxisRotateBirdCamera")return reinterpret_cast<void*>(&fixture::angle);if(n=="OnTouchPadCallback")return reinterpret_cast<void*>(&fixture::touch);if(n=="OnKey")return reinterpret_cast<void*>(&fixture::on_key);if(n=="OnKeyUp")return reinterpret_cast<void*>(&fixture::on_key_up);
  if(n=="LookAt"&&fixture::face_available)return reinterpret_cast<void*>(&fixture::look_at);
+ if(n=="OnKeyDown")return reinterpret_cast<void*>(&fixture::confirm_key);
+ if(n=="get_IsMovingDestPosition")return reinterpret_cast<void*>(&fixture::moving_to_destination);
+ if(n=="IsExistInteractiveIconByPosition")return reinterpret_cast<void*>(&fixture::find_confirm_target);
+ if(n=="RequestEntityAction")return reinterpret_cast<void*>(&fixture::request_entity_action);
  if(n=="TakeAction")return reinterpret_cast<void*>(&fixture::take_action);
  return nullptr;}
 il2cpp::Method* Method::get(){return reinterpret_cast<il2cpp::Method*>(ptr());}
@@ -120,10 +155,21 @@ std::wstring rd_str(void*,Field&){return L"Action";}
 std::wstring str(void* name){return static_cast<fixture::ScriptName*>(name)->text;}
 void call_failed_note(const char*){std::abort();}
 }
+namespace il2cpp {
+Method* find_method_overload(Class*, const char*, int, Class*) { return reinterpret_cast<Method*>(&fixture::confirm_tap); }
+void* method_pointer(Method* method) { return reinterpret_cast<void*>(method); }
+}
+il2cpp::Class* ref::Class::get() { return nullptr; }
 namespace unity {bool alive(void*p){return p!=nullptr;}bool active_in_hierarchy(void*p){return p!=nullptr;}void*transform(void*p){return p;}
 Vec3 local_position(void* p){if(p==&fixture::interactible||p==&fixture::wrong_interactible)return static_cast<fixture::Interactive*>(p)->position;return fixture::position;}}
 namespace log_ {void write(const char*,...){} }
-namespace hooks {bool attach_raw(ref::Method&,void*,void**){return true;}void note_fault(const char*){std::abort();}}
+namespace hooks {
+bool attach_raw(ref::Method& method, void*, void** original) {
+    *original = method.ptr();
+    return true;
+}
+void note_fault(const char*){std::abort();}
+}
 namespace game {Id current(){return fixture::game;}}
 namespace frame {bool on_main_thread(){return true;}uint64_t count(){return fixture::tick;}double now(){return fixture::seconds;}void cancel_label(const char*){}int every_frame(Step fn,const char*,int){fixture::waits.push_back(std::move(fn));return 1;}}
 namespace frame {void after_seconds(double,Task fn,const char*){fixture::wall_checks.push_back(std::move(fn));}}
@@ -358,7 +404,7 @@ template<class Expect> void check_arrival_interaction(Expect expect)
 {
     namespace walk = ffpr::fieldnav::autowalk;
     using field::TargetKind;
-    fixture::game = game::Id::FF5;
+    fixture::game = game::Id::FF4;
     fixture::map_id = 270;
     fixture::ready = fixture::focus = true;
     fixture::controller = {};
@@ -691,6 +737,7 @@ template<class Expect> void check_library_shelf_continuation(Expect expect)
     namespace walk = ffpr::fieldnav::autowalk;
     using field::TargetKind;
     fixture::game = game::Id::FF5;
+    expect(field::install_ff5_autowalk_confirm(), "FFV attaches both ends of the native Confirm path");
     fixture::map_id = 281;
     fixture::ready = fixture::door_changes_state = fixture::controller.enabled = true;
     fixture::auto_interact = fixture::transition_blocked = fixture::manual = false;
@@ -701,6 +748,8 @@ template<class Expect> void check_library_shelf_continuation(Expect expect)
     fixture::interaction_observer.candidate = &fixture::interactible;
     fixture::interaction_observer.observing = true;
     fixture::interactible = {15,5,1,true,true,false,{8,2,0}};
+    fixture::same_cell_interaction = &fixture::wrong_interactible;
+    fixture::forward_interaction = &fixture::interactible;
     walk::o_run_script = &fixture::run_script;
     const field::baked_nav::MapGoal destination{282, {1,5,8}};
     const int confirms = fixture::interaction_calls;
@@ -756,9 +805,9 @@ template<class Expect> void check_library_shelf_continuation(Expect expect)
     path.walk_phases = {approach};
     walk::start(path, &destination, TargetKind::Spot);
     walk::d_InputAxis(nullptr, nullptr);
-    walk::d_search_interactions(&fixture::interaction_observer, nullptr);
     walk::input_updated();
-    expect(fixture::interaction_calls == confirms + 1, "Auto-interact confirms the examined shelf once");
+    expect(fixture::interaction_calls == confirms + 1 && fixture::dispatched_candidate == &fixture::interactible,
+        "Native Confirm reaches the examined shelf once despite an unrelated native candidate");
     fixture::seconds += 2.; // The live return-side shelf queued its script for two seconds.
     fixture::native = {1,0};
     const auto game_axis = walk::d_InputAxis(nullptr, nullptr);
@@ -786,6 +835,98 @@ template<class Expect> void check_library_shelf_continuation(Expect expect)
     walk::cancel();
     fixture::auto_interact = false;
     fixture::route_results.clear();
+}
+
+template<class Expect> void check_ff5_chest_confirm(Expect expect)
+{
+    namespace walk = ffpr::fieldnav::autowalk;
+    using field::TargetKind;
+    const int chest_type = int(field::baked::ObjType::TreasureBox);
+    fixture::game = game::Id::FF5;
+    fixture::map_id = 101;
+    fixture::interactible = {144,chest_type,2,true,true,false,{12,39,0}};
+    fixture::wrong_interactible = {22,5,2,true,true,false,{12,38,0}};
+    fixture::interaction_observer.candidate = &fixture::wrong_interactible;
+    fixture::ready = fixture::auto_interact = true;
+    fixture::selected_target = {};
+    field::baked_nav::MapGoal goal{fixture::map_id,{2,12,39}};
+    goal.entity_id = fixture::interactible.id;
+    goal.object_type = chest_type;
+    walk::Phase approach;
+    approach.cells = {{2,12,37},{2,12,38}};
+    approach.arrival_direction = 2;
+    approach.arrival_interaction = field::route_progress::InteractionTarget{{2,12,39},goal.entity_id,chest_type};
+    field::PathInfo path;
+    path.success = true;
+    path.step_count = 1;
+    path.walk_phases = {approach};
+    const auto arrive = [&](bool keep_destination) {
+        fixture::cell = approach.cells.front();
+        walk::start(path, &goal, TargetKind::Interact, {}, keep_destination);
+        const auto axis = walk::d_InputAxis(nullptr, nullptr);
+        const auto keys = fixture::confirm_keys;
+        walk::d_search_interactions(&fixture::interaction_observer, nullptr);
+        walk::input_updated();
+        expect(axis.y == -1 && fixture::confirm_keys == keys,
+            "Walking through an unrelated prompt leaves the route and native Confirm alone");
+        fixture::cell = approach.cells.back();
+        fixture::step();
+        walk::input_updated();
+    };
+    const auto calls = fixture::interaction_calls;
+    const auto keys = fixture::confirm_keys;
+    arrive(true);
+    fixture::player.moving_to_destination = true;
+    walk::input_updated();
+    expect(walk::active() && fixture::confirm_keys == keys, "Native destination movement must settle before Confirm");
+    fixture::player.moving_to_destination = false;
+    walk::input_updated();
+    walk::input_updated();
+    expect(fixture::confirm_keys == keys + 1 && fixture::interaction_calls == calls + 1 && !walk::active() &&
+        fixture::dispatched_candidate == &fixture::interactible,
+        "Native Confirm skips the unrelated same-cell target and opens the selected chest from the front");
+
+    arrive(false);
+    walk::input_updated();
+    expect(fixture::interaction_calls == calls + 2 && !walk::active(),
+        "A timed guide's chest uses the same native Confirm path");
+
+    fixture::native_accepts_confirm = false;
+    arrive(true);
+    const auto rejected = fixture::confirm_keys;
+    walk::input_updated();
+    walk::input_updated();
+    expect(fixture::confirm_keys == rejected + 1 && fixture::interaction_calls == calls + 2 && !walk::active(),
+        "An engine veto after an exact lookup still releases the walk and never retries automatically");
+    fixture::native_accepts_confirm = true;
+    fixture::forward_interaction = &fixture::wrong_interactible;
+    arrive(true);
+    walk::input_updated();
+    expect(fixture::interaction_calls == calls + 2 && !walk::active(),
+        "An unrelated actor cannot receive automatic Confirm when both native searches find it");
+    fixture::forward_interaction = &fixture::interactible;
+    fixture::interactible.opened = true;
+    arrive(true);
+    walk::input_updated();
+    expect(fixture::interaction_calls == calls + 2 && !walk::active(),
+        "FFV never sends another automatic action to an opened chest");
+    fixture::interactible.opened = false;
+
+    // Native input outside the single synchronous automatic call is untouched.
+    fixture::confirm_key(&fixture::controller, 0, nullptr);
+    expect(fixture::interaction_calls == calls + 3 && fixture::dispatched_candidate == &fixture::wrong_interactible,
+        "Manual Confirm still uses the game's normal current-cell priority");
+
+    fixture::controller.mode = 1;
+    arrive(true);
+    fixture::interaction_observer.candidate = &fixture::interactible;
+    walk::d_search_interactions(&fixture::interaction_observer, nullptr);
+    walk::input_updated();
+    expect(fixture::confirm_taps == 1 && fixture::interaction_calls == calls + 4 &&
+        fixture::dispatched_candidate == &fixture::interactible && !walk::active(),
+        "The exact observed chest follows the native touch route controller's action");
+    fixture::controller.mode = 0;
+    fixture::auto_interact = false;
 }
 
 template<class Expect> void check_route_refresh(Expect expect)
@@ -1180,6 +1321,7 @@ int main(){
  check_interaction_after_last_step(expect);
  check_prerequisite_interaction(expect);
  check_library_shelf_continuation(expect);
+ check_ff5_chest_confirm(expect);
  check_door_continuation(expect);
  check_route_refresh(expect);
  std::printf("Autowalk native input, vehicle waits and route refresh: %d failures\n",failures);return failures?1:0;

@@ -1,5 +1,9 @@
 # Native FFPR durable memory
 
+**November 30 FFV Auto-interact.** Selected actors and required controls
+use the native field Confirm and event queue at the settled stance.
+[Exact target and action verification](docs/re/AUTOWALK.md#november-30-ffv-field-confirm).
+
 **November 30 FFV Library directions.** Backslash keeps the selected
 destination through the Library’s movable shelves before and after Mid.
 Shift+G guides the full puzzle. [B3 arrival and shelf routing verification](docs/re/FF5_LIBRARY_WITNESSES_20261102.md#november-30-continuing-through-b3-on-arrival).
