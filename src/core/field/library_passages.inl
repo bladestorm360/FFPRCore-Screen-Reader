@@ -5,7 +5,8 @@ using baked_route::GoalKind;
 
 bool room(int map) { return map >= 272 && map <= 283; }
 
-constexpr std::array layout_flags{371, 395, 396, 397};
+enum LayoutFlag { LowerStair, UpperShelves, UpperPassage, LowerPassage, IfritWon, ByblosWon, FireSealCleared };
+constexpr std::array layout_flags{371, 395, 396, 397, 48, 49, 163};
 using LayoutFlags = std::array<std::pair<int, int>, layout_flags.size()>;
 constexpr uint32_t actor_bit(int id) { return uint32_t{1} << id; }
 constexpr uint32_t actor_mask(std::initializer_list<int> ids) {
@@ -15,30 +16,35 @@ constexpr uint32_t actor_mask(std::initializer_list<int> ids) {
 }
 
 // Effects retain only changes to the walkable layout and its entry flags.
-// The lower passage book is included as a manual battle prerequisite.
+// Native story contacts are included only where they physically open a route.
 // See FF5_LIBRARY_WITNESSES_20261102.md for the native comparison.
+enum class Instruction { Shelves, BattleBook, FireSeal, StepBattle };
 struct Control {
     int map, actor;
     uint32_t hide, show;
     int flag_slot = -1, value = 0;
+    Instruction instruction = Instruction::Shelves;
 };
 constexpr Control controls[]{
-    {275, 20, actor_mask({18,20}), 0, 2,1},
-    {275, 17, actor_mask({17,21}), actor_mask({9,22,23}), 1,0},
-    {275, 9, actor_mask({9,21,22,23}), actor_mask({10,17,24,25}), 1,1},
-    {275, 10, actor_mask({10,14,24,25}), actor_mask({15,21,22,23}), 1,0},
-    {275, 14, actor_mask({10,24,25}), actor_mask({15,21,22,23}), 1,0},
-    {275, 15, actor_mask({15,27,29}), actor_mask({14,16,24,25,26}), 1,1},
-    {275, 16, actor_mask({16,26}), actor_mask({15,27,29}), 1,0},
-    {275, 27, actor_mask({15,27,29}), actor_mask({14,16,24,25,26}), 1,1},
-    {275, 21, actor_mask({9,21,22,23}), actor_mask({10,17,24,25}), 1,1},
-    {277, 31, actor_mask({31}), 0, 3,1},
-    {278, 12, actor_mask({12}), actor_mask({13,15}), 0,1},
-    {278, 13, actor_mask({13,15}), actor_mask({12}), 0,0},
+    {275, 20, actor_mask({18,20}), 0, UpperPassage,1},
+    {275, 17, actor_mask({17,21}), actor_mask({9,22,23}), UpperShelves,0},
+    {275, 9, actor_mask({9,21,22,23}), actor_mask({10,17,24,25}), UpperShelves,1},
+    {275, 10, actor_mask({10,14,24,25}), actor_mask({15,21,22,23}), UpperShelves,0},
+    {275, 14, actor_mask({10,24,25}), actor_mask({15,21,22,23}), UpperShelves,0},
+    {275, 15, actor_mask({15,27,29}), actor_mask({14,16,24,25,26}), UpperShelves,1},
+    {275, 16, actor_mask({16,26}), actor_mask({15,27,29}), UpperShelves,0},
+    {275, 27, actor_mask({15,27,29}), actor_mask({14,16,24,25,26}), UpperShelves,1},
+    {275, 21, actor_mask({9,21,22,23}), actor_mask({10,17,24,25}), UpperShelves,1},
+    {277, 31, actor_mask({31}), 0, LowerPassage,1},
+    {278, 12, actor_mask({12}), actor_mask({13,15}), LowerStair,1},
+    {278, 13, actor_mask({13,15}), actor_mask({12}), LowerStair,0},
+    {278, 17, actor_mask({17}), 0, FireSealCleared,1, Instruction::FireSeal},
+    {279, 4, actor_mask({4,5}), 0, IfritWon,1, Instruction::BattleBook},
     {281, 13, actor_mask({13,16,17,18}), actor_mask({15,19,20})},
     {281, 16, actor_mask({13,16,17,18}), actor_mask({15,19,20})},
     {281, 15, actor_mask({15,19,20}), actor_mask({16,17,18})},
-    {281, 14, actor_mask({14,21}), 0},
+    {281, 14, actor_mask({14,21}), 0, -1,0, Instruction::BattleBook},
+    {283, 7, actor_mask({7,13,14}), actor_mask({1}), ByblosWon,1, Instruction::StepBattle},
 };
 
 std::wstring_view shelf_group(int map) {
@@ -51,11 +57,20 @@ std::wstring_view shelf_group(int map) {
     }
 }
 
-bool shelf_actor(int map, const baked::Object& actor) {
+bool layout_actor(int map, const baked::Object& actor) {
     const auto group = shelf_group(map);
     const auto actual_group = baked::str(actor.group);
+    if (map == 278 && actual_group == L"ev_e_0430")
+        return actor.type == ObjType::Event && actor.entity_id() == 17;
+    if (map == 279 && actual_group == L"ev_e_0049")
+        return actor.type == ObjType::Entity && (actor.entity_id() == 4 || actor.entity_id() == 5);
     if (map == 281 && actual_group == L"ev_e_0431")
         return actor.type == ObjType::Entity && (actor.entity_id() == 14 || actor.entity_id() == 21);
+    if (map == 283 && actual_group == L"ev_e_0050")
+        return (actor.type == ObjType::Event && actor.entity_id() == 7) ||
+            (actor.type == ObjType::Entity && (actor.entity_id() == 13 || actor.entity_id() == 14));
+    if (map == 283 && actual_group == L"ev_e_0051")
+        return actor.type == ObjType::NPC && actor.entity_id() == 1;
     return !group.empty() && actual_group == group &&
         actor.entity_id() > 0 && actor.entity_id() < 32 &&
         (actor.type == ObjType::Entity || actor.type == ObjType::Event);
@@ -93,7 +108,7 @@ struct Leg {
 // Later floor visits use the baked initializer and exact door receipts.
 bool loaded_layout(const RouteSnapshot& snapshot, Node& node) {
     for (const auto& actor : baked::grids(*snapshot.submap).objects) {
-        if (!shelf_actor(snapshot.map_id, actor)) continue;
+        if (!layout_actor(snapshot.map_id, actor)) continue;
         for (const auto& raw : snapshot.obstacles) {
             if (!matches(raw, actor, int(actor.type)) || !raw.applies || !raw.enabled) continue;
             const auto bit = actor_bit(actor.entity_id());
@@ -114,14 +129,18 @@ void apply(Node& node, const Control& shelf) {
     node.layout.visible = (node.layout.visible & ~shelf.hide) | shelf.show;
     node.layout.unpowered &= ~(shelf.hide | shelf.show);
     if (shelf.flag_slot >= 0) node.flags[shelf.flag_slot].second = shelf.value;
+    // The two scripted contacts move the party. The visible effects and
+    // settled landing come from the same native comparison as the guard flags.
+    if (shelf.flag_slot == FireSealCleared) node.at = {1,7,13};
+    if (shelf.flag_slot == ByblosWon) node.at = {1,5,10};
 }
 
 bool enter(Node& node, const baked::Object& door, const RouteSnapshot& origin) {
     if ((node.map == 276 || node.map == 278) && door.entity_id() == 2 && door.type == ObjType::Warp)
-        node.flags[node.map == 276 ? 1 : 0].second = 0;
+        node.flags[node.map == 276 ? UpperShelves : LowerStair].second = 0;
     node.map = door.a;
-    if (node.map == 272) node.flags[2].second = 0;
-    if (node.map == 276 || node.map == 278) node.flags[3].second = 0;
+    if (node.map == 272) node.flags[UpperPassage].second = 0;
+    if (node.map == 276 || node.map == 278) node.flags[LowerPassage].second = 0;
     const auto* sm = baked::submap_by_map_id(node.map);
     if (!sm) return false;
     auto state = origin.state.after_floor_load(node.map, node.flags);
@@ -131,7 +150,7 @@ bool enter(Node& node, const baked::Object& door, const RouteSnapshot& origin) {
     node.loaded = false;
     node.layout = {};
     for (const auto& object : baked::grids(*sm).objects) {
-        if (!shelf_actor(node.map, object) || !state.active(*sm, object)) continue;
+        if (!layout_actor(node.map, object) || !state.active(*sm, object)) continue;
         node.layout.visible |= actor_bit(object.entity_id());
     }
     return true;
@@ -140,7 +159,7 @@ bool enter(Node& node, const baked::Object& door, const RouteSnapshot& origin) {
 bool captured(const NativeObstacle& raw, const baked::Grids& grid, int map) {
     if (raw.id <= 0 || raw.id >= 32) return false;
     const auto* actor = baked_by_entity_id(grid, raw.id, static_cast<ObjType>(raw.type), raw.cell, raw.raw_name);
-    return actor && shelf_actor(map, *actor);
+    return actor && layout_actor(map, *actor);
 }
 
 NativeObstacle projected_actor(map_state::Resolver& state, const baked::Submap& sm,
@@ -182,7 +201,7 @@ Board board(const Node& node, RouteSnapshot& view) {
                 });
             if (usable) result.operations.emplace_back(&object, nullptr);
         }
-        if (!shelf_actor(node.map, object)) continue;
+        if (!layout_actor(node.map, object)) continue;
         const auto bit = actor_bit(object.entity_id());
         if (!((node.layout.visible & ~node.layout.unpowered) & bit)) continue;
         for (const auto& shelf : controls) if (shelf.map == node.map && shelf.actor == object.entity_id())
@@ -221,7 +240,7 @@ RouteSnapshot view_after_action(const RouteSnapshot& origin, const Node& node) {
     if (node.loaded) for (const auto& raw : origin.obstacles)
         if (!captured(raw, grid, node.map)) view.obstacles.push_back(raw);
     for (const auto& object : grid.objects) {
-        if (shelf_actor(node.map, object)) {
+        if (layout_actor(node.map, object)) {
             const auto bit = actor_bit(object.entity_id());
             if (!(node.layout.visible & bit)) continue;
             auto raw = projected_actor(view.state, sm, object, cell(object));
@@ -261,7 +280,7 @@ bool reaches_goal(const RouteSnapshot& origin, const Node& node, const Board& bo
     if (goal.entity_id >= 0) for (const auto& object : grid.objects) {
         if (object.entity_id() != goal.entity_id || object.layer != goal.cell.layer ||
             (!goal.raw_name.empty() && baked::object_identifier(object) != goal.raw_name)) continue;
-        if (shelf_actor(node.map, object)) {
+        if (layout_actor(node.map, object)) {
             if (!(node.layout.visible & actor_bit(object.entity_id())) || cell(object) != goal.cell) continue;
         } else if (!view.state.active(*movement.submap, object) || !object.contains(goal.cell.x, goal.cell.y)) continue;
         if (goal.object_type >= 0 && int(object.type) != goal.object_type && object.type != ObjType::Warp) continue;
@@ -349,7 +368,7 @@ bool prepare_library_passage(RouteSnapshot& snapshot, PathInfo& path) {
     using namespace library_passages;
     if (!game::is(game::Id::FF5) || !room(snapshot.map_id) || !room(snapshot.goal.map_id) ||
         snapshot.goal.avoid_other_events || snapshot.goal.storyline || snapshot.goal.transportation_id ||
-        snapshot.state.scenario_value(50) != 1 || planning_cancelled()) return false;
+        planning_cancelled()) return false;
     Node root{};
     root.map = snapshot.map_id;
     root.at = cell_of(*snapshot.submap, snapshot.position, snapshot.layer);
@@ -366,9 +385,13 @@ bool prepare_library_passage(RouteSnapshot& snapshot, PathInfo& path) {
     int next_map = 0;
     if (leg->shelf) {
         const bool examine = leg->actor->type == baked::ObjType::Entity;
-        const bool battle_book = snapshot.map_id == 281 && leg->actor->entity_id() == 14;
-        phase.action_after = T(battle_book ? L"Examine the book and win the battle." :
-            examine ? L"Examine the bookcase to move the shelves." : L"Follow the route to move the shelves, then wait.");
+        switch (leg->shelf->instruction) {
+        case Instruction::BattleBook: phase.action_after = T(L"Examine the book and win the battle."); break;
+        case Instruction::FireSeal: phase.action_after = T(L"Approach the blocked bookcase to clear the passage."); break;
+        case Instruction::StepBattle: phase.action_after = T(L"Follow the route and win the battle."); break;
+        case Instruction::Shelves: phase.action_after = T(examine ? L"Examine the bookcase to move the shelves." :
+            L"Follow the route to move the shelves, then wait."); break;
+        }
         phase.manual_after = true;
         if (examine) phase.arrival_interaction = route_progress::InteractionTarget{
             cell(*leg->actor),

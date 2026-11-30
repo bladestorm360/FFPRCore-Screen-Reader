@@ -1,5 +1,45 @@
 # Library ordinary-route fixture integration — source/focused Closed
 
+## November 30 first-visit Backslash directions
+
+Backslash now uses the Library shelf routing on the first visit and on
+return visits. It continues to use the selected destination. Shift+G
+guides the full puzzle, including its completion event. Backslash's
+worker keeps actual story prerequisites in the physical route. It can
+lead to Ifrit's book, the fire seal, or the Byblos battle when that step
+is needed for the chosen destination. Operations end at the real
+contact and continuation uses the next ready field snapshot.
+
+The Ifrit and Byblos flags project their native actor changes. The fire
+seal and Byblos each move the party, so the owned search uses the verified
+native landing for its next leg. The live root still uses the captured
+actors, positions and trigger power. The projected flags and positions
+are confined to the existing cancellable worker search. The Shift+G
+policy has its own independent replay.
+
+The owner's latest gameplay log confirms the earlier post-Mid build took
+the route from the exterior through the upper shelves to the first
+encounter floor at 677266.859. This confirms the upper outward leg of the
+earlier build. The first-visit scenario is verified in the native-shaped
+replay.
+
+The eight Backslash replays include a first visit to Ifrit, a return
+before defeating Ifrit, a first-visit path to Mid through both battles
+and the fire seal, and a route through the lower shelves before Mid.
+The return replay leaves Ifrit undefeated. The original 18 geometry
+and native-operation checks pass. The independent Shift+G check passes
+525 complete episodes and 6,977 native operations. Maximum Backslash
+planning time was 25.421 ms on the bounded offline worker, with zero
+worker-native reads. This times planning on the worker outside the game.
+
+The focused build verified 73 embedded resources, and the isolated smoke
+test resolved all 47 exports. Defender reported no threats for the 22
+exact payload files. Windows denied the exclusion query and the local
+signing store had no code-signing certificate. The candidate DLL SHA-256
+is `b0a97990dee7f02e80f0f44b6c41eeb468fc16c3f7f3650c6252cdb5a7b0a2bf`.
+At verification, Steam FFV was open. Receipts for build, scan and local
+delivery are under `build_check/library-first-visit-20261130/`.
+
 ## November 30 Backslash directions after Mid
 
 The owner's FFV log at 674927.234 and 674931.234 reported `Story gated`
