@@ -29,6 +29,11 @@ exclusion query was denied by Windows and the local signing store had
 no code-signing certificates. The verified DLL SHA-256 was
 `fa3f53eb938c4cc7d80d3ebf99f0a91ed74a0b0856796f9d3867df8b2a8247d9`.
 Build and scan receipts are in `build_check/ff5-tycoon-courtyard-20261130/`.
+The Steam FFV installation matched all 22 scanned files and retained
+23 protected file states, including the preferences and waypoint files.
+The installation receipt records the preceding DLL hash for recovery
+from source checkpoint `d74e598`. The fix is in `0ec929c` on public
+`master`.
 Gameplay confirmation remains pending.
 
 ## November 29 Library entrance and Storyline
