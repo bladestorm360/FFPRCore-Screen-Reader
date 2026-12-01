@@ -86,17 +86,18 @@ the all-six Ctrl+M map catalogs from the inventory below.
 
 **December 1 Ctrl+M checkpoint.** The scope ledger accounts for every
 installed master identity and requires 2,380 map descriptions. The English
-drafts cover all 2,380 identities, with 650 fully localized. FFI's 120
+drafts cover all 2,380 identities, with 675 fully localized. FFI's 120
 descriptions and its two world landmark states pass catalog assembly in
-all 12 languages. FFII has 313 of 338 entries in all 12 languages. Its
+all 12 languages. All 338 FFII entries pass catalog assembly and
+round-trip verification in all 12 languages. Its
 current batch covers the later Altair and Gatrea layouts, their shops
 and the cave, ice cavern, stone chamber and metal deck drafts. The latest
-work reaches map 312, including the forest clearing, water chambers,
-tower landings, gold-edged halls and blue pools in the violet caverns. Verified
+last work covers the tower rooms, later interiors and the remaining shops.
+Verified
 matching layouts in FFIII–FFVI also received their locales,
 including the repeated tower sections and machinery rooms. Gohn, selected
 Catapult interiors, and the outer Ronka layout now have all 12 locales.
-Continue FFII localization. The
+Continue FFIII localization. The
 ready-field lookup and persistent Speech
 language override pass focused checks. Production remains gated on the full
 six-game catalogs. Use the native MapRange witnesses for FFVI and the
