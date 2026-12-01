@@ -86,7 +86,7 @@ the all-six Ctrl+M map catalogs from the inventory below.
 
 **December 1 Ctrl+M checkpoint.** The scope ledger accounts for every
 installed master identity and requires 2,380 map descriptions. The English
-drafts cover all 2,380 identities, with 937 fully localized. FFI's 120
+drafts cover all 2,380 identities, with 981 fully localized. FFI's 120
 descriptions and its two world landmark states pass catalog assembly in
 all 12 languages. All 338 FFII entries pass catalog assembly and
 round-trip verification in all 12 languages. Its
@@ -97,11 +97,11 @@ Verified
 matching layouts in FFIII–FFVI also received their locales,
 including the repeated tower sections and machinery rooms. Gohn, selected
 Catapult interiors, and the outer Ronka layout now have all 12 locales.
-FFIII has 302 fully localized entries. The latest batch covers the
-Ancient Ruins, the Sunken Cave, Lake Dohr, Bahamut’s Lair and the Cave of
-Shadows through map 290.
-Named locations match the installed localized names.
-Continue FFIII localization at map 291. The
+All 346 FFIII entries are localized and pass assembly and round-trip
+verification in all 12 languages, including the Crystal Tower, Eureka,
+the World of Darkness and the final airship layouts. The three complete
+games account for 804 verified map entries. Named locations match the
+installed localized names. Continue FFIV with Castle Baron at map 4. The
 ready-field lookup and persistent Speech
 language override pass focused checks. Production remains gated on the full
 six-game catalogs. Use the native MapRange witnesses for FFVI and the
