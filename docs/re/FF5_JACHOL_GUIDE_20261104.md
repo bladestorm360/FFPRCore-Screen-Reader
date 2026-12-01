@@ -1,5 +1,31 @@
 # Jachol Cave — source/focused/documentation Closed
 
+## December 1 switch crash and timer ownership
+
+The owner's installed log enters the first wall switch event on map 284
+after normal Shift+G instructions. It ends during the event, before any
+Jachol phase action or later field-ready state is logged. Windows reports
+an execute-access violation. The installed session contains no timer
+freeze toggle. The source delay to the first native phase setup matches
+the elapsed time. The Windows report has no faulting instruction or
+stack trace that can establish which native call failed.
+
+The two Jachol and two Pyramid phase detours are removed. An active
+guide watches one settled phase on Jachol B1 during flag 407, or on Pyramid
+8F. Jachol reads the exact skull actor's visibility. Pyramid reads the
+current area's first native value. A switch must change between samples at
+most 250 milliseconds apart to certify its first second. At most one
+sample is made per 100 milliseconds. The early end of the sample interval
+sets the deadline. Unknown or blocked state invalidates freshness. Changes
+retire the old preview and queue the existing ready-field refresh.
+
+The owner removed timer freeze from FFPR Core. T reads active field
+countdowns in FFIV–FFVI. FFV's Ctrl+T reads the displayed battle timer.
+FFV's mod menu still uses the native menu-state admission rule. Both direct
+`Timer.Update` calls are within the native manager. Trap callbacks,
+cleanup and the interpreter's instant callbacks stay with the game.
+[Pyramid details](FF5_PYRAMID_20261104.md#december-1-native-trap-and-timer-ownership).
+
 The FFV remainder pass found a missing complete Jachol solution. This new leaf
 retains the accepted six-game router and FFV guide owner. It adds a sixth owned
 model variant,not a redesign of the five Closed FFV leaves. The finite scope is
@@ -59,11 +85,10 @@ Fresh native show/hide boundaries cancel stale work,previews and autowalk.
 A new timed route is offered only during the first second of the three-second
 phase,and only to a nearby selected column. The existing live-object routing
 path supplies the physical pose. A late computation or publication is refused.
-The owner's existing Timer Freeze setting can retain an actually visible switch;
-freezing a hidden phase instead asks the player to resume timers. The mod never
-changes that setting or operates the switch automatically.
+The guide waits for a newly observed visible switch when the current
+phase is too old to guide safely. The player operates the switch manually.
 
-The new original-first hooks are exactly Current.SetSwitchJacholCave2C3E90 and
+The original November implementation used hooks at Current.SetSwitchJacholCave2C3E90 and
 ResetSwitchJacholCave2C0180. Their post-original work stores only a scalar phase
 and timestamp and schedules the accepted coalesced continuation. There is no
 new observer on ordinary frames. Actual game/audible timing is not established

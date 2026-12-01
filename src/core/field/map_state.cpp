@@ -315,15 +315,19 @@ std::optional<int> party_condition_state(int condition_type)
     if(!game::is(game::Id::FF3)||(condition_type!=401&&condition_type!=402)||!r::mUserDataInstance)return {};
     return party_condition(ref::call_static<void*>(r::mUserDataInstance),condition_type,true);
 }
-std::optional<int> local_value(int map_id,int index)
+namespace {
+std::optional<int> map_value(ref::Field& bank,int map_id,int index)
 {
-    if(map_id<=0||index<0||index>=8||!mInstance||fStorageMap.get()<0||fLocal.get()<0)return {};
+    if(map_id<=0||index<0||index>=8||!mInstance||fStorageMap.get()<0||bank.get()<0)return {};
     void* storage=ref::call_static<void*>(mInstance);
     if(!storage||ref::rd<int32_t>(storage,fStorageMap)!=map_id)return {};
-    void* values=ref::rd<void*>(storage,fLocal);
+    void* values=ref::rd<void*>(storage,bank);
     if(!values||unity::array_length(values)!=8)return {};
     return unity::array_value<int32_t>(values,index);
 }
+}
+std::optional<int> local_value(int map_id,int index) { return map_value(fLocal,map_id,index); }
+std::optional<int> area_value(int map_id,int index) { return map_value(fArea,map_id,index); }
 std::optional<bool> entity_hidden(int map_id,int entity_id,const std::wstring& raw_name)
 {
     if(!game::is(game::Id::FF5)||map_id!=current_map_id()||entity_id<=0||raw_name.empty()||

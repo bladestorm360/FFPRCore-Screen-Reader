@@ -3401,20 +3401,6 @@
     "pt": "Derrote o inimigo.",
     "th": "เอาชนะศัตรู"
   },
-  "Resume timers until the floor changes.": {
-    "en": "Resume timers until the floor changes.",
-    "ja": "床が切り替わるまでタイマーを再開してください。",
-    "fr": "Relancez les minuteries jusqu’au changement du sol.",
-    "it": "Riattiva i timer finché il pavimento non cambia.",
-    "de": "Lasse die Timer weiterlaufen, bis sich der Boden ändert.",
-    "es": "Reanuda los temporizadores hasta que cambie el suelo.",
-    "ko": "바닥이 바뀔 때까지 타이머를 재개하세요.",
-    "zht": "恢復計時器，直到地板切換。",
-    "zhc": "恢复计时器，直到地板切换。",
-    "ru": "Возобновите таймеры до смены пола.",
-    "pt": "Retome os temporizadores até o piso mudar.",
-    "th": "เดินตัวจับเวลาต่อจนกว่าพื้นจะเปลี่ยน"
-  },
   "Go now. Operate the skull switch.": {
     "en": "Go now. Operate the skull switch.",
     "ja": "今です。ドクロのスイッチを操作してください。",
@@ -3484,20 +3470,6 @@
     "ru": "Осмотрите стену, чтобы взобраться и выйти.",
     "pt": "Examine a parede para subir e sair.",
     "th": "ตรวจสอบผนังเพื่อปีนออกไป"
-  },
-  "Resume timers until the skull switch appears.": {
-    "en": "Resume timers until the skull switch appears.",
-    "ja": "ドクロのスイッチが現れるまでタイマーを再開してください。",
-    "fr": "Relancez les minuteries jusqu’à l’apparition de l’interrupteur en forme de crâne.",
-    "it": "Riattiva i timer finché appare l’interruttore a teschio.",
-    "de": "Lasse die Timer weiterlaufen, bis der Totenkopfschalter erscheint.",
-    "es": "Reanuda los temporizadores hasta que aparezca el interruptor de calavera.",
-    "ko": "해골 스위치가 나타날 때까지 타이머를 재개하세요.",
-    "zht": "恢復計時器，直到骷髏開關出現。",
-    "zhc": "恢复计时器，直到骷髅开关出现。",
-    "ru": "Возобновите таймеры до появления переключателя с черепом.",
-    "pt": "Retome os temporizadores até o interruptor de caveira aparecer.",
-    "th": "เดินตัวจับเวลาต่อจนกว่าสวิตช์กะโหลกจะปรากฏ"
   },
   "Take this exit, then request guidance again.": {
     "en": "Take this exit, then request guidance again.",

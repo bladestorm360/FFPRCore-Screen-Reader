@@ -4,7 +4,6 @@
 #include "zone_eater_roof.h"
 #include "../../core/hooks.h"
 #include "../../core/il2cpp.h"
-#include "../../core/core.h"
 #include "../../core/unity.h"
 #include "../../core/frame.h"
 #include <cmath>
@@ -55,7 +54,7 @@ void capture_roof_timer(Snapshot& s) {
     void* timer=ref::rd<void*>(global,fRoofClock);if(!kRoofClock.is(timer))return;
     const float required=ref::rd<float>(timer,fRoofRequired),elapsed=ref::rd<float>(timer,fRoofElapsed);
     if(required!=5.0f||!std::isfinite(elapsed)||elapsed<0||elapsed>required||ref::rd<bool>(timer,fRoofFinished))return;
-    s.roof_seconds=required-elapsed;s.roof_frozen=queries::is("TimerHelper.TimersFrozen");
+    s.roof_seconds=required-elapsed;
 }
 bool install_roof_timer(void(*reset)(),bool(*wanted)()) {
     g_roof_reset=reset;g_roof_wanted=wanted;

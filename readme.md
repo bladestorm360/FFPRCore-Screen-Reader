@@ -276,7 +276,7 @@ These are the native default previous/next-character controls. If you remapped t
 - FFI: I in the 15-puzzle reads the tile's row and column; I on new-game class selection reads the class description. F1 runs in towns/dungeons; the world map is walk-only.
 - FFII: I in Ask/Learn and key-term lists reads the selected term's description.
 - FFIII: I in job selection reads the displayed Equippable equipment types.
-- FFIV-VI: T outside battle reads active timers; Shift+F5 freezes/resumes them.
+- In FFIV–FFVI, T outside battle reads the active countdown.
 - FFV: Ctrl+T reads the on-screen battle countdown. Use T for turn order.
 - FFI-VI: extra equipment/item detail screens support arrow-key review; native page controls remain available.
 

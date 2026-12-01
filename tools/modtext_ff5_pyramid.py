@@ -19,13 +19,11 @@ TEXT={
 }
 ENEMY={'en':'Defeat the enemy.','ja':'敵を倒してください。','fr':'Battez l’ennemi.','it':'Sconfiggi il nemico.','de':'Besiege den Gegner.','es':'Derrota al enemigo.','ko':'적을 쓰러뜨리세요.','zht':'打倒敵人。','zhc':'打倒敌人。','ru':'Победите врага.','pt':'Derrote o inimigo.','th':'เอาชนะศัตรู'}
 TEXT={lang:(*v,ENEMY[lang])for lang,v in TEXT.items()}
-RESUME={'en':'Resume timers until the floor changes.','ja':'床が切り替わるまでタイマーを再開してください。','fr':'Relancez les minuteries jusqu’au changement du sol.','it':'Riattiva i timer finché il pavimento non cambia.','de':'Lasse die Timer weiterlaufen, bis sich der Boden ändert.','es':'Reanuda los temporizadores hasta que cambie el suelo.','ko':'바닥이 바뀔 때까지 타이머를 재개하세요.','zht':'恢復計時器，直到地板切換。','zhc':'恢复计时器，直到地板切换。','ru':'Возобновите таймеры до смены пола.','pt':'Retome os temporizadores até o piso mudar.','th':'เดินตัวจับเวลาต่อจนกว่าพื้นจะเปลี่ยน'}
-TEXT={lang:(*v,RESUME[lang])for lang,v in TEXT.items()}
 if __name__=='__main__':
- assert len(TEXT)==12 and all(len(v)==8 for v in TEXT.values());p=R/'data/ff5/mod_text.json';data=json.loads(p.read_text(encoding='utf-8'))
+ assert len(TEXT)==12 and all(len(v)==7 for v in TEXT.values());p=R/'data/ff5/mod_text.json';data=json.loads(p.read_text(encoding='utf-8'))
  for i,key in enumerate(TEXT['en']):
   wanted={lang:v[i]for lang,v in TEXT.items()};assert all(wanted.values())
   if '--check'in sys.argv:assert data.get(key)==wanted
   else:assert key not in data or data[key]==wanted;data[key]=wanted
  if '--check'not in sys.argv:p.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
- print('Pyramid:eight short instructions/all12 supported languages.')
+ print('Pyramid:seven short instructions/all12 supported languages.')

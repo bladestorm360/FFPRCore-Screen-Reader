@@ -9,6 +9,7 @@
 #include "jachol_model.h"
 #include "mechanics_model.h"
 #include "ff5_internal.h"
+#include "timed_guide_phase.h"
 #include <algorithm>
 #include <climits>
 #include <type_traits>
@@ -44,6 +45,11 @@ bool observe_waypoint_arrival=true;
 bool follow_karnak=false;
 bool karnak_replan=false;
 int karnak_chest_receipt=-1, karnak_story_receipt=-1;
+constexpr int jachol_timed_map=284, pyramid_timed_map=424;
+constexpr wchar_t jachol_skull_name[]=L"sc_e_0226_3:壁が移動し、道ができる";
+constexpr char phase_watch_label[]="FF5.Library.TimedPhase";
+TimedGuidePhase phase_clock;
+int timed_map=0;
 unsigned rule_types(int map){return mechanics::types(map)|mechanics::context_types(map,rule_id);}
 bool supports(int map){return supported(map)||catapult::supported(map)||stone::supported(map)||book::supported(map)||pyramid::supported(map)||jachol::supported(map)||rule_types(map);}
 field::puzzle_policy::Kind kind() {
@@ -55,7 +61,30 @@ bool enabled(){const field::puzzle_policy::Policy policy{ui::prefs::navigation_p
 bool publication_enabled(unsigned types){return types?field::puzzle_policy::Policy{ui::prefs::navigation_puzzle_guidance(),ui::prefs::other_puzzle_guidance()}.allows_mask(types):enabled();}
 bool ready(){return !menu_state::any_active()&&!queries::is("ModMenu.IsOpen")&&!queries::is("GameStatePatches.IsInputTransitionBlocked")&&
  queries::is("GameStatePatches.IsFieldNavigationReady")&&!queries::is("BattleStateHelper.IsInBattle");}
-bool phase_ready(int phase,int map){return phase<0||(field::current_map_id()==map&&((map==284?jachol::phase_fresh(map,phase):map==424&&pyramid::phase_fresh(map,phase))||queries::is("TimerHelper.TimersFrozen")));}
+std::optional<int> current_timed_phase(int map,std::optional<int> skull_active)
+{
+ if(map==pyramid_timed_map){
+  const auto phase=field::map_state::area_value(map,0);
+  return phase==0||phase==1 ? phase : std::nullopt;
+ }
+ if(map!=jachol_timed_map||skull_active!=1)return {};
+ const auto hidden=field::map_state::entity_hidden(map,8,jachol_skull_name);
+ return hidden ? std::optional<int>(*hidden ? 0 : 1) : std::nullopt;
+}
+bool phase_ready(int phase,int map)
+{
+ if(phase<0)return true;
+ if(field::current_map_id()!=map||timed_map!=map)return false;
+ return phase_clock.fresh(phase,frame::now());
+}
+void stop_timed_phase()
+{
+ if(!timed_map)return;
+ timed_map=0;
+ phase_clock={};
+ frame::cancel_label(phase_watch_label);
+}
+void watch_timed_phase(int map,std::optional<int> initial);
 std::wstring wait_note(int map){return T(map==284?L"Wait for the skull switch to appear.":L"Wait for the floor to change.");}
 bool during_event(){return active&&!queries::is("BattleStateHelper.IsInBattle")&&
  (menu_state::any_active()||queries::is("MessageChoice.IsOpen")||queries::is("MessageWindowPatches.IsInDialogue"));}
@@ -66,6 +95,7 @@ void retire(){
 }
 void stop(bool announce) {
  guide_readout.cancel();
+ stop_timed_phase();
  const bool was=active;active=pending=resume_readout=false;++context;work.cancel();retire();instruction.clear();rule_id.clear();
  if(follow_karnak&&autowalk::following_guide())autowalk::cancel();
  follow_karnak=karnak_replan=false;karnak_chest_receipt=karnak_story_receipt=-1;
@@ -101,7 +131,11 @@ CurrentSnapshot capture_current(){
  if(jachol::supported(field::current_map_id())){
   jachol::Snapshot s;s.map=field::current_map_id();s.locale=modtext::lang();s.flags=field::map_state::snapshot();
   if(s.map==284){
-   if(s.flags.scenario[407]==1){s.skull_hidden=field::map_state::entity_hidden(284,8,L"sc_e_0226_3:壁が移動し、道ができる");s.fresh=jachol::phase_fresh(284,1);s.timers_frozen=queries::is("TimerHelper.TimersFrozen");}
+   if(s.flags.scenario[407]==1){
+    s.skull_hidden=field::map_state::entity_hidden(s.map,8,jachol_skull_name);
+    watch_timed_phase(s.map,s.skull_hidden ? std::optional<int>(*s.skull_hidden ? 0 : 1) : std::nullopt);
+    s.fresh=phase_clock.fresh(1,frame::now());
+   }
    else if(s.flags.scenario[407]==0&&s.flags.scenario[408]==1)s.chest_door_hidden=field::map_state::entity_hidden(284,6,L"sc_e_0433:扉が開く");
   }
   if(!field::baked_nav::player_cell(field::map_handle(),field::player(),s.player))s.map=0;return s;
@@ -111,7 +145,11 @@ CurrentSnapshot capture_current(){
   if(s.map==413){s.corridor_hidden[0]=field::map_state::entity_hidden(413,1,L"sc_e_0293:壁から蛇(2F通路)");
    if(s.corridor_hidden[0]==true){s.corridor_hidden[1]=field::map_state::entity_hidden(413,117,L"白い蛇A");s.corridor_hidden[2]=field::map_state::entity_hidden(413,118,L"白い蛇B");}}
   if(s.map==421&&s.flags.scenario[391]==1&&s.flags.scenario[392]==0)s.last_sand_switch_hidden=field::map_state::entity_hidden(421,12,L"sc_e_0520:③の流砂が止まる");
-  if(s.map==424&&s.flags.area[0]){s.phase_fresh=pyramid::phase_fresh(s.map,*s.flags.area[0]);s.timers_frozen=queries::is("TimerHelper.TimersFrozen");}
+  if(s.map==pyramid_timed_map){
+   const auto phase=s.flags.area[0];
+   watch_timed_phase(s.map,phase==0||phase==1 ? phase : std::nullopt);
+   s.phase_fresh=phase&&phase_clock.fresh(*phase,frame::now());
+  }
   if(!field::baked_nav::player_cell(field::map_handle(),field::player(),s.player))s.map=0;return s;
  }
  if(book::supported(field::current_map_id())){
@@ -261,6 +299,34 @@ void schedule() {
 }
 void invalidate(){if(!active||(follow_karnak&&autowalk::following_guide()))return;++context;work.interrupt();if(field::current_map_id()==424){field::baked_nav::interrupt_requests();retire();instruction=wait_note(424);actions::run("Autowalk.Cancel");}schedule();}
 void jachol_phase_changed(){if(!active||field::current_map_id()!=284)return;field::baked_nav::interrupt_requests();retire();instruction=wait_note(284);actions::run("Autowalk.Cancel");invalidate();}
+void watch_timed_phase(int map,std::optional<int> initial)
+{
+ if(timed_map==map)return;
+ stop_timed_phase();
+ timed_map=map;
+ phase_clock.observe(initial,frame::now());
+ // The game owns the timed scripts. Sample only an active guide's single
+ // settled phase, outside the scripts, timer callbacks and loading phases.
+ frame::every_frame([map,next=frame::now()+TimedGuidePhase::sample_interval]() mutable {
+  const auto now=frame::now();
+  if(now<next)return true;
+  next=now+TimedGuidePhase::sample_interval;
+  if(!active||timed_map!=map)return false;
+  if(!ready()){phase_clock={};return true;}
+  if(field::current_map_id()!=map){stop_timed_phase();return false;}
+  const auto skull_active=map==jachol_timed_map ? field::map_state::scenario_flag(407) : std::nullopt;
+  const auto phase=current_timed_phase(map,skull_active);
+  if(phase_clock.observe(phase,now)){
+   if(map==jachol_timed_map)jachol_phase_changed();
+   else invalidate();
+  }
+  if(skull_active==0){
+   stop_timed_phase();
+   return false;
+  }
+  return true;
+ },phase_watch_label,INT_MAX);
+}
 void next() {
  if(!enabled()){stop(false);ffpr::say(T(field::puzzle_policy::disabled_key(kind())),true);return;}
  if(during_event()&&!ready()){if(!instruction.empty())ffpr::say(instruction,true);return;}
@@ -287,14 +353,13 @@ int install() {
   invalidate();
  });
  actions::define("Settings.Changed.KarnakEscapeRoute",[]{replan_karnak();});
- actions::define("FF5.Jachol.PhaseChanged",[]{jachol_phase_changed();});
  queries::define("GameModule.HasPuzzleGuide",[]{return supports(field::current_map_id());});
  queries::define("GameModule.PuzzleGuideActive",[]{return active;});
  queries::define("GameModule.PuzzleGuideDuringEvent",[]{return during_event();});
- events::on(events::Kind::MapChanging,[]{if(active){finish_departed=finish_map&&finish_source==field::current_map_id();++context;work.interrupt();}});
+ events::on(events::Kind::MapChanging,[]{stop_timed_phase();if(active){finish_departed=finish_map&&finish_source==field::current_map_id();++context;work.interrupt();}});
  for(auto event:{events::Kind::MapChanged,events::Kind::BattleEnd,events::Kind::DialogueClosed,events::Kind::MenuClosed})
   events::on(event,[]{invalidate();});
- events::on(events::Kind::BattleEntering,[]{if(active){++context;work.interrupt();}});
+ events::on(events::Kind::BattleEntering,[]{stop_timed_phase();if(active){++context;work.interrupt();}});
  events::on(events::Kind::TitleScreen,[]{stop(false);});
  events::on(events::Kind::SceneLoaded,[]{if(field::scene_name()==L"Title")stop(false);});
  return 0;

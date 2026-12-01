@@ -88,6 +88,8 @@ std::optional<bool> has_dried_meat();
 std::optional<int> party_condition_state(int condition_type);
 // Single current-floor value. Never borrows locals from a different map.
 std::optional<int> local_value(int map_id, int index);
+// Current map's native area bank. Guarded ready-field readers only.
+std::optional<int> area_value(int map_id, int index);
 // Explicit guide requests only: the reviewed FFV flagless control remains in
 // the native actor list after Hide. Missing/destroyed/over-budget is unknown.
 std::optional<bool> entity_hidden(int map_id, int entity_id, const std::wstring& raw_name);

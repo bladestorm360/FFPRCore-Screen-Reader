@@ -1,9 +1,11 @@
 // check-sources: text.cpp
-// Runs the real FFV timer action against native-shaped objects without starting the game.
+// Runs the actual field and battle timer actions against native-shaped objects.
 #include <cstddef>
 #include <cstdio>
 #include <map>
 #include "../src/games/ff5/timers.cpp"
+#include "../src/games/ff4/timers.cpp"
+#include "../src/games/ff6/timers.cpp"
 
 namespace fixture {
 struct Widget {
@@ -18,9 +20,9 @@ struct Widget {
     const wchar_t* value = L"";
 };
 struct Chord { input::Key key; input::Mod mod; };
-Widget manager, timer, view, minutes, seconds, group;
+Widget manager, timer, view, minutes, seconds, group, field_timer, field_digits;
 Widget* instance = &manager;
-bool ready = false;
+bool ready = false, menu_open = false, field_timer_visible = false;
 int singleton_reads = 0, field_scans = 0, speech_count = 0;
 std::wstring spoken;
 std::map<std::string, actions::Fn> handlers;
@@ -43,6 +45,8 @@ int32_t Field::get()
     if (n == "canvasGroup") return offsetof(Widget, group);
     if (n == "playTimeMinuteText") return offsetof(Widget, minutes);
     if (n == "playTimeSecondText") return offsetof(Widget, seconds);
+    if (n == "keyText") return offsetof(Widget, minutes);
+    if (n == "touchText") return offsetof(Widget, seconds);
     return -1;
 }
 Method::Method(Class& c, const char* n, int args) : cls(c), name(n), argc(args) {}
@@ -65,6 +69,7 @@ void* read_static_ptr(Class* cls, const char* name)
 namespace unity {
 bool alive(void* widget) { return widget && static_cast<fixture::Widget*>(widget)->alive; }
 bool active_in_hierarchy(void* widget) { return alive(widget) && static_cast<fixture::Widget*>(widget)->shown; }
+std::wstring ui_text(void* widget) { return active_in_hierarchy(widget) ? static_cast<fixture::Widget*>(widget)->value : L""; }
 }
 namespace displayed {
 bool container_visible(void* widget) { return unity::active_in_hierarchy(widget); }
@@ -73,13 +78,19 @@ std::wstring text(void* widget) { return container_visible(widget) ? static_cast
 namespace ffpr {
 void say(std::wstring_view value, bool) { ++fixture::speech_count; fixture::spoken = value; }
 }
-namespace ffpr::ff5 { std::wstring text_of(void*) { return {}; } }
-namespace field::cache { std::vector<void*> get_all(ref::Class&) { ++fixture::field_scans; return {}; } }
+namespace ffpr::ff5 { std::wstring text_of(void* widget) { return unity::ui_text(widget); } }
+namespace field::cache {
+std::vector<void*> get_all(ref::Class& type) {
+    ++fixture::field_scans;
+    if(fixture::field_timer_visible && std::string_view(type.name)=="FieldGrobalTimer")
+        return {&fixture::field_timer};
+    return {};
+}
+}
 namespace field::map_state { std::optional<int> scenario_flag(int) { return {}; } }
 namespace field { int current_map_id() { return 0; } }
 namespace ffpr::battle { bool battle_presentation_ready() { return fixture::ready; } }
-namespace ui::mod_menu { bool is_open() { return false; } }
-namespace game { const Flags& flags() { static const auto enabled = [] { Flags f; f.timer_freeze = true; return f; }(); return enabled; } }
+namespace ui::mod_menu { bool is_open() { return fixture::menu_open; } }
 namespace core { Install::Install(const char* n, int (*f)(), int o, uint8_t g) : name(n), fn(f), order(o), games(g) {} }
 namespace actions { void define(const char* name, Fn fn) { fixture::handlers.emplace(name, std::move(fn)); } }
 namespace queries {
@@ -93,14 +104,33 @@ void add_binding(Key key, Mod mod, Context, const char* action, const char*)
 }
 }
 namespace hooks {
-bool attach_raw(ref::Method&, void*, void**) { return true; }
-void note_fault(const char*) {}
+int native_timer_dispatches=0, received_state=-1;
+struct TrapCycle {
+    int expires_in=4, triggered=0, cleaned_up=0;
+    bool pending=false, callback_queued=false, arm=true;
+
+    void update(int state) {
+        if (state==12&&arm) { pending=true;arm=false; }
+        if (state==3&&pending&&--expires_in==0) {
+            pending=false;
+            callback_queued=true;
+            ++triggered;
+        }
+        if (state==12&&callback_queued) { callback_queued=false;++cleaned_up; }
+    }
+};
+TrapCycle* trap_cycle=nullptr;
+void timer_original(void*,int32_t state,const void*) {
+    ++native_timer_dispatches;
+    received_state=state;
+    if (trap_cycle)trap_cycle->update(state);
 }
-namespace mh {
-bool available() { return false; }
-MH_STATUS create(void*, void*, void**) { return MH_OK; }
-MH_STATUS enable(void*) { return MH_OK; }
-MH_STATUS disable(void*) { return MH_OK; }
+bool attach_raw(ref::Method& method, void*, void** original) {
+    if (std::string_view(method.name)!="UpdateTimer") std::abort();
+    *original=reinterpret_cast<void*>(&timer_original);
+    return true;
+}
+void note_fault(const char*) {}
 }
 namespace modtext {
 std::wstring T(std::wstring_view key) { return std::wstring(key); }
@@ -116,16 +146,68 @@ int main()
         ++checks;
         if (!ok) { ++failures; std::printf("FAIL: %s\n", description); }
     };
-    check(ffpr::ff5::install() == 1, "existing timer hook remains installed");
+    const auto check_field_reader=[&](int (*install)(),int expected_hooks) {
+        handlers.clear();
+        chords.clear();
+        check(install()==expected_hooks,"timer readout installs with the expected native owner");
+        const auto& field_chord=chords.at("TimerHelper.AnnounceActiveTimers");
+        check(field_chord.key==input::Key::T&&field_chord.mod==input::Mod::None,"plain T reads active timers");
+        check(chords.size()==size_t(expected_hooks+1)&&handlers.size()==chords.size(),
+              "the timer owner only registers timer readout actions");
+        field_timer.minutes=&field_digits;
+        field_digits.value=L"01:23";
+        field_timer_visible=true;
+        handlers.at("TimerHelper.AnnounceActiveTimers")();
+        check(spoken==L"1 minute 23 seconds","T reads the visible countdown in minutes and seconds");
+        field_timer_visible=false;
+        field_scans=0;
+    };
+    check_field_reader(ffpr::ff4::install,0);
+    check_field_reader(ffpr::ff6::install,0);
+    check_field_reader(ffpr::ff5::install,1);
     const auto& chord = chords.at("TimerHelper.AnnounceBattleTimer");
     check(chord.key == input::Key::T && chord.mod == input::Mod::Ctrl, "battle timer uses Ctrl+T");
-    check(chords.at("TimerHelper.AnnounceActiveTimers").mod == input::Mod::None, "plain T is unchanged");
-    check(chords.at("TimerHelper.ToggleTimerFreeze").key == input::Key::F5 &&
-          chords.at("TimerHelper.ToggleTimerFreeze").mod == input::Mod::Shift, "freeze chord is unchanged");
+    const auto native_state=[&](int state,int expected,const char* description) {
+        const auto before=hooks::native_timer_dispatches;
+        ffpr::ff5::d_update_timers(nullptr,state,nullptr);
+        check(hooks::received_state==expected&&hooks::native_timer_dispatches==before+1,description);
+    };
+    native_state(3,3,"normal play forwards the unchanged state to the timer owner once");
+    menu_open=true;
+    for(const int state:{3,4,13})native_state(state,5,"the mod menu uses the game's timer pause state");
+    for(const int state:{0,1,2,5,9,12})
+        native_state(state,state,"native startup, transition and script retain their timer state");
+    menu_open=false;
+    native_state(3,3,"closing the mod menu resumes the original timer state");
+
+    // One-shot callback fixture, using a gameplay-only timer followed by
+    // native Event cleanup. Include the existing mod menu's pause behavior.
+    for(const bool open_menu:{false,true}) {
+        hooks::TrapCycle trap;
+        hooks::trap_cycle=&trap;
+        menu_open=open_menu;
+        const auto advance=[](int state){ffpr::ff5::d_update_timers(nullptr,state,nullptr);};
+        advance(12);
+        if(open_menu) {
+            for(int i=0;i<8;++i)advance(3);
+            check(trap.expires_in==4&&trap.pending,"scripted setup runs and its field clock stays paused");
+            menu_open=false;
+        }
+        for(int i=0;i<4;++i)advance(3);
+        menu_open=open_menu;
+        advance(12);
+        menu_open=false;
+        for(int i=0;i<10;++i)advance(3);
+        advance(12);
+        check(trap.triggered==1&&trap.cleaned_up==1&&!trap.pending&&!trap.callback_queued,
+              "one-shot trap and its cleanup each run once across normal play and a mod menu visit");
+        hooks::trap_cycle=nullptr;
+    }
 
     auto read_timer = handlers.at("TimerHelper.AnnounceBattleTimer");
+    const int speech_before_battle=speech_count;
     read_timer();
-    check(singleton_reads == 0 && speech_count == 0, "no native read or speech before battle is ready");
+    check(singleton_reads == 0 && speech_count == speech_before_battle, "no native read or speech before battle is ready");
     ready = true;
     const std::wstring hidden = L"No battle timer displayed";
     instance = nullptr;

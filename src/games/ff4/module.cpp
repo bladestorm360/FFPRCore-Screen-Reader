@@ -11,7 +11,7 @@
 //   status_details.cpp    status details screen and FF4's 17-stat navigation
 //   party_setting.cpp     party setting screen and formation rows
 //   naming.cpp            naming screen
-//   timers.cpp            T / Shift+F5 escape timers
+//   timers.cpp            T reads active escape timers
 //   battle_abilities.cpp  battle spell / ability list and its I-key description
 //   battle_targets.cpp    "All allies" / "All enemies"
 //   vehicles.cpp          FF4's vehicle words (boarding speech, V key)
@@ -26,7 +26,6 @@ void configure(game::Flags& f)
     f.has_vehicle_pads = true;
     f.has_hidden_passages = true;
     f.atb = true;
-    f.timer_freeze = true;   // FF4 had Shift+F5 too (timers.cpp)
     f.bestiary_steal = true;       // the bestiary lists stealable items (Steal ability)
 
     // The core's boarding speech names FF1's vehicles (ship, canoe): FF4's hovercraft and

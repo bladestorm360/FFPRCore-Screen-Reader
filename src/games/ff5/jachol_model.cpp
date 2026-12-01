@@ -38,22 +38,22 @@ library::Plan plan(const Snapshot& s,const json::Value& root){
   else if(!s.chest_door_hidden)unknown();else add(*s.chest_door_hidden?L"second_floor":L"chest_door");
   return out;
  }
- // Stage on a real invariant walking cell before waiting. The native phase
- // callback later supplies a short fresh route to the actual moved Entity8.
+ // Stage on a real invariant walking cell before waiting. A settled phase
+ // observation supplies a short fresh route to the actual moved Entity8.
  const auto* hold=targets->get(L"staging");const auto* columns=guide->get(L"skull_columns");
  const auto coordinate=[](const json::Value* v){return v&&v->type==json::Value::Type::Number&&std::isfinite(v->n)&&v->n>=0&&v->n<=32767&&v->n==int(v->n);};
  if(!hold||!columns||columns->arr.size()!=8||!coordinate(hold->get(L"x"))||!coordinate(hold->get(L"y"))){unknown();return out;}
  const field::baked_route::Cell center{1,int(hold->get(L"x")->n),int(hold->get(L"y")->n)};
  if(s.player.layer!=center.layer||std::abs(s.player.y-center.y)>1||std::abs(s.player.x-center.x)>8){add(L"staging");return out;}
  if(!s.skull_hidden){unknown();return out;}
- if(*s.skull_hidden||(!s.fresh&&!s.timers_frozen)){
-  out.note=T(s.timers_frozen?L"Resume timers until the skull switch appears.":L"Wait for the skull switch to appear.");return out;
+ if(*s.skull_hidden||!s.fresh){
+  out.note=T(L"Wait for the skull switch to appear.");return out;
  }
  const auto selection=s.flags.area[1];
  if(!selection||*selection<1||*selection>8){unknown();return out;}
  const auto& column=columns->arr[size_t(*selection-1)];if(column.type!=json::Value::Type::Number||!std::isfinite(column.n)||column.n!=int(column.n)||column.n<0||column.n>32767){unknown();return out;}
- if(!s.timers_frozen&&std::abs(s.player.x-int(column.n))>6){
-  out.note=T(s.timers_frozen?L"Resume timers until the skull switch appears.":L"Wait for the skull switch to appear.");return out;
+ if(std::abs(s.player.x-int(column.n))>6){
+  out.note=T(L"Wait for the skull switch to appear.");return out;
  }
  add(L"skull");if(!out.unknown){out.floor_phase=1;out.phase_map=284;}return out;
 }

@@ -26,7 +26,7 @@ struct RoofName {char header[16]{};int32_t length=9;wchar_t chars[64]=L"sc_e_085
 RoofClock roof_clock;RoofGlobal roof_global;RoofManager roof_manager;
 RoofManager* roof_instance=nullptr;RoofName roof_name;
 std::vector<void*> roof_names{&roof_name};
-bool timers_frozen=false;int timer_originals=0,string_reads=0;
+int timer_originals=0,string_reads=0;
 bool focused=true,mod_menu=false;
 bool choice=false,dialogue=false,battle=false;int state_reads=0,scalar_reads=0;
 struct DoorLocals {char header[32]{};int values[8]{};};
@@ -99,7 +99,7 @@ bool run(const char*n){fixture::native();if(auto at=fixture::actions.find(n);at!
 }
 namespace queries {
 void define(const char* n,std::function<bool()> f){fixture::queries[n]=std::move(f);}
-bool is(const char*n){fixture::native();if(std::string(n)=="GameStatePatches.IsFieldNavigationReady")return fixture::ready;if(std::string(n)=="TimerHelper.TimersFrozen")return fixture::timers_frozen;if(std::string(n)=="ModMenu.IsOpen")return fixture::mod_menu;if(std::string(n)=="MessageChoice.IsOpen")return fixture::choice;if(std::string(n)=="MessageWindowPatches.IsInDialogue")return fixture::dialogue;if(auto at=fixture::queries.find(n);at!=fixture::queries.end())return at->second();return false;}
+bool is(const char*n){fixture::native();if(std::string(n)=="GameStatePatches.IsFieldNavigationReady")return fixture::ready;if(std::string(n)=="ModMenu.IsOpen")return fixture::mod_menu;if(std::string(n)=="MessageChoice.IsOpen")return fixture::choice;if(std::string(n)=="MessageWindowPatches.IsInDialogue")return fixture::dialogue;if(auto at=fixture::queries.find(n);at!=fixture::queries.end())return at->second();return false;}
 }
 namespace menu_state {bool any_active(){fixture::native();return false;} }
 namespace ffpr::system {bool input_transition_blocked(){return !fixture::ready;}bool is_field_navigation_ready(){return fixture::ready;}}
@@ -365,7 +365,7 @@ int main(){
         offsets["requiredSec"]=offsetof(RoofClock,required);offsets["elapsedSec"]=offsetof(RoofClock,elapsed);offsets["isFinished"]=offsetof(RoofClock,finished);
         original_timer(&roof_manager,5,nullptr,&roof_names,false,nullptr);roof_clock.elapsed=.3f;
         Snapshot observed;observed.map=504;capture_roof_timer(observed);
-        expect(observed.roof_seconds&&std::abs(*observed.roof_seconds-4.7f)<.001f&&!observed.roof_frozen,"native roof timer copies exact owned values without mutation");
+        expect(observed.roof_seconds&&std::abs(*observed.roof_seconds-4.7f)<.001f,"native roof timer copies exact owned values without mutation");
         expect(roof_clock.elapsed==.3f&&roof_clock.required==5&&!roof_clock.finished,"timer observation is read only");
         const auto roof_path=[] {
             field::PathInfo p;p.success=true;p.guidance_index=0;p.description=L"6 North";
@@ -395,9 +395,9 @@ int main(){
         preview();roof_clock.elapsed=2;next(true);events::fire(events::Kind::MapChanging);d_roof_set(&roof_manager,5,nullptr,&roof_names,false,nullptr);
         expect(!g_roof_pending&&go_count()==before_cancel,"map/load transition retires the pending roof episode");
 
-        stop(false);timers_frozen=true;roof_clock.elapsed=3;preview();const auto before_frozen=timer_originals;next(true);deliver();
-        expect(!g_roof_pending&&go_count()==before_cancel+1&&timer_originals==before_frozen&&roof_clock.elapsed==3,"existing explicit timer freeze permits a leg without writing/resetting the timer");
-        timers_frozen=false;stop(false);preview();roof_clock.elapsed=2;next(true);
+        stop(false);roof_clock.elapsed=3;preview();const auto before_wait=timer_originals;next(true);deliver();
+        expect(g_roof_pending&&go_count()==before_cancel&&timer_originals==before_wait&&roof_clock.elapsed==3,"late roof cycle keeps waiting without writing or resetting the timer");
+        stop(false);preview();roof_clock.elapsed=2;next(true);
         RoofName foreign;std::copy_n(L"sc_e_0851",10,foreign.chars);std::vector<void*> foreign_names{&foreign};
         const auto before_foreign=requests;d_roof_set(&roof_manager,5,nullptr,&foreign_names,false,nullptr);
         expect(!g_roof_resume&&requests==before_foreign,"another five-second script cannot release the roof guide");

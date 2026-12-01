@@ -1,13 +1,8 @@
-// Ports FF4 Patches/TimerPatches.cs (Timer_Update_Patch and TimerHelper): T reads the on-screen
-// countdowns (escape timers), Shift+F5 freezes and resumes them.
-//
-// Timer.Update is the game's own per-frame call; the detour only skips it while the freeze is on
-// (OPEN_ISSUES.md "Timers and per-frame work deliberately kept": the game's timing, as in FF5).
+// T reads the native displayed countdowns on request.
 #include <string>
 #include "ff4.h"
 #include "../../core/core.h"
 #include "../../core/hooks.h"
-#include "../../core/log.h"
 #include "../../core/modtext.h"
 #include "../../core/say.h"
 #include "../../core/text.h"
@@ -17,9 +12,6 @@
 
 namespace ffpr::ff4 {
 namespace {
-
-ref::Class  kTimer{"Last.Timer", "Timer", game::kFF4};
-ref::Method mTimerUpdate{kTimer, "Update", 1};
 
 ref::Class  kScreenTimer{"Last.UI", "ScreenTimerController", game::kFF4};
 ref::Field  fScreenTimerView{kScreenTimer, "view"};
@@ -33,17 +25,6 @@ ref::Method mGetAlpha{kCanvasGroup, "get_alpha", 0};
 ref::Class  kFieldTimer{"Last.UI.Common.Map", "FieldGrobalTimer", game::kFF4};
 ref::Field  fKeyText{kFieldTimer, "keyText"};
 ref::Field  fTouchText{kFieldTimer, "touchText"};
-
-bool g_timers_frozen = false;
-
-using Update_t = bool (*)(void* self, float delta_time, const void* mi);
-Update_t o_TimerUpdate;
-bool d_TimerUpdate(void* self, float delta_time, const void* mi)
-{
-    // Prefix returning false: the original is skipped, __result stays false.
-    if (g_timers_frozen) return false;
-    return o_TimerUpdate(self, delta_time, mi);
-}
 
 std::wstring text_of(void* text_component)
 {
@@ -123,26 +104,14 @@ void announce_active_timers()
     ffpr::say(count > 0 ? announcement : T(L"No active timers"), true);
 }
 
-/// TimerHelper.ToggleTimerFreeze
-void toggle_timer_freeze()
-{
-    g_timers_frozen = !g_timers_frozen;
-    ffpr::say(g_timers_frozen ? T(L"Timers frozen") : T(L"Timers resumed"), true);
-}
-
 int install()
 {
-    int n = hooks::attach(mTimerUpdate, &d_TimerUpdate, &o_TimerUpdate) ? 1 : 0;
     actions::define("TimerHelper.AnnounceActiveTimers", [] {
         hooks::guarded("TimerHelper.AnnounceActiveTimers", [] { announce_active_timers(); });
     });
-    actions::define("TimerHelper.ToggleTimerFreeze", [] { toggle_timer_freeze(); });
-    queries::define("TimerHelper.TimersFrozen", [] { return g_timers_frozen; });
     input::add_binding(input::Key::T, input::Mod::None, input::Context::Global, "TimerHelper.AnnounceActiveTimers",
                        "Announce active timers");
-    input::add_binding(input::Key::F5, input::Mod::Shift, input::Context::Global, "TimerHelper.ToggleTimerFreeze",
-                       "Toggle timer freeze");
-    return n;
+    return 0;
 }
 
 core::Install s_install{"FF4.Timers", &install, 530, game::kFF4};

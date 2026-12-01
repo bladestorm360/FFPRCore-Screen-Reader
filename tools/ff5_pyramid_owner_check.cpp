@@ -1,13 +1,12 @@
-// check-sources: field/map_state_program.cpp field/baked_map.cpp field/baked_router.cpp json.cpp text.cpp ../games/ff5/library_model.cpp ../games/ff5/catapult_model.cpp ../games/ff5/stone_model.cpp ../games/ff5/book_model.cpp ../games/ff5/pyramid_model.cpp ../games/ff5/jachol_model.cpp ../games/ff5/jachol_observation.cpp ../games/ff5/mechanics_model.cpp
-// Real five-leaf owner/native-shaped storage and exact static phase producers.
+// check-sources: field/map_state_program.cpp field/baked_map.cpp field/baked_router.cpp json.cpp text.cpp ../games/ff5/library_model.cpp ../games/ff5/catapult_model.cpp ../games/ff5/stone_model.cpp ../games/ff5/book_model.cpp ../games/ff5/pyramid_model.cpp ../games/ff5/jachol_model.cpp ../games/ff5/mechanics_model.cpp
+// Real five-leaf owner and ready-field observation of native-shaped storage.
 // Retain every accepted four-leaf test before exercising the Pyramid addition.
 #define FFPR_LIBRARY_OWNER_MAIN retained_ff5_library_owner_main
 #include "ff5_library_owner_check.cpp"
-#include "../src/games/ff5/pyramid_observation.cpp"
 namespace pyramid_owner {
-int original_calls=0;
-void native0(const void*){fixture::native();++original_calls;fixture::area.values[0]=0;}
-void native1(const void*){fixture::native();++original_calls;fixture::area.values[0]=1;}
+void observe(int phase,double at){
+ fixture::area.values[0]=phase;owner::phase_test_time=at;owner::pulse();owner::pulse();
+}
 void scene(int map,field::baked_route::Cell at,std::initializer_list<int> bits={}){
  owner::flags(bits);fixture::storage.map_id=map;owner::native_scene(map);owner::position=at;
 }
@@ -21,7 +20,6 @@ int main(){
  const auto bytes=fixture::read("data/ff5/maps.bin");if(!field::baked::load(bytes.data(),bytes.size()))return 2;
  std::puts("Pyramid owner:entrance");
  ff5::library::stop(false);fixture::area.values.fill(0);phase_test_time=10.;
- ff5::pyramid::original0=&native0;ff5::pyramid::original1=&native1;
  scene(410,{2,25,53},{135});const auto reads=fixture::native_control_reads;
  explicit_step();check(fixture::native_control_reads==reads&&targets.size()==1&&targets[0].goal.entity_id==17,"Pyramid entrance uses copied flags and position with zero actor scans");respond();
  const auto count=spoken.size();ready=false;menu=true;actions::run("GameModule.PuzzleGuide");
@@ -47,32 +45,31 @@ int main(){
  check(routes==partial_routes&&spoken.back()==L"Story guidance is waiting for current game state.","a missing later snake receipt retires earlier candidate targets instead of publishing a partial unknown plan");snake->name=snake_name;
  fixture::missing_control=true;const auto corridor_routes=routes;explicit_step();check(routes==corridor_routes&&spoken.back()==L"Story guidance is waiting for current game state.","unknown flagless corridor receipt cannot skip the activation");fixture::missing_control=false;
  std::puts("Pyramid owner:timed floor");
- ff5::library::stop(false);scene(424,{1,12,16},{135,136});phase_test_time=20.;ff5::pyramid::phase0(nullptr);
- check(original_calls==1&&fixture::area.values[0]==0&&ff5::pyramid::phase_fresh(424,0)&&!ff5::pyramid::phase_fresh(424,1),"phase0 original completes before its scalar observation");
+ ff5::library::stop(false);scene(424,{1,12,16},{135,136});phase_test_time=20.;fixture::area.values[0]=0;
  auto before_route=routes;explicit_step();check(routes==before_route&&spoken.back()==L"Wait for the floor to change.","lower entry never routes in the wrong native phase");
  const auto native_reads=fixture::native_control_reads;const auto interrupted=interruptions;int autowalk_cancel=0;actions::define("Autowalk.Cancel",[&]{++autowalk_cancel;});
- phase_test_time=23.;ff5::pyramid::phase1(nullptr);
- check(original_calls==2&&fixture::area.values[0]==1&&interruptions==interrupted+1&&autowalk_cancel==1&&tasks.size()==1&&fixture::native_control_reads==native_reads,"native phase1 cancels old route/autowalk and schedules one bounded refresh");
+ observe(1,20.11);
+ check(ff5::library::phase_ready(1,424)&&interruptions==interrupted+1&&autowalk_cancel==1&&tasks.size()==1&&fixture::native_control_reads==native_reads,"settled phase1 cancels old route/autowalk and keeps one bounded watcher");
  pulse();drain();check(routes==before_route+1&&targets.front().goal.cell==field::baked_route::Cell{1,11,13},"fresh phase1 publishes the exact invariant hold waypoint");respond();
  check(beacon.has_value(),"fresh crossing retains only its own destination preview");
  position={1,11,13};const auto move_reads=fixture::native_control_reads;actions::run("GameModule.PuzzleGuideMove");
- check(!beacon&&tasks.size()==1&&fixture::native_control_reads==move_reads,"hold arrival cancels old crossing and schedules state refresh without actor scans");pulse();drain();check(spoken.back()==L"Wait for the floor to change.","invariant hold waits for the opposite phase");
- phase_test_time=26.;ff5::pyramid::phase0(nullptr);pulse();
+ check(!beacon&&tasks.size()==2&&fixture::native_control_reads==move_reads,"hold arrival cancels old crossing and schedules state refresh without actor scans");pulse();drain();check(spoken.back()==L"Wait for the floor to change.","invariant hold waits for the opposite phase");
+ observe(1,25.89);observe(0,26.);
  // An owned model completion can arrive after its short publication window.
  phase_test_time=27.01;before_route=routes;drain();
  check(routes==before_route&&spoken.back()==L"Wait for the floor to change.","late model completion cannot publish an expired timed crossing");
- phase_test_time=29.;ff5::pyramid::phase0(nullptr);pulse();drain();
+ observe(1,28.89);drain();observe(0,29.);drain();
  check(routes==before_route+1,"new native boundary permits the next crossing");
  const auto expired_speech=spoken.size();phase_test_time=30.01;respond();
  check(!beacon&&spoken.size()==expired_speech+1&&spoken.back()==L"Wait for the floor to change.","late route completion clears its preview and cannot speak obsolete directions");
- phase_test_time=32.;ff5::pyramid::phase0(nullptr);pulse();drain();auto held=std::move(publish);publish={};
- phase_test_time=35.;ff5::pyramid::phase1(nullptr);const auto obsolete=spoken.size();
+ observe(1,31.89);drain();observe(0,32.);drain();auto held=std::move(publish);publish={};
+ observe(1,35.);const auto obsolete=spoken.size();
  if(!held)return 2;field::PathInfo stale;stale.success=true;stale.guidance_index=0;stale.description=L"Expired crossing";held(stale);
  check(spoken.size()==obsolete&&!beacon,"native opposite phase rejects an already queued crossing");
  menu=true;ready=false;actions::run("GameModule.PuzzleGuide");check(spoken.back()==L"Wait for the floor to change.","menu repeat cannot repeat an obsolete Go instruction after a native phase change");menu=false;ready=true;pulse();drain();
- timers_frozen=true;before_route=routes;explicit_step();check(routes==before_route&&spoken.back()==L"Resume timers until the floor changes.","frozen wrong phase explains how to continue safely");
- fixture::area.values[0]=0;phase_test_time=100.;explicit_step();check(routes==before_route+1,"explicit frozen matching phase supports the safe cardinal leg without a deadline");respond();timers_frozen=false;
- check(!ff5::pyramid::phase_fresh(423,0)&&!ff5::pyramid::phase_fresh(424,2),"phase witness cannot validate another floor or invalid phase");
+ before_route=routes;explicit_step();check(routes==before_route&&spoken.back()==L"Wait for the floor to change.","wrong phase explains the natural wait");
+ fixture::area.values[0]=0;phase_test_time=100.;explicit_step();check(routes==before_route&&spoken.back()==L"Wait for the floor to change.","a matching phase after a sampling gap must wait for the next native cycle");
+ check(!ff5::library::phase_ready(0,423)&&!ff5::library::phase_ready(2,424),"phase witness cannot validate another floor or invalid phase");
  std::puts("Pyramid owner:full tablet return");
  ff5::library::stop(false);scene(426,{1,11,24},{135,136});explicit_step();respond();
  ready=false;const auto scene_routes=routes;const auto scene_speech=spoken.size();

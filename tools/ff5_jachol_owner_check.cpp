@@ -1,36 +1,33 @@
-// check-sources: field/map_state_program.cpp field/baked_map.cpp field/baked_router.cpp json.cpp text.cpp ../games/ff5/library_model.cpp ../games/ff5/catapult_model.cpp ../games/ff5/stone_model.cpp ../games/ff5/book_model.cpp ../games/ff5/pyramid_model.cpp ../games/ff5/pyramid_observation.cpp ../games/ff5/jachol_model.cpp ../games/ff5/mechanics_model.cpp
+// check-sources: field/map_state_program.cpp field/baked_map.cpp field/baked_router.cpp json.cpp text.cpp ../games/ff5/library_model.cpp ../games/ff5/catapult_model.cpp ../games/ff5/stone_model.cpp ../games/ff5/book_model.cpp ../games/ff5/pyramid_model.cpp ../games/ff5/jachol_model.cpp ../games/ff5/mechanics_model.cpp
 #define FFPR_LIBRARY_OWNER_MAIN retained_jachol_library_owner_main
 #include "ff5_library_owner_check.cpp"
-#include "../src/games/ff5/jachol_observation.cpp"
 namespace jachol_owner {
-int original_calls=0;
 void visibility(bool hidden){for(auto& a:owner::actors)if(a.property->id==8)a.own_hidden=hidden;}
-void native_show(const void*){fixture::native();++original_calls;visibility(false);fixture::area.values[1]=4;}
-void native_hide(const void*){fixture::native();++original_calls;visibility(true);}
 void scene(int map,field::baked_route::Cell at,std::initializer_list<int> bits={}){owner::flags(bits);fixture::storage.map_id=map;owner::native_scene(map);owner::position=at;}
 void step(){actions::run("GameModule.PuzzleGuide");owner::drain();}
+void observe(double at){owner::phase_test_time=at;owner::pulse();owner::pulse();owner::drain();}
 }
 int main(){
  if(retained_jachol_library_owner_main())return 1;
  using namespace owner;using namespace jachol_owner;
  const auto bytes=fixture::read("data/ff5/maps.bin");if(!field::baked::load(bytes.data(),bytes.size()))return 2;
  ff5::library::stop(false);fixture::area.values.fill(0);phase_test_time=10.;
- ff5::jachol::original_set=&native_show;ff5::jachol::original_reset=&native_hide;
  scene(284,{1,12,10});const auto initial_reads=fixture::native_control_reads;step();
  check(targets.size()==2&&targets.front().goal.entity_id==25&&fixture::native_control_reads==initial_reads,"fresh Jachol offers real first controls without an actor scan");respond();
- scene(284,{1,30,28},{407});ff5::jachol::on_reset(nullptr);pulse();drain();
- check(original_calls==1&&!ff5::jachol::phase_fresh(284,1)&&spoken.back()==L"Wait for the skull switch to appear.","native hide finishes before scalar observation;initial unchosen column waits safely");
+ scene(284,{1,30,28},{407});visibility(true);step();
+ check(!ff5::library::phase_ready(1,284)&&spoken.back()==L"Wait for the skull switch to appear.","settled hidden phase waits without entering the native switch routine");
  const auto before_show=fixture::native_control_reads;const int old_interrupts=interruptions;const int old_routes=routes;
- phase_test_time=16.;ff5::jachol::on_set(nullptr);
- check(original_calls==2&&ff5::jachol::phase_fresh(284,1)&&interruptions==old_interrupts+1&&fixture::native_control_reads==before_show&&tasks.size()==1,"native show copies only scalar phase and coalesces one refresh without inline observation");
- pulse();drain();check(routes==old_routes+1&&targets.size()==1&&targets[0].goal.entity_id==8&&fixture::native_control_reads==before_show+1,"fresh real switch captures one exact hidden value and routes on the owner continuation");
- phase_test_time=17.01;const auto expired=spoken.size();respond();check(spoken.size()==expired+1&&spoken.back()==L"Wait for the skull switch to appear.","late route cannot publish timed movement");
- phase_test_time=25.;ff5::jachol::on_set(nullptr);pulse();drain();auto stale=std::move(publish);publish={};phase_test_time=28.;ff5::jachol::on_reset(nullptr);const auto retired=spoken.size();
+ visibility(false);fixture::area.values[1]=4;observe(10.11);
+ check(ff5::library::phase_ready(1,284)&&interruptions==old_interrupts+1&&tasks.size()==1,"settled show retires the old pose and keeps one timed observation");
+ check(routes==old_routes+1&&targets.size()==1&&targets[0].goal.entity_id==8&&fixture::native_control_reads==before_show+2,"fresh real switch uses one bounded sample and one owner route read");
+ phase_test_time=11.01;const auto expired=spoken.size();respond();check(spoken.size()==expired+1&&spoken.back()==L"Wait for the skull switch to appear.","late route cannot publish timed movement");
+ visibility(true);observe(24.9);visibility(false);observe(25.01);auto stale=std::move(publish);publish={};
+ visibility(true);observe(25.12);const auto retired=spoken.size();
  field::PathInfo old;old.success=true;old.guidance_index=0;old.description=L"Stale";if(!stale)return 2;stale(std::move(old));check(spoken.size()==retired&&!beacon,"native hide retires the old pose route,preview and epoch");pulse();drain();
  ready=false;menu=true;const auto blocked_reads=fixture::native_control_reads;for(int i=0;i<25;++i)actions::run("GameModule.FieldStateChanged");for(int i=0;i<50;++i)pulse();
- check(jobs.empty()&&tasks.size()==1&&fixture::native_control_reads==blocked_reads,"blocked events coalesce without polling actor state");ready=true;menu=false;pulse();drain();
+ check(jobs.empty()&&tasks.size()==2&&fixture::native_control_reads==blocked_reads,"blocked events coalesce without polling actor state");ready=true;menu=false;pulse();drain();
  fixture::missing_control=true;const auto unknown_routes=routes;step();check(routes==unknown_routes&&spoken.back()==L"Story guidance is waiting for current game state.","unresolved real actor cannot become a guessed movement target");fixture::missing_control=false;
- timers_frozen=true;visibility(false);phase_test_time=100.;step();check(routes==unknown_routes+1&&targets.front().goal.entity_id==8,"frozen visible switch retains the actual native route without a clock deadline");respond();visibility(true);step();check(spoken.back()==L"Resume timers until the skull switch appears.","frozen hidden phase asks for native timer resumption");timers_frozen=false;
+ visibility(false);phase_test_time=100.;step();check(routes==unknown_routes&&spoken.back()==L"Wait for the skull switch to appear.","a visible switch after a sampling gap waits for a newly witnessed phase");
  scene(284,{1,30,28},{408});const auto door_reads=fixture::native_control_reads;step();check(fixture::native_control_reads==door_reads+1&&targets.front().goal.entity_id==6,"opened skull puzzle observes only the exact flagless chest-door control");respond();
  ready=false;menu=true;actions::run("GameModule.FieldStateChanged");const auto choice_reads=fixture::native_control_reads;actions::run("GameModule.PuzzleGuide");check(spoken.back()==L"Examine the chest. Choose the first option to open the passage."&&fixture::native_control_reads==choice_reads,"ordinary chest choice repeats its own cached answer without a skull timing cue or native capture");ready=true;menu=false;pulse();drain();respond();
  for(auto& actor:actors)if(actor.property->id==6)actor.own_hidden=true;step();check(targets.front().goal.map_id==285&&targets.front().goal.entity_id<0,"actual chest control Hide unlocks the next-floor guide step");respond();

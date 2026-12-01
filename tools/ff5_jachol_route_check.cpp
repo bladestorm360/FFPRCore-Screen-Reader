@@ -19,7 +19,7 @@ Planned route(map_state::Flags f,Cell at,int map,int id,std::optional<Cell> movi
  if(moving){s.obstacles.erase(std::remove_if(s.obstacles.begin(),s.obstacles.end(),[](const auto& o){return o.id==8;}),s.obstacles.end());NativeObstacle o;o.type=int(baked::ObjType::Entity);o.id=8;o.cell=*moving;o.raw_name=s.goal.raw_name;o.collision=1;s.obstacles.push_back(o);}
  Planned p;std::thread t([&]{p=plan_snapshot(s);});t.join();std::printf("Jachol %d from%d,%d,%d ->%d/%d live%d success%d next%d %s %s\n",f.current_map_id,at.layer,at.x,at.y,map,id,moving.has_value(),p.path.success,p.path.next_map_id,text::to_utf8(p.path.reason).c_str(),text::to_utf8(p.path.full_description).c_str());return p;
 }
-ff5::library::Plan advice(const map_state::Flags& f,Cell at,bool fresh=true,bool hidden=false,bool frozen=false){ff5::jachol::Snapshot s;s.map=f.current_map_id;s.flags=f;s.player=at;s.locale=L"en";s.fresh=fresh;s.skull_hidden=hidden;s.chest_door_hidden=door_open;s.timers_frozen=frozen;return ff5::jachol::plan(s,fixture::guide_recipes);}
+ff5::library::Plan advice(const map_state::Flags& f,Cell at,bool fresh=true,bool hidden=false){ff5::jachol::Snapshot s;s.map=f.current_map_id;s.flags=f;s.player=at;s.locale=L"en";s.fresh=fresh;s.skull_hidden=hidden;s.chest_door_hidden=door_open;return ff5::jachol::plan(s,fixture::guide_recipes);}
 bool journey(map_state::Flags& f,Cell& at,int expected,std::optional<Cell> skull={}){
  const auto p=advice(f,at);if(p.unknown||p.targets.empty())return false;
  for(int leg=0;leg<12;++leg){RouteSnapshot s(map_state::Resolver(f,fixture::records));s.map_id=f.current_map_id;s.submap=baked::submap_by_map_id(s.map_id);s.layer=at.layer;s.position=world_of_cell(*s.submap,at);s.vehicle={true,1,baked::transport(1)->type,{}};s.locale=L"en";s.vehicle_shortcuts=false;s.candidates=p.targets;obstacles(s);
@@ -44,7 +44,7 @@ int main(){using namespace jachol_fixture;std::setvbuf(stdout,nullptr,_IONBF,0);
   for(int y=center.y-1;y<=center.y+1;++y)check(route(f,center,284,8,Cell{1,column,y}).path.success,"loaded real switch uses its actual moved pose");
   Cell nearby{1,column,center.y};check(advice(f,nearby).targets.size()==1&&advice(f,nearby).targets[0].goal.entity_id==8,"fresh nearby column selects the actual real switch");
  }
- check(advice(f,center,false).targets.empty(),"expired phase cannot offer timed movement");check(advice(f,center,true,true).targets.empty(),"hidden real control waits");check(!advice(f,center,false,false,true).targets.empty(),"frozen visible control uses its actual native pose without a deadline");
+ check(advice(f,center,false).targets.empty(),"expired phase cannot offer timed movement");check(advice(f,center,true,true).targets.empty(),"hidden real control waits");
  f.area[1]=0;check(advice(f,center,true,true).note==L"Wait for the skull switch to appear.","initial hidden phase can wait before a random column exists");check(advice(f,center).unknown,"visible control with unknown column cannot publish a route");f.area[1]=4;
  f.scenario[407]=0;Cell at=entry(284);check(journey(f,at,25),"full actual entrance reaches the first wall switch");f.scenario[407]=1;check(journey(f,at,-1)&&at==center,"first wall operation reaches real invariant staging floor");
  check(journey(f,at,8,Cell{1,29,center.y}),"real native phase reaches its moved manual control");f.scenario[407]=0;f.scenario[408]=1;check(journey(f,at,6),"successful skull operation reaches the chest-door control");door_open=true;check(journey(f,at,-1)&&f.current_map_id==285,"actual hidden door allows the full second-floor native arrival");

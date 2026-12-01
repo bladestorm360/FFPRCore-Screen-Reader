@@ -346,11 +346,12 @@ inactive entries never dispatch. P reads the destination in layout 1, where K is
 Autowalk recognizes only the selected layout's navigation key or the common Slash waypoint key.
 Minus/Equals category aliases and the FF3-FF6 field 9 beacon alias are removed; F6 is shared.
 FF3's status R and FF5's landing-ping shortcut are removed to follow FF1. Landing pings
-remain in the shared menu in FF1/FF2/FF3/FF5. F5/F6/F7/F8 retain their existing roles;
-FF4-FF6 timer freezing now uses Shift+F5 rather than Shift+T. Native keys are not remapped.
+remain in the shared menu in FF1/FF2/FF3/FF5. F5, F6, F7 and F8 retain their
+existing roles. FFIV–FFVI use T to read the active field countdown. FFV uses
+Ctrl+T to read the displayed battle countdown.
 
-The only remaining game-module registrations are T/Shift+F5 for FF4-FF6 timers and
-FF6's field H extension (airship heading/altitude, otherwise the shared character status).
+Game-specific bindings include those timer readouts and FFVI's field H
+extension for airship heading and altitude.
 All common battle/shop/status/results/information/modal keys come from shared core files.
 Ctrl+arrow and controller mod-mode stick teleport require `TeleportShortcuts` (default off).
 The action itself rechecks the setting/readiness and validates a fresh owned landing snapshot.

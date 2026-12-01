@@ -23,8 +23,8 @@ observation until normal control returns. The shared core grants that context
 only to an already pending FFVI roof request. Existing static/event/other-game
 guide contexts are preserved and their controller tests pass.
 
-The user-controlled timer freeze remains unchanged and is respected. Unknown,
-wrong-script, expired and nonfinite clocks never create a movement window.
+The roof uses fresh native five-second cycles after removal of timer freeze.
+Unknown, wrong-script, expired and nonfinite clocks never create a movement window.
 Late results keep the request waiting for another real cycle; changed routes
 require a new preview. Stop, map/load, battle and title retire pending intent.
 Go publication requires game focus and no mod modal owner; an attempted release

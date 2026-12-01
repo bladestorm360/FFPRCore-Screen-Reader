@@ -22,7 +22,7 @@ MH_STATUS create(void* target, void* detour, void** original);
 MH_STATUS enable(void* target);
 /// MH_ERROR_PATCHED_OVER (another mod hooked the target after us) is reported as MH_OK and
 /// logged: the hook stays in place, so a detour that can be "disabled" must pass calls
-/// through while its feature is off (the runtime gate and the timer freezes do).
+/// through while its feature is off (the runtime gate does this).
 MH_STATUS disable(void* target);
 /// Batched enable/disable: every MH_EnableHook / MH_DisableHook suspends EVERY thread in
 /// the process, walks their contexts and resumes them. 147 readers' hooks enabled one at a

@@ -16,7 +16,6 @@ struct Snapshot {
     std::array<Party,3> parties; // copied native saves; serialized fallback is parsed on the worker
     std::function<bool()> cancelled; // owned epoch only; no native pointers
     std::optional<float> roof_seconds; // exact current0850 timer, copied on native owner
-    bool roof_frozen=false; // existing explicit user timer-freeze setting
 };
 struct Plan {
     struct BridgeCrossing {

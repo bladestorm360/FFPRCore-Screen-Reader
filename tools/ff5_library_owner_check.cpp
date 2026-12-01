@@ -1,4 +1,4 @@
-// check-sources: field/map_state_program.cpp field/baked_map.cpp field/baked_router.cpp json.cpp text.cpp ../games/ff5/library_model.cpp ../games/ff5/catapult_model.cpp ../games/ff5/stone_model.cpp ../games/ff5/book_model.cpp ../games/ff5/pyramid_model.cpp ../games/ff5/pyramid_observation.cpp ../games/ff5/jachol_model.cpp ../games/ff5/jachol_observation.cpp ../games/ff5/mechanics_model.cpp
+// check-sources: field/map_state_program.cpp field/baked_map.cpp field/baked_router.cpp json.cpp text.cpp ../games/ff5/library_model.cpp ../games/ff5/catapult_model.cpp ../games/ff5/stone_model.cpp ../games/ff5/book_model.cpp ../games/ff5/pyramid_model.cpp ../games/ff5/jachol_model.cpp ../games/ff5/mechanics_model.cpp
 // Actual native-reader + Library adapter. Native-shaped fields only; no game.
 #define FFPR_LIBRARY_OWNER_CHECK
 #define main retained_mapstate_native_main
@@ -15,7 +15,7 @@ bool auto_walk=false,auto_interact=false,walk_active=false,mod_menu_open=false;
 int karnak_route=0;
 std::optional<int> karnak_time;
 std::optional<field::baked_nav::MapGoal> walking_goal;
-bool timers_frozen=false;double phase_test_time=1.;int interruptions=0;
+double phase_test_time=1.;int interruptions=0;
 std::map<std::string,actions::Fn> actions;
 std::map<std::string,std::function<bool()>> queries;
 std::map<int,std::pair<std::string,frame::Step>> tasks;int next_task=0;
@@ -119,7 +119,6 @@ void define(const char* name,std::function<bool()> fn){owner::queries[name]=std:
 bool is(const char* name){if(std::string(name)=="GameStatePatches.IsFieldNavigationReady")return owner::ready;
  if(std::string(name)=="GameStatePatches.IsInputTransitionBlocked")return !owner::ready;
  if(std::string(name)=="BattleStateHelper.IsInBattle")return owner::battle;
- if(std::string(name)=="TimerHelper.TimersFrozen")return owner::timers_frozen;
  if(std::string(name)=="ModMenu.IsOpen")return owner::mod_menu_open;
  const auto it=owner::queries.find(name);return it!=owner::queries.end()&&it->second();}
 }

@@ -83,7 +83,7 @@ library::Plan plan(const Snapshot& s,const json::Value& puzzles){
   const bool hold=s.player.y<=13&&(s.player.x==11||s.player.x==13);
   const bool right_north=s.player.x==14&&s.player.y==10;
   const int needed=(right_north||(hold&&left))?0:1;
-  if(*phase!=needed||(!s.phase_fresh&&!s.timers_frozen)){out.note=T(s.timers_frozen&&*phase!=needed?L"Resume timers until the floor changes.":L"Wait for the floor to change.");return out;}
+  if(*phase!=needed||!s.phase_fresh){out.note=T(L"Wait for the floor to change.");return out;}
   add(right_north?L"safe_hold_right":hold?(left?L"safe_north_left":L"safe_hold_left"):(left?L"safe_hold_left":L"safe_hold_right"));out.floor_phase=needed;return out;
  }
  if(s.map==425&&s.player.x>=13){add(L"return_eighth_right");return out;}

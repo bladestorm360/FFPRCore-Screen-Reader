@@ -1,5 +1,15 @@
 # Native FFPR durable memory
 
+**December 1 Jachol priority.** The owner's FFV log and Windows report
+place an execute-access crash in the first wall switch event. The report
+does not identify the faulting instruction. The four Jachol and Pyramid
+phase detours are replaced by a scoped ready-field observation. The
+owner removed timer freeze from the shared mod, including FFIV's legacy
+binding. T still reads active timers in FFIV–FFVI. FFV Ctrl+T reads battle
+time. Finish verified installation for FFIV–FFVI before resuming the
+all-six Ctrl+M catalogs.
+[Jachol and timer evidence](docs/re/FF5_JACHOL_GUIDE_20261104.md#december-1-switch-crash-and-timer-ownership).
+
 **December 1 quick follow-up.** Unique Locations follows Map Exits and
 speaks its markers without a browse route search. Six FFV NPC placements
 use their visual names without world annotations. The checked and scanned

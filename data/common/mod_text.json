@@ -9967,48 +9967,6 @@
     "th": "ถนัดมือ",
     "pt": "Mão"
   },
-  "Timers frozen": {
-    "en": "Timers frozen",
-    "ja": "タイマー凍結",
-    "fr": "Minuteries gelées",
-    "it": "Timer congelati",
-    "de": "Timer eingefroren",
-    "es": "Temporizadores congelados",
-    "ko": "타이머 정지",
-    "zht": "計時器已凍結",
-    "zhc": "计时器已冻结",
-    "ru": "Таймеры заморожены",
-    "th": "ตัวจับเวลาถูกหยุด",
-    "pt": "Temporizadores congelados"
-  },
-  "Timers resumed": {
-    "en": "Timers resumed",
-    "ja": "タイマー再開",
-    "fr": "Minuteries reprises",
-    "it": "Timer ripresi",
-    "de": "Timer fortgesetzt",
-    "es": "Temporizadores reanudados",
-    "ko": "타이머 재개",
-    "zht": "計時器已恢復",
-    "zhc": "计时器已恢复",
-    "ru": "Таймеры возобновлены",
-    "th": "ตัวจับเวลาดำเนินต่อ",
-    "pt": "Temporizadores retomados"
-  },
-  "Error toggling timer freeze": {
-    "en": "Error toggling timer freeze",
-    "ja": "タイマー凍結の切り替えエラー",
-    "fr": "Erreur lors du gel/dégel des minuteries",
-    "it": "Errore nel congelamento/scongelamento dei timer",
-    "de": "Fehler beim Umschalten der Timer-Einfrierung",
-    "es": "Error al alternar la congelación del temporizador",
-    "ko": "타이머 정지 전환 오류",
-    "zht": "切換計時器凍結時出錯",
-    "zhc": "切换计时器冻结时出错",
-    "ru": "Ошибка переключения заморозки таймеров",
-    "th": "เกิดข้อผิดพลาดในการสลับการหยุดตัวจับเวลา",
-    "pt": "Erro ao alternar congelamento do temporizador"
-  },
   "No active timers": {
     "en": "No active timers",
     "ja": "アクティブなタイマーがありません",
