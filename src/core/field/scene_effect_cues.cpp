@@ -182,6 +182,19 @@ constexpr std::array cues{
     Cue{game::Id::FF5, 130, 22, 74, L"sc_e_0057_1", L"Lix childhood run cue", CueTrigger::Show, L"mo_ff5_n106_c02"},
     Cue{game::Id::FF5, 130, 22, 80, L"sc_e_0057_1", L"Lix childhood roof cue", CueTrigger::Move, L"mo_ff5_n106_c02"},
     Cue{game::Id::FF5, 130, 22, 106, L"sc_e_0057_1", L"Lix childhood rooftop fear cue", CueTrigger::CueAnim, L"mo_ff5_n106_c02", L"handsupb_00"},
+    // These Gohn shots introduce the same character before the dialogue names him.
+    Cue{game::Id::FF5, 287, 4, 93, L"sc_e_0365", L"Gohn older man appears cue", CueTrigger::SetPos, L"mo_ff5_n012_c00"},
+    Cue{game::Id::FF5, 287, 4, 36, L"sc_e_0366", L"Gohn older man reappears cue", CueTrigger::Show, L"mo_ff5_n012_c00"},
+    Cue{game::Id::FF5, 287, 4, 11, L"sc_e_0367", L"Gohn older man reappears cue", CueTrigger::SetPos, L"mo_ff5_n012_c00"},
+    Cue{game::Id::FF5, 287, 4, 34, L"sc_e_0368", L"Gohn older man reappears cue", CueTrigger::SetPos, L"mo_ff5_n012_c00"},
+    Cue{game::Id::FF5, 591, 0, 5, L"sc_e_0067_1", L"Gohn hillside quake cue", CueTrigger::Shake},
+    Cue{game::Id::FF5, 601, 0, 6, L"sc_e_0514_1", L"Gohn airship quake cue", CueTrigger::Shake},
+    // Describe the switch pose, the frog and the fallen open book as each
+    // appears. The final switch only speaks when the passage tile frame changes.
+    Cue{game::Id::FF5, 293, -1, 23, L"sc_e_0224", L"Catapult push switch cue", CueTrigger::CueAnim, L"mo_ff5_p001_c00", L"handsupb_00"},
+    Cue{game::Id::FF5, 293, 42, 34, L"sc_e_0224_3", L"Catapult urn frog cue", CueTrigger::PlayAnim, L"mo_ff5_n120_c03"},
+    Cue{game::Id::FF5, 293, 40, 75, L"sc_e_0224_3", L"Catapult fallen book cue", CueTrigger::SetPos, L"mo_ff5_b014_c00"},
+    Cue{game::Id::FF5, 293, 45, 38, L"sc_e_0224_5", L"Catapult pull switch cue", CueTrigger::CueAnim, {}, {}, 0, 0, CueEvidence::TileFrame},
     Cue{game::Id::FF5, 1, 162, 33, L"sc_e_0066_1", L"Catapult hatch opens cue", CueTrigger::PlayAnim, L"mo_ff5_b052_c00"},
     Cue{game::Id::FF5, 1, 500, 51, L"sc_e_0066_1", L"Catapult airship launch cue", CueTrigger::PlayAnim, L"mo_ff5_v004_c00"},
     Cue{game::Id::FF5, 584, 16, 187, L"sc_e_0084_1", L"Meteor journey light cue"},
@@ -267,7 +280,7 @@ void schedule_scene_cue(size_t index, int core_index, uint64_t generation, unity
         if (!kPuppetCore.is(core) || ref::rd<int>(core, fActorId) != cue.actor) return false;
         if (fieldnav::map_transition::is_screen_fading()) return true;
         auto* actor = ref::rd<void*>(core, fActor);
-        if (cue.trigger == CueTrigger::Move) {
+        if (cue.trigger == CueTrigger::Move || (cue.trigger == CueTrigger::SetPos && !cue.art.empty())) {
             auto* transform = unity::transform(actor);
             if (!transform) return false;
             const auto now = unity::position(transform);
@@ -438,7 +451,8 @@ template <CueTrigger trigger, SceneCommand& native>
 int motion(void* core, const void* method)
 {
     // Move runs across several clocks. Sample its origin before the first
-    // native step, and keep SetPos as a post-commit observation.
+    // native step. SetPos proves a staged sprite moved into view, while a
+    // particle effect still qualifies on its first actual draw.
     if constexpr (trigger == CueTrigger::Move) {
         if (frame::on_main_thread()) hooks::guarded("SceneEffects.Move", [&] { observe_first_play(core, trigger); });
         return native(core, method);
@@ -446,14 +460,20 @@ int motion(void* core, const void* method)
         size_t index = cues.size();
         int core_index = 0;
         uint64_t generation = 0;
-        if (frame::on_main_thread())
-            hooks::guarded("SceneEffects.SetPosBefore", [&] { index = current_cue(core, trigger, core_index, generation); });
+        unity::Vec3 origin{};
+        if (frame::on_main_thread()) hooks::guarded("SceneEffects.SetPosBefore", [&] {
+            index = current_cue(core, trigger, core_index, generation);
+            if (index == cues.size() || cues[index].art.empty()) return;
+            auto* transform = unity::transform(ref::rd<void*>(core, fActor));
+            if (!transform) index = cues.size();
+            else origin = unity::position(transform);
+        });
         const int result = native(core, method);
         if (index != cues.size() && system::field_event_generation() == generation)
             hooks::guarded("SceneEffects.SetPosAfter", [&] {
                 auto* actor = ref::rd<void*>(core, fActor);
                 if (cues[index].evidence == CueEvidence::NativeStart) queue_native_start(index, generation, actor);
-                else if (kEffect.is(actor)) schedule_scene_cue(index, core_index, generation, {});
+                else if (!cues[index].art.empty() || kEffect.is(actor)) schedule_scene_cue(index, core_index, generation, origin);
             });
         return result;
     }

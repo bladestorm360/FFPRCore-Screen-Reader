@@ -1,5 +1,34 @@
 # Opening and prologue visual actions
 
+## December 1 FFV Catapult and Gohn scenes
+
+Catapult Living Quarters describes Bartz's two-handed push, the frog
+jumping from the urn, the open book on the floor, and the passage that
+opens when the final switch is pulled. The switch pose belongs to the
+confirmed push branch. The urn uses the actual frog animation, followed
+by the placed open-book sprite. The pull waits for the native tile-region
+frame to change. Choosing No and leaving the wall unchanged produces no
+description.
+
+Gohn introduces the blue-and-gold older man when he first becomes visible
+in `sc_e_0365`. The other three sightings use their actual placement or
+Show command. The description leaves the man's identity for the dialogue.
+The exterior destruction cutaway describes the grassy hillside and
+exposed rock during the camera shake. The alternate shot describes the
+airship deck. After the change back to the world map, the Ronka cue
+describes the sand in the hollow where the town stood. The map's Ctrl+M
+overview separately uses the current visual state of that basin.
+
+The new rows use existing scene producers. A sprite staged with SetPos
+requires displacement and a visible matching sprite in the same native
+event. The bounded observation keeps the actor lookup on the owner thread.
+The replay checks both destruction branches, actual switch and sprite
+changes, fade suppression, and one cue per native occurrence. A separate
+check matches ten command placements to the installed data and verifies
+all nine captions in the twelve game locales. Reports are in
+`build_check/ff5-gohn-catapult-scenes-20261201`. Playback in the game will
+be verified with the map-description release.
+
 ## December 1 FFV Lix childhood memory
 
 The current FFV log identifies the scholar conversation in Lix by its

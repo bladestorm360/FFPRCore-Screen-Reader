@@ -60,9 +60,9 @@ Installation was deferred while FFV was running. The verified combined
 candidate below delivered this work. The separate candidate's reports are
 in `build_check/ff5-catapult-vehicles-20261201`.
 
-Queued scene coverage includes the urn and switches in Catapult Living
-Quarters and the old man's appearances in Gohn. Verify visible animation
-against the installed event scripts and art before binding the narration.
+The urn and switch descriptions are verified offline in the map-description
+worktree alongside the Gohn sightings and destruction scene.
+[Visual cues and replay evidence](VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#december-1-ffv-catapult-and-gohn-scenes).
 
 ### Return after Gohn's destruction
 

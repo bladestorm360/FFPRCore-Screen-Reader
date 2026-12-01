@@ -1,5 +1,13 @@
 # Native FFPR durable memory
 
+**December 1 FFV Gohn and Catapult visual descriptions.** The map-description
+worktree adds the Catapult urn and switches, the older man's four Gohn
+sightings, and both destruction shots. The scene replay and installed asset
+checks passed for all twelve locales. The build stays in the map-description
+queue. Continue all-six Ctrl+M catalog localization from the FFII Paloom
+checkpoint. The Library and vehicle handoffs retain their existing order.
+[Scene evidence](docs/re/VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#december-1-ffv-catapult-and-gohn-scenes).
+
 **December 1 FFV Storyline return after Gohn.** From the world map,
 Storyline leads to the Catapult Hangar's aircraft landing pad, then to
 the actual conversation after arrival. The focused replay covers the

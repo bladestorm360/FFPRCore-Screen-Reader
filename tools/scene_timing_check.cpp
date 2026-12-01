@@ -2,6 +2,7 @@
 // Actual scene detours with instrumented particle, position and event owners.
 #include "../src/core/field/scene_effect_cues.cpp"
 #include <cstdio>
+#include <tuple>
 #include <vector>
 
 namespace fixture {
@@ -18,7 +19,7 @@ Interpreter interpreter{true, true, false, &cores};
 uint64_t generation = 1;
 bool fade_covers = false, drawn = false, enabled = true, first = true, advance_tile = true;
 bool accepted = true, actor_active = true;
-std::wstring displayed_pose;
+std::wstring displayed_pose, displayed_art;
 int map_id = 271;
 double clock_seconds = 0;
 std::wstring scene = L"sc_e_0046";
@@ -58,6 +59,8 @@ namespace ffpr::system { uint64_t field_event_generation() { return fixture::gen
 namespace ffpr::fieldnav::map_transition { bool is_screen_fading() { return fixture::fade_covers; } }
 namespace ffpr::dialogue {
 std::wstring drawn_field_actor_art(void*, std::wstring_view pose) {
+    if (!fixture::displayed_art.empty())
+        return fixture::drawn && (pose.empty() || pose == fixture::displayed_pose) ? fixture::displayed_art : L"";
     if (fixture::scene == L"sc_e_0057_1")
         return fixture::drawn && (pose.empty() || pose == fixture::displayed_pose) ? L"mo_ff5_n106_c02" : L"";
     return fixture::drawn && pose == L"lookdown_00" ? L"mo_ff5_n024_c00" : L"";
@@ -323,6 +326,109 @@ int main()
     ffpr::dialogue::cue_anim(&puppet, nullptr);
     tick();
     expect(spoken_cues.size() == 13, "Lix visual cues play once per native event occurrence");
+
+    ++generation;
+    map_id = 287;
+    scene = L"sc_e_0365";
+    puppet.id = 4;
+    puppet.pc = 93;
+    displayed_art = L"mo_ff5_n012_c00";
+    drawn = true;
+    effect.position.x = 5;
+    motion<CueTrigger::SetPos, native_set_pos>(&puppet, nullptr);
+    tick();
+    expect(spoken_cues.size() == 13, "an unchanged old man sprite does not announce a new sighting");
+    effect.position.y += 1;
+    drawn = false;
+    tick();
+    expect(spoken_cues.size() == 13, "the relocated sprite must also be visible");
+    drawn = true;
+    tick();
+    expect(spoken_cues.size() == 14 && spoken_cues.back() == L"Gohn older man appears cue",
+           "the first real sighting introduces the older man visually");
+    ++generation;
+    scene = L"sc_e_0366";
+    puppet.pc = 36;
+    ffpr::dialogue::show(&puppet, nullptr);
+    tick();
+    expect(spoken_cues.size() == 15 && spoken_cues.back() == L"Gohn older man reappears cue",
+           "the east branch describes the separate visible sighting");
+    for (const auto& [branch, pc] : {std::pair{L"sc_e_0367",11},std::pair{L"sc_e_0368",34}}) {
+        ++generation;
+        scene = branch;
+        puppet.pc = pc;
+        effect.position.x = 0;
+        motion<CueTrigger::SetPos, native_set_pos>(&puppet, nullptr);
+        tick();
+        expect(spoken_cues.back() == L"Gohn older man reappears cue", "each alternate sighting uses the same visible description");
+    }
+    expect(spoken_cues.size() == 17, "both alternate native scenes speak once");
+
+    ++generation;
+    map_id = 293;
+    scene = L"sc_e_0224";
+    puppet.id = -1;
+    puppet.pc = 23;
+    displayed_art = L"mo_ff5_p001_c00";
+    displayed_pose = L"walkb_00";
+    ffpr::dialogue::cue_anim(&puppet, nullptr);
+    tick();
+    expect(spoken_cues.size() == 17, "an ordinary standing pose does not narrate a switch push");
+    displayed_pose = L"handsupb_00";
+    tick();
+    expect(spoken_cues.size() == 18 && spoken_cues.back() == L"Catapult push switch cue",
+           "the push cue waits for Bartz's actual hands-up pose");
+    ++generation;
+    scene = L"sc_e_0224_3";
+    puppet.id = 42;
+    puppet.pc = 34;
+    displayed_art = L"mo_ff5_n120_c03";
+    first = true;
+    play_anim(&puppet, nullptr);
+    tick();
+    expect(spoken_cues.size() == 19 && spoken_cues.back() == L"Catapult urn frog cue",
+           "the frog is described at the beginning of its visible jump");
+    puppet.id = 40;
+    puppet.pc = 75;
+    displayed_art = L"mo_ff5_b014_c00";
+    first = true;
+    effect.position.x = 0;
+    motion<CueTrigger::SetPos, native_set_pos>(&puppet, nullptr);
+    tick();
+    expect(spoken_cues.size() == 20 && spoken_cues.back() == L"Catapult fallen book cue",
+           "the separate cue describes the open book once it is placed and visible");
+    ++generation;
+    scene = L"sc_e_0224_5";
+    puppet.id = 45;
+    puppet.pc = 38;
+    advance_tile = false;
+    ffpr::dialogue::cue_anim(&puppet, nullptr);
+    expect(spoken_cues.size() == 20, "a switch with no applied tile change stays silent");
+    advance_tile = true;
+    ffpr::dialogue::cue_anim(&puppet, nullptr);
+    expect(spoken_cues.size() == 21 && spoken_cues.back() == L"Catapult pull switch cue",
+           "the pull cue speaks at the actual passage tile change");
+
+    for (const auto& [map, script, pc, text] : {
+        std::tuple{591,L"sc_e_0067_1",5,L"Gohn hillside quake cue"},
+        std::tuple{601,L"sc_e_0514_1",6,L"Gohn airship quake cue"}}) {
+        ++generation;
+        const auto before = spoken_cues.size();
+        map_id = map;
+        scene = script;
+        puppet.core = 0;
+        puppet.pc = pc;
+        first = fade_covers = true;
+        ffpr::dialogue::shake(&puppet, nullptr);
+        expect(spoken_cues.size() == before, "the destruction scene is silent under an opaque fade");
+        fade_covers = false;
+        first = true;
+        ffpr::dialogue::shake(&puppet, nullptr);
+        first = true;
+        ffpr::dialogue::shake(&puppet, nullptr);
+        expect(spoken_cues.size() == before + 1 && spoken_cues.back() == text,
+               "each Gohn destruction shot narrates its own visible setting once");
+    }
     std::printf("Scene presentation phases: %d failures\n", failures);
     return failures ? 1 : 0;
 }

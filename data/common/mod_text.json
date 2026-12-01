@@ -25032,18 +25032,18 @@
     "pt": "O chão entra em erupção e lança pedras e poeira para o alto."
   },
   "Ronka rising cue": {
-    "en": "The ruins rise above a widening cloud of sand.",
-    "ja": "砂煙が広がり、その上に遺跡が浮かび上がる。",
-    "fr": "Les ruines s'élèvent au-dessus d'un nuage de sable qui s'étend.",
-    "it": "Le rovine si alzano sopra una nube di sabbia che si allarga.",
-    "de": "Die Ruinen steigen über einer sich ausbreitenden Sandwolke auf.",
-    "es": "Las ruinas se elevan sobre una nube de arena que se expande.",
-    "ko": "모래 구름이 퍼지는 가운데 유적이 위로 떠오른다.",
-    "zht": "遺跡從不斷擴大的沙塵上方升起。",
-    "zhc": "遗迹从不断扩大的沙尘上方升起。",
-    "ru": "Руины поднимаются над разрастающимся облаком песка.",
-    "th": "ซากโบราณสถานลอยสูงขึ้นเหนือกลุ่มฝุ่นทรายที่แผ่กว้าง",
-    "pt": "As ruínas sobem acima de uma nuvem de areia que se espalha."
+    "en": "The ruins rise above a widening cloud of sand. Sand covers the hollow where the town stood.",
+    "ja": "砂煙が広がり、その上に遺跡が浮かび上がる。町があったくぼ地は砂に覆われている。",
+    "fr": "Les ruines s'élèvent au-dessus d'un nuage de sable qui s'étend. Le sable recouvre le creux où se dressait la ville.",
+    "it": "Le rovine si alzano sopra una nube di sabbia che si allarga. La sabbia ricopre la conca dove sorgeva la città.",
+    "de": "Die Ruinen steigen über einer sich ausbreitenden Sandwolke auf. Sand bedeckt die Senke, in der die Stadt stand.",
+    "es": "Las ruinas se elevan sobre una nube de arena que se expande. La arena cubre la hondonada donde estaba el pueblo.",
+    "ko": "모래 구름이 퍼지는 가운데 유적이 위로 떠오릅니다. 마을이 있던 움푹한 땅은 모래로 뒤덮여 있습니다.",
+    "zht": "遺跡從不斷擴大的沙塵上方升起。城鎮原本所在的窪地已被沙覆蓋。",
+    "zhc": "遗迹从不断扩大的沙尘上方升起。城镇原本所在的洼地已被沙覆盖。",
+    "ru": "Руины поднимаются над разрастающимся облаком песка. Песок покрывает впадину, где стоял город.",
+    "th": "ซากโบราณสถานลอยสูงขึ้นเหนือกลุ่มฝุ่นทรายที่แผ่กว้าง ทรายปกคลุมแอ่งตรงที่เคยเป็นที่ตั้งของเมือง",
+    "pt": "As ruínas sobem acima de uma nuvem de areia que se espalha. A areia cobre a depressão onde ficava a cidade."
   },
   "Figaro first descent cue": {
     "en": "Figaro Castle sinks into the sand. Its towers disappear in a cloud of dust.",
