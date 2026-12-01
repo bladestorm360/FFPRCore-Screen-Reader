@@ -2,6 +2,7 @@
 // Actual field reader with a copied map identity and a miniature prose catalog.
 #include <cstdio>
 #include <cstring>
+#include <map>
 #include <utility>
 #include "../src/core/field/map_descriptions.cpp"
 
@@ -12,6 +13,8 @@ struct Controller { Manager* maps = &manager; } controller;
 bool ready = true, transitioning = false, prepared = true;
 int provision = 11, native_reads = 0, catalog_reads = 0;
 int language_choice = 0;
+int flag_reads = 0;
+std::map<int, int> flags;
 std::wstring locale = L"en", spoken;
 std::optional<std::wstring> locale_override;
 json::Value data;
@@ -78,12 +81,23 @@ int get_int(const char* key, int def) {
     return std::strcmp(key, "MapDescriptionLanguage") == 0 ? fixture::language_choice : def;
 }
 }
+namespace field::map_state {
+std::optional<int> ready_scenario_flag(int index) {
+    ++fixture::flag_reads;
+    const auto match = fixture::flags.find(index);
+    if (match == fixture::flags.end()) return {};
+    return match->second;
+}
+}
 namespace ffpr { void say(std::wstring_view text, bool) { fixture::spoken = text; } }
 
 int main()
 {
     using namespace fixture;
-    if (!json::parse(R"({"11":{"en":"North hall","fr":"Salle nord"},"12":{"en":"West courtyard"}})", fixture::data)) return 2;
+    if (!json::parse(R"({"11":{"en":"North hall","fr":"Salle nord","landmarks":[
+      {"flag":6,"value":0,"en":"The basin is dry.","fr":"Le bassin est sec."},
+      {"flag":6,"value":1,"en":"Water fills the basin.","fr":"Le bassin est rempli d’eau."}
+    ]},"12":{"en":"West courtyard"}})", fixture::data)) return 2;
     field::map_description_install.fn();
     if (!request) return 2;
 
@@ -96,23 +110,29 @@ int main()
             ++failures;
         }
     };
-    expect(L"North hall", "ready map uses its exact catalog entry");
+    expect(L"North hall", "missing scenario state keeps the base overview");
+    flags[6] = 0;
+    expect(L"North hall The basin is dry.", "ready map describes the matching clear flag state");
+    flags[6] = 1;
+    expect(L"North hall Water fills the basin.", "same map describes the matching set flag state");
     locale = L"fr";
-    expect(L"Salle nord", "request uses the active game language");
+    expect(L"Salle nord Le bassin est rempli d’eau.", "landmarks follow the active game language");
     language_choice = 2;
-    expect(L"North hall", "a persistent language selection overrides the game language for this reader");
+    expect(L"North hall Water fills the basin.", "persistent language selection also covers the landmarks");
     language_choice = 100;
-    expect(L"Salle nord", "out-of-range persisted preferences fall back to Auto");
+    expect(L"Salle nord Le bassin est rempli d’eau.", "out-of-range persisted preferences fall back to Auto");
     language_choice = 0;
     provision = 12;
     const int before_mismatch = catalog_reads;
+    const int before_mismatch_flags = flag_reads;
     expect(L"", "provision advances before the displayed model");
-    if (catalog_reads != before_mismatch) ++failures;
+    if (catalog_reads != before_mismatch || flag_reads != before_mismatch_flags) ++failures;
     map.id = provision;
     expect(L"Description temporairement indisponible", "locale gap gets the localized unavailable message");
     if (locale_override) ++failures;
     locale = L"en";
     expect(L"West courtyard", "arriving on the next map replaces the prior prose");
+    if (flag_reads != before_mismatch_flags) ++failures;
 
     const int before_blocked = native_reads;
     transitioning = true;

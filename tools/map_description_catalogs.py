@@ -151,8 +151,32 @@ def required_maps():
     return result
 
 
-def output_catalogs(catalogs, required_by_game, write):
+def read_landmarks(required_by_game):
+    result = {game: {} for game in GAMES}
+    with (DRAFTS / "landmarks.tsv").open(encoding="utf-8", newline="") as stream:
+        reader = csv.DictReader(stream, delimiter="\t", quoting=csv.QUOTE_NONE)
+        if reader.fieldnames != ["game", "id", "flag", "value", *LOCALES]:
+            raise ValueError("The landmark table has an invalid column header")
+        for row in reader:
+            game, identity = row.pop("game"), row.pop("id")
+            flag, value = row.pop("flag"), row.pop("value")
+            source = f"{game} map {identity} landmark {flag}={value}"
+            if (identity not in required_by_game.get(game, ()) or not flag.isascii()
+                    or not flag.isdecimal() or not 0 <= int(flag) < 1024 or value not in ("0", "1")):
+                raise ValueError(f"Invalid {source}")
+            validate_prose(row, source)
+            entries = result[game].setdefault(identity, [])
+            if len(entries) >= 8 or any(
+                (entry["flag"], entry["value"]) == (int(flag), int(value)) for entry in entries
+            ):
+                raise ValueError(f"Duplicate or excessive landmark states for {source}")
+            entries.append({"flag": int(flag), "value": int(value), **row})
+    return result
+
+
+def output_catalogs(catalogs, required_by_game, landmarks, write):
     payloads = {}
+    ordered_catalogs = {}
     for game in GAMES:
         required = required_by_game[game]
         complete = set(catalogs[game])
@@ -162,13 +186,16 @@ def output_catalogs(catalogs, required_by_game, write):
             raise ValueError(f"{game} has {len(missing)} missing entries {missing[:8]} "
                              f"and {len(extra)} unexpected entries {extra[:8]}")
         records = {identity: catalogs[game][identity] for identity in sorted(required, key=int)}
+        for identity, entries in landmarks[game].items():
+            records[identity] = {**records[identity], "landmarks": entries}
+        ordered_catalogs[game] = records
         payloads[game] = json.dumps(records, ensure_ascii=False, indent=2) + "\n"
 
     for game, payload in payloads.items():
         path = ROOT / "data" / game / "map_descriptions.json"
         if write:
             path.write_text(payload, encoding="utf-8", newline="\n")
-        elif read_json(path) != catalogs[game]:
+        elif read_json(path) != ordered_catalogs[game]:
             raise ValueError(f"{path.name} for {game} differs from the reviewed source")
     print(f"Verified {sum(map(len, catalogs.values()))} map descriptions in {len(LOCALES)} locales")
 
@@ -182,6 +209,7 @@ def main():
     try:
         english, translated = read_drafts()
         required = required_maps()
+        landmarks = read_landmarks(required)
         for game in GAMES:
             total = set(english[game]) | set(translated[game])
             unknown = total - required[game]
@@ -189,7 +217,7 @@ def main():
                 raise ValueError(f"{game} drafts contain out-of-scope map identities {sorted(unknown, key=int)}")
             print(f"{game}: {len(total)} of {len(required[game])} drafted, {len(translated[game])} fully localized")
         if args.write or args.check:
-            output_catalogs(translated, required, args.write)
+            output_catalogs(translated, required, landmarks, args.write)
     except (OSError, TypeError, ValueError, KeyError) as error:
         parser.exit(1, f"{error}\n")
 

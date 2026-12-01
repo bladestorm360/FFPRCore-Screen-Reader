@@ -73,6 +73,8 @@ Selection project(const json::Value& record, const Flags& flags);
 Flags snapshot();
 // Read one native scenario bit on the owning thread; unavailable state is unknown.
 std::optional<int> scenario_flag(int absolute_index);
+// Explicit ready-field visual request. A missing native bank remains unknown.
+std::optional<int> ready_scenario_flag(int absolute_index);
 // Explicit Storyline request on the ready field owner. Read only the requested
 // prefix of the scenario bank, leaving its output unknown if storage is absent.
 void read_scenario_flags(std::span<std::optional<int>> flags);

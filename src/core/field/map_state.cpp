@@ -235,6 +235,19 @@ std::optional<int> scenario_flag(int absolute_index)
     const uint32_t word = unity::array_value<uint32_t>(bits, absolute_index >> 5);
     return static_cast<int>((word >> (absolute_index & 31)) & 1u);
 }
+std::optional<int> ready_scenario_flag(int absolute_index)
+{
+    if (absolute_index < 0 || absolute_index >= 1024 || !frame::on_main_thread() ||
+        !ffpr::system::is_field_navigation_ready() || fScenario.get() < 0) return {};
+    // Landmark descriptions observe the existing bank without invoking the
+    // native singleton accessor, which can construct missing game state.
+    auto* storage = il2cpp::read_static_ptr(kStorage.get(), "instance");
+    if (!storage) return {};
+    auto* bits = flag_words(ref::rd<void*>(storage, fScenario));
+    if (!bits) return {};
+    const uint32_t word = unity::array_value<uint32_t>(bits, absolute_index >> 5);
+    return static_cast<int>((word >> (absolute_index & 31)) & 1u);
+}
 void read_scenario_flags(std::span<std::optional<int>> flags)
 {
     for (auto& flag : flags) flag.reset();

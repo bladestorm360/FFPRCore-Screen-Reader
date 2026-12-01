@@ -95,8 +95,9 @@ FFVI also has English drafts for all 631 identities. They cover the towns,
 the Phantom Train, the Floating Continent, Zozo, the Phoenix Cave,
 Dreamscape rooms, Kefka's Tower, and the remaining distinct maps.
 Identical prose is used only where the reviewed rooms share its visible
-features. The checker confirms 2,380 drafted identities and 105 in all 12
-languages. Production remains gated on the complete set.
+features. The checker confirms 2,380 drafted identities and 219 in all 12
+languages, including matched rooms and ship interiors. Production remains
+gated on the complete set.
 
 The six installed group parsers and layer constructors were checked against
 the local native binaries. The editor visibility bytes do not filter the
@@ -121,10 +122,26 @@ visual sentences that share the same meaning in all 12 languages. The
 catalog checker combines those with the individually authored paragraphs,
 checks locale completeness and rejects duplicate map IDs.
 
+The same-map landmark table binds extra localized sentences to an exact
+title, map and native scenario state. FFI's world initializer cues the
+bridge and canal tile animations. FFII's world initializer applies the
+settlement damage. FFIII's surface world opens the castle wall. FFV's
+world initializer hides the Tower of Walse and draws the merged-world
+hollows. FFVI's world initializers paint the Floating Continent and
+Ebot's Rock, and both Phoenix Cave floors restore their water and lava
+surfaces from the drain flag. Each comparison uses the installed script
+and its exact affected art or material. The title-local initializers and
+Phoenix material observations are in the sibling map evidence workspace.
+
 The production reader uses the ready field model and matching provision ID.
 The existing data worker owns table preparation. Ctrl+M reads a single
 localized entry through the normal speech queue, independent of the player's
-tile. There is no new field hook. The authoring and verification gate
+tile. On the small set of entries with landmark states, it can append the
+matching sentences after at most eight read-only bits from the existing
+native flag bank. Unknown state keeps the base paragraph. The focused
+fixture verifies both branch values, Auto and manual language, a provision
+mismatch, and the request during a blocked transition. There is no new
+field hook. The authoring and verification gate
 includes all playable map identities, altered landmarks, and 12 languages.
 The request follows the game's language by default. Mod Menu Speech has a
 persistent Map description language override, with its usage on I. The
