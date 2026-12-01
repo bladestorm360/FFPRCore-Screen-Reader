@@ -19,12 +19,15 @@ the all-six Ctrl+M map catalogs from the inventory below.
 [NPC labels](docs/MAP_LABELS.md#december-1-ffv-npc-world-annotations).
 
 **December 1 Ctrl+M checkpoint.** The scope ledger accounts for every
-installed master identity and requires 2,380 map descriptions. There are 716
-drafted and 52 fully localized. The ready-field lookup and persistent Speech
+installed master identity and requires 2,380 map descriptions. There are 952
+drafted and 59 fully localized. FFI and FFII have full English coverage. The
+ready-field lookup and persistent Speech
 language override pass focused checks. Production remains gated on the full
 six-game catalogs. Use the collision-bounded room witnesses for FFVI and the
-whole-layout summaries to review visual claims. Continue the untranslated
-maps and installed art review.
+whole-layout summaries to review visual claims. The all-six comparison
+identified 47 changes from editor-hidden tile groups. Continue the remaining
+FFIII floors and the other titles, using the complete-layer witnesses where
+they expose room geometry.
 [Coverage, witnesses and delivery gate](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-1-inventory-and-delivery-checkpoint).
 
 **December 1 active order.** FFV Storyline and Minstrel fixes passed

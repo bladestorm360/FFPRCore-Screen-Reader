@@ -68,20 +68,32 @@ The remaining layouts need their full canvas or a direct review of the
 original art around the native bounds. Thamasa's item shop, equipment shop
 and inn were checked against these room views.
 
-English drafts cover all 120 FFI maps. The FFII draft now extends through
-the early towns, Semitt Falls, Snow Cavern, Kashuan, the Dreadnought, Deist,
-the Coliseum and Tropical Island. Shared paragraphs were checked against
-matching painted art, area, title and bounds. FFVI stable duplicates also
-match the isolated playable room image. World drafts have all 12 locales,
-as do the Cornelia castle floors and town and the first set of FFI interiors.
-FFIII's first batch covers Ur through Castle Argus. FFIV's first batch
-covers Baron through Mysidia. FFV now covers the early settlements, castles
-and interiors from Tule to Phantom Village, along with the recovered Pyramid
-basement and sunken Walse tower. FFVI includes Narshe, Figaro Castle,
-South Figaro and the Returners' Hideout, as well as Thamasa, Albrook, Tzen,
-Mobliz and Magitek facility drafts. The checkpoint records 716 drafted
-identities and 52 in all 12 languages. These remain outside the shipped
-catalogs.
+English drafts cover all 120 FFI and 338 FFII maps. Shared paragraphs were
+checked against painted art and bounds, with matching area and title where
+the paragraphs depend on them. FFVI duplicates also match
+the isolated playable room image. World drafts have all 12 locales, as do
+the Cornelia castle floors, town and first set of FFI interiors. FFIII now
+covers Ur through Falgabard, including the districts of Saronia. Its Amur
+inn, Saronia audience chamber and matching sets of shops have all 12 locales.
+FFIV's first batch covers Baron through Mysidia. FFV covers early settlements,
+castles and interiors from Tule to Phantom Village, along with the recovered
+Pyramid basement and sunken Walse tower. FFVI includes Narshe, Figaro Castle,
+South Figaro, the Returners' Hideout, Thamasa, Albrook, Tzen, Mobliz and the
+Magitek facility. The checkpoint records 952 drafted identities and 59 in
+all 12 languages. Production remains gated on the complete set.
+
+The six installed group parsers and layer constructors were checked against
+the local native binaries. The editor visibility bytes do not filter the
+runtime's tile-group construction. The complete-layer comparison found 47
+changed map witnesses. `native-layer-art/` holds the changed layouts, and
+`layer-groups.txt` identifies the enabled layers behind the reviewed cases.
+Amur's inn adds its entire ground layer. Saronia's audience chamber adds
+the tower underneath the furnishings. FFI's ceiling layers can obscure
+walkable rooms in a flat composite. Review those alongside the uncovered
+floor rather than discarding the interior. Water mask color is distinct
+from the native shader color. The recheck corrected the water placement in
+Pravoka, Crescent Lake, Gatrea, the lowest Snow Cavern floor, Kazus and
+Castle Sasune. The added FFI landmark details have all 12 translations.
 
 The local layout audit records each painted footprint, wider wings, major
 color regions and clearly separated sections. Use it to compare whole-map

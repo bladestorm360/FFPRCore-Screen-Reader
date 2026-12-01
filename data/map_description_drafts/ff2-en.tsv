@@ -10,7 +10,7 @@
 11	A long armor counter crosses the north side of the room. Crimson flooring surrounds a pale central mat, with small display stands on the east and a doorway to the south.
 12	A long counter and bright shelves run across the back of the item shop. A pale patterned mat sits in the middle of the red floor, leaving clear space along the south edge.
 13	Displays stretch across the north and northeast edges of the weapons shop. A pale rectangular rug fills much of the red floor in front of the counter. The doorway lies below it.
-14	Gatrea's buildings are spaced among thick trees and grassy lanes. A narrow track winds north past the western houses. Water crosses the middle of the village, where a bridge and branching paths link the different sides.
+14	Gatrea's buildings stand among thick trees and grassy lanes. A river winds north to south through the village and broadens where streams meet near the middle. Small bridges join the lanes, and a pond sits in the wooded northwest.
 15	An open timber aisle runs up the west half of the inn. Two rows of beds sit in separate rooms to the east, each with its own green floor. The counter and shelves are at the northern end.
 16	A long amber counter separates the shop floor from the stocked wall shelves. Green patterns cover a rectangular mat in the center. The entrance is framed by orange-red bricks.
 17	Rows of gear are backed against the north wall above a long wooden counter. A green-bordered mat lies on the timber floor. Pale stone wraps around the south doorway.
@@ -38,7 +38,7 @@
 39	On the second floor, blue-gray masonry divides the castle into narrow wings and a decorated center. A long lower gallery joins the two sides. Shorter passages reach the upper towers.
 40	Warm red carpeting occupies a large central hall and the rooms on either side of the third floor. Narrow stone passages stretch down both edges before joining across the broad south gallery.
 41	A single rectangular gray-stone hall opens above a thin blue-carpeted gallery. Short patterns of paving and dark fittings line the edge of the otherwise broad floor.
-43	A long red carpet fills the ceremonial hall. Narrow blue runners edged with gold run along each side. Square stone towers stand near the corners, leaving the south center open.
+43,89	A long red carpet fills the ceremonial hall. Narrow blue runners edged with gold run along each side. Square stone towers stand near the corners, leaving the south center open.
 44	Small dark stone fittings stand in two rows across a pale blue rectangular room. Narrower strips run between them and around the edges. A single passage extends from the southeast corner.
 45	A pale blue stone gallery has stairs at its ends and repeating pillars across the largest central section. A thin approach rises toward it from the south.
 46	Paloom wraps around a bright blue harbor cut into the western edge. Blue-roofed buildings sit close to the docks, with pale lanes between them. A long road leaves to the east through the woods.
@@ -69,6 +69,30 @@
 74	Several tan tents stand around an open grassy clearing in the woods. Most of the tents cluster along the north edge, with smaller shelters to the east and west. A path leads into the clearing from the south.
 75	A narrow stone neck leads north from the broad lower chamber to a small upper room. Matching side enclosures frame the junction, leaving a short straight path through the center.
 76,77,78,79,80,81,82,83,84,85,86,87,88	A square grid of worn green-gray stone tiles fills the open room. A dark strip borders the far wall, while a narrow carved threshold frames the south entrance.
+90	Mysidia sits in a clearing among green woods. Pale buildings and paths surround a large pond in the south. Small groups of buildings and gardens follow the brighter lanes to the north.
+92	The inn has beds and small cabinets on both sides of a broad central aisle. A patterned rug covers the eastern floor. A counter and shelving run along the back.
+93	A long counter sits in front of two rows of golden shelves. The floor below it is patterned brown stone. A short display stands near the eastern wall beside the wide clear approach.
+94	Warm wood and stone frame a narrow rectangular shop. Its counter and bright display shelves cross the north. Gear stands at the east edge of the otherwise open floor.
+95	A long timber shop has several connected display bays along the rear wall. Warm red banners and shelves line the bays. A broad strip of dark stone separates them from the south entrance.
+96	A gold altar stands at the north end of a tall stone room. Lamps set against thick stone pillars illuminate the sides. An open central stretch of paving reaches the south doorway.
+97	Four small rooms form a square of timber partitions. Some have beds or shelves, and a narrow aisle runs between the pairs. A centered opening leads in from the south.
+98	Two bluish stone platforms are linked by a long raised walk. The broader western platform has a square raised center and short enclosing walls. The eastern landing rises into a narrow projection at the north.
+99	Dense woods fill the map. A subtle lighter clearing winds through the middle, with a few smaller breaks farther north and west. Thick tree cover reaches nearly every edge.
+100	A long row of golden ramparts crosses the map beneath open blue sky. A narrow central gate frames a broad flight of steps. Tall stonework runs in straight bands on both sides.
+101	Altair's timber buildings stand along a pair of narrow waterways among thick trees. The paved center hugs the western bank, and small clusters of roofs stand farther east. Several bridges cross the channels.
+102	Two long rows of beds fill the western side of the inn. A warm red carpet and a counter mark the eastern reception. The two wings share a short opening near the middle.
+103	The armor shop has a long north counter with bright shelves behind it. A pale patterned rug occupies the red ground in front. Short rows of wares line the eastern edge.
+104	Weapon racks and shelves line the northern half of this red-floored shop. A pale rectangular mat fills the middle below the counter. The south doorway sits between two short strips of open flooring.
+105	A timber counter and stocked shelves span the north. A light patterned rug is centered on the red floor. Cabinets frame the open area on the east and west.
+106	The magic shop has a green floor around a pale patterned rug. Colorful timber shelves enclose the north counter, with several bright displays around the sides. A narrow open approach extends south.
+107	Gatrea occupies grassy land cut by a blue stream. The main channel comes down from the north, widens near the middle and bends east. Trees crowd the west, while small buildings line the lanes on either bank.
+108	The inn has groups of beds in two separate green-floored rooms on the east. The west side is an open aisle with a long patterned rug. Timber furnishings divide the rooms above and below.
+109	A gold-lit display and long timber counter run across the north end of the item shop. A pale green patterned rug lies in front. The surrounding floor is warm reddish wood.
+110	A green-patterned mat covers the middle of the weapon shop. A row of stands sits near its far edge, below a long counter and shelves. Gray-green masonry frames the doorway at the south.
+111	A rectangular armor shop has a long counter and shelves along the back. A pale green mat occupies the center of the wooden floor. Close racks stand at both outer edges.
+112	Paloom's buildings cluster around a wide blue inlet. Water reaches in from the west and separates the buildings along its banks. Stone bridges and a long eastward road link the different parts of town.
+113	Two banks of beds stand on dark blue carpeting to either side of a central reception area. Small tables and shelves follow the walls. A centered south door leads into the main aisle.
+114	A long timber counter faces a blue-gray patterned rug. Gear racks and strong amber lights mark the north end of the shop. Small displays line the west wall.
 115	Poft lies in a forest clearing along a deep inlet. Small houses and narrow lanes spread across the grassy north and west. A long thin dock juts out from the middle of the southern shore.
 116	A long bar and shelves occupy the back and northwest side of the pub. Tables and stools are spread across the lower gray floor, with the south doorway in the middle.
 117	A central timber aisle divides the inn into two wings. Rows of beds stand on dark patterned floors to the west and east. The desk and shelves face the entrance from the north end of the central aisle.
@@ -91,7 +115,7 @@
 143	Blue water fills a broad, irregular western basin and much of the east border. White ice forms an uneven central platform, spreading out across the south between strips of dark rock.
 144	The floor breaks into broad patches of snowy rock separated by a winding blue channel. Several small ice shelves project from the eastern side, and an isolated patch sits inside the channel near the south.
 145	A bright blue channel curves down through the center. Broad white rock shelves line both sides, with a particularly wide ledge in the northwest and several smaller platforms below.
-146	A nearly rectangular cavern has dark gray stone across most of the center. White ice lines the west and northern walls, with a narrow paved lip at the south.
+146	A broad dark basin fills most of the nearly rectangular cavern. White ice lines its north and west sides, and a narrow paved lip runs along the south.
 147	Snow-covered ledges curl around a small blue pool on the east side. Wide shelves occupy the north and southwest. A thin icy strip crosses the bottom of the floor below the ledges.
 149	Kashuan Keep is a square golden-brown fortress on grass. Matching towers stand at its corners. An inner row of walls forms a central court, with a short southern approach.
 150	A narrow stone passage runs north between thick golden walls. A small darker recess near the far end contains warm red and gold details. Most of the lower corridor is bare paving.
@@ -103,7 +127,7 @@
 161,163	Three red chests stand apart on a broad square of golden paving. The wall behind them has rows of darker fittings and a narrow central alcove.
 162	A central golden platform forms a cross with a bright mark at the center. Narrow outer corridors run around the four dark openings between its arms.
 164	Blue metal walls surround a rectangular deck. A broad pink-gray floor fills the middle and turns down along one side. Narrower corridors trace the walls around it.
-165	A broad pink-gray metallic floor opens below a row of dark compartments. Blue rails form the outer walls. A short centered strip of metal projects from the south.
+165,166,167	A broad pink-gray metallic floor opens below a row of dark compartments. Blue rails form the outer walls. A short centered strip of metal projects from the south.
 168,171,173	A tall narrow section of the deck splits into several long pens or corridors. Blue metal ribs enclose them, with a compact assembly of equipment in the southeast.
 169	Short dark metal corridors weave past blue-gray compartments. Small raised platforms occupy both north corners. Longer crosswise passages link the crowded southern bays.
 170	A broad metallic walkway forms an almost square ring around a series of smaller, concentric dark walls. A small lighter deck lies at the center.
@@ -136,3 +160,86 @@
 205	Two shelves of mossy cave rock are linked by a narrow north-south strip. The southern shelf is much wider and has a dark recess cut into its center.
 206	Thick trees form a ring around a bright clearing. Grass fills its rounded middle, with a small brown patch toward the southwest and an uneven tree line along the north.
 207	Pale stone corridors cross between rows of square chambers. Green patches dot the spaces along the left and middle. The eastern wing is arranged in short parallel bays.
+208	Pale masonry surrounds several rectangular chambers and a central blue pool. The broadest corridor crosses the north. A short spur runs beside another pool at the northeast.
+209	Three small red chests stand in a green-edged stone enclosure. Short patches of moss interrupt a broad bare tan floor. A low doorway sits in the middle of its south border.
+210,211,212,213,214,215,216,217,219,220	A rectangular tan room is enclosed by thick pale-green stone walls. Faint patches and fragments of masonry dot the wide bare floor. A short doorway cuts through the southern wall.
+218,222,224,227	A tall narrow passage of pale stone ends in a small lower room. A short winding strip of blue and green lies beside the wall. Small blocks interrupt the paving near the north.
+221	Straight pale-stone walls divide a large floor into a grid of rooms. Green growth fills many of the enclosed sections. Long crossing aisles run between the walls.
+223	Four broad blue pools fill the corners and side chambers of this paved floor. Pale stone channels run between them. Several short stone bridges and ledges divide the water along the center.
+225	Wide blue pools press against the west and east edges of a long pale stone floor. Stone walls and green patches divide the middle into several narrow corridors. The floor widens near the north and southeast.
+226	Three red chests stand on a bare tan floor inside pale greenish stone walls. The room is almost square. A short stone threshold projects from the south.
+228	Red ribbed walls form a tight series of bends. Dark paths and steep red ridges spread into broader sections along the east and south. The northern edge curls around a larger recess.
+229	Twisting red ridges frame a wide central floor. Two blue-violet pools interrupt the red ground toward the southwest and east. The north is crowded with shorter ridges and recesses.
+230	A huge curved band of red and gold encloses a dark blue cavity. Rounded ridges repeat toward its walls. A narrow dark landing and strip of pale detail extend to the west.
+231	The tower rises out of a roughly square patch of grass. Pale stone towers and several small stairs cover most of its plan. Dark gaps divide the pale sections along the front.
+232	Pale stone passages stretch around wide dark hollows. A narrow crossing runs through the middle, dividing the floor into squared sections. A broader structure spans the north.
+233	A squat pale chamber has a wide, mostly open stone floor. Short violet walls and recesses frame it on all sides. A narrow stair or landing projects along the northern edge.
+234	Many short stone markers and dark recesses break up a broad pale floor. The walls form an irregular square. Smaller ledges and short corridors extend around the edges.
+235	A narrow chamber covers several stepped bands of pale stone. Violet walls hug the sides, and several short dark gaps interrupt the upper floor. The top tapers into a little landing.
+236	A long central stone aisle runs north toward a wide upper gallery. Rows of narrow shelf-like passages flank it. Dark rectangular gaps separate several of the side runs.
+237,239	A pale, nearly square room opens below a narrow stair on the north. Low gray ledges break up the back wall. The broad central and southern floor is mostly clear.
+238	Three pale stone platforms sit among bright blue channels. The western and eastern parts have long straight edges facing the water, with a smaller narrow crossing near the center.
+240	A broad pale floor fills a tall square-edged room. A horizontal band of masonry cuts across its middle. Short ledges project from both sides, and a narrow landing extends north.
+241	Pale stone corridors surround several dark square recesses. A wide central hall forms a cross through them. Short steps open onto the outer ledges at the north and south.
+242	Orange-red masonry forms a tight maze of rectangular rooms. Warm stone corridors turn sharply around the smaller chambers. The center is densely divided by short walls.
+243,246,247,248	A large rectangular stone chamber is lit in red and orange. Dark carved walls enclose the broad warm floor. Rows of bright panels line its far northern side.
+244,249,250,251,252	A flat floor of pale blue stone lies inside dark violet walls. Two gold panels stand along the northern wall. The rest of the chamber forms an open, regular rectangle.
+245,254,255,256,257,258,259,260	A broad light stone floor sits inside gray and greenish walls. Two amber panels brighten the upper part. Thick bands of stone run across the front and rear.
+253	Bright blue channels cut through a red-brown floor. Two vivid green falls mark the upper half. Narrow orange platforms and a long lower ledge stand between the water and the outer walls.
+261	A narrow reddish stone room widens across its lower half. Short orange ledges flank the open square. The north rises in tiers toward a small isolated landing.
+262	Pale blue-gray walls form a crowded set of right-angle corridors. Square recesses open off the strips of stone, and long crossings link the eastern and western sides.
+263	Blue-white paths loop around a tall dark opening. Short narrow chambers fill the right side, with more open ledges below and to the west. A crooked crossway runs through the middle.
+264	A tall stone room has blue-gray recesses and short walls at the north. Its lower section opens into a wider icy floor. A small northern platform projects above the main chamber.
+265	Blue-green stone forms an uneven ring with short walls and dark cutouts. A large floor opens at the middle. Smaller ledges follow the lower rim, where the entrance is centered.
+266,267,274,275	A broad blue-gray room has heavy borders and a patterned central floor. Green traces follow the walls. A short landing projects below its south side.
+268	A large dark gap sits on the west side of a blue-gray floor. A long northern shelf and crooked eastern routes wind alongside it. Small stepped sections gather near the south.
+269	A broad central hollow divides the floor into a rough circuit of blue stone. A bright yellow-brown section stands out in the southeast. Narrow green ledges trace parts of the perimeter.
+270	Blue-gray masonry twists inward around a dark round center. Several successive walls form a spiral-like floor. Green markings line the lower edges.
+271	A large dark recess opens near the north of this floor. Blue-gray ledges curl around it. A curved yellow-brown band crosses the center and right side.
+272	The pale blue-green floor forms a dense circuit of narrow ledges. Large dark cutouts divide its upper corners and smaller ones run along the south. A short path marks the center line.
+273	A long red runner rises through a rectangular blue-gray hall. Rows of blue columns and shorter stone fittings frame it. A brighter red and gold area stands at the northern end.
+276	Golden trim follows the long stone walls around a broad hollow. The lower floor runs across the full width, while a taller north wing narrows along the eastern side.
+277	Several narrow blue-green rooms surround a dark middle passage. Gold lines mark their walls. A long crossing runs along the south, connecting the two outer wings.
+278	A single broad red carpet bisects the blue-green hall. Golden stone and rows of fittings flank it. Bright doors and lamps frame its north end.
+279	A broad blue-green chamber has an open patterned floor. Gold trim outlines the rectangular walls. A small threshold in the south is centered below the room.
+280	A square stone room has evenly patterned blue-green paving. A long bank of fittings crosses the north. A horizontal strip of gold stone divides the lower floor.
+281,286	A nearly square room has a large blue-green floor bordered in warm gold. Three red chests stand apart across the middle. The broad approach opens through the south wall.
+282	The castle sits in a clearing with green ground around its sides. Squared gold-edged walls surround a dark center. Parallel passages cross above a wide southern approach.
+283	Gold-framed stone passages form a cramped loop around a dark interior. Several shorter branches run to rooms in the southeast. A long narrow gallery crosses the north.
+284	Gold-edged walls enclose a broad blue-green room. A shorter rectangular section stands in the middle, framed by narrow corridors. The southern gallery extends almost across the full width.
+285	A web of short blue-green passages is outlined in gold. Crossings and inset square rooms divide the center. Narrow runs hug the outer walls along the north and west.
+287	Blue-green walkways and gold walls enclose a broad dark opening. Two long passages run down the sides and join across the south. Two smaller rooms project into the opening from the north.
+288	A thin shelf of dark blue rock projects toward a much wider opening above. The upper edge has a broad pale band. Several short gray ledges stand out from the dark sides.
+289,291,307,309,311	A tall, narrow passage runs between violet-blue rock walls. A short bend widens into a little chamber. A ladder-like structure stands against its eastern side.
+290	Violet-blue rock bends around several deep dark hollows. Brown ledges form a wide opening at the north and narrower strips farther down. A branch cuts across the middle toward the east.
+292	A long rocky shelf crosses the south of a broad dark space. It turns up at the eastern edge to form a wider alcove. A short projection rises on the west.
+293,294,295,296,297,298,300,301,302,303,304,305,306	A broad tan floor is set in a rectangle of dark violet rock. Small bright fragments dot the walls. A short south doorway cuts through the thick border.
+299	A bright blue channel coils through the middle of this cavern. Tan and green shelves of stone stand on both banks. The higher ledge bends around the northeast, with smaller pockets toward the south.
+308	Blue pools fill most of the center and west. Rocky ledges wind around them, with a larger continuous stretch along the east and several short branches toward the north.
+310	A vivid green cascade runs down the center of a tall violet cavern. Rectangular stone passages flank it on both sides. The cascade widens into a blue pool near the south.
+312	Bright blue water curls around a large central mound of rough green-brown rock. Purple stone frames the pool at the sides. A long ledge follows its north shore.
+313	Three red chests lie on a broad tan surface inside a low violet cave. Small patches of moss mark the far floor. Cooled dark rock borders the south doorway.
+314	Blue floors and vivid purple walls form a set of tower rooms. A long crossway runs past a tall structure near the center. Several smaller sections jut out along the lower edge.
+315	A huge near-square platform of blue paving lies inside a fine border of purple and gold. Long stripes cross the floor. Small bright decorations ring the outer edge.
+316	An oval patch of deep blue stone fills much of the floor. Rows of small violet and blue lights or ridges spread across the surface. The sides fade away into darkness.
+317	Several tall blue rooms step down along the eastern wall. Purple bands divide them into narrow sections. A broad low room joins their southern ends.
+318	Azure tiles and purple walls form a tight rectangular maze. Long corridors run in parallel through the east, with several narrow rooms across the rest of the floor.
+319	Bright purple rail-like walls divide a long blue floor into several broad horizontal strips. A dense band of small chambers occupies the center. A small platform extends from the south.
+320	Vivid purple walls line a network of blue passages. Uneven branches loop around smaller square rooms. The wider crossing sits near the center and runs toward the northeast.
+321	A compact glowing platform of patterned blue tiles is enclosed by violet rows. A small gold object stands near its northern wall. The southern rim is a thick band of purple stone.
+322	Blue paths form several long parallel rows. Purple walls enclose square spaces inside them. Links at the edges make the paths turn back into the central part of the floor.
+323	Rows of bright violet fixtures border a blue hall. A large dark opening divides the central floor, and another gap cuts into the far wall. The southeast extends outward into a short side section.
+324	A large square of blue-and-violet masonry contains several long corridors. Short walls turn into smaller inner chambers. A broad strip of paving crosses the southern edge.
+325	Altair's timber rooms surround a broad red carpet. The west side holds smaller furnished recesses. A narrow east wing reaches down alongside the main room.
+326	A large red carpet fills a rectangular stone meeting room. Several small blue fittings stand together near the northern wall. Bare gray stone borders the carpet on all sides.
+327	A square stone chamber has a broad golden-brown mosaic across its center. Bare paving separates it from the thick wall. A narrow threshold projects to the south.
+328	A square room has a large red rug and low furnishings near its center. Bare gray paving leaves strips of open space along the walls. The furniture is concentrated toward the north.
+329	A red carpet occupies the western part of a broad gray room. Smaller fittings line the carpet and the north wall. Most of the east side is open stone flooring.
+330	Golden wall fittings and pillars frame a bright altar at the north. Wide patterned stone paving fills the open center. A short doorway cuts through the pale southern wall.
+332	A long timber counter and a band of warm shelves fill the north end of the item shop. A patterned blue-green rug lies on the open floor. Small stands sit near the sides.
+333	The armor shop's red-brown wooden counter runs across the rear. A dark blue patterned rug occupies the middle. Warm shelves and gray walls frame it on three sides.
+334	Bright colored wares line the rear of a broad magic shop. A blue patterned rug stretches between the surrounding wooden displays. The central part of the south wall has a clear doorway.
+335	The item shop is a nearly square timber room with rows of wares on high shelves. A long amber counter fronts them. A blue-gray rug lies on the lower floor.
+336	The weapon shop has a broad wooden counter set below the north wall shelves. A long blue-patterned rug fills the front. A few small gear stands sit near the room's edges.
+337	A gold-trimmed display runs across the north of the armor shop. A blue-bordered mat fills most of the lower space. The south doorway points directly toward the counter.
+338	Shelves of colorful wares ring three sides of the magic shop. Blue and gold patterns fill the broad rug in the center. A small south doorway interrupts the furniture along the front.
