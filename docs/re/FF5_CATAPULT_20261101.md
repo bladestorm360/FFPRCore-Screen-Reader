@@ -52,8 +52,11 @@ gangway entry and original takeoff cue in the game log.
 
 The focused production build verified 73 resources and the smoke host
 forwarded all 47 exports. Defender found zero matching detections in the
-unchanged 22-file payload. The guarded installer held the update while FFV
-was running. The combined evidence is in
+unchanged 22-file payload. After FFV closed, the guarded installer verified
+138 protected file states and the installed FFV SHA-256
+`fbacf519a0098cd2594631a34308db209d84a81c7970d4ef85e0e1c0f902c6f1`.
+The other five installations retained their DLLs. Gameplay confirmation
+of these new changes is pending. The combined evidence is in
 `build_check/ff5-ronka-return-chooser-20261201`.
 
 ## December 1 Ronka assault and ascent

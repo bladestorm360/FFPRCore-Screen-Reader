@@ -5,7 +5,9 @@ upgraded airship and explains the Fly higher action. The airship chooser
 reads Land or Fly higher as the native selection changes. After the
 cannon fight, Storyline directs the player to the Level 4 switch and
 continues to King Tycoon after the door opens. Focused offline, smoke and
-exact-payload scan checks passed. The installer is waiting for FFV to close.
+exact-payload scan checks passed and the FFV installation is hash-verified.
+The separate upper Level 5 handoff failure is reproduced offline from
+the logged stair. Resolve that continuation before returning to the catalogs.
 Continue the six-game Ctrl+M and scene catalogs, then the Library route
 and Black Chocobo handoffs in their existing order.
 [Route, chooser and evidence](docs/re/FF5_CATAPULT_20261101.md#december-1-airship-chooser-and-ronka-return).
