@@ -95,9 +95,9 @@ FFVI also has English drafts for all 631 identities. They cover the towns,
 the Phantom Train, the Floating Continent, Zozo, the Phoenix Cave,
 Dreamscape rooms, Kefka's Tower, and the remaining distinct maps.
 Identical prose is used only where the reviewed rooms share its visible
-features. The checker confirms 2,380 drafted identities and 393 in all 12
+features. The checker confirms 2,380 drafted identities and 398 in all 12
 languages. FFI's 120 map entries and two world landmark states pass assembly
-and round-trip validation. FFII has 152 of 338 entries in all 12 languages.
+and round-trip validation. FFII has 157 of 338 entries in all 12 languages.
 These include the distinct views of Paloom and Poft, the early Altair and
 Gatrea interiors, and the Castle Fynn basements. The exact installed message
 names were checked for Onrac, Lufenia and Mirage Tower in FFI, and for ten FFII
@@ -134,11 +134,18 @@ bridge and canal tile animations. FFII's world initializer applies the
 settlement damage. FFIII's surface world opens the castle wall. FFIV's
 world initializer draws the damage to Damcyan's outer wall. FFV's
 world initializer hides the Tower of Walse and draws the merged-world
-hollows. FFVI's world initializers paint the Floating Continent and
-Ebot's Rock, and both Phoenix Cave floors restore their water and lava
-surfaces from the drain flag. Each comparison uses the installed script
-and its exact affected art or material. The title-local initializers and
-Phoenix material observations are in the sibling map evidence workspace.
+hollows. The same first-world initializer cues both Gohn terrain
+animations once flag 66 is set, then changes their order at flag 74.
+The original upper layer paints the green basin and town. The restored
+desert and meteorite are witnessed in the lower-layer comparison.
+All three descriptions use the existing ready-field rule table.
+The exact commands and art are in the local `ff5-world-visual-changes.txt`
+and `ff5-world-visual-layer-review.png` witnesses. FFVI's world initializers
+paint the Floating Continent and Ebot's Rock. Both Phoenix Cave floors
+restore their water and lava surfaces from the drain flag. Each comparison
+uses the installed script and its exact affected art or material.
+The title-local initializers and Phoenix material observations are in the
+sibling map evidence workspace.
 
 The production reader uses the ready field model and matching provision ID.
 The existing data worker owns table preparation. Ctrl+M reads a single

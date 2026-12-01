@@ -41,17 +41,17 @@ the all-six Ctrl+M map catalogs from the inventory below.
 
 **December 1 Ctrl+M checkpoint.** The scope ledger accounts for every
 installed master identity and requires 2,380 map descriptions. The English
-drafts cover all 2,380 identities, with 393 fully localized. FFI's 120
+drafts cover all 2,380 identities, with 398 fully localized. FFI's 120
 descriptions and its two world landmark states pass catalog assembly in
-all 12 languages. FFII has 152 of 338 entries in all 12 languages.
+all 12 languages. FFII has 157 of 338 entries in all 12 languages.
 Continue FFII localization. The
 ready-field lookup and persistent Speech
 language override pass focused checks. Production remains gated on the full
 six-game catalogs. Use the native MapRange witnesses for FFVI and the
 whole-layout summaries to review visual claims. The all-six comparison
 identified 47 changes from editor-hidden tile groups. The ready-field
-landmark reader passes its focused check. The catalog has 15 localized
-branch entries, with all six games represented.
+landmark reader passes its focused check. The catalog has 18 localized
+branch entries, including the first-world Gohn terrain and all six games.
 Continue the remaining visual-state review and translations in the
 `worktrees/ctrl-m-map-descriptions` source checkout. Finish them before the
 all-six deployment.
