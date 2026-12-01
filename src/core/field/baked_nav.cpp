@@ -1118,6 +1118,25 @@ void apply_ff5_world_terrain(baked_route::Request& request, const map_state::Res
         const auto& terrain = *sunk == 0 ? before : after;
         std::copy(terrain.begin(), terrain.end(), request.world_terrain.begin() + (43 - 33));
     }
+    // The painted ground around Gohn and Ronka carries story-dependent foot
+    // IDs too. Before the rise, raw ID 34 is the walkable doorway into Gohn.
+    const auto risen = flag(993);
+    constexpr std::array<uint8_t, 7> gohn{6, 2, 19, 19, 27, 27, 27};
+    constexpr std::array<uint8_t, 7> ronka{15, 15, 15, 6, 6, 15, 19};
+    for (size_t index = 0; index < gohn.size(); ++index)
+        resolve_terrain(33 + static_cast<int>(index), risen, gohn[index], ronka[index]);
+
+    const auto changed = flag(994);
+    if (changed == 0) {
+        request.world_terrain[40 - 33] = 6;
+        request.world_terrain[41 - 33] = 19;
+    } else if (changed == 1 && end == 0) {
+        const auto meteorite = flag(995);
+        if (meteorite) {
+            request.world_terrain[40 - 33] = *meteorite == 0 ? 15 : 20;
+            request.world_terrain[41 - 33] = *meteorite == 0 ? 6 : 15;
+        }
+    }
 }
 
 /// The player's movement rules on a world map now: riding a vehicle (its group) or walking
