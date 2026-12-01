@@ -2,8 +2,8 @@
 6	Pale stone walls frame a long narrow building divided into two furnished sections. Red flooring and beds sit in the north end. A long counter and shelves occupy the south end, across from the doorway.
 7	A short, broad pub has pale stone walls and a dark tiled floor. Small tables sit across the front, with a long wooden counter across the back and shelves behind it.
 8,16,39	Pale stone encloses the narrow rectangular shop. A wooden display counter runs across the back, with bare dark paving between the counter and the south doorway.
-9,17	A broad wooden counter and shelves face the open south end of a narrow shop. Pale stone walls frame the dark floor, with warm red accents along the counter.
-10,18	The shop widens away from its south doorway into a squat room with angled stone corners. A small bright emblem sits on the dark floor. Shelves extend along the back wall.
+9,17,40	A broad wooden counter and shelves face the open south end of a narrow shop. Pale stone walls frame the dark floor, with warm red accents along the counter.
+10,18,41	The shop widens away from its south doorway into a squat room with angled stone corners. A small bright emblem sits on the dark floor. Shelves extend along the back wall.
 11	Three pale stone chambers form a crosswise row. The broad center has a light patterned floor and a short south approach. Two smaller side rooms each hold a blue pool.
 12	Thick pale stone walls enclose a compact room with clipped corners. Two bright blue pools sit side by side toward the north. Short strips of stone border the pools.
 13	Kazus sits in a grassy trough below gray cliffs. Trees crowd the west and south sides, with a small pool among the trees to the west. Red roofs stand in the clearing, and a curving dirt path winds into the cliffs on the east.
@@ -122,13 +122,188 @@
 140	A broad tan stone room has beds and a rug tucked into its western side. A long counter runs along the north wall beneath the shelves. A short square landing projects from the middle of the south wall.
 141	A furnished rectangular room stands in the northwest. A smaller walled recess lies to the east and a long low ledge of tan stone runs across the south.
 142	The shrine is a roughly round hollow in dark stone, with uneven ledges winding around a squarish central structure. A very narrow causeway stretches south from it.
-143	The Invincible is a sprawling wooden deck with broad beams and chambers set at different levels. A red-carpeted section spans the middle. Bright fittings and small rooms are concentrated to the west and center, and the timbers narrow toward the east.
+143,157	The Invincible is a sprawling wooden deck with broad beams and chambers set at different levels. A red-carpeted section spans the middle. Bright fittings and small rooms are concentrated to the west and center, and the timbers narrow toward the east.
 144	Falgabard lies in a green valley between rocky outcrops. Small houses cluster at the foot of the western rocks and along the lower paths. A narrow blue stream descends the east side and broadens into a pool in the southeast.
 145	A tan stone inn has a square south landing before a broad dark-paved floor. Beds and a rug fill the west alcove. A long counter and shelving sit along its north side.
 146	A vivid blue and green pool occupies the north end of a narrow tan-walled room. Dark paving stretches straight toward the doorway in the south.
 148	A tall, narrow room is framed by warm stone walls. The counter spans its north end beneath the weapon racks, leaving a long strip of dark paving in front.
 149	A tan stone shop has a broad wooden counter and rows of armor along the back wall. The floor below is open, with a small doorway centered on its southern edge.
+150	Blue water borders two angular stone bays in the cavern. The northeast bay encloses a square of gold and reddish paving. The lower west bay has a darker floor, above a green strip at the south end.
+151	Doga's Village occupies low green islands in a broad blue lake. Narrow bridges link the small platforms to one another and to a gap in the trees on the north bank.
+152	A narrow forked clearing opens in thick forest. Small blue pools break up the tree line to the north and beside both arms of the bare path.
+153	A dark brown rock corridor winds south from a wider northern pocket. It narrows through the middle before broadening again into a jagged chamber at the south end.
+154	The floor forms a crooked cross of brown rock. A long high shelf spans east to west across the north, with a spot of water at the east end. A thin spur descends past a second low shelf in the south.
+155,193	Blue stone forms a symmetrical chamber with several stepped wings. The floor brightens around a raised square in the middle, and a narrow set of steps reaches south into shadow.
+156	A narrow brown rock passage runs down the west side from a bright blue feature. It opens into several little ledges. A separate square pocket of rock lies well to the east.
+158	A crooked brown cavern has a broad rising section on the west. Its jagged floor drops in several ledges to a lower bench that stretches to the east.
+159	Two long shelves of gray stone lie one above the other, across a deep dark space. A narrow vertical ledge joins their eastern ends.
+160	This level is a tall, slender passage through dark gray stone. A few worn ledges widen the upper part, and the narrow lower end bends east into a little bay.
+161	The cave forms a crooked ring of low brown rock ledges. Two raised pockets look down on the north part. The floor drops into wider shelves at the southwest and southeast corners.
+162	A broad area of mottled brown rock takes up most of the cave. A level ledge lines the south, and squat rectangular banks jut up along the far north edge.
+163	Short, stepped shelves of dark brown rock form a compact cavern. The widest part lies at the north, and the floor narrows into an offset pocket to the southeast.
+164	A long brown passage curls around a dark central gap. The west side widens into an inset chamber, while several narrow shelves turn up and down along the east.
+165	Dragon's Peak rises in long bands of tan rock. A zigzag of ledges cuts across the middle of the cliff face, among pockets of greenery and jagged ridges on either side.
+166	A broad bowl of yellow and ochre rock crowns the peak. Pale eggs sit on the darker floor at its center. Layered shelves of rough stone enclose it and descend toward the south.
+167	The tunnel is a low, crooked strip of dark stone running east to west. Shallow changes in height cut it into short platforms, with a taller rock spur at each end.
+168	A narrow dark rock floor stretches east to west. A blue glow sits at its far western end. Several raised shelves interrupt the middle before the long flat run on the east.
+169	Blue masonry frames a square room around a pool. An elaborate stone figure rises in the middle, with bright green details at the far side and a short stone platform at the south.
+170	A blue stone corridor descends in broad steps from the northwest. Its lower end opens into a square chamber edged by a vivid blue channel around angular stone ledges.
+171	This blue stone floor consists of two offset sections. A narrow southern stretch rises along the west before widening into a rectangular chamber at the northeast end.
+172	A low horizontal blue stone hall encloses dark inset bays. A short stone platform projects along the south side, and a narrower upright section interrupts the east end.
+173	A small square chamber stands at the north end of a crooked blue stone corridor. The lower section turns east and then back west around a deep rectangular recess.
+174	Green-gray masonry encloses a maze-like ring of low stone walls. Blue channels between the walls turn around the square interior. A narrow raised strip extends north from the east edge.
+175	A square floor of pale masonry looks down across the tower's front wall. Broad paving bends around a dark inset area in the northwest. Narrow stairs and dark bands break up the lower floor.
+176	The square tower floor has a thick pale border against the blue backdrop. A large inset floor of dark gridded panels occupies the middle, with a low paved aisle across the north and a short ledge to the east.
+177	Dark gridded panels and low stone ledges fill the tower floor. A broad recess lies to the southwest. A small pale enclosure interrupts the dark paving near the southeast side.
+178	A pale outer wall edges a square tower room. Inside, dark gridded strips bend around several little stone blocks. A wider stretch of brown paving crosses the southwest corner.
+179	Pale masonry forms a square rim and a row of rectangular piers. Narrow dark slots extend north between them from the open southern strip. A long dark band runs across the far side.
+180	Dark gridded paving covers much of the west half. Pale rectangular sections interrupt it along the north and east edges, and a wider paved bay fills the southeast corner.
+181	A pale square of stone surrounds two broad dark recesses. A crooked ledge winds between them, linking the cluster of low walls at the northwest with a dark square room in the southeast.
+182	A large rectangular group of dark gridded panels occupies the east and south sides. Stone aisles run above and to the west of it. Several brighter wall fittings mark the corners.
+183	The tower floor is wrapped in thick pale masonry. Broad stone ledges fold into a squared spiral between dark paved strips, with a small room set into the southeastern bend.
+184	The top floor encloses a nearly square hall of dark paving. Low posts and pale walls frame an intense orange glow near the center. A straight stone approach enters from the south.
+185	A ragged cavern curves around a wide stretch of darkness. A narrow trail falls from a rounded northwestern pocket to a broad ledge in the southwest. A smaller shelf stands apart to the east.
+187	The cavern's west half opens into a wide rough floor around shadowy pockets. Low ledges split and wind east into several smaller chambers, with higher rocky outcrops at the north.
+188	Two large platforms of gray rock sit in a broad underground lake. Both have uneven edges and deep shadowy areas. A narrower shelf along the east links the upper gray floor to the larger southern one.
+189	Red-gold rock outlines two long crooked ledges above the lava. The upper ledge rises at both ends. Below it, the winding floor steps down toward a longer platform in the southwest.
+190	Narrow red-edged rock floors bend around the lava channels. One crooked run lies to the west, with a brighter crossing toward the tall eastern ridge. A short ledge projects south from the east side.
+191	A thin strip climbs up the east side of the cavern against a lava channel. It opens onto a short ledge high in the northeast and a much wider ledge around the pool in the south.
+192	A compact red-rock chamber encloses a central basin in several tiers. A thin red ledge projects south from the middle into the darkness.
+194	Castle Hein opens into a wide rectangle of ochre stone. Low walls divide the textured floor into a regular grid, with narrow bands of darker rock between the rows.
+195	A roughly circular mass of dark brown rock occupies the east side. Small walls and niches break up its upper edge. A separate upright shelf stands much farther west.
+197	A long rectangular gap fills most of the middle. Broad shelves of brown stone frame it on the north and south. A short landing projects from the middle of the southern shelf.
+198	A low rectangular chamber is stacked in shallow bands of ochre rock. A row of pale fittings crosses the back, and a small patch of blue breaks up the west side.
+199	A compact brown chamber surrounds a wide pool on its west and south sides. Narrow ledges of reddish brown rock run along the far and east walls under rows of pale stone details.
+200	A low brown room is broken up by grooves of blue water. Small pools lie near both sides, with short raised strips of brown stone between them.
+201	Two separate rock platforms stand across a wide dark gap. The west section is nearly square and low. The wider east section has a raised ledge along its northern edge.
+203	Ochre masonry encloses a large square of dark pitted floor. Layers of rough stone frame it on the north and west. A crooked thinner section projects down from the southeast.
+204	Blue pools wind between brown rock ledges along the west and south sides. A darker stone island interrupts the middle. A narrow strip of masonry closes off the east edge.
+205	Small green patches mark the sides of a low brown hall. A larger patch colors the middle of the north edge, above the broad span of bare stone.
+206	One arm of the cavern stretches to the west along a large pool. An uneven stone bridge crosses to a broad blue basin on the east. The rocky edge forms a small hook at the southeast.
+207	A narrow ledge runs across the north in a long straight line. The rocky floor curves down around the east side, with a short column of rock extending south near the western end.
+208	Water fills the broad west basin and several smaller pockets toward the east. Irregular stone shelves divide them, with tight turns between the northern rim and a low southwestern ledge.
+209	A broad band of water crosses the northern half of the cavern. Bright green shows at its northwest end. Tan-gray stone skirts the water, dividing into two rocky pockets toward the south.
+210	A winding band of water almost circles a wide dark opening. Rock traces its north and east bank, then bends west across the bottom and turns back north.
+211	A tall rectangular chamber gleams in shades of blue. Low ribs of stone frame a recessed patterned center. An ornate rocky mass rises above it to the north, and narrow steps descend to the south.
+212	Gray masonry frames a wide chamber with a long tan platform. Water interrupts the paving along the northwest and in a shorter strip near the southwest. Steps and a narrow wall frame the eastern edge.
+213	The sewer is a long stone rectangle. Blue water fills an uneven channel along most of the middle, with warm stone ledges and short raised strips dividing it on both sides.
+214	A tan paved strip runs east to west between thick gray stone walls. A broad central platform branches south between two dark recesses. The ends bend around small stone bays.
+215	A long crooked corridor of gray masonry turns down the west side. Branching blue channels occupy the middle and north, with narrow walkways along their edges and a small high spur toward the northeast.
+216	The sewer chamber is a small gray stone square. Two low platforms of warm paving interrupt the blue channel, one crossing the middle and the other spanning most of the south side.
+217	A gray stone enclosure surrounds a winding blue pool that fills most of the east side. An angular platform crosses the western half and projects toward the middle of the pool.
+218	A nearly square chamber has a broad platform of tan stone in its center. Dark blue water rings it between the ledge and the thick gray outer walls, with a shorter paved shelf filling the southeast corner.
+219	Goldor Manor is a square hall gleaming gold. Four raised rooms flank a pair of crossing aisles, with two to the north and two to the south. A narrow doorway projects from the south front.
+220	Bright bands of gold enclose a low, nearly square room. Its bare floor forms a grid of darker amber tiles, with a narrow row of raised decorations against the north wall.
+221	A golden stone room has a dark amber tiled floor. Several small furnishings stand apart in the central area, inside a luminous rectangular border.
+222	A small square room is framed by heavy golden walls. A row of gold ornaments crosses the back above a largely open amber floor.
+223	Two gold rooms stand apart with a dark gap between them. Each has a deep amber floor and thick walls. Their small furnishings cluster along different edges.
+225	A glowing golden floor forms a squared-off horseshoe. Two longer sections extend north on either side of a central recess, with a wide decorated crosspiece across the south.
+226	A throne stands near the north end of a square golden hall. Small gold fittings dot the warm brown floor below it, and a short landing projects from the southern wall.
+227	A dense array of parallel golden rows fills a squat square chamber. Narrow amber strips run above and below them, inside the luminous outer walls.
+228	A narrow tower chamber has dark paving framed by cool gray masonry. A row of colored panels marks the northern wall, above an open floor and a heavy stone front.
+229,231	Two small recesses sit above the front wall of a pale stone tower. Dark blue-gray paving connects them under a row of bright panels. The room stands high against the blue backdrop.
+230,232	The top of a tall gray wall opens into a square tower chamber. Small side recesses flank a darker central strip that leads north toward colored wall panels.
+233	The upper floor stretches across three pale tower sections joined by narrow bridges. Red and gold chests brighten the outer platforms, with a darker room high above the middle of the facade.
+234	Pale gray masonry encloses two matching blue basins on either side of a central walk. Bright green fittings mark their far ends. The narrow southern approach projects out below both basins.
+235	A broad rectangle of stone is divided into long shelves and short crosswalks over a vivid blue pool. Bright green fittings punctuate the north side. A narrow ledge turns south along the eastern wall.
+236	The gray stone catacombs spread across a wide rectangular enclosure. Blue water winds between blocky paving and short stone bridges. Two square rooms open off the north, and smaller bays fill the south corners.
+237	Two separate gray stone rooms stand side by side. The larger west room has red and gold decoration within its dark paving and a narrow leg turning south. Low rows of fittings fill the small east room.
+238	The cavern twists diagonally from a raised rock shelf in the northwest. Wider brown pockets lie around a winding path in the middle. Narrow green-edged ledges curl along the east and south.
+239	Rough brown rock forms a broad ring around a dark gap. The widest ledges lie across the north and at the southeast bend, with a narrow curving shelf down the west side.
+240	The cavern narrows into a crooked brown passage with greenish edges. It bends up from a small pocket in the southwest, then splits into steep-looking shelves along the north and east.
 241	A long, narrow stone span reaches north into a round, roughly hewn cavern. The small central platform has a brown rim and is surrounded by a ring of water and rock.
+242	A broad pale stone enclosure surrounds two stretches of water. Squared platforms divide the northwest basin. A long blue channel runs along the southern edge below a raised central floor.
+243	A small pale green stone room opens into a dark rectangular floor. A long ledge lines the back and a bright orange fitting marks the eastern wall.
+244	A square-sided temple room has heavy pale walls. A darker shelf occupies the north half. Small fittings stand apart on the floor, with an orange detail by the east wall.
+245	Dark blue water fills a corner of the small temple chamber. Two low stone shelves face it from the west and north. A single orange fitting sits near the eastern wall.
+246	This almost square floor sits around an expansive blue basin. Small pale sections project down along its north shore, dotted with vivid green. A much broader ledge runs across the south.
+247	Pale masonry frames a low room cut by a long blue channel. Dark stone and a short bench occupy most of the northern edge, with a bright fitting at the east end.
+248	A tall narrow chamber has pale walls and a dark recessed north wall. Water flanks a short pale tongue of stone in the middle. A patterned stone landing projects at the south.
+249	A narrow pale stone room has two small blue pools separated by an angular path. Dark masonry lines the back, and a shallow outer landing juts down from the south wall.
+250	A broad rectangular temple floor lies to the west. Thin straight paths divide blue and green pools above a heavier block of pale masonry. A separate thin stone strip descends to a small square pool much farther east.
+251	A broad band of pale masonry frames a long dark room. A low shelf runs along most of the back. A small orange fitting is tucked against the west wall.
+252	The temple chamber is a low rectangle with a blue basin filling its center. A tiny rectangular slab sits in the water, and a thin strip of stone joins it to the pale southern edge.
+253	A set of long, offset ledges winds through dark green-brown ruins. Short stair-like breaks link the ledges to smaller outlying pockets, and a bright blue fitting marks the top of a thin northwest spur.
+254	These ruins have a small square area around a deep dark recess. Warm gold and green-gray stone layer the north and west sides, and a narrow spur descends from the southwest corner.
+255	A very narrow strip of ochre stone links a square chamber in the north with a small staggered floor below. A darker spur drops south from the lower room.
+256	Pale masonry opens into a broad inn. Beds and a rug occupy the west alcove, while a long timber counter and shelves fill most of the north wall. A short landing projects south.
+257	A low wooden counter spans the north half of a rectangular stone shop. Display racks fill the wall above it, and an open strip of dark stone leads to the south doorway.
+258	The armor shop is a narrow pale stone room. Rows of racks and a long flat counter take up the far end. A warmer patch of stone lies just behind the south door.
+259	Dark stone ledges form a crooked tiered pattern. The longest ledges run east to west, linked by a narrow upright section. The floor splits into several short shelves near the south edge.
+260	A small horizontal chamber cuts into dark green stone. Its wider floor runs along the north with a low golden ledge across it. A thin spur descends on the west side.
+261	An angular room forms a long upper band with a narrow leg descending on the east side. A green-gray outer wall frames several ochre strips of paving inside the bend.
+262	A small square room sits at the northern end of a very slender stone corridor. Ochre paving warms its center, while the rest is dark green-gray stone.
+263	A small raised square of ochre stone stands against a dark green-gray wall. A long narrow ledge extends south from the middle of the chamber.
+264	A long horizontal shelf surrounds a narrow blue channel. The west end rises into a little alcove. Most of the channel lies between walls of dark, mottled masonry.
+265	Blue water runs through a long low chamber with dark stone walls. Short platforms interrupt the water at the west, and a deeper square basin fills the far eastern end.
+266	A shallow blue basin sits among dark upright walls at the north. The ruins step down into a larger crooked chamber in the south, where gold stone ledges separate smaller pools.
+267	The floor widens into a rectangular room at the north and shrinks to a square pool in the south. A narrow ochre strip links the two. Blue water winds between broken ledges in the upper part.
+268	A very slender, ladder-like strip of yellow stone runs north and south over a blue backdrop. A small green-gray platform caps each end of the long span.
+269	A low green-gray ledge stretches in from the southwest. The floor rises and curls around a small group of pools in the northeast, where the stone bends inward around a dark recess.
+270	Two crooked arms of rough green-gray stone frame a cluster of small pools. The longest arm rises over the northern pool and winds around a dark pocket at the east edge.
+271	Water wraps around the broken shelves of this large cavern. Most of the room lies to the east, where rough green-gray rock divides the pools into several pockets. A tiny separate stone section sits west of the main cavern.
+272	The floor winds down from a narrow northwestern ridge past small blue pools. Rough gray-green stone broadens into a bend at the southeast, below a raised shelf farther east.
+273	A narrow rock path curls up through the middle between blue pools. It opens into small ledges at the northeast and southeast. A broad lower shelf turns back toward the west.
+274	A long gray-green floor makes two broad branches toward the east. Blue pools sit inside the upper branch and near the middle of the lower one. A thin ledge descends from the crossing toward the south.
+275	The wide underground lake encloses angular shelves of green-gray rock. Broad tiers make a shallow arc across the north, with separated outcrops surrounded by blue toward the center and south.
+276	Bahamut's Lair starts in a dark brown cavern with two high rock pockets toward the north. Low ledges stretch between the higher west and east sections around a shadowed middle.
+277	Rough dark brown stone forms a wide loop around an irregular central gap. Narrow shelves cross the north and west sides, and several short stepped ledges lie to the south.
+278	A nearly rectangular cavern has a large central rock mass. A blue channel curves around its east side and across the south. The upper wall is a broad bank of brown rock.
+279	Small green-gray sections of cavern lie apart across a wide dark area. Blue water surrounds two narrow ledges at the southeast. Raised rock alcoves stand at the northeast and southwest.
+280	A narrow strip of violet-gray stone descends from a small chamber in the northwest, then bends east into a broader ledge. Two small pockets sit apart at the upper and lower ends of the east side.
+281	Two narrow rock shelves stand with dark space between them. A short ledge hooks east from the taller west section. The eastern section is a simple upright strip.
+282	Small violet-gray ledges are scattered across the darkness. Most are short horizontal shelves. The longest lies on the east in a narrow zigzag with a wider foot at the south.
+283	A long, nearly level violet-gray shelf runs all the way from west to east. At the far east it turns up in a sharp right angle, rising through several little pockets of stone.
+284	Two small stone platforms lie diagonally across a large dark space. A thin ledge bends around the northwestern corner, and a much smaller square pocket sits at the southeast.
+285	A short horizontal strip of violet-gray rock stands alone in the darkness. Several shallow shelves lie on top of one another across its width.
+286	A low violet-gray strip crosses the cavern from west to east. Its eastern end folds down into a small square shelf, with a few short ledges visible near the opposite end.
+287	A long horizontal platform occupies the north, rising in shallow steps toward the east. Small detached shelves are scattered below it in the darkness. Several stand in a row along the south.
+288	Two tall groups of violet-gray rock stand across a dark gap. The western ridge bends into a wide U near the bottom. The eastern ridge turns east on a lower shelf, above a small detached platform.
+289	Several small violet-gray rock sections are scattered across the cave. The longest rough column lies to the west. Much shorter isolated pockets stand to the east.
+290	A blue channel crosses the main ledge in the north and curls south at its western end. A separate blue pool fills most of a small chamber to the southwest. A tiny square shelf stands alone to the east.
+291	Ochre stone ledges branch west and south from a narrow center. Two little blue channels interrupt the vertical section in the northeast. Taller stone tongues extend down to short shelves along the southeast.
+292	A wide rectangle of dark space is framed by brown rock shelves. The upper and lower ledges stretch farther east than the west wall. A thin spur hangs down from the center of the northern shelf.
+293	A long straight ledge runs along the north of the grotto. A narrow strip drops from its east end, turns out into a square pocket below, and sends a short shelf back west.
+294	A broad block of brown rock looks down on a narrow spur. The upper floor is a mottled rectangle. A short stone shelf steps outward near the bottom of the spur.
+295	A narrow brown chamber widens toward the north. A row of pale orange fittings stretches across the wider floor, above a slender rock passage that reaches down to the south.
+296	Uneven ledges surround a darker stretch of rock. A short platform extends north from the east side and another thin bend lies directly below it. The west half is wider and broken by shallow gaps.
+297	A wide expanse of water fills the north side. Bright green bands run across it. A very narrow brown ledge cuts south through the west part, then turns east around a deep dark recess.
+298	A vivid green rectangular surface lies in a blue pool along the northern ledge. Gray-green steps sit below it. A narrow brown strip projects from the basin toward the south.
+299	The maze is built from deep red and brown stone. A broad north passage crosses the top, and the floor descends through a taller central chamber. Two pools flank the lower stretch of patterned paving.
+300	Red and gold masonry frames a broad octagonal chamber inside a square room. A golden panel sits in its middle. Dark red tracks converge on the short raised approach from the south.
+301	A long band of patterned red stone spans several inset chambers. The floor turns around angular blue channels on both sides. A narrow, decorated spur extends south from the middle.
+304	A roughly octagonal red-stone platform sits between two very slender passages. Blue details surround its central square. A short light-colored fitting marks the end of the long northern passage.
+305	The Crystal Tower is an almost square mass of bright blue masonry. Layered rectangular bands lead inward to a raised pale square in the middle. Its corners step back from a long southern facade.
+306	A tall bright chamber narrows to a rounded upper edge. Deep blue basins flank a long pale divider. A crystalline rim surrounds both sides above the darker lower wall.
+307	On this wide blue floor, narrow ledges split the paving into a grid of short recesses. A broad aisle divides the middle. A brighter forecourt runs along the south with a short entrance in its center.
+308	Layered walls make a deep square enclosure. Several little rooms occupy the far northern edge and broad pale platforms span the middle. Two angular blue pools flank the narrow central walk at the south.
+309	A narrow bridge divides a pair of very large blue panels. It descends from the northern terrace through a small dark chamber, with lower platforms and bright stone steps toward the south.
+310	The blue floor forms a tight maze of squared turns. Narrow ledges and dark gaps repeat on both sides, and a small bright platform stands by itself through the middle.
+311	Two blue pools sit in raised bays near the outer north corners. Bright blue masonry curls inward between them above a broad lightly colored southern terrace. Short dark recesses mark the south corners.
+312	A huge fan of pale crystalline paving opens across the northern half. It narrows to the middle between deep blue side wings. Small square platforms sit in the blue on either side of the southern approach.
+313	A broad, almost rectangular chamber is bounded by striped blue crystalline walls. Several tiers descend to a stepped point at the south, and a pale inverted triangle marks the northern end.
+314	An arc of blue crystalline stone cradles a dark, almost circular space. A few bright points hang over the dark middle. A straight narrow blue span rises to it from the south.
+315	A broad square of dark gray masonry is divided down the middle by a narrow upright path. Thin walls form three bays along each side, and a small ornate section projects north.
+316	Two square loops of dark decorated stone stand side by side. A thin spur extends north between them. Separate crooked ledges descend from the west and east sides into shadow.
+317	A small decorated room stands at the end of a narrow approach. Pale pillars and bits of red mark its darker center. A stone ledge extends south from the platform.
+318	Bright gold and reddish fittings line the wider part of a small dark room. Its short southern ledge tapers away into the surrounding shadows.
+319	A maze of narrow dark stone ledges bends around a blue pool in the west. Two spurs rise along the northern edge. The wider lower floor breaks around several recessed areas.
+320	Dark narrow shelves make two long right-angled bends. A thicker patterned chamber sits on the eastern side, and the lower path stretches back to the west below it.
+321	Four narrow stone arms extend across darkness flecked with blue. Small round platforms mark the west and east ends. The north and south arms taper more gradually into shadow.
+322	A long horizontal path branches into three narrow spurs descending through darkness. A stone complex interrupts the center of the crossing, and a broader dark platform hangs at the lower east end.
+323	Two bright blue square rings stand side by side near the north. A straight thin causeway leads south from between them to a smaller diamond-shaped platform in the darkness.
+324	A stepped decorated hall rises from a short southern spur. Narrow arms extend toward blue fittings on both sides. A separate thin section of masonry stands farther east in the blue-speckled dark.
+325	A straight dark-blue bridge crosses the middle of a broad shadowy space. Thin vertical strips frame its east and west ends. A raised square with brighter decoration projects from the center.
+326	Small fragments of blue masonry stand apart in a dark expanse. The longest visible ledge runs along the southwest, with separate short strips farther north and east.
+327,329,331,333	A blue-green stone dais emerges from deep shadow. Short ledges project on both sides of the stepped platform. A very narrow staircase extends straight down from the middle toward the south.
+328	Deep blue ledges bend into several nested right angles. The outer span runs across the north and descends along the west, enclosing a smaller platform across a broad dark gap.
+330	A series of dark-blue rectangular walls and slender hanging ridges frames a broad floor. Blue bands of masonry span the north and south, with a short spur angling down from the western side.
+332	A broad upright floor of deep blue stone crosses a narrow horizontal ledge. The outer ends of the ledge rise north in squared turns, leaving dark gaps on both sides of the central floor.
+334	A round blue stone platform fades into pinpoints of color at the edges. A narrower stack of ledges and two thin arms project south into the surrounding darkness.
+335	Violet lights outline a tall, narrow shape in a nearly black space. The scattered points gather around a darker middle. Short blue arcs stand near its southern end.
 336	Two low pale stone structures stand with a dark gap between them. The broad western room has a long wooden fitting at the back. The smaller eastern section is almost bare.
 337	A rectangular stone structure projects over a blue background. A narrow gap divides two parts of the southern wall. Most furnishings sit in the west half along the north and west walls.
 338	A compact rough-stone floor has angular edges and several small connected recesses. A vivid blue pool lies on the east side, bordered by short stone ledges.
+339,343,344,345,346,347,348,349,350,351,352,353	Thick forest surrounds a round clearing. Short paths curve around a square grassy patch at its center. Bare ground also touches the southeast edge beyond the trees.
+342	Warm brown timbers form a broad airship deck against a pale blue backdrop. Cabins, rails and small patches of red carpeting crowd its center. The deck narrows to a long wooden point in the east.
+354	The wooden airship deck is shown high against an open blue background. A wide hatch-like rectangle dominates the dark floor. Long timbers form a narrow point at the east.
