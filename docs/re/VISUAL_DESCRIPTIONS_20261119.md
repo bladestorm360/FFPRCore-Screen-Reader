@@ -61,12 +61,12 @@ package, actor and native transfer evidence. The checker matched each
 record in the ledger against the installed census and refused to produce
 catalogs from incomplete drafts.
 
-FFVI also uses 140 shared canvases that can contain unrelated rooms. The
+FFVI also uses 195 large canvases that can contain unrelated rooms. The
 local `resolve_map_art.py` evidence tool isolates painted regions intersecting
-the native room's collision footprint. It supplied 125 candidate room images.
-Fifteen canvases await a direct review of their painted regions and native
-room data. Authoring checks the resulting images before describing their
-contents. Thamasa's inn and item shop were checked this way.
+the native room's collision footprint. It supplied 169 candidate room images.
+The remaining layouts need their full canvas or a direct review of the
+original art around the native bounds. Thamasa's item shop, equipment shop
+and inn were checked against these room views.
 
 English drafts cover all 120 FFI maps. The FFII draft now extends through
 the early towns, Semitt Falls, Snow Cavern, Kashuan, the Dreadnought, Deist,
@@ -76,11 +76,20 @@ match the isolated playable room image. World drafts have all 12 locales,
 as do the Cornelia castle floors and town and the first set of FFI interiors.
 FFIII's first batch covers Ur through Castle Argus. FFIV's first batch
 covers Baron through Mysidia. FFV now covers the early settlements, castles
-and interiors from Tule to Phantom Village, along with the recovered
-Pyramid basement and sunken Walse tower. FFVI includes reviewed Thamasa,
-Albrook, Tzen, Mobliz and Magitek facility art. The checkpoint records
-623 drafted and 42 fully localized
-identities. These remain authoring drafts outside the shipped catalogs.
+and interiors from Tule to Phantom Village, along with the recovered Pyramid
+basement and sunken Walse tower. FFVI includes Narshe, Figaro Castle,
+South Figaro and the Returners' Hideout, as well as Thamasa, Albrook, Tzen,
+Mobliz and Magitek facility drafts. The checkpoint records 716 drafted
+identities and 52 in all 12 languages. These remain outside the shipped
+catalogs.
+
+The local layout audit records each painted footprint, wider wings, major
+color regions and clearly separated sections. Use it to compare whole-map
+art and verify claims, including blue-gray paving that could be mistaken
+for water based on color alone. A reviewed recipe can combine complete
+visual sentences that share the same meaning in all 12 languages. The
+catalog checker combines those with the individually authored paragraphs,
+checks locale completeness and rejects duplicate map IDs.
 
 The production reader uses the ready field model and matching provision ID.
 The existing data worker owns table preparation. Ctrl+M reads a single

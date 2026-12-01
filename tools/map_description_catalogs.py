@@ -91,6 +91,27 @@ def read_drafts():
                 for row in reader:
                     identity = row.pop("ids")
                     add_translation(game, identity, row)
+
+    # Each recipe is chosen by the author after reviewing the map art. Phrases
+    # carry the same visual claim in each locale and contain full sentences.
+    phrases = {}
+    with (DRAFTS / "visual_phrases.tsv").open(encoding="utf-8", newline="") as stream:
+        reader = csv.DictReader(stream, delimiter="\t", quoting=csv.QUOTE_NONE)
+        if reader.fieldnames != ["key", *LOCALES]:
+            raise ValueError("The visual phrase table has an invalid column header")
+        for row in reader:
+            key = row.pop("key")
+            if not key or key in phrases:
+                raise ValueError(f"Invalid or duplicate visual phrase {key!r}")
+            validate_prose(row, f"Visual phrase {key}")
+            phrases[key] = row
+    for row in (DRAFTS / "recipes.tsv").read_text(encoding="utf-8").splitlines():
+        game, ids, keys = row.split("\t")
+        recipe = keys.split()
+        if len(recipe) < 2 or len(recipe) != len(set(recipe)):
+            raise ValueError(f"{game} map {ids} has an incomplete visual recipe")
+        record = {locale: " ".join(phrases[key][locale] for key in recipe) for locale in LOCALES}
+        add_translation(game, ids, record)
     return english, translated
 
 
