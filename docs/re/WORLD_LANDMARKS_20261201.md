@@ -26,7 +26,8 @@ marker bearing within the same request, even with the asynchronous browse
 worker held. The smoke host resolved all 47 exports. Defender scanned 22
 exact payload files with zero detections. DLL SHA-256
 `b76744d2625bae238c505120d03a2392eb173fa512ca37203ee1794392ee8889` was verified
-in FFVI. FFV was running. The staged build and deployment evidence are
+in FFV and FFVI. Each install preserved the 138 protected file states.
+The staged build and deployment evidence are
 under `build_check/landmark-browse-20261201`.
 
 | Game and map | Landmark | Ground cell |

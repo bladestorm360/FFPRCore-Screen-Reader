@@ -40,27 +40,45 @@ The corrected census has 2,429 rendered master records and 2,195 distinct
 title-local layout fingerprints. Sixteen more records rendered after resolving
 the installed atlas from the tile image filename. The sunken Tower of Walse
 requires recording the water masks separately from the stone geometry. Its
-third floor has a duplicate tileset start and an out-of-range tile in the
-ground layer, so that floor still needs its native layer binding established.
+third floor has a duplicate tileset start and one unmapped ground tile. The
+two atlas candidates and both native geometry layers were compared. One
+candidate paints the working blue-gray walls and platforms, while the other
+is blank for the ordinary structural IDs. The draft describes the visible
+large-scale arrangement. The single exceptional tile still needs disposition.
 The blank layout declarations were checked against both installed package
 assets and native doors and scene transfers. Preserve the evidence for the
 54 remaining records while reconciling the final playable inventory.
+
+FFVI also uses 140 shared canvases that can contain unrelated rooms. The
+local `resolve_map_art.py` evidence tool isolates painted regions intersecting
+the native room's collision footprint. It supplied 125 candidate room images.
+Fifteen canvases await a direct review of their painted regions and native
+room data. Authoring checks the resulting images before describing their
+contents. Thamasa's inn and item shop were checked this way.
 
 English drafts cover FFI map IDs 1 through 120 and FFII IDs 2 through 76.
 FFI's other ten masters have movement disabled and include scene stages and
 three separate overworld copies. Retain their native entry and readiness
 disposition. Six primary and ten alternate world drafts have all 12 locales,
-as do the first Cornelia castle floors and town. Additional FFV and FFVI
-drafts use the reviewed Istory, Crescent, Lix, Moore, Walse, Mobliz and
-Magitek facility art. The drafts are outside the shipped catalogs.
+as do the Cornelia castle floors and town and the first set of FFI interiors.
+FFIII's first batch covers Ur through Castle Argus. FFIV's first batch
+covers Baron through Mysidia. FFV and FFVI drafts include reviewed Istory,
+Crescent, Lix, Moore, Walse, Thamasa, Albrook, Tzen, Mobliz and Magitek
+facility art. The checkpoint records 374 written and 42 fully localized
+identities. These remain authoring drafts outside the shipped catalogs.
 
 The production reader uses the ready field model and matching provision ID.
 The existing data worker owns table preparation. Ctrl+M reads a single
 localized entry through the normal speech queue, independent of the player's
 tile. There is no new field hook. The authoring and verification gate
 includes all playable map identities, altered landmarks, and 12 languages.
-The current draft follows the game's Auto language. Complete the persistent
-manual language selection with the final field Help and catalog checks.
+The request follows the game's language by default. Mod Menu Speech has a
+persistent Map description language override, with its usage on I. The
+ready-field Help registration uses the actual configurable Ctrl+M dispatch.
+Offline field-reader and modal-input tests passed. The catalog checker audits
+draft coverage and, once the map scope ledger is complete, verifies all six
+production catalogs against it and the reviewed prose. The production build
+validates this gate before enabling the command and embedding the catalogs.
 Deliver the combined catalogs and reader after this gate and the local
 installation checks pass.
 

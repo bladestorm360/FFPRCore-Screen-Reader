@@ -25745,6 +25745,48 @@
     "th": "ไม่มีคำบรรยายแผนที่นี้",
     "pt": "Descrição do mapa indisponível"
   },
+  "Map description language": {
+    "en": "Map description language",
+    "ja": "マップ説明の言語",
+    "fr": "Langue des descriptions de carte",
+    "it": "Lingua delle descrizioni della mappa",
+    "de": "Sprache der Kartenbeschreibungen",
+    "es": "Idioma de las descripciones del mapa",
+    "ko": "지도 설명 언어",
+    "zht": "地圖描述語言",
+    "zhc": "地图描述语言",
+    "ru": "Язык описаний карт",
+    "th": "ภาษาคำบรรยายแผนที่",
+    "pt": "Idioma da descrição do mapa"
+  },
+  "Auto (game language)": {
+    "en": "Auto (game language)",
+    "ja": "自動（ゲームの言語）",
+    "fr": "Auto (langue du jeu)",
+    "it": "Auto (lingua del gioco)",
+    "de": "Automatisch (Spielsprache)",
+    "es": "Automático (idioma del juego)",
+    "ko": "자동 (게임 언어)",
+    "zht": "自動（遊戲語言）",
+    "zhc": "自动（游戏语言）",
+    "ru": "Авто (язык игры)",
+    "th": "อัตโนมัติ (ภาษาของเกม)",
+    "pt": "Automático (idioma do jogo)"
+  },
+  "Map description language help": {
+    "en": "Choose which language to use when you request a description of the current map. Auto follows the game's text language.",
+    "ja": "現在地のマップ説明を読み上げる言語を選びます。自動ではゲームの表示言語に従います。",
+    "fr": "Choisissez la langue de la description de la carte actuelle. Le mode Auto suit la langue des textes du jeu.",
+    "it": "Scegli la lingua della descrizione della mappa attuale. Auto usa la lingua dei testi del gioco.",
+    "de": "Wähle die Sprache für die Beschreibung der aktuellen Karte. Automatisch verwendet die Textsprache des Spiels.",
+    "es": "Elige el idioma de la descripción del mapa actual. Automático sigue el idioma de los textos del juego.",
+    "ko": "현재 지도의 설명을 읽을 언어를 선택합니다. 자동은 게임의 텍스트 언어를 따릅니다.",
+    "zht": "選擇朗讀目前地圖描述的語言。自動模式會使用遊戲文字的語言。",
+    "zhc": "选择朗读当前地图描述的语言。自动模式会使用游戏文字的语言。",
+    "ru": "Выберите язык описания текущей карты. Автоматический режим использует язык текста игры.",
+    "th": "เลือกภาษาที่ใช้อ่านคำบรรยายแผนที่ปัจจุบัน โหมดอัตโนมัติใช้ภาษาข้อความของเกม",
+    "pt": "Escolha o idioma usado ao pedir a descrição do mapa atual. O modo automático segue o idioma dos textos do jogo."
+  },
   "Announce terrain": {
     "en": "Announce terrain",
     "ja": "地形を読み上げる",

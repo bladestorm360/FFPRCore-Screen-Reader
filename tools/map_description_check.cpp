@@ -2,6 +2,7 @@
 // Actual field reader with a copied map identity and a miniature prose catalog.
 #include <cstdio>
 #include <cstring>
+#include <utility>
 #include "../src/core/field/map_descriptions.cpp"
 
 namespace fixture {
@@ -10,7 +11,9 @@ struct Manager { Map* current = &map; } manager;
 struct Controller { Manager* maps = &manager; } controller;
 bool ready = true, transitioning = false, prepared = true;
 int provision = 11, native_reads = 0, catalog_reads = 0;
+int language_choice = 0;
 std::wstring locale = L"en", spoken;
+std::optional<std::wstring> locale_override;
 json::Value data;
 actions::Fn request;
 int read_model_id(void* self, const void*) { ++native_reads; return static_cast<Map*>(self)->id; }
@@ -60,7 +63,20 @@ const json::Value& game_json(const char* kind) {
 }
 namespace modtext {
 const std::wstring& lang() { return fixture::locale; }
-std::wstring T(std::wstring_view key) { return std::wstring(key); }
+LocaleScope::LocaleScope(std::wstring language) : previous_(std::move(fixture::locale_override)) {
+    fixture::locale_override = std::move(language);
+}
+LocaleScope::~LocaleScope() { fixture::locale_override = std::move(previous_); }
+std::wstring T(std::wstring_view key) {
+    if (key == L"Map description unavailable" && fixture::locale_override == L"fr")
+        return L"Description temporairement indisponible";
+    return std::wstring(key);
+}
+}
+namespace settings {
+int get_int(const char* key, int def) {
+    return std::strcmp(key, "MapDescriptionLanguage") == 0 ? fixture::language_choice : def;
+}
 }
 namespace ffpr { void say(std::wstring_view text, bool) { fixture::spoken = text; } }
 
@@ -83,12 +99,18 @@ int main()
     expect(L"North hall", "ready map uses its exact catalog entry");
     locale = L"fr";
     expect(L"Salle nord", "request uses the active game language");
+    language_choice = 2;
+    expect(L"North hall", "a persistent language selection overrides the game language for this reader");
+    language_choice = 100;
+    expect(L"Salle nord", "out-of-range persisted preferences fall back to Auto");
+    language_choice = 0;
     provision = 12;
     const int before_mismatch = catalog_reads;
     expect(L"", "provision advances before the displayed model");
     if (catalog_reads != before_mismatch) ++failures;
     map.id = provision;
-    expect(L"Map description unavailable", "locale gap gets the localized unavailable message");
+    expect(L"Description temporairement indisponible", "locale gap gets the localized unavailable message");
+    if (locale_override) ++failures;
     locale = L"en";
     expect(L"West courtyard", "arriving on the next map replaces the prior prose");
 

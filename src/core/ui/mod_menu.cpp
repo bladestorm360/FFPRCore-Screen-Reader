@@ -35,6 +35,7 @@
 #include "../input/bindings.h"
 #include "../audio/volume_settings.h"
 #include "../audio/custom_cues.h"
+#include "../field/map_description_languages.h"
 #include "../../games/ff5/karnak_escape.h"
 
 namespace ui::mod_menu {
@@ -160,6 +161,12 @@ void initialize()
                        L"Battle results: notifications once on", L"Battle results: notifications once off"));
     v.push_back(toggle(L"Visual descriptions", p::kVisualDescriptions, p::kVisualDescriptionsDefault,
                        L"Visual descriptions on", L"Visual descriptions off"));
+#if defined(FFPR_COMPLETE_MAP_CATALOGS) || defined(FFPR_OFFLINE_CHECK)
+    std::vector<const wchar_t*> map_languages;
+    for (const auto& language : field::map_descriptions::languages) map_languages.push_back(language.label);
+    v.push_back(enumeration(L"Map description language", std::move(map_languages), field::map_descriptions::language_setting,
+                            0, static_cast<int>(field::map_descriptions::languages.size()) - 1, L"Map description language help"));
+#endif
     v.push_back(toggle(L"Interrupt speech on character turn", p::kInterruptCharacterTurn, p::kInterruptCharacterTurnDefault,
                        L"On. A character's turn announcement interrupts current speech.",
                        L"Off. A character's turn announcement queues after current speech."));

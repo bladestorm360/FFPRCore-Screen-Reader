@@ -1,8 +1,10 @@
 #include "field_api.h"
 #include "field_internal.h"
+#include "map_description_languages.h"
 #include "../core.h"
 #include "../modtext.h"
 #include "../say.h"
+#include "../settings.h"
 
 #if defined(FFPR_COMPLETE_MAP_CATALOGS) || defined(FFPR_OFFLINE_CHECK)
 namespace field {
@@ -27,9 +29,13 @@ void announce_description()
     // The data worker publishes the immutable selected-title catalog. This
     // request has no dependency on player position, collision or route state.
     const auto* entry = data::game_json("mapdescriptions").get(std::to_wstring(id));
-    const auto* text = entry ? entry->get(modtext::lang()) : nullptr;
+    const auto language = map_descriptions::locale_for(settings::get_int(map_descriptions::language_setting, 0), modtext::lang());
+    const auto* text = entry ? entry->get(language) : nullptr;
     if (text && text->is_string() && !text->s.empty()) ffpr::say(text->s, true);
-    else ffpr::say(T(L"Map description unavailable"), true);
+    else {
+        modtext::LocaleScope locale(language);
+        ffpr::say(T(L"Map description unavailable"), true);
+    }
 }
 
 int install_description()

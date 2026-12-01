@@ -3,10 +3,17 @@
 **December 1 quick follow-up.** Unique Locations follows Map Exits and
 speaks its markers without a browse route search. Six FFV NPC placements
 use their visual names without world annotations. The checked and scanned
-build is installed in FFVI and ready to install when FFV closes. Resume
+build is installed and verified in FFV and FFVI. Resume
 the all-six Ctrl+M map catalogs from the inventory below.
 [Browsing and verification](docs/re/WORLD_LANDMARKS_20261201.md#browsing-and-category-order) ·
 [NPC labels](docs/MAP_LABELS.md#december-1-ffv-npc-world-annotations).
+
+**December 1 Ctrl+M checkpoint.** 374 drafted map identities and 42 fully
+localized. The ready-field lookup and persistent Speech language override
+pass focused checks. Production remains gated on the full six-game catalogs.
+Author against the installed art and use the collision-bounded room witnesses
+for FFVI's shared canvases. Continue the untranslated and unreviewed maps.
+[Coverage, witnesses and delivery gate](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-1-inventory-and-delivery-checkpoint).
 
 **December 1 active order.** FFV Storyline and Minstrel fixes passed
 offline checks and are installed in FFV. The combined update with the
