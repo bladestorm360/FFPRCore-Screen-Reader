@@ -1,5 +1,13 @@
 # Native FFPR durable memory
 
+**December 1 FFV Ronka assault.** Storyline follows the four live launcher
+fights, the revealed Soul Cannon and the scripted fortress entrance. The
+upgraded world airship has a separate takeoff cue for its native Up choice.
+Offline checks passed and the FFV installation is hash-verified. Gameplay
+confirmation is pending. Resume the Ctrl+M map and scene catalogs. The Library
+route and Black Chocobo handoffs keep their places after the catalogs.
+[Ronka route and native cue](docs/re/FF5_CATAPULT_20261101.md#december-1-ronka-assault-and-ascent).
+
 **December 1 FFV Gohn and Catapult visual descriptions.** The map-description
 worktree adds the Catapult urn and switches, the older man's four Gohn
 sightings, both destruction shots, and Cid and Mid working below deck before

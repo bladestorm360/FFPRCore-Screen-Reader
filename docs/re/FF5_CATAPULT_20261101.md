@@ -1,5 +1,45 @@
 # FFV Catapult clue guide
 
+## December 1 Ronka assault and ascent
+
+The owner entered Ronka Ruins on map 299 aboard the fortress airship at
+(16,22), layer 2. Storyline previously selected a contact from the hidden
+Soul Cannon group. The owner then reached the eastern launcher of the
+western pair and entered its battle. That real arrival anchors the replay.
+
+The launcher events are entities 75–78 in the exterior map's native
+`ev_e_0072` group. Each victory persists a separate ScenarioFlag2 slot
+12–15. The last victory starts the reveal, which persists slot 16 and
+selects `ev_e_0073`. Storyline uses a remaining launcher until all four are
+defeated, then follows event 79 once the cannon is revealed. A save already
+past the cannon skips those prerequisites. The exterior map projection
+treats its exact startup explosion call as cosmetic. Its timer callbacks
+play the explosion actors' animations and sound. The initializer's later
+entity commands own the visibility and collision changes. After the cannon,
+Storyline guides the player through exterior event 80. Its native script
+dismounts the fortress airship and transfers to map 633. Normal interior
+routing resumes from there.
+
+Installed transportation row 11 has Up script 221, which flies to Ronka.
+The keyboard and controller chooser receives the native Up action from
+`WorldActionCommand` after Confirm. The reader says “Can take off” at
+that opening when Up is supplied for the upgraded world airship. The
+native landing guide continues to announce “Can land” on available ground
+after observing native terrain eligibility. The new observer runs at the
+chooser opening with native readiness checks and uses no recurring scan.
+
+The focused checks passed 154 FFV Storyline objectives and the all-six
+landing guide fixture. The Ronka replay covers the logged arrival, four
+separate victories, a save with one launcher still active, the reveal,
+the cannon, and the local step into the interior. The focused build
+verified 73 resources, the smoke host verified 47 exports, and Defender
+found zero matching detections in the unchanged 22-file payload. FFV
+installation verified SHA-256
+de1b481e7dd29f5a7423a9f43d9c8388df887f6d63f0a230f0e78c1383453b76
+and 138 protected file states. Evidence is in
+`build_check/ff5-ronka-launchers-20261201`. The owner has yet to confirm
+playback and the route in the game.
+
 ## December 1 scripted exits
 
 The owner's log at 764652 shows a one-step south route from (10,9) in

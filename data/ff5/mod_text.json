@@ -1007,6 +1007,20 @@
     "pt": "Leve a adamantita para Cid e Mid",
     "zhc": "把精金带给席德和米德"
   },
+  "Can take off": {
+    "en": "Can take off",
+    "ja": "上昇できます",
+    "fr": "Ascension possible",
+    "it": "Puoi salire di quota",
+    "de": "Aufstieg möglich",
+    "es": "Puedes ascender",
+    "ko": "더 높이 날아오를 수 있음",
+    "zht": "可以升空",
+    "zhc": "可以升空",
+    "ru": "Можно набрать высоту",
+    "th": "บินสูงขึ้นได้",
+    "pt": "Pode subir"
+  },
   "Raise the airship to Ronka's altitude": {
     "en": "Raise the airship to Ronka's altitude",
     "ja": "飛空艇でロンカの高さまで上昇する",
@@ -1020,6 +1034,20 @@
     "th": "ยกเรือเหาะขึ้นไปถึงระดับรอนกา",
     "pt": "Suba o helibarco até a altitude de Ronka",
     "zhc": "把飞空艇升到隆卡的高度"
+  },
+  "Defeat the Ronka launchers": {
+    "en": "Defeat the Ronka launchers",
+    "ja": "ロンカ遺跡の砲台を倒す",
+    "fr": "Détruisez les lanceurs de Ronka",
+    "it": "Sconfiggi le batterie di Ronka",
+    "de": "Besiege die Geschütze von Ronka",
+    "es": "Derrota a los lanzadores de Ronka",
+    "ko": "론카 유적의 포대를 쓰러뜨리기",
+    "zht": "擊敗隆卡遺跡的砲台",
+    "zhc": "击败隆卡遗迹的炮台",
+    "ru": "Уничтожьте орудия Ронки",
+    "th": "ปราบป้อมปืนของรอนกา",
+    "pt": "Derrote os lançadores de Ronka"
   },
   "Defeat the Soul Cannon": {
     "en": "Defeat the Soul Cannon",
