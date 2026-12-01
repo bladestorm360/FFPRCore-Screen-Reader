@@ -198,6 +198,9 @@ constexpr std::array cues{
     // The upgrade montage begins under an opening fade. Use the first full
     // paired crossing through the machinery, after the brief setup steps.
     Cue{game::Id::FF5, 298, 10, 72, L"sc_e_0071_1", L"Catapult adamantite montage cue", CueTrigger::Move, L"mo_ff5_n016_c00", {}, 0, 0.8},
+    // The launcher aftermath cuts from the shaking deck to the rising cannon.
+    Cue{game::Id::FF5, 601, 0, 9, L"sc_e_0485_1", L"Ronka defense deck shake cue", CueTrigger::Shake},
+    Cue{game::Id::FF5, 299, 3, 63, L"sc_e_0485_2", L"Ronka giant cannon rises cue", CueTrigger::PlayAnim, L"mo_ff5_b026_c00"},
     Cue{game::Id::FF5, 1, 162, 33, L"sc_e_0066_1", L"Catapult hatch opens cue", CueTrigger::PlayAnim, L"mo_ff5_b052_c00"},
     Cue{game::Id::FF5, 1, 500, 51, L"sc_e_0066_1", L"Catapult airship launch cue", CueTrigger::PlayAnim, L"mo_ff5_v004_c00"},
     Cue{game::Id::FF5, 584, 16, 187, L"sc_e_0084_1", L"Meteor journey light cue"},

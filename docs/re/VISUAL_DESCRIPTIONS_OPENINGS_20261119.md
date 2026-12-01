@@ -1,5 +1,22 @@
 # Opening and prologue visual actions
 
+## December 1 FFV Ronka cannon reveal
+
+The owner’s log identifies Bartz’s “So much for their defenses!” and
+Lenna’s following question. The next command shakes the airship scene
+on map 601, after the dialogue and pause in `sc_e_0485_1`. The view then
+cuts to map 299, where actor 3 plays the cannon’s rising animation in
+`sc_e_0485_2`. The installed frame sequence moves the steel-gray cannon
+and its orange details into view from beneath the fortress. A later cut
+returns to the deck before Galuf’s line.
+
+One cue describes the deck shaking. The second cue waits for the rising
+sprite to be visible. The installed command and art checks cover both
+shots, and the scene replay covers event timing, visibility and
+one announcement per native occurrence. Both captions have all 12 locales.
+The captions are queued with Ctrl+M and await gameplay confirmation.
+Evidence is in `build_check/ff5-ronka-scene-20261201`.
+
 ## December 1 FFV Catapult and Gohn scenes
 
 Catapult Living Quarters describes Bartz's two-handed push, the frog

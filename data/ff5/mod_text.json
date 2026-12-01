@@ -1035,6 +1035,34 @@
     "pt": "Suba o helibarco até a altitude de Ronka",
     "zhc": "把飞空艇升到隆卡的高度"
   },
+  "Ronka defense deck shake cue": {
+    "en": "The airship deck shudders.",
+    "ja": "飛空艇の甲板が大きく揺れる。",
+    "fr": "Le pont de l’aéronef tremble.",
+    "it": "Il ponte dell’aeronave trema.",
+    "de": "Das Deck des Luftschiffs erbebt.",
+    "es": "La cubierta de la aeronave se estremece.",
+    "ko": "비공정 갑판이 흔들린다.",
+    "zht": "飛空艇的甲板一陣震動。",
+    "zhc": "飞空艇的甲板一阵震动。",
+    "ru": "Палуба воздушного корабля содрогается.",
+    "th": "ดาดฟ้าเรือเหาะสั่นสะเทือน",
+    "pt": "O convés da aeronave estremece."
+  },
+  "Ronka giant cannon rises cue": {
+    "en": "A huge steel-gray cannon with orange details rises from the center of the fortress.",
+    "ja": "橙色の装飾がある鋼色の巨大な砲が、要塞の中央からせり上がる。",
+    "fr": "Un immense canon gris acier aux détails orange surgit du centre de la forteresse.",
+    "it": "Un enorme cannone grigio acciaio con dettagli arancioni si solleva dal centro della fortezza.",
+    "de": "Eine riesige stahlgraue Kanone mit orangefarbenen Details fährt aus der Mitte der Festung empor.",
+    "es": "Un cañón enorme de color gris acero con detalles naranjas se eleva desde el centro de la fortaleza.",
+    "ko": "주황색 장식이 있는 거대한 강철빛 대포가 요새 한가운데에서 솟아오른다.",
+    "zht": "一門帶有橘色細節的巨大鋼灰色大砲從要塞中央升起。",
+    "zhc": "一门带有橙色细节的巨大钢灰色大炮从要塞中央升起。",
+    "ru": "Из центра крепости поднимается огромное стально-серое орудие с оранжевыми деталями.",
+    "th": "ปืนใหญ่สีเทาเหล็กขนาดมหึมาที่มีแต้มสีส้มยกตัวขึ้นมาจากใจกลางป้อมปราการ",
+    "pt": "Um canhão enorme cinza-aço, com detalhes alaranjados, sobe do centro da fortaleza."
+  },
   "Defeat the Ronka launchers": {
     "en": "Defeat the Ronka launchers",
     "ja": "ロンカ遺跡の砲台を倒す",

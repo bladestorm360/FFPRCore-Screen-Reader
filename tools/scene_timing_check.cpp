@@ -454,6 +454,52 @@ int main()
         expect(spoken_cues.size() == before + 1 && spoken_cues.back() == text,
                "each Gohn destruction shot narrates its own visible setting once");
     }
+    const auto before_ronka = spoken_cues.size();
+    ++generation;
+    map_id = 601;
+    scene = L"sc_e_0485_1";
+    puppet.core = 0;
+    puppet.pc = 8;
+    ffpr::dialogue::shake(&puppet, nullptr);
+    expect(spoken_cues.size() == before_ronka, "Ronka's pause after Lenna does not announce the deck shake");
+    puppet.pc = 9;
+    first = true;
+    ffpr::dialogue::shake(&puppet, nullptr);
+    first = true;
+    ffpr::dialogue::shake(&puppet, nullptr);
+    expect(spoken_cues.size() == before_ronka + 1 && spoken_cues.back() == L"Ronka defense deck shake cue",
+           "Ronka's airship deck shake speaks once at its native onset");
+    ++generation;
+    map_id = 299;
+    scene = L"sc_e_0485_2";
+    puppet.core = 1;
+    puppet.id = 3;
+    puppet.pc = 62;
+    first = true;
+    displayed_art = L"mo_ff5_b026_c00";
+    drawn = false;
+    play_anim(&puppet, nullptr);
+    tick();
+    expect(spoken_cues.size() == before_ronka + 1, "the cannon's staging does not announce the reveal");
+    puppet.pc = 63;
+    first = true;
+    play_anim(&puppet, nullptr);
+    tick();
+    expect(spoken_cues.size() == before_ronka + 1, "the cannon reveal needs a visible sprite");
+    drawn = true;
+    tick();
+    first = true;
+    play_anim(&puppet, nullptr);
+    tick();
+    expect(spoken_cues.size() == before_ronka + 2 && spoken_cues.back() == L"Ronka giant cannon rises cue",
+           "the actual visible cannon rise speaks once");
+    ++generation;
+    scene = L"sc_e_0485_4";
+    first = true;
+    play_anim(&puppet, nullptr);
+    tick();
+    expect(spoken_cues.size() == before_ronka + 2, "the return to the fortress does not replay the reveal");
+
     std::printf("Scene presentation phases: %d failures\n", failures);
     return failures ? 1 : 0;
 }

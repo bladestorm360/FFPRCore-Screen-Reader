@@ -1,5 +1,12 @@
 # Native FFPR durable memory
 
+**December 1 FFV Ronka cannon reveal.** After Bartz and Lenna speak, the
+airship deck shudders. The cutaway describes the steel-gray cannon rising
+from the fortress. The installed content and scene timing checks passed.
+The captions stay in the Ctrl+M description queue. Resume the all-six map
+catalogs, then the Library route and Black Chocobo handoffs.
+[Scene evidence](docs/re/VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#december-1-ffv-ronka-cannon-reveal).
+
 **December 1 FFV Ronka assault.** Storyline follows the four live launcher
 fights, the revealed Soul Cannon and the scripted fortress entrance. The
 upgraded world airship has a separate takeoff cue for its native Up choice.
@@ -79,11 +86,11 @@ the all-six Ctrl+M map catalogs from the inventory below.
 
 **December 1 Ctrl+M checkpoint.** The scope ledger accounts for every
 installed master identity and requires 2,380 map descriptions. The English
-drafts cover all 2,380 identities, with 574 fully localized. FFI's 120
+drafts cover all 2,380 identities, with 580 fully localized. FFI's 120
 descriptions and its two world landmark states pass catalog assembly in
-all 12 languages. FFII has 237 of 338 entries in all 12 languages. Its
+all 12 languages. FFII has 243 of 338 entries in all 12 languages. Its
 current batch covers the later Altair and Gatrea layouts, their shops
-and the cave, ice cavern and stone chamber drafts through map 162. Verified matching layouts in FFIII–FFVI also received their locales,
+and the cave, ice cavern, stone chamber and metal deck drafts through map 175. Verified matching layouts in FFIII–FFVI also received their locales,
 including the repeated tower sections and machinery rooms. Gohn, selected
 Catapult interiors, and the outer Ronka layout now have all 12 locales.
 Continue FFII localization. The
