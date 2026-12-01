@@ -21,6 +21,7 @@
 #include "event_labels.h"
 #include "field_api.h"
 #include "field_internal.h"
+#include "ff5_flight.h"
 #include "airship_transitions.h"
 #include "nautilus_surface.h"
 #include "world_landmarks.h"
@@ -91,6 +92,14 @@ bool literal_inventory() {
     return pathfinding_mode()==ui::prefs::kFilterCurrentMap||pathfinding_mode()==ui::prefs::kFilterWorldMap;
 }
 bool pathfinding_enabled() { return !literal_inventory(); }
+
+bool flight_inventory(int map_id, const VehicleState& vehicle)
+{
+    if (!literal_inventory() || !game::is(game::Id::FF5) || !vehicle.valid ||
+        !ff5_flight(vehicle.id, vehicle.type)) return false;
+    const auto* map = baked::submap_by_map_id(map_id);
+    return map && map->world;
+}
 
 bool pathfinding_passes(const EntityPtr& e, const FilterContext& ctx)
 {
@@ -905,8 +914,9 @@ void apply_filter() {
                     if(audio_next<result->audio_order.size())return true;
                     if (navigation_filtered) {
                         Vec3 at; const auto transport = field::current_vehicle();
-                        if (!origin || !player_local_position(at) || at.x!=origin->x || at.y!=origin->y || at.z!=origin->z ||
-                            (transport.valid ? transport.id : 0)!=vehicle) {
+                        const bool shared_pose = flight_inventory(map_id, transport);
+                        if (!origin || (transport.valid ? transport.id : 0)!=vehicle ||
+                            (!shared_pose && (!player_local_position(at) || at.x!=origin->x || at.y!=origin->y || at.z!=origin->z))) {
                             g_views_ready=false; apply_filter(); return false;
                         }
                     }
@@ -1055,6 +1065,7 @@ void when_filter_ready(std::function<void()> ready, bool existing_selection) {
     if (fixed_landmarks) { ready(); return; }
     if (g_views_ready && g_navigation_filtered) {
         Vec3 at; const auto transport=field::current_vehicle();
+        if (flight_inventory(current_map_id_or_user_data(), transport)) { ready(); return; }
         if (!g_view_origin || !player_local_position(at) || at.x!=g_view_origin->x || at.y!=g_view_origin->y || at.z!=g_view_origin->z ||
             (transport.valid ? transport.id : 0)!=g_view_vehicle) {
             g_views_ready=false; apply_filter();
@@ -1385,6 +1396,13 @@ void set_category(Category c)
     // being captured, let its pending worker prepare all views together.
     g_index = 0;
     if (c == Category::UniqueLocations) return;
+    if (g_views_ready && literal_inventory() && game::is(game::Id::FF5) &&
+        g_last_scanned_map_id == current_map_id_or_user_data() &&
+        flight_inventory(g_last_scanned_map_id, field::current_vehicle())) {
+        // The inventory already contains every category. The normal refresh
+        // can update the sort order after the new selection has spoken.
+        return;
+    }
     Vec3 at;
     if (g_views_ready && player_local_position(at) && (!g_view_origin ||
         at.x != g_view_origin->x || at.y != g_view_origin->y || at.z != g_view_origin->z)) {

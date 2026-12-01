@@ -8874,8 +8874,8 @@
     "id": 73,
     "raw": "滝から落ちる",
     "type": 2,
-    "label": "Water current",
-    "reason": "reviewed player-only physical movement graph",
+    "label": "Waterfall drop",
+    "reason": "reviewed waterfall contact carries the player two tiles south",
     "trap_hint": false,
     "identity_evidence": {
       "editor_gid": 998,
@@ -8889,9 +8889,14 @@
     "id": 74,
     "raw": "滝に押し戻される",
     "type": 2,
-    "label": "Trap",
-    "reason": "environmental pit/drop identifier; story and reward withheld",
-    "trap_hint": true
+    "label": "Water current",
+    "reason": "reviewed current pushes the player one tile south",
+    "trap_hint": false,
+    "identity_evidence": {
+      "editor_gid": 998,
+      "script": "sc_map_20080_warterfall_2",
+      "message_keys": []
+    }
   },
   {
     "submap": "Map_20080",
@@ -8899,9 +8904,14 @@
     "id": 75,
     "raw": "滝に押し戻される",
     "type": 2,
-    "label": "Trap",
-    "reason": "environmental pit/drop identifier; story and reward withheld",
-    "trap_hint": true
+    "label": "Water current",
+    "reason": "reviewed current pushes the player one tile south",
+    "trap_hint": false,
+    "identity_evidence": {
+      "editor_gid": 998,
+      "script": "sc_map_20080_warterfall_2",
+      "message_keys": []
+    }
   },
   {
     "submap": "Map_20080",

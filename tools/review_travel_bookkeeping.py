@@ -16,7 +16,8 @@ MOVEMENT=ALLOWED|{'Call','SetPuppet','ExecPuppet','FinishPuppet','SetPos','Move'
 # Complete manually reviewed graphs. Native -1001 is first party puppet;
 # 0 is the field player. No unrelated NPC/actor choreography is allowed here.
 PHYSICAL={5:{
-    'sc_map_20030_warterfall_2':'Water current','sc_map_20080_warterfall_1':'Water current',
+    'sc_map_20030_warterfall_2':'Water current','sc_map_20080_warterfall_1':'Waterfall drop',
+    'sc_map_20080_warterfall_2':'Water current',
     'sc_20041_15_to_20040':'Passage','sc_e_0233':'Passage','sc_20191_6_to_30161_2':'Cave entrance',
     **{f'sc_30060_jump_{i}':'Jump point' for i in (2,3,4,5,14,15,16,17)},
     'sc_30151_21_carry':'Conveyor belt','sc_e_0257':'Passage','sc_e_0436':'Passage',

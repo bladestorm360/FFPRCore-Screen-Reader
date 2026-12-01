@@ -434,6 +434,53 @@ explain a blocked approach.
 
 ## December 1 moving Black Chocobo directions
 
+### Mounted FFV category and directions response
+
+The owner's trace aboard Black Chocobo 5 on first-world cell (99,192)
+records 416.725 to 470.935 ms from browse input to speech submission.
+Queue time is below 0.5 ms and the speech SDK is below 1.3 ms. The worker
+separately spends 207.380 ms on a cross-map search for North Mountain,
+then proves a route on the current world map. The relevant original
+samples are in `tools/map_descriptions_20261201/ff5-flight-browse-owner-log.txt`
+outside the Git tree.
+
+In FFV's inclusive map inventory, a ready flight view stays usable when
+the party moves. Category selection and individual destination browsing
+use existing rows and speak a new wrapped straight-line bearing. The
+Black Chocobo and the airship share this behavior. The native transition
+gate and the selected live identity still apply. Reachable-only filters
+retain their route qualification. A browse bearing makes no reachability
+claim. Explicit directions provide the route or its verified blocker.
+
+The worker tries the ridden aircraft before a cross-map detour. For a
+single ground contact, it checks at most four adjacent landing candidates
+and runs one bounded flight search. The fast result must prove landing
+permission and the exact final ground step. It accepts a route within one
+tile's detour of the straight cardinal approach. Other approaches still use the full
+landing and detour planner. Both FFV aircraft types can use the existing
+moving-flight rebase and bearing readout. The native dismount input and
+distinct landing terrain remain owned by the original vehicle route.
+
+Focused speech and scanner checks exercise an already published world
+inventory after movement, with no capture, reachability or browse route
+queued for a selection. They cover Black Chocobo 5 and both ordinary FFV
+airship types. The six-game route fixture preserves the real Istory
+grassland landing at (36,40) in three steps. Its recorded-cell North
+Mountain approach retains the same (226,40) landing and 232 steps in
+59.752 ms, compared with 90.569 ms for the first landing optimization in
+the same capped fixture. These are worker compute samples. The native
+game's response after deployment awaits the owner's gameplay.
+
+Four focused checks passed, including 75 Jachol route and 388 scanner
+records. The smoke host verified 47 exports and 73 embedded resources
+matched their inputs. Defender reported no threats in 22 staged files,
+with the exclusion query unavailable. The normal FFV installer verified
+the scanned file hashes and 138 protected file states across the six
+games. The installed DLL hash is
+`f3a339bb9fa5be581a969b8d1ebe1a7cbecd5156a4d140d1e57717df5a5af478`.
+Build, scan and installation evidence is under
+`build_check/ff5-flight-jachol-20261201/`.
+
 The FFV log at 740403–740407 shows repeated worker plans for one
 Backslash request. The Black Chocobo crossed a tile before each plan
 returned. The owner rejected each old origin, requested a full new route,

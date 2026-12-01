@@ -29,7 +29,7 @@ inline bool trap_identifier(std::wstring_view raw) {
                 (c >= 0x32b1 && c <= 0x32bf))) return false;
         return true;
     }
-    if (body.starts_with(L"底なし沼に落ち") || body.starts_with(L"滝に押し戻される")) return true;
+    if (body.starts_with(L"底なし沼に落ち")) return true;
     // FF5's floor-labelled falls and FF6's room/outdoor chutes relocate the
     // player. Keep narrative falls (Cid/Terra etc.) and progress dives separate.
     if ((body.starts_with(L"map_") || (!body.empty() && body[0] >= L'0' && body[0] <= L'9')) &&

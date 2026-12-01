@@ -101,8 +101,53 @@ template<class Expect> void check_ff5_water_pushbacks(Expect expect)
             }
         }
     }
-    expect(contacts == 77, "All source-qualified FFV pushbacks retain their native layers");
+    expect(contacts == 79, "All source-qualified FFV pushbacks retain their native layers");
     expect(falls_currents == 6, "All six Istory Falls currents remain distinct from pushbacks");
+}
+
+template<class Expect> void check_ff5_flight_landings(Expect expect)
+{
+    using namespace field;
+    using namespace baked_nav;
+    const auto* world = baked::submap_by_map_id(1);
+    if (!world) { expect(false, "FFV first world is available"); return; }
+    const auto& grid = baked::grids(*world);
+    map_state::Flags flags;
+    flags.scenario.fill(0);
+    flags.scenario[37]=flags.scenario[47]=flags.scenario[53]=1;
+    flags.scenario[989]=flags.scenario[991]=flags.scenario[992]=1;
+    flags.current_map_id=flags.current_area_id=1;
+    struct ExitCase { int actor; Cell from, to; };
+    const ExitCase exits[]{{73,{1,36,38},{1,36,41}},{1,{1,99,192},{1,226,39}}};
+    std::thread worker([&] {
+        for (const auto& [actor, from, to] : exits) {
+            const auto* entrance=baked_by_entity_id(grid,actor,baked::ObjType::GotoMap,to);
+            if (!entrance) { expect(false, "recorded FFV world exit exists"); continue; }
+            for (int id : {5,6,7}) {
+                const auto* row=baked::transport(id);
+                RouteSnapshot snapshot(map_state::Resolver(flags,fixture::records));
+                snapshot.submap=world;snapshot.map_id=snapshot.layer=1;
+                snapshot.position=world_of_cell(*world,from);
+                snapshot.vehicle={true,id,row->type,{}};
+                snapshot.goal={1,to,false,{},0,actor,baked::object_identifier(*entrance)};
+                snapshot.goal.moving_flight_directions=true;
+                snapshot.kind=TargetKind::Transition;snapshot.locale=L"en";
+                const auto started=std::chrono::steady_clock::now();
+                const auto result=plan_snapshot(snapshot);
+                const auto elapsed=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-started).count();
+                const auto landing=planned_landing(result);
+                std::printf("FFV flight %d to (%d,%d): %.3f ms, %d steps, landing %d,%d\n",
+                            id,to.x,to.y,elapsed,result.path.step_count,landing?landing->x:-1,landing?landing->y:-1);
+                expect(landing && result.flight_to_landing && result.path.next_map_id==0 &&
+                       result.path.walk_phases.back().cells.back()==to &&
+                       baked::group_lands(row->landing_group,baked_route::terrain_at(*result.flight_to_landing,grid,landing->x,landing->y)),
+                       "FFV airship and flying chocobo keep their own legal direct dismount and selected exit");
+                if (id==5 && actor==73) expect(landing==Cell{1,36,40}&&result.path.step_count==3,
+                                               "Istory reaches the confirmed grassland landing with a shortest approach");
+            }
+        }
+    });
+    worker.join();
 }
 
 template<class Expect> void check_ff4_lunar_subterrane_exits(Expect expect)
@@ -1058,7 +1103,7 @@ int main() {
         expect(field::baked::load(storage.back().data(),storage.back().size()),"real game bake loads");
         for(int i=0;i<field::baked::submap_count();++i)field::baked::grids(*field::baked::submap_at(i));
         g_loaded=true;g_prepared=true;
-        if(number==5) check_ff5_water_pushbacks(expect);
+        if(number==5) { check_ff5_water_pushbacks(expect); check_ff5_flight_landings(expect); }
         if(number==4) {
             check_ff4_lunar_subterrane_exits(expect);
             check_ff4_underworld(expect);

@@ -19669,6 +19669,20 @@
     "th": "กระแสน้ำ",
     "pt": "Corrente de água"
   },
+  "Waterfall drop": {
+    "en": "Waterfall drop",
+    "ja": "滝の落ち口",
+    "fr": "Descente de la cascade",
+    "it": "Discesa della cascata",
+    "de": "Wasserfallabstieg",
+    "es": "Caída de la cascada",
+    "ko": "폭포 낙하 지점",
+    "zht": "瀑布落水處",
+    "zhc": "瀑布落水处",
+    "ru": "Спуск по водопаду",
+    "th": "จุดไหลลงน้ำตก",
+    "pt": "Descida da cachoeira"
+  },
   "Jump point": {
     "en": "Jump point",
     "ja": "飛び移る地点",

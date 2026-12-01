@@ -24,6 +24,7 @@ int next = 0, previous = 0, cancelled = 0;
 bool selectable = true, transition = false, field_ready = true, battle = false;
 unity::Vec3 player_position;
 field::baked::Submap world{};
+field::VehicleState vehicle;
 bool soundscape=true,beacons=false,combined=false;int beacon_requests=0;
 int scans = 0, cache_reads = 0;
 int refreshes=0,scan_cancels=0,invalidations=0,view_invalidations=0,map_id=1;
@@ -113,6 +114,7 @@ void clear(ref::Class&) {}
 }
 namespace field {
 int current_map_id() { return fixture::map_id; }
+VehicleState current_vehicle() { return fixture::vehicle; }
 void* map_handle() {return reinterpret_cast<void*>(1);}
 void* player() { return fixture::controller.player; }
 int object_type_of(void*) { return int(baked::ObjType::TreasureBox); }
@@ -123,7 +125,7 @@ Category Entity::category() const { return Category::Chests; }
 unity::Vec3 Entity::position() const { return pos; }
 std::wstring Entity::display_name() const { return L"Chest"; }
 std::wstring Entity::format_description(unity::Vec3, bool direct, const std::wstring& note) const {
-    if (kind == Kind::Landmark) return name + (note.empty() ? L"" : L" (" + note + L")");
+    if (kind == Kind::Landmark || kind == Kind::MapExit) return name + (note.empty() ? L"" : L" (" + note + L")");
     if (remote()) return L"Chest (Deist Cavern B5)"+(note.empty()?std::wstring():L" ("+note+L")");
     return direct ? L"Chest, north" : L"Chest (" + note + L")";
 }
@@ -306,6 +308,37 @@ int main() {
     field::PathInfo blocked;blocked.reason=L"Story gated";fixture::route(blocked);
     expect(fixture::output.size()==1 && fixture::output.back().parts.front()==L"Story gated. 2 steps East in a straight line",
            "an explicit gated route reports its bearing without issuing movement");
+    fixture::game_id=game::Id::FF5;
+    fixture::entity->kind=field::Kind::MapExit;
+    fixture::entity->name=L"Exit to Istory";
+    fixture::delay_browse=true;
+    for (const auto& vehicle : {field::VehicleState{true,5,10,{}}, field::VehicleState{true,6,8,{}},
+                               field::VehicleState{true,7,3,{}}}) {
+        fixture::vehicle=vehicle;
+        field::g_current_category=fixture::category=field::Category::NPCs;
+        fixture::output.clear();
+        field::category_next();fixture::finish();
+        expect(!fixture::browse && fixture::output.size()==1 && fixture::output.back().parts.size()==2 &&
+               fixture::output.back().parts.front()==L"Category: Map Exits" &&
+               fixture::output.back().parts.back()==L"Exit to Istory (2 steps East in a straight line) (1 of 1)",
+               "FFV flying category speaks the exit and current wrapped bearing without queuing a route");
+        fixture::output.clear();
+        field::cycle(true);fixture::finish();
+        expect(!fixture::browse && fixture::output.size()==1 && fixture::output.back().parts.front().find(L"2 steps East")!=std::wstring::npos,
+               "airborne browse items on FFV use the same bearing without waiting for landing search");
+        fixture::route={};
+        field::announce_current_entity();fixture::finish();
+        expect(fixture::route && fixture::requested_goal.moving_flight_directions,
+               "explicit airborne directions still request the owned flight and landing planner");
+    }
+    fixture::vehicle={true,4,7,{}}; // a grounded chocobo never gets flight bearings
+    fixture::output.clear();field::announce_entity_only();
+    expect(fixture::browse && fixture::output.empty(),"ground vehicle keeps verified browse route details");
+    field::baked_nav::cancel_browse_route();
+    fixture::vehicle={};fixture::game_id=game::Id::FF6;
+    fixture::entity->kind=field::Kind::TreasureChest;
+    field::g_current_category=fixture::category=field::Category::Chests;
+    fixture::delay_browse=false;
     fixture::world={};fixture::player_position={};fixture::entity->pos={};
     for(const auto transition:{events::Kind::BattleEntering,events::Kind::BattleStart,events::Kind::MapChanging}) {
         fixture::route={};field::announce_current_entity();

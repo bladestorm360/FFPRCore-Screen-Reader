@@ -22,6 +22,7 @@
 #include "floating_border.h"
 #include "baked_map.h"
 #include "field_internal.h"
+#include "ff5_flight.h"
 #include "map_names.h"
 #include "map_state.h"
 #include "save_points.h"
@@ -1348,9 +1349,8 @@ bool ff4_airship(int type) {
 bool moving_flight(int transportation_id, int type) {
     // Both Black Chocobos use the same owned flight and Confirm dismount
     // phases as the airship reader. Keep ground chocobos out of this path.
-    return ff4_airship(type) || (type == 10 &&
-        ((game::is(game::Id::FF4) && transportation_id == 7) ||
-         (game::is(game::Id::FF5) && transportation_id == 5)));
+    return game::is(game::Id::FF5) ? ff5_flight(transportation_id, type) :
+        ff4_airship(type) || (type == 10 && game::is(game::Id::FF4) && transportation_id == 7);
 }
 
 // Pure worker reachability after legally leaving a vehicle.
@@ -1472,6 +1472,8 @@ bool owned_vehicle_goal_reachable(const baked_route::Request& movement) {
 /// to a cell from which the target's walkable area is entered (a ship: a water cell beside a
 /// land cell of that area the ship may stop at; an airship: a land cell of that area it may
 /// land on), then walk. The shortest total over the vehicles the party has on this map.
+#include "ff5_flight_landing.inl"
+
 bool boarding_route(const baked::Submap& sm, const baked::Grids& g, const baked_route::Request& walk,
                     const std::vector<Cell>& goals, std::vector<Phase>& phases,
                     const air_transitions::Rule* aerial=nullptr, bool shortcut=false)
@@ -1507,8 +1509,7 @@ bool boarding_route(const baked::Submap& sm, const baked::Grids& g, const baked_
     baked_route::Request from_target = foot;
     from_target.goals.clear();
     from_target.start = goals.front();
-    baked_route::Reach land;
-    if(!ship_scene&&!submarine_scene&&!action_pad&&!aerial)land=baked_route::flood(from_target,goals);
+    std::optional<baked_route::Reach> land;
 
     int best_total = 1 << 30;
     int best_actions=INT_MAX;
@@ -1678,64 +1679,75 @@ bool boarding_route(const baked::Submap& sm, const baked::Grids& g, const baked_
             candidate.push_back(std::move(aboard));best_actions=sailing.mountain_actions;best_total=total;best=std::move(candidate);
             continue;
         }
-        const auto reachable_ride = baked_route::flood(ride);
-        int best_landing = INT_MAX,best_walking=INT_MAX,best_crossings=INT_MAX;
+        baked_route::Route leg2, leg3;
         Cell land_start;
-        for (int y = 0; y < g.height; ++y) {
-            if (walk.cancelled && walk.cancelled()) return false;
-            for (int x = 0; x < g.width; ++x) {
-                Cell here{walk.start.layer, x, y};
-                if (!land.reachable(here) || !baked_route::open(foot, g, here)) continue;
-                if(baked_route::terminal_transition(foot,g,here))continue;
-                const int attr = baked_route::terrain_at(foot, g, x, y);
-                if (sails) {
-                    // A water cell beside this land cell, where the ship may stop.
-                    for (const auto& d : kSide) {
-                        Cell w{walk.start.layer, x + d[0], y + d[1]};
-                        w.x = (w.x + g.width) % g.width; w.y = (w.y + g.height) % g.height;
-                        const int distance = reachable_ride.distance(w);
-                        if (distance < 0 || !baked_route::transport_layer_open(ride,g,group,w.x,w.y)) continue;
+        if (riding && game::is(game::Id::FF5) && ff5_flight(row->id,row->type) && foot.goals==goals) {
+            if (auto adjacent = ff5_adjacent_landing(foot,ride,g)) {
+                leg2=std::move(adjacent->flight);
+                leg3=std::move(adjacent->walk);
+                ride.goals={leg2.cells.back()};
+            }
+        }
+        if (!leg2.found) {
+            if (!land) land=baked_route::flood(from_target,goals);
+            const auto reachable_ride = baked_route::flood(ride);
+            int best_landing = INT_MAX,best_walking=INT_MAX,best_crossings=INT_MAX;
+            for (int y = 0; y < g.height; ++y) {
+                if (walk.cancelled && walk.cancelled()) return false;
+                for (int x = 0; x < g.width; ++x) {
+                    Cell here{walk.start.layer, x, y};
+                    if (!land->reachable(here) || !baked_route::open(foot, g, here)) continue;
+                    if(baked_route::terminal_transition(foot,g,here))continue;
+                    const int attr = baked_route::terrain_at(foot, g, x, y);
+                    if (sails) {
+                        // A water cell beside this land cell, where the ship may stop.
+                        for (const auto& d : kSide) {
+                            Cell w{walk.start.layer, x + d[0], y + d[1]};
+                            w.x = (w.x + g.width) % g.width; w.y = (w.y + g.height) % g.height;
+                            const int distance = reachable_ride.distance(w);
+                            if (distance < 0 || !baked_route::transport_layer_open(ride,g,group,w.x,w.y)) continue;
+                            if (row->landing_group > 0 && !baked::group_lands(row->landing_group, attr)) continue;
+                            if (!baked_route::direction_allowed(foot, w, here)) continue;
+                            const int cost = distance + 1 + land->distance(here);
+                            if (cost < best_landing) { best_landing = cost; ride.goals = {w}; land_start = here; }
+                        }
+                    } else {
+                        const int distance = reachable_ride.distance(here);
+                        // Boarding changes the pose to the parked model's cell.
+                        // A zero-length flight cannot make that step a shortcut.
+                        if (distance < 0 || (new_airship&&distance==0) ||
+                            !baked_route::transport_layer_open(ride,g,group,x,y)) continue;
                         if (row->landing_group > 0 && !baked::group_lands(row->landing_group, attr)) continue;
-                        if (!baked_route::direction_allowed(foot, w, here)) continue;
-                        const int cost = distance + 1 + land.distance(here);
-                        if (cost < best_landing) { best_landing = cost; ride.goals = {w}; land_start = here; }
-                    }
-                } else {
-                    const int distance = reachable_ride.distance(here);
-                    // Boarding changes the pose to the parked model's cell.
-                    // A zero-length flight cannot make that step a shortcut.
-                    if (distance < 0 || (new_airship&&distance==0) ||
-                        !baked_route::transport_layer_open(ride,g,group,x,y)) continue;
-                    if (row->landing_group > 0 && !baked::group_lands(row->landing_group, attr)) continue;
-                    const int cost = distance + land.distance(here);
-                    const int walking=land.distance(here);
-                    const int crossings=reachable_ride.crossings(here);
-                    // Choose an ordinary-flight landing before a mountain
-                    // shortcut. For equal crossing/tile costs prefer the
-                    // shortest final walk for aircraft too: scanning west-to-
-                    // east must not choose an early landing and a long walk.
-                    if(crossings<best_crossings||(crossings==best_crossings&&
-                       (cost<best_landing||(cost==best_landing&&walking<best_walking)))) {
-                        best_crossings=crossings;
-                        best_landing=cost;best_walking=walking;ride.goals={here};land_start=here;
+                        const int cost = distance + land->distance(here);
+                        const int walking=land->distance(here);
+                        const int crossings=reachable_ride.crossings(here);
+                        // Choose an ordinary-flight landing before a mountain
+                        // shortcut. For equal crossing/tile costs prefer the
+                        // shortest final walk for aircraft too: scanning west-to-
+                        // east must not choose an early landing and a long walk.
+                        if(crossings<best_crossings||(crossings==best_crossings&&
+                           (cost<best_landing||(cost==best_landing&&walking<best_walking)))) {
+                            best_crossings=crossings;
+                            best_landing=cost;best_walking=walking;ride.goals={here};land_start=here;
+                        }
                     }
                 }
             }
+            if (ride.goals.empty()) continue;
+            leg2 = baked_route::find(ride);
+            if (!leg2.found) continue;
+
+            // 3. Walk from the landing to the target. A ship's stop is a water cell: the first step
+            //    of this leg walks off it onto the land cell beside it (a start cell is never
+            //    tested for openness, only the cells entered).
+            baked_route::Request last = foot;
+            last.start = land_start;
+            leg3 = baked_route::find(last);
+            if (!leg3.found) continue;
+            if (sails) leg3.cells.insert(leg3.cells.begin(), leg2.cells.back());
         }
-        if (ride.goals.empty()) continue;
-        baked_route::Route leg2 = baked_route::find(ride);
-        if (!leg2.found) continue;
 
-        // 3. Walk from the landing to the target. A ship's stop is a water cell: the first step
-        //    of this leg walks off it onto the land cell beside it (a start cell is never
-        //    tested for openness, only the cells entered).
-        baked_route::Request last = foot;
         const Cell stop = leg2.cells.back();
-        last.start = land_start;
-        baked_route::Route leg3 = baked_route::find(last);
-        if (!leg3.found) continue;
-        if (sails) leg3.cells.insert(leg3.cells.begin(), stop);
-
         const int total = leg1.steps() + leg2.steps() + leg3.steps();
         if(!improves(leg2.mountain_actions,total))continue;
         best_actions=leg2.mountain_actions;
@@ -3040,6 +3052,18 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
         const Cell target = cell_of(*sm, to, 1);
         auto goals = goals_for(*sm, target, kind);
         const auto& destination = g_route_snapshot->goal;
+        if (game::is(game::Id::FF5) && sm->first_map_id == 112 && kind == TargetKind::Infer &&
+            destination.map_id == 112 && destination.entity_id >= 0) {
+            // The upper ground and lower water overlap on the map. Selecting
+            // a reviewed waterfall contact targets its native layer only.
+            const auto* current = baked_by_entity_id(g, destination.entity_id, baked::ObjType::Event,
+                                                     target, destination.raw_name);
+            if (current && current->contains(target.x,target.y) &&
+                baked::current_pushback(g,current->layer,target.x,target.y) && planning_object_active(*sm,*current)) {
+                goals.cells = {{current->layer,target.x,target.y}};
+                req.terminal_goal = true;
+            }
+        }
         // Authored chest itineraries use the same approach on the local
         // leg as the cross-floor distance calculation. Keep only approaches
         // the native interaction geometry actually allows.
@@ -3350,10 +3374,16 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
                 vehicle_journey_route(*sm, g, alternate, alternate.goals, equivalent_landing, aerial);
             }
         }
+        // An aircraft already in use can often land directly at this world
+        // destination. Prove that before exploring unrelated dungeon returns.
+        std::vector<Phase> owned_flight;
+        const bool tried_owned_flight = !route.found && sm->world && game::is(game::Id::FF5) &&
+            req.vehicle_group > 0 && ff5_flight(req.transportation_id, req.vehicle_type);
+        if (tried_owned_flight) boarding_route(*sm, g, req, req.goals, owned_flight, aerial);
         const bool magnetic_cavern = magnetic_cavern_target(g_route_snapshot->goal, kind);
         const bool meteorite_detour = game::is(game::Id::FF5) && sm->world && map_id == 1 &&
             g_route_snapshot->state.scenario_value(74) == 0;
-        const bool world_dungeon_return = !magnetic_cavern && !route.found && equivalent_landing.empty() && sm->world &&
+        const bool world_dungeon_return = !magnetic_cavern && !route.found && owned_flight.empty() && equivalent_landing.empty() && sm->world &&
             (meteorite_detour || (parked_airship&&req.vehicle_group==0) ||
             ((kind == TargetKind::Transition || kind == TargetKind::Infer) &&
             std::any_of(g.objects.begin(), g.objects.end(), [&](const auto& object) {
@@ -3397,6 +3427,8 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
             phases.push_back(std::move(*same_floor_door_approach));
         } else if(!equivalent_landing.empty()) {
             phases=std::move(equivalent_landing);
+        } else if(!owned_flight.empty()) {
+            phases=std::move(owned_flight);
         } else if(world_return&&world_return->found&&!world_return->phases.empty()&&
            std::any_of(equivalents.begin(),equivalents.end(),[&](const auto* entrance) {
                return world_return->next_map_id==entrance->a&&world_return->trap_entity==entrance->entity_id()&&
@@ -3434,7 +3466,7 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
             // Prove the ordinary approach first. The Village's qualified
             // underwater connection belongs before an exhaustive unrelated
             // dungeon-return search or repeated failed vehicle combinations.
-            bool direct_tried=false;
+            bool direct_tried=tried_owned_flight;
             if(village) {
                 direct_tried=true;
                 if(!boarding_route(*sm,g,req,req.goals,phases,aerial)&&

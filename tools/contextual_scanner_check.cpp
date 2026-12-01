@@ -86,6 +86,19 @@ int main(int argc,char** argv){
    ++checked;if(transfer)++transfers;else ++mechanisms;
   }
  }
+ const auto ff5=read("data/ff5/maps.bin");if(!baked::load(ff5.data(),ff5.size()))return 2;
+ fixture::selected_game=game::Id::FF5;fixture::map=g_last_scanned_map_id=1;
+ fixture::filter_mode=ui::prefs::kFilterCurrentMap;
+ fixture::pose={32,0,0};g_view_origin=Vec3{0,0,0};
+ g_views_ready=g_navigation_filtered=true;
+ for(int id:{5,6,7}){
+  fixture::vehicle_id=g_view_vehicle=id;g_category=Category::NPCs;
+  const auto generation=g_filter_generation;const auto jobs=fixture::tasks.size();bool spoke=false;
+  scanner::set_category(Category::MapExits);
+  scanner::when_filter_ready([&]{spoke=true;});
+  expect(spoke&&g_views_ready&&generation==g_filter_generation&&jobs==fixture::tasks.size(),
+         "FFV flying inventory can change category after movement without capture or reachability work");
+ }
  expect(checked>=368,"all current contextual reviews exercise both production producers");
  expect(fixture::wrong_owner==0,"all native observation stays on its owner");
  std::printf("Contextual scanner %s: %d records/%d transfers/%d mechanisms, %d failures, owner%d; physical routing separately verified\n",
