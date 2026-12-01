@@ -37,8 +37,12 @@ found zero matching detections in the unchanged 22-file payload. FFV
 installation verified SHA-256
 de1b481e7dd29f5a7423a9f43d9c8388df887f6d63f0a230f0e78c1383453b76
 and 138 protected file states. Evidence is in
-`build_check/ff5-ronka-launchers-20261201`. The owner has yet to confirm
-playback and the route in the game.
+`build_check/ff5-ronka-launchers-20261201`. In the next run, Storyline routed
+from (11,12) to the remaining west launcher at (10,12), then onward to the
+launchers on the east. After the reveal, the direction from (16,16) was
+“2 North” at 772647.328. The game opened the Soul Cannon fight at
+772652.359. The post-battle entrance and the Up-choice speech await
+in-game confirmation.
 
 ## December 1 scripted exits
 
