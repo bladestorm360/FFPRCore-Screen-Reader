@@ -79,7 +79,7 @@ the all-six Ctrl+M map catalogs from the inventory below.
 
 **December 1 Ctrl+M checkpoint.** The scope ledger accounts for every
 installed master identity and requires 2,380 map descriptions. The English
-drafts cover all 2,380 identities, with 539 fully localized. FFI's 120
+drafts cover all 2,380 identities, with 551 fully localized. FFI's 120
 descriptions and its two world landmark states pass catalog assembly in
 all 12 languages. FFII has 214 of 338 entries in all 12 languages. Its
 current batch covers the later Altair and Gatrea layouts, their shops
