@@ -20,13 +20,14 @@ the all-six Ctrl+M map catalogs from the inventory below.
 
 **December 1 Ctrl+M checkpoint.** The scope ledger accounts for every
 installed master identity and requires 2,380 map descriptions. The English
-drafts cover all 2,380 identities, with 219 fully localized. The
+drafts cover all 2,380 identities, with 255 fully localized. The
 ready-field lookup and persistent Speech
 language override pass focused checks. Production remains gated on the full
 six-game catalogs. Use the native MapRange witnesses for FFVI and the
 whole-layout summaries to review visual claims. The all-six comparison
 identified 47 changes from editor-hidden tile groups. The ready-field
-landmark reader passes its focused check with 14 localized branch entries.
+landmark reader passes its focused check. The catalog has 15 localized
+branch entries, with all six games represented.
 Continue the remaining visual-state review and translations in the
 `worktrees/ctrl-m-map-descriptions` source checkout. Finish them before the
 all-six deployment.

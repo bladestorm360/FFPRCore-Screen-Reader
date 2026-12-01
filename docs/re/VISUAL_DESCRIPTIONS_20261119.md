@@ -95,7 +95,7 @@ FFVI also has English drafts for all 631 identities. They cover the towns,
 the Phantom Train, the Floating Continent, Zozo, the Phoenix Cave,
 Dreamscape rooms, Kefka's Tower, and the remaining distinct maps.
 Identical prose is used only where the reviewed rooms share its visible
-features. The checker confirms 2,380 drafted identities and 219 in all 12
+features. The checker confirms 2,380 drafted identities and 255 in all 12
 languages, including matched rooms and ship interiors. Production remains
 gated on the complete set.
 
@@ -125,7 +125,8 @@ checks locale completeness and rejects duplicate map IDs.
 The same-map landmark table binds extra localized sentences to an exact
 title, map and native scenario state. FFI's world initializer cues the
 bridge and canal tile animations. FFII's world initializer applies the
-settlement damage. FFIII's surface world opens the castle wall. FFV's
+settlement damage. FFIII's surface world opens the castle wall. FFIV's
+world initializer draws the damage to Damcyan's outer wall. FFV's
 world initializer hides the Tower of Walse and draws the merged-world
 hollows. FFVI's world initializers paint the Floating Continent and
 Ebot's Rock, and both Phoenix Cave floors restore their water and lava
