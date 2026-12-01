@@ -109,6 +109,16 @@ machine slots and all chats. Batch fixes that are close to ready into one
 verified build and deployment. Finish a specifically requested game-first
 deployment before starting the queued work.
 
+**December 1 focused builds with overlapping work.** Keep the established
+delivery checkout and its CMake cache on the source being delivered. Put
+other unfinished source edits in a separate Git worktree before changing a
+shared header. Build the production DLL and the affected checks with
+`build_local.bat`. Stashing and restoring a shared header in the cached
+checkout changes its timestamp and can cause broad recompilation even in a
+focused build. Shared header changes that belong to the fix still rebuild
+their dependents. Keep a single active FFPR build and reuse the delivery
+cache for successive verified checkpoints.
+
 **Owner CPU update, November2:** multiple cores are allowed, never unlimited.
 Future local jobs use min(25% machine, three logical cores' equivalent),25% on
 this12-thread host. Both slots can use at most50% CPU.2GB aggregate per tree,

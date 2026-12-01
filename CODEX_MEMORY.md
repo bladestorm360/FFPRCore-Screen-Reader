@@ -41,9 +41,15 @@ world-map landing at (84,176). The owner's log shows a 79-step B2 route
 from (27,7) to the B1 exit at (40,55). B1's World Map exit has two guarded
 destination arcs. Recovery stages at switches 26 and 23, then exits to
 the west world landing. The saved owner excerpts are in the local
-map-description evidence directory. Finish the all-six catalog drafts
-and translations, then the Library Storyline fix, before combined deployment.
+map-description evidence directory. The focused build is installed and
+verified in FFV. Resume the Ctrl+M catalogs in a source worktree while the
+delivery checkout retains its build cache. The Library Storyline fix follows
+the descriptions before their deployment.
 [Native return and verification](docs/re/FF5_JACHOL_GUIDE_20261104.md#december-1-return-from-b2).
+
+**December 1 build isolation.** Keep unfinished work in a separate source
+worktree when a focused deployment is close. Reuse the established build
+checkout and cache for delivery. [Focused build workflow](docs/re/LOCAL_GUIDANCE_20261028.md#build-memory-preference).
 
 **December 1 active order.** FFV Storyline and Minstrel fixes passed
 offline checks and are installed in FFV. The combined update with the

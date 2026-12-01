@@ -33,8 +33,21 @@ overworld landing, the return through B2, both switches and the west
 world arrival. The scanner audit passed all 385 contextual records.
 It verified the same exit label in the native and remote lists. Current
 reports are `build_check/ff5_jachol_route_report.txt` and
-`build_check/contextual_scanner_report.txt`. Gameplay confirmation and
-the coordinated local deployment follow the remaining catalog work.
+`build_check/contextual_scanner_report.txt`. The owner requested immediate
+FFV deployment. The focused production build reran both checks and verified
+73 embedded resources. The offline smoke host verified all 47 exports.
+Defender reported no threats in 22 exact payload files, with exclusion
+query access unavailable and no local code-signing certificate. The
+installer verified all deployed hashes and 138 protected file states
+across the six games. FFV's installed DLL is
+`94a19e9f7c24ee0586772297b7829ebf778e8caa99d9a8fec4e8e762b6341f71`.
+The local evidence is `build_check/jachol-return-20261201/`. The user
+confirms the route in gameplay.
+
+On B1, select Exit to World Map from Map Exits and request directions.
+At each switch, face north, operate it, and request directions again. On
+the isolated world ledge, select Jachol or the Black Chocobo to receive
+the return through B2 when that destination is reachable from the west.
 
 ## December 1 switch crash and timer ownership
 
