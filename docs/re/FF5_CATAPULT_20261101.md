@@ -1,5 +1,49 @@
 # FFV Catapult clue guide
 
+## December 1 upper Level 5 stair routes
+
+The owner took the one-step south exit at (25,12) on Level 4 to reach
+the Level 4 save point in another part of the map. The exit arrives at
+Level 5 PointIn 1, cell (23,2). From there the save point at (13,20)
+and five chests in the eastern pocket were reported unreachable.
+The geometry legitimately joins disjoint parts of both floors.
+
+The offline replay reproduced the failure after arrival with both live
+and projected blocker rules. The floor graph gave Level 5 exit 12 a
+28-step score through a closed stair face. The step-by-step planner
+could not enter that exit from the arrival pocket. It could reach exit 6
+at (31,14). The indoor graph now uses the exact terminal movement
+predicate for all eight neighboring positions. It preserves solid
+obstacles, trap rules and movement direction restrictions. World exit and
+vehicle searches follow their existing rules.
+
+The corrected stair graph also disqualified the assumed approach to the
+normal copy of the Level 4 switch. The upper maze reaches the connected
+copy by Level 5 exit 20, which arrives at map 646 PointIn 14. The native
+switch on that copy opens the stair to the King on map 647. From maps 304
+and 305, Storyline tries the original King room when it is physically
+reachable and uses the connected copy when it is necessary.
+Same-dungeon guidance excludes world travel. Allowing the indoor objective
+to search outside the dungeon made Level 1 direct the player back to the
+gangway, while the gangway sent the player back to Level 1.
+
+The final offline replay reached the save tile, proved the legal return
+for all five eastern chests and followed one chest route to its endpoint.
+Thirteen walking legs from the gangway reached the real switch with no
+trap crossing. The checks also followed the last stair after the native
+switch state and reached King Tycoon on either floor copy. Storyline,
+browsing and remote exit checks passed. The smoke host forwarded 47 exports
+and Defender found zero matching detections in the exact 22-file payload.
+The FFV installation verified 138 protected file states and DLL SHA-256
+`38a6a9dfc0ab1fae3c6edab48ea02436b52eeefa75e19f6bbafbc8f93edd6223`.
+Gameplay confirmation of the new routes is pending. The focused build and
+delivery evidence are in `build_check/ff5-ronka-floor-routes-20261201`.
+
+The original gameplay references are 774975.953–774985.968 and
+775045.781–775069.906. The before-change outputs are in
+`build_check/ff5-ronka-return-chooser-20261201/save-reproduction.txt`
+and `save-graph-diagnostic.txt` alongside it.
+
 ## December 1 airship chooser and Ronka return
 
 The version with the initial takeoff cue announced that ascent was available

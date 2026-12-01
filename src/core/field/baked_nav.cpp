@@ -2162,10 +2162,26 @@ int distance_to_object(const baked_route::Request& request, const baked_route::R
         auto terminal=request;terminal.goals={end};terminal.goal_entry_mask=entry_mask;
         return baked_route::transition_distance(terminal,reach,baked_route::GoalKind::Infer);
     }
+    if (!world) {
+        // A reachable neighbor only proves an indoor exit if its exact final
+        // step obeys native terrain faces, just like the reconstructed route.
+        // Ronka Level 5 has stairs with walkable tiles on their closed sides.
+        auto terminal = request;
+        terminal.goals.clear();
+        terminal.allow_trap_goal = baked::is_trap(o) || baked::world_exit(o);
+        for (int y = o.ty; y < o.ty + o.th; ++y)
+            for (int x = o.tx; x < o.tx + o.tw; ++x) {
+                const Cell goal{o.layer,x,y};
+                if (baked::in_bounds(grid,x,y) &&
+                    (terminal.allow_trap_goal || !baked_route::trap_cell(request,grid,goal)))
+                    terminal.goals.push_back(goal);
+            }
+        return baked_route::transition_distance(terminal,reach);
+    }
     for (int y = o.ty; y < o.ty + o.th; ++y) {
         for (int x = o.tx; x < o.tx + o.tw; ++x) {
             if (!baked::in_bounds(grid,x,y)) continue;
-            const int l = world ? layer : o.layer;
+            const int l = layer;
             bool blocked = false;
             for (const Cell& c : request.blocked)
                 if (c.x == x && c.y == y && (c.layer < 0 || c.layer == l)) { blocked = true; break; }
@@ -2177,24 +2193,6 @@ int distance_to_object(const baked_route::Request& request, const baked_route::R
                     if (!baked_route::direction_allowed(request, Cell{l, x+s[0], y+s[1]}, Cell{l,x,y})) continue;
                     const int dn = reach.distance(Cell{l, x + s[0], y + s[1]});
                     if (dn >= 0 && (d < 0 || dn + 1 < d)) d = dn + 1;
-                }
-                if(!world) {
-                    // Native stair entries may have only a diagonal approach
-                    // (South Figaro Upper: masks159 ->31, with all four
-                    // cardinal neighbors closed). A* already accepts this real
-                    // edge; the flood's terminal exit is not itself expanded.
-                    // Validate the same source/destination direction bits with
-                    // the exact exit as goal. Never invent a corner across zero
-                    // collision or add diagonals to world movement.
-                    static const int diagonal[4][2]={{1,-1},{1,1},{-1,1},{-1,-1}};
-                    std::optional<baked_route::Request> terminal;
-                    const Cell end{l,x,y};
-                    for(const auto& side:diagonal) {
-                        const Cell from{l,x+side[0],y+side[1]};const int dn=reach.distance(from);
-                        if(dn<0||baked_route::layer_after(grid,l,x,y)!=l)continue;
-                        if(!terminal){terminal=request;terminal->goals={end};}
-                        if(baked_route::edge_allowed(*terminal,grid,from,end)&&(d<0||dn+1<d))d=dn+1;
-                    }
                 }
             }
             if (d >= 0 && (best < 0 || d < best)) best = d;

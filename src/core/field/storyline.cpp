@@ -234,8 +234,13 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
         next.kind = Kind::Infer;
         next.object_type = Type::Event;
     }
-    // The lower ruins have a second connected pair of floors with the same King interaction.
-    if (next.id == ff5_id(73) && (origin_map == 646 || origin_map == 647)) next.map = 647;
+    // The upper stair maze leads to the second copy of the lower floors.
+    // On the regular lower floors, prefer the King on that copy if reachable.
+    const bool ronka_interior = next.id == ff5_id(73) &&
+        ((origin_map >= 300 && origin_map <= 305) || origin_map == 633 ||
+         origin_map == 639 || origin_map == 640 || origin_map == 646 || origin_map == 647);
+    const bool ronka_regular_lower = ronka_interior && (origin_map == 304 || origin_map == 305);
+    if (ronka_interior && !ronka_regular_lower) next.map = 647;
     // The acquired ship lives on the Overworld. Plan the first leg to the
     // actual town exit so the next request can use the live docked vessel.
     if (objective.id == ObjectiveId::FindCrown && origin_map == 13) {
@@ -284,21 +289,28 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
         targets.push_back({std::move(goal), Kind::Spot, std::wstring(next.instruction)});
         return targets;
     }
-    for (const int entity : next.contacts) {
-        if (entity < 0) continue;
-        const auto match = std::find_if(objects.begin(), objects.end(), [entity, &next](const auto& object) {
-            return object.entity_id() == entity && object.type == next.object_type;
-        });
-        if (match == objects.end()) continue;
-        baked_nav::MapGoal goal;
-        goal.map_id = next.map;
-        goal.cell = next.authored_spawn.value_or(baked_route::Cell{map->world ? 1 : match->layer, match->tx, match->ty});
-        goal.entity_id = entity;
-        goal.raw_name = baked::object_identifier(*match);
-        goal.examine = next.kind == Kind::Interact && next.id >= Id::Vampire;
-        goal.allow_world_transit = true;
-        goal.storyline = true;
-        targets.push_back({std::move(goal), next.kind, std::wstring(next.instruction)});
+    const auto append_contacts = [&](int map_id,const baked::Submap& floor) {
+        const auto& floor_objects = baked::grids(floor).objects;
+        for (const int entity : next.contacts) {
+            if (entity < 0) continue;
+            const auto match = std::find_if(floor_objects.begin(), floor_objects.end(), [entity, &next](const auto& object) {
+                return object.entity_id() == entity && object.type == next.object_type;
+            });
+            if (match == floor_objects.end()) continue;
+            baked_nav::MapGoal goal;
+            goal.map_id = map_id;
+            goal.cell = next.authored_spawn.value_or(baked_route::Cell{floor.world ? 1 : match->layer, match->tx, match->ty});
+            goal.entity_id = entity;
+            goal.raw_name = baked::object_identifier(*match);
+            goal.examine = next.kind == Kind::Interact && next.id >= Id::Vampire;
+            goal.allow_world_transit = !ronka_interior;
+            goal.storyline = true;
+            targets.push_back({std::move(goal), next.kind, std::wstring(next.instruction)});
+        }
+    };
+    append_contacts(next.map,*map);
+    if (ronka_regular_lower) {
+        if (const auto* alternate = baked::submap_by_map_id(647)) append_contacts(647,*alternate);
     }
     return targets;
 }

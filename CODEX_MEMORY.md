@@ -1,13 +1,19 @@
 # Native FFPR durable memory
 
+**December 1 FFV upper Ronka stairs.** The indoor floor graph now validates
+the arrival-facing edge into each stair. The logged Level 5 save route,
+five eastern chest routes and the thirteen-leg gangway route to the actual
+Level 4 switch passed focused offline verification. The FFV installation
+is hash-verified. Resume the Ctrl+M map and scene catalog in its own
+worktree, followed by the Library of the Ancients and Black Chocobo handoffs.
+[Stair routes and evidence](docs/re/FF5_CATAPULT_20261101.md#december-1-upper-level-5-stair-routes).
+
 **December 1 FFV Ronka return and interior.** Storyline finds the parked
 upgraded airship and explains the Fly higher action. The airship chooser
 reads Land or Fly higher as the native selection changes. After the
 cannon fight, Storyline directs the player to the Level 4 switch and
 continues to King Tycoon after the door opens. Focused offline, smoke and
 exact-payload scan checks passed and the FFV installation is hash-verified.
-The separate upper Level 5 handoff failure is reproduced offline from
-the logged stair. Resolve that continuation before returning to the catalogs.
 Continue the six-game Ctrl+M and scene catalogs, then the Library route
 and Black Chocobo handoffs in their existing order.
 [Route, chooser and evidence](docs/re/FF5_CATAPULT_20261101.md#december-1-airship-chooser-and-ronka-return).
