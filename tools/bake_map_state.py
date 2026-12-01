@@ -285,6 +285,9 @@ def instruction(m, game):
     # map-layer rendering and minimap-icon visibility. It never selects an entity
     # group or writes DataStorage. Matching native manifest: docs/re/ff1_roof*.
     if game == 'ff1' and op == 'SysCall' and strings[0] == 'MapEntryRoofControl': return [0]
+    # FFV Current.StartExplodeAtFloatingFortress schedules the explosion
+    # sprites and sound. Later initializer commands own group/collision changes.
+    if game == 'ff5' and op == 'SysCall' and strings[0] == '空中要塞爆発：開始': return [0]
     # Exact FFVI registrations resolve to IMapAccessor.ScalingAlphaMask and
     # ForegroundAlphaMask's material/scroll animation, without navigation-state
     # effects. Skipping only these visual commands lets later native Hide facts

@@ -38,6 +38,8 @@ ref::Method mSwitchLandable{kMapUIManager, "SwitchLandable", 1};
 ref::Method mShowLandingGuide{kMapUIManager, "ShowLandingGuide", 1};
 ref::Method mHideLandingGuide{kMapUIManager, "HideLandingGuide", 0};
 ref::Field fLandingGuide{kMapUIManager, "landingGuide"};
+ref::Class kFF5FlightActions{"Last.Map", "FieldPlayerKeyTwoStepController", game::kFF5};
+ref::Method mFF5FlightActions{kFF5FlightActions, "SetAction", 4};
 
 bool g_last_landable_state = false;
 ref::Class kFF4TransportationEvent{"Serial.FF4.Map","TransportationEvent",game::kFF4};
@@ -147,6 +149,23 @@ void observe_landing_guide(void* self, bool landable)
     }
     g_last_landable_state=landable;
     g_landing_action=action;
+}
+
+using FlightActions = void (*)(void*, void*, void*, void*, void*, const void*);
+FlightActions o_ff5_flight_actions = nullptr;
+void d_ff5_flight_actions(void* self, void* up, void* down, void* close, void* cancel, const void* mi)
+{
+    o_ff5_flight_actions(self, up, down, close, cancel, mi);
+    if (!up || !frame::on_main_thread()) return;
+    hooks::guarded("VehicleLanding.FF5Ascent", [&] {
+        // WorldActionCommand installs this chooser after native Confirm. ID 11
+        // owns the Up script to Ronka. The landing guide owns ground eligibility.
+        if (!kFF5FlightActions.is(self) || !system::is_field_navigation_ready() ||
+            system::input_transition_blocked()) return;
+        const auto vehicle = ::field::current_vehicle();
+        if (vehicle.valid && vehicle.id == 11 && vehicle.type == 8 && ::field::current_map_id() == 1)
+            ffpr::say(T(L"Can take off"), false);
+    });
 }
 
 using LandingEvent=bool(*)(void*,int32_t,void*,bool*,const void*);
@@ -331,6 +350,10 @@ int install()
     if(hooks::attach(mShowLandingGuide,&d_ShowLandingGuide,&o_ShowLandingGuide))++n;
     if(hooks::attach(mHideLandingGuide,&d_HideLandingGuide,&o_HideLandingGuide))++n;
     if(game::is(game::Id::FF4)&&hooks::attach(mFF4LandingEvent,&d_ff4_landing_event,&o_ff4_landing_event))++n;
+    if (kFF5FlightActions.applies()) {
+        if (hooks::attach(mFF5FlightActions, &d_ff5_flight_actions, &o_ff5_flight_actions)) ++n;
+        else LOGF("[Landing] Could not hook FFV airship actions");
+    }
     events::on(events::Kind::MapChanging,[]{reset_landing_state();});
     events::on(events::Kind::BattleEntering,[]{reset_landing_state();});
 

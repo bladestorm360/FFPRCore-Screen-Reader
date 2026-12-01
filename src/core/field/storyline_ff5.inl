@@ -9,6 +9,7 @@ struct Ff5Step {
 constexpr Id ff5_id(int flag) { return static_cast<Id>(static_cast<int>(Id::Ff5Scenario) + flag); }
 constexpr int kLibraryFirstPuzzleRoom = 275;
 constexpr int kLibraryLastRoom = 283;
+constexpr int kRonkaCannonRevealed = 256 + 16;
 constexpr bool ff5_library_objective(Id id) { return id >= ff5_id(48) && id <= ff5_id(50); }
 
 int ff5_catapult_approach(Id id, int map)
@@ -116,7 +117,13 @@ constexpr std::array kFirstWorld{
     ff5_contact(69, L"Collect the adamantite", 190, 4, Type::AnimEntity),
     ff5_event(70, L"Bring adamantite to Cid and Mid", 296, 22),
     ff5_spot(71, L"Raise the airship to Ronka's altitude", 1, {1,62,158}),
-    ff5_contact(72, L"Defeat the Soul Cannon", 299, 10, Type::Entity),
+    // Each battle removes its own step trigger. The last victory starts a
+    // separate scene that enables the cannon's actual step trigger.
+    ff5_event(268, L"Defeat the Ronka launchers", 299, 75, 72),
+    ff5_event(269, L"Defeat the Ronka launchers", 299, 76, 72),
+    ff5_event(270, L"Defeat the Ronka launchers", 299, 77, 72),
+    ff5_event(271, L"Defeat the Ronka launchers", 299, 78, 72),
+    ff5_event(72, L"Defeat the Soul Cannon", 299, 79),
     ff5_contact(73, L"Reach King Tycoon in the Ronka Ruins", 305, 1),
     ff5_contact(76, L"Read Cid's note at the Catapult", 293, 32, Type::Entity),
     ff5_event(77, L"Meet Cid at the Tycoon meteorite", 189, 27),
@@ -220,6 +227,7 @@ Stage ff5_stage(const Ff5Receipts& scenario)
         if (step.skip_after >= 0 && scenario[step.skip_after] == 1) continue;
         if (!scenario[step.receipt]) return {};
         if (scenario[step.receipt] == 1) continue;
+        if (step.receipt == 72 && scenario[kRonkaCannonRevealed] != 1) return {};
         return {step.target};
     }
     return {};

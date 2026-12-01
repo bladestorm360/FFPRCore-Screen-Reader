@@ -46,6 +46,7 @@ void show(void* self,bool,const void*){
     ++originals;static_cast<fixture::Node*>(fixture::get(*static_cast<fixture::Node*>(self),"landingGuide"))->active=true;
 }
 void change(void*,bool,const void*){++originals;}
+void flight_actions(void*,void*,void*,void*,void*,const void*){++originals;}
 void hide(void* self,const void*){
     ++originals;static_cast<fixture::Node*>(fixture::get(*static_cast<fixture::Node*>(self),"landingGuide"))->active=false;
 }
@@ -64,6 +65,37 @@ int main(){
     int failures=0;auto expect=[&](bool ok,const char* why){if(!ok){++failures;std::printf("FAIL %s\n",why);}};
     o_ShowLandingGuide=&landing_fixture::show;o_SwitchLandable=&landing_fixture::change;o_HideLandingGuide=&landing_fixture::hide;
     o_ff4_landing_event=&landing_fixture::landing_event;
+    o_ff5_flight_actions=&landing_fixture::flight_actions;
+    {
+        fixture::game=game::Id::FF5;
+        Node manager, guide, flight;
+        set(manager, "landingGuide", &guide);
+        field::fixture_map=1;
+        field::fixture_vehicle={true,11,8,{}};
+        spoken.clear();
+        landing_fixture::originals=0;
+        d_ff5_flight_actions(&flight,nullptr,&flight,nullptr,nullptr,nullptr);
+        expect(spoken.empty(),"a native chooser without Up cannot announce takeoff");
+        d_ShowLandingGuide(&manager,true,nullptr);
+        d_ff5_flight_actions(&flight,&flight,&flight,nullptr,nullptr,nullptr);
+        expect(spoken==std::vector<std::wstring>{L"Can land",L"Can take off"},
+               "native landing terrain and the available Up choice speak distinct cues");
+        landing_fixture::blocked=true;
+        d_ff5_flight_actions(&flight,&flight,&flight,nullptr,nullptr,nullptr);
+        landing_fixture::blocked=false;
+        field::fixture_vehicle={true,6,8,{}};
+        d_ff5_flight_actions(&flight,&flight,&flight,nullptr,nullptr,nullptr);
+        field::fixture_vehicle={true,11,8,{}};
+        field::fixture_map=299;
+        d_ff5_flight_actions(&flight,&flight,&flight,nullptr,nullptr,nullptr);
+        field::fixture_map=1;
+        field::fixture_vehicle={true,11,8,{}};
+        d_ff5_flight_actions(&flight,&flight,nullptr,nullptr,nullptr,nullptr);
+        expect(spoken==std::vector<std::wstring>{L"Can land",L"Can take off",L"Can take off"},
+               "only new native chooser openings on the upgraded world airship announce takeoff");
+        expect(landing_fixture::originals==7,"all airship help calls preserve the original once");
+        field::fixture_map=4;
+    }
     for(int n=1;n<=6;++n){
         fixture::game=static_cast<game::Id>(n);Node manager,guide,other,hidden;
         guide.active=hidden.active=false;set(manager,"landingGuide",&guide);set(other,"landingGuide",&hidden);

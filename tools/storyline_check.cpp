@@ -973,11 +973,78 @@ void verify_ff5_catapult_return()
     }
 }
 
+void verify_ff5_ronka_assault()
+{
+    Ff5Receipts receipts;
+    receipts.fill(0);
+    std::fill_n(receipts.begin(), 72, 1);
+    receipts[369] = 1;
+    auto state = progress_at({}, 299);
+    state.current_area_id = 34;
+    constexpr baked_route::Cell arrival{2,16,22};
+    constexpr std::array launchers{
+        baked_route::Cell{2,10,12}, baked_route::Cell{2,11,12},
+        baked_route::Cell{2,21,12}, baked_route::Cell{2,22,12}
+    };
+    const auto route_from = [&](const Objective& objective, baked_route::Cell from,
+                                int contact, baked_route::Cell destination) {
+        const auto targets = contacts(objective, 299);
+        const bool exact = targets.size() == 1 && targets.front().goal.entity_id == contact &&
+                           targets.front().goal.cell == destination && targets.front().kind == TargetKind::Infer;
+        check(exact, "Ronka Storyline selects the active step contact");
+        if (!exact) return;
+        std::copy(receipts.begin(), receipts.end(), state.scenario.begin());
+        const auto& target = targets.front();
+        const auto result = exdeath_routes::route(299, from, state, target.goal, target.kind, false, 12);
+        check(result.path.success && result.path.next_map_id == 0 && result.path.step_count > 0,
+              "Ronka native approach reaches the selected fight while aboard the fortress airship");
+        if (!result.path.success)
+            std::printf("Ronka event %d: %ls / %ls\n", contact, result.path.error.c_str(), result.path.reason.c_str());
+    };
+
+    auto origin = arrival;
+    for (int i = 0; i < 4; ++i) {
+        const auto target = ff5_stage(receipts).objective;
+        check(target && target->label == L"Defeat the Ronka launchers",
+              "a remaining launcher takes priority before the cannon appears");
+        if (target) route_from(*target, origin, 75+i, launchers[i]);
+        receipts[268+i] = 1;
+        origin = launchers[i];
+    }
+    check(!ff5_stage(receipts).objective, "the cannon cannot route during its reveal");
+    receipts[272] = 1;
+    const auto cannon = ff5_stage(receipts).objective;
+    check(cannon && cannon->label == L"Defeat the Soul Cannon",
+          "the native reveal advances Storyline to the Soul Cannon");
+    if (cannon) route_from(*cannon, {2,16,16}, 79, {2,16,14});
+
+    receipts[72] = 1;
+    const auto ruins = ff5_stage(receipts).objective;
+    check(ruins && ruins->map == 305, "after the Soul Cannon, Storyline advances to King Tycoon");
+    if (ruins) {
+        route_from(*ruins, {2,16,14}, 80, {2,16,12});
+        const auto inside = contacts(*ruins, 633);
+        check(inside.size() == 1 && inside.front().goal.map_id == 305,
+              "after the entrance transfers from map 299, Storyline resumes the route to King Tycoon");
+    }
+
+    receipts[72] = receipts[272] = receipts[269] = 0;
+    if (const auto remaining = ff5_stage(receipts).objective) {
+        route_from(*remaining, arrival, 76, launchers[1]);
+    } else check(false, "a single remaining launcher may be defeated in any order");
+    receipts[269] = {};
+    check(!ff5_stage(receipts).objective, "an unread launcher receipt cannot claim the fight is available");
+    receipts[72] = 1;
+    check(ff5_stage(receipts).objective && ff5_stage(receipts).objective->map == 305,
+          "a save already past the cannon does not need obsolete launcher receipts");
+}
+
 int verify_ff5()
 {
     verify_ff5_karnak_resume();
     verify_ff5_crescent_resume();
     verify_ff5_catapult_return();
+    verify_ff5_ronka_assault();
     Ff5Receipts fleet;
     fleet.fill(1);
     fleet[105] = fleet[107] = fleet[125] = fleet[153] = fleet[161] = 0;
@@ -1042,7 +1109,14 @@ int verify_ff5()
             check(!early.path.success, "the Rift contact is closed before the airship recovery scene");
         }
     }
-    return verify_campaign("FFV", ff5_stage, ObjectiveId::Ff5Scenario, 0, 161, 150, arrivals);
+    const auto campaign_stage = +[](const Ff5Receipts& flags) {
+        auto state = flags;
+        // In the installment, the fourth launcher starts the reveal scene.
+        if (std::all_of(state.begin()+268, state.begin()+272, [](auto flag) { return flag == 1; }))
+            state[272] = 1;
+        return ff5_stage(state);
+    };
+    return verify_campaign("FFV", campaign_stage, ObjectiveId::Ff5Scenario, 0, 161, 154, arrivals);
 }
 
 int verify_ff6()
