@@ -5,7 +5,8 @@ at World Map (54,131). Gohn's native door at (64,162) was missing its
 story-dependent terrain conversion. The corrected worker route reaches
 the door in 43 steps for Map Exits and Storyline, then continues to the
 first event inside. The focused build, exact payload scan and FFV
-installation checks passed. Gameplay confirmation is pending. Resume
+installation checks passed. The owner's next run confirmed spoken
+Map Exits and directions to Gohn, arrival, and the first event listing. Resume
 the map descriptions in the dedicated source worktree. For that catalog,
 review the world map's visible Ronka rise using the now-qualified native
 receipts and matching visual producers.
