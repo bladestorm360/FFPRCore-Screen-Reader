@@ -95,14 +95,14 @@ FFVI also has English drafts for all 631 identities. They cover the towns,
 the Phantom Train, the Floating Continent, Zozo, the Phoenix Cave,
 Dreamscape rooms, Kefka's Tower, and the remaining distinct maps.
 Identical prose is used only where the reviewed rooms share its visible
-features. The checker confirms 2,380 drafted identities and 689 in all 12
+features. The checker confirms 2,380 drafted identities and 703 in all 12
 languages. FFI's 120 map entries and two world landmark states pass assembly
 and round-trip validation. All 338 FFII entries also pass assembly
 and round-trip validation across the 12 languages. This includes the
 alternate Altair and Gatrea exteriors, stone tower rooms, violet
-caverns and later shop interiors. FFIII's 54 completed entries include
-Ur, Kazus, the early airship deck and the castle rooms through map 25.
-The Ur and Kazus names use the installed 12-language game table.
+caverns and later shop interiors. FFIII's 68 completed entries include Ur,
+Kazus, the early airship deck, the Sasune rooms, Caanan and Tozus.
+The proper names match the installed 12-language game table.
 The recent FFIII–FFVI batches add 91 localized rooms with
 previously verified identical layouts, including tower sections and machinery
 rooms. Each group shares the exact visual paragraph already reviewed in English.
