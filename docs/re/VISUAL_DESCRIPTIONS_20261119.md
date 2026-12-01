@@ -77,10 +77,15 @@ across different towns. FFVI duplicates also match the isolated playable
 room image. World drafts, the first FFI interiors, the Amur inn, Saronia
 audience chamber and sets of matching FFIII and FFIV shops have all 12 locales.
 FFV covers early settlements, castles and interiors from Tule to Phantom
-Village, along with the recovered Pyramid basement and sunken Walse tower.
+Village, the early caves, the ships and fleet, both Castle Exdeath layouts,
+the Pyramid, Island Shrine and Fork Tower. Fork Tower's matching floors
+share reviewed structural sentences and speak their tower-specific palette
+in all 12 languages. Separate water-mask witnesses recover the pirate ship
+deck, Torna Canal, the sunken shipwreck compartments and the tower basins.
+The second FFV overworld identity uses the installed Tycoon Castle placement.
 FFVI includes Narshe, Figaro Castle, South Figaro, the Returners' Hideout,
 Thamasa, Albrook, Tzen, Mobliz and the Magitek facility. The checkpoint
-records 1,414 drafted identities and 86 in all 12 languages. Production
+records 1,689 drafted identities and 105 in all 12 languages. Production
 remains gated on the complete set.
 
 The six installed group parsers and layer constructors were checked against

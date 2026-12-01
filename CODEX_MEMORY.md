@@ -20,7 +20,7 @@ the all-six Ctrl+M map catalogs from the inventory below.
 
 **December 1 Ctrl+M checkpoint.** The scope ledger accounts for every
 installed master identity and requires 2,380 map descriptions. There are
-1,414 drafted and 86 fully localized. FFI through FFIV have full English
+1,689 drafted and 105 fully localized. FFI through FFIV have full English
 coverage. The ready-field lookup and persistent Speech
 language override pass focused checks. Production remains gated on the full
 six-game catalogs. Use the collision-bounded room witnesses for FFVI and the
@@ -29,6 +29,20 @@ identified 47 changes from editor-hidden tile groups. Continue FFV and FFVI
 using complete-layer witnesses where they expose room geometry. Finish the
 state-aware landmark review and translations before the all-six deployment.
 [Coverage, witnesses and delivery gate](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-1-inventory-and-delivery-checkpoint).
+
+**December 1 pre-deployment queue.** Finish all six map description catalogs
+first. Then fix FFV Storyline guidance back to the Library of the Ancients
+when the Black Chocobo is the available vehicle. The owner's report says
+the objective requests a vehicle and looks for the Fire-Powered Ship or
+airship. Verify against the owner's game log and the actual reachable
+vehicle state, then include the fix in the same verified deployment.
+
+**December 1 Jachol B2 return.** The owner can re-enter B2 from the
+world-map landing at (84,176). The owner's log shows a 79-step B2 route
+from (27,7) to the B1 exit at (40,55). Fix the misleading overworld route
+classification at this exact landing before resuming the catalog drafts.
+The saved owner log excerpts are in the local map-description evidence
+directory. Keep the Library Storyline fix after completed descriptions.
 
 **December 1 active order.** FFV Storyline and Minstrel fixes passed
 offline checks and are installed in FFV. The combined update with the
