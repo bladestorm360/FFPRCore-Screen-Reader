@@ -26,6 +26,17 @@ FFV's mod menu still uses the native menu-state admission rule. Both direct
 cleanup and the interpreter's instant callbacks stay with the game.
 [Pyramid details](FF5_PYRAMID_20261104.md#december-1-native-trap-and-timer-ownership).
 
+The delivery checks ran the timer actions in FFIV–FFVI, the Jachol and
+Pyramid owner and physical-route checks, the FFVI roof and story controller
+checks, and shared modal input. All passed. The timer fixture exercised one
+callback and one cleanup during normal play and a mod menu visit. The
+smoke host resolved all 47 exports. Defender scanned 22 exact staged
+files with no detections. FFIV, FFV and FFVI have DLL SHA-256
+`ad25f1a763651396bfc184c20159417ae1b29b2913bc1b5d556582f13fc1bc1b`.
+Installation preserved the 138 protected file states. Local receipts
+are under `build_check/jachol-timer-20261201`. Gameplay confirmation of
+the Jachol switch and Pyramid trap is pending.
+
 The FFV remainder pass found a missing complete Jachol solution. This new leaf
 retains the accepted six-game router and FFV guide owner. It adds a sixth owned
 model variant,not a redesign of the five Closed FFV leaves. The finite scope is

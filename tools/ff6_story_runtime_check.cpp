@@ -395,8 +395,11 @@ int main(){
         preview();roof_clock.elapsed=2;next(true);events::fire(events::Kind::MapChanging);d_roof_set(&roof_manager,5,nullptr,&roof_names,false,nullptr);
         expect(!g_roof_pending&&go_count()==before_cancel,"map/load transition retires the pending roof episode");
 
-        stop(false);roof_clock.elapsed=3;preview();const auto before_wait=timer_originals;next(true);deliver();
-        expect(g_roof_pending&&go_count()==before_cancel&&timer_originals==before_wait&&roof_clock.elapsed==3,"late roof cycle keeps waiting without writing or resetting the timer");
+        stop(false);roof_clock.elapsed=3;preview();
+        const auto before_wait=timer_originals,before_late_request=requests;next(true);
+        expect(g_roof_pending&&g_roof_pending->armed&&!route&&requests==before_late_request&&
+               go_count()==before_cancel&&timer_originals==before_wait&&roof_clock.elapsed==3,
+               "late roof cycle waits for a fresh reset without requesting a route or changing the timer");
         stop(false);preview();roof_clock.elapsed=2;next(true);
         RoofName foreign;std::copy_n(L"sc_e_0851",10,foreign.chars);std::vector<void*> foreign_names{&foreign};
         const auto before_foreign=requests;d_roof_set(&roof_manager,5,nullptr,&foreign_names,false,nullptr);
