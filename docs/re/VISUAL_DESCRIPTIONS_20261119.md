@@ -95,12 +95,13 @@ FFVI also has English drafts for all 631 identities. They cover the towns,
 the Phantom Train, the Floating Continent, Zozo, the Phoenix Cave,
 Dreamscape rooms, Kefka's Tower, and the remaining distinct maps.
 Identical prose is used only where the reviewed rooms share its visible
-features. The checker confirms 2,380 drafted identities and 600 in all 12
+features. The checker confirms 2,380 drafted identities and 610 in all 12
 languages. FFI's 120 map entries and two world landmark states pass assembly
-and round-trip validation. FFII has 263 of 338 entries in all 12 languages.
+and round-trip validation. FFII has 273 of 338 entries in all 12 languages.
 The latest batches cover the alternate Altair and Gatrea exteriors, their
-interiors and the cave, ice cavern, stone chamber and metal deck drafts
-through map 205. The recent FFIII–FFVI batches add 91 localized rooms with
+interiors, cave rooms and metal deck drafts, plus the forest clearing,
+pale-stone water chambers and red caverns through map 229.
+The recent FFIII–FFVI batches add 91 localized rooms with
 previously verified identical layouts, including tower sections and machinery
 rooms. Each group shares the exact visual paragraph already reviewed in English.
 Gohn, the Catapult Living Quarters and hangar, and the outer Ronka layout
