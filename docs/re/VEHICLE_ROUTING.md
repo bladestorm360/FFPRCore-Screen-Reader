@@ -431,3 +431,36 @@ the actual ridden vehicle, a legal forest landing and the foot approach
 to the cavern. The native mount interaction supplies vehicle ownership.
 The exact cavern entrance uses its verified vehicle prerequisite to
 explain a blocked approach.
+
+## December 1 moving Black Chocobo directions
+
+The FFV log at 740403–740407 shows repeated worker plans for one
+Backslash request. The Black Chocobo crossed a tile before each plan
+returned. The owner rejected each old origin, requested a full new route,
+and only spoke once movement paused. Each native capture in the logged
+cluster took about 0.4–0.6 ms. The worker attempts took 123–179 ms
+apiece, so retrying whole routes delayed speech across several attempts.
+
+The already-ridden Black Chocobo uses the moving airship response on
+same-world directions. FFV transportation 5 and FFIV transportation 7
+both have native type 10 and forest dismount rules. A changed origin can
+recompute the flight leg once toward the existing legal landing, using
+the copied flight grid. A second origin change publishes a straight-line
+bearing to that landing through the speech-only result. The exact foot
+leg is retained for a settled response. A map or vehicle change retires
+the result. Autowalk and other strict path consumers still require the
+current tile. This fix adds no native hook, movement call or per-frame
+job and changes no transportation permissions.
+
+The owned flight fixture replays the FFV log's starting tile, diagonal
+drift, wrapping and continued movement, and a dismount before publication.
+Its initial request took 109.213 ms and its bounded flight adjustment
+took 2.583 ms in the capped fake-owner run. The six-game route suite
+passed with zero failures. The shared map name and navigation speech
+checks, Crescent scene check and isolated smoke host passed. Defender
+reported no threats on the 22 exact files for the combined FFV build.
+Its DLL SHA-256 is
+`6ea98e2d1637d0154abf310b5c2795bc82b48dbdac7539e9e58dd002df209f1d`.
+The guarded installer found FFV running. This candidate includes the
+Istory label and Crescent cue fixes. Audible and in-game timing remain
+unverified.

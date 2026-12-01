@@ -707,18 +707,26 @@ int main() {
         for(auto& v:chest_flags.treasure) v=0;
         for(auto& v:chest_flags.global) v=0;
         failures += check_counter_routes(number,chest_flags,chest_records);
-        if(number==4) {
+        if(number==4 || number==5) {
             using field::PathInfo;
             using field::TargetKind;
             const auto& world=*field::baked::submap_by_map_id(1);
+            const field::VehicleState craft = number == 4 ? field::VehicleState{true, 3, 3, {}, 1} :
+                field::VehicleState{true, 5, 10, {}, 1};
+            const Cell origin = number == 4 ? Cell{1,52,16} : Cell{1,249,246};
+            const Cell drift = number == 4 ? Cell{1,51,17} : Cell{1,250,247};
             fixture::capture_ready=true;fixture::current_map=1;
-            fixture::observed_vehicle={true,3,3,{},1};
+            fixture::observed_vehicle=craft;
             const auto prior_flags=fixture::captured_map_state;
             auto prior_records=std::move(fixture::records);
             fixture::records=chest_records;
             fixture::captured_map_state=chest_flags;
             fixture::captured_map_state.current_map_id=1;
-            MapGoal goal;goal.map_id=1;goal.cell={1,40,69};goal.moving_flight_directions=true;
+            if (number == 5) {
+                fixture::captured_map_state.scenario[55] = 1;
+                fixture::captured_map_state.scenario[364] = 1;
+            }
+            MapGoal goal;goal.map_id=1;goal.cell=number==4?Cell{1,40,69}:Cell{1,36,41};goal.moving_flight_directions=true;
             auto position=[&](Cell at){fixture::current_position=world_of_cell(world,at);};
             auto work=[&] {
                 auto jobs=std::move(fixture::queued);fixture::queued.clear();
@@ -732,36 +740,42 @@ int main() {
             auto start=[&](Cell at) {
                 invalidate_active();clear_pending(true);
                 position(at);answer={};publications=0;
-                request_route(goal,TargetKind::Transition,L"Troia Castle",[&](PathInfo path){answer=std::move(path);++publications;});
+                request_route(goal,TargetKind::Transition,L"",[&](PathInfo path){answer=std::move(path);++publications;});
             };
             const auto full_started=std::chrono::steady_clock::now();
-            start({1,52,16});work();publish();
+            start(origin);work();publish();
             const auto full_ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-full_started).count();
-            expect(publications==1&&answer.success&&answer.walk_phases.size()==2,"stationary Enterprise route has a native flight and landing/walk leg");
+            expect(publications==1&&answer.success&&answer.walk_phases.size()==2,"stationary world flight has a native flight and landing/walk leg");
             const auto original=answer.walk_phases;
-            start({1,52,16});work();position({1,51,17});publish();
+            start(origin);work();position(drift);publish();
             expect(!publications&&request_pending()&&fixture::queued.size()==1,"diagonal movement queues one bounded flight-only adjustment");
             const auto began=std::chrono::steady_clock::now();work();publish();
             const auto elapsed=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-began).count();
             expect(publications==1&&answer.success&&!request_pending()&&answer.walk_phases.size()==2&&original.size()==2&&
-                   answer.walk_phases.front().cells.front()==Cell{1,51,17}&&
+                   answer.walk_phases.front().cells.front()==drift&&
                    answer.walk_phases.back().cells==original.back().cells&&answer.walk_phases.back().action_cell==original.back().action_cell,
-                   "updated Enterprise path starts at the current tile and preserves the proved landing and walk");
-            start({1,77,254});work();position({1,75,0});publish();work();position({1,74,1});publish();
+                   "updated flight starts at the current tile and preserves the proved landing and walk");
+            start(number==4 ? Cell{1,77,254} : Cell{1,253,254});work();
+            position(number==4 ? Cell{1,75,0} : Cell{1,254,0});publish();work();
+            position(number==4 ? Cell{1,74,1} : Cell{1,255,1});publish();
             expect(publications==1&&!answer.success&&!request_pending()&&fixture::queued.empty()&&answer.walk_phases.empty()&&
-                   answer.reason.find(L"Planned landing is ")==0&&answer.reason.find(L"South in a straight line")!=std::wstring::npos,
+                   answer.reason.find(L"Planned landing is ")==0&&
+                   answer.reason.find(number==4?L"South in a straight line":L"in a straight line")!=std::wstring::npos,
                    "continued movement across the seam publishes the latest approximate bearing once, without a stale walking path");
-            start({1,52,16});work();position({1,51,17});publish();work();fixture::observed_vehicle={true,1,1,{},1};publish();
+            start(origin);work();position(drift);publish();work();fixture::observed_vehicle={true,1,1,{},1};publish();
             expect(!publications&&!request_pending(),"landing or switching vehicles retires the in-flight adjustment");
-            fixture::observed_vehicle={true,3,3,{},1};goal.moving_flight_directions=false;
-            start({1,52,16});work();position({1,51,17});publish();
+            fixture::observed_vehicle=craft;goal.moving_flight_directions=false;
+            start(origin);work();position(drift);publish();
             expect(!publications&&request_pending(),"ordinary route consumers still require an exact current pose");
             cancel_requests();work();publish();
             fixture::capture_ready=false;fixture::current_map=0;fixture::observed_vehicle={};fixture::captured_map_state=prior_flags;
             fixture::records=std::move(prior_records);
             invalidate_active();clear_pending(true);
-            std::printf("Enterprise moving flight: %.3f ms full request, %.3f ms flight adjustment (fake owner, immediate worker delivery)\n",full_ms,elapsed);
+            std::printf("FF%d moving flight: %.3f ms full request, %.3f ms flight adjustment (fake owner, immediate worker delivery)\n",number,full_ms,elapsed);
+        }
 
+        if(number==4) {
+            const auto& world=*field::baked::submap_by_map_id(1);
             auto route_flags=chest_flags;
             route_flags.current_map_id=1;route_flags.scenario[43]=1; // Zot return contact has retired
             auto parked_route=[&](Cell from,Cell target,Cell parked,int entity) {
@@ -772,7 +786,7 @@ int main() {
                 capture.vehicles={aircraft};capture.vehicle_shortcuts=true;
                 capture.goal.map_id=1;capture.goal.cell=target;capture.goal.entity_id=entity;
                 if(entity>=0)capture.goal.raw_name=L"GotoMap";
-                capture.kind=TargetKind::Transition;
+                capture.kind=field::TargetKind::Transition;
                 return capture;
             };
             for(const auto& [from,steps]:std::array<std::pair<Cell,int>,4>{{

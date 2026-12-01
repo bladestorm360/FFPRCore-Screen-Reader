@@ -4156,5 +4156,19 @@
     "ru": "Камера дрожит, а рядом с кораблём бурлит водоворот.",
     "th": "ภาพสั่นไหว ขณะที่น้ำวนปั่นป่วนอยู่ข้างเรือ",
     "pt": "A imagem treme enquanto um redemoinho agita a água ao lado do navio."
+  },
+  "Accessory Shop": {
+    "en": "Accessory Shop",
+    "ja": "アクセサリー屋",
+    "fr": "Boutique d’accessoires",
+    "it": "Negozio di accessori",
+    "de": "Accessoire-Laden",
+    "es": "Tienda de accesorios",
+    "ko": "액세서리점",
+    "zht": "飾品店",
+    "zhc": "饰品店",
+    "ru": "Магазин аксессуаров",
+    "th": "ร้านเครื่องประดับ",
+    "pt": "Loja de Acessórios"
   }
 }

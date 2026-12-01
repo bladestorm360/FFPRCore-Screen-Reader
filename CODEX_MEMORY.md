@@ -3,11 +3,13 @@
 **December 1 active order.** FFV Storyline and Minstrel fixes passed
 offline checks and are installed in FFV. Crescent quake visual cues
 passed the scene, smoke and exact-payload scan. The running FFV process
-blocked their installation. Continue all-six map descriptions from the
-installed-art inventory. Ctrl+M describes the map. Shift+M toggles the
-map exit filter.
+blocked their installation. The combined FFV Black Chocobo, Istory and
+quake update passed offline and is scanned, pending the game closing.
+Resume all-six map descriptions from the installed-art inventory. Ctrl+M
+describes the map. Shift+M toggles the map exit filter.
 [Map scope](docs/re/VISUAL_DESCRIPTIONS_20261119.md#planned-ctrlm-map-descriptions)
 and [quake cues](docs/re/VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#december-1-ffv-crescent-quake-and-ship-sinking)
+and [flight and delivery](docs/re/VEHICLE_ROUTING.md#december-1-moving-black-chocobo-directions)
 and [Crescent verification](docs/re/FF5_EVENT_CONTACTS_20261106.md#december-1-storyline-after-crescent).
 
 **November 30 FFV Auto-interact.** Selected actors and required controls

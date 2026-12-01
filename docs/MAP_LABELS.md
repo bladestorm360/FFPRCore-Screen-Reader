@@ -1,5 +1,17 @@
 # Map labels for untitled sub-maps
 
+## December 1 Istory shops
+
+On the owner's latest FFV log, the remote NPC list places the Magic
+Shop in “Istory Armor Shop” and the Accessory Shop in “Istory Magic
+Shop.” The map master supplies those two room titles while its clerks
+open different stock groups. Istory map 121, clerk 7, opens product
+group 43 (Magic). Map 122, clerk 3, opens group 53 (Accessories).
+The entities already have the correct NPC roles. The shared map name
+resolver now uses the native Magic Shop wording for 121 and the
+12-locale Accessory Shop label for 122. The same titles reach map
+announcements, exit labels and remote location suffixes.
+
 October28 [vehicle prompt/route follow-ups](re/ITEM_BUFFER_PAGES_20261028.md):
 native model identity resolves a parked vehicle's first interaction prompt even
 before discovery reaches vehicles. Exact actor/map/enable checks prevent NPC

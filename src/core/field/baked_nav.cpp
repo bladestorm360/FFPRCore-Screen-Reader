@@ -1335,6 +1335,14 @@ bool ff4_airship(int type) {
     return game::is(game::Id::FF4) && (type==3 || type==8);
 }
 
+bool moving_flight(int transportation_id, int type) {
+    // Both Black Chocobos use the same owned flight and Confirm dismount
+    // phases as the airship reader. Keep ground chocobos out of this path.
+    return ff4_airship(type) || (type == 10 &&
+        ((game::is(game::Id::FF4) && transportation_id == 7) ||
+         (game::is(game::Id::FF5) && transportation_id == 5)));
+}
+
 // Pure worker reachability after legally leaving a vehicle.
 // Seed all reachable shores once; never flood the whole map separately per shore.
 baked_route::Reach land_after_ride(const baked_route::Request& riding, const baked_route::Reach& ride,
@@ -1769,7 +1777,7 @@ bool boarding_route(const baked::Submap& sm, const baked::Grids& g, const baked_
         best.push_back(p3);
         // Preserve the exact owned flight rules and landing selected above.
         // A newer airborne origin can reuse this endpoint and the foot leg.
-        if (riding && !walk.ignore_hazards && walk.transport_gates && ff4_airship(row->type) &&
+        if (riding && !walk.ignore_hazards && walk.transport_gates && moving_flight(row->id, row->type) &&
             g_route_snapshot && g_route_snapshot->submap==&sm && g_route_snapshot->goal.moving_flight_directions &&
             g_route_snapshot->goal.map_id==g_route_snapshot->map_id) {
             ride.cancelled={}; // the new owned job supplies its own epoch
@@ -4930,8 +4938,8 @@ template<class Result> bool still_current(const Result& result) {
     return vehicle.valid == result.vehicle.valid && (!vehicle.valid ||
         (vehicle.id == result.vehicle.id && vehicle.type == result.vehicle.type));
 }
-std::optional<Cell> moving_airship_cell(const Planned& result) {
-    if (!result.goal.moving_flight_directions || !ff4_airship(result.vehicle.type) || result.goal.map_id!=result.map_id || result.path.next_map_id ||
+std::optional<Cell> moving_flight_cell(const Planned& result) {
+    if (!result.goal.moving_flight_directions || !moving_flight(result.vehicle.id, result.vehicle.type) || result.goal.map_id!=result.map_id || result.path.next_map_id ||
         !result.vehicle.valid ||
         !ffpr::system::is_field_navigation_ready() || field::current_map_id()!=result.map_id) return {};
     const auto* map=baked::submap_by_map_id(result.map_id);
@@ -4952,7 +4960,7 @@ std::optional<Cell> planned_landing(const Planned& result) {
     return phases.front().cells.back();
 }
 
-void rebase_airship(Planned& result, Cell at, std::function<bool()> cancelled) {
+void rebase_flight(Planned& result, Cell at, std::function<bool()> cancelled) {
     const auto landing=planned_landing(result);
     if(!landing||!result.flight_to_landing||!result.active||result.path.next_map_id||result.path.event_on_route)return;
     auto flight=std::move(*result.flight_to_landing);
@@ -4976,7 +4984,7 @@ void rebase_airship(Planned& result, Cell at, std::function<bool()> cancelled) {
     result.compute_ms+=(frame::now()-started)*1000;
 }
 
-PathInfo airship_bearing(const Planned& result, Cell at) {
+PathInfo flight_bearing(const Planned& result, Cell at) {
     const auto landing=planned_landing(result);
     const auto target=landing.value_or(result.goal.cell);
     const auto* map=baked::submap_by_map_id(result.map_id);
@@ -4987,7 +4995,7 @@ PathInfo airship_bearing(const Planned& result, Cell at) {
     auto bearing=TF(L"{0} in a straight line",{distance});
     PathInfo advisory; // speech only, no path can be walked or committed
     advisory.reason=landing?TF(L"Planned landing is {0}",{bearing}):std::move(bearing);
-    LOGF("[BakedNav] moving airship bearing map %d: compute %.3f ms, total %.3f ms",result.map_id,result.compute_ms,(frame::now()-result.requested_at)*1000);
+    LOGF("[BakedNav] moving flight bearing map %d: compute %.3f ms, total %.3f ms",result.map_id,result.compute_ms,(frame::now()-result.requested_at)*1000);
     return advisory;
 }
 void commit_plan(Planned& result) {
@@ -5964,25 +5972,25 @@ static void request_route_impl(MapGoal goal, TargetKind kind, std::wstring name,
             [serial, publish = std::move(publish)](Planned result) mutable {
                 if (serial != g_request_serial) return;
                 if (!still_current(result)) {
-                    if (const auto at=moving_airship_cell(result)) {
+                    if (const auto at=moving_flight_cell(result)) {
                         if(result.flight_to_landing) {
                             const auto epoch=g_route_owner.epoch();const auto generation=epoch->load();
                             worker_job::start(g_route_owner,std::move(result),
                                 [at=*at,epoch,generation](Planned& plan) {
-                                    rebase_airship(plan,at,[epoch,generation]{return epoch->load()!=generation;});
+                                    rebase_flight(plan,at,[epoch,generation]{return epoch->load()!=generation;});
                                     return std::move(plan);
                                 },[serial,publish=std::move(publish)](Planned plan) mutable {
                                     if(serial!=g_request_serial)return;
                                     g_request_pending=false;
-                                    const auto now=moving_airship_cell(plan);
+                                    const auto now=moving_flight_cell(plan);
                                     if(!now)return;
                                     if(*now==plan.start) {
                                         commit_plan(plan);publish(std::move(plan.path));
-                                    } else publish(airship_bearing(plan,*now));
+                                    } else publish(flight_bearing(plan,*now));
                                 },background::Lane::Navigation);
                         } else {
                             g_request_pending=false;
-                            publish(airship_bearing(result,*at));
+                            publish(flight_bearing(result,*at));
                         }
                         return;
                     }

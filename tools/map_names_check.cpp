@@ -3,6 +3,7 @@
 #include <cstdio>
 #include <fstream>
 #include <iterator>
+#include <tuple>
 #include "../src/core/field/map_names.cpp"
 namespace fixture {
 using Dict=std::map<int,void*>;
@@ -105,6 +106,16 @@ int main(){
      expect(field::current_map_name()==expected,"Ur physical entrance current-map title");
      expect(map_key()==expected,"Ur physical entrance map-key title");
      expect(field::map_exit_name(id)==expected,"Ur physical entrance remote/exit title");
+    }
+   }
+   if(game==5){
+    for(const auto& [id,native,replacement]:{std::tuple{121,L"MSG_ARA_NAME_04",L"MSG_ARA_NAME_06"},
+                                           std::tuple{122,L"MSG_ARA_NAME_06",L"Accessory Shop"}}){
+     current=id;maps={{id,&map}};map.title=native;map.floor=0;field::clear_map_name_cache();
+     const auto expected=localized(area)+L" "+localized(replacement);
+     expect(field::current_map_name()==expected,"Istory room title follows the actual shop role");
+     expect(map_key()==expected,"Istory map-key title follows the actual shop role");
+     expect(field::map_exit_name(id)==expected,"Istory door and remote room share the corrected shop label");
     }
    }
    for(const auto& [id,key]:floors->obj){
