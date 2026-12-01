@@ -156,3 +156,29 @@ The four exact 5F and 9F contacts transfer to lower Walse floors with a
 native animation. They now use the localized “Jump” label and retain their
 original scripted landings as deliberate travel. Other trap identifiers
 retain their warnings and avoidance behavior.
+
+## December 1 FFV Jachol town waterfall
+
+The owner’s FFV log puts all three entries in Jachol town, map 112.
+From lower-plane cell (25,19), the north contact at (25,18) used to
+speak Trap. The other pushback is at (25,23). Both use the same native
+one-tile southward movement. The contact at (25,22) runs a distinct
+script that carries the player two tiles south. The source pin is
+`Map_20080`, entity IDs 72, 62 and 61, with the complete script hashes
+in `tools/world_event_reviews.json`.
+
+Both pushbacks speak Water current and the two-tile contact speaks
+Waterfall drop in Events. The walking graph stops at all three water
+contacts. An explicit event selection permits a final step on the
+actual lower plane when there is a legal approach. The native event
+still owns the displacement. The ordinary walking graph and unrelated
+pitfalls keep their prior protections. The live owner excerpt is
+`tools/map_descriptions_20261201/jachol-town-owner-log.txt` in the
+local FFPR evidence directory.
+
+The focused build passed all 75 Jachol route checks and all 388 scanner
+records. The recorded north approach and the second pushback are each
+one step north. The waterfall drop is one step south from the verified
+upstream tile. The scanner agrees across native and remote rows. FFV was
+running during this check, and the owner reported a separate airborne
+browse delay. Combine the two fixes in the next verified FFV delivery.

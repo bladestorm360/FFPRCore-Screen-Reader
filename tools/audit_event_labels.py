@@ -54,7 +54,7 @@ def trap_identifier(raw):
         return True
     body = re.sub(r'^(?:sc_|ev_)[^:：]*[:：]', '', name)
     if re.fullmatch(r'落ちる[0-9０-９①-⑳㉑-㉟㊱-㊿]*', body): return True
-    if body.startswith(('底なし沼に落ち', '滝に押し戻される')): return True
+    if body.startswith('底なし沼に落ち'): return True
     if (body.startswith('map_') or re.match(r'^[0-9]',body)) and 'に落下' in body: return True
     return body in ('屋外に落っこちる','部屋に落っこちる','crack','fall','collapsing_floor','collapsing_bridge') or body.startswith('fall_')
 

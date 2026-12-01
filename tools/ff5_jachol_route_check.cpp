@@ -23,7 +23,7 @@ ff5::library::Plan advice(const map_state::Flags& f,Cell at,bool fresh=true,bool
 Planned escape_plan(map_state::Flags flags, int map, Cell start, const MapGoal& goal, TargetKind kind)
 {
  flags.current_map_id=map;
- flags.current_area_id=map==1?1:78;
+ flags.current_area_id=map==1?1:map==112?30:78;
  RouteSnapshot snapshot(map_state::Resolver(flags,fixture::records));
  snapshot.map_id=map;
  snapshot.submap=baked::submap_by_map_id(map);
@@ -38,10 +38,37 @@ Planned escape_plan(map_state::Flags flags, int map, Cell start, const MapGoal& 
  Planned result;
  std::thread worker([&]{result=plan_snapshot(snapshot);});
  worker.join();
- std::printf("Jachol escape from %d/%d,%d to %d/%d: success %d, next %d, %s %s\n",map,start.x,start.y,
+ std::printf("Jachol route from %d/%d,%d to %d/%d: success %d, next %d, %s %s\n",map,start.x,start.y,
              goal.map_id,goal.entity_id,result.path.success,result.path.next_map_id,
              text::to_utf8(result.path.reason).c_str(),text::to_utf8(result.path.full_description).c_str());
  return result;
+}
+
+void verify_town_currents(const map_state::Flags& flags)
+{
+ const auto& room=*baked::submap_by_map_id(112);
+ const auto& grid=baked::grids(room);
+ const struct Contact { int id, script; Cell tile, approach; } contacts[]{
+     {72,1025,{0,25,18},{0,25,19}}, // owner's recorded north approach
+     {62,1025,{0,25,23},{0,25,24}},
+     {61,1024,{0,25,22},{0,25,21}},
+ };
+ for(const auto& contact:contacts) {
+  const auto* event=baked_by_entity_id(grid,contact.id,baked::ObjType::Event,contact.tile);
+  if(!event) {check(false,"the native Jachol waterfall contact exists");continue;}
+  check(event->a==contact.script&&event->layer==contact.tile.layer&&!baked::is_trap(*event)&&
+        baked::current_pushback(grid,event->layer,event->tx,event->ty),
+        "a Jachol waterfall contact remains a walking boundary with water semantics");
+  baked_route::Request walk;
+  walk.submap=&room;walk.start=contact.approach;walk.goals={contact.tile};walk.ignore_hazards=true;
+  check(!baked_route::edge_allowed(walk,grid,contact.approach,contact.tile),
+        "an ordinary route cannot cross an automatic water contact");
+  const MapGoal goal{112,contact.tile,false,{},0,contact.id,baked::object_identifier(*event)};
+  const auto route=escape_plan(flags,112,contact.approach,goal,TargetKind::Infer);
+  check(route.path.success&&route.path.step_count==1&&!route.path.required_trap&&!route.path.event_on_route&&
+        !route.path.walk_phases.empty()&&route.path.walk_phases.back().cells.back()==contact.tile,
+        "the explicitly selected water contact can be entered only at its actual level");
+ }
 }
 
 void verify_escape(map_state::Flags flags)
@@ -144,5 +171,5 @@ int main(){using namespace jachol_fixture;std::setvbuf(stdout,nullptr,_IONBF,0);
  check(journey(f,at,8,Cell{1,29,center.y}),"real native phase reaches its moved manual control");f.scenario[407]=0;f.scenario[408]=1;check(journey(f,at,6),"successful skull operation reaches the chest-door control");door_open=true;check(journey(f,at,-1)&&f.current_map_id==285,"actual hidden door allows the full second-floor native arrival");
  check(journey(f,at,11),"second-floor arrival reaches its actual scripted chest");f.scenario[435]=1;check(journey(f,at,5),"scripted chest receipt leads to the next real chest");f.treasure[105]=1;check(journey(f,at,6),"first treasure receipt leads to the remaining chest");f.treasure[106]=1;check(journey(f,at,10)&&advice(f,at).finish_map==1,"all actual chest receipts lead to the native first-world climb");f.scenario[125]=1;check(advice(f,at).finish_map==173,"later-world climb retains the full Bal basement return");
  auto unknown=f;unknown.scenario[435].reset();check(advice(unknown,at).unknown,"missing chest receipt cannot skip its operation");check(fixture::wrong_owner==0,"Jachol model/routes stay on owned worker data");
- door_open=false;verify_escape(f);
+ door_open=false;verify_escape(f);verify_town_currents(f);
  std::printf("Jachol %d checks/%d failures\n",checks,errors);return errors||fixture::wrong_owner?1:0;}

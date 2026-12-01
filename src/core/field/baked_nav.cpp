@@ -3040,6 +3040,18 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
         const Cell target = cell_of(*sm, to, 1);
         auto goals = goals_for(*sm, target, kind);
         const auto& destination = g_route_snapshot->goal;
+        if (game::is(game::Id::FF5) && sm->first_map_id == 112 && kind == TargetKind::Infer &&
+            destination.map_id == 112 && destination.entity_id >= 0) {
+            // The upper ground and lower water overlap on the map. Selecting
+            // a reviewed waterfall contact targets its native layer only.
+            const auto* current = baked_by_entity_id(g, destination.entity_id, baked::ObjType::Event,
+                                                     target, destination.raw_name);
+            if (current && current->contains(target.x,target.y) &&
+                baked::current_pushback(g,current->layer,target.x,target.y) && planning_object_active(*sm,*current)) {
+                goals.cells = {{current->layer,target.x,target.y}};
+                req.terminal_goal = true;
+            }
+        }
         // Authored chest itineraries use the same approach on the local
         // leg as the cross-floor distance calculation. Keep only approaches
         // the native interaction geometry actually allows.

@@ -1,5 +1,13 @@
 # Native FFPR durable memory
 
+**December 1 FFV town waterfall and flight browsing.** The player's log
+puts the three water events in Jachol town. The two pushbacks now say
+Water current. The separate fall says Waterfall drop. All 75 Jachol route
+checks and 388 scanner records passed. FFV was running at this checkpoint.
+Finish the reported Black Chocobo category, browse and directions delay
+and verify the combined FFV update before resuming the source worktree with
+255 localized Ctrl+M maps. [Waterfall evidence](docs/re/TRAPS.md#december-1-ffv-jachol-town-waterfall).
+
 **December 1 Jachol priority.** The owner's FFV log and Windows report
 place an execute-access crash in the first wall switch event. The report
 does not identify the faulting instruction. The four Jachol and Pyramid

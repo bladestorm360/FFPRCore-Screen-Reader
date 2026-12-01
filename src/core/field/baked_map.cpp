@@ -295,7 +295,7 @@ const Grids& grids(const Submap& s)
         switch (s.first_map_id) {
         case 48: return o.a == 1014 || o.a == 1015;
         case 54: return o.a == 1226 || o.a == 1227;
-        case 112: return o.a == 1024;
+        case 112: return o.a == 1024 || o.a == 1025;
         case 261:
             if ((o.a == 1039 && o.entity_id() == 44) || (o.a == 1038 && o.entity_id() == 46))
                 return !has_current_crossing(o);

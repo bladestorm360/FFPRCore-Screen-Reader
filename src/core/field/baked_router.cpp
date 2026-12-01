@@ -204,7 +204,12 @@ bool edge_allowed(const Request& r, const baked::Grids& g, const Cell& from, con
     // entry from the north. The other approaches and descent are independent.
     if (r.submap && r.submap->first_map_id == 275 && from == Cell{1,18,8} &&
         to == Cell{2,18,9} && baked::game_number() == 5) return false;
-    if (baked::current_pushback(g, to.layer, to.x, to.y)) return false;
+    if (baked::current_pushback(g, to.layer, to.x, to.y)) {
+        // A selected Jachol waterfall contact is a legal final step. The
+        // native script carries the party away, so routes cannot cross it.
+        if (!r.terminal_goal || !r.submap || r.submap->first_map_id != 112 ||
+            baked::game_number() != 5 || !is_goal_cell(r, to)) return false;
+    }
     // A door/warp terminates this map leg. It stays usable as the actual goal,
     // including a graph-selected exit; ignoring scene hazards cannot bypass it.
     if(terminal_transition(r,g,to)&&!((r.goals_open||r.terminal_goal)&&is_goal_cell(r,to)))return false;
