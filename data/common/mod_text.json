@@ -25717,6 +25717,34 @@
     "th": "ขอเส้นทางอีกครั้งเพื่อฟังช่วงถัดไป",
     "pt": "Solicite as direções novamente para ouvir a continuação."
   },
+  "Describe current map": {
+    "en": "Describe current map",
+    "ja": "現在のマップを説明",
+    "fr": "Décrire la carte actuelle",
+    "it": "Descrivi la mappa attuale",
+    "de": "Aktuelle Karte beschreiben",
+    "es": "Describir el mapa actual",
+    "ko": "현재 지도 묘사",
+    "zht": "描述目前地圖",
+    "zhc": "描述当前地图",
+    "ru": "Описать текущую карту",
+    "th": "บรรยายแผนที่ปัจจุบัน",
+    "pt": "Descrever o mapa atual"
+  },
+  "Map description unavailable": {
+    "en": "Map description unavailable",
+    "ja": "このマップの説明はありません",
+    "fr": "Description de la carte indisponible",
+    "it": "Descrizione della mappa non disponibile",
+    "de": "Kartenbeschreibung nicht verfügbar",
+    "es": "Descripción del mapa no disponible",
+    "ko": "지도 묘사를 사용할 수 없습니다",
+    "zht": "目前沒有地圖描述",
+    "zhc": "当前没有地图描述",
+    "ru": "Описание карты недоступно",
+    "th": "ไม่มีคำบรรยายแผนที่นี้",
+    "pt": "Descrição do mapa indisponível"
+  },
   "Announce terrain": {
     "en": "Announce terrain",
     "ja": "地形を読み上げる",
@@ -26346,5 +26374,19 @@
     "ru": "Водопад",
     "pt": "Cachoeira",
     "th": "น้ำตก"
+  },
+  "Unique Locations": {
+    "en": "Unique Locations",
+    "ja": "特色のある場所",
+    "fr": "Lieux remarquables",
+    "it": "Luoghi particolari",
+    "de": "Besondere Orte",
+    "es": "Lugares singulares",
+    "ko": "특별한 장소",
+    "zht": "特殊地點",
+    "zhc": "特殊地点",
+    "ru": "Особые места",
+    "th": "สถานที่พิเศษ",
+    "pt": "Locais especiais"
   }
 }

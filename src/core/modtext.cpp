@@ -48,7 +48,13 @@ void prepare_game_json()
 {
     if (game_data_ready()) return;
     auto* tables = new Tables;
-    for (const char* kind : {"translation", "eventlabels", "maptitles", "mapstate", "puzzles", "conditionvisuals", "appearances"}) {
+    constexpr const char* kinds[] = {
+        "translation", "eventlabels", "maptitles", "mapstate", "puzzles", "conditionvisuals", "appearances",
+#ifdef FFPR_COMPLETE_MAP_CATALOGS
+        "mapdescriptions",
+#endif
+    };
+    for (const char* kind : kinds) {
         json::Value v;
         const std::string raw = game_file(kind);
         if (!raw.empty()) {

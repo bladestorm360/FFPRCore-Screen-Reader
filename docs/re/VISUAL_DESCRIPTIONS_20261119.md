@@ -14,6 +14,7 @@ and major landmarks across the map. Give broad spatial relationships where
 they help the player form a mental picture. Moving to another part of the
 same map should still return the full overview. This applies to overworlds,
 towns, interiors and individual floors as well as fields and dungeons.
+Shift+M remains the map exit filter. The ready field context owns Ctrl+M.
 
 Wendy Quest's visually authored overviews are the reference for style and
 level of detail. Its Russetwood and Chillcrest entries explain the overall
@@ -23,6 +24,37 @@ regional overworld read. Author the FFPR descriptions against the installed
 map art and cover visually distinct map states where they affect major
 landmarks. Check coverage against a fixed all-six playable-map inventory and
 provide the same locale coverage as the existing visual descriptions.
+
+### December 1 inventory and delivery checkpoint
+
+The six installed map masters contain 2,483 map records. Movement
+availability differs across the titles and does not determine whether a map
+is playable. Reconcile the master identities with the installed package and
+tile art, then account explicitly for scene-only records and distinct
+versions. The evidence stays in the sibling `tools/map_descriptions_20261201`
+directory outside Git. Installed atlas UVs start at the bottom. The first
+render pass used top-origin atlas rows and was rejected after comparison
+against Cornelia. The corrected pass renders recognizable whole layouts.
+
+The corrected census has 2,413 rendered master records and 2,179 distinct
+title-local layout fingerprints. Resolve the remaining 70 records against
+their actual package, material or scene use before fixing the final scope.
+The FF1 English draft covers map IDs 1 through 120. Its other ten master
+IDs have movement disabled and include scene stages and three separate
+overworld copies. Retain their native entry and readiness disposition in
+the final inventory. Six primary and ten alternate world drafts have all
+12 locale values. FFV now also has English drafts for Istory, Crescent and
+the two reviewed Lix maps. The drafts are outside the shipped catalogs.
+
+The production reader uses the ready field model and matching provision ID.
+The existing data worker owns table preparation. Ctrl+M reads a single
+localized entry through the normal speech queue, independent of the player's
+tile. There is no new field hook. The authoring and verification gate
+includes all playable map identities, altered landmarks, and 12 languages.
+The current draft follows the game's Auto language. Complete the persistent
+manual language selection with the final field Help and catalog checks.
+Deliver the combined catalogs and reader after this gate and the local
+installation checks pass.
 
 ## November 23 focused enemy descriptions
 

@@ -93,6 +93,7 @@ struct TargetRef {
     case 2: return ::field::TargetKind::Interact;   // NPCs
     case 3: return ::field::TargetKind::Transition; // MapExits
     case 5: return ::field::TargetKind::Spot;       // Vehicles
+    case 9: return ::field::TargetKind::GroundSpot; // Unique locations
     default: return ::field::TargetKind::Infer;
     }
 }

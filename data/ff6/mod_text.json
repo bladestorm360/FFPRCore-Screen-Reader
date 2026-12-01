@@ -2784,5 +2784,33 @@
     "th": "ตามเซ็ตเซอร์ไปยังฟอลคอน",
     "pt": "Siga Setzer até o Falcon",
     "zhc": "跟随塞策前往猎鹰号"
+  },
+  "Triangle Island": {
+    "en": "Triangle Island",
+    "ja": "三角島",
+    "fr": "Île triangulaire",
+    "it": "Isola triangolare",
+    "de": "Dreiecksinsel",
+    "es": "Isla Triángulo",
+    "ko": "삼각섬",
+    "zht": "三角島",
+    "zhc": "三角岛",
+    "ru": "Треугольный остров",
+    "th": "เกาะสามเหลี่ยม",
+    "pt": "Ilha Triangular"
+  },
+  "Dinosaur Forest": {
+    "en": "Dinosaur Forest",
+    "ja": "恐竜の森",
+    "fr": "Forêt des dinosaures",
+    "it": "Foresta dei dinosauri",
+    "de": "Dinosaurierwald",
+    "es": "Bosque de los dinosaurios",
+    "ko": "공룡의 숲",
+    "zht": "恐龍森林",
+    "zhc": "恐龙森林",
+    "ru": "Лес динозавров",
+    "th": "ป่าไดโนเสาร์",
+    "pt": "Floresta dos Dinossauros"
   }
 }

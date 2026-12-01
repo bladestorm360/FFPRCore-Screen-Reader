@@ -86,7 +86,7 @@ def main():
             path.write_text(json.dumps(dictionary, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
         changed += len(expected_keys)
         print(game, len(review['rows']), 'services reviewed,', len(expected_keys), 'exact actor corrections, 12 languages')
-    assert changed == 210
-    print('Service names:485 reviewed/210 corrected; exact native identities and primary hashes match.')
+    assert changed == 213
+    print('Service names: 485 reviewed, 213 corrected. Exact native identities and primary hashes match.')
 
 if __name__ == '__main__': main()

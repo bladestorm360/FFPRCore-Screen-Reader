@@ -163,8 +163,11 @@ int main() {
            "Alt+M reports the field terrain");
     expect(fixture::execute(K::M,M::Alt,C::Battle) && fixture::terrain_battle_reads==1,
            "Alt+M reports the battle terrain");
-    expect(!fixture::execute(K::M,M::Alt,C::Global) && !fixture::execute(K::M,M::Ctrl,C::Field),
-           "neither menus nor the reserved Ctrl+M chord dispatch terrain");
+    expect(!fixture::execute(K::M,M::Alt,C::Global) && !fixture::execute(K::M,M::Ctrl,C::Global) &&
+           !fixture::execute(K::M,M::Ctrl,C::Battle), "terrain and map details honor their respective contexts");
+    binding(K::M,M::Ctrl,"Mod.AnnounceMapDescription");
+    binding(K::M,M::Shift,"Mod.ToggleMapExitFilter");
+    expect(fixture::terrain_field_reads==1, "Ctrl+M and Shift+M do not dispatch terrain");
     binding(K::M,M::None,"Mod.AnnounceCurrentMap");
     for (int layout = 0; layout < 2; ++layout) {
         fixture::keymap = layout;

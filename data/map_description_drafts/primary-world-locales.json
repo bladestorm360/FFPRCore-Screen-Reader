@@ -1,0 +1,98 @@
+{
+  "ff1": {
+    "1": {
+      "en": "An ocean separates several wooded landmasses. A broad sandy desert fills the northeast, while a smaller desert breaks up the green country in the northwest. The southern land winds around deep bays, with lakes and rivers cutting up the eastern half. Chains of little islands lie between the shores.",
+      "ja": "海を隔てて、森に覆われた陸地がいくつも広がる。北東には広い砂漠があり、北西の緑の中にも小さな砂漠がある。南の陸地は深い湾を囲むように曲がり、東半分には湖や川が入り組む。岸と岸の間には小さな島が連なる。",
+      "fr": "L’océan sépare plusieurs terres boisées. Un vaste désert de sable occupe le nord-est. Un autre, plus petit, s’étend au milieu de la verdure au nord-ouest. Les terres du sud contournent de profondes baies, et des lacs et des rivières découpent leur moitié orientale. Des chaînes d’îlots s’égrènent entre les côtes.",
+      "it": "L’oceano separa diverse terre boscose. Un vasto deserto sabbioso occupa il nord-est, mentre un deserto più piccolo interrompe il verde a nord-ovest. Le terre meridionali si snodano attorno a baie profonde, con laghi e fiumi che ne dividono la metà orientale. Tra le coste si allungano catene di isolotti.",
+      "de": "Ein Ozean trennt mehrere bewaldete Landmassen. Im Nordosten liegt eine weite Sandwüste, im Nordwesten unterbricht eine kleinere Wüste das Grün. Das südliche Land windet sich um tiefe Buchten. Seen und Flüsse durchziehen seine östliche Hälfte. Zwischen den Küsten liegen Ketten kleiner Inseln.",
+      "es": "Un océano separa varias masas de tierra boscosas. Un amplio desierto de arena ocupa el noreste y otro más pequeño interrumpe el verde del noroeste. Las tierras del sur bordean bahías profundas, y lagos y ríos recortan su mitad oriental. Entre las costas se extienden cadenas de islotes.",
+      "ko": "바다를 사이에 두고 숲이 우거진 여러 육지가 펼쳐집니다. 북동쪽에는 넓은 모래 사막이 있고, 북서쪽의 녹지 사이에는 작은 사막이 있습니다. 남쪽 육지는 깊은 만을 따라 휘어지며, 동쪽 절반에는 호수와 강이 얽혀 있습니다. 해안 사이로 작은 섬들이 줄지어 있습니다.",
+      "zht": "海洋分隔著數片森林茂密的陸地。東北有大片沙漠，西北的綠野中也有一片較小的沙漠。南方陸地沿著深邃的海灣彎曲，東半部遍布湖泊與河流。兩岸之間散布著一串串小島。",
+      "zhc": "海洋分隔着几片森林茂密的陆地。东北有大片沙漠，西北的绿野中也有一片较小的沙漠。南方陆地沿着深邃的海湾弯曲，东半部遍布湖泊与河流。两岸之间散布着一串串小岛。",
+      "ru": "Океан разделяет несколько покрытых лесом участков суши. На северо-востоке раскинулась большая песчаная пустыня, а среди зелени на северо-западе лежит пустыня поменьше. Южные земли огибают глубокие заливы, и их восточную половину прорезают озёра и реки. Между берегами тянутся цепочки островков.",
+      "th": "มหาสมุทรคั่นผืนแผ่นดินที่ปกคลุมด้วยป่าหลายแห่ง ทะเลทรายกว้างอยู่ทางตะวันออกเฉียงเหนือ ส่วนทางตะวันตกเฉียงเหนือมีทะเลทรายขนาดเล็กแทรกอยู่กลางพื้นที่สีเขียว แผ่นดินทางใต้โค้งตามอ่าวลึก ครึ่งตะวันออกมีทะเลสาบและแม่น้ำตัดผ่าน เกาะเล็ก ๆ เรียงรายอยู่ระหว่างชายฝั่ง",
+      "pt": "Um oceano separa várias extensões de terra cobertas de florestas. Um vasto deserto de areia ocupa o nordeste, e outro menor se abre em meio ao verde no noroeste. As terras do sul contornam baías profundas, com lagos e rios cortando sua metade leste. Cadeias de ilhotas se estendem entre as costas."
+    }
+  },
+  "ff2": {
+    "1": {
+      "en": "A long chain of snowy mountains stretches across the north, above rivers and wooded plains. The western land wraps around a nearly circular inlet. On the east, curved ridges enclose a green basin above a long sandy desert. Narrow strips of land and scattered islands divide the seas.",
+      "ja": "北には雪山が長く連なり、その南に川と森の多い平原が広がる。西の陸地はほぼ円形の入り江を囲む。東では曲がった尾根が緑の盆地を囲み、その南に細長い砂漠が続く。細い陸地や点在する島が海を分けている。",
+      "fr": "Une longue chaîne de montagnes enneigées traverse le nord, au-dessus des rivières et des plaines boisées. À l’ouest, la terre entoure une baie presque ronde. À l’est, des crêtes courbes enserrent un bassin vert au nord d’un long désert de sable. D’étroites bandes de terre et des îles dispersées séparent les mers.",
+      "it": "Una lunga catena di montagne innevate attraversa il nord, sopra fiumi e pianure boscose. Le terre occidentali circondano un’insenatura quasi circolare. A est, creste ricurve chiudono un bacino verde a nord di un lungo deserto sabbioso. Sottili strisce di terra e isole sparse dividono i mari.",
+      "de": "Im Norden erstreckt sich eine lange Kette verschneiter Berge, südlich davon liegen Flüsse und bewaldete Ebenen. Das westliche Land umschließt eine fast runde Bucht. Im Osten umgeben bogenförmige Höhenzüge ein grünes Becken nördlich einer langen Sandwüste. Schmale Landstreifen und verstreute Inseln teilen die Meere.",
+      "es": "Una larga cordillera nevada atraviesa el norte, por encima de los ríos y las llanuras boscosas. Las tierras occidentales rodean una ensenada casi circular. En el este, unas crestas curvas encierran una cuenca verde al norte de un largo desierto arenoso. Franjas estrechas de tierra e islas dispersas dividen los mares.",
+      "ko": "북쪽에는 눈 덮인 산맥이 길게 뻗고, 그 아래로 강과 숲이 우거진 평야가 펼쳐집니다. 서쪽 육지는 거의 원형인 만을 둘러쌉니다. 동쪽에서는 굽은 능선이 푸른 분지를 감싸고, 그 남쪽으로 긴 모래 사막이 이어집니다. 좁은 땅과 흩어진 섬들이 바다를 나눕니다.",
+      "zht": "北面橫亙著綿長的雪山，山脈以南是河流與森林平原。西部陸地環抱著近乎圓形的海灣。東部彎曲的山脊圍住一片綠色盆地，盆地以南是狹長的沙漠。狹窄的陸地和零散的島嶼分隔著海域。",
+      "zhc": "北面横亘着绵长的雪山，山脉以南是河流与森林平原。西部陆地环抱着近乎圆形的海湾。东部弯曲的山脊围住一片绿色盆地，盆地以南是狭长的沙漠。狭窄的陆地和零散的岛屿分隔着海域。",
+      "ru": "На севере тянется длинная цепь снежных гор, к югу от которой лежат реки и лесистые равнины. Западная суша огибает почти круглый залив. На востоке изогнутые хребты окружают зелёную котловину, а южнее тянется песчаная пустыня. Узкие полосы суши и разбросанные острова разделяют моря.",
+      "th": "แนวภูเขาหิมะทอดยาวทางเหนือ เหนือแม่น้ำและที่ราบที่มีป่า แผ่นดินทางตะวันตกโอบรอบอ่าวเกือบกลม ทางตะวันออกมีสันเขาโค้งล้อมแอ่งสีเขียว โดยมีทะเลทรายยาวอยู่ด้านใต้ ผืนดินแคบ ๆ และเกาะที่กระจัดกระจายแบ่งทะเลออกจากกัน",
+      "pt": "Uma longa cadeia de montanhas nevadas atravessa o norte, acima de rios e planícies arborizadas. As terras do oeste envolvem uma enseada quase circular. A leste, serras curvas cercam uma bacia verde ao norte de um longo deserto de areia. Estreitas faixas de terra e ilhas dispersas dividem os mares."
+    }
+  },
+  "ff3": {
+    "1": {
+      "en": "The Floating Continent is ringed by high green cliffs. Large gaps divide the interior into rocky plateaus, with narrow stretches of land linking them. A broad sandy basin lies in the southwest, and a smaller patch of sand marks the northern rim.",
+      "ja": "浮遊大陸は高い緑の崖に囲まれている。内側の岩がちな台地は大きな谷間で隔てられ、細い陸地でつながる。南西には広い砂の盆地があり、北の縁にも小さな砂地がある。",
+      "fr": "De hautes falaises verdoyantes entourent le continent flottant. À l’intérieur, de vastes brèches séparent des plateaux rocheux reliés par d’étroites bandes de terre. Un grand bassin sablonneux occupe le sud-ouest, et une petite étendue de sable marque le bord nord.",
+      "it": "Alte scogliere verdi circondano il Continente Fluttuante. All’interno, ampi vuoti dividono gli altopiani rocciosi, uniti da sottili strisce di terra. A sud-ovest si apre una vasta conca sabbiosa, e un piccolo tratto di sabbia segna il bordo settentrionale.",
+      "de": "Hohe grüne Klippen umschließen den Schwebenden Kontinent. Im Inneren trennen tiefe Lücken felsige Hochflächen, die schmale Landstreifen verbinden. Im Südwesten liegt ein weites Sandbecken. Am Nordrand befindet sich eine kleinere Sandfläche.",
+      "es": "Altos acantilados verdes rodean el Continente Flotante. Grandes huecos dividen el interior en mesetas rocosas unidas por franjas estrechas de tierra. Una amplia cuenca arenosa ocupa el suroeste y una zona de arena más pequeña marca el borde norte.",
+      "ko": "떠 있는 대륙 둘레에는 높고 푸른 절벽이 이어집니다. 내부의 바위 고원들은 큰 틈으로 나뉘고 좁은 땅으로 연결됩니다. 남서쪽에 넓은 모래 분지가 있으며 북쪽 가장자리에도 작은 모래 지대가 있습니다.",
+      "zht": "高聳的綠色懸崖環繞著浮空大陸。內部巨大的缺口將岩石高原分隔開，只有狹長的陸地相連。西南是一大片沙質盆地，北緣也有一小片沙地。",
+      "zhc": "高耸的绿色悬崖环绕着浮空大陆。内部巨大的缺口将岩石高原分隔开，只有狭长的陆地相连。西南是一大片沙质盆地，北缘也有一小片沙地。",
+      "ru": "Летучий континент окружён высокими зелёными утёсами. В глубине широкие провалы разделяют каменистые плато, соединённые узкими полосами суши. На юго-западе лежит обширная песчаная котловина, а у северного края находится участок песка поменьше.",
+      "th": "หน้าผาสีเขียวสูงล้อมทวีปลอยฟ้า ช่องว่างขนาดใหญ่คั่นที่ราบสูงหินด้านใน โดยมีแถบแผ่นดินแคบเชื่อมถึงกัน แอ่งทรายกว้างอยู่ทางตะวันตกเฉียงใต้ และมีลานทรายเล็กกว่าที่ขอบด้านเหนือ",
+      "pt": "Altas escarpas verdes cercam o Continente Flutuante. Grandes vãos dividem o interior em planaltos rochosos ligados por estreitas faixas de terra. Uma ampla bacia arenosa ocupa o sudoeste, com uma área menor de areia no extremo norte."
+    }
+  },
+  "ff4": {
+    "1": {
+      "en": "A large desert fills the middle of the northern land. Forests and mountain ridges lie on its west side, and green peninsulas follow the east coast. An arc of islands stretches across the southern sea, with broader land at either end.",
+      "ja": "北の陸地の中央に大きな砂漠が広がる。その西に森と山の尾根があり、東の海岸には緑の半島が連なる。南の海には弧を描くように島が並び、その両端には広い陸地がある。",
+      "fr": "Un grand désert occupe le centre des terres du nord. Des forêts et des crêtes montagneuses s’étendent à l’ouest, tandis que des péninsules vertes longent la côte orientale. Un arc d’îles traverse la mer du sud, avec des terres plus larges à ses extrémités.",
+      "it": "Un grande deserto occupa il centro delle terre settentrionali. Foreste e creste montuose si estendono a ovest, mentre penisole verdi seguono la costa orientale. Un arco di isole attraversa il mare a sud, con terre più ampie ai due estremi.",
+      "de": "Eine große Wüste füllt die Mitte des nördlichen Landes. Westlich davon liegen Wälder und Gebirgskämme, entlang der Ostküste grüne Halbinseln. Ein Bogen aus Inseln zieht sich durch das südliche Meer und endet auf beiden Seiten in größeren Landflächen.",
+      "es": "Un gran desierto ocupa el centro de las tierras del norte. A su oeste hay bosques y crestas montañosas, y varias penínsulas verdes siguen la costa oriental. Un arco de islas cruza el mar del sur, con tierras más extensas en ambos extremos.",
+      "ko": "북쪽 육지 한가운데에 큰 사막이 펼쳐집니다. 그 서쪽에는 숲과 산등성이가 있고, 동쪽 해안에는 푸른 반도가 이어집니다. 남쪽 바다를 가로질러 섬들이 활 모양으로 늘어서 있고, 양 끝에는 더 넓은 육지가 있습니다.",
+      "zht": "北方陸地中央有一片廣大的沙漠。西面是森林和山脊，東岸沿線則有多處綠色半島。南方海面上散布著一列弧形島嶼，弧線兩端有較寬廣的陸地。",
+      "zhc": "北方陆地中央有一片广大的沙漠。西面是森林和山脊，东岸沿线则有多处绿色半岛。南方海面上散布着一列弧形岛屿，弧线两端有较宽广的陆地。",
+      "ru": "Большая пустыня занимает середину северной суши. К западу от неё лежат леса и горные хребты, а вдоль восточного берега тянутся зелёные полуострова. Южное море пересекает дуга островов, по концам которой лежат более крупные земли.",
+      "th": "ทะเลทรายกว้างอยู่กลางแผ่นดินทางเหนือ ป่าและแนวสันเขาอยู่ด้านตะวันตก ส่วนคาบสมุทรสีเขียวเรียงตามชายฝั่งตะวันออก หมู่เกาะทอดเป็นแนวโค้งข้ามทะเลทางใต้ ปลายทั้งสองด้านมีแผ่นดินกว้างกว่า",
+      "pt": "Um grande deserto ocupa o centro das terras do norte. Florestas e serras ficam a oeste, e penínsulas verdes acompanham a costa leste. Um arco de ilhas atravessa o mar do sul, com terras mais largas nas duas extremidades."
+    }
+  },
+  "ff5": {
+    "1": {
+      "en": "Long green continents curve around open seas. The western continent has a broad sandy interior and brown ridges to its north and south. The eastern continent is threaded with waterways, and a chain of small islands curls around the southern sea.",
+      "ja": "細長い緑の大陸が広い海を囲むように曲がっている。西の大陸の内側には広い砂地があり、その南北に茶色の尾根が連なる。東の大陸には水路が入り組み、南の海には小さな島が弧を描く。",
+      "fr": "De longs continents verts s’incurvent autour de mers ouvertes. À l’ouest, une vaste zone sablonneuse est bordée de crêtes brunes au nord et au sud. Des cours d’eau sillonnent le continent oriental, et un chapelet d’îlots dessine une courbe sur la mer du sud.",
+      "it": "Lunghi continenti verdi si incurvano attorno a mari aperti. Quello occidentale ha un vasto interno sabbioso, con creste marroni a nord e a sud. Corsi d’acqua attraversano il continente orientale e una catena di isolotti si curva attorno al mare meridionale.",
+      "de": "Lange grüne Kontinente ziehen sich in Bögen um offene Meere. Der westliche Kontinent hat ein weites sandiges Inneres und braune Höhenzüge im Norden und Süden. Wasserläufe durchziehen den östlichen Kontinent. Eine Kette kleiner Inseln krümmt sich um das südliche Meer.",
+      "es": "Largos continentes verdes se curvan alrededor de mares abiertos. El occidental tiene un amplio interior arenoso y crestas pardas al norte y al sur. Varias vías de agua atraviesan el continente oriental, y una cadena de islotes se curva alrededor del mar del sur.",
+      "ko": "길게 뻗은 푸른 대륙들이 탁 트인 바다를 따라 굽어 있습니다. 서쪽 대륙 안쪽에 넓은 모래 지대가 있고, 그 남북에는 갈색 능선이 이어집니다. 동쪽 대륙을 여러 물길이 가로지르며, 남쪽 바다를 따라 작은 섬들이 둥글게 늘어서 있습니다.",
+      "zht": "狹長的綠色大陸沿著開闊的海面彎曲。西邊的大陸內部有大片沙地，南北兩側各有棕色山脊。水道穿過東部大陸，一串小島沿著南方海域彎成弧形。",
+      "zhc": "狭长的绿色大陆沿着开阔的海面弯曲。西边的大陆内部有大片沙地，南北两侧各有棕色山脊。水道穿过东部大陆，一串小岛沿着南方海域弯成弧形。",
+      "ru": "Длинные зелёные материки огибают открытые моря. В глубине западного материка лежат обширные пески, а к северу и югу от них тянутся бурые хребты. Восточный материк пересечён водными путями. Южное море огибает цепочка маленьких островов.",
+      "th": "ทวีปสีเขียวยาวโค้งรอบทะเลเปิด ใจกลางทวีปตะวันตกเป็นพื้นที่ทรายกว้าง มีสันเขาสีน้ำตาลทางเหนือและใต้ สายน้ำหลายสายตัดผ่านทวีปตะวันออก และหมู่เกาะเล็ก ๆ เรียงเป็นแนวโค้งล้อมทะเลทางใต้",
+      "pt": "Longos continentes verdes se curvam ao redor de mares abertos. O continente ocidental tem um interior arenoso e amplo, com serras marrons ao norte e ao sul. Cursos de água atravessam o continente oriental, e uma cadeia de ilhotas contorna o mar do sul."
+    }
+  },
+  "ff6": {
+    "1": {
+      "en": "Wooded lowlands and brown mountain ridges form a broad northern continent. A large pale desert lies in its western half, and river valleys cut through the north and east. A separate southern continent has narrow bays and rocky peninsulas. Green islands stand in the channels between them.",
+      "ja": "北の広い大陸は、森の多い低地と茶色の山の尾根でできている。西半分には淡い色の大きな砂漠があり、北と東には川の流れる谷が刻まれている。離れた南の大陸には細い入り江と岩の半島があり、その間の海峡に緑の島が浮かぶ。",
+      "fr": "Des plaines boisées et des crêtes brunes forment un vaste continent au nord. Un grand désert clair occupe sa moitié occidentale, et des vallées fluviales traversent le nord et l’est. Un continent séparé au sud présente d’étroites baies et des péninsules rocheuses. Des îles vertes émergent entre les deux.",
+      "it": "Pianure boscose e creste montuose marroni formano il vasto continente settentrionale. Un grande deserto chiaro si trova nella metà occidentale, mentre valli fluviali solcano il nord e l’est. Un continente separato a sud ha baie strette e penisole rocciose. I canali tra i due sono punteggiati di isole verdi.",
+      "de": "Bewaldete Niederungen und braune Gebirgskämme bilden einen breiten nördlichen Kontinent. Eine große helle Wüste liegt in seiner westlichen Hälfte. Flusstäler durchziehen den Norden und Osten. Auf einem getrennten südlichen Kontinent liegen schmale Buchten und felsige Halbinseln. Dazwischen ragen grüne Inseln aus den Meeresarmen.",
+      "es": "Llanuras boscosas y crestas montañosas pardas forman un ancho continente al norte. Un gran desierto claro se extiende por su mitad occidental, y valles fluviales surcan el norte y el este. Un continente separado al sur tiene bahías estrechas y penínsulas rocosas. Entre ambos hay canales con islas verdes.",
+      "ko": "숲이 우거진 저지대와 갈색 산등성이가 넓은 북쪽 대륙을 이룹니다. 서쪽 절반에는 밝은 모래 사막이 펼쳐지고, 북쪽과 동쪽에는 강이 흐르는 골짜기가 나 있습니다. 떨어져 있는 남쪽 대륙에는 좁은 만과 바위 반도가 있습니다. 그 사이 물길에 푸른 섬들이 솟아 있습니다.",
+      "zht": "森林低地與棕色山脊構成寬闊的北方大陸。西半部有一大片淺色沙漠，河谷穿過北部和東部。分隔在南邊的大陸有狹長的海灣和岩石半島。兩片大陸之間的水道上點綴著綠色島嶼。",
+      "zhc": "森林低地与棕色山脊构成宽阔的北方大陆。西半部有一大片浅色沙漠，河谷穿过北部和东部。分隔在南边的大陆有狭长的海湾和岩石半岛。两片大陆之间的水道上点缀着绿色岛屿。",
+      "ru": "Лесистые низины и бурые горные хребты образуют обширный северный материк. В его западной половине лежит большая светлая пустыня, а север и восток прорезаны речными долинами. На отдельном южном материке есть узкие заливы и скалистые полуострова. В проливах между ними лежат зелёные острова.",
+      "th": "ที่ราบต่ำมีป่าและแนวเขาสีน้ำตาลประกอบเป็นทวีปกว้างทางเหนือ ครึ่งตะวันตกมีทะเลทรายสีอ่อนขนาดใหญ่ ส่วนทางเหนือและตะวันออกมีหุบเขาแม่น้ำตัดผ่าน ทวีปทางใต้แยกออกไป มีอ่าวแคบและคาบสมุทรหิน เกาะสีเขียวอยู่ตามช่องน้ำระหว่างทวีป",
+      "pt": "Planícies arborizadas e serras marrons compõem um amplo continente ao norte. Um grande deserto claro ocupa sua metade oeste, e vales fluviais cortam o norte e o leste. Um continente separado ao sul tem baías estreitas e penínsulas rochosas. Ilhas verdes ficam nos canais entre os dois."
+    }
+  }
+}

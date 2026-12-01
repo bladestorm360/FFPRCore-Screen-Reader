@@ -328,18 +328,25 @@ int main() {
     // Exercise the actual shared keyboard/controller category producers, not a
     // parallel category table. Numeric view identities remain unchanged.
     fixture::delay_browse=false;fixture::browse_path={};fixture::browse_path.direct=true;
-    for(int n=1;n<=6;++n) {
-        fixture::game_id=static_cast<game::Id>(n);
+    struct CategoryCase { int title, map; bool unique_locations; };
+    constexpr CategoryCase cases[]={{1,1,false},{2,1,false},{3,1,false},{4,1,false},
+        {5,1,true},{5,12,false},{5,130,false},{6,1,true},{6,2,true},{6,3,false}};
+    for(const auto& test:cases) {
+        fixture::game_id=static_cast<game::Id>(test.title);
+        fixture::map_id=test.map;
         std::vector<field::Category> cycle={field::Category::Chests,field::Category::NPCs,
             field::Category::MapExits,field::Category::Events,field::Category::Vehicles};
-        if(n>=4)cycle.push_back(field::Category::SavePoints);
-        cycle.push_back(field::Category::Objects);cycle.push_back(field::Category::Storyline);cycle.push_back(field::Category::All);
+        if(test.title>=4)cycle.push_back(field::Category::SavePoints);
+        cycle.push_back(field::Category::Objects);
+        cycle.push_back(field::Category::Storyline);
+        if(test.unique_locations)cycle.push_back(field::Category::UniqueLocations);
+        cycle.push_back(field::Category::All);
         field::g_current_category=field::Category::All;
         for(const auto expected:cycle) {
             fixture::output.clear();field::category_next();fixture::finish();
             expect(field::g_current_category==expected&&fixture::category==expected&&fixture::output.size()==1&&
                 fixture::output.back().parts.front()==L"Category: "+field::category_name(expected),
-                "forward category cycle skips Save Points only in FF1-FF3 and announces the selected view");
+                "forward cycling announces each category allowed on the current map");
         }
         cycle.pop_back();std::reverse(cycle.begin(),cycle.end());cycle.push_back(field::Category::All);
         field::g_current_category=field::Category::All;
@@ -347,7 +354,7 @@ int main() {
             fixture::output.clear();field::category_previous();fixture::finish();
             expect(field::g_current_category==expected&&fixture::category==expected&&fixture::output.size()==1&&
                 fixture::output.back().parts.front()==L"Category: "+field::category_name(expected),
-                "reverse category cycle skips Save Points only in FF1-FF3 and preserves wraparound");
+                "reverse cycling respects each title's map-specific categories and wraparound");
         }
     }
     expect(static_cast<bool>(fixture::main_menu_opening),"field owner registers actual menu-entry invalidation");

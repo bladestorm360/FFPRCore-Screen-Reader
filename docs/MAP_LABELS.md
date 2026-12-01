@@ -1,5 +1,25 @@
 # Map labels for untitled sub-maps
 
+## December 1 Lix shop clerks
+
+The local FFV log read generic numbered hats at the equipment counter.
+The installed shop groups identify the Magic Shop in map 132, Item Shop
+in map 134, and the two clerks in map 135 as Ninja Supplies and Armor
+Shop. Ninja Supplies sells a kunai, shuriken and three elemental scrolls.
+The armor clerk sells a Green Beret and Ninja Suit. The three generic
+stockroom labels now use the existing localized roles through the exact
+map, actor and raw name lookup. The corresponding Magic Shop label was
+already present. Stock and interactions use the original game records.
+
+## December 1 Music Box in Bartz's house
+
+The FFV log announced Kelger for the object in Lix map 133. Its action
+contact is entity 28, while the visible colocated prop is entity 23.
+The installed model `mo_ff5_b023_c00` is a small purple music box with
+a gold clasp. The exact map, entity and type override now reads **Music
+Box** in the Objects category and interaction prompt. It uses the existing
+12-locale prop label. The action keeps the original native flashback.
+
 ## December 1 Istory shops
 
 On the owner's latest FFV log, the remote NPC list places the Magic

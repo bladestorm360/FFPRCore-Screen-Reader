@@ -186,7 +186,7 @@
   "sc_e_0135:流砂が止まる": "Scene trigger",
   "sc_e_0136:ピラミッドに入る": "Door",
   "sc_e_0138:レナと合流": "Scene trigger",
-  "sc_e_0140発火用": "@name:ケルガー",
+  "@object:133:28:5:sc_e_0140発火用": "@name:オルゴール",
   "sc_e_0141:神殿に入る": "Scene trigger",
   "sc_e_0142:第2の石板を取る": "Tablet",
   "sc_e_0143:2隊にわかれる。": "Scene trigger",

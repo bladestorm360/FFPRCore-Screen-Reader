@@ -1,5 +1,21 @@
 # Opening and prologue visual actions
 
+## December 1 FFV Lix childhood memory
+
+The current FFV log identifies the scholar conversation in Lix by its
+opening line and records the subsequent children's dialogue. Lix map 130
+uses `sc_e_0057_1` after a fade. It hides the adult party and places child
+Bartz as actor 22. The installed grass path and blue roof line up with the
+child's route and roof position. The tint changes from red to dark blue as
+the script advances, before the child looks around and raises both hands.
+
+The descriptions observe the existing Show, Move and CueAnim producers at
+instructions 74, 80 and 106. The first requires the visible child sprite.
+The jump also requires actual displacement. The last checks the visible
+raised-hands pose. The callbacks carry the scene generation and discard
+observations when the scene, map or setting changes. All three use the
+normal noninterrupting speech queue and have 12 locale entries.
+
 ## December 1 FFV Crescent quake and ship sinking
 
 The local FFV log has the harbor dialogue and Bartz's warning in both

@@ -18,6 +18,7 @@
 #include "field_internal.h"
 #include "target_kind.h"
 #include "nautilus_surface.h"
+#include "world_landmarks.h"
 #include "map_names.h"
 #include "object_cache.h"
 #include "scene_events.h"
@@ -51,6 +52,7 @@ std::wstring category_name(Category c)
     case Category::SavePoints: return T(L"Save Points");
     case Category::Objects: return T(L"Objects");
     case Category::Storyline: return T(L"Storyline");
+    case Category::UniqueLocations: return T(L"Unique Locations");
     }
     return T(L"Unknown");
 }
@@ -487,7 +489,8 @@ Category adjacent_category(Category from, bool next)
     // FFI-FFIII have no physical save points. Keep enum/view identities stable
     // Skip only unavailable category stops. Empty categories stay selectable.
     while ((index == static_cast<int>(Category::SavePoints) && !game::in(game::kFF4|game::kFF5|game::kFF6)) ||
-           (index == static_cast<int>(Category::Storyline) && !game::in(game::kFF1|game::kFF2|game::kFF3|game::kFF4|game::kFF5|game::kFF6)))
+           (index == static_cast<int>(Category::Storyline) && !game::in(game::kFF1|game::kFF2|game::kFF3|game::kFF4|game::kFF5|game::kFF6)) ||
+           (index == static_cast<int>(Category::UniqueLocations) && !world_landmarks::present(game::current(), current_map_id())))
         index=(index+step+kCategoryCount)%kCategoryCount;
     return static_cast<Category>(index);
 }
@@ -661,6 +664,11 @@ int install()
                 !queries::is("GameStatePatches.IsFieldNavigationReady") ||
                 queries::is("BattleStateHelper.IsInBattle")) return true;
             if (!ensure_field_context()) return false;
+            if (g_current_category == Category::UniqueLocations && !world_landmarks::present(game::current(), current_map_id())) {
+                g_current_category = Category::All;
+                scanner::set_category(g_current_category);
+                baked_nav::clear_pending();
+            }
             hooks::guarded("BakedNav.ContinuePending", [generation] {
                 if (!ui::prefs::auto_route_readout()) { baked_nav::continue_pending(); return; }
                 baked_nav::MapGoal goal;

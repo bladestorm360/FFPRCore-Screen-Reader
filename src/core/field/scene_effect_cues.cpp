@@ -177,6 +177,11 @@ constexpr std::array cues{
     // The camera starts shaking under an opaque fade. The whirlpool's first
     // visible particles qualify the scene after the view is uncovered.
     Cue{game::Id::FF5, 1, 458, 55, L"sc_e_0363_1", L"Crescent whirlpool cue", CueTrigger::PlayAnim, {}, {}, 0, 2.0},
+    // Lix stages the child separately from adult Bartz. Qualify the actual
+    // visible runs, jump and raised hands between the native dialogue pages.
+    Cue{game::Id::FF5, 130, 22, 74, L"sc_e_0057_1", L"Lix childhood run cue", CueTrigger::Show, L"mo_ff5_n106_c02"},
+    Cue{game::Id::FF5, 130, 22, 80, L"sc_e_0057_1", L"Lix childhood roof cue", CueTrigger::Move, L"mo_ff5_n106_c02"},
+    Cue{game::Id::FF5, 130, 22, 106, L"sc_e_0057_1", L"Lix childhood rooftop fear cue", CueTrigger::CueAnim, L"mo_ff5_n106_c02", L"handsupb_00"},
     Cue{game::Id::FF5, 1, 162, 33, L"sc_e_0066_1", L"Catapult hatch opens cue", CueTrigger::PlayAnim, L"mo_ff5_b052_c00"},
     Cue{game::Id::FF5, 1, 500, 51, L"sc_e_0066_1", L"Catapult airship launch cue", CueTrigger::PlayAnim, L"mo_ff5_v004_c00"},
     Cue{game::Id::FF5, 584, 16, 187, L"sc_e_0084_1", L"Meteor journey light cue"},

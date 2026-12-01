@@ -236,6 +236,7 @@ Category Entity::category() const
     case Kind::MapExit: return Category::MapExits;
     case Kind::Vehicle: return Category::Vehicles;
     case Kind::SavePoint: return Category::SavePoints;
+    case Kind::Landmark: return Category::UniqueLocations;
     // Keep native activation and consumption on Kind::Event. A verified
     // animated boss actor belongs in the NPC browsing category.
     case Kind::Event:
@@ -256,6 +257,7 @@ int Entity::priority() const
     case Kind::ScriptTrigger: return 5;
     case Kind::Event: return 8;
     case Kind::Vehicle: return 10;
+    case Kind::Landmark: return 8;
     }
     return 8;
 }
@@ -267,7 +269,7 @@ bool Entity::blocks_pathing() const
 
 bool Entity::is_interactive() const
 {
-    return kind == Kind::TreasureChest ? !is_opened() : true;
+    return kind != Kind::Landmark && (kind != Kind::TreasureChest || !is_opened());
 }
 
 /// IsAlive: the backing FieldEntity is still present (vehicle-only triggers stay listed while
@@ -352,6 +354,7 @@ std::wstring Entity::type_name() const
     case Kind::MapExit: return T(L"Map Exit");
     case Kind::SavePoint: return T(L"Save Point");
     case Kind::Vehicle: return T(L"Vehicle");
+    case Kind::Landmark: return T(L"Landmark");
     default: return localize_type_name(event_type);   // Event, ScriptTrigger
     }
 }

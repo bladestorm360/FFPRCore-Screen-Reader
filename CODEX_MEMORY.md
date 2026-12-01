@@ -12,6 +12,17 @@ and [quake cues](docs/re/VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#december-1-ffv
 and [flight and delivery](docs/re/VEHICLE_ROUTING.md#december-1-moving-black-chocobo-directions)
 and [Crescent verification](docs/re/FF5_EVENT_CONTACTS_20261106.md#december-1-storyline-after-crescent).
 
+**December 1 additions.** Use Unique Locations in the field destination
+list for the eight FFV and FFVI world markers. [Map and landing evidence](docs/re/WORLD_LANDMARKS_20261201.md).
+Lix adds visual cues to the childhood scene and labels the separate
+house prop Music Box. Its unlabeled clerks now use their stock roles.
+[Scene timing](docs/re/VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#december-1-ffv-lix-childhood-memory),
+[object evidence](docs/MAP_LABELS.md#december-1-music-box-in-bartzs-house)
+and [shop stock](docs/MAP_LABELS.md#december-1-lix-shop-clerks).
+The combined route, scene, category, NPC, input and draft map reader checks
+passed. Offline and local delivery receipts live in
+`build_check/lix-unique-locations-20261201`.
+
 **November 30 FFV Auto-interact.** Selected actors and required controls
 use the native field Confirm and event queue at the settled stance.
 [Exact target and action verification](docs/re/AUTOWALK.md#november-30-ffv-field-confirm).

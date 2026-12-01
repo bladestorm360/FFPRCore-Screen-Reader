@@ -112,7 +112,7 @@ std::vector<unity::Vec3> map_exit_positions();
 /// interaction (NPC, chest, switch) is reached from a neighbouring cell and then faced; a
 /// transition (exit, town tile, warp pad) is stepped on; a spot (waypoint, vehicle, save point)
 /// is stood on. Infer decides by what is baked at the target cell.
-enum class TargetKind { Infer = 0, Interact, Transition, Spot, AirshipTransition };
+enum class TargetKind { Infer = 0, Interact, Transition, Spot, AirshipTransition, GroundSpot };
 PathInfo find_path_to(unity::Vec3 from, unity::Vec3 to, void* map_handle, void* player = nullptr,
                       TargetKind kind = TargetKind::Infer);
 bool is_direction_near_map_exit(unity::Vec3 player_pos, unity::Vec3 direction,

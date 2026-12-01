@@ -230,6 +230,9 @@ void initialize_bindings()
     reg(Key::Backslash, Mod::Alt, Context::Field, "Mod.ToggleEventGroupFilter", "Toggle event group filter");
     reg(Key::Backslash, Mod::CtrlShift, Context::Field, "Mod.ToggleStoryGateFilter", "Toggle story gate filter");
     reg(Key::M, Mod::None, Context::Global, "Mod.AnnounceCurrentMap", "Announce current map");
+#if defined(FFPR_COMPLETE_MAP_CATALOGS) || defined(FFPR_OFFLINE_CHECK)
+    reg(Key::M, Mod::Ctrl, Context::Field, "Mod.AnnounceMapDescription", "Describe current map");
+#endif
     if (field::terrain::supported()) {
         register_binding(Key::M, Mod::Alt, Context::Field, &field::terrain::announce_field,
                          "Announce terrain");

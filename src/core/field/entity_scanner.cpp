@@ -23,6 +23,7 @@
 #include "field_internal.h"
 #include "airship_transitions.h"
 #include "nautilus_surface.h"
+#include "world_landmarks.h"
 #include "floating_border.h"
 #include "map_names.h"
 #include "object_cache.h"
@@ -107,7 +108,8 @@ bool pathfinding_passes(const EntityPtr& e, const FilterContext& ctx)
     if (!ctx.player_controller) return false;
     // Read the completed baked reachability flood; no native search/window limit.
     PathInfo p = find_path_to_quick(ctx.player_position, e->position(), ctx.map_handle, ctx.field_player,
-                                    TargetKind::Infer, pathfinding_mode() == ui::prefs::kFilterCurrentMapWithVehicles);
+                                    e->kind == Kind::Landmark ? TargetKind::GroundSpot : TargetKind::Infer,
+                                    pathfinding_mode() == ui::prefs::kFilterCurrentMapWithVehicles);
     return p.success;
 }
 
@@ -735,6 +737,25 @@ void apply_filter() {
     const auto selection_revision = g_selection_revision;
     const auto map_id = current_map_id_or_user_data();
     auto entities = std::make_shared<std::vector<EntityPtr>>(g_entities); // owner registry only
+    if (world_landmarks::present(game::current(), map_id) && ffpr::system::is_field_navigation_ready()) {
+        // These rows have no FieldEntity or map transition. Keep them in the ordinary
+        // navigation registry while the exact baked overworld is ready.
+        if (const auto* map = baked::submap_by_map_id(map_id); map && map->world) {
+            for (const auto& marker : world_landmarks::markers) {
+                if (!game::is(marker.game) || marker.map != map_id) continue;
+                auto entity = std::make_shared<Entity>();
+                entity->kind = Kind::Landmark;
+                entity->local_baked_map_id = map_id;
+                entity->cell_layer = marker.cell.layer;
+                entity->cell_x = marker.cell.x;
+                entity->cell_y = marker.cell.y;
+                entity->pos = {(marker.cell.x + .5f - map->width * .5f) * 16,
+                               (map->height * .5f - marker.cell.y - .5f) * 16, 0};
+                entity->name = marker.number ? TF(marker.label, {std::to_wstring(marker.number)}) : T(marker.label);
+                entities->push_back(std::move(entity));
+            }
+        }
+    }
     auto input = std::make_shared<FilterInput>();
     input->state=std::make_shared<map_state::Resolver>();
     input->category = g_category; input->sort = player_local_position(input->player);
@@ -787,12 +808,13 @@ void apply_filter() {
             row.position = entity->position(); row.numbering_position = entity->pos;
             row.remote_map = entity->remote_map_id; row.cell_x = entity->cell_x; row.cell_y = entity->cell_y;
             row.cell_layer = entity->cell_layer;
-            if (!row.remote_map && (input->events || input->entrance_suffixes || input->story_gates ||
+            row.cell_valid = entity->local_baked_map_id != 0;
+            if (!row.remote_map && !row.cell_valid && (input->events || input->entrance_suffixes || input->story_gates ||
                 row.kind==Kind::SavePoint || save_points::companion(static_cast<int>(game::current()),row.raw_name))) {
                 const int layer = entity->game ? game_object_layer(entity->game)-9 : -1;
                 row.cell_layer = layer>=0 && layer<=2 ? layer : -1;
             }
-            if (!row.remote_map && ((input->continued_goal && map_id == continued_map) ||
+            if (!row.remote_map && !row.cell_valid && ((input->continued_goal && map_id == continued_map) ||
                 (input->selected_has && map_id == input->selected_map && row.entity_id == input->selected_entity_id))) {
                 baked_route::Cell cell;
                 row.cell_valid = baked_nav::cell_at(field::map_handle(), row.position, cell);
@@ -1383,7 +1405,7 @@ int capture_soundscape(sound::scape::Snapshot& output,size_t& next,uint64_t& rev
     size_t count=0;
     while(next<entities.size() && count++<512 && frame::now()<until) {
         const auto& e=entities[next++];
-        if(!e || e->remote() || !e->is_alive()) continue;
+        if(!e || e->remote() || e->kind == Kind::Landmark || !e->is_alive()) continue;
         sound::scape::Row row;
         row.id=uint64_t(reinterpret_cast<uintptr_t>(e.get()));
         switch(e->kind) {

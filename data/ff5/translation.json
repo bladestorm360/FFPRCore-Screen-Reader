@@ -19907,6 +19907,48 @@
     "th": "ร้านเวทมนตร์",
     "pt": "Loja de Magia"
   },
+  "@actor/134/5/Shop NPC1帽子を被った男性（緑）\n": {
+    "en": "Item Shop",
+    "ja": "道具屋",
+    "fr": "Boutique d’objets",
+    "it": "Emporio",
+    "de": "Krämer",
+    "es": "Tienda de objetos",
+    "ko": "도구 상점",
+    "zht": "道具店",
+    "zhc": "道具店",
+    "ru": "Магазин предметов",
+    "th": "ร้านไอเท็ม",
+    "pt": "Loja de Itens"
+  },
+  "@actor/135/3/Shop NPC1帽子を被った男性（緑）\n": {
+    "en": "Ninja Supplies",
+    "ja": "忍具屋",
+    "fr": "Fournitures de ninja",
+    "it": "Articoli ninja",
+    "de": "Ninjabedarf",
+    "es": "Suministros ninja",
+    "ko": "닌자 도구점",
+    "zht": "忍具店",
+    "zhc": "忍具店",
+    "ru": "Товары для ниндзя",
+    "th": "ร้านอุปกรณ์นินจา",
+    "pt": "Artigos Ninja"
+  },
+  "@actor/135/4/Shop NPC2帽子を被った男性（緑）\n": {
+    "en": "Armor Shop",
+    "ja": "防具屋",
+    "fr": "Boutique d’armures",
+    "it": "Corazzeria",
+    "de": "Rüstungshändler",
+    "es": "Tienda de armaduras",
+    "ko": "방어구 상점",
+    "zht": "防具店",
+    "zhc": "防具店",
+    "ru": "Магазин доспехов",
+    "th": "ร้านชุดเกราะ",
+    "pt": "Loja de Armaduras"
+  },
   "@actor/142/3/老人（緑）": {
     "en": "Magic Shop",
     "ja": "魔法屋",

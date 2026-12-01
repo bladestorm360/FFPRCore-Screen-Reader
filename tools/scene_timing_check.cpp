@@ -18,6 +18,7 @@ Interpreter interpreter{true, true, false, &cores};
 uint64_t generation = 1;
 bool fade_covers = false, drawn = false, enabled = true, first = true, advance_tile = true;
 bool accepted = true, actor_active = true;
+std::wstring displayed_pose;
 int map_id = 271;
 double clock_seconds = 0;
 std::wstring scene = L"sc_e_0046";
@@ -57,6 +58,8 @@ namespace ffpr::system { uint64_t field_event_generation() { return fixture::gen
 namespace ffpr::fieldnav::map_transition { bool is_screen_fading() { return fixture::fade_covers; } }
 namespace ffpr::dialogue {
 std::wstring drawn_field_actor_art(void*, std::wstring_view pose) {
+    if (fixture::scene == L"sc_e_0057_1")
+        return fixture::drawn && (pose.empty() || pose == fixture::displayed_pose) ? L"mo_ff5_n106_c02" : L"";
     return fixture::drawn && pose == L"lookdown_00" ? L"mo_ff5_n024_c00" : L"";
 }
 }
@@ -286,6 +289,40 @@ int main()
     tick();
     expect(spoken_cues.size() == 10 && spoken_cues.back() == L"Crescent whirlpool cue",
            "The world continuation describes the visible water effect");
+
+    ++generation;
+    map_id = 130;
+    scene = L"sc_e_0057_1";
+    puppet.id = 22;
+    puppet.pc = 74;
+    first = true;
+    drawn = false;
+    ffpr::dialogue::show(&puppet, nullptr);
+    tick();
+    expect(spoken_cues.size() == 10, "Lix does not speak while child Bartz is hidden");
+    drawn = true;
+    tick();
+    expect(spoken_cues.size() == 11 && spoken_cues.back() == L"Lix childhood run cue",
+           "The visible child introduces the flashback after native dialogue");
+    puppet.pc = 80;
+    motion<CueTrigger::Move, native_move>(&puppet, nullptr);
+    tick();
+    expect(spoken_cues.size() == 11, "The jump cue waits for native displacement");
+    effect.position.y += 1;
+    tick();
+    expect(spoken_cues.size() == 12 && spoken_cues.back() == L"Lix childhood roof cue",
+           "The moving child triggers the rooftop cue");
+    puppet.pc = 106;
+    ffpr::dialogue::cue_anim(&puppet, nullptr);
+    tick();
+    expect(spoken_cues.size() == 12, "A different pose cannot trigger the fear cue");
+    displayed_pose = L"handsupb_00";
+    tick();
+    expect(spoken_cues.size() == 13 && spoken_cues.back() == L"Lix childhood rooftop fear cue",
+           "The raised-hands frame triggers the final cue");
+    ffpr::dialogue::cue_anim(&puppet, nullptr);
+    tick();
+    expect(spoken_cues.size() == 13, "Lix visual cues play once per native event occurrence");
     std::printf("Scene presentation phases: %d failures\n", failures);
     return failures ? 1 : 0;
 }

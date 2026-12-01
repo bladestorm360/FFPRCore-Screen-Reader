@@ -17,6 +17,7 @@
 #include "current_directions.h"
 #include "airship_transitions.h"
 #include "nautilus_surface.h"
+#include "world_landmarks.h"
 #include "party_entities.h"
 #include "floating_border.h"
 #include "baked_map.h"
@@ -74,6 +75,7 @@ struct ActiveRoute {
     int target_vehicle=0;
     bool vehicle_shortcuts=false; // captured filter policy; invalidates a kept route on change
     bool allow_world_transit=false; // authored fetch/return policy is part of kept-route identity
+    bool ground_spot=false; // A flight ending above the same tile is a different route.
     Cell observed_target; // native sprite tile; vehicle geometry uses its model tile
 };
 
@@ -254,7 +256,7 @@ baked_route::GoalKind goal_kind(TargetKind kind)
     switch (kind) {
     case TargetKind::Interact: return baked_route::GoalKind::Interact;
     case TargetKind::Transition: return baked_route::GoalKind::Transition;
-    case TargetKind::Spot: return baked_route::GoalKind::Spot;
+    case TargetKind::Spot: case TargetKind::GroundSpot: return baked_route::GoalKind::Spot;
     default: return baked_route::GoalKind::Infer;
     }
 }
@@ -319,6 +321,8 @@ baked_route::Goals goals_for(const baked::Submap& sm, const Cell& target, Target
         (kind == TargetKind::Transition || !baked::group_crosses(movement.vehicle_group,baked_route::terrain_at(movement,baked::grids(sm),target.x,target.y)))) {
         movement.vehicle_group = 0;
     }
+    if (sm.world && kind == TargetKind::GroundSpot)
+        movement.vehicle_group = movement.vehicle_type = movement.landing_group = 0;
     baked::Object actor{};
     const auto* interaction = live_interaction(sm, target, kind, actor) ? &actor : nullptr;
     auto goals = baked_route::goals_for(movement, target, goal_kind(kind), interaction);
@@ -1138,10 +1142,12 @@ void world_mode(baked_route::Request& req)
     }
 }
 
-// Only ordinary entry and interaction targets require a foot approach. Vehicle
+// Ordinary entries, interactions and ground landmarks require a foot approach. Vehicle
 // pads, reviewed ship scenes, arbitrary spots and step events keep their own rules.
 bool mounted_foot_target(const baked_route::Request& req, const Cell& target, TargetKind kind, bool face) {
-    if(!req.submap||!req.submap->world||req.vehicle_group<=0||baked_route::native_ground_entry(req.vehicle_type))return false;
+    if(!req.submap||!req.submap->world||req.vehicle_group<=0)return false;
+    if(kind==TargetKind::GroundSpot)return true;
+    if(baked_route::native_ground_entry(req.vehicle_type))return false;
     // An explicitly selected parked Ship needs its real boarding shore. Merely
     // hovering over its water tile cannot complete a pickup from the Airship.
     if(g_route_snapshot&&game::is(game::Id::FF1)&&g_route_snapshot->goal.transportation_id==4&&req.transportation_id!=4)return true;
@@ -2854,6 +2860,7 @@ void set_active(int map_id, const Cell& target, int goal_map_id, const std::vect
     active.target_vehicle=g_route_snapshot->goal.transportation_id;
     active.vehicle_shortcuts=g_route_snapshot->vehicle_shortcuts;
     active.allow_world_transit=g_route_snapshot->goal.allow_world_transit;
+    active.ground_spot=g_route_snapshot->kind==TargetKind::GroundSpot;
     active.observed_target=g_route_snapshot->observed_goal;
 }
 
@@ -3183,7 +3190,7 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
             (kind == TargetKind::Transition || kind == TargetKind::Infer) ?
             tule_exit_scene(*sm, g, target) : std::nullopt;
         if (g_active && !g_active->hovercraft_handoff && !enterprise_conversion_plan(*g_active) && g_active->blocking_party<0 && !g_active->npc_approach && g_active->allow_world_transit==g_route_snapshot->goal.allow_world_transit && g_active->vehicle_shortcuts==g_route_snapshot->vehicle_shortcuts && g_active->target_vehicle==g_route_snapshot->goal.transportation_id && g_active->transportation_id == (g_route_snapshot->vehicle.valid ? g_route_snapshot->vehicle.id : 0) &&
-            same_target(*g_active, map_id, target, map_id)) {
+            g_active->ground_spot == (kind == TargetKind::GroundSpot) && same_target(*g_active, map_id, target, map_id)) {
             std::vector<Phase> rest;
             if (remaining_from(*g_active, req.start, rest)) {
                 const bool kept_exit_scene = g_active->ends_at_exit_scene && exit_scene &&
@@ -3512,6 +3519,11 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
             out.error = L"No path found";
             if (magnetic_cavern) {
                 if (req.transportation_id != 7) out.reason = TF(L"Requires {0}", {T(L"Black Chocobo")});
+            } else if (kind == TargetKind::GroundSpot && game::is(game::Id::FF5) &&
+                       world_landmarks::find(game::Id::FF5, map_id, target) && req.vehicle_type == 10) {
+                // The exact FFV island components admit airship landings but
+                // have no cell in transportation 5's native landing group.
+                out.reason = TF(L"Requires {0}", {T(L"Airship")});
             } else {
                 // A gate-free walking or landing path does not satisfy a
                 // native ship-entry selector, even if it reaches the tile.
@@ -3682,7 +3694,8 @@ bool follow(void* map_handle, void* player, Vec3 target, TargetKind kind, Corner
         if(transportation_id>0&&g_published_route&&g_published_route->target_vehicle==transportation_id&&
            g_published_route->observed_target==target_cell)target_cell=g_published_route->target;
         const int map_id = planning_map_id();
-        const auto state = cached_corner(sm, map_id, at, target_cell, map_id, out,from);
+        const auto state = g_published_route && g_published_route->ground_spot != (kind == TargetKind::GroundSpot)
+            ? CornerState::Missing : cached_corner(sm, map_id, at, target_cell, map_id, out,from);
         if (state == CornerState::Pending) {out.pending=true;return false;}
         if (state == CornerState::Missing) {
             // No route yet, or the player has left it: plan one silently. A target without a

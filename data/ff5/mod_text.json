@@ -4170,5 +4170,61 @@
     "ru": "Магазин аксессуаров",
     "th": "ร้านเครื่องประดับ",
     "pt": "Loja de Acessórios"
+  },
+  "Prototype Island {0}": {
+    "en": "Prototype Island {0}",
+    "ja": "プロトタイプの島 {0}",
+    "fr": "Île des Prototypes {0}",
+    "it": "Isola dei Prototipi {0}",
+    "de": "Prototypeninsel {0}",
+    "es": "Isla de los prototipos {0}",
+    "ko": "프로토타입 섬 {0}",
+    "zht": "原型機器人島 {0}",
+    "zhc": "原型机器人岛 {0}",
+    "ru": "Остров прототипов {0}",
+    "th": "เกาะร่างต้นแบบ {0}",
+    "pt": "Ilha dos Protótipos {0}"
+  },
+  "Lix childhood run cue": {
+    "en": "In a red-tinted flashback, young Bartz runs along a grassy path.",
+    "ja": "赤みがかった回想の中で、幼いバッツが草の道を駆ける。",
+    "fr": "Dans un souvenir teinté de rouge, Bartz enfant court sur un chemin herbeux.",
+    "it": "In un ricordo tinto di rosso, Bartz da bambino corre lungo un sentiero erboso.",
+    "de": "In einer rötlichen Rückblende rennt der junge Bartz über einen grasbewachsenen Pfad.",
+    "es": "En un recuerdo teñido de rojo, Bartz de niño corre por un sendero de hierba.",
+    "ko": "붉은빛이 감도는 회상 속에서 어린 바츠가 풀길을 달립니다.",
+    "zht": "在泛紅的回憶中，年幼的巴茲沿著草地小徑奔跑。",
+    "zhc": "在泛红的回忆中，年幼的巴兹沿着草地小径奔跑。",
+    "ru": "В красноватом воспоминании маленький Бартц бежит по травянистой тропинке.",
+    "th": "ในภาพย้อนอดีตโทนแดง บัตซ์วัยเด็กวิ่งไปตามทางที่มีหญ้าปกคลุม",
+    "pt": "Em uma lembrança avermelhada, Bartz, ainda menino, corre por um caminho gramado."
+  },
+  "Lix childhood roof cue": {
+    "en": "Young Bartz hops on a blue roof.",
+    "ja": "幼いバッツが青い屋根の上で跳ねる。",
+    "fr": "Bartz enfant bondit sur un toit bleu.",
+    "it": "Bartz da bambino saltella su un tetto blu.",
+    "de": "Der junge Bartz hüpft auf einem blauen Dach.",
+    "es": "Bartz de niño da un salto sobre un tejado azul.",
+    "ko": "어린 바츠가 파란 지붕 위에서 폴짝 뜁니다.",
+    "zht": "年幼的巴茲在藍色屋頂上蹦跳。",
+    "zhc": "年幼的巴兹在蓝色屋顶上蹦跳。",
+    "ru": "Маленький Бартц подпрыгивает на синей крыше.",
+    "th": "บัตซ์วัยเด็กกระโดดอยู่บนหลังคาสีน้ำเงิน",
+    "pt": "Bartz menino dá um pulo sobre um telhado azul."
+  },
+  "Lix childhood rooftop fear cue": {
+    "en": "The village is dark blue. Young Bartz throws up both hands on the roof.",
+    "ja": "村は暗い青に染まり、屋根の上で幼いバッツが両手をあげる。",
+    "fr": "Le village baigne dans un bleu sombre. Sur le toit, Bartz enfant lève les deux mains.",
+    "it": "Il villaggio è immerso in un blu scuro. Sul tetto, Bartz da bambino alza entrambe le mani.",
+    "de": "Das Dorf liegt im dunkelblauen Licht. Der junge Bartz reißt auf dem Dach beide Hände hoch.",
+    "es": "El pueblo está sumido en un azul oscuro. Bartz de niño alza las dos manos sobre el tejado.",
+    "ko": "마을이 짙은 푸른빛에 잠깁니다. 어린 바츠가 지붕 위에서 두 손을 번쩍 듭니다.",
+    "zht": "村子籠罩在深藍色中，屋頂上的年幼巴茲猛地舉起雙手。",
+    "zhc": "村子笼罩在深蓝色中，屋顶上的年幼巴兹猛地举起双手。",
+    "ru": "Деревня погружена в тёмно-синий свет. Маленький Бартц вскидывает обе руки на крыше.",
+    "th": "หมู่บ้านจมอยู่ในแสงสีน้ำเงินเข้ม บัตซ์วัยเด็กยกมือทั้งสองขึ้นบนหลังคา",
+    "pt": "A vila está mergulhada em azul-escuro. Bartz menino ergue as duas mãos no telhado."
   }
 }

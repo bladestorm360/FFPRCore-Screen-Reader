@@ -707,6 +707,68 @@ int main() {
         for(auto& v:chest_flags.treasure) v=0;
         for(auto& v:chest_flags.global) v=0;
         failures += check_counter_routes(number,chest_flags,chest_records);
+        int marker_count = 0;
+        for (const auto& marker : field::world_landmarks::markers) {
+            if (marker.game != fixture::game_id) continue;
+            ++marker_count;
+            const auto* world = field::baked::submap_by_map_id(marker.map);
+            expect(world && world->world && world->width == 256 && world->height == 256,
+                   "unique locations are scoped to exact surface map geometry");
+            if (!world || !world->world) continue;
+            const int airship = number == 5 ? 6 : marker.map == 1 ? 4 : 5;
+            const auto* row = field::baked::transport(airship);
+            if (!row) { expect(false, "landmark aircraft has a native transport record"); continue; }
+            const auto& grid = field::baked::grids(*world);
+            const auto foot = walk_request(*world, marker.cell);
+            expect(field::baked_route::open(foot,grid,marker.cell), "the marker is on walkable terrain");
+            auto flags = chest_flags;
+            flags.current_map_id = marker.map;
+            if (number == 5) { flags.scenario[55] = 1; flags.scenario[364] = 1; }
+            RouteSnapshot capture(field::map_state::Resolver(flags,chest_records));
+            capture.submap=world;capture.map_id=marker.map;capture.layer=1;capture.locale=L"en";
+            capture.goal.map_id=marker.map;capture.goal.cell=marker.cell;
+            capture.position=world_of_cell(*world,marker.cell);
+            capture.vehicle={true,airship,row->type,{},1};
+            // An ordinary airborne Spot at the very same cell can be cached.
+            capture.kind=field::TargetKind::Spot;
+            Planned flyover, landing, walking;
+            std::thread replay([&]{
+                flyover=plan_snapshot(capture);
+                capture.previous_active=flyover.active;
+                capture.kind=field::TargetKind::GroundSpot;
+                landing=plan_snapshot(capture);
+                capture.previous_active.reset();
+                capture.vehicle={true,1,1,{},1};
+                walking=plan_snapshot(capture);
+            });
+            replay.join();
+            expect(flyover.path.success && flyover.path.walk_phases.size()==1, "ordinary spots still admit airborne arrival");
+            expect(landing.path.success && landing.path.walk_phases.size()==2 && !landing.path.next_map_id,
+                   "unique locations land even when a same-cell flyover was cached");
+            if (landing.path.walk_phases.size()==2) {
+                const auto& last=landing.path.walk_phases.back();
+                using Action = field::route_progress::VehicleAction;
+                const auto action=number==5 ? Action::ConfirmLand : Action::BackLand;
+                expect(last.vehicle_before==action && last.action_cell && last.cells.back()==marker.cell &&
+                       field::baked::group_lands(row->landing_group,field::baked::attribute(grid,last.action_cell->x,last.action_cell->y)),
+                       "native landing action and tile precede the exact walk destination");
+                expect(marker.label==std::wstring_view(L"Dinosaur Forest") ? last.cells.size()>1 : *last.action_cell==marker.cell,
+                       "island centers admit landings and forest interior requires a final walk");
+            }
+            expect(walking.path.success && walking.path.step_count==0 && !walking.path.next_map_id,
+                   "a player on the marker is already there without a transition or interaction");
+            if(number==5 && marker.number==1) {
+                capture.vehicle={true,5,10,{},1};
+                capture.position=world_of_cell(*world,{1,36,40});
+                Planned chocobo;
+                std::thread mounted([&]{chocobo=plan_snapshot(capture);});mounted.join();
+                const auto* bird=field::baked::transport(5);
+                expect(bird && field::baked::group_lands(bird->landing_group,field::baked::attribute(grid,36,40)) &&
+                       !chocobo.path.success && chocobo.path.reason==L"Requires Airship",
+                       "Istory permits the recorded landing while this island calls for the airship");
+            }
+        }
+        expect(marker_count == (number == 5 ? 5 : number == 6 ? 3 : 0), "only the eight requested unique locations publish");
         if(number==4 || number==5) {
             using field::PathInfo;
             using field::TargetKind;

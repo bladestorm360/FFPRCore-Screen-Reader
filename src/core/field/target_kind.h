@@ -15,6 +15,7 @@ inline TargetKind navigation_target_kind(Kind kind,Category category,bool aerial
     case Kind::NPC:case Kind::TreasureChest:return TargetKind::Interact;
     case Kind::MapExit:return TargetKind::Transition;
     case Kind::Vehicle:case Kind::SavePoint:return TargetKind::Spot;
+    case Kind::Landmark:return TargetKind::GroundSpot;
     // Automatic events retain native inference for step-on warps and pads.
     default:return TargetKind::Infer;
     }

@@ -12,7 +12,8 @@ The real pre-change translator reports18 generic service labels:11 FF1,3 FF3,
 4 FF4. Broader semantic review also finds valid but unhelpful class/appearance
 labels on actual service actors, and FFVI developer labels which name a different
 shop from the native operation. The review retains275 usable role/personal
-labels and corrects210 exact actor/raw identities:16/14/11/23/77/69 by game.
+labels and corrects 213 exact actor/raw identities across the six games
+in counts of 16, 14, 11, 23, 80 and 69.
 Existing useful descriptive shop labels and the personal identifier ツース are
 preserved. No language-wide NPC/FieldNpc alias is introduced.
 
@@ -39,7 +40,7 @@ conflicting labels and missing translations.
 
 entity_translator owns the new exact @actor/map/entity/raw lookup in each
 game's existing immutable translation resource. It falls back to existing
-@map corrections and ordinary translation. All210 corrections have12 languages,
+@map corrections and ordinary translation. All 213 corrections have 12 languages,
 including Japanese. The data author holds only generic mod-owned service words;
 actual character names and existing useful labels remain game-specific.
 
