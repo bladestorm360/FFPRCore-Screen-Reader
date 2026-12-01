@@ -20,13 +20,13 @@ the all-six Ctrl+M map catalogs from the inventory below.
 
 **December 1 Ctrl+M checkpoint.** The scope ledger accounts for every
 installed master identity and requires 2,380 map descriptions. There are
-1,689 drafted and 105 fully localized. FFI through FFIV have full English
+1,851 drafted and 105 fully localized. FFI through FFV have full English
 coverage. The ready-field lookup and persistent Speech
 language override pass focused checks. Production remains gated on the full
 six-game catalogs. Use the collision-bounded room witnesses for FFVI and the
 whole-layout summaries to review visual claims. The all-six comparison
-identified 47 changes from editor-hidden tile groups. Continue FFV and FFVI
-using complete-layer witnesses where they expose room geometry. Finish the
+identified 47 changes from editor-hidden tile groups. Continue FFVI using
+complete-layer witnesses where they expose room geometry. Finish the
 state-aware landmark review and translations before the all-six deployment.
 [Coverage, witnesses and delivery gate](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-1-inventory-and-delivery-checkpoint).
 

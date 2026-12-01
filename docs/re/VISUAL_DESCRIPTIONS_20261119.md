@@ -68,7 +68,7 @@ The remaining layouts need their full canvas or a direct review of the
 original art around the native bounds. Thamasa's item shop, equipment shop
 and inn were checked against these room views.
 
-English drafts cover all 120 FFI, 338 FFII, 346 FFIII and 340 FFIV maps.
+English drafts cover all 120 FFI, 338 FFII, 346 FFIII, 340 FFIV and 605 FFV maps.
 Shared paragraphs were checked against painted art and layout, with matching
 area and title where the paragraphs depend on them. The exact matches include
 FFIII's crystal chamber shells and chocobo woods and FFIV's duplicate Tower
@@ -76,16 +76,19 @@ of Babel floors. Some FFIV shops share the same structure and landmarks
 across different towns. FFVI duplicates also match the isolated playable
 room image. World drafts, the first FFI interiors, the Amur inn, Saronia
 audience chamber and sets of matching FFIII and FFIV shops have all 12 locales.
-FFV covers early settlements, castles and interiors from Tule to Phantom
-Village, the early caves, the ships and fleet, both Castle Exdeath layouts,
-the Pyramid, Island Shrine and Fork Tower. Fork Tower's matching floors
+FFV includes the early settlements, the ships and fleet, both Castle
+Exdeath layouts, the Pyramid, Island Shrine, Fork Tower, the trench,
+Istory Falls, Phoenix Tower and the Rift. Fork Tower's matching floors
 share reviewed structural sentences and speak their tower-specific palette
 in all 12 languages. Separate water-mask witnesses recover the pirate ship
 deck, Torna Canal, the sunken shipwreck compartments and the tower basins.
-The second FFV overworld identity uses the installed Tycoon Castle placement.
+They also reveal the Catapult's ship on 641 and confirm the open water on
+579. The second FFV overworld identity uses the installed Tycoon Castle
+placement. The final 49 replicated floors match the full rendered art and
+dimensions, including submarine cabins and Fire-Powered Ship elevator variants.
 FFVI includes Narshe, Figaro Castle, South Figaro, the Returners' Hideout,
 Thamasa, Albrook, Tzen, Mobliz and the Magitek facility. The checkpoint
-records 1,689 drafted identities and 105 in all 12 languages. Production
+records 1,851 drafted identities and 105 in all 12 languages. Production
 remains gated on the complete set.
 
 The six installed group parsers and layer constructors were checked against
