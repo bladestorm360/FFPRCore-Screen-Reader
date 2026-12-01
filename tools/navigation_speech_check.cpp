@@ -12,6 +12,7 @@ std::vector<Output> output;
 std::vector<std::function<void()>> pending;
 std::function<void(field::PathInfo)> route;
 field::baked_nav::MapGoal requested_goal, browse_goal;
+field::TargetKind requested_kind = field::TargetKind::Infer;
 bool has_pending=false;
 std::wstring requested_name;
 std::function<void(field::baked_nav::BrowseRoute)> browse;
@@ -122,6 +123,7 @@ Category Entity::category() const { return Category::Chests; }
 unity::Vec3 Entity::position() const { return pos; }
 std::wstring Entity::display_name() const { return L"Chest"; }
 std::wstring Entity::format_description(unity::Vec3, bool direct, const std::wstring& note) const {
+    if (kind == Kind::Landmark) return name + (note.empty() ? L"" : L" (" + note + L")");
     if (remote()) return L"Chest (Deist Cavern B5)"+(note.empty()?std::wstring():L" ("+note+L")");
     return direct ? L"Chest, north" : L"Chest (" + note + L")";
 }
@@ -146,7 +148,10 @@ namespace field::scanner {
 void remember_selection() {} void clear_selection() {}
 bool remembered_chest(baked_nav::MapGoal&, std::wstring&) { return false; }
 void interrupt_navigation_work() { ++fixture::scan_cancels; }
-void when_filter_ready(std::function<void()> ready, bool) { fixture::pending.push_back(std::move(ready)); }
+void when_filter_ready(std::function<void()> ready, bool) {
+    if (fixture::category == Category::UniqueLocations) ready();
+    else fixture::pending.push_back(std::move(ready));
+}
 void scan_entities() { ++fixture::scans; } void force_rescan() { ++fixture::scans; } void invalidate_map() {++fixture::view_invalidations;} void schedule_scan() {} void cancel_scan() {} void cancel_navigation_work() {++fixture::scan_cancels;}
 void reapply_filter() {} void set_filter_to_layer(bool) {}
 void refresh_state() {++fixture::refreshes;}
@@ -173,7 +178,7 @@ void request_browse_route(MapGoal goal, TargetKind, std::function<void(BrowseRou
 bool cell_at(void*, unity::Vec3, baked_route::Cell&) { return true; }
 bool player_cell(void*, void*, baked_route::Cell& at) { at = {1,0,0}; return true; }
 unity::Vec3 world_of(void*, const baked_route::Cell& at) { return {16.f*at.x,-16.f*at.y,0}; }
-void request_route(MapGoal goal, TargetKind, std::wstring name, std::function<void(PathInfo)> publish, bool) { fixture::requested_goal=goal;fixture::requested_name=std::move(name);fixture::route = std::move(publish); }
+void request_route(MapGoal goal, TargetKind kind, std::wstring name, std::function<void(PathInfo)> publish, bool) { fixture::requested_goal=goal;fixture::requested_kind=kind;fixture::requested_name=std::move(name);fixture::route = std::move(publish); }
 }
 int main() {
     field::install();
@@ -210,9 +215,10 @@ int main() {
     field::category_next(); // old callback for NPCs
     for (int i = 0; i < field::kCategoryCount; ++i) field::category_next(); // return to NPCs with new event identity
     fixture::finish();
-    expect(fixture::output.size() == 2 && fixture::output.front().parts.front() == L"Category: Storyline" &&
+    expect(fixture::output.size() == 3 && fixture::output.front().parts.front() == L"Category: Unique Locations" &&
+           fixture::output[1].parts.front() == L"Category: Storyline" &&
            fixture::output.back().parts.front() == L"Category: NPCs",
-        "only the immediate Storyline readout and current NPC callback speak after a full cycle");
+        "only immediate category readouts and the current NPC callback speak after a full cycle");
     fixture::output.clear(); fixture::selectable = false;
     field::category_next(); fixture::finish();
     expect(fixture::output.size() == 1 && fixture::output.back().parts.size() == 1,
@@ -229,8 +235,10 @@ int main() {
     fixture::route(path);
     expect(fixture::output.size() == before, "old asynchronous route cannot interrupt a newer category even if entity handle matches");
     fixture::route={};
+    field::g_current_category = fixture::category = field::Category::MapExits;
     field::announce_current_entity();field::category_next();fixture::finish();
     expect(!fixture::route,"new category retires directions still waiting for nearest-exit readiness");
+    field::g_current_category = fixture::category = field::Category::Events;
     fixture::output.clear(); fixture::route = {};
     field::announce_current_entity(); fixture::transition = true; fixture::finish(); fixture::transition = false;
     expect(!fixture::route && fixture::output.empty(), "directions waiting for entities cannot start a route during a fade");
@@ -334,12 +342,13 @@ int main() {
     for(const auto& test:cases) {
         fixture::game_id=static_cast<game::Id>(test.title);
         fixture::map_id=test.map;
-        std::vector<field::Category> cycle={field::Category::Chests,field::Category::NPCs,
-            field::Category::MapExits,field::Category::Events,field::Category::Vehicles};
+        std::vector<field::Category> cycle={field::Category::Chests,field::Category::NPCs,field::Category::MapExits};
+        if(test.unique_locations)cycle.push_back(field::Category::UniqueLocations);
+        cycle.push_back(field::Category::Events);
+        cycle.push_back(field::Category::Vehicles);
         if(test.title>=4)cycle.push_back(field::Category::SavePoints);
         cycle.push_back(field::Category::Objects);
         cycle.push_back(field::Category::Storyline);
-        if(test.unique_locations)cycle.push_back(field::Category::UniqueLocations);
         cycle.push_back(field::Category::All);
         field::g_current_category=field::Category::All;
         for(const auto expected:cycle) {
@@ -357,6 +366,31 @@ int main() {
                 "reverse cycling respects each title's map-specific categories and wraparound");
         }
     }
+    fixture::game_id = game::Id::FF5;
+    fixture::map_id = 1;
+    fixture::world.world = true;
+    fixture::world.width = fixture::world.height = 256;
+    fixture::player_position = {2040.f, 0.f, 0.f};
+    fixture::entity = std::make_shared<field::Entity>();
+    fixture::entity->kind = field::Kind::Landmark;
+    fixture::entity->local_baked_map_id = 1;
+    fixture::entity->name = L"Prototype Island 1";
+    fixture::entity->pos = {-2040.f, 0.f, 0.f};
+    fixture::delay_browse = true;
+    fixture::output.clear();
+    field::g_current_category = fixture::category = field::Category::MapExits;
+    field::category_next();
+    expect(!fixture::browse && fixture::output.size() == 1 && fixture::output.back().parts ==
+        std::vector<std::wstring>{L"Category: Unique Locations", L"Prototype Island 1 (1 steps East in a straight line) (1 of 1)"},
+        "selecting Unique Locations speaks the category and wrapped bearing without a browse route job");
+    fixture::output.clear();
+    field::cycle(true);
+    expect(!fixture::browse && fixture::output.size() == 1 && fixture::output.back().parts.front().starts_with(L"Prototype Island 1"),
+        "cycling a fixed landmark speaks before a later input can cancel a browse search");
+    field::announce_current_entity();
+    expect(static_cast<bool>(fixture::route) && fixture::requested_kind == field::TargetKind::GroundSpot,
+        "explicit landmark directions still request the native ground route");
+    fixture::route = {};
     expect(static_cast<bool>(fixture::main_menu_opening),"field owner registers actual menu-entry invalidation");
     if(fixture::main_menu_opening) {
         const int routes=fixture::invalidations,views=fixture::view_invalidations,scans=fixture::scans;

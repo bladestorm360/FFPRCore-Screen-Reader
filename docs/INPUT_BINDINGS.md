@@ -356,10 +356,10 @@ Ctrl+arrow and controller mod-mode stick teleport require `TeleportShortcuts` (d
 The action itself rechecks the setting/readiness and validates a fresh owned landing snapshot.
 
 The FFV and FFVI surface maps with authored markers offer **Unique Locations**.
-Use the destination category and selection keys in the table, then request
-directions as for any other destination. The broad map filters list the
-markers before the party has a suitable vehicle. Reachable-only filters use
-the current movement and vehicle policy. The markers are ground destinations.
+Find it immediately after Map Exits with the category keys in the table.
+Browse the markers to hear their names and straight-line bearings, including
+before the party has a suitable vehicle. Request directions for a ground
+route using the current movement and landing rules.
 
 The first FF1 Storyline category uses the existing category and navigation
 controls. In the Letters layout, Shift+J and Shift+L cycle categories, K

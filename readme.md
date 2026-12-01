@@ -135,7 +135,7 @@ Scene triggers can be selected as destinations. For a story-gated destination, d
 
 - Choose Storyline with the destination category keys. Use the normal destination and directions keys to hear the current objective and reach its next route leg. The category follows the current save and advances after the game's progress markers change.
 - Some Storyline stages offer an optional native clue conversation. Use the destination selection keys to switch between the conversation and the direct objective.
-- On the relevant FFV and FFVI world maps, choose **Unique Locations** with the destination category keys. Cycle through the locations and use your usual directions command. FFV has five Prototype Islands southwest of Crescent, numbered from east to west. FFVI has Triangle Island in each world and Dinosaur Forest in the World of Ruin.
+- On the relevant FFV and FFVI world maps, choose **Unique Locations** just after Map Exits. Browse the names and straight-line bearings, then use your usual directions command for a route. FFV has five Prototype Islands southwest of Crescent, numbered from east to west. FFVI has Triangle Island in each world and Dinosaur Forest in the World of Ruin.
 - By default, Storyline selections speak “Destination” or “Clue.” For full names, open the mod menu with F8, then turn on **Speech → Storyline spoilers**.
 - Press I during dialogue to describe an identified speaker whose sprite is visible. During battle, press I while targeting an enemy to hear its current form and visible effects. Press Ctrl+I to describe the acting character, their visible equipment and current effects.
 - Automatic animation narration uses the same screen reader voice as game dialogue. Its gameplay status is under Known Issues.

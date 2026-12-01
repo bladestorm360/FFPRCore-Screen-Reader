@@ -1,5 +1,15 @@
 # Map labels for untitled sub-maps
 
+## December 1 FFV NPC world annotations
+
+The owner's log recorded `Old Man (purple) - World2` in Carwen (map 112).
+The installed actors use first-world and third-world suffixes to distinguish
+their story placements, and name numbering reused a world number. The six
+NPC records with world annotations now use their existing localized visual
+names. Raw identities still select the correct placement and continue to
+use ordinary duplicate numbering. The production naming fixture checks
+each live and projected label in all 12 languages.
+
 ## December 1 Lix shop clerks
 
 The local FFV log read generic numbered hats at the equipment counter.

@@ -62,6 +62,14 @@ int main(int argc, char** argv)
             std::tuple{135, 3, L"Shop NPC1帽子を被った男性（緑）\n", L"Ninja Supplies"},
             std::tuple{135, 4, L"Shop NPC2帽子を被った男性（緑）\n", L"Armor Shop"},
         };
+        const std::array world_variants{
+            std::tuple{30, 136, L"男性（青髪）第三世界", L"男性（青髪）"},
+            std::tuple{72, 44, L"兵士（青）第三世界：左", L"兵士（青）"},
+            std::tuple{112, 47, L"老人（紫）第一世界", L"老人（紫）"},
+            std::tuple{112, 48, L"老人（紫）第一世界", L"老人（紫）"},
+            std::tuple{112, 66, L"老人（紫）第三世界", L"老人（紫）"},
+            std::tuple{112, 67, L"老人（紫）第三世界", L"老人（紫）"},
+        };
         for (const auto* locale : {L"en", L"ja", L"fr", L"it", L"de", L"es", L"ko", L"zht", L"zhc", L"ru", L"th", L"pt"}) {
             fixture::language = locale;
             const auto* expected = entry ? entry->get(locale) : nullptr;
@@ -82,6 +90,17 @@ int main(int argc, char** argv)
                 if (!expected_role || expected_role->s.empty() || current != expected_role->s || projected != current ||
                     (fixture::language == L"en" && current != english)) {
                     std::puts("FAIL Lix stock-based clerk roles in live and remote lookup");
+                    return 1;
+                }
+            }
+            for (const auto& [map, id, native_name, base] : world_variants) {
+                const auto* label = fixture::dictionary.get(base);
+                const auto* expected_name = label ? label->get(locale) : nullptr;
+                const auto current = field::npc_display_label(field::translate_entity_name_for_actor(native_name,map,id));
+                const auto projected = field::npc_display_label_snapshot(field::translate_entity_name_snapshot(native_name,map,id));
+                if (!expected_name || current.base != expected_name->s || projected.base != current.base ||
+                    current.ordinal >= 0 || projected.ordinal >= 0) {
+                    std::puts("FAIL FFV NPC world variants use the visible base name");
                     return 1;
                 }
             }

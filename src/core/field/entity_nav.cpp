@@ -36,6 +36,8 @@
 #include "../modtext.h"
 #include "../say.h"
 #include "../text.h"
+#include <algorithm>
+#include <array>
 #include <cmath>
 
 namespace field {
@@ -202,6 +204,7 @@ void route_to_storyline(bool walking, double requested_at, bool automatic = fals
 /// Refresh live deltas asynchronously; browsing uses the prepared category views.
 void refresh_entities_if_needed()
 {
+    if (g_current_category == Category::UniqueLocations) return;
     int id = current_map_id();
     bool map_changed = id != g_nav_last_scanned_map_id && id > 0 && g_nav_last_scanned_map_id > 0;
     if (map_changed) {
@@ -226,9 +229,8 @@ TargetKind target_kind_of(const Entity& e)
     return navigation_target_kind(e.kind,e.category(),e.aerial_transition);
 }
 
-// A gate may block the route without obscuring the selected object's bearing.
-// Only a current-floor pose shares coordinates with the player.
-std::wstring gated_bearing(int map_id, unity::Vec3 player, unity::Vec3 target)
+// Only targets on the player's map share its coordinate space.
+std::wstring straight_line_bearing(int map_id, unity::Vec3 player, unity::Vec3 target)
 {
     unity::Vec3 delta{target.x - player.x, target.y - player.y, 0};
     if (!std::isfinite(delta.x) || !std::isfinite(delta.y)) return {};
@@ -252,6 +254,13 @@ void format_current_entity(std::function<void(std::wstring)> publish)
     if(e->hovercraft_is_carried()) {publish(e->format_description({},false,{})+ordinal);return;}
     FilterContext ctx;
     const auto position = e->position();
+    if (e->kind == Kind::Landmark) {
+        // Browsing a fixed location needs only its bearing. The directions
+        // command separately proves a route and a legal vehicle landing.
+        const auto bearing = ctx.field_player ? straight_line_bearing(e->local_baked_map_id, ctx.player_position, position) : std::wstring();
+        publish(e->format_description(ctx.player_position, false, bearing) + ordinal);
+        return;
+    }
     baked_nav::MapGoal goal;
     goal.map_id = e->remote()?e->remote_map_id:current_map_id();
     goal.entity_id = e->entity_id;
@@ -277,7 +286,7 @@ void format_current_entity(std::function<void(std::wstring)> publish)
             }
             FilterContext current;
             if (!direct && !e->remote() && note == T(L"Story gated") && current.field_player) {
-                const auto bearing = gated_bearing(map_id, current.player_position, now);
+                const auto bearing = straight_line_bearing(map_id, current.player_position, now);
                 if (!bearing.empty()) note += L". " + bearing;
             }
             const auto ordinal = L" " + TF(L"({0} of {1})", {text::num(scanner::current_index() + 1), text::num(scanner::count())});
@@ -356,7 +365,7 @@ void announce_ready_entity(bool walking, double requested_at, bool automatic = f
             if (!p.success && p.reason == T(L"Story gated") && selected && !selected->remote()) {
                 FilterContext current;
                 if (current.field_player) {
-                    const auto bearing = gated_bearing(walk_goal.map_id, current.player_position, selected->position());
+                    const auto bearing = straight_line_bearing(walk_goal.map_id, current.player_position, selected->position());
                     if (!bearing.empty()) message += L". " + bearing;
                 }
             }
@@ -484,15 +493,21 @@ void cycle(bool next)
 // =========================================================================================
 Category adjacent_category(Category from, bool next)
 {
-    const int step=next?1:-1;
-    int index=(static_cast<int>(from)+step+kCategoryCount)%kCategoryCount;
-    // FFI-FFIII have no physical save points. Keep enum/view identities stable
-    // Skip only unavailable category stops. Empty categories stay selectable.
-    while ((index == static_cast<int>(Category::SavePoints) && !game::in(game::kFF4|game::kFF5|game::kFF6)) ||
-           (index == static_cast<int>(Category::Storyline) && !game::in(game::kFF1|game::kFF2|game::kFF3|game::kFF4|game::kFF5|game::kFF6)) ||
-           (index == static_cast<int>(Category::UniqueLocations) && !world_landmarks::present(game::current(), current_map_id())))
-        index=(index+step+kCategoryCount)%kCategoryCount;
-    return static_cast<Category>(index);
+    // The public category IDs also belong to the scanner and beacon. Keep
+    // those IDs stable and order the stops here for both input directions.
+    constexpr std::array<Category, kCategoryCount> order{
+        Category::All, Category::Chests, Category::NPCs, Category::MapExits, Category::UniqueLocations,
+        Category::Events, Category::Vehicles, Category::SavePoints, Category::Objects, Category::Storyline};
+    const int step = next ? 1 : -1;
+    int index = static_cast<int>(std::find(order.begin(), order.end(), from) - order.begin());
+    Category candidate;
+    do {
+        index = (index + step + kCategoryCount) % kCategoryCount;
+        candidate = order[index];
+    } while ((candidate == Category::SavePoints && !game::in(game::kFF4|game::kFF5|game::kFF6)) ||
+             (candidate == Category::Storyline && !game::in(game::kFF1|game::kFF2|game::kFF3|game::kFF4|game::kFF5|game::kFF6)) ||
+             (candidate == Category::UniqueLocations && !world_landmarks::present(game::current(), current_map_id())));
+    return candidate;
 }
 
 void announce_category_change(double requested_at)

@@ -95,6 +95,7 @@ bool pathfinding_enabled() { return !literal_inventory(); }
 bool pathfinding_passes(const EntityPtr& e, const FilterContext& ctx)
 {
     if (!e || !e->is_alive()) return false;
+    if (e->kind == Kind::Landmark && scanner::category() == Category::UniqueLocations) return true;
     if (e->hovercraft_is_carried()) return true;
     // This local synthetic row was already proved reachable in the current
     // owned vehicle snapshot; publication invalidates it on map/vehicle movement.
@@ -529,6 +530,34 @@ std::vector<Vec3> g_exit_positions; // worker-compiled unfiltered live exits, fo
 int g_index = 0;
 Category g_category = Category::All;
 std::vector<EntityPtr>& filtered_view() { return g_category_views[static_cast<size_t>(g_category)]; }
+
+const std::vector<EntityPtr>& prepare_landmarks(int map_id)
+{
+    auto& view = g_category_views[static_cast<size_t>(Category::UniqueLocations)];
+    if (!view.empty() && view.front()->local_baked_map_id == map_id) return view;
+    view.clear();
+    if (!world_landmarks::present(game::current(), map_id) || !ffpr::system::is_field_navigation_ready()) return view;
+    const auto* map = baked::submap_by_map_id(map_id);
+    if (!map || !map->world) return view;
+
+    // A map has at most five fixed rows. Publish them on the native owner
+    // from immutable geometry before any pose-sensitive filter work.
+    for (const auto& marker : world_landmarks::markers) {
+        if (!game::is(marker.game) || marker.map != map_id) continue;
+        auto entity = std::make_shared<Entity>();
+        entity->kind = Kind::Landmark;
+        entity->local_baked_map_id = map_id;
+        entity->cell_layer = marker.cell.layer;
+        entity->cell_x = marker.cell.x;
+        entity->cell_y = marker.cell.y;
+        entity->pos = {(marker.cell.x + .5f - map->width * .5f) * 16,
+                       (map->height * .5f - marker.cell.y - .5f) * 16, 0};
+        entity->name = marker.number ? TF(marker.label, {std::to_wstring(marker.number)}) : T(marker.label);
+        view.push_back(std::move(entity));
+    }
+    return view;
+}
+
 bool g_views_ready = false;
 bool g_view_stationary_inventory=false;
 bool g_navigation_filtered = false;
@@ -737,25 +766,8 @@ void apply_filter() {
     const auto selection_revision = g_selection_revision;
     const auto map_id = current_map_id_or_user_data();
     auto entities = std::make_shared<std::vector<EntityPtr>>(g_entities); // owner registry only
-    if (world_landmarks::present(game::current(), map_id) && ffpr::system::is_field_navigation_ready()) {
-        // These rows have no FieldEntity or map transition. Keep them in the ordinary
-        // navigation registry while the exact baked overworld is ready.
-        if (const auto* map = baked::submap_by_map_id(map_id); map && map->world) {
-            for (const auto& marker : world_landmarks::markers) {
-                if (!game::is(marker.game) || marker.map != map_id) continue;
-                auto entity = std::make_shared<Entity>();
-                entity->kind = Kind::Landmark;
-                entity->local_baked_map_id = map_id;
-                entity->cell_layer = marker.cell.layer;
-                entity->cell_x = marker.cell.x;
-                entity->cell_y = marker.cell.y;
-                entity->pos = {(marker.cell.x + .5f - map->width * .5f) * 16,
-                               (map->height * .5f - marker.cell.y - .5f) * 16, 0};
-                entity->name = marker.number ? TF(marker.label, {std::to_wstring(marker.number)}) : T(marker.label);
-                entities->push_back(std::move(entity));
-            }
-        }
-    }
+    const auto& landmarks = prepare_landmarks(map_id);
+    entities->insert(entities->end(), landmarks.begin(), landmarks.end());
     auto input = std::make_shared<FilterInput>();
     input->state=std::make_shared<map_state::Resolver>();
     input->category = g_category; input->sort = player_local_position(input->player);
@@ -1002,7 +1014,9 @@ bool remembered_chest(baked_nav::MapGoal& goal, std::wstring& name)
 void clear_selection() { clear_selected_identifier(); }
 void when_filter_ready(std::function<void()> ready, bool existing_selection) {
     if (!ffpr::system::is_field_navigation_ready() || ffpr::system::input_transition_blocked()) return;
-    ensure_correct_map();
+    const bool fixed_landmarks = g_category == Category::UniqueLocations;
+    if (fixed_landmarks) prepare_landmarks(current_map_id_or_user_data());
+    else ensure_correct_map();
     // Directions to a selected destination do not require re-sorting every
     // destination or preparing another reachability flood after each move.
     // The route captures current pose, vehicle and live gates independently.
@@ -1030,6 +1044,7 @@ void when_filter_ready(std::function<void()> ready, bool existing_selection) {
         }, "EntityScanner.RefreshAfterDirections", INT_MAX);
         return;
     }
+    if (fixed_landmarks) { ready(); return; }
     if (g_views_ready && g_navigation_filtered) {
         Vec3 at; const auto transport=field::current_vehicle();
         if (!g_view_origin || !player_local_position(at) || at.x!=g_view_origin->x || at.y!=g_view_origin->y || at.z!=g_view_origin->z ||
@@ -1276,7 +1291,7 @@ void force_rescan()
 
 void next_entity()
 {
-    ensure_correct_map();
+    if (g_category != Category::UniqueLocations) ensure_correct_map();
     if (filtered_view().empty()) {
         scan_entities();
         if (filtered_view().empty()) return;
@@ -1296,7 +1311,7 @@ void next_entity()
 
 void previous_entity()
 {
-    ensure_correct_map();
+    if (g_category != Category::UniqueLocations) ensure_correct_map();
     if (filtered_view().empty()) {
         scan_entities();
         if (filtered_view().empty()) return;
@@ -1361,6 +1376,7 @@ void set_category(Category c)
     // Every published generation already contains this view. If the map is still
     // being captured, let its pending worker prepare all views together.
     g_index = 0;
+    if (c == Category::UniqueLocations) return;
     Vec3 at;
     if (g_views_ready && player_local_position(at) && (!g_view_origin ||
         at.x != g_view_origin->x || at.y != g_view_origin->y || at.z != g_view_origin->z)) {
@@ -1375,7 +1391,7 @@ Category category() { return g_category; }
 
 EntityPtr current_entity()
 {
-    ensure_correct_map();
+    if (g_category != Category::UniqueLocations) ensure_correct_map();
     if (filtered_view().empty() || g_index < 0 || g_index >= static_cast<int>(filtered_view().size())) return nullptr;
     auto entity = filtered_view()[static_cast<size_t>(g_index)];
     return entity && entity->is_alive() ? entity : nullptr;

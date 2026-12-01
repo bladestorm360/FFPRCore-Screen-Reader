@@ -1,5 +1,13 @@
 # Native FFPR durable memory
 
+**December 1 quick follow-up.** Unique Locations follows Map Exits and
+speaks its markers without a browse route search. Six FFV NPC placements
+use their visual names without world annotations. The checked and scanned
+build is installed in FFVI and ready to install when FFV closes. Resume
+the all-six Ctrl+M map catalogs from the inventory below.
+[Browsing and verification](docs/re/WORLD_LANDMARKS_20261201.md#browsing-and-category-order) ·
+[NPC labels](docs/MAP_LABELS.md#december-1-ffv-npc-world-annotations).
+
 **December 1 active order.** FFV Storyline and Minstrel fixes passed
 offline checks and are installed in FFV. The combined update with the
 Crescent quake cues, moving Black Chocobo directions, Istory and Lix labels,

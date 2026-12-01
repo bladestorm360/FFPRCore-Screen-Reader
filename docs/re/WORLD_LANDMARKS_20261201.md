@@ -5,6 +5,30 @@ surface map is ready. They appear in All and Unique Locations. The same
 directions, autowalk and route beacon entry points take a ground target and
 keep native vehicle ownership, landing, walking and story rules in force.
 
+## Browsing and category order
+
+Unique Locations follows Map Exits and precedes Events. The owner's FFV log
+showed the selected Prototype Island rows starting full route previews from
+the Lix approach. Those previews took 291 to 773 milliseconds on the route
+worker. Changing categories canceled the preview before its title and item
+were submitted to speech.
+
+The ready-map scanner now supplies the fixed rows directly from the baked
+world registry. Unique Locations includes them before any reachability,
+vehicle or moving-entity filter completes. Browsing reads the selected row
+and its wrapped straight-line bearing. The regular directions action still
+requests a ground route and native landing. The owner confirmed that the
+Black Chocobo cannot land on the five Prototype Islands.
+
+The focused build passed navigation speech, route worker and all-six NPC
+label checks. The speech fixture verifies the category announcement and
+marker bearing within the same request, even with the asynchronous browse
+worker held. The smoke host resolved all 47 exports. Defender scanned 22
+exact payload files with zero detections. DLL SHA-256
+`b76744d2625bae238c505120d03a2392eb173fa512ca37203ee1794392ee8889` was verified
+in FFVI. FFV was running. The staged build and deployment evidence are
+under `build_check/landmark-browse-20261201`.
+
 | Game and map | Landmark | Ground cell |
 | --- | --- | --- |
 | FFV, 1 | Prototype Island 1, nearest Crescent | 183,231 |

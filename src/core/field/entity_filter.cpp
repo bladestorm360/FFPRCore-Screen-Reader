@@ -222,7 +222,7 @@ static Categories categories_impl(FilterInput& input) {
         std::vector<size_t> indices;
         for(size_t i=0;i<input.rows.size();++i) {
             check_cancelled(input);
-            const auto& row=input.rows[i];if(!row.available)continue;
+            const auto& row=input.rows[i];if(!row.available||row.kind==Kind::Landmark)continue;
             const int map=row.remote_map?row.remote_map:input.current_map;
             const auto* sm=baked::submap_by_map_id(map);if(!sm)continue;
             baked_route::Cell cell{sm->world?1:row.cell_layer,row.cell_x,row.cell_y};
