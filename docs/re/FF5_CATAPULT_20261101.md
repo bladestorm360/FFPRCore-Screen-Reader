@@ -1,5 +1,61 @@
 # FFV Catapult clue guide
 
+## December 1 airship chooser and Ronka return
+
+The version with the initial takeoff cue announced that ascent was available
+when the upgraded ship opened its flight chooser. The game subsequently
+kept the pilot’s highlighted action in `selectedUp`. The two native choices
+are Fly higher and Land. The reader announces the initial highlight and how
+to reach the other choice. An accepted Up or Down movement reads the newly
+highlighted choice. A repeated selection stays quiet. The game retains
+Confirm, Cancel and terrain eligibility. When the lower arrow is selected,
+the word “Land” announces that choice. The field announcement “Can land”
+continues to reflect the native landing guide.
+
+The native world action enables the two-step controller before `SetAction`
+installs both actions and draws the highlight through `SwitchSelectAction`.
+`OnKeyDown` uses that same method for Up and Down.
+Confirm dispatches the action represented by the resulting selection bit.
+Closing or cancelling disables the controller and clears the callbacks.
+The reader observes these two existing calls for mounted world airship 11.
+It reads the current choice on the native owner thread, keeps no menu
+pointer or cached choice and schedules no repeated reads.
+
+Leaving the exterior uses script 1132, whose world continuation restores
+airship 11. Script 221 ascends again, keeping the recorded launcher and
+cannon victories. At Lix, the owner’s route from (174,47) failed by searching
+for a world exit to map 299. The actual parked airship was at (177,44).
+Storyline now binds to the currently observed upgraded airship on foot.
+When aboard, it explains how to choose and confirm Fly higher. On arrival
+the existing native battle receipts continue to select the remaining action.
+
+After the Soul Cannon, native exterior event 80 moves the party to the
+gangway, map 633. The owner reached (13,4) on that gangway and the route
+to King Tycoon was blocked by the real Level 4 door. On the normal Level 4
+map, entity 58 runs switch script 2029 and hides its own actor and door
+collider 78. The alternate Level 4 copy also sets ScenarioFlag2 slot 182.
+Each copy's last stair arrives at PointIn 11 of its own Level 5, where
+the King uses the same interaction.
+Storyline preserves its King Tycoon objective while routing to the ordinary
+switch. The live gate owns the local decision. When it disappears the
+existing planner takes the stairs to Level 5. This is a single field
+interaction and uses normal Storyline guidance.
+
+The focused Storyline replay passed all six titles. The logged Lix re-entry
+reaches the upgraded airship in six steps. The gangway replay reaches the
+first interior stair in 18 steps. Both Level 4 copies guide to the switch
+and then through their last stair to the King without crossing a side
+return event. The landing fixture verifies the initial highlight, accepted
+selection changes, native close and reopen, and independent terrain speech.
+These are offline checks. The owner confirmed the earlier cannon fight,
+gangway entry and original takeoff cue in the game log.
+
+The focused production build verified 73 resources and the smoke host
+forwarded all 47 exports. Defender found zero matching detections in the
+unchanged 22-file payload. The guarded installer held the update while FFV
+was running. The combined evidence is in
+`build_check/ff5-ronka-return-chooser-20261201`.
+
 ## December 1 Ronka assault and ascent
 
 The owner entered Ronka Ruins on map 299 aboard the fortress airship at

@@ -34,7 +34,8 @@ map_state::Flags flags(int map, int layout, int bridge) {
 Planned route(int map, Cell start, const map_state::Flags& state,
               MapGoal goal, TargetKind kind, bool spinning = false, int vehicle = 1,
               std::shared_ptr<const ActiveRoute> previous = {}, std::optional<Cell> observed_goal = {},
-              std::optional<Cell> parked_goal = {}, std::optional<Cell> parked_on_world1 = {}, int parked_id = 4) {
+              std::optional<Cell> parked_goal = {}, std::optional<Cell> parked_on_world1 = {}, int parked_id = 4,
+              std::span<const int> hidden_actor_ids = {}) {
     ++legs;
     RouteSnapshot snapshot(map_state::Resolver(state, fixture::records));
     snapshot.map_id = map;
@@ -71,7 +72,8 @@ Planned route(int map, Cell start, const map_state::Flags& state,
             if ((id >= 12 && id <= 23) || (id >= 26 && id <= 33) || (id >= 35 && id <= 40)) active = true;
             if (id == 25) active = false;
         }
-        if (!active) continue;
+        if (!active || (original.type == baked::ObjType::Entity &&
+            std::find(hidden_actor_ids.begin(), hidden_actor_ids.end(), original.entity_id()) != hidden_actor_ids.end())) continue;
         const auto object = snapshot.state.effective(*snapshot.submap, original);
         NativeObstacle obstacle;
         obstacle.type = int(object.type);

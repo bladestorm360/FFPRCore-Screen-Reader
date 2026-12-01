@@ -4711,6 +4711,7 @@ struct Planned {
 #include "troia_passages.inl"
 #include "baron_gate.inl"
 #include "pirate_cave_passage.inl"
+#include "ronka_switch.inl"
 #include "magnetic_cavern.inl"
 #include "lunar_whale_landing.inl"
 #include "fire_ship_passages.inl"
@@ -4892,6 +4893,7 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     prepare_troia_passage_prefix(snapshot,result.path);
     prepare_baron_gate_prefix(snapshot,result.path);
     prepare_pirate_cave_prefix(snapshot,result.path);
+    prepare_ronka_switch_prefix(snapshot, result.path);
     prepare_fire_ship_prefix(snapshot, result.path);
     if(snapshot.map_id==1) jachol_return::prepare(snapshot, result.path);
     if (snapshot.map_id == snapshot.goal.map_id && (!result.path.success || result.path.event_on_route))

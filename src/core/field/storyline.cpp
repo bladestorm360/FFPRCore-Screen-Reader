@@ -1,4 +1,5 @@
 #include "storyline.h"
+#include "ff5_flight.h"
 #include "baked_map.h"
 #include <algorithm>
 #include <span>
@@ -205,6 +206,15 @@ std::wstring_view selection_label_key(const Stage& selected, bool spoilers)
 std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int origin_map)
 {
     auto next = objective;
+    if (ff5_ronka_ascent(next.id, origin_map)) {
+        // The native action is on the aircraft, wherever it was parked.
+        // Capture binds this goal to the actual model, with no fixed tile.
+        baked_nav::MapGoal aircraft;
+        aircraft.map_id = origin_map;
+        aircraft.transportation_id = kFf5RonkaAirship;
+        aircraft.storyline = true;
+        return {{std::move(aircraft), Kind::Spot, L"Board the airship."}};
+    }
     // The first puzzle room has a native entry independent of its shelf
     // layout. A route from outside must reach that entry before attempting
     // any of the three objectives beyond the shelves.
@@ -224,6 +234,8 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
         next.kind = Kind::Infer;
         next.object_type = Type::Event;
     }
+    // The lower ruins have a second connected pair of floors with the same King interaction.
+    if (next.id == ff5_id(73) && (origin_map == 646 || origin_map == 647)) next.map = 647;
     // The acquired ship lives on the Overworld. Plan the first leg to the
     // actual town exit so the next request can use the live docked vessel.
     if (objective.id == ObjectiveId::FindCrown && origin_map == 13) {

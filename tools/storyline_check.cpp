@@ -1016,20 +1016,111 @@ void verify_ff5_ronka_assault()
     const auto cannon = ff5_stage(receipts).objective;
     check(cannon && cannon->label == L"Defeat the Soul Cannon",
           "the native reveal advances Storyline to the Soul Cannon");
-    if (cannon) route_from(*cannon, {2,16,16}, 79, {2,16,14});
+    if (cannon) {
+        route_from(*cannon, {2,16,16}, 79, {2,16,14});
+        check(ff5_ronka_ascent(cannon->id, 1) && !ff5_ronka_ascent(cannon->id, 299),
+              "the same cannon receipt needs manual ascent only on the first world map");
+        const auto parked = contacts(*cannon, 1);
+        const bool has_airship = parked.size() == 1 && parked.front().goal.map_id == 1 &&
+            parked.front().goal.transportation_id == 11 && parked.front().instruction == L"Board the airship.";
+        check(has_airship, "the returned player's Storyline binds the upgraded airship by native ID");
+        if (has_airship) {
+            std::copy(receipts.begin(), receipts.end(), state.scenario.begin());
+            state.current_map_id = state.current_area_id = 1;
+            state.scenario[993] = state.scenario[994] = 1;
+            constexpr baked_route::Cell at_lix{1,174,47}, active_airship{1,177,44};
+            const auto& target = parked.front();
+            const auto started = std::chrono::steady_clock::now();
+            const auto plan = exdeath_routes::route(1, at_lix, state, target.goal, target.kind,
+                                                    false, 1, {}, {}, active_airship);
+            const auto elapsed = std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-started).count();
+            check(plan.path.success && plan.path.step_count == 6 && !plan.path.walk_phases.empty() &&
+                  plan.path.walk_phases.back().cells.back() == active_airship,
+                  "the logged return at Lix routes to the exact parked Ronka-capable ship");
+            const auto missing = exdeath_routes::route(1, at_lix, state, target.goal, target.kind,
+                                                       false, 1, {}, {}, {}, active_airship, 6);
+            check(!missing.path.success, "an ordinary airship cannot stand in for the upgraded model");
+            std::printf("Ronka return from Lix: %d steps, %.3f ms offline worker replay\n", plan.path.step_count, elapsed);
+            state.current_map_id = 299;
+            state.current_area_id = 34;
+        }
+    }
 
     receipts[72] = 1;
     const auto ruins = ff5_stage(receipts).objective;
     check(ruins && ruins->map == 305, "after the Soul Cannon, Storyline advances to King Tycoon");
+    check(ruins && ff5_ronka_ascent(ruins->id, 1) && !ff5_ronka_ascent(ruins->id, 633),
+          "after leaving a cleared exterior, ascent still resumes the interior objective");
     if (ruins) {
         route_from(*ruins, {2,16,14}, 80, {2,16,12});
         const auto inside = contacts(*ruins, 633);
         check(inside.size() == 1 && inside.front().goal.map_id == 305,
               "after the entrance transfers from map 299, Storyline resumes the route to King Tycoon");
+        if (inside.size() == 1) {
+            std::copy(receipts.begin(), receipts.end(), state.scenario.begin());
+            const auto& target = inside.front();
+            state.current_map_id = 633;
+            const auto entrance = exdeath_routes::route(633, {1,13,4}, state, target.goal, target.kind);
+            const bool entrance_ok = entrance.path.success && entrance.path.next_map_id == 300 &&
+                                     entrance.path.step_count == 18 && entrance.active &&
+                                     entrance.active->key_approach && entrance.pending.incoming_transition;
+            check(entrance_ok, "the logged gangway arrival uses the native first stair toward the switch");
+            if (!entrance_ok)
+                std::printf("  Ronka entrance: map %d, %d steps, %ls / %ls\n", entrance.path.next_map_id,
+                            entrance.path.step_count, entrance.path.error.c_str(), entrance.path.reason.c_str());
+            // The switch face is at y31 and the walkable approach is from the south.
+            constexpr baked_route::Cell south_of_switch{1,25,33}, switch_face{1,25,32};
+            for (const auto [level_four, king_floor] : {std::pair{304,305}, std::pair{646,647}}) {
+                const auto lower = contacts(*ruins, level_four);
+                check(lower.size() == 1 && lower.front().goal.map_id == king_floor,
+                      "each Level 4 copy selects the King in its own native final room");
+                if (lower.size() != 1) continue;
+                const auto& king_target = lower.front();
+                state.current_map_id = level_four;
+                const auto at_switch = exdeath_routes::route(level_four, south_of_switch, state,
+                                                            king_target.goal, king_target.kind);
+                const auto& switch_phases = at_switch.path.walk_phases;
+                const bool has_face = !switch_phases.empty() && !switch_phases.back().cells.empty();
+                const bool switch_ok = at_switch.path.success && !at_switch.path.next_map_id && has_face &&
+                                       switch_phases.back().cells.back() == switch_face &&
+                                       switch_phases.back().manual_after &&
+                                       switch_phases.back().action_after == L"Examine the switch";
+                check(switch_ok, "the closed Level 4 door offers its own switch and preserves the manual action");
+                if (!switch_ok) {
+                    const auto end = has_face ? switch_phases.back().cells.back() : baked_route::Cell{};
+                    std::printf("  Ronka Level 4 %d: map %d, end %d,%d,%d, %ls / %ls\n", level_four,
+                                at_switch.path.next_map_id, end.layer, end.x, end.y,
+                                at_switch.path.error.c_str(), at_switch.path.reason.c_str());
+                }
+                constexpr int hidden[]{58,78};
+                if (level_four == 646) state.scenario[438] = 1;
+                const auto open = exdeath_routes::route(level_four, south_of_switch, state,
+                                                       king_target.goal, king_target.kind,
+                                                       false, 1, {}, {}, {}, {}, 4, hidden);
+                check(open.path.success && open.path.next_map_id == king_floor && open.active &&
+                      !open.active->key_approach,
+                      "after the switch hides the native blockers, Storyline uses the last stair");
+                state.current_map_id = king_floor;
+                const auto& final_room = *baked::submap_by_map_id(king_floor);
+                auto resolver = map_state::Resolver(state, fixture::records);
+                const auto* lower_arrival = baked_nav::point_in(final_room, 11, resolver);
+                check(lower_arrival != nullptr, "the last stair has an installed arrival at King Tycoon's floor");
+                if (lower_arrival) {
+                    const baked_route::Cell from{lower_arrival->layer, lower_arrival->tx, lower_arrival->ty};
+                    const auto king = exdeath_routes::route(king_floor, from, state,
+                                                           king_target.goal, king_target.kind);
+                    check(king.path.success && !king.path.next_map_id && !king.path.required_trap,
+                          "from the stair arrival, Storyline reaches King Tycoon without taking the return event");
+                }
+            }
+            state.scenario[438] = 0;
+            state.current_map_id = 299;
+        }
     }
 
     receipts[72] = receipts[272] = receipts[269] = 0;
     if (const auto remaining = ff5_stage(receipts).objective) {
+        check(ff5_ronka_ascent(remaining->id, 1), "an unfinished launcher also resumes through ascent");
         route_from(*remaining, arrival, 76, launchers[1]);
     } else check(false, "a single remaining launcher may be defeated in any order");
     receipts[269] = {};

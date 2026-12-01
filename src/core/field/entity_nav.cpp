@@ -162,8 +162,18 @@ void route_to_storyline(bool walking, double requested_at, bool automatic = fals
         actions::run("GameModule.PuzzleGuide");
         return;
     }
+    const int map = current_map_id();
+    if (storyline::ff5_ronka_ascent(objective->id, map)) {
+        const auto vehicle = current_vehicle();
+        if (vehicle.valid && vehicle.id == kFf5RonkaAirship && vehicle.type == 8) {
+            readout::cancel();
+            ffpr::fieldnav::autowalk::cancel();
+            speak(T(L"Press Confirm, choose Fly higher with Up, then press Confirm again."));
+            return;
+        }
+    }
     if (!baked_nav::prepared()) { speak(T(L"Navigation map data unavailable")); return; }
-    auto candidates = storyline::contacts(*objective, current_map_id());
+    auto candidates = storyline::contacts(*objective, map);
     if (candidates.empty()) { speak(T(L"Navigation map data unavailable")); return; }
 
     if (walking) {

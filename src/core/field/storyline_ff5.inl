@@ -233,6 +233,15 @@ Stage ff5_stage(const Ff5Receipts& scenario)
     return {};
 }
 
+bool ff5_ronka_ascent(ObjectiveId objective, int origin_map)
+{
+    // Returning from the exterior retains the battle receipts. Up script 221
+    // can re-enter the exterior until the party leaves this part of the story.
+    return origin_map == 1 &&
+        ((objective >= ff5_id(71) && objective <= ff5_id(73)) ||
+         (objective >= ff5_id(268) && objective <= ff5_id(271)));
+}
+
 bool ff5_library_guide(ObjectiveId objective, int origin_map)
 {
     return ff5_library_objective(objective) &&

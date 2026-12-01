@@ -1,5 +1,15 @@
 # Native FFPR durable memory
 
+**December 1 FFV Ronka return and interior.** Storyline finds the parked
+upgraded airship and explains the Fly higher action. The airship chooser
+reads Land or Fly higher as the native selection changes. After the
+cannon fight, Storyline directs the player to the Level 4 switch and
+continues to King Tycoon after the door opens. Focused offline, smoke and
+exact-payload scan checks passed. The installer is waiting for FFV to close.
+Continue the six-game Ctrl+M and scene catalogs, then the Library route
+and Black Chocobo handoffs in their existing order.
+[Route, chooser and evidence](docs/re/FF5_CATAPULT_20261101.md#december-1-airship-chooser-and-ronka-return).
+
 **December 1 FFV Ronka assault.** Storyline follows the four live launcher
 fights, the revealed Soul Cannon and the scripted fortress entrance. The
 upgraded world airship has a separate takeoff cue for its native Up choice.
