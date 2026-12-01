@@ -1,5 +1,61 @@
 # FFV cave routes, recovery springs, boss actors and job confirmation
 
+## December 1 Storyline after Crescent
+
+The local FFV log at 738625–738710 records the ship's sinking, the
+native return to Crescent, and a one-step exit to the world. The selected
+goal was Lix, map 130, and the world repeatedly returned “No path.” The
+Lix scholar and teacher follow their own scenes and write receipts 56
+and 57. Neither is a prerequisite in the forest initializer or the
+Library entrance script.
+
+The sinking continuation sets receipt 55 and restores Crescent. The
+forest initializer stages the first approach at map 129, event 96. That
+scene reveals the bird and records bank 2 slot 159 (normalized 415).
+The bird at entity 111 starts the native flight and branch back to the
+world, where the black chocobo is mounted and bank 2 slot 108 (364) is
+set. The world entrance at entity 32 starts the Library return scene,
+whose continuation sets 58. A recorded Library visit retires both forest
+objectives, including when the party reached the Library independently.
+Existing navigation goals and baked travel own every leg. The two Lix
+conversations remain ordinary NPC interactions.
+
+The finite route checkpoint covers the town exit, the on-foot world
+arrival and forest entrance, the approach and later NPC interaction,
+and the mounted world route to the Library entrance. The completed
+Library scene then leads to the Sandworm. The check uses the production
+Storyline selector, real baked maps and route worker, with native phase
+receipts supplied by the fixture. Gameplay confirmation is separate.
+
+## December 1 Crescent Minstrel
+
+The live log at 738959–738970 gives an item reward as the name of the
+walking NPC in the Minstrel's House. The exact match is map 125, entity
+14 and script 495. The asset master resolves 59 to `mo_ff5_n124_c00`.
+The installed default sprite shows a violet-blue head covering, bright
+green shoulder trim and brown boots. The game calls this room the
+Minstrel's House, and the actor listens to the piano and offers different
+songs as the party's proficiency changes. The exact navigation identity
+now reads “Minstrel” in English, with the role available in all 12
+locales. The live and remote label paths share this translation.
+
+### December 1 delivery
+
+The six Storyline replays and NPC audits passed. The FFV replay binds
+150 objectives, and the existing story contacts check passed 75
+assertions over 57 route legs. The 12-locale NPC audit checked 15,756
+FFV labels and the exact Minstrel branches. The build verified 73
+resources and found zero missing across 9,337 native names. The
+isolated DLL host resolved all 47 exports. Defender reported no threats
+on the 22 exact scanned files. Windows denied the exclusion query and
+no signing certificate was available. All 22 installed files matched
+the scan, and 138 protected states across the six installations matched
+their preflight values. The FFV DLL SHA-256 is
+`f787a7ca3e8f41168ef633df01c5548649576ae5e3381dba55806cecb7f8e8a1`.
+Recovery builds from the preceding source `9696a4290aefd8fa878ae80a9d37d36744924054`.
+Receipts are in `build_check/crescent-storyline-20261201/`. Source, smoke
+and route replay are complete. Gameplay confirmation remains pending.
+
 ## November 30 Castle Tycoon courtyard doorway
 
 The FFV log at 664735.015–664735.031 and 664780.453–664780.468

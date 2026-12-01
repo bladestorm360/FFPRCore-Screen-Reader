@@ -87,9 +87,12 @@ constexpr std::array kFirstWorld{
     ff5_contact(53, L"Board the repaired Fire-Powered Ship", 250, 27),
     ff5_event(54, L"Approach the harbor in Crescent", 123, 209),
     ff5_event(55, L"Investigate the sinking ship in Crescent", 123, 44),
-    ff5_contact(56, L"Ask the scholar about black chocobos", 130, 21, Type::NPC, Kind::Interact, 58),
-    ff5_contact(57, L"Speak to the teacher in the village", 131, 3, Type::NPC, Kind::Interact, 58),
-    ff5_contact(58, L"Meet the black chocobo in the forest", 129, 111),
+    // The Lix conversations are optional. The forest approach reveals the
+    // chocobo, and speaking to it records the mount in the world continuation.
+    // Entering the Library without the bird can retire both forest contacts.
+    ff5_event(415, L"Meet the black chocobo in the forest", 129, 96, 58),
+    ff5_contact(364, L"Speak to the black chocobo", 129, 111, Type::NPC, Kind::Interact, 58),
+    ff5_event(58, L"Return to the library.", 1, 32),
     ff5_event(59, L"Defeat the Sandworm and cross the desert", 286, 65),
     ff5_event(60, L"Enter Gohn", 287, 5),
     ff5_warp(61, L"Follow King Tycoon through Gohn", 287, 10),

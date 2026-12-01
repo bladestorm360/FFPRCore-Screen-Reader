@@ -3597,19 +3597,19 @@
     "zhc": "弹钢琴",
     "zht": "彈鋼琴"
   },
-  "sc_e_0198:『たいりょくのうた』入手": {
-    "de": "Das „Lied der Vitalität\" erhalten",
-    "en": "Obtain the \"Song of Vitality\"",
-    "es": "Obtener la \"Canción de la vitalidad\"",
-    "fr": "Obtenir le « Chant de vitalité »",
-    "it": "Ottenere il \"Canto della vitalità\"",
-    "ja": "sc_e_0198:『たいりょくのうた』入手",
-    "ko": "'체력의 노래' 입수",
-    "pt": "Obter a \"Canção da vitalidade\"",
-    "ru": "Получение «Песни жизненной силы»",
-    "th": "ได้รับ \"เพลงแห่งพลังชีวิต\"",
-    "zhc": "获得\"体力之歌\"",
-    "zht": "獲得「體力之歌」"
+  "@actor/125/14/sc_e_0198:『たいりょくのうた』入手": {
+    "de": "Barde",
+    "en": "Minstrel",
+    "es": "Bardo",
+    "fr": "Ménestrel",
+    "it": "Menestrello",
+    "ja": "吟遊詩人",
+    "ko": "음유시인",
+    "pt": "Menestrel",
+    "ru": "Менестрель",
+    "th": "นักขับลำนำ",
+    "zhc": "吟游诗人",
+    "zht": "吟遊詩人"
   },
   "sc_e_0202:チョコボに乗る": {
     "de": "Das Chocobo besteigen",

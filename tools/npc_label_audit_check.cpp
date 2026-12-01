@@ -52,6 +52,23 @@ int main(int argc, char** argv)
         std::puts("FAIL dictionary load"); return 1;
     }
     field::prepare_entity_translations();
+    if (game == "ff5") {
+        constexpr auto raw = L"sc_e_0198:『たいりょくのうた』入手";
+        const auto* entry = fixture::dictionary.get(std::wstring(L"@actor/125/14/") + raw);
+        for (const auto* locale : {L"en", L"ja", L"fr", L"it", L"de", L"es", L"ko", L"zht", L"zhc", L"ru", L"th", L"pt"}) {
+            fixture::language = locale;
+            const auto* expected = entry ? entry->get(locale) : nullptr;
+            const auto live = field::npc_display_label(field::translate_entity_name_for_actor(raw, 125, 14));
+            const auto remote = field::npc_display_label_snapshot(field::translate_entity_name_snapshot(raw, 125, 14));
+            if (!expected || expected->s.empty() || live.base != expected->s || remote.base != expected->s ||
+                field::translate_entity_name_for_actor(raw, 125, 13) == expected->s ||
+                (fixture::language == L"en" && live.base != L"Minstrel")) {
+                std::puts("FAIL Crescent Minstrel live/remote role and locale");
+                return 1;
+            }
+        }
+        fixture::language = L"en";
+    }
     if (game == "ff4") {
         constexpr auto blue_eight = L"ネミングウェイ（青）⑧※会話にSEあり";
         constexpr auto blue_nine = L"ネミングウェイ（青）⑨※会話にSEあり";

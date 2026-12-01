@@ -1,5 +1,13 @@
 # Native FFPR durable memory
 
+**December 1 active order.** FFV Storyline and Minstrel fixes passed
+offline checks and are installed in FFV. Resume the Crescent quake
+visual cues, then all-six map descriptions at the installed-art
+inventory. Ctrl+M is the map description command. Shift+M toggles the
+map exit filter.
+[Map scope](docs/re/VISUAL_DESCRIPTIONS_20261119.md#planned-ctrlm-map-descriptions)
+and [Crescent verification](docs/re/FF5_EVENT_CONTACTS_20261106.md#december-1-storyline-after-crescent).
+
 **November 30 FFV Auto-interact.** Selected actors and required controls
 use the native field Confirm and event queue at the settled stance.
 [Exact target and action verification](docs/re/AUTOWALK.md#november-30-ffv-field-confirm).

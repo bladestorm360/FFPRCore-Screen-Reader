@@ -823,9 +823,65 @@ void verify_ff5_karnak_resume()
           "After Mid, Storyline returns to its ordinary route to Cid");
 }
 
+void verify_ff5_crescent_resume()
+{
+    Ff5Receipts receipts;
+    receipts.fill(0);
+    std::fill_n(receipts.begin(), 56, 1);
+    for (const int receipt : {417, 418, 419, 423, 424, 425, 426, 427}) receipts[receipt] = 1;
+
+    auto state = progress_at({}, 123);
+    const auto plan = [&](int map, baked_route::Cell start, int vehicle = 1) {
+        const auto objective = ff5_stage(receipts).objective;
+        if (!objective) return exdeath_routes::Planned{};
+        const auto targets = contacts(*objective, map);
+        if (targets.size() != 1) return exdeath_routes::Planned{};
+        state.current_map_id = map;
+        state.current_area_id = map == 123 ? 31 : (map == 129 ? 32 : 1);
+        std::copy(receipts.begin(), receipts.end(), state.scenario.begin());
+        const auto& target = targets.front();
+        return exdeath_routes::route(map, start, state, target.goal, target.kind, false, vehicle);
+    };
+    const auto approach = ff5_stage(receipts).objective;
+    check(approach && approach->map == 129 && approach->contacts[0] == 96,
+          "the sinking receipt selects the forest approach without visiting Lix");
+    const auto town = plan(123, {1,24,43});
+    check(town.path.success && town.path.next_map_id == 1 && town.pending.incoming_transition &&
+          town.pending.incoming_transition->arrival.x == 216 && town.pending.incoming_transition->arrival.y == 202,
+          "the post-sinking route leaves Crescent at the native world arrival");
+    const auto world = plan(1, {1,216,202});
+    check(world.path.success && world.path.next_map_id == 129 && world.pending.incoming_transition &&
+          world.pending.incoming_transition->entry == baked_route::Cell{1,212,209},
+          "walking from Crescent reaches the forest entrance on the same island");
+    if (world.pending.incoming_transition) {
+        const auto forest = plan(129, world.pending.incoming_transition->arrival);
+        check(forest.path.success && !forest.path.next_map_id,
+              "the forest arrival routes to the automated approach event");
+    }
+
+    receipts[415] = 1;
+    const auto talk = ff5_stage(receipts).objective;
+    check(talk && talk->map == 129 && talk->contacts[0] == 111 && plan(129, {1,17,24}).path.success,
+          "the approach scene reveals a separate, reachable chocobo interaction");
+    receipts[364] = 1;
+    const auto library = ff5_stage(receipts).objective;
+    const auto flight = plan(1, {1,212,209}, 5);
+    if (!flight.path.success) std::printf("Crescent to Library: %ls / %ls\n",
+        flight.path.reason.c_str(), flight.path.error.c_str());
+    check(library && library->map == 1 && library->contacts[0] == 32 && flight.path.success,
+          "the mounted return leads to the world entrance that triggers the Library scene");
+
+    receipts[58] = 1;
+    receipts[415] = receipts[364] = 0;
+    const auto onward = ff5_stage(receipts).objective;
+    check(onward && onward->map == 286 && onward->contacts[0] == 65,
+          "the Library scene advances to the Sandworm even if the forest was bypassed");
+}
+
 int verify_ff5()
 {
     verify_ff5_karnak_resume();
+    verify_ff5_crescent_resume();
     Ff5Receipts fleet;
     fleet.fill(1);
     fleet[105] = fleet[107] = fleet[125] = fleet[153] = fleet[161] = 0;
