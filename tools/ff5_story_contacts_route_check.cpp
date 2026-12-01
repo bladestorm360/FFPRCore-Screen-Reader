@@ -160,8 +160,71 @@ void verify_meteorite_journey()
     check(parked.success && parked.next_map_id == 249, "A far-side parked Wind Drake can be approached on foot through the meteorites");
 }
 
+void verify_gohn_approach()
+{
+    auto flags = exdeath_routes::flags(1, 0, 0);
+    flags.current_area_id = 1;
+    for (int receipt : {6,12,13,23,37,38,40,47,53,54,55,58,59,989,990,991,992})
+        flags.scenario[receipt] = 1;
+
+    const Cell from{1,54,131}; // Native south PointIn 15 and the owner's logged position.
+    const auto& entrance = object(1,133);
+    const Cell mouth{1,64,162};
+    check(entrance.type == baked::ObjType::GotoMap && entrance.a == 287 &&
+          entrance.tx == mouth.x && entrance.ty == mouth.y && active(flags,133),
+          "the original Gohn entrance is active after the south desert exit");
+    const MapGoal gate{1,mouth,false,{},0,133,baked::object_identifier(entrance)};
+    const auto listed = route(1,from,flags,gate,TargetKind::Transition);
+    const auto ends_at = [](const Planned& result, Cell end) {
+        return result.path.success && !result.path.required_trap && result.path.reason.empty() &&
+            !result.path.walk_phases.empty() && !result.path.walk_phases.back().cells.empty() &&
+            result.path.walk_phases.back().cells.back() == end;
+    };
+    check(ends_at(listed,mouth), "the Map Exits route reaches Gohn from the logged world tile");
+
+    const auto& sighting = object(287,5);
+    MapGoal storyline{287,{sighting.layer,sighting.tx,sighting.ty},false,{},0,5,
+                      baked::object_identifier(sighting)};
+    storyline.storyline = true;
+    const auto cross = route(1,from,flags,storyline,TargetKind::Infer);
+    const auto& transfer = cross.pending.incoming_transition;
+    check(ends_at(cross,mouth) && cross.path.next_map_id == 287 && transfer &&
+          transfer->destination == 287 && cross.pending.goal.entity_id == 5,
+          "the Storyline route enters the real Gohn door and retains the first story contact");
+    if (transfer && transfer->destination == 287) {
+        flags.current_map_id = 287;
+        flags.current_area_id = 37;
+        const auto local = route(287,transfer->arrival,flags,storyline,TargetKind::Infer);
+        check(ends_at(local,storyline.cell), "from Gohn's native entrance, guidance continues to the first event");
+    }
+    std::printf("Gohn approach: Map Exits %d steps, Storyline %d steps, next map %d, %ls\n",
+                listed.path.step_count,cross.path.step_count,cross.path.next_map_id,
+                cross.path.full_description.c_str());
+
+    flags.current_map_id = flags.current_area_id = 1;
+    const auto terrain = [&] {
+        baked_route::Request request;
+        request.submap = baked::submap_by_map_id(1);
+        const map_state::Resolver resolver(flags, fixture::records);
+        apply_ff5_world_terrain(request, &resolver);
+        const auto& grid = baked::grids(*request.submap);
+        const auto at = [&](int x, int y) { return baked_route::terrain_at(request,grid,x,y); };
+        return std::array{at(64,162),at(62,162),at(60,159)}; // Raw 34, 40, and 41.
+    };
+    check(terrain() == std::array{2,6,19}, "Gohn's doorway and adjacent ground match the native pre-rise terrain");
+    flags.scenario[66] = flags.scenario[993] = flags.scenario[994] = 1;
+    check(!active(flags,133) && terrain() == std::array{15,15,6},
+          "Ronka's rise removes the Gohn entrance and changes the surrounding ground");
+    flags.scenario[995] = 1;
+    check(terrain() == std::array{15,20,15}, "the meteorite state uses the final native terrain");
+    flags.scenario[993].reset();
+    flags.scenario[995].reset();
+    check(terrain() == std::array{34,40,41}, "unknown scene flags do not open changed terrain");
+}
+
 int verify() {
     verify_meteorite_journey();
+    verify_gohn_approach();
     auto walse = exdeath_routes::flags(1,0,0);
     walse.current_area_id = 1;
     verify_walse_inventory(walse);

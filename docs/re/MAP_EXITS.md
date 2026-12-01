@@ -224,6 +224,47 @@ The selected directions and browse result now give “Requires Ship” when
 the permitted ship cannot reach the entry. The native entrance still
 accepts Ship 2. [Ship transition evidence](TORNA_WORLD_EVENTS_20261029.md).
 
+### December 1 route from the desert to Gohn
+
+The owner's FFV log shows the Desert of Shifting Sands south exit taking the
+party to World Map (54,131), the native PointIn 15. Storyline's next contact
+was the first sighting in Gohn, map 287 event 5 (36,47). Both the request
+for that contact and directions to Gohn's Map Exits entry failed. The
+world already provides the town's entrance as GotoMap 133 at (64,162).
+
+That entrance carries raw foot ID 34. Its approaches run across other
+story-dependent IDs. They had no route conversion, which excluded the
+entrance from the goal cells and prevented the cross-map proof. The
+installed FFV world-1 MapFootAttribute table resolves 33–39 by the
+Ronka rise receipt 993. The two adjacent foot IDs 40 and 41 each have
+three states bounded by 994, 995 and 1023. The route request now mirrors
+these rows and the existing transportation-group permission check. The
+native initializer governs Gohn's entrance through story flag 66. The
+change uses the existing copied state and does not add a world entry,
+override native collisions or keep an obsolete entrance active.
+
+The focused story-contact fixture replays the owner's exact world tile,
+independent requests for Map Exits and Storyline, and the first contact
+from the town's arrival. It covers the changed terrain, meteorite
+phase and unknown flags. The pre-change run reproduced both reported
+failures. The corrected planner finds a 43-step walking route for
+both requests and continues to the first event from the native arrival.
+The focused story-contact check passes 83 assertions across 60 route
+legs. The browse check also retains the six direct routes and the verified
+FFV Black Chocobo and airship landings. The owner log excerpt, normalized
+map coordinates and installed terrain-table read are in the sibling
+`tools/map_descriptions_20261201` workspace.
+[Gohn's native city sequence](FF5_GOHN_20261105.md).
+
+The focused delivery included the production DLL and smoke host, story
+contacts and browse checks. It verified 73 resources and all 47 HID
+exports. Defender scanned the exact 22-file candidate with zero matching
+detections and stable bytes. Defender's exclusion query was unavailable
+and no local signing certificate was present. FFV's installed DLL matches
+SHA-256 `20e8b3d9278d97695f97db7b1d224f6d33750e2ba94d7ee702c5818f24f3d9c1`.
+All 138 protected file states matched. Reports and resource receipts are
+in `build_check/ff5-gohn-20261201`. Gameplay and audible response are pending.
+
 ## Straight-line bearing for story-gated targets
 
 The current entity announcement adds the approximate geometric distance and
