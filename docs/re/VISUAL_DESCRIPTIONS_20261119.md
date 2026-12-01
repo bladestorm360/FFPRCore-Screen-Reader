@@ -95,11 +95,12 @@ FFVI also has English drafts for all 631 identities. They cover the towns,
 the Phantom Train, the Floating Continent, Zozo, the Phoenix Cave,
 Dreamscape rooms, Kefka's Tower, and the remaining distinct maps.
 Identical prose is used only where the reviewed rooms share its visible
-features. The checker confirms 2,380 drafted identities and 398 in all 12
+features. The checker confirms 2,380 drafted identities and 413 in all 12
 languages. FFI's 120 map entries and two world landmark states pass assembly
-and round-trip validation. FFII has 157 of 338 entries in all 12 languages.
-These include the distinct views of Paloom and Poft, the early Altair and
-Gatrea interiors, and the Castle Fynn basements. The exact installed message
+and round-trip validation. FFII has 172 of 338 entries in all 12 languages.
+The opening set through Paloom's interiors and Poft's exterior is complete.
+It includes the distinct later views of Paloom and Poft, the Altair and
+Gatrea interiors, and Castle Fynn. The exact installed message
 names were checked for Onrac, Lufenia and Mirage Tower in FFI, and for ten FFII
 towns and castles across the first world. The remaining titles include
 localized matching rooms and ship interiors. Production remains gated on
