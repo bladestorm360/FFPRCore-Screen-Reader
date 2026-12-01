@@ -2970,9 +2970,14 @@
     "id": 198,
     "raw": "カタパルトに入る",
     "type": 21,
-    "label": "Vehicle interaction",
-    "reason": "native vehicle action type",
-    "trap_hint": false
+    "label": "Catapult Hangar",
+    "reason": "reviewed physical map/script occurrence",
+    "trap_hint": false,
+    "identity_evidence": {
+      "editor_gid": 998,
+      "script": "sc_10010_to_20231_7",
+      "message_keys": []
+    }
   },
   {
     "submap": "Map_10010",
@@ -2980,9 +2985,14 @@
     "id": 493,
     "raw": "カタパルトに入る",
     "type": 21,
-    "label": "Vehicle interaction",
-    "reason": "native vehicle action type",
-    "trap_hint": false
+    "label": "Catapult Hangar",
+    "reason": "reviewed physical interaction subject copies",
+    "trap_hint": false,
+    "identity_evidence": {
+      "editor_gid": 998,
+      "script": "sc_10010_to_20231_7",
+      "message_keys": []
+    }
   },
   {
     "submap": "Map_10010",
@@ -2990,9 +3000,14 @@
     "id": 494,
     "raw": "カタパルトに入る",
     "type": 21,
-    "label": "Vehicle interaction",
-    "reason": "native vehicle action type",
-    "trap_hint": false
+    "label": "Catapult Hangar",
+    "reason": "reviewed physical interaction subject copies",
+    "trap_hint": false,
+    "identity_evidence": {
+      "editor_gid": 998,
+      "script": "sc_10010_to_20231_7",
+      "message_keys": []
+    }
   },
   {
     "submap": "Map_10010",
@@ -3000,9 +3015,14 @@
     "id": 495,
     "raw": "カタパルトに入る",
     "type": 21,
-    "label": "Vehicle interaction",
-    "reason": "native vehicle action type",
-    "trap_hint": false
+    "label": "Catapult Hangar",
+    "reason": "reviewed physical interaction subject copies",
+    "trap_hint": false,
+    "identity_evidence": {
+      "editor_gid": 998,
+      "script": "sc_10010_to_20231_7",
+      "message_keys": []
+    }
   },
   {
     "submap": "Map_10010",
@@ -3010,9 +3030,14 @@
     "id": 496,
     "raw": "カタパルトに入る",
     "type": 21,
-    "label": "Vehicle interaction",
-    "reason": "native vehicle action type",
-    "trap_hint": false
+    "label": "Catapult Hangar",
+    "reason": "reviewed physical interaction subject copies",
+    "trap_hint": false,
+    "identity_evidence": {
+      "editor_gid": 998,
+      "script": "sc_10010_to_20231_7",
+      "message_keys": []
+    }
   },
   {
     "submap": "Map_10010",
@@ -3020,9 +3045,14 @@
     "id": 497,
     "raw": "カタパルトに入る",
     "type": 21,
-    "label": "Vehicle interaction",
-    "reason": "native vehicle action type",
-    "trap_hint": false
+    "label": "Catapult Hangar",
+    "reason": "reviewed physical interaction subject copies",
+    "trap_hint": false,
+    "identity_evidence": {
+      "editor_gid": 998,
+      "script": "sc_10010_to_20231_7",
+      "message_keys": []
+    }
   },
   {
     "submap": "Map_10010",
@@ -3030,9 +3060,14 @@
     "id": 498,
     "raw": "カタパルトに入る",
     "type": 21,
-    "label": "Vehicle interaction",
-    "reason": "native vehicle action type",
-    "trap_hint": false
+    "label": "Catapult Hangar",
+    "reason": "reviewed physical interaction subject copies",
+    "trap_hint": false,
+    "identity_evidence": {
+      "editor_gid": 998,
+      "script": "sc_10010_to_20231_7",
+      "message_keys": []
+    }
   },
   {
     "submap": "Map_10010",
@@ -3040,9 +3075,14 @@
     "id": 499,
     "raw": "カタパルトに入る",
     "type": 21,
-    "label": "Vehicle interaction",
-    "reason": "native vehicle action type",
-    "trap_hint": false
+    "label": "Catapult Hangar",
+    "reason": "reviewed physical interaction subject copies",
+    "trap_hint": false,
+    "identity_evidence": {
+      "editor_gid": 998,
+      "script": "sc_10010_to_20231_7",
+      "message_keys": []
+    }
   },
   {
     "submap": "Map_10010",
@@ -3050,9 +3090,14 @@
     "id": 500,
     "raw": "カタパルトに入る",
     "type": 21,
-    "label": "Vehicle interaction",
-    "reason": "native vehicle action type",
-    "trap_hint": false
+    "label": "Catapult Hangar",
+    "reason": "reviewed physical interaction subject copies",
+    "trap_hint": false,
+    "identity_evidence": {
+      "editor_gid": 998,
+      "script": "sc_10010_to_20231_7",
+      "message_keys": []
+    }
   },
   {
     "submap": "Map_10010",
@@ -4711,9 +4756,14 @@
     "id": 118,
     "raw": "カタパルトに入る",
     "type": 21,
-    "label": "Vehicle interaction",
-    "reason": "native vehicle action type",
-    "trap_hint": false
+    "label": "Catapult Hangar",
+    "reason": "reviewed physical map/script occurrence",
+    "trap_hint": false,
+    "identity_evidence": {
+      "editor_gid": 998,
+      "script": "sc_10040_to_20231_7",
+      "message_keys": []
+    }
   },
   {
     "submap": "Map_10040",
@@ -4721,9 +4771,14 @@
     "id": 474,
     "raw": "カタパルトに入る",
     "type": 21,
-    "label": "Vehicle interaction",
-    "reason": "native vehicle action type",
-    "trap_hint": false
+    "label": "Catapult Hangar",
+    "reason": "reviewed physical interaction subject copies",
+    "trap_hint": false,
+    "identity_evidence": {
+      "editor_gid": 998,
+      "script": "sc_10040_to_20231_7",
+      "message_keys": []
+    }
   },
   {
     "submap": "Map_10040",
@@ -4731,9 +4786,14 @@
     "id": 475,
     "raw": "カタパルトに入る",
     "type": 21,
-    "label": "Vehicle interaction",
-    "reason": "native vehicle action type",
-    "trap_hint": false
+    "label": "Catapult Hangar",
+    "reason": "reviewed physical interaction subject copies",
+    "trap_hint": false,
+    "identity_evidence": {
+      "editor_gid": 998,
+      "script": "sc_10040_to_20231_7",
+      "message_keys": []
+    }
   },
   {
     "submap": "Map_10040",
@@ -4741,9 +4801,14 @@
     "id": 476,
     "raw": "カタパルトに入る",
     "type": 21,
-    "label": "Vehicle interaction",
-    "reason": "native vehicle action type",
-    "trap_hint": false
+    "label": "Catapult Hangar",
+    "reason": "reviewed physical interaction subject copies",
+    "trap_hint": false,
+    "identity_evidence": {
+      "editor_gid": 998,
+      "script": "sc_10040_to_20231_7",
+      "message_keys": []
+    }
   },
   {
     "submap": "Map_10040",
@@ -4751,9 +4816,14 @@
     "id": 477,
     "raw": "カタパルトに入る",
     "type": 21,
-    "label": "Vehicle interaction",
-    "reason": "native vehicle action type",
-    "trap_hint": false
+    "label": "Catapult Hangar",
+    "reason": "reviewed physical interaction subject copies",
+    "trap_hint": false,
+    "identity_evidence": {
+      "editor_gid": 998,
+      "script": "sc_10040_to_20231_7",
+      "message_keys": []
+    }
   },
   {
     "submap": "Map_10040",
@@ -4761,9 +4831,14 @@
     "id": 478,
     "raw": "カタパルトに入る",
     "type": 21,
-    "label": "Vehicle interaction",
-    "reason": "native vehicle action type",
-    "trap_hint": false
+    "label": "Catapult Hangar",
+    "reason": "reviewed physical interaction subject copies",
+    "trap_hint": false,
+    "identity_evidence": {
+      "editor_gid": 998,
+      "script": "sc_10040_to_20231_7",
+      "message_keys": []
+    }
   },
   {
     "submap": "Map_10040",
@@ -4771,9 +4846,14 @@
     "id": 479,
     "raw": "カタパルトに入る",
     "type": 21,
-    "label": "Vehicle interaction",
-    "reason": "native vehicle action type",
-    "trap_hint": false
+    "label": "Catapult Hangar",
+    "reason": "reviewed physical interaction subject copies",
+    "trap_hint": false,
+    "identity_evidence": {
+      "editor_gid": 998,
+      "script": "sc_10040_to_20231_7",
+      "message_keys": []
+    }
   },
   {
     "submap": "Map_10040",
@@ -4781,9 +4861,14 @@
     "id": 480,
     "raw": "カタパルトに入る",
     "type": 21,
-    "label": "Vehicle interaction",
-    "reason": "native vehicle action type",
-    "trap_hint": false
+    "label": "Catapult Hangar",
+    "reason": "reviewed physical interaction subject copies",
+    "trap_hint": false,
+    "identity_evidence": {
+      "editor_gid": 998,
+      "script": "sc_10040_to_20231_7",
+      "message_keys": []
+    }
   },
   {
     "submap": "Map_10040",
@@ -4791,9 +4876,14 @@
     "id": 481,
     "raw": "カタパルトに入る",
     "type": 21,
-    "label": "Vehicle interaction",
-    "reason": "native vehicle action type",
-    "trap_hint": false
+    "label": "Catapult Hangar",
+    "reason": "reviewed physical interaction subject copies",
+    "trap_hint": false,
+    "identity_evidence": {
+      "editor_gid": 998,
+      "script": "sc_10040_to_20231_7",
+      "message_keys": []
+    }
   },
   {
     "submap": "Map_10040",
@@ -13016,9 +13106,14 @@
     "id": 19,
     "raw": "sc_e_0146:シドを助ける",
     "type": 2,
-    "label": "Scene trigger",
-    "reason": "script action; outcome withheld",
-    "trap_hint": false
+    "label": "Passage",
+    "reason": "all three branches first leave for the same Catapult Passage arrival, with an optional story continuation there",
+    "trap_hint": false,
+    "identity_evidence": {
+      "editor_gid": 998,
+      "script": "sc_e_0146",
+      "message_keys": []
+    }
   },
   {
     "submap": "Map_20231_3",
@@ -13051,9 +13146,14 @@
     "id": 18,
     "raw": "sc_e_0146:シドを助ける",
     "type": 2,
-    "label": "Scene trigger",
-    "reason": "script action; outcome withheld",
-    "trap_hint": false
+    "label": "Passage",
+    "reason": "alternate entity placement shares the three verified branches to Catapult Passage",
+    "trap_hint": false,
+    "identity_evidence": {
+      "editor_gid": 998,
+      "script": "sc_e_0146",
+      "message_keys": []
+    }
   },
   {
     "submap": "Map_20231_4",
@@ -13308,9 +13408,14 @@
     "id": 17,
     "raw": "格納庫",
     "type": 2,
-    "label": "Scene trigger",
-    "reason": "script action; outcome withheld",
-    "trap_hint": false
+    "label": "Passage",
+    "reason": "all three branches first reach the same hangar arrival, including the first-airship scene",
+    "trap_hint": false,
+    "identity_evidence": {
+      "editor_gid": 998,
+      "script": "sc_e_0065",
+      "message_keys": []
+    }
   },
   {
     "submap": "Map_20231_7",
@@ -13318,7 +13423,7 @@
     "id": 44,
     "raw": "ワールドマップ",
     "type": 5,
-    "label": "Exit",
+    "label": "Airship",
     "reason": "reviewed physical map/script occurrence",
     "trap_hint": false,
     "identity_evidence": {

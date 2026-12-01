@@ -4,6 +4,7 @@
 #define main retained_contextual_scanner_main
 #include "entity_scanner_check.cpp"
 #undef main
+#include "../src/core/field/target_kind.h"
 int main(int argc,char** argv){
  using namespace field;
  const bool before=argc>1&&std::strcmp(argv[1],"--before")==0;
@@ -87,6 +88,47 @@ int main(int argc,char** argv){
   }
  }
  const auto ff5=read("data/ff5/maps.bin");if(!baked::load(ff5.data(),ff5.size()))return 2;
+ if(!json::parse(read("data/ff5/eventlabels.json"),fixture::event_metadata))return 2;
+ fixture::selected_game=game::Id::FF5;
+ int hangar_pads=0;
+ for(int map:{1,19}) {
+  fixture::map=map;
+  const auto& grid=baked::grids(*baked::submap_by_map_id(map));
+  for(const auto& pad:grid.objects) {
+   if(pad.type!=baked::ObjType::TransportationEventAction ||
+      baked::object_identifier(pad)!=L"カタパルトに入る")continue;
+   fixture::talk.id=pad.entity_id();fixture::talk.name=baked::object_identifier(pad);
+   fixture::talk.action=2;fixture::talk.script=map==1?1035:1156;
+   fixture::captured_object_type=int(pad.type);fixture::pose={float(pad.tx),float(pad.ty),0};
+   const auto native=convert(&fixture::object);
+   expect(native&&native->kind==Kind::Event&&native->category()==Category::Events&&
+          native->name==L"Catapult Hangar","Catapult aircraft-only contacts speak the hangar under Events");
+   baked_nav::RemoteObject remote;remote.map_id=map;remote.type=pad.type;
+   remote.entity_id=pad.entity_id();remote.raw_name=fixture::talk.name;remote.event_type=L"Event";
+   remote.cell={pad.layer,pad.tx,pad.ty};
+   RemoteBuilder builder({remote});builder.step();const auto published=build_remote(builder.input);
+   expect(published.size()==1&&published[0]->category()==Category::Events&&
+          published[0]->name==L"Catapult Hangar","other-floor publication uses the same hangar label");
+   ++hangar_pads;
+  }
+ }
+ expect(hangar_pads==18,"all nine Catapult entrance contacts in each of the two worlds are covered");
+ fixture::map=296;fixture::talk.id=44;fixture::talk.name=L"ワールドマップ";
+ fixture::talk.script=1107;fixture::talk.action=2;fixture::pose={35,5,0};
+ fixture::captured_object_type=5;fixture::manual_object=true;
+ fixture::captured_class="FieldMapObjectDefault";fixture::captured_go_name=L"FieldMapObjectDefault";
+ const auto airship=convert(&fixture::object);
+ const auto manual_airship=[](const EntityPtr& row) {
+  return row&&row->name==L"Airship"&&row->category()==Category::Vehicles&&
+      row->kind==Kind::Event&&row->transportation_id==0&&
+      navigation_target_kind(row->kind,row->category())==TargetKind::Interact;
+ };
+ expect(manual_airship(airship),"the live hangar launch control is Airship under Vehicles and routes to manual interaction");
+ baked_nav::RemoteObject control;control.map_id=296;control.type=baked::ObjType::Entity;control.entity_id=44;
+ control.event_type=L"Interactive Object";control.raw_name=fixture::talk.name;control.cell={1,35,5};
+ RemoteBuilder control_builder({control});control_builder.step();const auto remote_airship=build_remote(control_builder.input);
+ expect(remote_airship.size()==1&&manual_airship(remote_airship[0]),"the remote Airship row keeps its manual activation");
+ fixture::manual_object=false;
  fixture::selected_game=game::Id::FF5;fixture::map=g_last_scanned_map_id=1;
  fixture::filter_mode=ui::prefs::kFilterCurrentMap;
  fixture::pose={32,0,0};g_view_origin=Vec3{0,0,0};

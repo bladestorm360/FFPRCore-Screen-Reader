@@ -2813,6 +2813,20 @@
     "th": "เรือเหาะ",
     "pt": "Navio Voador"
   },
+  "Catapult Hangar": {
+    "en": "Catapult Hangar",
+    "ja": "カタパルト格納庫",
+    "fr": "Hangar du vaisseau",
+    "it": "Hangar della Catapulta",
+    "de": "Luftschiffhangar",
+    "es": "Hangar de la Catapulta",
+    "ko": "캐터펄트 격납고",
+    "zht": "發射台機庫",
+    "zhc": "发射台机库",
+    "ru": "Ангар Катапульты",
+    "th": "โรงเก็บยานของคาตาพัลท์",
+    "pt": "Hangar da Catapulta"
+  },
   "Accessory": {
     "en": "Accessory",
     "ja": "アクセサリー",

@@ -1,11 +1,31 @@
 # Native FFPR durable memory
 
+**December 1 FFV Storyline return after Gohn.** From the world map,
+Storyline leads to the Catapult Hangar's aircraft landing pad, then to
+the actual conversation after arrival. The focused replay covers the
+logged airborne position, parked airship outside Jachol, native hangar
+arrival, and both merged-world craft variants. The combined Catapult
+and Storyline DLL is installed and hash-verified in FFV. Gameplay
+confirmation is pending. Resume the Catapult urn and switch cues, the
+older man's appearances and the town destruction in the Ctrl+M
+map-description worktree. The Library and vehicle handoffs retain their
+existing places in the queue.
+[Route and local verification](docs/re/FF5_CATAPULT_20261101.md#return-after-gohns-destruction).
+
+**December 1 FFV Catapult navigation.** Living Quarters and the hangar
+use their actual scripted Map Exits. Both worlds use Catapult Hangar
+for the aircraft pad. The manual launch in the hangar says Airship
+under Vehicles. The focused, smoke-tested and scanned candidate was
+superseded by the installed combined Storyline update above.
+[Catapult route and naming evidence](docs/re/FF5_CATAPULT_20261101.md#december-1-scripted-exits).
+
 **December 1 FFV Gohn approach.** The south desert exit places the party
 at World Map (54,131). Gohn's native door at (64,162) was missing its
 story-dependent terrain conversion. The corrected worker route reaches
 the door in 43 steps for Map Exits and Storyline, then continues to the
 first event inside. The focused build, exact payload scan and FFV
-installation checks passed. Gameplay confirmation is pending. Resume
+installation checks passed. The owner's next run confirmed spoken
+Map Exits and directions to Gohn, arrival, and the first event listing. Resume
 the map descriptions in the dedicated source worktree. For that catalog,
 review the world map's visible Ronka rise using the now-qualified native
 receipts and matching visual producers.

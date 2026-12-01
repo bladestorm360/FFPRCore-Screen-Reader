@@ -4091,7 +4091,7 @@
     "script_id": 1107,
     "message_key": "",
     "asset_id": 0,
-    "label": "Exit",
+    "label": "Airship",
     "evidence": {
       "script": "sc_20231_7_to_world",
       "map_art": "Map_20231/Map_20231_7/tilemap",
@@ -4101,6 +4101,42 @@
       ]
     },
     "layer": "GroundObject"
+  },
+  {
+    "game": 5,
+    "submap": "Map_10010",
+    "group": "ev_catapult",
+    "id": 198,
+    "raw": "カタパルトに入る",
+    "entity_id": 163,
+    "script_id": 1035,
+    "message_key": "",
+    "asset_id": 0,
+    "label": "Catapult Hangar",
+    "layer": "UpperObject",
+    "evidence": {
+      "script": "sc_10010_to_20231_7",
+      "kind": "nine shared aircraft-only contacts at the world entrance",
+      "tile": [205, 202]
+    }
+  },
+  {
+    "game": 5,
+    "submap": "Map_10040",
+    "group": "ev_e_0146",
+    "id": 118,
+    "raw": "カタパルトに入る",
+    "entity_id": 122,
+    "script_id": 1156,
+    "message_key": "",
+    "asset_id": 0,
+    "label": "Catapult Hangar",
+    "layer": "UpperObject",
+    "evidence": {
+      "script": "sc_10040_to_20231_7",
+      "kind": "nine shared aircraft-only contacts at the merged-world entrance",
+      "tile": [206, 200]
+    }
   },
   {
     "submap": "Map_20270",

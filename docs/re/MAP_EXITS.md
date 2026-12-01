@@ -263,7 +263,16 @@ detections and stable bytes. Defender's exclusion query was unavailable
 and no local signing certificate was present. FFV's installed DLL matches
 SHA-256 `20e8b3d9278d97695f97db7b1d224f6d33750e2ba94d7ee702c5818f24f3d9c1`.
 All 138 protected file states matched. Reports and resource receipts are
-in `build_check/ff5-gohn-20261201`. Gameplay and audible response are pending.
+in `build_check/ff5-gohn-20261201`.
+
+The owner's next run confirmed the Map Exits entry and the 43-step route
+from (54,131), followed by native arrival in Gohn. The first scene trigger
+was listed two steps north of the party. The owner subsequently reached
+the underground floors. The direction request took 35.059 ms to the
+speech submission with 0.740 ms inside the speech SDK. This measures
+the request and speech producer. The Storyline variant is covered by
+the offline replay. The same sibling evidence folder contains
+`ff5-gohn-post-install-owner-log.txt`.
 
 ## Straight-line bearing for story-gated targets
 

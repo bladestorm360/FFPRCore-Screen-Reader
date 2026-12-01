@@ -1,5 +1,105 @@
 # FFV Catapult clue guide
 
+## December 1 scripted exits
+
+The owner's log at 764652 shows a one-step south route from (10,9) in
+Catapult Living Quarters, map 292. The target at (10,10) was listed as
+Scene trigger. All three branches of script 437 first go to Catapult
+Passage, map 291 PointIn 2. One branch then runs the native upgrade scene.
+The default and alternate placements of entity 12 are both Map Exits.
+
+The Catapult doorway at (22,13) on map 295 has the same distinction.
+All branches of entity 8's script 198 first reach the hangar on map 296,
+PointIn 1. The first arrival can start the airship scene. The existing
+north Living Quarters door to map 294 and the other reviewed scripted
+doors retain their native identity.
+
+The other reported item is map 293 entity 17 at (18,12). Its script 2024
+offers rest and moves the party only within that room. It remains in
+Events. The save-point tutorial and conversation-only contacts also
+keep their existing categories.
+
+The identical-size rebake changes exactly three bytes, one existing exit
+classification bit per placement. The earlier scanner replay failed all
+three local and remote classifications. The reviewed record pins the
+exact departure and optional continuation for each placement. The small
+label refresh preserves prior manually corrected labels. Evidence is in
+the sibling `tools/map_descriptions_20261201` directory and
+`build_check/ff5-catapult-20261201`.
+
+### Catapult Hangar and Airship
+
+The owner's world-map vehicle interaction listing at 765304 was the
+Catapult Hangar entrance. Map 1 uses script 1035 and map 19 uses script
+1156, each with nine aircraft-only contacts around the landing pad. Both
+retain their native aircraft restrictions and publish the localized
+Catapult Hangar event name. The first-world script can start the Ronka
+scene before the regular hangar arrival.
+
+The owner's in-hangar listing at 765367 was map 296 entity 44 at
+(35,5), one tile south of the party. Its manual script 1107 chooses the
+first or merged world by the existing world receipt. The native
+continuation boards the appropriate ship. Its row now says Airship
+under Vehicles, and the interaction marker uses the same name. The
+planner still directs the player to an adjacent facing tile for the
+native interaction, with no automatic boarding input added.
+
+The labels come from the exact identities in `tools/event_identity_reviews.json`
+and the twelve-locale FFV catalog. Both live and remote browsing use the
+verified event identity. The recorded contact and installed script/table
+facts are in the same sibling evidence directory.
+
+The focused check covers 391 contextual records, all 18 pad names and
+both Airship projections. The route replay passes 98 assertions and 68
+legs, including the initial hidden launch control and the observed
+south-facing interaction in both world states. The smoke host resolved
+47 exports. Defender scanned the exact 22 files with no matching
+detections. The verified candidate SHA-256 is
+`b2b9dfb73e829423c420bb8fb81f77acc5030e4c16c6ca6f25e3888586b6fb18`.
+Installation was deferred while FFV was running. The verified combined
+candidate below delivered this work. The separate candidate's reports are
+in `build_check/ff5-catapult-vehicles-20261201`.
+
+Queued scene coverage includes the urn and switches in Catapult Living
+Quarters and the old man's appearances in Gohn. Verify visible animation
+against the installed event scripts and art before binding the narration.
+
+### Return after Gohn's destruction
+
+The owner's log at 766407, 766411, and 766412 recorded Storyline requests
+from the first world after the destruction scene. The objective was the
+conversation with Cid and Mid at hangar entity 45. A cross-map search
+could not enter the aircraft-only pad and spent 393–509 ms on the worker
+before returning No path. The log at 766506 reproduced the failure after
+the player landed outside Jachol.
+
+First-world receipts 67, 70, and 76 route to the landing pad at (205,202)
+while the party is on the world map. Merged-world receipt 146 uses the
+pad at (206,200). The fourth tablet enables that pad in the native world
+initializer, even when an opaque terrain update prevents the rest of the
+initializer from being projected. The normal vehicle planner uses an
+eligible current or parked aircraft. Directions end with the native
+landing action, then use the actual objective inside the Catapult on
+the next request. The original approach through Gohn still enters by
+the underground passage.
+
+The first-world replay starts at (62,158), where the cutscene returns
+control. Both aircraft variants reach the pad in 157 steps and take
+35–37 ms of worker time in the throttled fixture. A separate replay
+starts at the Jachol entrance with the airship parked one tile west.
+The following leg starts at the native hangar's PointIn 4 and reaches
+the conversation, with the earlier hangar introduction confirmed in
+the owner's rotated log. Both merged-world craft variants pass.
+
+The focused Storyline and contextual scanner checks passed, the smoke
+host resolved all 47 exports, and Defender found no detections in the
+exact 22-file payload. The guarded FFV install verified all payload
+hashes and 138 protected file states across six games. The installed
+DLL SHA-256 is
+`a0710f24d9afd6ddc1b6726459240e8dcdb78323f96d79d6fef2499af8775a78`.
+The reports are in `build_check/ff5-ronka-return-20261201`. Gameplay
+confirmation is pending.
+
 Source/focused **Closed, November2 UTC**. Complete bounded evidence and exact
 frozen inputs are in build_check/ff5_catapult_20261102/completion.json. No new
 DLL was built or installed for this checkpoint. The original all-six final

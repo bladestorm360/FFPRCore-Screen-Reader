@@ -203,13 +203,23 @@ bool placeholder(Context& c)
     return fn(raw.c_str());
 }
 
+// This native control manually launches the ship and chooses its vehicle in
+// the arrival script. Keep the underlying event so it routes to an interaction.
+bool catapult_airship_control(int map, int id, int object_type, std::wstring_view raw)
+{
+    return map == 296 && id == 44 && object_type == int(baked::ObjType::Entity) &&
+           raw == L"ワールドマップ" && game::is(game::Id::FF5);
+}
+
 EntityPtr make_event(Context& c, const std::wstring& type)
 {
     EntityPtr e = make(Kind::Event, c, safe_event_label(c.fe, type));
     e->event_type = type;
     if (type == L"Interactive" || type == L"Interactive Object") {
-        auto name = reviewed_boss_name(e->audio_hint, current_map_id_or_user_data(), e->entity_id, c.object_type());
-        if (!name.empty()) {
+        const int map = current_map_id_or_user_data();
+        if (catapult_airship_control(map, e->entity_id, c.object_type(), e->audio_hint)) {
+            e->event_type = L"Vehicle";
+        } else if (auto name = reviewed_boss_name(e->audio_hint, map, e->entity_id, c.object_type()); !name.empty()) {
             e->name = e->converted_name = std::move(name);
             e->event_type = L"NPC";
         }
@@ -730,6 +740,8 @@ std::vector<EntityPtr> build_remote(RemoteInput& input) {
                 entity->name = safe_event_label(object.raw_name, object.event_type, object.map_id, object.entity_id, native_type);
             else
                 entity->event_type = L"NPC";
+            if (catapult_airship_control(object.map_id, object.entity_id, native_type, object.raw_name))
+                entity->event_type = L"Vehicle";
             if (object.type == baked::ObjType::TransportationEventAction) entity->vehicle_pad = object.raw_name;
         } else switch (object.type) {
         case baked::ObjType::NPC:

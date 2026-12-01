@@ -222,9 +222,70 @@ void verify_gohn_approach()
     check(terrain() == std::array{34,40,41}, "unknown scene flags do not open changed terrain");
 }
 
+void verify_catapult_exits()
+{
+    struct Contact { int map, id, x, y, stage, destination, point; };
+    constexpr Contact contacts[]{{292,12,10,10,145,291,2},{295,8,22,13,63,296,1}};
+    for (const auto& contact : contacts) {
+        const auto& room = *baked::submap_by_map_id(contact.map);
+        const auto& grid = baked::grids(room);
+        const Cell at{1,contact.x,contact.y};
+        const auto* source = baked_by_entity_id(grid,contact.id,baked::ObjType::Event,at);
+        check(source && source->tx == at.x && source->ty == at.y,
+              "the actual Catapult exit contact exists at the native tile");
+        if (!source) continue;
+
+        const auto raw = baked::object_identifier(*source);
+        const auto* exit = baked::world_exit_at(grid,contact.id,raw,at.x,at.y);
+        check(exit && exit->a == contact.destination && exit->b == contact.point,
+              "the reviewed Catapult exit retains the original transfer and arrival point");
+        const MapGoal goal{contact.map,at,false,{},0,contact.id,raw};
+        auto flags = exdeath_routes::flags(contact.map,0,0);
+        flags.current_area_id = 33;
+        for (const auto [first,second] : {std::pair{0,0},std::pair{1,0},std::pair{1,1}}) {
+            flags.scenario[contact.stage] = first;
+            flags.scenario[contact.stage + 1] = second;
+            const auto result = route(contact.map,{1,at.x,at.y - 1},flags,goal,TargetKind::Transition);
+            check(result.path.success && result.path.step_count == 1 && !result.path.required_trap &&
+                  !result.path.walk_phases.empty() &&
+                  result.path.walk_phases.back().cells.back() == at,
+                  "the selected Catapult Map Exit can still be entered with one step from the north");
+        }
+    }
+    const auto& rest = object(293,17);
+    const auto& room = *baked::submap_by_map_id(293);
+    check(rest.type == baked::ObjType::Event && rest.a == 2024 &&
+          !baked::world_exit_at(baked::grids(room),17,baked::object_identifier(rest),18,12),
+          "the Living Quarters rest prompt remains an event on its own floor");
+
+    const auto& airship = object(296,44);
+    MapGoal launch{296,{1,35,5},false,{},0,44,baked::object_identifier(airship)};
+    launch.object_type = int(baked::ObjType::Entity);
+    auto flags = exdeath_routes::flags(296,0,0);
+    flags.current_area_id = 33;
+    check(!active(flags,44), "the hangar initializer hides the launch control before the airship is acquired");
+    flags.scenario[65] = 1;
+    check(active(flags,44), "the acquired airship exposes the launch control seen in the owner log");
+    for (int world : {0,1}) {
+        flags.scenario[125] = world;
+        const auto result = route(296,{1,35,4},flags,launch,
+                                  navigation_target_kind(Kind::Event,Category::Vehicles));
+        const auto& path = result.path;
+        const auto* phase = path.walk_phases.empty() ? nullptr : &path.walk_phases.back();
+        const bool facing_control = path.success && path.step_count == 0 && phase &&
+            !phase->cells.empty() && phase->cells.back() == Cell{1,35,4} && phase->arrival_direction == 2;
+        if (!facing_control)
+            std::printf("Airship approach, world state %d, steps %d, facing %d: %ls / %ls\n",
+                        world,path.step_count,phase?phase->arrival_direction:-1,path.error.c_str(),path.reason.c_str());
+        check(facing_control,
+              "Airship's manual launch uses the observed adjacent tile in either world state");
+    }
+}
+
 int verify() {
     verify_meteorite_journey();
     verify_gohn_approach();
+    verify_catapult_exits();
     auto walse = exdeath_routes::flags(1,0,0);
     walse.current_area_id = 1;
     verify_walse_inventory(walse);
