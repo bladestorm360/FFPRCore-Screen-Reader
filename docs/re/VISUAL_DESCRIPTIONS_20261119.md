@@ -95,18 +95,19 @@ FFVI also has English drafts for all 631 identities. They cover the towns,
 the Phantom Train, the Floating Continent, Zozo, the Phoenix Cave,
 Dreamscape rooms, Kefka's Tower, and the remaining distinct maps.
 Identical prose is used only where the reviewed rooms share its visible
-features. The checker confirms 2,380 drafted identities and 900 in all 12
+features. The checker confirms 2,380 drafted identities and 937 in all 12
 languages. FFI's 120 map entries and two world landmark states pass assembly
 and round-trip validation. All 338 FFII entries also pass assembly
 and round-trip validation across the 12 languages. This includes the
 alternate Altair and Gatrea exteriors, stone tower rooms, violet
-caverns and later shop interiors. FFIII's 265 completed entries include
+caverns and later shop interiors. FFIII's 302 completed entries include
 Ur, Kazus, Sasune, Caanan, Tozus, Tokkul, the Village of the Ancients,
 Castle Argus, Gulgan Gulch, Gysahl, Amur, the Saronia districts,
 Doga's Manor, Duster, Replito, the Invincible, Falgabard, Doga's Village,
 Dragon's Peak, Nepto Temple, the Tower of Owen, the Molten Cave, Castle Hein,
 the Cave of Tides, the Amur Sewers, Goldor Manor, the Dragon Spire, the
-Saronia Catacombs, the Cave of the Circle and the Temple of Time.
+Saronia Catacombs, the Cave of the Circle, the Temple of Time, the Ancient Ruins, the Sunken
+Cave, Lake Dohr, Bahamut’s Lair and the Cave of Shadows.
 The proper names match the installed 12-language game table.
 The recent FFIII–FFVI batches add 91 localized rooms with
 previously verified identical layouts, including tower sections and machinery
