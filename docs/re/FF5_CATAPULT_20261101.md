@@ -1,5 +1,68 @@
 # FFV Catapult clue guide
 
+## December 1 scripted exits
+
+The owner's log at 764652 shows a one-step south route from (10,9) in
+Catapult Living Quarters, map 292. The target at (10,10) was listed as
+Scene trigger. All three branches of script 437 first go to Catapult
+Passage, map 291 PointIn 2. One branch then runs the native upgrade scene.
+The default and alternate placements of entity 12 are both Map Exits.
+
+The Catapult doorway at (22,13) on map 295 has the same distinction.
+All branches of entity 8's script 198 first reach the hangar on map 296,
+PointIn 1. The first arrival can start the airship scene. The existing
+north Living Quarters door to map 294 and the other reviewed scripted
+doors retain their native identity.
+
+The other reported item is map 293 entity 17 at (18,12). Its script 2024
+offers rest and moves the party only within that room. It remains in
+Events. The save-point tutorial and conversation-only contacts also
+keep their existing categories.
+
+The identical-size rebake changes exactly three bytes, one existing exit
+classification bit per placement. The earlier scanner replay failed all
+three local and remote classifications. The reviewed record pins the
+exact departure and optional continuation for each placement. The small
+label refresh preserves prior manually corrected labels. Evidence is in
+the sibling `tools/map_descriptions_20261201` directory and
+`build_check/ff5-catapult-20261201`.
+
+### Catapult Hangar and Airship
+
+The owner's world-map vehicle interaction listing at 765304 was the
+Catapult Hangar entrance. Map 1 uses script 1035 and map 19 uses script
+1156, each with nine aircraft-only contacts around the landing pad. Both
+retain their native aircraft restrictions and publish the localized
+Catapult Hangar event name. The first-world script can start the Ronka
+scene before the regular hangar arrival.
+
+The owner's in-hangar listing at 765367 was map 296 entity 44 at
+(35,5), one tile south of the party. Its manual script 1107 chooses the
+first or merged world by the existing world receipt. The native
+continuation boards the appropriate ship. Its row now says Airship
+under Vehicles, and the interaction marker uses the same name. The
+planner still directs the player to an adjacent facing tile for the
+native interaction, with no automatic boarding input added.
+
+The labels come from the exact identities in `tools/event_identity_reviews.json`
+and the twelve-locale FFV catalog. Both live and remote browsing use the
+verified event identity. The recorded contact and installed script/table
+facts are in the same sibling evidence directory.
+
+The focused check covers 391 contextual records, all 18 pad names and
+both Airship projections. The route replay passes 98 assertions and 68
+legs, including the initial hidden launch control and the observed
+south-facing interaction in both world states. The smoke host resolved
+47 exports. Defender scanned the exact 22 files with no matching
+detections. The verified candidate SHA-256 is
+`b2b9dfb73e829423c420bb8fb81f77acc5030e4c16c6ca6f25e3888586b6fb18`.
+Installation was deferred while FFV was running. Reports are in
+`build_check/ff5-catapult-vehicles-20261201`.
+
+Queued scene coverage includes the urn and switches in Catapult Living
+Quarters and the old man's appearances in Gohn. Verify visible animation
+against the installed event scripts and art before binding the narration.
+
 Source/focused **Closed, November2 UTC**. Complete bounded evidence and exact
 frozen inputs are in build_check/ff5_catapult_20261102/completion.json. No new
 DLL was built or installed for this checkpoint. The original all-six final

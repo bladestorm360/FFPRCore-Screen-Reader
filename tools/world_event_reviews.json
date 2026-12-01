@@ -18045,6 +18045,78 @@
   },
   {
     "game": 5,
+    "submap": "Map_20231_3",
+    "group": "entity_default",
+    "id": 19,
+    "object_type": 2,
+    "action_id": 2,
+    "entity_id": 12,
+    "raw": "sc_e_0146:シドを助ける",
+    "script_id": 437,
+    "script_name": "sc_e_0146",
+    "script_sha256": "10e57834499f3ad348ba57d39fc211380c83b36155a58f772178fd329e50f0d4",
+    "label": "Passage",
+    "reason": "all three branches first leave for the same Catapult Passage arrival, with an optional story continuation there",
+    "review_grammar": "contextual_transfer",
+    "continuations": [
+      {
+        "submap": "Map_20231_2",
+        "script": "sc_e_0146_1",
+        "body_sha256": "cef7fffb2a1b101d93e73c2699ee3b64db56996f164d53c96ad2cf835a678652"
+      }
+    ],
+    "primary_transfer": [291, 2, ""]
+  },
+  {
+    "game": 5,
+    "submap": "Map_20231_3",
+    "group": "ev_e_0146",
+    "id": 18,
+    "object_type": 2,
+    "action_id": 2,
+    "entity_id": 12,
+    "raw": "sc_e_0146:シドを助ける",
+    "script_id": 437,
+    "script_name": "sc_e_0146",
+    "script_sha256": "10e57834499f3ad348ba57d39fc211380c83b36155a58f772178fd329e50f0d4",
+    "label": "Passage",
+    "reason": "alternate entity placement shares the three verified branches to Catapult Passage",
+    "review_grammar": "contextual_transfer",
+    "continuations": [
+      {
+        "submap": "Map_20231_2",
+        "script": "sc_e_0146_1",
+        "body_sha256": "cef7fffb2a1b101d93e73c2699ee3b64db56996f164d53c96ad2cf835a678652"
+      }
+    ],
+    "primary_transfer": [291, 2, ""]
+  },
+  {
+    "game": 5,
+    "submap": "Map_20231_6",
+    "group": "entity_default",
+    "id": 17,
+    "object_type": 2,
+    "action_id": 2,
+    "entity_id": 8,
+    "raw": "格納庫",
+    "script_id": 198,
+    "script_name": "sc_e_0065",
+    "script_sha256": "d4c17484d3aa27b998f3f0cab1c3208a7bd2fa07019c5b7547e88758c415f378",
+    "label": "Passage",
+    "reason": "all three branches first reach the same hangar arrival, including the first-airship scene",
+    "review_grammar": "contextual_transfer",
+    "continuations": [
+      {
+        "submap": "Map_20231_7",
+        "script": "sc_e_0065_1",
+        "body_sha256": "4ffb2e4654038e98275ecdd39fb0f9b7d21eb14d69e4ea27d56c8185fd97c3a6"
+      }
+    ],
+    "primary_transfer": [296, 1, ""]
+  },
+  {
+    "game": 5,
     "submap": "Map_30031_1",
     "group": "entity_default",
     "id": 34,
