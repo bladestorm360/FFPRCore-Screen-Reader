@@ -12,10 +12,11 @@ checkpoint. The Library and vehicle handoffs retain their existing order.
 Storyline leads to the Catapult Hangar's aircraft landing pad, then to
 the actual conversation after arrival. The focused replay covers the
 logged airborne position, parked airship outside Jachol, native hangar
-arrival, and both merged-world craft variants. The combined Catapult
-and Storyline DLL is installed and hash-verified in FFV. Gameplay
-confirmation is pending. Resume the Catapult urn and switch cues, the
-older man's appearances and the town destruction in the Ctrl+M
+arrival, and both merged-world craft variants. The installed FFV update
+is hash-verified. The owner confirmed reaching Cid and Mid on that route,
+then launching and continuing toward the Tycoon meteorite. Resume the
+Catapult urn and switch cues, the older man's appearances and the town
+destruction in the Ctrl+M
 map-description worktree. The Library and vehicle handoffs retain their
 existing places in the queue.
 [Route and local verification](docs/re/FF5_CATAPULT_20261101.md#return-after-gohns-destruction).

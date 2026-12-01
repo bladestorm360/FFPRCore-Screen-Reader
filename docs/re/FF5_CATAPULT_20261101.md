@@ -98,7 +98,18 @@ hashes and 138 protected file states across six games. The installed
 DLL SHA-256 is
 `a0710f24d9afd6ddc1b6726459240e8dcdb78323f96d79d6fef2499af8775a78`.
 The reports are in `build_check/ff5-ronka-return-20261201`. Gameplay
-confirmation is pending.
+confirmed the route at 768036–768058. The owner boarded near Jachol,
+followed directions to the landing pad, entered the hangar, and reached
+the conversation with Cid and Mid.
+
+### Launch after the conversation
+
+The owner initially stepped past the launch stance while approaching from
+the side. The native control is used from the tile immediately north of it,
+facing south. After stopping on that tile, the owner confirmed successful
+boarding. The log records the Airship interaction marker at 768676, the
+boarding at 768681, the World Map arrival at 768682, and onward Storyline
+directions to the Tycoon meteorite. The owner kept the existing directions.
 
 Source/focused **Closed, November2 UTC**. Complete bounded evidence and exact
 frozen inputs are in build_check/ff5_catapult_20261102/completion.json. No new
