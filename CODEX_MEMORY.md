@@ -1,13 +1,22 @@
 # Native FFPR durable memory
 
+**December 1 FFV Storyline return after Gohn.** From the world map,
+Storyline leads to the Catapult Hangar's aircraft landing pad, then to
+the actual conversation after arrival. The focused replay covers the
+logged airborne position, parked airship outside Jachol, native hangar
+arrival, and both merged-world craft variants. The combined Catapult
+and Storyline DLL is installed and hash-verified in FFV. Gameplay
+confirmation is pending. Resume the Catapult urn and switch cues, the
+older man's appearances and the town destruction in the Ctrl+M
+map-description worktree. The Library and vehicle handoffs retain their
+existing places in the queue.
+[Route and local verification](docs/re/FF5_CATAPULT_20261101.md#return-after-gohns-destruction).
+
 **December 1 FFV Catapult navigation.** Living Quarters and the hangar
 use their actual scripted Map Exits. Both worlds use Catapult Hangar
 for the aircraft pad. The manual launch in the hangar says Airship
-under Vehicles. The focused, smoke-tested and scanned candidate is
-verified offline. The installer found FFV running. Next investigate the
-owner's post-destruction Storyline failure before delivery. Then finish
-the Catapult urn and switch cues, the older man's Gohn appearances,
-and the town destruction cue before resuming the map catalogs.
+under Vehicles. The focused, smoke-tested and scanned candidate was
+superseded by the installed combined Storyline update above.
 [Catapult route and naming evidence](docs/re/FF5_CATAPULT_20261101.md#december-1-scripted-exits).
 
 **December 1 FFV Gohn approach.** The south desert exit places the party

@@ -10,6 +10,16 @@ constexpr Id ff5_id(int flag) { return static_cast<Id>(static_cast<int>(Id::Ff5S
 constexpr int kLibraryFirstPuzzleRoom = 275;
 constexpr int kLibraryLastRoom = 283;
 constexpr bool ff5_library_objective(Id id) { return id >= ff5_id(48) && id <= ff5_id(50); }
+
+int ff5_catapult_approach(Id id, int map)
+{
+    // The initial visit comes through Gohn. Later objectives in the Catapult
+    // use the aircraft-only event on the active world map.
+    if (map == 1 && (id == ff5_id(67) || id == ff5_id(70) || id == ff5_id(76))) return 163;
+    if (map == 19 && id == ff5_id(146)) return 122;
+    return -1;
+}
+
 constexpr Ff5Step ff5_contact(int flag, std::wstring_view label, int map, int entity,
                              Type type = Type::NPC, Kind kind = Kind::Interact, int skip_after = -1)
 {

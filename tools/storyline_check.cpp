@@ -878,10 +878,106 @@ void verify_ff5_crescent_resume()
           "the Library scene advances to the Sandworm even if the forest was bypassed");
 }
 
+void verify_ff5_catapult_return()
+{
+    Ff5Receipts receipts;
+    receipts.fill(0);
+    std::fill_n(receipts.begin(), 67, 1);
+    receipts[369] = 1; // The owner's earlier hangar introduction ran sc_e_0369.
+    const auto objective = ff5_stage(receipts).objective;
+    check(objective && objective->map == 296 && objective->contacts[0] == 45,
+          "after Gohn's destruction, the next story contact is Cid and Mid in the hangar");
+    if (!objective) return;
+
+    auto state = progress_at({}, 1);
+    state.current_area_id = 1;
+    std::copy(receipts.begin(), receipts.end(), state.scenario.begin());
+    state.scenario[993] = state.scenario[994] = 1; // Terrain restored after the rise.
+    const auto mounted = [&](const Objective& stage, int map, baked_route::Cell start, int vehicle,
+                             int pad, baked_route::Cell end) {
+        const auto targets = contacts(stage, map);
+        const bool correct_pad = targets.size() == 1 && targets.front().goal.map_id == map &&
+            targets.front().goal.entity_id == pad && targets.front().goal.cell == end &&
+            targets.front().kind == TargetKind::Infer;
+        check(correct_pad, "the world Storyline route selects the original aircraft-only landing pad");
+        if (!correct_pad) return;
+        state.current_map_id = map;
+        const auto& target = targets.front();
+        const auto started = std::chrono::steady_clock::now();
+        const auto route = exdeath_routes::route(map,start,state,target.goal,target.kind,false,vehicle);
+        const auto elapsed = std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-started).count();
+        const auto& path = route.path;
+        check(path.success && !path.walk_phases.empty() && !path.walk_phases.back().cells.empty() &&
+              path.walk_phases.back().cells.back() == end && path.walk_phases.back().manual_after &&
+              path.walk_phases.back().action_after == L"land",
+              "mounted Storyline directions end with the native manual landing");
+        std::printf("Catapult return on world %d, vehicle %d: %d steps in %.3f ms, %ls / %ls\n",
+                    map,vehicle,path.step_count,elapsed,path.error.c_str(),path.reason.c_str());
+    };
+    mounted(*objective,1,{1,62,158},6,163,{1,205,202});
+    mounted(*objective,1,{1,62,158},11,163,{1,205,202});
+    const auto pad = contacts(*objective, 1);
+    if (!pad.empty()) {
+        const auto resume = exdeath_routes::route(1,{1,58,196},state,pad.front().goal,pad.front().kind,
+            false,1,{}, {}, {}, baked_route::Cell{1,57,196},6);
+        const auto& phases = resume.path.walk_phases;
+        const bool boards = resume.path.success && phases.size() >= 2 &&
+              phases.back().vehicle_before == route_progress::VehicleAction::ConfirmBoard &&
+              phases.back().transportation_id == 6 && phases.back().action_after == L"land";
+        if (!boards)
+            std::printf("Catapult return on foot: next map %d, %zu phases, %ls / %ls / %ls\n",
+                        resume.path.next_map_id,phases.size(),resume.path.error.c_str(),
+                        resume.path.reason.c_str(),resume.path.full_description.c_str());
+        check(boards, "from the Jachol entrance the same route boards the observed parked airship before landing");
+    }
+
+    const auto inside = contacts(*objective, 296);
+    check(inside.size() == 1 && inside.front().goal.map_id == 296 && inside.front().goal.entity_id == 45,
+          "after native landing, the same objective points to the real conversation");
+    if (inside.size() == 1) {
+        state.current_map_id = 296;
+        state.current_area_id = 33;
+        const auto& hangar = *baked::submap_by_map_id(296);
+        auto resolver = map_state::Resolver(state, fixture::records);
+        const auto* arrival = baked_nav::point_in(hangar, 4, resolver);
+        check(arrival != nullptr, "the landing script has its exact hangar arrival");
+        if (!arrival) return;
+        const baked_route::Cell cell{arrival->layer, arrival->tx, arrival->ty};
+        const auto conversation = exdeath_routes::route(296,cell,state,inside.front().goal,inside.front().kind);
+        if (!conversation.path.success)
+            std::printf("Hangar arrival L%d (%d,%d) to L%d (%d,%d): %ls / %ls\n",
+                cell.layer,cell.x,cell.y,inside.front().goal.cell.layer,inside.front().goal.cell.x,
+                inside.front().goal.cell.y,conversation.path.error.c_str(),conversation.path.reason.c_str());
+        check(conversation.path.success && !conversation.path.next_map_id,
+              "Storyline continues to Cid and Mid from the native hangar arrival");
+    }
+
+    for (int receipt : {70,76}) {
+        std::fill_n(receipts.begin(), receipt, 1);
+        const auto returning = ff5_stage(receipts).objective;
+        const auto targets = returning ? contacts(*returning, 1) : std::vector<baked_nav::GuideTarget>{};
+        check(targets.size() == 1 && targets.front().goal.entity_id == 163,
+              "later first-world returns use the same verified Catapult pad");
+    }
+
+    receipts.fill(0);
+    std::fill_n(receipts.begin(), 146, 1);
+    std::copy(receipts.begin(), receipts.end(), state.scenario.begin());
+    state.current_area_id = 1;
+    const auto upgrade = ff5_stage(receipts).objective;
+    check(upgrade && upgrade->map == 292 && upgrade->contacts[0] == 12,
+          "the merged-world upgrade keeps its actual interior contact");
+    if (upgrade) {
+        mounted(*upgrade,19,{1,205,200},7,122,{1,206,200});
+        mounted(*upgrade,19,{1,207,200},19,122,{1,206,200});
+    }
+}
+
 int verify_ff5()
 {
     verify_ff5_karnak_resume();
     verify_ff5_crescent_resume();
+    verify_ff5_catapult_return();
     Ff5Receipts fleet;
     fleet.fill(1);
     fleet[105] = fleet[107] = fleet[125] = fleet[153] = fleet[161] = 0;

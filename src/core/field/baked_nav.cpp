@@ -262,7 +262,12 @@ baked_route::GoalKind goal_kind(TargetKind kind)
     }
 }
 
-/// The goals for `target` under the player's movement rules now (baked_router.h goals_for).
+bool ff5_catapult_pad(const baked::Object& object)
+{
+    return game::is(game::Id::FF5) && object.type == baked::ObjType::TransportationEventAction &&
+           (object.a == 1035 || object.a == 1156);
+}
+
 const baked::Object* vehicle_pad_at(const baked::Submap& sm,const Cell& target) {
     if(!sm.world)return nullptr;
     const auto& grid=baked::grids(sm);
@@ -277,8 +282,10 @@ const baked::Object* vehicle_pad_at(const baked::Submap& sm,const Cell& target) 
 void vehicle_pad_terminal(Phase& phase,const baked::Object* pad) {
     if(!pad)return;
     phase.manual_after=true; // native vehicle action/landing owns activation
-    if(game::is(game::Id::FF2)&&pad->a==134)phase.action_after=T(L"land");
+    if ((game::is(game::Id::FF2) && pad->a == 134) || ff5_catapult_pad(*pad))
+        phase.action_after = T(L"land");
 }
+/// The goals for `target` under the player's movement rules now (baked_router.h goals_for).
 baked_route::Goals goals_for(const baked::Submap& sm, const Cell& target, TargetKind kind, const baked_route::Request* copied = nullptr)
 {
     baked_route::Request movement;
@@ -636,6 +643,11 @@ bool planning_object_active(const baked::Submap& sm,const baked::Object& object)
         const auto tablet=g_route_snapshot->state.scenario_value(137);
         const auto airship=g_route_snapshot->state.scenario_value(139);
         if(tablet&&airship)return *tablet!=0&&*airship==1;
+    }
+    if (sm.first_map_id == 19 && object.a == 1156 && ff5_catapult_pad(object)) {
+        // The merged world's terrain update is opaque to the group projector.
+        // Its later hangar group is selected solely by the fourth tablet receipt.
+        if (const auto tablet = g_route_snapshot->state.scenario_value(145)) return *tablet == 1;
     }
     return g_route_snapshot->state.active(sm,object);
 }
@@ -3402,7 +3414,9 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
         const bool magnetic_cavern = magnetic_cavern_target(g_route_snapshot->goal, kind);
         const bool meteorite_detour = game::is(game::Id::FF5) && sm->world && map_id == 1 &&
             g_route_snapshot->state.scenario_value(74) == 0;
-        const bool world_dungeon_return = !magnetic_cavern && !route.found && owned_flight.empty() && equivalent_landing.empty() && sm->world &&
+        // A native vehicle-action pad must be reached aboard an allowed craft.
+        // A walking graph can otherwise rank an unrelated dungeon return first.
+        const bool world_dungeon_return = !action_pad && !magnetic_cavern && !route.found && owned_flight.empty() && equivalent_landing.empty() && sm->world &&
             (meteorite_detour || (parked_airship&&req.vehicle_group==0) ||
             ((kind == TargetKind::Transition || kind == TargetKind::Infer) &&
             std::any_of(g.objects.begin(), g.objects.end(), [&](const auto& object) {

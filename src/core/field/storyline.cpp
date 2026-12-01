@@ -210,6 +210,12 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
     // any of the three objectives beyond the shelves.
     const bool library_approach = ff5_library_objective(next.id) && !ff5_library_guide(next.id, origin_map);
     if (library_approach) next.map = kLibraryFirstPuzzleRoom;
+    if (const int pad = ff5_catapult_approach(next.id, origin_map); pad >= 0) {
+        next.map = origin_map;
+        next.contacts = {pad, -1, -1};
+        next.kind = Kind::Infer;
+        next.object_type = Type::TransportationEventAction;
+    }
     // The acquired ship lives on the Overworld. Plan the first leg to the
     // actual town exit so the next request can use the live docked vessel.
     if (objective.id == ObjectiveId::FindCrown && origin_map == 13) {
