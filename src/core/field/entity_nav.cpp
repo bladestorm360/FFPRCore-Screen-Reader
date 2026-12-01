@@ -16,6 +16,7 @@
 #include "baked_nav.h"
 #include "field_api.h"
 #include "field_internal.h"
+#include "ff5_flight.h"
 #include "target_kind.h"
 #include "nautilus_surface.h"
 #include "world_landmarks.h"
@@ -254,15 +255,23 @@ void format_current_entity(std::function<void(std::wstring)> publish)
     if(e->hovercraft_is_carried()) {publish(e->format_description({},false,{})+ordinal);return;}
     FilterContext ctx;
     const auto position = e->position();
-    if (e->kind == Kind::Landmark) {
-        // Browsing a fixed location needs only its bearing. The directions
-        // command separately proves a route and a legal vehicle landing.
-        const auto bearing = ctx.field_player ? straight_line_bearing(e->local_baked_map_id, ctx.player_position, position) : std::wstring();
+    const int map_id = e->kind == Kind::Landmark ? e->local_baked_map_id : current_map_id();
+    bool flying_world = false;
+    if (game::is(game::Id::FF5) && !e->remote() && e->kind != Kind::Landmark) {
+        if (const auto* map = baked::submap_by_map_id(map_id); map && map->world) {
+            const auto vehicle = current_vehicle();
+            flying_world = vehicle.valid && ff5_flight(vehicle.id, vehicle.type);
+        }
+    }
+    if (e->kind == Kind::Landmark || flying_world) {
+        // A bearing stays useful while flying and does not claim the exit is
+        // reachable. Backslash proves a route and a legal landing separately.
+        const auto bearing = ctx.field_player ? straight_line_bearing(map_id, ctx.player_position, position) : std::wstring();
         publish(e->format_description(ctx.player_position, false, bearing) + ordinal);
         return;
     }
     baked_nav::MapGoal goal;
-    goal.map_id = e->remote()?e->remote_map_id:current_map_id();
+    goal.map_id = e->remote()?e->remote_map_id:map_id;
     goal.entity_id = e->entity_id;
     if(e->kind==Kind::Vehicle)goal.transportation_id=e->transportation_id;
     if (e->raw_name_known) goal.raw_name = e->audio_hint;

@@ -179,6 +179,6 @@ local FFPR evidence directory.
 The focused build passed all 75 Jachol route checks and all 388 scanner
 records. The recorded north approach and the second pushback are each
 one step north. The waterfall drop is one step south from the verified
-upstream tile. The scanner agrees across native and remote rows. FFV was
-running during this check, and the owner reported a separate airborne
-browse delay. Combine the two fixes in the next verified FFV delivery.
+upstream tile. The scanner agrees across native and remote rows. Both
+checks passed again in the verified FFV deployment with the airborne
+browse fix. [Installed delivery](VEHICLE_ROUTING.md#mounted-ffv-category-and-directions-response).

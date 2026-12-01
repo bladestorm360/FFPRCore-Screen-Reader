@@ -1,0 +1,42 @@
+// Included by baked_nav.cpp next to the landing planner. Prefer a proved
+// landing beside the exit when it is within one tile of a direct flight line.
+struct AdjacentLanding {
+    baked_route::Route flight;
+    baked_route::Route walk;
+};
+
+std::optional<AdjacentLanding> ff5_adjacent_landing(const baked_route::Request& foot,
+                                                   const baked_route::Request& ride,
+                                                   const baked::Grids& grid)
+{
+    if (foot.goals.size() != 1 || ride.landing_group <= 0 ||
+        baked::wrap_width(*ride.submap) != grid.width || baked::wrap_height(*ride.submap) != grid.height)
+        return {};
+    const auto target = foot.goals.front();
+    const auto distance_from_aircraft = [&](const Cell& cell) {
+        const int dx = std::abs(ride.start.x - cell.x), dy = std::abs(ride.start.y - cell.y);
+        return std::min(dx, grid.width - dx) + std::min(dy, grid.height - dy);
+    };
+    // A one-tile detour on the cardinal grid adds two movements.
+    const int direct_limit = distance_from_aircraft(target) + 2;
+
+    auto approach = ride;
+    approach.max_expansions = 1024;
+    std::array<Cell, 8> adjacent{};
+    const auto count = baked_route::world_predecessors(foot, target, adjacent);
+    for (size_t i = 0; i < count; ++i) {
+        const auto& landing = adjacent[i];
+        if (distance_from_aircraft(landing) + 1 > direct_limit ||
+            !baked_route::transport_layer_open(ride, grid, ride.vehicle_group, landing.x, landing.y) ||
+            !baked::group_lands(ride.landing_group, baked_route::terrain_at(foot, grid, landing.x, landing.y)) ||
+            !baked_route::safe_landing(foot, grid, landing)) continue;
+        approach.goals.push_back(landing);
+    }
+    if (approach.goals.empty()) return {};
+    auto flight = baked_route::find(approach);
+    if (!flight.found || flight.steps() + 1 > direct_limit) return {};
+    baked_route::Route walk;
+    walk.found = true;
+    walk.cells = {flight.cells.back(), target};
+    return AdjacentLanding{std::move(flight), std::move(walk)};
+}
