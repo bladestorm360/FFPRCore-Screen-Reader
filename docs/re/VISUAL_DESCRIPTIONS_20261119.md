@@ -64,9 +64,14 @@ catalogs from incomplete drafts.
 FFVI also uses 195 large canvases that can contain unrelated rooms. The
 local `resolve_map_art.py` evidence tool isolates painted regions intersecting
 the native room's collision footprint. It supplied 169 candidate room images.
-The remaining layouts need their full canvas or a direct review of the
-original art around the native bounds. Thamasa's item shop, equipment shop
-and inn were checked against these room views.
+The native MapRange review then identified 362 corrected views using the
+game's signed coordinate conversion and actual room boundaries. Of 143
+existing drafts with a changed crop, 37 visibly changed after removing blank
+margins. The review corrected room-specific claims in the Returners'
+Hideout, Mobliz, Kohlingen, the Opera House, the Blackjack, and other areas.
+Use the bounded views when an installed range exists. The local
+`native-ranges/ff6/` and `remaining-art/ff6-bounded/` folders retain those
+witnesses, and `ff6-range-review-job.json` records the resource-bounded run.
 
 English drafts cover all 120 FFI, 338 FFII, 346 FFIII, 340 FFIV and 605 FFV maps.
 Shared paragraphs were checked against painted art and layout, with matching
@@ -86,10 +91,12 @@ They also reveal the Catapult's ship on 641 and confirm the open water on
 579. The second FFV overworld identity uses the installed Tycoon Castle
 placement. The final 49 replicated floors match the full rendered art and
 dimensions, including submarine cabins and Fire-Powered Ship elevator variants.
-FFVI includes Narshe, Figaro Castle, South Figaro, the Returners' Hideout,
-Thamasa, Albrook, Tzen, Mobliz and the Magitek facility. The checkpoint
-records 1,851 drafted identities and 105 in all 12 languages. Production
-remains gated on the complete set.
+FFVI also has English drafts for all 631 identities. They cover the towns,
+the Phantom Train, the Floating Continent, Zozo, the Phoenix Cave,
+Dreamscape rooms, Kefka's Tower, and the remaining distinct maps.
+Identical prose is used only where the reviewed rooms share its visible
+features. The checker confirms 2,380 drafted identities and 105 in all 12
+languages. Production remains gated on the complete set.
 
 The six installed group parsers and layer constructors were checked against
 the local native binaries. The editor visibility bytes do not filter the
