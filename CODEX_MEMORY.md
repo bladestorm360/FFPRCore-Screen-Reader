@@ -30,9 +30,9 @@ the all-six Ctrl+M map catalogs from the inventory below.
 
 **December 1 Ctrl+M checkpoint.** The scope ledger accounts for every
 installed master identity and requires 2,380 map descriptions. The English
-drafts cover all 2,380 identities, with 366 fully localized. FFI's 120
+drafts cover all 2,380 identities, with 393 fully localized. FFI's 120
 descriptions and its two world landmark states pass catalog assembly in
-all 12 languages. FFII has 125 of 338 entries in all 12 languages.
+all 12 languages. FFII has 152 of 338 entries in all 12 languages.
 Continue FFII localization. The
 ready-field lookup and persistent Speech
 language override pass focused checks. Production remains gated on the full
@@ -52,6 +52,23 @@ when the Black Chocobo is the available vehicle. The owner's report says
 the objective requests a vehicle and looks for the Fire-Powered Ship or
 airship. Verify against the owner's game log and the actual reachable
 vehicle state, then include the fix in the same verified deployment.
+
+**Queued FFV vehicle handoff follow-up.** After the map descriptions and
+Library Storyline work, reproduce the Black Chocobo autowalk boarding and
+landing failures from the owner's FFV log. Cover both a destination route
+and direct vehicle selection, then verify automated landing and route
+continuation. Audit the other supported handoffs that share the input
+path and preserve manual boarding for FFIII and FFVI airship decks.
+The reported log offsets are 762291.562–762295.609 for the destination
+route, 762476.265–762477.265 for the direct request, and
+762481.703–762494.890 for the blocked landing and later dismount. An
+earlier landing timed out at 762375.203. The log does not identify the
+successful input producer. Review native action-consumer order and
+eligibility in each handoff. Test both poll orders, observed mode changes,
+cancellation, input ownership and bounded failure. See
+[vehicle routing](docs/re/VEHICLE_ROUTING.md) and
+`tools/autowalk_native_check.cpp`. Follow the existing focused local
+delivery checks.
 
 **December 1 Jachol B2 return.** The owner can re-enter B2 from the
 world-map landing at (84,176). The owner's log shows a 79-step B2 route
