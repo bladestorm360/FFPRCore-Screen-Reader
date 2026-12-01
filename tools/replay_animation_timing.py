@@ -189,8 +189,10 @@ def verify_bindings(extract):
                 if 0 <= entry <= pc and not any(row["mnemonic"] in {"Exit", "Return", "SetPuppet"}
                                                for row in body[entry:pc]):
                     assignments.append(entity)
-            need(actor in assignments or (actor == 0 and command == "ColorFade"),
+            need(actor in assignments or (actor == 0 and command in {"ColorFade", "Shake"}),
                  "Wrong puppet binding")
+            if command == "Shake":
+                need(actor == 0 and operands(body[pc], "iValues")[0] == 1, "Expected a main-core shake start")
             verify_locale(scope[0], key)
             count += 1
         except (KeyError, ValueError) as error:

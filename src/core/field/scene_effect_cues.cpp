@@ -25,6 +25,8 @@ ref::Class kFlightPuppet{"Last.Interpreter.Instructions", "Puppet", game::kFF2 |
 ref::Method mMoveBirdView{kFlightPuppet, "MoveBirdView", 1};
 ref::Class kFader{"Last.Interpreter.Instructions", "External.Fader", game::kFF4};
 ref::Method mColorFade{kFader, "ColorFade", 1};
+ref::Class kFf5Misc{"Last.Interpreter.Instructions", "External.Misc", game::kFF5};
+ref::Method mShake{kFf5Misc, "Shake", 1};
 ref::Class kCore{"Last.Interpreter", "Core"}, kPuppetCore{"Last.Interpreter", "PuppetCore"};
 ref::Method mFirstClock{kCore, "IsFirstClock", 0}, mProgramCounter{kCore, "get_pc", 0};
 ref::Field fCoreId{kCore, "<coreID>k__BackingField"};
@@ -40,7 +42,7 @@ ref::Method mParticleCount{kParticle, "get_particleCount", 0};
 ref::Class kTileAnim{"Last.Entity.Field", "FieldTileAnimRegionEntity", game::kFF5};
 ref::Method mTileAnimFrame{kTileAnim, "GetElapsedFrame", 0};
 
-enum class CueTrigger { PlayAnim, Show, MoveBirdView, ColorFade, SetPos, Move, CueAnim };
+enum class CueTrigger { PlayAnim, Show, MoveBirdView, ColorFade, SetPos, Move, CueAnim, Shake };
 enum class CueEvidence { Draw, TileFrame, NativeStart };
 struct Cue {
     game::Id title;
@@ -171,6 +173,10 @@ constexpr std::array cues{
     Cue{game::Id::FF5, 104, 75, 877, L"sc_e_0047", L"Fire Crystal shatters cue", CueTrigger::PlayAnim, {}, {}, 0.94, 0, CueEvidence::NativeStart},
     Cue{game::Id::FF5, 104, 100, 888, L"sc_e_0047", L"Fire Crystal werewolf flickers cue", CueTrigger::PlayAnim, L"mo_ff5_n024_c00", L"lookdown_00", 0.20, 0, CueEvidence::NativeStart},
     Cue{game::Id::FF5, 1, 320, 43, L"sc_e_0048_2", L"Karnak Castle blasts cue", CueTrigger::PlayAnim, {}, {}, 0.40, 0, CueEvidence::NativeStart},
+    Cue{game::Id::FF5, 123, 0, 10, L"sc_e_0055", L"Crescent waterfront quake cue", CueTrigger::Shake},
+    // The camera starts shaking under an opaque fade. The whirlpool's first
+    // visible particles qualify the scene after the view is uncovered.
+    Cue{game::Id::FF5, 1, 458, 55, L"sc_e_0363_1", L"Crescent whirlpool cue", CueTrigger::PlayAnim, {}, {}, 0, 2.0},
     Cue{game::Id::FF5, 1, 162, 33, L"sc_e_0066_1", L"Catapult hatch opens cue", CueTrigger::PlayAnim, L"mo_ff5_b052_c00"},
     Cue{game::Id::FF5, 1, 500, 51, L"sc_e_0066_1", L"Catapult airship launch cue", CueTrigger::PlayAnim, L"mo_ff5_v004_c00"},
     Cue{game::Id::FF5, 584, 16, 187, L"sc_e_0084_1", L"Meteor journey light cue"},
@@ -207,6 +213,7 @@ constexpr std::array cues{
 using SceneCommand = int (*)(void*, const void*);
 SceneCommand native_play = nullptr, native_show = nullptr, native_move_bird_view = nullptr, native_color_fade = nullptr;
 SceneCommand native_set_pos = nullptr, native_move = nullptr, native_cue_anim = nullptr;
+SceneCommand native_shake = nullptr;
 uint64_t last_generation = 0;
 std::array<bool, cues.size()> queued{};
 
@@ -283,10 +290,10 @@ void schedule_scene_cue(size_t index, int core_index, uint64_t generation, unity
 
 size_t current_cue(void* core, CueTrigger trigger, int& core_index, uint64_t& generation)
 {
-    const bool color_fade = trigger == CueTrigger::ColorFade;
+    const bool main_command = trigger == CueTrigger::ColorFade || trigger == CueTrigger::Shake;
     core_index = ref::rd<int>(core, fCoreId);
-    if (color_fade ? core_index != 0 : core_index < 1 || core_index > 32) return cues.size();
-    const int actor = color_fade ? 0 : ref::rd<int>(core, fActorId);
+    if (main_command ? core_index != 0 : core_index < 1 || core_index > 32) return cues.size();
+    const int actor = main_command ? 0 : ref::rd<int>(core, fActorId);
     const auto title = game::current();
     const auto found = std::find_if(cues.begin(), cues.end(), [title, actor, trigger](const Cue& cue) {
         return cue.title == title && cue.actor == actor && cue.trigger == trigger;
@@ -403,6 +410,25 @@ int color_fade(void* core, const void* method)
     return result;
 }
 
+int shake(void* core, const void* method)
+{
+    size_t index = cues.size();
+    int core_index = 0;
+    uint64_t generation = 0;
+    if (frame::on_main_thread()) hooks::guarded("SceneEffects.ShakeBefore", [&] {
+        index = current_cue(core, CueTrigger::Shake, core_index, generation);
+    });
+    // The admitted main-core command calls the camera shaker synchronously.
+    // Preserve its return and announce only after that native call comes back.
+    const int result = native_shake(core, method);
+    if (index != cues.size()) hooks::guarded("SceneEffects.ShakeAfter", [&] {
+        if (system::field_event_generation() != generation || fieldnav::map_transition::is_screen_fading()) return;
+        queued[index] = true;
+        say(T(cues[index].text), false);
+    });
+    return result;
+}
+
 template <CueTrigger trigger, SceneCommand& native>
 int motion(void* core, const void* method)
 {
@@ -471,6 +497,7 @@ int install_effect_cues()
         if (hooks::attach(mSetPos, &motion<CueTrigger::SetPos, native_set_pos>, &native_set_pos)) ++count;
         if (hooks::attach(mMove, &motion<CueTrigger::Move, native_move>, &native_move)) ++count;
         if (hooks::attach(mCueAnim, &cue_anim, &native_cue_anim)) ++count;
+        if (hooks::attach(mShake, &shake, &native_shake)) ++count;
     }
     return count;
 }

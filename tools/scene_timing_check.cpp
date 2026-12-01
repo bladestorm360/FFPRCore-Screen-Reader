@@ -43,6 +43,7 @@ int play(void*, const void*) {
 int position(void*, const void*) { ++forwarded; effect.position.x = 5; return 3; }
 int move(void*, const void*) { ++forwarded; return 4; }
 int cue_anim(void*, const void*) { ++forwarded; if (advance_tile) ++effect.tile_frame; return 5; }
+int shake(void*, const void*) { ++forwarded; first = false; return 6; }
 int tile_frame(void*, const void*) { return effect.tile_frame; }
 int pc(void*, const void*) { return puppet.pc; }
 bool first_clock(void*, const void*) { return first; }
@@ -126,6 +127,7 @@ int main()
     native_move = fixture::move;
     native_play = fixture::play;
     native_cue_anim = fixture::cue_anim;
+    native_shake = fixture::shake;
     int failures = 0;
     auto expect = [&](bool passed, const char* why) {
         if (!passed) { ++failures; std::printf("FAIL %s\n", why); }
@@ -243,6 +245,47 @@ int main()
     clock_seconds += .41;
     tick();
     expect(spoken_cues.size() == 8, "A map transition discards the prior scene's scheduled cue");
+
+    ++generation;
+    map_id = 123;
+    scene = L"sc_e_0055";
+    puppet.core = 0;
+    puppet.pc = 12;
+    first = true;
+    expect(ffpr::dialogue::shake(&puppet, nullptr) == 6 && spoken_cues.size() == 8,
+           "The quake's stop command still runs and stays silent");
+    puppet.pc = 10;
+    first = true;
+    expect(ffpr::dialogue::shake(&puppet, nullptr) == 6 && spoken_cues.size() == 9 &&
+           spoken_cues.back() == L"Crescent waterfront quake cue",
+           "The committed waterfront shake speaks even after the first clock ends");
+    first = true;
+    ffpr::dialogue::shake(&puppet, nullptr);
+    expect(spoken_cues.size() == 9, "One native quake generation speaks once");
+    ++generation;
+    first = true;
+    enabled = false;
+    ffpr::dialogue::shake(&puppet, nullptr);
+    expect(spoken_cues.size() == 9, "The Visual descriptions setting still suppresses quake speech");
+
+    ++generation;
+    map_id = 1;
+    scene = L"sc_e_0363_1";
+    puppet.core = 1;
+    puppet.id = 458;
+    puppet.pc = 55;
+    first = enabled = accepted = drawn = fade_covers = true;
+    play_anim(&puppet, nullptr);
+    tick();
+    expect(spoken_cues.size() == 9, "The whirlpool is silent behind the transition fade");
+    fade_covers = false;
+    drawn = false;
+    tick();
+    expect(spoken_cues.size() == 9, "The newly uncovered screen still needs visible spray");
+    drawn = true;
+    tick();
+    expect(spoken_cues.size() == 10 && spoken_cues.back() == L"Crescent whirlpool cue",
+           "The world continuation describes the visible water effect");
     std::printf("Scene presentation phases: %d failures\n", failures);
     return failures ? 1 : 0;
 }

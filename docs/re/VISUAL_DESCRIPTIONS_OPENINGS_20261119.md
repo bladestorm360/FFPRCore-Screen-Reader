@@ -1,5 +1,36 @@
 # Opening and prologue visual actions
 
+## December 1 FFV Crescent quake and ship sinking
+
+The local FFV log has the harbor dialogue and Bartz's warning in both
+sequences. Those scenes had no visual cue in the production registry.
+The waterfront cue uses map 123, main script `sc_e_0055`, instruction
+10. `External.Misc.Shake` at FFV RVA `0xA43390` calls `Shaker.Play`
+at `0x3D4CB0` before returning its control result. The mod copies the
+exact instruction and ready event identity before the native call. It
+queues speech after the call, subject to the same fade, event and
+Visual descriptions controls as other scene cues. The pair of shake
+commands belongs to one harbor scene. The six-second ambient repeat
+uses a distinct timer script and stays quiet.
+
+The sinking scene transfers to world map 1. Its continuation
+`sc_e_0363_1` starts shaking behind a fade and stages water effect actor
+458 at instruction 55. The installed `ef_ff4_m_007` prefab has six
+particle systems, including four emitting splash and ripple systems
+with zero start delay. The shot uses a 0.7-second reveal. The existing
+particle observer checks visible emission after the fade, bounded to
+two seconds and the current event generation. It observes at most six
+emitters per frame on this asset. Each cue uses the game's 12 locales.
+
+The focused scene replay, dialogue appearance suite and all 142 source
+bindings passed. The build verified 73 resources and 9,338 native names.
+The smoke host resolved 47 exports. Defender reported no threats on 22
+scanned files. The signing store had no certificate, and Windows denied
+the exclusion query. The scanned FFV candidate SHA-256 is
+`040522bdf4ff48f03bdd19d8c967fcff6ffda90988d1dc99d73762c5812fe116`.
+The guarded installer found FFV running. Installation and audible
+confirmation are pending. Receipts are in `build_check/crescent-quake-20261201/`.
+
 ## November 29 FFV Fire Crystal and Karnak playback
 
 The owner confirmed the duct panels and both floor breaks in the FFV log.

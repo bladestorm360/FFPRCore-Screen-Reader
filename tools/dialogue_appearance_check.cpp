@@ -251,7 +251,7 @@ void check_effect_cues()
     put(effect, "particleArray", &particles);
     battle_interpreter = &interpreter;
     native_play = native_show = native_move_bird_view = native_color_fade = native_animation;
-    native_move = native_set_pos = native_animation;
+    native_move = native_set_pos = native_shake = native_animation;
     int expected_native_plays = original_plays;
     for (const auto& cue : cues) {
         current_game = cue.title;
@@ -260,9 +260,10 @@ void check_effect_cues()
         instruction = cue.instruction;
         const bool is_sprite = !cue.art.empty();
         const bool is_color = cue.trigger == CueTrigger::ColorFade;
+        const bool is_shake = cue.trigger == CueTrigger::Shake;
         const bool tile_frame = cue.evidence == CueEvidence::TileFrame;
         const bool native_start = cue.evidence == CueEvidence::NativeStart;
-        const bool immediate = is_color || tile_frame;
+        const bool immediate = is_color || is_shake || tile_frame;
         expected_native_plays += native_start ? 6 : immediate ? 7 : 8;
         auto dispatch = play_anim;
         if (cue.trigger == CueTrigger::Show) dispatch = show;
@@ -274,7 +275,8 @@ void check_effect_cues()
             native_cue_anim = tile_frame ? native_region_animation : native_animation;
         }
         if (is_color) dispatch = color_fade;
-        put(core, "<coreID>k__BackingField", reinterpret_cast<void*>(is_color ? uintptr_t{0} : uintptr_t{1}));
+        if (is_shake) dispatch = shake;
+        put(core, "<coreID>k__BackingField", reinterpret_cast<void*>((is_color || is_shake) ? uintptr_t{0} : uintptr_t{1}));
         put(core, "<entity>k__BackingField", tile_frame ? &tile_region : is_sprite ? &card : &effect);
         put(core, "<entityID>k__BackingField", reinterpret_cast<void*>(static_cast<uintptr_t>(cue.actor)));
         ++event_generation;
@@ -320,11 +322,11 @@ void check_effect_cues()
             }
             fading = true;
             dispatch(&core, nullptr);
-            require(spoken.empty(), "a loading fade can obscure a native color or tile command");
+            require(spoken.empty(), "a loading fade can obscure a native screen change");
             fading = false;
             dispatch(&core, nullptr);
             require(!observation && !reveal && spoken == cue.text && !speech_interrupted,
-                    "the visible color or updated tile frame queues speech immediately");
+                    "the committed screen change queues speech immediately");
             spoken.clear();
             dispatch(&core, nullptr);
             require(spoken.empty(), "the same instruction cannot claim the cue twice in one event");

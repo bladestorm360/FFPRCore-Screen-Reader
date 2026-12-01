@@ -4128,5 +4128,33 @@
     "ru": "Силуэт оборотня мерцает в красном свете.",
     "th": "ร่างมนุษย์หมาป่ากะพริบในแสงสีแดง",
     "pt": "A silhueta do lobisomem pisca sob o brilho vermelho."
+  },
+  "Crescent waterfront quake cue": {
+    "en": "The view shakes along the waterfront.",
+    "ja": "港の景色が揺れる。",
+    "fr": "La vue du port est secouée.",
+    "it": "La veduta del porto trema.",
+    "de": "Die Ansicht am Hafen bebt.",
+    "es": "La vista del puerto tiembla.",
+    "ko": "항구의 화면이 흔들립니다.",
+    "zht": "港口的畫面開始搖晃。",
+    "zhc": "港口的画面开始摇晃。",
+    "ru": "Вид на набережную содрогается.",
+    "th": "ภาพบริเวณท่าเรือสั่นไหว",
+    "pt": "A imagem do porto treme."
+  },
+  "Crescent whirlpool cue": {
+    "en": "The view shakes as a whirlpool churns beside the ship.",
+    "ja": "画面が揺れ、船のそばで渦が巻く。",
+    "fr": "La vue tremble tandis qu'un tourbillon se forme près du navire.",
+    "it": "La visuale trema mentre un vortice agita l'acqua accanto alla nave.",
+    "de": "Das Bild bebt, während neben dem Schiff ein Wasserstrudel wirbelt.",
+    "es": "La imagen tiembla mientras un remolino agita el agua junto al barco.",
+    "ko": "화면이 흔들리고 배 옆에서 물이 소용돌이칩니다.",
+    "zht": "畫面搖晃，船旁的水捲成漩渦。",
+    "zhc": "画面摇晃，船旁的水卷成漩涡。",
+    "ru": "Камера дрожит, а рядом с кораблём бурлит водоворот.",
+    "th": "ภาพสั่นไหว ขณะที่น้ำวนปั่นป่วนอยู่ข้างเรือ",
+    "pt": "A imagem treme enquanto um redemoinho agita a água ao lado do navio."
   }
 }
