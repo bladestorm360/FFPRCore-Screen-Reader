@@ -4255,6 +4255,20 @@
     "th": "ดาดฟ้าเรือเหาะสั่นสะเทือนอยู่ใต้เท้าของทุกคน",
     "pt": "O convés da aeronave estremece sob os pés do grupo."
   },
+  "Catapult adamantite montage cue": {
+    "en": "Below deck, Cid and Mid hurry back and forth between the pipes and gears.",
+    "ja": "甲板の下で、シドとミドが配管や歯車の間を急いで行き来する。",
+    "fr": "Sous le pont, Cid et Mid vont et viennent à toute vitesse entre les tuyaux et les engrenages.",
+    "it": "Sottocoperta, Cid e Mid si affrettano avanti e indietro tra tubi e ingranaggi.",
+    "de": "Unter Deck eilen Cid und Mid zwischen Rohren und Zahnrädern hin und her.",
+    "es": "Bajo cubierta, Cid y Mid se apresuran de un lado a otro entre tuberías y engranajes.",
+    "ko": "갑판 아래에서 시드와 미드가 배관과 톱니바퀴 사이를 바쁘게 오갑니다.",
+    "zht": "在甲板下方，希德和米德在管線和齒輪之間匆忙來回。",
+    "zhc": "在甲板下方，西德和米德在管道和齿轮之间匆忙来回。",
+    "ru": "Под палубой Сид и Мид торопливо снуют между трубами и шестернями.",
+    "th": "ใต้ดาดฟ้า ซิดกับมิดวิ่งวุ่นไปมาระหว่างท่อกับเฟือง",
+    "pt": "Abaixo do convés, Cid e Mid vão depressa de um lado a outro entre os canos e as engrenagens."
+  },
   "Catapult push switch cue": {
     "en": "Bartz plants both hands against the switch.",
     "ja": "バッツがスイッチに両手を押し当てる。",

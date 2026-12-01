@@ -409,6 +409,31 @@ int main()
     expect(spoken_cues.size() == 21 && spoken_cues.back() == L"Catapult pull switch cue",
            "the pull cue speaks at the actual passage tile change");
 
+    ++generation;
+    map_id = 298;
+    scene = L"sc_e_0071_1";
+    puppet.id = 10;
+    puppet.pc = 49;
+    displayed_art = L"mo_ff5_n016_c00";
+    motion<CueTrigger::Move, native_move>(&puppet, nullptr);
+    effect.position.x += 1;
+    tick();
+    expect(spoken_cues.size() == 21, "Cid's setup steps stay quiet before the paired movement");
+    puppet.pc = 72;
+    fade_covers = true;
+    motion<CueTrigger::Move, native_move>(&puppet, nullptr);
+    effect.position.x += 1;
+    tick();
+    expect(spoken_cues.size() == 21, "the upgrade stays quiet while the opening fade covers it");
+    fade_covers = false;
+    tick();
+    expect(spoken_cues.size() == 22 && spoken_cues.back() == L"Catapult adamantite montage cue",
+           "the upgrade cue describes the visible work before the sleeping-quarters dialogue");
+    puppet.pc = 97;
+    motion<CueTrigger::Move, native_move>(&puppet, nullptr);
+    tick();
+    expect(spoken_cues.size() == 22, "later repetitions of the work stay quiet");
+
     for (const auto& [map, script, pc, text] : {
         std::tuple{591,L"sc_e_0067_1",5,L"Gohn hillside quake cue"},
         std::tuple{601,L"sc_e_0514_1",6,L"Gohn airship quake cue"}}) {

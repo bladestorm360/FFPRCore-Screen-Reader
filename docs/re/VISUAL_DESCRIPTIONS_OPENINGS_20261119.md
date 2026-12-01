@@ -19,13 +19,18 @@ airship deck. After the change back to the world map, the Ronka cue
 describes the sand in the hollow where the town stood. The map's Ctrl+M
 overview separately uses the current visual state of that basin.
 
+The Adamantite upgrade describes Cid and Mid hurrying between the pipes
+and gears before Bartz wakes. The cue uses Cid’s first full visible crossing
+in map 298, `sc_e_0071_1`, at command 72. The replay verifies that the earlier
+staging commands and the next dialogue scene produce no repeat.
+
 The new rows use existing scene producers. A sprite staged with SetPos
 requires displacement and a visible matching sprite in the same native
 event. The bounded observation keeps the actor lookup on the owner thread.
 The replay checks both destruction branches, actual switch and sprite
 changes, fade suppression, and one cue per native occurrence. A separate
-check matches ten command placements to the installed data and verifies
-all nine captions in the twelve game locales. Reports are in
+check matches eleven command placements to the installed data and verifies
+all ten captions in the twelve game locales. Reports are in
 `build_check/ff5-gohn-catapult-scenes-20261201`. Playback in the game will
 be verified with the map-description release.
 
@@ -721,7 +726,7 @@ hammer animation starts.
 | --- | --- | --- |
 | FFII Altair smithy, `Map_20011_9/sc_e_0016`, plus the smithy continuation `Map_20131_3/sc_e_0016_1` | Tobul tells the party he will make weapons and armor from the mythril. The first forging passage fades out during five hammer sounds at 30–38. Both scripts' animation tables bind `hammer` to two mirrored poses of `mo_ff2_n022_c00`, showing the actual tool raised and lowered. | The first visible cycle at 204 speaks once after the raised hammer frame appears. The later cycle at 211 and repeated smithy interaction keep their native audio. |
 | FFIV Baron Enterprise upgrade, `Map_20011_20/sc_e_0054_1` | Engineer actors 2 and 3 use the two palettes of the same overalls costume. They move in paired puppet bodies at 93–101 and separately at 104–117. Actor 3 starts the first named jump pose at 112. The engineers' dialogue covers the finished attachment, hovercraft controls and onward travel. | At the first visible work motion, describe the two engineers moving into position and the engineer hopping during the work. The atlas lacks a dedicated tool frame. Keep the later repeated motions within that one cue. |
-| FFV Adamantite airship upgrade, `Map_20231_9/sc_e_0071_1` | Cid wears a red coat and has white hair and beard. Mid has blond hair and a violet coat. Their paired puppets show them moving across the scene, with entrances, pauses and repositioning. The first coordinated move begins in the pair at 52–62. | “Cid and Mid move around the airship as they work on the upgrade.” Use one cue across the montage after verifying the first clearly visible shot. The exact body tracks establish the actors' movement. |
+| FFV Adamantite airship upgrade, `Map_20231_9/sc_e_0071_1` | Cid wears a red coat and has white hair and beard. Mid has blond hair and a violet coat. Their paired puppets show them moving across the scene, with entrances, pauses and repositioning. The visible crossing follows the earlier setup commands. | Implemented at command 72. “Below deck, Cid and Mid hurry back and forth between the pipes and gears.” This plays once before the yawn scene. |
 | FFVI optional Blackjack repair, `Map_20171_3/sc_e_1033_1` | The native dialogue explains the engine damage first. Setzer actor 6 uses `DyingR` at 104. The atlas binds that cue to the exact forward-bent sprite. Setzer is hidden and repositioned to the engine, then shown using that pose at 110. | “Setzer leans forward beside the engine.” Use the reveal after 110. The dialogue supplies the reason for the repair. |
 
 ## First FF1 event pass
