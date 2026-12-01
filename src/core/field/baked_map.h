@@ -185,7 +185,10 @@ const Grids& grids(const Submap& s);
 bool in_bounds(const Grids& g, int x, int y);
 // Exact native identity/footprint lookup in the prepared per-ID exit index. No
 // decoding, script execution, engine access or map-wide scan at a call site.
-const Object* world_exit_at(const Grids& grid,int id,const std::wstring& raw,int x,int y);
+const Object* world_exit_at(const Grids& grid,int id,const std::wstring& raw,int x,int y,int destination=0);
+// A single physical trigger may branch to several world maps. Its physical
+// exit category is certain even before the owned route state selects its arc.
+bool branching_world_exit_at(const Grids& grid,int id,const std::wstring& raw,int x,int y);
 bool transition_helper_at(const Grids& grid,int id,const std::wstring& raw,int x,int y);
 /// Native vehicle-action pad's target model IDs (empty list permits any vehicle).
 bool vehicle_pad_accepts(const Object& object,int transportation_id);

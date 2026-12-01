@@ -1,5 +1,41 @@
 # Jachol Cave — source/focused/documentation Closed
 
+## December 1 return from B2
+
+The owner's log places the B2 wall climb at first-world PointIn 27,
+cell (84,176). That landing has a north re-entry to B2. The recorded
+B2 route to the staircase is 79 steps from (27,7) to (40,55), which
+returns to B1 PointIn 2 at (29,15). B1's original world exit Event 4
+was listed as Passage under Events. It matches two native destination
+arcs selected by flag 125, so the former single-destination lookup
+could not classify it as a map exit.
+
+The native B1 return requires the lower wall switch 26 when the
+crossover is closed. Its south interaction stance is (17,18). That
+switch opens the path to switch 23, whose south stance is (13,10).
+Switch 23 restores the entrance and removes its collision. From that
+stance, one step west and one north enters the world-map exit at
+(12,9). The first-world result uses PointIn 26 at (76,178), on the
+other side of the terrain barrier. The merged-world branch uses
+PointIn 31 instead. The source and cardinal routes are in the local
+`tools/map_descriptions_20261201` owner log and map witnesses.
+
+The physical exit category shows a single World Map exit. Route planning
+uses the native guard to select the actual arrival. Route recovery checks the
+ready-field controls and stops at the next verified manual interaction.
+The first-world stranded return offers the cave only for the verified
+west-side destinations. It proves onward access from the west landing
+before sending the party back into B2. The existing navigation worker
+owns the route and the game owns both switch interactions.
+
+The capped route check passed all 66 assertions, including the logged
+overworld landing, the return through B2, both switches and the west
+world arrival. The scanner audit passed all 385 contextual records.
+It verified the same exit label in the native and remote lists. Current
+reports are `build_check/ff5_jachol_route_report.txt` and
+`build_check/contextual_scanner_report.txt`. Gameplay confirmation and
+the coordinated local deployment follow the remaining catalog work.
+
 ## December 1 switch crash and timer ownership
 
 The owner's installed log enters the first wall switch event on map 284

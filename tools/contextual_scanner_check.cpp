@@ -37,26 +37,31 @@ int main(int argc,char** argv){
        row.get(L"script_name")->s==L"sc_e_0290";
    const bool same_floor=expected_exit&&(expected_exit->a<0||expected_exit->a==map->first_map_id);
    const bool current=expected_exit&&(expected_exit->d&baked::kAutomaticCurrent);
+   const bool world_branch=baked::branching_world_exit_at(grid,source->entity_id(),fixture::talk.name,source->tx,source->ty);
    const bool transfer=!same_floor&&!current&&((grammar->s==L"contextual_transfer"&&!quicksand)||
-       (grammar->s==L"contextual_conditional"&&expected_exit));
+       (grammar->s==L"contextual_conditional"&&(expected_exit||world_branch)));
    auto native=convert(&fixture::object);
    expect(native!=nullptr,"real reviewed event survives the actual native detector chain");
    if(native){
     expect(native->kind==(transfer?Kind::MapExit:Kind::Event),"native detector publishes the correct event/exit type");
     expect(native->category()==(transfer?Category::MapExits:Category::Events),"native event is in exactly its proper destination category");
-    if(transfer)expect(expected_exit&&native->dest_map_id==expected_exit->a,
+    if(transfer&&world_branch)expect(native->branching_world_exit&&native->dest_map_id==0&&native->name==L"Exit to World Map",
+                       "native branching contact speaks its physical exit without assuming a world branch");
+    else if(transfer)expect(expected_exit&&native->dest_map_id==expected_exit->a,
                        "native exit retains its independently verified playable destination");
     else expect(native->name==row.get(L"label")->s,"native event speaks the source-reviewed functional label");
    }
    baked_nav::RemoteObject remote;remote.map_id=map->first_map_id;remote.type=source->type;
    remote.entity_id=source->entity_id();remote.raw_name=fixture::talk.name;remote.cell={source->layer,source->tx,source->ty};remote.event_type=L"Event";
    const auto* exit=baked::world_exit_at(grid,remote.entity_id,remote.raw_name,source->tx,source->ty);
-   remote.world_exit=exit&&!(exit->d&baked::kAutomaticCurrent);remote.dest_map_id=remote.world_exit?exit->a:0;
+   remote.world_exit=world_branch||(exit&&!(exit->d&baked::kAutomaticCurrent));remote.dest_map_id=exit&&remote.world_exit?exit->a:0;
    RemoteBuilder builder({remote});builder.step();auto published=build_remote(builder.input);
    expect(published.size()==1,"actual remote publication retains the reviewed destination");
    if(published.size()==1){
     expect(published[0]->category()==(transfer?Category::MapExits:Category::Events),"remote category agrees with the native detector");
-    if(transfer)expect(expected_exit&&published[0]->dest_map_id==expected_exit->a,"remote exit retains the same playable destination");
+    if(transfer&&world_branch)expect(published[0]->branching_world_exit&&published[0]->dest_map_id==0&&
+                          published[0]->name==L"Exit to World Map","remote branching contact publishes one world-map exit");
+    else if(transfer)expect(expected_exit&&published[0]->dest_map_id==expected_exit->a,"remote exit retains the same playable destination");
     else expect(published[0]->name==row.get(L"label")->s,"remote functional label agrees with native output");
    }
    if(n==5&&map->first_map_id==1&&fixture::talk.id==32){
@@ -74,6 +79,8 @@ int main(int argc,char** argv){
     expect(native&&native->name==name&&published.size()==1&&published[0]->name==name,
            "Tycoon doorway speaks the 1F exit name on both producers");
    }
+   if(n==5&&map->first_map_id==284&&fixture::talk.id==4&&!before)
+    expect(world_branch,"Jachol's B1 trigger has two guarded transfers to world maps");
    if(failures!=prior_failures)std::printf("FF%d map %d entity %d: native kind %d destination %d, baked exit %d\n",
        n,map->first_map_id,source->entity_id(),native?int(native->kind):-1,native?native->dest_map_id:0,expected_exit?expected_exit->a:0);
    ++checked;if(transfer)++transfers;else ++mechanisms;

@@ -938,6 +938,10 @@ Blockers live_blockers(const baked::Submap& sm, const baked::Grids& g, const std
                         append(out.traps,c,Rules::Trap);continue;
                     }
                 }
+                if(baked::branching_world_exit_at(g,raw.id,raw.raw_name,c.x,c.y)) {
+                    append(out.traps,c,Rules::Trap);
+                    continue;
+                }
                 const auto* o = raw.fixed_border?raw.fixed_border:baked_by_entity_id(g, raw.id, static_cast<baked::ObjType>(raw.type), c, raw.raw_name);
                 if (!o) o = baked_by_entity_id(g, raw.id, baked::ObjType::Warp, c, raw.raw_name);
                 if (o&&g_route_snapshot->state.consumed(sm,*o)) continue;
@@ -3928,6 +3932,8 @@ std::vector<RemoteObject> connected_objects_snapshot(int map_id, map_state::Reso
                     if(const auto* exit=baked::world_exit_at(g,o.entity_id(),r.raw_name,o.tx,o.ty);exit&&!(exit->d&baked::kAutomaticCurrent)) {
                         r.redundant_return=returns.contains(exit);
                         r.world_exit=true;r.dest_map_id=exit->a;
+                    } else if (baked::branching_world_exit_at(g,o.entity_id(),r.raw_name,o.tx,o.ty)) {
+                        r.world_exit=true;r.dest_map_id=0;
                     } else r.event_type = L"Event";
                     break;
                 case baked::ObjType::TelepoPoint:
@@ -4643,6 +4649,7 @@ struct Planned {
 #include "magnetic_cavern.inl"
 #include "lunar_whale_landing.inl"
 #include "fire_ship_passages.inl"
+#include "jachol_return.inl"
 #include "library_passages.inl"
 void annotate_selected_interaction(const RouteSnapshot& snapshot, PathInfo& path)
 {
@@ -4797,6 +4804,8 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
         plan_whale_landing(snapshot, result.start, result.path);
     } else if (snapshot.map_id == 160 && magnetic_cavern_target(snapshot.goal, snapshot.kind)) {
         prepare_magnetic_cavern_prefix(snapshot, result.path);
+    } else if (snapshot.map_id != 1 && jachol_return::prepare(snapshot, result.path)) {
+        // A cave escape has a short, source-qualified route to its next action.
     } else if(vehicle_missing)result.path.reason=T(L"Destination is no longer available");
     else if (snapshot.map_id != snapshot.goal.map_id && prepare_library_passage(snapshot, result.path)) {
         // The first physical leg has been proved in the current shelf layout.
@@ -4819,6 +4828,7 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     prepare_baron_gate_prefix(snapshot,result.path);
     prepare_pirate_cave_prefix(snapshot,result.path);
     prepare_fire_ship_prefix(snapshot, result.path);
+    if(snapshot.map_id==1) jachol_return::prepare(snapshot, result.path);
     if (snapshot.map_id == snapshot.goal.map_id && (!result.path.success || result.path.event_on_route))
         prepare_library_passage(snapshot, result.path);
     if (snapshot.map_id == 1) prepare_magnetic_cavern_prefix(snapshot, result.path);

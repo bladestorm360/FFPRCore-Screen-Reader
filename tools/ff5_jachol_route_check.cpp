@@ -20,6 +20,100 @@ Planned route(map_state::Flags f,Cell at,int map,int id,std::optional<Cell> movi
  Planned p;std::thread t([&]{p=plan_snapshot(s);});t.join();std::printf("Jachol %d from%d,%d,%d ->%d/%d live%d success%d next%d %s %s\n",f.current_map_id,at.layer,at.x,at.y,map,id,moving.has_value(),p.path.success,p.path.next_map_id,text::to_utf8(p.path.reason).c_str(),text::to_utf8(p.path.full_description).c_str());return p;
 }
 ff5::library::Plan advice(const map_state::Flags& f,Cell at,bool fresh=true,bool hidden=false){ff5::jachol::Snapshot s;s.map=f.current_map_id;s.flags=f;s.player=at;s.locale=L"en";s.fresh=fresh;s.skull_hidden=hidden;s.chest_door_hidden=door_open;return ff5::jachol::plan(s,fixture::guide_recipes);}
+Planned escape_plan(map_state::Flags flags, int map, Cell start, const MapGoal& goal, TargetKind kind)
+{
+ flags.current_map_id=map;
+ flags.current_area_id=map==1?1:78;
+ RouteSnapshot snapshot(map_state::Resolver(flags,fixture::records));
+ snapshot.map_id=map;
+ snapshot.submap=baked::submap_by_map_id(map);
+ snapshot.layer=start.layer;
+ snapshot.position=world_of_cell(*snapshot.submap,start);
+ snapshot.vehicle={true,1,baked::transport(1)->type,{}};
+ snapshot.goal=goal;
+ snapshot.kind=kind;
+ snapshot.locale=L"en";
+ if(map==1) snapshot.vehicles.push_back({nullptr,10,5,{},world_of_cell(*snapshot.submap,{1,99,192})});
+ obstacles(snapshot);
+ Planned result;
+ std::thread worker([&]{result=plan_snapshot(snapshot);});
+ worker.join();
+ std::printf("Jachol escape from %d/%d,%d to %d/%d: success %d, next %d, %s %s\n",map,start.x,start.y,
+             goal.map_id,goal.entity_id,result.path.success,result.path.next_map_id,
+             text::to_utf8(result.path.reason).c_str(),text::to_utf8(result.path.full_description).c_str());
+ return result;
+}
+
+void verify_escape(map_state::Flags flags)
+{
+ const auto& room=*baked::submap_by_map_id(284);
+ const auto& grid=baked::grids(room);
+ const auto* event=baked_by_entity_id(grid,4,baked::ObjType::Event,{1,12,9});
+ if(!event) {check(false,"the real B1 world exit exists");return;}
+ const auto raw=baked::object_identifier(*event);
+ check(!baked::world_exit_at(grid,4,raw,12,9)&&baked::branching_world_exit_at(grid,4,raw,12,9),
+       "both native world branches constitute one physical map exit");
+ check(!baked::branching_world_exit_at(grid,4,raw,13,9),"the neighboring switch is not a map exit");
+ const auto* first=baked::world_exit_at(grid,4,raw,12,9,1);
+ const auto* merged=baked::world_exit_at(grid,4,raw,12,9,19);
+ if(!first||!merged) {check(false,"the exact guarded world arrivals exist");return;}
+ flags.current_map_id=284;
+ flags.current_area_id=78;
+ flags.scenario[407]=0;
+ flags.scenario[408]=1;
+ for(int state : {0,1}) {
+  flags.scenario[125]=state;
+  map_state::Resolver resolver(flags,fixture::records);
+  check(resolver.consumed(room,*first)==(state!=0)&&resolver.consumed(room,*merged)==(state==0),
+        "the real world flag selects only the native branch");
+ }
+ flags.scenario[125]=0;
+ MapGoal exit{284,{1,12,9},false,{},0,4,raw};
+ auto remote_state=flags;
+ remote_state.current_map_id=285;
+ map_state::Resolver resolver(remote_state,fixture::records);
+ const auto listed=connected_objects_snapshot(285,resolver);
+ check(std::count_if(listed.begin(),listed.end(),[](const auto& row) {
+     return row.map_id==284&&row.entity_id==4&&row.world_exit&&row.dest_map_id==0;
+ })==1,"B2's remote map-exit inventory has one branching world exit");
+ const auto endpoint=[](const Planned& plan,Cell at) {
+  return plan.path.success&&!plan.path.walk_phases.empty()&&!plan.path.walk_phases.back().cells.empty()&&
+      plan.path.walk_phases.back().cells.back()==at&&!plan.path.required_trap;
+ };
+ const auto first_switch=escape_plan(flags,284,entry(284,2),exit,TargetKind::Transition);
+ check(endpoint(first_switch,{1,17,18})&&first_switch.path.walk_phases.back().manual_after,
+       "B1's far side guides to the southern face of the real opening switch");
+ const auto stairs=escape_plan(flags,285,entry(285,1),exit,TargetKind::Transition);
+ check(endpoint(stairs,{1,40,55})&&stairs.path.next_map_id==284&&stairs.pending.incoming_transition&&
+       stairs.pending.incoming_transition->arrival==entry(284,2),"B2 leads to the verified B1 staircase arrival");
+ flags.scenario[407]=1;
+ flags.scenario[408]=0;
+ const auto reset=escape_plan(flags,284,{1,17,18},exit,TargetKind::Transition);
+ check(endpoint(reset,{1,13,10})&&reset.path.walk_phases.back().manual_after,
+       "opened crossover leads to the southern face of the exit switch");
+ flags.scenario[407]=0;
+ const auto going_out=escape_plan(flags,284,{1,13,10},exit,TargetKind::Transition);
+ check(endpoint(going_out,{1,12,9})&&going_out.path.step_count==2,
+       "reset passage leaves two safe steps to the actual world exit");
+ const MapGoal town{1,{1,58,196},false,{},0,85};
+ const MapGoal bird{1,{1,99,192},false,{},5};
+ for(const auto& goal : {town,bird}) {
+  const auto kind=goal.transportation_id?TargetKind::Interact:TargetKind::Transition;
+  const auto from_east=escape_plan(flags,1,{1,84,176},goal,kind);
+  check(endpoint(from_east,{1,84,175})&&from_east.path.next_map_id==285&&
+        from_east.pending.incoming_transition&&from_east.pending.incoming_transition->arrival==entry(285,1),
+        "east world landing returns through B2 for a confirmed west-side goal");
+  const auto return_stairs=escape_plan(flags,285,entry(285,1),goal,kind);
+  check(endpoint(return_stairs,{1,40,55})&&return_stairs.path.next_map_id==284,
+        "the retained west-side goal continues from B2 to B1");
+  const auto return_switch=escape_plan(flags,284,entry(284,2),goal,kind);
+  check(endpoint(return_switch,{1,17,18})&&return_switch.path.walk_phases.back().manual_after,
+        "the retained west-side goal stages at the B1 crossover switch");
+  const auto west_exit=escape_plan(flags,284,{1,13,10},goal,kind);
+  check(endpoint(west_exit,{1,12,9})&&west_exit.path.next_map_id==1&&west_exit.pending.incoming_transition&&
+        west_exit.pending.incoming_transition->arrival==Cell{1,76,178},"the cave route uses the west world arrival");
+ }
+}
 bool journey(map_state::Flags& f,Cell& at,int expected,std::optional<Cell> skull={}){
  const auto p=advice(f,at);if(p.unknown||p.targets.empty())return false;
  for(int leg=0;leg<12;++leg){RouteSnapshot s(map_state::Resolver(f,fixture::records));s.map_id=f.current_map_id;s.submap=baked::submap_by_map_id(s.map_id);s.layer=at.layer;s.position=world_of_cell(*s.submap,at);s.vehicle={true,1,baked::transport(1)->type,{}};s.locale=L"en";s.vehicle_shortcuts=false;s.candidates=p.targets;obstacles(s);
@@ -50,4 +144,5 @@ int main(){using namespace jachol_fixture;std::setvbuf(stdout,nullptr,_IONBF,0);
  check(journey(f,at,8,Cell{1,29,center.y}),"real native phase reaches its moved manual control");f.scenario[407]=0;f.scenario[408]=1;check(journey(f,at,6),"successful skull operation reaches the chest-door control");door_open=true;check(journey(f,at,-1)&&f.current_map_id==285,"actual hidden door allows the full second-floor native arrival");
  check(journey(f,at,11),"second-floor arrival reaches its actual scripted chest");f.scenario[435]=1;check(journey(f,at,5),"scripted chest receipt leads to the next real chest");f.treasure[105]=1;check(journey(f,at,6),"first treasure receipt leads to the remaining chest");f.treasure[106]=1;check(journey(f,at,10)&&advice(f,at).finish_map==1,"all actual chest receipts lead to the native first-world climb");f.scenario[125]=1;check(advice(f,at).finish_map==173,"later-world climb retains the full Bal basement return");
  auto unknown=f;unknown.scenario[435].reset();check(advice(unknown,at).unknown,"missing chest receipt cannot skip its operation");check(fixture::wrong_owner==0,"Jachol model/routes stay on owned worker data");
+ door_open=false;verify_escape(f);
  std::printf("Jachol %d checks/%d failures\n",checks,errors);return errors||fixture::wrong_owner?1:0;}

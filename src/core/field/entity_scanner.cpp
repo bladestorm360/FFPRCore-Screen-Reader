@@ -314,6 +314,13 @@ Detection goto_map_detector(Context& c)
                     auto entity=make_exit(c,TF(L"Exit to {0}",{destination}),exit->a,destination);
                     entity->audio_exit=true;return detected(entity);
                 }
+                if(baked::branching_world_exit_at(baked::grids(*map),id,raw,cell.x,cell.y)) {
+                    const auto destination=T(L"World Map");
+                    auto exit=make_exit(c,TF(L"Exit to {0}",{destination}),0,destination);
+                    exit->audio_exit=true;
+                    exit->branching_world_exit=true;
+                    return detected(exit);
+                }
             }
         }
     }
@@ -653,9 +660,9 @@ struct RemoteBuilder {
             }
             RemoteRow row; row.object = object; row.floor = resolve_map_name(object.map_id);
             if(object.world_exit) {
-                if(leaves_floor(object.map_id,object.dest_map_id)) {
+                if(object.dest_map_id==0 || leaves_floor(object.map_id,object.dest_map_id)) {
                     const auto* target=baked::submap_by_map_id(object.dest_map_id);
-                    row.destination=target&&target->world?T(L"World Map"):resolve_map_name(object.dest_map_id);
+                    row.destination=object.dest_map_id==0||(target&&target->world)?T(L"World Map"):resolve_map_name(object.dest_map_id);
                     input.rows.push_back(std::move(row));continue;
                 }
                 // The baked edge still owns movement, but its landing is on
@@ -703,6 +710,7 @@ std::vector<EntityPtr> build_remote(RemoteInput& input) {
         std::wstring base;
         if(object.world_exit) {
             entity->kind=Kind::MapExit;entity->dest_map_id=object.dest_map_id;
+            entity->branching_world_exit=object.dest_map_id==0;
             entity->dest_name=row.destination;entity->audio_exit=true;
             entity->name=TF(L"Exit to {0}",{entity->dest_name});
         } else if (!object.event_type.empty()) {
@@ -1436,7 +1444,7 @@ int capture_soundscape(sound::scape::Snapshot& output,size_t& next,uint64_t& rev
         const auto position=e->position();
         row.x=position.x/16; row.north=position.y/16; row.layer=e->cell_layer;
         row.destination=e->dest_map_id; row.door=e->audio_door;
-        row.world_exit=(e->aerial_transition||surface_target(*e))&&e->kind==Kind::MapExit;
+        row.world_exit=(e->branching_world_exit||e->aerial_transition||surface_target(*e))&&e->kind==Kind::MapExit;
         if(const auto* destination=baked::submap_by_map_id(row.destination))row.world_exit|=destination->world;
         if(e->game) {
             const int layer=game_object_layer(e->game)-9;if(layer>=0&&layer<=2)row.layer=layer;

@@ -236,6 +236,7 @@ struct Entity {
     std::wstring asset;            // NPC
     bool shop = false;             // NPC
     int dest_map_id = -1;          // MapExit
+    bool branching_world_exit = false; // all reviewed branches lead to a world map
     std::wstring dest_name;        // MapExit
     std::wstring event_type;       // Event / ScriptTrigger: the raw English type ("ToLayer" ...)
     int transport_id = 0;          // Vehicle: MapConstants.TransportationType

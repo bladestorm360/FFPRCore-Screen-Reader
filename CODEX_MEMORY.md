@@ -39,10 +39,12 @@ vehicle state, then include the fix in the same verified deployment.
 
 **December 1 Jachol B2 return.** The owner can re-enter B2 from the
 world-map landing at (84,176). The owner's log shows a 79-step B2 route
-from (27,7) to the B1 exit at (40,55). Fix the misleading overworld route
-classification at this exact landing before resuming the catalog drafts.
-The saved owner log excerpts are in the local map-description evidence
-directory. Keep the Library Storyline fix after completed descriptions.
+from (27,7) to the B1 exit at (40,55). B1's World Map exit has two guarded
+destination arcs. Recovery stages at switches 26 and 23, then exits to
+the west world landing. The saved owner excerpts are in the local
+map-description evidence directory. Finish the all-six catalog drafts
+and translations, then the Library Storyline fix, before combined deployment.
+[Native return and verification](docs/re/FF5_JACHOL_GUIDE_20261104.md#december-1-return-from-b2).
 
 **December 1 active order.** FFV Storyline and Minstrel fixes passed
 offline checks and are installed in FFV. The combined update with the

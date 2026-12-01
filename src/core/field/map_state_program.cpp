@@ -671,10 +671,16 @@ void add_obstacles(Resolver& resolver, const baked::Submap& sm, baked_route::Req
         const bool collider = gates && o.type == baked::ObjType::CollisionEntity;
         const bool used=resolver.consumed(sm,original);
         const bool terminal=baked::world_exit(o)&&!used;
-        const auto* source_exit=baked::world_exit_at(baked::grids(sm),o.entity_id(),baked::object_identifier(o),o.tx,o.ty);
-        const bool exit_source=source_exit&&(!(source_exit->d&(baked::kAutomaticCurrent|baked::kConditionalSceneExit))||!resolver.consumed(sm,*source_exit));
-        const bool trigger = baked_route::step_event(o)&&!used&&!exit_source&&
+        bool trigger = baked_route::step_event(o)&&!used&&
             std::find(ordinary_contacts.begin(),ordinary_contacts.end(),&original)==ordinary_contacts.end();
+        if(trigger) {
+            const auto& grid=baked::grids(sm);
+            const auto name=baked::object_identifier(o);
+            const auto* source_exit=baked::world_exit_at(grid,o.entity_id(),name,o.tx,o.ty);
+            trigger=source_exit
+                ? (source_exit->d&(baked::kAutomaticCurrent|baked::kConditionalSceneExit))&&resolver.consumed(sm,*source_exit)
+                : !baked::branching_world_exit_at(grid,o.entity_id(),name,o.tx,o.ty);
+        }
         const int transition_bits=used?0:baked::transition_bits(o);
         if (!solid && !collider && !trigger&&!terminal&&!(restricted&&transition_bits)) continue;
         for (int y = o.ty; y < o.ty + o.th; ++y) for (int x = o.tx; x < o.tx + o.tw; ++x) {

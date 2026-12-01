@@ -381,16 +381,35 @@ bool transition_helper_at(const Grids& grid,int id,const std::wstring& raw,int x
     }
     return false;
 }
-const Object* world_exit_at(const Grids& grid,int id,const std::wstring& raw,int x,int y) {
+const Object* world_exit_at(const Grids& grid,int id,const std::wstring& raw,int x,int y,int destination) {
     const auto found=grid.world_exits.find(id);if(found==grid.world_exits.end())return nullptr;
     const Object* result=nullptr;
     for(size_t index:found->second) {
         const auto& object=grid.objects[index];
-        if(!object.contains(x,y)||object_identifier(object)!=raw)continue;
+        if((destination&&object.a!=destination)||!object.contains(x,y)||object_identifier(object)!=raw)continue;
         if(result&&result->a!=object.a)return nullptr;
         result=&object;
     }
     return result;
+}
+bool branching_world_exit_at(const Grids& grid,int id,const std::wstring& raw,int x,int y)
+{
+    const auto found=grid.world_exits.find(id);
+    if(found==grid.world_exits.end() || found->second.size()<2) return false;
+    const Object* first=nullptr;
+    bool branches=false;
+    for(size_t index:found->second) {
+        const auto& arc=grid.objects[index];
+        if(!arc.contains(x,y)||object_identifier(arc)!=raw) continue;
+        const auto* target=submap_by_map_id(arc.a);
+        if(!target||!target->world||(arc.d&(kAutomaticCurrent|kConditionalSceneExit))||(arc.d&255)!=1) return false;
+        if(first) {
+            if(arc.group!=first->group||arc.layer!=first->layer||arc.tx!=first->tx||arc.ty!=first->ty||
+               arc.tw!=first->tw||arc.th!=first->th) return false;
+            branches|=arc.a!=first->a;
+        } else first=&arc;
+    }
+    return branches;
 }
 bool in_bounds(const Grids& g, int x, int y) { return x >= 0 && y >= 0 && x < g.width && y < g.height; }
 
