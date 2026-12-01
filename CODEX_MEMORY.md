@@ -5,8 +5,8 @@ pushbacks say Water current. The separate fall says Waterfall drop. FFV
 airship and Black Chocobo browsing uses the current bearing and prepared
 category rows. Directions prove a direct owned landing before dungeon
 detours. The combined build is installed and hash-verified in FFV. Resume
-the Ctrl+M source worktree, `worktrees/ctrl-m-map-descriptions`, with 255
-localized maps. The Library Storyline fix follows completion of the maps.
+the Ctrl+M source worktree, `worktrees/ctrl-m-map-descriptions`. The Library
+Storyline fix follows completion of the maps.
 [Waterfall evidence](docs/re/TRAPS.md#december-1-ffv-jachol-town-waterfall) ·
 [Flight timing and delivery](docs/re/VEHICLE_ROUTING.md#mounted-ffv-category-and-directions-response).
 
@@ -30,7 +30,9 @@ the all-six Ctrl+M map catalogs from the inventory below.
 
 **December 1 Ctrl+M checkpoint.** The scope ledger accounts for every
 installed master identity and requires 2,380 map descriptions. The English
-drafts cover all 2,380 identities, with 255 fully localized. The
+drafts cover all 2,380 identities, with 296 fully localized. FFI's 120
+descriptions and its two world landmark states pass catalog assembly in
+all 12 languages. Continue FFII localization. The
 ready-field lookup and persistent Speech
 language override pass focused checks. Production remains gated on the full
 six-game catalogs. Use the native MapRange witnesses for FFVI and the

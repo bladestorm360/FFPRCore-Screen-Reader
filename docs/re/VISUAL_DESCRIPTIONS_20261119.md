@@ -95,9 +95,12 @@ FFVI also has English drafts for all 631 identities. They cover the towns,
 the Phantom Train, the Floating Continent, Zozo, the Phoenix Cave,
 Dreamscape rooms, Kefka's Tower, and the remaining distinct maps.
 Identical prose is used only where the reviewed rooms share its visible
-features. The checker confirms 2,380 drafted identities and 255 in all 12
-languages, including matched rooms and ship interiors. Production remains
-gated on the complete set.
+features. The checker confirms 2,380 drafted identities and 296 in all 12
+languages. FFI's 120 map entries and two world landmark states pass assembly
+and round-trip validation. The exact installed message names were checked
+for Onrac, Lufenia and Mirage Tower. The other titles include localized
+matched rooms and ship interiors. Production remains gated on the
+complete set.
 
 The six installed group parsers and layer constructors were checked against
 the local native binaries. The editor visibility bytes do not filter the
