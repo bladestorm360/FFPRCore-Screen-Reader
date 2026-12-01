@@ -18,11 +18,12 @@ the all-six Ctrl+M map catalogs from the inventory below.
 [Browsing and verification](docs/re/WORLD_LANDMARKS_20261201.md#browsing-and-category-order) ·
 [NPC labels](docs/MAP_LABELS.md#december-1-ffv-npc-world-annotations).
 
-**December 1 Ctrl+M checkpoint.** 374 drafted map identities and 42 fully
-localized. The ready-field lookup and persistent Speech language override
-pass focused checks. Production remains gated on the full six-game catalogs.
-Author against the installed art and use the collision-bounded room witnesses
-for FFVI's shared canvases. Continue the untranslated and unreviewed maps.
+**December 1 Ctrl+M checkpoint.** The scope ledger accounts for every
+installed master identity and requires 2,380 map descriptions. There are 623
+drafted and 42 fully localized. The ready-field lookup and persistent Speech
+language override pass focused checks. Production remains gated on the full
+six-game catalogs. Use the collision-bounded room witnesses for FFVI.
+Continue the untranslated maps and the remaining installed art review.
 [Coverage, witnesses and delivery gate](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-1-inventory-and-delivery-checkpoint).
 
 **December 1 active order.** FFV Storyline and Minstrel fixes passed

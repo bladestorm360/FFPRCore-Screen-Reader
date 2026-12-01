@@ -1,0 +1,55 @@
+{
+  "ff1": {
+    "master_ids": "1-127,800-802",
+    "master_count": 130,
+    "excluded": {
+      "121-122": "Bridge and airship scene stages reached only with native scene continuations and no walking collision layers.",
+      "123-127": "Unpainted scene stages without a walking layout.",
+      "800-802": "Non-playable backdrop maps without native door or player-transfer entries."
+    }
+  },
+  "ff2": {
+    "master_ids": "1-338,355,800-807",
+    "master_count": 347,
+    "excluded": {
+      "355": "Unpainted scene stage without a walking layout.",
+      "800-807": "Non-playable backdrop maps without native door or player-transfer entries."
+    }
+  },
+  "ff3": {
+    "master_ids": "1-354,800-806",
+    "master_count": 361,
+    "excluded": {
+      "186,196,202,224,302,303": "Unused map declarations without tile assets, placed actors, or native entries.",
+      "340-341": "Unpainted scene stages without a walking layout.",
+      "800-806": "Non-playable backdrop maps without native door or player-transfer entries."
+    }
+  },
+  "ff4": {
+    "master_ids": "1-190,192-229,234-249,259-362,800-804",
+    "master_count": 353,
+    "excluded": {
+      "352-356,358-359,362": "Unpainted scene stages without a walking layout.",
+      "800-804": "Non-playable backdrop maps without native door or player-transfer entries."
+    }
+  },
+  "ff5": {
+    "master_ids": "1-2,12,18-19,29-266,268-548,550-596,599-608,610,612,615-654,800-819",
+    "master_count": 643,
+    "excluded": {
+      "329,570-575,594": "Unused map declarations without tile assets, placed actors, or native entries.",
+      "583,596,610,615,628-629,642-645": "Unpainted scene stages without a walking layout.",
+      "800-819": "Non-playable backdrop maps without native door or player-transfer entries."
+    }
+  },
+  "ff6": {
+    "master_ids": "1-643,800-805",
+    "master_count": 649,
+    "excluded": {
+      "576,584": "Unpainted Opera and scenario-selection stages for native scripted presentation.",
+      "580-581,590,592,598,600-601,641": "Unpainted scene stages without a walking layout.",
+      "602-603": "Unused scenario stage declarations without tile assets, placed actors, or native entries.",
+      "800-805": "Non-playable backdrop maps without native door or player-transfer entries."
+    }
+  }
+}

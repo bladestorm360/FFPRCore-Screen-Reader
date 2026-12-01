@@ -94,23 +94,46 @@ def read_drafts():
     return english, translated
 
 
-def output_catalogs(catalogs, write):
-    # This ledger is finalized after every native map identity is classified.
-    # It stores only mod scope decisions by ID. Installed assets stay outside Git.
+def inventory_ids(ranges):
+    result = set()
+    for item in ranges.split(","):
+        bounds = distinct_ids(item.replace("-", ","))
+        if len(bounds) > 2 or int(bounds[-1]) < int(bounds[0]):
+            raise ValueError(f"Invalid map identity range {item!r}")
+        group = {str(value) for value in range(int(bounds[0]), int(bounds[-1]) + 1)}
+        if result & group:
+            raise ValueError(f"Overlapping map identity range {item!r}")
+        result.update(group)
+    return result
+
+
+def required_maps():
+    # Only the frozen native inventory's IDs and our coverage decisions enter
+    # this ledger. The installed assets and game scripts stay outside Git.
     coverage = read_json(DRAFTS / "coverage.json")
     if set(coverage) != set(GAMES):
         raise ValueError("Coverage must account for all six games")
+    result = {}
+    for game, scope in coverage.items():
+        all_ids = inventory_ids(scope["master_ids"])
+        if scope["master_count"] != len(all_ids):
+            raise ValueError(f"{game} inventory no longer matches the master count")
+        excluded = set()
+        for ranges, reason in scope["excluded"].items():
+            ids = inventory_ids(ranges)
+            if not isinstance(reason, str) or not reason.strip() or ids & excluded or ids - all_ids:
+                raise ValueError(f"{game} has an invalid exclusion for {ranges}")
+            excluded.update(ids)
+        result[game] = all_ids - excluded
+        if not result[game]:
+            raise ValueError(f"{game} has no playable entries")
+    return result
+
+
+def output_catalogs(catalogs, required_by_game, write):
     payloads = {}
     for game in GAMES:
-        required = set()
-        for identity, decision in coverage[game].items():
-            distinct_ids(identity)
-            if decision == "describe":
-                required.add(identity)
-            elif not isinstance(decision, str) or not decision.startswith("exclude: "):
-                raise ValueError(f"{game} map {identity} has no explicit scope decision")
-        if not required:
-            raise ValueError(f"{game} has no playable entries")
+        required = required_by_game[game]
         complete = set(catalogs[game])
         if complete != required:
             missing = sorted(required - complete, key=int)
@@ -137,11 +160,15 @@ def main():
     args = parser.parse_args()
     try:
         english, translated = read_drafts()
+        required = required_maps()
         for game in GAMES:
             total = set(english[game]) | set(translated[game])
-            print(f"{game}: {len(total)} drafted identities, {len(translated[game])} fully localized")
+            unknown = total - required[game]
+            if unknown:
+                raise ValueError(f"{game} drafts contain out-of-scope map identities {sorted(unknown, key=int)}")
+            print(f"{game}: {len(total)} of {len(required[game])} drafted, {len(translated[game])} fully localized")
         if args.write or args.check:
-            output_catalogs(translated, args.write)
+            output_catalogs(translated, required, args.write)
     except (OSError, TypeError, ValueError, KeyError) as error:
         parser.exit(1, f"{error}\n")
 

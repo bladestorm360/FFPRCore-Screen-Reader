@@ -45,9 +45,21 @@ two atlas candidates and both native geometry layers were compared. One
 candidate paints the working blue-gray walls and platforms, while the other
 is blank for the ordinary structural IDs. The draft describes the visible
 large-scale arrangement. The single exceptional tile still needs disposition.
-The blank layout declarations were checked against both installed package
-assets and native doors and scene transfers. Preserve the evidence for the
-54 remaining records while reconciling the final playable inventory.
+The native parser builds tile groups without filtering the editor's
+per-layer visibility byte. Rendering all hidden layers recovered the FFV
+Pyramid basement. The other transparent records still have no painted
+tile groups. The candidate Walse floor and the recovered basement
+complete the geometry witnesses for the two playable FFV exceptions.
+
+The catalog ledger accounts for all 2,483 master IDs and requires descriptions
+for 2,380. It records 52 missing-art or scripted stages, 49 world backdrop
+records with no walking or save availability and no native door or player
+transfer entries, and the two collisionless FFI bridge and airship scene
+stages. Rendered identities without a verified exclusion stay in scope.
+The local `unpainted-map-scope.txt` and `hidden-art/` reports preserve the
+package, actor and native transfer evidence. The checker matched each
+record in the ledger against the installed census and refused to produce
+catalogs from incomplete drafts.
 
 FFVI also uses 140 shared canvases that can contain unrelated rooms. The
 local `resolve_map_art.py` evidence tool isolates painted regions intersecting
@@ -56,15 +68,18 @@ Fifteen canvases await a direct review of their painted regions and native
 room data. Authoring checks the resulting images before describing their
 contents. Thamasa's inn and item shop were checked this way.
 
-English drafts cover FFI map IDs 1 through 120 and FFII IDs 2 through 76.
-FFI's other ten masters have movement disabled and include scene stages and
-three separate overworld copies. Retain their native entry and readiness
-disposition. Six primary and ten alternate world drafts have all 12 locales,
+English drafts cover all 120 FFI maps. The FFII draft now extends through
+the early towns, Semitt Falls, Snow Cavern, Kashuan, the Dreadnought, Deist,
+the Coliseum and Tropical Island. Shared paragraphs were checked against
+matching painted art, area, title and bounds. FFVI stable duplicates also
+match the isolated playable room image. World drafts have all 12 locales,
 as do the Cornelia castle floors and town and the first set of FFI interiors.
 FFIII's first batch covers Ur through Castle Argus. FFIV's first batch
-covers Baron through Mysidia. FFV and FFVI drafts include reviewed Istory,
-Crescent, Lix, Moore, Walse, Thamasa, Albrook, Tzen, Mobliz and Magitek
-facility art. The checkpoint records 374 written and 42 fully localized
+covers Baron through Mysidia. FFV now covers the early settlements, castles
+and interiors from Tule to Phantom Village, along with the recovered
+Pyramid basement and sunken Walse tower. FFVI includes reviewed Thamasa,
+Albrook, Tzen, Mobliz and Magitek facility art. The checkpoint records
+623 drafted and 42 fully localized
 identities. These remain authoring drafts outside the shipped catalogs.
 
 The production reader uses the ready field model and matching provision ID.

@@ -15,7 +15,7 @@
 16	A long amber counter separates the shop floor from the stocked wall shelves. Green patterns cover a rectangular mat in the center. The entrance is framed by orange-red bricks.
 17	Rows of gear are backed against the north wall above a long wooden counter. A green-bordered mat lies on the timber floor. Pale stone wraps around the south doorway.
 18	Shelves and a counter run east-west across the back of the armor shop. Cream and green patterns mark the mat in the front. A narrow display hugs the east wall near the counter.
-19	A golden altar stands at the far end of a short, symmetrical hall. Gold-lit wall fittings flank it. The open patterned stone floor extends south to a doorway bordered with reddish bricks.
+19,331	A golden altar stands at the far end of a short, symmetrical hall. Gold-lit wall fittings flank it. The open patterned stone floor extends south to a doorway bordered with reddish bricks.
 20	Fynn is surrounded by woods and enclosed by a pale rectangular wall. A straight paved road enters from the south, then branches between the blue-roofed buildings. The central streets are close together, with small grassy yards along the perimeter.
 21	Paul's house has several small rooms joined around a central timber aisle. Blue rugs and a long table mark the west half. A narrow furnished alcove sits along the eastern side.
 22	A row of tables and red chairs fills much of this open timber room. The furnishings gather near the northern wall. The remaining floor is broad, with a pale strip along the southern edge.
@@ -68,4 +68,71 @@
 73	A purple-red rug fills the west side of the room. Two small displays stand on exposed green-gray flooring on the east. The long counter and its racks line the north wall.
 74	Several tan tents stand around an open grassy clearing in the woods. Most of the tents cluster along the north edge, with smaller shelters to the east and west. A path leads into the clearing from the south.
 75	A narrow stone neck leads north from the broad lower chamber to a small upper room. Matching side enclosures frame the junction, leaving a short straight path through the center.
-76	A square grid of worn green-gray stone tiles fills the open room. A dark strip borders the far wall, while a narrow carved threshold frames the south entrance.
+76,77,78,79,80,81,82,83,84,85,86,87,88	A square grid of worn green-gray stone tiles fills the open room. A dark strip borders the far wall, while a narrow carved threshold frames the south entrance.
+115	Poft lies in a forest clearing along a deep inlet. Small houses and narrow lanes spread across the grassy north and west. A long thin dock juts out from the middle of the southern shore.
+116	A long bar and shelves occupy the back and northwest side of the pub. Tables and stools are spread across the lower gray floor, with the south doorway in the middle.
+117	A central timber aisle divides the inn into two wings. Rows of beds stand on dark patterned floors to the west and east. The desk and shelves face the entrance from the north end of the central aisle.
+118	Blue-gray rock forms a wide cavern with several ledges pointing north. Broken walls and dark gaps divide the open brown floor into separate lobes. A long, low stone strip stretches across the bottom.
+119	An irregular wall of blue-gray rock surrounds a broad brown floor. Rock pillars stand on the east and through the middle. A few short recesses extend out from the perimeter.
+120,121,122,123,124,125,126,127,129	A broad rectangular cavern room has a bare brown floor bordered by blue-gray rock. A narrow opening interrupts the center of the south wall.
+128	Several blue pools occupy the low parts of this cave. Raised blue-gray walls and brown ledges split the pools into a narrow pocket to the north and broad sections on both sides of the south.
+130	A short, narrow cave passes north between high blue-gray rock walls. The floor widens near the middle into a small alcove with a ladder or stair against the east side.
+131	Blue-gray ledges zigzag tightly across the cavern. Dark cavities separate a small west lobe from a much broader eastern half, where the paths loop back on themselves several times.
+132	A long rectangular cave room encloses two brown floor sections. A thin blue-gray rock partition divides them near the middle. Short ledges project across both sides of the southern wall.
+133	Brown ledges weave between large dark cavities. A ring of blue-gray rock rises around the outside, and the ledges spread into a wider cluster across the east.
+134	An irregular slab of blue-gray rock occupies the middle of the floor. Brown paths skirt the slab and turn down along its sides. A dark enclosure reaches up from the south.
+135	A deep blue pool fills the northern half of this compact cave. A bright fall spills over the wall at the far north. Broad rock ledges gather around the southern bank and a small south opening.
+136	A bright blue channel zigzags sharply through gold-brown stone. Straight corridors and square platforms border its banks. The southern wall has a wide gap near the east.
+137	Golden stone paths curve back and forth through a large square floor. The walls divide the west into long lanes and the east into small square pockets, with a straight walkway across the south.
+138	A broad brown masonry room in the west runs into a narrower east wing. Thick golden walls and several furnishings occupy its northern side. An open paved floor fills the rest.
+139	Icy ledges on two sides of a dark gap are joined near the north. The wider west side curls down through shelves of snow. A long straight ladder or passage runs along the east side toward the lower landing.
+140,142,148	A broad, flat chamber is covered with pale snow and framed by dark blue ice. Dark marks and a small brown patch interrupt the otherwise open floor. A narrow entrance is centered at the south.
+141	Snowy shelves wind through dark blue rock with short projecting spurs. Small pools sit near the north edge, while a much larger bright blue patch fills the southwest corner.
+143	Blue water fills a broad, irregular western basin and much of the east border. White ice forms an uneven central platform, spreading out across the south between strips of dark rock.
+144	The floor breaks into broad patches of snowy rock separated by a winding blue channel. Several small ice shelves project from the eastern side, and an isolated patch sits inside the channel near the south.
+145	A bright blue channel curves down through the center. Broad white rock shelves line both sides, with a particularly wide ledge in the northwest and several smaller platforms below.
+146	A nearly rectangular cavern has dark gray stone across most of the center. White ice lines the west and northern walls, with a narrow paved lip at the south.
+147	Snow-covered ledges curl around a small blue pool on the east side. Wide shelves occupy the north and southwest. A thin icy strip crosses the bottom of the floor below the ledges.
+149	Kashuan Keep is a square golden-brown fortress on grass. Matching towers stand at its corners. An inner row of walls forms a central court, with a short southern approach.
+150	A narrow stone passage runs north between thick golden walls. A small darker recess near the far end contains warm red and gold details. Most of the lower corridor is bare paving.
+151,152,153,154,155,157	A golden masonry room has a large open paved floor. Short rows of fittings line the north and northeast walls. A broad darker step runs along the south.
+156	A broad northern gallery lies across the top of a central dark opening. Thin stone wings project south on either side, and the western one extends much farther.
+158	Banded stone paths fold back and forth across a square floor. Large dark spaces separate the east-west runs. Short passages connect them at alternate sides.
+159	A wide golden chamber occupies the center of the floor. Narrow routes border it on the north and sides. More low stone rooms and dark spaces divide the bottom half.
+160	Heavy golden walls divide the floor into several square enclosures. A long approach crosses the south and bends around a broad recessed section at the east.
+161,163	Three red chests stand apart on a broad square of golden paving. The wall behind them has rows of darker fittings and a narrow central alcove.
+162	A central golden platform forms a cross with a bright mark at the center. Narrow outer corridors run around the four dark openings between its arms.
+164	Blue metal walls surround a rectangular deck. A broad pink-gray floor fills the middle and turns down along one side. Narrower corridors trace the walls around it.
+165	A broad pink-gray metallic floor opens below a row of dark compartments. Blue rails form the outer walls. A short centered strip of metal projects from the south.
+168,171,173	A tall narrow section of the deck splits into several long pens or corridors. Blue metal ribs enclose them, with a compact assembly of equipment in the southeast.
+169	Short dark metal corridors weave past blue-gray compartments. Small raised platforms occupy both north corners. Longer crosswise passages link the crowded southern bays.
+170	A broad metallic walkway forms an almost square ring around a series of smaller, concentric dark walls. A small lighter deck lies at the center.
+172	Two long strips of pink-gray decking descend around a large dark central enclosure. A broad crosspiece links them near the south. Short blue-metal bays occupy the top.
+174	Dark blue metal walls divide a broad floor into a grid of rectangular bays. Pink-gray corridors cross between the rows. A larger section sits in the middle.
+175	Four dark machinery bays sit at the corners of a square deck. A bright central fitting marks the crossing between them, and the wide lower walkway joins the two southern bays.
+176	Castle Deist stands amid grass. Dense gold-brown walls enclose a large dark northern court. A shorter west wing projects down beside the open southern approach.
+177	A broad gold-stone room has three small red chests spaced across its center. Walls and shelves enclose the north, and the southern edge is an open strip of floor.
+178	Two straight rows of red chests occupy the middle of a wide golden room. Small fittings line the back wall, with clear space between the chest rows and the south.
+179	Short golden corridors border a large hollow space near the top. A square platform projects into the gap from the south, then narrows and branches back out near the entrance.
+180	A broad nearly square hall has a mostly bare floor of pale gold masonry. The far wall steps inward slightly near the center. Dark edging encloses the space.
+181,182	Warm gold stone encloses a rectangular room with a broad open center. Irregular masonry lines the upper edge, and the short southern doorway crosses a band of darker stone.
+183	Mossy green stone winds diagonally down through a dark cavern. Narrow ledges hug the upper and eastern walls, and the path spreads into a broad lower shelf.
+184	Green-streaked blue rock forms a dense web of narrow passages. Dark gaps divide the west into shorter branches and the east into longer bent corridors.
+185	A square cave has ledges arranged in nested loops around a tangled central cluster. Moss brightens the blue rock along the lower half, with deep dark gaps between the ledges.
+186	An open green shelf stands in the north, above a long dark fissure. Smaller patches and crooked passageways gather around the outside. A broader ledge winds across the south.
+187	A large blue pool lies across the north side of a moss-lined cave. An uneven strip of rock borders the pool to the south, where narrow passages connect several smaller ledges.
+188,189,190	Blue-green rock frames a small rectangular chamber. Dark purple stone covers the broad center, surrounded by a rim of greener rock and a centered south door.
+191	The coliseum stands in a grass clearing. Its warm stone walls curve around an open arena in the south, and bigger square rooms occupy the north. A paved approach extends straight south from the arena.
+192	Bright blue channels form sharp right angles around rectangular stone rooms. A long east-west passage crosses the middle, with narrower rooms packed along the north and south sides.
+193	Three small red chests stand on a large turquoise-tiled floor. Bright warm masonry frames the north and sides, and a straight gold strip crosses the front.
+194	A very narrow room has orange stone walls with several dark recesses. Short passages turn near the north. Pale blue-green tiles cover the lower section.
+195	Three barred cells span the northern wall of a blue-green room. A broad guard aisle runs in front of them. Three straight bands of warm masonry cross the southern half.
+196,197,198,199	A flat blue-green stone square sits inside orange masonry. Heavy patterned bands enclose it above and below. The broad interior is mostly clear.
+200	Mossy rock paths form a crooked network around dark gaps. Narrow ledges curve through the center, with broader sections along the southeast and north edges.
+201	A large rough cavern is arranged around an uneven central hollow. Green patches follow the lower and left corridors. The rock rises around the north and stretches down the right edge.
+202	Long strips of mossy rock bend down the west and east sides. Deep gaps separate them. Short shelves and bridges of rock connect portions of the lower and middle floor.
+203	Brown-blue rock encloses a dense knot of irregular central ledges. A broad shelf rises across the north. Narrower green passages turn around dark pockets along the south and west.
+204	A bright blue pool curls around a central mound of rough stone. Dark chambers ring the outer edges, and a wide green-lined ledge crosses under the pool.
+205	Two shelves of mossy cave rock are linked by a narrow north-south strip. The southern shelf is much wider and has a dark recess cut into its center.
+206	Thick trees form a ring around a bright clearing. Grass fills its rounded middle, with a small brown patch toward the southwest and an uneven tree line along the north.
+207	Pale stone corridors cross between rows of square chambers. Green patches dot the spaces along the left and middle. The eastern wing is arranged in short parallel bays.
