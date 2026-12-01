@@ -1,12 +1,11 @@
 # Native FFPR durable memory
 
 **December 1 active order.** FFV Storyline and Minstrel fixes passed
-offline checks and are installed in FFV. Crescent quake visual cues
-passed the scene, smoke and exact-payload scan. The running FFV process
-blocked their installation. The combined FFV Black Chocobo, Istory and
-quake update passed offline and is scanned, pending the game closing.
-Resume all-six map descriptions from the installed-art inventory. Ctrl+M
-describes the map. Shift+M toggles the map exit filter.
+offline checks and are installed in FFV. The combined update with the
+Crescent quake cues, moving Black Chocobo directions, Istory and Lix labels,
+Lix scene cues and Unique Locations is installed in FFV and FFVI. Continue
+all-six map descriptions from the installed-art inventory. Ctrl+M describes
+the map once the catalogs pass coverage. Shift+M toggles the map exit filter.
 [Map scope](docs/re/VISUAL_DESCRIPTIONS_20261119.md#planned-ctrlm-map-descriptions)
 and [quake cues](docs/re/VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#december-1-ffv-crescent-quake-and-ship-sinking)
 and [flight and delivery](docs/re/VEHICLE_ROUTING.md#december-1-moving-black-chocobo-directions)
@@ -20,8 +19,7 @@ house prop Music Box. Its unlabeled clerks now use their stock roles.
 [object evidence](docs/MAP_LABELS.md#december-1-music-box-in-bartzs-house)
 and [shop stock](docs/MAP_LABELS.md#december-1-lix-shop-clerks).
 The combined route, scene, category, NPC, input and draft map reader checks
-passed. Offline and local delivery receipts live in
-`build_check/lix-unique-locations-20261201`.
+passed. [Installed hashes and verification](docs/re/WORLD_LANDMARKS_20261201.md#local-verification).
 
 **November 30 FFV Auto-interact.** Selected actors and required controls
 use the native field Confirm and event queue at the settled stance.

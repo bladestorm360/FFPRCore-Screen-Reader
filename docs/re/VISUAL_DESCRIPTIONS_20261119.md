@@ -36,15 +36,23 @@ directory outside Git. Installed atlas UVs start at the bottom. The first
 render pass used top-origin atlas rows and was rejected after comparison
 against Cornelia. The corrected pass renders recognizable whole layouts.
 
-The corrected census has 2,413 rendered master records and 2,179 distinct
-title-local layout fingerprints. Resolve the remaining 70 records against
-their actual package, material or scene use before fixing the final scope.
-The FF1 English draft covers map IDs 1 through 120. Its other ten master
-IDs have movement disabled and include scene stages and three separate
-overworld copies. Retain their native entry and readiness disposition in
-the final inventory. Six primary and ten alternate world drafts have all
-12 locale values. FFV now also has English drafts for Istory, Crescent and
-the two reviewed Lix maps. The drafts are outside the shipped catalogs.
+The corrected census has 2,429 rendered master records and 2,195 distinct
+title-local layout fingerprints. Sixteen more records rendered after resolving
+the installed atlas from the tile image filename. The sunken Tower of Walse
+requires recording the water masks separately from the stone geometry. Its
+third floor has a duplicate tileset start and an out-of-range tile in the
+ground layer, so that floor still needs its native layer binding established.
+The blank layout declarations were checked against both installed package
+assets and native doors and scene transfers. Preserve the evidence for the
+54 remaining records while reconciling the final playable inventory.
+
+English drafts cover FFI map IDs 1 through 120 and FFII IDs 2 through 76.
+FFI's other ten masters have movement disabled and include scene stages and
+three separate overworld copies. Retain their native entry and readiness
+disposition. Six primary and ten alternate world drafts have all 12 locales,
+as do the first Cornelia castle floors and town. Additional FFV and FFVI
+drafts use the reviewed Istory, Crescent, Lix, Moore, Walse, Mobliz and
+Magitek facility art. The drafts are outside the shipped catalogs.
 
 The production reader uses the ready field model and matching provision ID.
 The existing data worker owns table preparation. Ctrl+M reads a single

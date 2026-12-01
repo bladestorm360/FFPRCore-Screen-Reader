@@ -37,3 +37,18 @@ are retained outside Git under `tools/map_descriptions_20261201`. The exact
 runtime registry is in `src/core/field/world_landmarks.h`. The route fixture
 uses the actual baked grids and tests the ground arrival, native landing action
 and walk, including when an ordinary flyover of the same cell is cached.
+
+## Local verification
+
+Source checkpoint `b83d399851f3c2cde7c250f5174b1ea725c4502d` completed the
+route worker, scene timing, navigation speech, transition input, map naming,
+NPC label and draft map-reader checks. The service audit checked 485 native
+services and 213 corrected roles. The build had 73 embedded resources and
+resolved all 47 forwarded exports in the offline smoke host.
+
+Defender reported zero detections on the 22 staged payload files. Local
+installation in FFV and FFVI matched every scanned file. Each installation
+verified 138 protected file states across all six games. The installed DLL
+SHA-256 is `d15013a2863831cfdc39ed1f4c548deb81b1100157894e3c3c0c06ce4500cd4a`.
+The source candidate, scan manifest, and installed results are under
+`build_check/lix-unique-locations-20261201`. Gameplay confirmation is pending.
