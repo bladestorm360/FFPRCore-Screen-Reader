@@ -13,7 +13,7 @@ worktree adds the Catapult urn and switches, the older man's four Gohn
 sightings, both destruction shots, and Cid and Mid working below deck before
 Bartz wakes. The scene replay and installed asset
 checks passed for all twelve locales. The build stays in the map-description
-queue. Continue all-six Ctrl+M catalog localization from the FFII Mysidia
+queue. Continue all-six Ctrl+M catalog localization from the FFII Altair and Gatrea
 checkpoint. The Library and vehicle handoffs retain their existing order.
 [Scene evidence](docs/re/VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#december-1-ffv-catapult-and-gohn-scenes).
 
@@ -79,11 +79,11 @@ the all-six Ctrl+M map catalogs from the inventory below.
 
 **December 1 Ctrl+M checkpoint.** The scope ledger accounts for every
 installed master identity and requires 2,380 map descriptions. The English
-drafts cover all 2,380 identities, with 438 fully localized. FFI's 120
+drafts cover all 2,380 identities, with 468 fully localized. FFI's 120
 descriptions and its two world landmark states pass catalog assembly in
-all 12 languages. FFII has 197 of 338 entries in all 12 languages. Its
-current batch covers Bafsk interiors, the rebel camp, Mysidia interiors,
-and their neighboring map drafts through the golden ramparts.
+all 12 languages. FFII has 204 of 338 entries in all 12 languages. Its
+current batch covers the later Altair layout, its shops and the next Gatrea
+exterior. Verified matching layouts in FFIII–FFVI also received their locales.
 Continue FFII localization. The
 ready-field lookup and persistent Speech
 language override pass focused checks. Production remains gated on the full
