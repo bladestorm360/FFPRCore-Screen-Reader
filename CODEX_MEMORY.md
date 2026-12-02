@@ -86,7 +86,7 @@ the all-six Ctrl+M map catalogs from the inventory below.
 
 **December 1 Ctrl+M checkpoint.** The scope ledger accounts for every
 installed master identity and requires 2,380 map descriptions. The English
-drafts cover all 2,380 identities, with 1,780 fully localized. FFI's 120
+drafts cover all 2,380 identities, with 1,818 fully localized. FFI's 120
 descriptions and its two world landmark states pass catalog assembly in
 all 12 languages. All 338 FFII entries pass catalog assembly and
 round-trip verification in all 12 languages. Its
@@ -107,12 +107,11 @@ castle and wilderness variants, and airship decks. FFI–FFIV have 1,144
 verified map entries. FFV has 605 fully localized entries. All 605 maps pass catalog assembly and
 round-trip verification in all 12 languages, including the last Rift floors,
 vehicle decks, and alternate field layouts. The first five games account for
-1,749 verified map entries. At the owner-requested pause, FFVI has 31
-localized maps and 600 remaining. Resume with the Chocobo Stable, FFVI
-map IDs 189 and 613, followed by Albrook, Tzen, Mobliz, the Magitek
-Research Facility and Narshe. FFVI maps 498 and 499 now have localized
-base paragraphs. The production catalog round trip verified 1,780 map
-entries and all 10 landmark identities. The
+1,749 verified map entries. FFVI has 69 localized maps and 562 remaining.
+The latest checkpoint covers the Chocobo Stable, selected Albrook, Tzen,
+Mobliz, and Magitek Research Facility rooms, Narshe, Figaro Castle, and
+Duncan’s Cabin. Continue with South Figaro at FFVI map 38. The production
+catalog round trip verified 1,818 map entries and all 10 landmark identities. The
 ready-field lookup and persistent Speech
 language override pass focused checks. Production remains gated on the full
 six-game catalogs. Use the native MapRange witnesses for FFVI and the
