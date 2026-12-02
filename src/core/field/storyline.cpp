@@ -227,6 +227,21 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
         next.kind = Kind::Infer;
         next.object_type = Type::TransportationEventAction;
     }
+    if (next.id == ff5_id(79)) {
+        // The Karnak entrance is a foot-only world event, while Cid is
+        // one room later. Leave Walse first, then route to that native event.
+        if (origin_map == 244) {
+            next.map = 244;
+            next.contacts = {2, -1, -1};
+            next.kind = Kind::Transition;
+            next.object_type = Type::GotoMap;
+        } else if (origin_map == 1) {
+            next.map = 1;
+            next.contacts = {49, -1, -1};
+            next.kind = Kind::Infer;
+            next.object_type = Type::Event;
+        }
+    }
     // The fortress airship uses a scripted dismount at the door. Route to
     // that step contact first. Once inside, normal foot routing takes over.
     if ((next.id == ff5_id(73) || next.id == ff5_id(74)) && origin_map == 299) {

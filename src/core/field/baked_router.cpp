@@ -699,6 +699,34 @@ Route find(const Request& request)
 
 bool Reach::reachable(const Cell& c) const { return distance(c) >= 0; }
 
+std::optional<Cell> nearest_world_cell(const Request& request, const std::function<bool(const Cell&)>& eligible)
+{
+    if (!request.submap || !request.submap->world || mountain_vehicle(request) || !request.walk_open_doors.empty()) return {};
+    const auto& grid = baked::grids(*request.submap);
+    if (!baked::in_bounds(grid, request.start.x, request.start.y)) return {};
+    std::vector<bool> visited(static_cast<size_t>(grid.width) * grid.height);
+    std::queue<Cell> pending;
+    const Cell start{0, request.start.x, request.start.y};
+    pending.push(start);
+    visited[node_of(grid, start)] = true;
+    while (!pending.empty()) {
+        if (request.cancelled && request.cancelled()) return {};
+        const auto here = pending.front();
+        pending.pop();
+        const Cell reported{request.start.layer, here.x, here.y};
+        if (eligible(reported)) return reported;
+        neighbours(request, grid, here, [&](const Cell& next) {
+            const auto index = node_of(grid, next);
+            if (!visited[index]) {
+                visited[index] = true;
+                pending.push(next);
+            }
+            return true;
+        });
+    }
+    return {};
+}
+
 int Reach::distance(const Cell& c) const
 {
     const int layer = submap && submap->world ? 0 : c.layer;

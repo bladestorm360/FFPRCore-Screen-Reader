@@ -60,6 +60,7 @@ bool saved_selection_row(const FilterRow& row, const FilterInput& input) {
     if (input.selected_map > 0) {
         const int map = row.remote_map ? row.remote_map : input.current_map;
         if (map != input.selected_map || row.category != input.selected_category) return false;
+        if (ronka_routes::landing_marker(static_cast<int>(game::current()), map, row.entity_id, row.raw_name)) return true;
         const bool moving_identity = input.selected_entity_id >= 0 && (row.kind == Kind::NPC || row.kind == Kind::Vehicle);
         const bool at_anchor = row.remote_map || row.cell_valid
             ? row.cell_x == input.selected_x && row.cell_y == input.selected_y
@@ -304,8 +305,8 @@ static Categories categories_impl(FilterInput& input) {
         }
         result.surface_target=baked_nav::nautilus_surface_target(*input.navigation,input.cancelled,input.reachable_only);
         result.air_target=baked_nav::air_transition_target(*input.navigation,continued,selected,input.cancelled,false,input.reachable_only);
-        // Independently publish the active Saronia story event in Events. The
-        // ordinary castle transition keeps its own native ground entrance.
+        // Scripted aircraft events belong in Events alongside native events.
+        // Ordinary map exits retain their separate physical entrances.
         result.story_target=baked_nav::air_transition_target(*input.navigation,continued,selected,input.cancelled,true,input.reachable_only);
         // Its reviewed destination name is localized by the helper. Discovery
         // must not depend on an ordinary Castle exit surviving another filter.

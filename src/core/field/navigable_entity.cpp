@@ -9,8 +9,11 @@
 #include <cstdio>
 #include <cwctype>
 #include "field_internal.h"
+#include "ff5_flight.h"
 #include "baked_map.h"
 #include "baked_nav.h"
+#include "ff5_flight.h"
+#include "ronka_routes.h"
 #include "../game.h"
 #include "../fieldnav/vehicle_landing.h"
 #include "../modtext.h"
@@ -202,6 +205,8 @@ std::wstring vehicle_name(int id, const std::wstring& message_id)
 
 std::wstring vehicle_game_name(int transportation_id, const std::wstring& message_id)
 {
+    if (game::is(game::Id::FF5) && ff5_sailing_airship_flight(transportation_id))
+        return T(L"Airship in sailing mode");
     // 1. The transportation master's own name (every game: the GPS labels use the same keys).
     if (!message_id.empty()) {
         std::wstring msg = text::clean(get_message(message_id, true));
@@ -277,7 +282,14 @@ bool Entity::is_interactive() const
 /// the game hides them for another vehicle). A ScriptTrigger has no backing entity.
 bool Entity::is_alive() const
 {
-    if (local_baked_map_id) return local_baked_map_id == current_map_id();
+    if (local_baked_map_id) {
+        if (local_baked_map_id != current_map_id()) return false;
+        if (ronka_routes::landing_marker(static_cast<int>(game::current()), local_baked_map_id, entity_id, audio_hint)) {
+            const auto vehicle = current_vehicle();
+            return vehicle.valid && vehicle.id == kFf5PostRonkaAirship;
+        }
+        return true;
+    }
     if (kind == Kind::ScriptTrigger) return true;
     if (remote()) return true;   // another floor, from the baked data: nothing live to check
     if (!game || !live_entity(game)) return false;

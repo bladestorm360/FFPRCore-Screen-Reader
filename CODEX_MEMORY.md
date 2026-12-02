@@ -1,11 +1,37 @@
 # Native FFPR durable memory
 
+**December 2 FFV sailing airship.** The Ship heard on the Walse water
+landing is the airship's native sailing model. Vehicles and movement speech
+name it as such. Map Exits, Events and Storyline use the observed shore,
+native takeoff, and the destination's own entry rules. The verified update
+is installed in FFV.
+[Sailing airship evidence](docs/re/FF5_CATAPULT_20261101.md#december-2-the-airship-after-a-water-landing).
+
+**December 2 Walse Storyline and shared field update.** After Walse, the
+objective routes to the actual world contact outside Karnak Meteorite and
+continues to Cid. Confirm vehicles use an available same-tile boarding stance.
+Parked vehicle cells are excluded from ordinary planned landings. FFV checks
+the native overlap before its landing cue. The post-Ronka Events marker and
+all-six interaction re-entry are included in the verified local installations.
+Resume Ctrl+M map descriptions, then the Library route and vehicle handoff
+replay in their existing order.
+[Walse and delivery](docs/re/FF5_CATAPULT_20261101.md#december-2-walse-to-karnak-meteorite)
+[Confirm and landing evidence](docs/re/VEHICLE_ROUTING.md#december-2-confirm-stances-and-occupied-landing-cells).
+
+**December 2 landing event and interaction re-entry.** Events now includes
+the temporary airship landing while it advances the post-Ronka scene. All
+six native interaction cue paths use the icon's real appearance edge after
+the leave operation clears it. Both passed offline checks and are included in
+the Walse delivery above.
+[Landing event](docs/re/FF5_CATAPULT_20261101.md#december-2-post-ronka-landing-under-events)
+[Interaction cue evidence](docs/re/OBJECT_IDENTITIES.md#interaction--producer-ownership-and-bounds).
+
 **December 2 full FFV Ronka crystal scene.** The scene audit covers the
 opening through the return to the world map. Twenty-three new descriptions
 cover the crystal break, Exdeath's arrival and spell gestures, King
 Tycoon's death, escape and the meteorite farewell. Exact native bindings,
-12 locales and focused timing checks passed. Resume FFVI map 247. The
-scene and map catalogs share the pending description delivery.
+12 locales and focused timing checks passed. The scene and finished map
+catalogs share the pending description delivery.
 [Full scene sequence](docs/re/VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#december-2-ffv-ronka-chamber-escape-and-meteorite-farewell).
 
 **December 2 ally spell-target status.** Active FFV Old is read in the ally

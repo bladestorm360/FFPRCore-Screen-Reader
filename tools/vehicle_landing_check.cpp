@@ -42,6 +42,14 @@ int get_attribute(void*,unity::Vec2 cell,const void*){
     return cell.x==3&&cell.y==4?attribute:0;
 }
 bool ready=true,blocked=false;
+bool occupied=false;
+int overlap_reads=0, overlap_vehicle=0;
+bool landing_overlap(void*,int32_t vehicle,const void*) {
+    fixture::native();
+    ++overlap_reads;
+    overlap_vehicle=vehicle;
+    return occupied;
+}
 void show(void* self,bool,const void*){
     ++originals;static_cast<fixture::Node*>(fixture::get(*static_cast<fixture::Node*>(self),"landingGuide"))->active=true;
 }
@@ -83,6 +91,27 @@ int main(){
     o_ff4_landing_event=&landing_fixture::landing_event;
     o_ff5_flight_actions=&landing_fixture::flight_actions;
     o_ff5_flight_selection=&landing_fixture::flight_selection;
+    {
+        fixture::game=game::Id::FF5;
+        field::fixture_map=1;
+        field::fixture_vehicle={true,6,3,{}};
+        Node manager,guide,map,controller;
+        set(manager,"landingGuide",&guide);
+        set(map,"fieldController",&controller);
+        owners["FieldMap"]=&map;
+        extra_methods["IsDuplicateTransportationAll"]=reinterpret_cast<void*>(&landing_fixture::landing_overlap);
+        reset_landing_state();spoken.clear();
+        landing_fixture::occupied=true;
+        d_ShowLandingGuide(&manager,true,nullptr);
+        expect(spoken.empty() && landing_fixture::overlap_reads==1 && landing_fixture::overlap_vehicle==6,
+               "a positive native FFV preview cannot announce an occupied landing");
+        landing_fixture::occupied=false;
+        d_SwitchLandable(&manager,true,nullptr);
+        d_SwitchLandable(&manager,true,nullptr);
+        expect(spoken==std::vector<std::wstring>{L"Can land"} && landing_fixture::overlap_reads==2,
+               "leaving the overlap restores one cue and steady landable state needs no model query");
+        owners.erase("FieldMap");extra_methods.erase("IsDuplicateTransportationAll");
+    }
     {
         fixture::game=game::Id::FF5;
         Node manager, guide, flight;
@@ -135,6 +164,15 @@ int main(){
                "the Land choice speaks even where the separate terrain cue stays silent");
         expect(landing_fixture::originals==9&&landing_fixture::flight_selections==14,
                "every installation and selection forwards its original once");
+        field::fixture_map=19;
+        field::fixture_vehicle={true,::field::kFf5DivingSailingAirship,2,{}};
+        spoken.clear();
+        landing_fixture::flight_flag(flight,"selectedUp")=false;
+        d_ff5_flight_actions(&flight,&flight,&flight,nullptr,nullptr,nullptr);
+        d_ff5_flight_selection(&flight,true,nullptr);
+        d_ff5_flight_selection(&flight,false,nullptr);
+        expect(spoken==std::vector<std::wstring>{L"Dive selected. Up selects Take off.",L"Take off",L"Dive"},
+               "the merged-world ship announces its real takeoff and dive menu");
         field::fixture_map=4;
     }
     for(int n=1;n<=6;++n){

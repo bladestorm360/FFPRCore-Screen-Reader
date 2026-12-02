@@ -17,8 +17,17 @@ std::wstring locale=L"en";
 void native(){if(worker)++wrong_owner;}
 void integer(Node& n,const char* field,int v){*reinterpret_cast<int*>(reinterpret_cast<char*>(&n)+offset(field))=v;}
 void flush(){auto queued=std::move(jobs);jobs.clear();worker=true;for(auto& job:queued)job();worker=false;for(int i=0;i<5;++i)tick();}
-void no_play(void*,const void*){++native_calls;}
-void no_draw(void*,bool,const void*){++native_calls;}
+struct NativeAnimationKey {
+    void* header[2]{};
+    int32_t length;
+};
+static_assert(offsetof(NativeAnimationKey, length) == il2cpp::kStringLengthOff);
+NativeAnimationKey near_key{{},4}, front_key{{},5}, empty_key{{},0};
+void leave_inline(Node& icon) { set(icon, "playingAnimKey", &empty_key); }
+void play_near(void* icon,const void*) { ++native_calls; set(*static_cast<Node*>(icon), "playingAnimKey", &near_key); }
+void play_front(void* icon,const void*) { ++native_calls; set(*static_cast<Node*>(icon), "playingAnimKey", &front_key); }
+void hide_icon(void* icon,const void*) { ++native_calls; leave_inline(*static_cast<Node*>(icon)); }
+void draw_icon(void* icon,bool enabled,const void*) { ++native_calls; integer(*static_cast<Node*>(icon), "rendererEnable", enabled); }
 void no_init(void*,void*,void*,const void*){++native_calls;}
 int requested_art=0;
 void* loaded_sprite=nullptr;
@@ -90,7 +99,8 @@ int main(){
     int failures=0;auto expect=[&](bool yes,const char* why){if(!yes){++failures;std::printf("FAIL %s\n",why);}};
     // The Class fake normally accepts view types. Test object identity through
     // direct native cue entry below, using the central raw-name label overload.
-    interaction::o_near=interaction::o_front=interaction::o_hide=&no_play;interaction::o_draw=&no_draw;
+    interaction::o_near=&play_near;interaction::o_front=&play_front;
+    interaction::o_hide=&hide_icon;interaction::o_draw=&draw_icon;
     status::o_init=&no_init;
     status::o_from_condition=&from_condition;status::o_init_enemy=&init_enemy;status::o_set_sprite=&set_sprite;
     struct Form { int type,asset; const wchar_t* label; };
@@ -160,19 +170,40 @@ int main(){
     set(object,"property",&property);set(property,"<Name>k__BackingField",&raw);
     // Fake class tests are specialized below via named fixture kinds.
     object.kind="Object";icon.kind="Icon";
-    interaction::observed(&icon);interaction::observed(&icon);
+    const auto play_near_hook = [&] { interaction::d_near(&icon, nullptr); };
+    const auto play_front_hook = [&] { interaction::d_front(&icon, nullptr); };
+    const auto reenter = [&] { leave_inline(icon); play_near_hook(); };
+    play_near_hook(); play_near_hook();
     expect(jobs.size()==1&&spoken.empty(),"unchanged marker queues one owned cue while worker remains parked");
-    interaction::hide(&icon);flush();expect(spoken.empty(),"leaving interaction range cancels parked cue");
-    interaction::observed(&icon);flush();expect(spoken.size()==1&&spoken[0].find(L"Iron gate")!=std::wstring::npos,"reappearing marker uses real Iron gate label");
-    interaction::observed(&icon);flush();expect(spoken.size()==1,"Near to Front with same visible occurrence does not reannounce");
-    interaction::hide(&icon);spoken.clear();object.kind="NPC";object.words=L"ev_e_0013: Jun";
-    interaction::observed(&icon);flush();
+    interaction::d_hide(&icon,nullptr);flush();expect(spoken.empty(),"leaving interaction range cancels parked cue");
+    play_near_hook();flush();expect(spoken.size()==1&&spoken[0].find(L"Iron gate")!=std::wstring::npos,"reappearing marker uses real Iron gate label");
+    play_front_hook();flush();expect(spoken.size()==1,"Near to Front with same visible occurrence does not reannounce");
+    spoken.clear();object.kind="NPC";object.words=L"ev_e_0013: Jun";
+    reenter();flush();
     expect(spoken==std::vector<std::wstring>({L"Interact: Jun"}),"native NPC interaction cue omits developer script prefix and ordinal");
     for(int n=1;n<=6;++n) {
-        fixture::game=static_cast<game::Id>(n);interaction::hide(&icon);spoken.clear();
+        fixture::game=static_cast<game::Id>(n);
+        for (const auto kind : {"NPC", "Object", "Chest"}) {
+            spoken.clear();object.kind=kind;
+            reenter();flush();
+            const auto first = spoken;
+            play_near_hook();play_front_hook();flush();
+            expect(first.size()==1 && spoken==first,"stationary and Near/Front changes keep one cue per native appearance");
+            reenter();flush();
+            expect(spoken.size()==2 && spoken[0]==spoken[1],"inlined native leave replays the same NPC, object and chest cue in every game");
+            spoken.clear();
+            reenter();leave_inline(icon);flush();
+            expect(spoken.empty(),"inlined native leave drops a parked cue without calling Hide");
+            reenter();reenter();flush();
+            expect(spoken==first,"rapid re-entry replaces pending speech with the fresh native appearance");
+        }
+        spoken.clear();
         object.kind="NPC";object.words=L"NPC";fixture::vehicle=&object;fixture::vehicle_id=n+10;
-        interaction::observed(&icon);flush();
+        reenter();flush();
         expect(spoken==std::vector<std::wstring>({L"Interact: Airship"}),"vehicle model labels precede generic NPC inheritance in every game's interaction cue");
+        reenter();flush();
+        expect(spoken==std::vector<std::wstring>({L"Interact: Airship",L"Interact: Airship"}),"return to the same vehicle repeats its twice visible interaction prompt");
+        fixture::vehicle=nullptr;
     }
     fixture::vehicle=nullptr;fixture::game=game::Id::FF2;
     // A freshly recreated world-map vehicle has native identity before the
@@ -187,8 +218,8 @@ int main(){
         integer(model,"<StayMapId>k__BackingField",fixture::map_id);integer(model,"<Enable>k__BackingField",1);
         set(model,"<MapObject>k__BackingField",&object);set(model,"messageId",&native_name);
         fixture::vehicle_models={{id,&model}};object.kind="NPC";object.words=L"NPC";
-        interaction::hide(&icon);spoken.clear();const int before=fixture::model_lookups;
-        interaction::observed(&icon);flush();
+        spoken.clear();const int before=fixture::model_lookups;
+        reenter();flush();
         expect(spoken==std::vector<std::wstring>{L"Interact: The Nautilus"}&&fixture::model_lookups==before+1,
             "all-six cold discovery prompts resolve the exact native vehicle with one keyed model lookup");
         for(int invalid=0;invalid<5;++invalid){
@@ -196,17 +227,24 @@ int main(){
             integer(model,"<StayMapId>k__BackingField",fixture::map_id+(invalid==1));
             integer(model,"<Enable>k__BackingField",invalid==2?0:1);
             integer(model,"id",invalid==3?id+1:id);fixture::model_count_override=invalid==4?65:-1;
-            interaction::hide(&icon);spoken.clear();interaction::observed(&icon);flush();
+            spoken.clear();reenter();flush();
             expect(spoken==std::vector<std::wstring>{L"Interact: NPC"},"reused ID, other map, disabled/mismatched or oversized native models cannot name an ordinary NPC as a vehicle");
         }
         fixture::model_count_override=-1;fixture::vehicle_models.clear();
     }
     fixture::game=game::Id::FF2;fixture::map_id=0;
-    interaction::hide(&icon);object.kind="Object";spoken.clear();
-    interaction::observed(&icon);flush();
+    object.kind="Object";spoken.clear();
+    reenter();flush();
     raw=L"Unmapped object";integer(property,"<AssetId>k__BackingField",72);
     expect(field::safe_event_label(&object,L"Interactive Object")==L"Iron gate","verified live sprite ID names an unknown developer identifier");
-    renderer.visible=false;interaction::hide(&icon);interaction::observed(&icon);flush();expect(spoken.size()==1,"hidden marker cannot announce");
+    renderer.visible=false;reenter();flush();expect(spoken.size()==1,"hidden marker cannot announce");
+    reenter();renderer.visible=true;tick();flush();
+    expect(spoken.size()==2,"a new icon rendered on the following frame retains its cue");
+    interaction::d_draw(&icon,false,nullptr);
+    interaction::d_draw(&icon,true,nullptr);flush();
+    expect(spoken.size()==3,"restored native draw state announces its existing active marker once");
+    interaction::d_draw(&icon,true,nullptr);flush();
+    expect(spoken.size()==3,"repeated draw enable cannot create another appearance");
     load(2);
     {
         std::ifstream review_file("tools/event_warp_reviews.json",std::ios::binary);
