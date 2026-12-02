@@ -99,6 +99,7 @@ Brackets and backslash layout:
 Common commands in both layouts:
 
 - Backtick, above Tab: rescan the map.
+- Press Ctrl+M in the field for a description of the full current map. To choose the description language, open F8, then Speech, then Map description language.
 - Shift+M: toggle the map exit filter, grouping exits by destination on each floor and retaining the nearest usable exit per floor.
 - Alt+M (FFV and FFVI): announce the current terrain on world and local maps, or the battle terrain during combat.
 - Alt+Backslash: toggle the event group filter, grouping repeated triggers for the same event and preferring the closest reachable trigger. Also available under Navigation in the mod menu.
