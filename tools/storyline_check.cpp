@@ -952,6 +952,47 @@ void verify_ff5_catapult_return()
               "Storyline continues to Cid and Mid from the native hangar arrival");
     }
 
+    std::fill_n(receipts.begin(),75,1);
+    std::copy(receipts.begin(), receipts.end(), state.scenario.begin());
+    state.current_map_id = state.current_area_id = 1;
+    const auto first_landing = ff5_stage(receipts).objective;
+    const auto land_goals = first_landing ? contacts(*first_landing,1) : std::vector<baked_nav::GuideTarget>{};
+    check(first_landing && first_landing->label == L"Land the airship" && land_goals.size()==1 &&
+          land_goals.front().goal.transportation_id==kFf5PostRonkaAirship,
+          "the post-Ronka receipt selects the actual temporary aircraft before the Catapult note");
+    if (land_goals.size()==1) {
+        const auto& target = land_goals.front();
+        const baked_route::Cell aboard{1,62,163};
+        const auto started = std::chrono::steady_clock::now();
+        const auto landing = exdeath_routes::route(1,aboard,state,target.goal,target.kind,false,kFf5PostRonkaAirship);
+        const auto elapsed = std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-started).count();
+        const auto& phases = landing.path.walk_phases;
+        check(landing.path.success && landing.path.next_map_id==0 && phases.size()==1 &&
+              !phases.front().cells.empty() && phases.front().cells.front()==aboard && phases.front().manual_after &&
+              phases.front().transportation_id==kFf5PostRonkaAirship && phases.front().action_after==L"land",
+              "from the logged Gohn position the route performs flight and stops for the normal landing action");
+        if (phases.size()==1 && !phases.front().cells.empty()) {
+            const auto end = phases.front().cells.back();
+            baked_route::Request projected;
+            projected.submap = baked::submap_by_map_id(1);
+            const auto& grid = baked::grids(*projected.submap);
+            auto resolver = map_state::Resolver(state,fixture::records);
+            baked_nav::apply_ff5_world_terrain(projected,&resolver);
+            const auto* model = baked::transport(kFf5PostRonkaAirship);
+            check(model && baked::group_lands(model->landing_group,baked_route::terrain_at(projected,grid,end.x,end.y)) &&
+                  !grid.vehicle_pads.contains(end.y*grid.width+end.x),
+                  "the chosen field cell permits an ordinary landing without using an aircraft-specific pad");
+            std::printf("FFV post-Ronka airship: %d steps to (%d,%d), %.3f ms offline worker replay\n",
+                        landing.path.step_count, end.x, end.y, elapsed);
+        }
+    }
+    receipts[75] = state.scenario[75] = 1;
+    if (const auto resumed_note = ff5_stage(receipts).objective) {
+        check(resumed_note->contacts[0]==32 && resumed_note->map==293,
+              "the landing scene receipt reveals Cid's note as the next objective");
+        mounted(*resumed_note,1,{1,62,163},6,163,{1,205,202});
+    } else check(false,"the landing scene must advance the first-world storyline");
+
     for (int receipt : {70,76}) {
         std::fill_n(receipts.begin(), receipt, 1);
         const auto returning = ff5_stage(receipts).objective;
@@ -1016,20 +1057,113 @@ void verify_ff5_ronka_assault()
     const auto cannon = ff5_stage(receipts).objective;
     check(cannon && cannon->label == L"Defeat the Soul Cannon",
           "the native reveal advances Storyline to the Soul Cannon");
-    if (cannon) route_from(*cannon, {2,16,16}, 79, {2,16,14});
+    if (cannon) {
+        route_from(*cannon, {2,16,16}, 79, {2,16,14});
+        check(ff5_ronka_ascent(cannon->id, 1) && !ff5_ronka_ascent(cannon->id, 299),
+              "the same cannon receipt needs manual ascent only on the first world map");
+        const auto parked = contacts(*cannon, 1);
+        const bool has_airship = parked.size() == 1 && parked.front().goal.map_id == 1 &&
+            parked.front().goal.transportation_id == 11 && parked.front().instruction == L"Board the airship.";
+        check(has_airship, "the returned player's Storyline binds the upgraded airship by native ID");
+        if (has_airship) {
+            std::copy(receipts.begin(), receipts.end(), state.scenario.begin());
+            state.current_map_id = state.current_area_id = 1;
+            state.scenario[993] = state.scenario[994] = 1;
+            constexpr baked_route::Cell at_lix{1,174,47}, active_airship{1,177,44};
+            const auto& target = parked.front();
+            const auto started = std::chrono::steady_clock::now();
+            const auto plan = exdeath_routes::route(1, at_lix, state, target.goal, target.kind,
+                                                    false, 1, {}, {}, active_airship);
+            const auto elapsed = std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-started).count();
+            check(plan.path.success && plan.path.step_count == 6 && !plan.path.walk_phases.empty() &&
+                  plan.path.walk_phases.back().cells.back() == active_airship,
+                  "the logged return at Lix routes to the exact parked Ronka-capable ship");
+            const auto missing = exdeath_routes::route(1, at_lix, state, target.goal, target.kind,
+                                                       false, 1, {}, {}, {}, active_airship, 6);
+            check(!missing.path.success, "an ordinary airship cannot stand in for the upgraded model");
+            std::printf("Ronka return from Lix: %d steps, %.3f ms offline worker replay\n", plan.path.step_count, elapsed);
+            state.current_map_id = 299;
+            state.current_area_id = 34;
+        }
+    }
 
     receipts[72] = 1;
     const auto ruins = ff5_stage(receipts).objective;
     check(ruins && ruins->map == 305, "after the Soul Cannon, Storyline advances to King Tycoon");
+    check(ruins && ff5_ronka_ascent(ruins->id, 1) && !ff5_ronka_ascent(ruins->id, 633),
+          "after leaving a cleared exterior, ascent still resumes the interior objective");
     if (ruins) {
         route_from(*ruins, {2,16,14}, 80, {2,16,12});
         const auto inside = contacts(*ruins, 633);
-        check(inside.size() == 1 && inside.front().goal.map_id == 305,
-              "after the entrance transfers from map 299, Storyline resumes the route to King Tycoon");
+        check(inside.size() == 1 && inside.front().goal.map_id == 647,
+              "after the entrance transfers from map 299, Storyline uses the connected King Tycoon room");
+        if (inside.size() == 1) {
+            std::copy(receipts.begin(), receipts.end(), state.scenario.begin());
+            const auto& target = inside.front();
+            state.current_map_id = 633;
+            const auto entrance = exdeath_routes::route(633, {1,13,4}, state, target.goal, target.kind);
+            const bool entrance_ok = entrance.path.success && entrance.path.next_map_id == 300 &&
+                                     entrance.path.step_count == 18 && entrance.active &&
+                                     entrance.active->key_approach && entrance.pending.incoming_transition;
+            check(entrance_ok, "the logged gangway arrival uses the native first stair toward the switch");
+            if (!entrance_ok)
+                std::printf("  Ronka entrance: map %d, %d steps, %ls / %ls\n", entrance.path.next_map_id,
+                            entrance.path.step_count, entrance.path.error.c_str(), entrance.path.reason.c_str());
+            // The switch face is at y31 and the walkable approach is from the south.
+            constexpr baked_route::Cell south_of_switch{1,25,33}, switch_face{1,25,32};
+            for (const auto [level_four, king_floor] : {std::pair{304,305}, std::pair{646,647}}) {
+                const auto lower = contacts(*ruins, level_four);
+                const size_t expected = level_four == 304 ? 2u : 1u;
+                check(lower.size() == expected && lower.front().goal.map_id == king_floor &&
+                      (expected == 1 || lower.back().goal.map_id == 647),
+                      "each Level 4 copy gives first priority to its own King and retains the alternate if needed");
+                if (lower.empty()) continue;
+                const auto& king_target = lower.front();
+                state.current_map_id = level_four;
+                const auto at_switch = exdeath_routes::route(level_four, south_of_switch, state,
+                                                            king_target.goal, king_target.kind);
+                const auto& switch_phases = at_switch.path.walk_phases;
+                const bool has_face = !switch_phases.empty() && !switch_phases.back().cells.empty();
+                const bool switch_ok = at_switch.path.success && !at_switch.path.next_map_id && has_face &&
+                                       switch_phases.back().cells.back() == switch_face &&
+                                       switch_phases.back().manual_after &&
+                                       switch_phases.back().action_after == L"Examine the switch";
+                check(switch_ok, "the closed Level 4 door offers its own switch and preserves the manual action");
+                if (!switch_ok) {
+                    const auto end = has_face ? switch_phases.back().cells.back() : baked_route::Cell{};
+                    std::printf("  Ronka Level 4 %d: map %d, end %d,%d,%d, %ls / %ls\n", level_four,
+                                at_switch.path.next_map_id, end.layer, end.x, end.y,
+                                at_switch.path.error.c_str(), at_switch.path.reason.c_str());
+                }
+                constexpr int hidden[]{58,78};
+                if (level_four == 646) state.scenario[438] = 1;
+                const auto open = exdeath_routes::route(level_four, south_of_switch, state,
+                                                       king_target.goal, king_target.kind,
+                                                       false, 1, {}, {}, {}, {}, 4, hidden);
+                check(open.path.success && open.path.next_map_id == king_floor && open.active &&
+                      !open.active->key_approach,
+                      "after the switch hides the native blockers, Storyline uses the last stair");
+                state.current_map_id = king_floor;
+                const auto& final_room = *baked::submap_by_map_id(king_floor);
+                auto resolver = map_state::Resolver(state, fixture::records);
+                const auto* lower_arrival = baked_nav::point_in(final_room, 11, resolver);
+                check(lower_arrival != nullptr, "the last stair has an installed arrival at King Tycoon's floor");
+                if (lower_arrival) {
+                    const baked_route::Cell from{lower_arrival->layer, lower_arrival->tx, lower_arrival->ty};
+                    const auto king = exdeath_routes::route(king_floor, from, state,
+                                                           king_target.goal, king_target.kind);
+                    check(king.path.success && !king.path.next_map_id && !king.path.required_trap,
+                          "from the stair arrival, Storyline reaches King Tycoon without taking the return event");
+                }
+            }
+            state.scenario[438] = 0;
+            state.current_map_id = 299;
+        }
     }
 
     receipts[72] = receipts[272] = receipts[269] = 0;
     if (const auto remaining = ff5_stage(receipts).objective) {
+        check(ff5_ronka_ascent(remaining->id, 1), "an unfinished launcher also resumes through ascent");
         route_from(*remaining, arrival, 76, launchers[1]);
     } else check(false, "a single remaining launcher may be defeated in any order");
     receipts[269] = {};
@@ -1039,12 +1173,205 @@ void verify_ff5_ronka_assault()
           "a save already past the cannon does not need obsolete launcher receipts");
 }
 
+void verify_ff5_ronka_floor_routes()
+{
+    using baked_route::Cell;
+    constexpr int level_four = 304, level_five = 305;
+    constexpr Cell before_stair{1,25,11}, after_stair{1,23,2}, legal_return{1,31,14};
+    auto state = exdeath_routes::flags(level_four,0,0);
+    state.current_area_id = 34;
+    state.scenario[71] = state.scenario[72] = 1;
+    const auto& floor = baked::grids(*baked::submap_by_map_id(level_four));
+    const auto goal_for = [&](int id,baked::ObjType type,Cell at) {
+        const auto* object = baked_nav::baked_by_entity_id(floor,id,type,at);
+        check(object != nullptr, "Ronka route uses the real Level 4 destination");
+        baked_nav::MapGoal goal{level_four,at,type != baked::ObjType::SavePoint,{},0,id,
+                               object ? baked::object_identifier(*object) : std::wstring{}};
+        goal.object_type = static_cast<int>(type);
+        return goal;
+    };
+    const auto walk_stairs = [&](int map,Cell at,const baked_nav::MapGoal& goal,TargetKind kind) {
+        std::vector<std::pair<int,Cell>> arrivals;
+        for (int leg = 0; leg < 16; ++leg) {
+            const auto arrival_key = std::pair{map,at};
+            if (std::find(arrivals.begin(),arrivals.end(),arrival_key) != arrivals.end()) break;
+            arrivals.push_back(arrival_key);
+            state.current_map_id = map;
+            auto route = exdeath_routes::route(map,at,state,goal,kind);
+            const auto& phases = route.path.walk_phases;
+            const Cell end = phases.empty() || phases.back().cells.empty() ? Cell{} : phases.back().cells.back();
+            if (goal.storyline)
+                std::printf("Ronka King leg %d: %d %d,%d to %d,%d / %d, success %d, trap %d, switch %d, %ls\n",
+                            leg+1,map,at.x,at.y,end.x,end.y,route.path.next_map_id,route.path.success,
+                            route.path.required_trap,route.active && route.active->key_approach,route.path.reason.c_str());
+            if (!route.path.success || !route.path.next_map_id) return route;
+            if (route.path.required_trap || phases.empty() || phases.back().cells.empty()) break;
+            const auto& room = *baked::submap_by_map_id(map);
+            const auto& objects = baked::grids(room).objects;
+            const auto stair = std::find_if(objects.begin(),objects.end(),[&](const auto& object) {
+                return object.type == baked::ObjType::GotoMap && object.a == route.path.next_map_id &&
+                       object.layer == end.layer && object.contains(end.x,end.y);
+            });
+            if (stair == objects.end()) break;
+            auto resolver = map_state::Resolver(state,fixture::records);
+            const auto& next = *baked::submap_by_map_id(stair->a);
+            const auto* arrival = baked_nav::point_in(next,stair->b,resolver);
+            if (!arrival) break;
+            map = stair->a;
+            at = {arrival->layer,arrival->tx,arrival->ty};
+        }
+        return exdeath_routes::Planned{};
+    };
+    const auto save = goal_for(57,baked::ObjType::SavePoint,{1,13,20});
+    const auto first = exdeath_routes::route(level_four,before_stair,state,save,TargetKind::Spot);
+    check(first.path.success && first.path.next_map_id == level_five && first.path.step_count == 1,
+          "the logged Level 4 save route still descends by the real one-step stair");
+
+    state.current_map_id = level_five;
+    const auto started = std::chrono::steady_clock::now();
+    const auto continuation = exdeath_routes::route(level_five,after_stair,state,save,TargetKind::Spot);
+    const auto elapsed = std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-started).count();
+    const auto& phases = continuation.path.walk_phases;
+    check(continuation.path.success && continuation.path.next_map_id == level_four &&
+          !phases.empty() && !phases.back().cells.empty() && phases.back().cells.back() == legal_return &&
+          !continuation.path.required_trap,
+          "from the real Level 5 arrival the save route uses the legal stair face");
+    std::printf("Ronka save continuation from 305: %d steps to %d, %.3f ms offline worker replay\n",
+                continuation.path.step_count, continuation.path.next_map_id, elapsed);
+    const auto saved = walk_stairs(level_five,after_stair,save,TargetKind::Spot);
+    check(saved.path.success && saved.active && saved.active->map_id == level_four &&
+          !saved.path.walk_phases.empty() && !saved.path.walk_phases.back().cells.empty() &&
+          saved.path.walk_phases.back().cells.back() == save.cell,
+          "the full route continues across each native stair and arrives on the real save point");
+
+    constexpr std::pair<int,Cell> chests[]{{46,{1,41,23}}, {47,{1,42,22}}, {48,{1,43,21}},
+                                          {49,{1,44,22}}, {50,{1,45,23}}};
+    for (const auto& [id,at] : chests) {
+        const auto chest = goal_for(id,baked::ObjType::TreasureBox,at);
+        state.current_map_id = level_five;
+        const auto route = exdeath_routes::route(level_five,after_stair,state,chest,TargetKind::Interact);
+        const auto& legs = route.path.walk_phases;
+        check(route.path.success && route.path.next_map_id == level_four && !legs.empty() &&
+              !legs.back().cells.empty() && legs.back().cells.back() == legal_return &&
+              !route.path.required_trap,
+              "the Level 4 treasure pocket uses the same legal connecting stair");
+    }
+    const auto chest = goal_for(chests[0].first,baked::ObjType::TreasureBox,chests[0].second);
+    const auto opened = walk_stairs(level_five,after_stair,chest,TargetKind::Interact);
+    check(opened.path.success && opened.active && opened.active->map_id == level_four,
+          "the full route reaches a treasure in the Level 4 pocket");
+
+    Ff5Receipts cleared;
+    cleared.fill(0);
+    std::fill_n(cleared.begin(),73,1);
+    cleared[369] = 1;
+    const auto ruins = ff5_stage(cleared).objective;
+    const auto upper_targets = ruins ? contacts(*ruins,633) : std::vector<baked_nav::GuideTarget>{};
+    check(upper_targets.size() == 1 && upper_targets.front().goal.map_id == 647,
+          "the upper staircase network selects the connected King room");
+    if (upper_targets.size() == 1) {
+        const auto& target = upper_targets.front();
+        const auto switch_route = walk_stairs(633,{1,13,4},target.goal,target.kind);
+        const auto& steps = switch_route.path.walk_phases;
+        check(switch_route.path.success && switch_route.active && switch_route.active->map_id == 646 &&
+              !steps.empty() && steps.back().manual_after && steps.back().action_after == L"Examine the switch",
+              "the complete gangway itinerary reaches the actual switch through its native stair");
+    }
+
+    state.scenario[73] = state.scenario[438] = 1;
+    cleared[73] = 1;
+    const auto crystal = ff5_stage(cleared).objective;
+    const auto contacts_after_guardian = crystal ? contacts(*crystal,647) : std::vector<baked_nav::GuideTarget>{};
+    check(contacts_after_guardian.size()==1 && contacts_after_guardian.front().goal.map_id==647 &&
+          contacts_after_guardian.front().goal.cell==ronka_routes::kCrystalContact,
+          "Storyline explicitly selects the last crystal contact after the guardian");
+    if (!contacts_after_guardian.empty()) {
+        const auto& target = contacts_after_guardian.front();
+        const auto plan = exdeath_routes::route(647,{1,23,15},state,target.goal,target.kind);
+        check(plan.path.success && !plan.path.walk_phases.empty() && !plan.path.walk_phases.back().cells.empty() &&
+              plan.path.walk_phases.back().cells.back()==ronka_routes::kCrystalContact,
+              "the intentional crystal route can still step onto the native trigger");
+    }
+    const auto after_reload = crystal ? contacts(*crystal,304) : std::vector<baked_nav::GuideTarget>{};
+    check(after_reload.size()==1, "the same crystal objective can reach either connected contact");
+    if (!after_reload.empty()) {
+        const auto& target = after_reload.front();
+        state.scenario[438] = 0;
+        state.current_map_id = 304;
+        const auto replay_started = std::chrono::steady_clock::now();
+        const auto save_route = exdeath_routes::route(304,{1,13,20},state,target.goal,target.kind);
+        const auto replay_ms = std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-replay_started).count();
+        std::printf("Ronka post-guardian save point: %d steps to %d, %.3f ms offline replay\n",
+                    save_route.path.step_count, save_route.path.next_map_id, replay_ms);
+        check(save_route.path.success && save_route.path.next_map_id==305 && save_route.path.step_count==9 &&
+              save_route.active && save_route.active->key_approach && save_route.pending.valid &&
+              save_route.pending.goal.entity_id==ronka_routes::kCrystalEntrance,
+              "post-guardian Storyline from the logged save point guides to the connected switch");
+        state.current_map_id = 646;
+        const auto approach = exdeath_routes::route(646,{1,10,13},state,target.goal,target.kind);
+        check(approach.path.success && approach.active && approach.active->key_approach &&
+              !approach.path.walk_phases.empty() && approach.path.walk_phases.back().arrival_interaction &&
+              approach.path.walk_phases.back().arrival_interaction->entity_id==58,
+              "the resumed route faces the real switch and leaves its native interaction available");
+        state.scenario[438] = 1;
+        const auto resumed = exdeath_routes::route(646,{1,25,32},state,target.goal,target.kind);
+        check(resumed.path.success && resumed.path.next_map_id==647 && resumed.path.step_count==7 &&
+              resumed.active && !resumed.active->key_approach,
+              "after the actual switch receipt the retained objective uses the final stair");
+    }
+
+    const auto make_chest = [](int map, int id, Cell at) {
+        baked_nav::MapGoal goal{map,at,true,{},0,id};
+        goal.object_type = static_cast<int>(baked::ObjType::TreasureBox);
+        return goal;
+    };
+    const auto final_steps = [](const auto& route) {
+        const auto& phases = route.path.walk_phases;
+        return phases.empty() ? std::vector<Cell>{} : phases.back().cells;
+    };
+    state.treasure[115] = 1;
+    state.current_map_id = 304;
+    const auto local_alias = exdeath_routes::route(304,{1,41,24},state,make_chest(646,46,{1,41,23}),TargetKind::Interact);
+    check(local_alias.path.success && !local_alias.path.next_map_id && local_alias.path.step_count==0 &&
+          !local_alias.path.walk_phases.empty() && local_alias.path.walk_phases.back().arrival_interaction &&
+          local_alias.path.walk_phases.back().arrival_interaction->entity_id==46,
+          "the just-opened gil chest on 304 resolves locally even from a 646 selection");
+
+    for (const auto& [id,at] : std::array<std::pair<int,Cell>,2>{{{33,{1,15,25}}, {34,{1,18,24}}}}) {
+        const auto target = make_chest(305,id,at);
+        state.current_map_id = 646;
+        const auto west = exdeath_routes::route(646,{1,25,32},state,target,TargetKind::Interact);
+        const auto steps_to_west = final_steps(west);
+        check(west.path.success && west.path.next_map_id==647 && !steps_to_west.empty() &&
+              steps_to_west.back()==Cell{1,19,21} && !west.path.required_trap,
+              "both Level 5 chests route through the west stair from the logged switch stance");
+        state.current_map_id = 647;
+        const auto landing = exdeath_routes::route(647,{1,15,15},state,target,TargetKind::Interact);
+        check(landing.path.success && !landing.path.next_map_id && !landing.path.walk_phases.empty() &&
+              landing.path.walk_phases.back().arrival_interaction &&
+              landing.path.walk_phases.back().arrival_interaction->entity_id==id,
+              "the continued chest route can reach the native counterpart after the stair");
+        const auto backtrack = exdeath_routes::route(647,{1,23,15},state,target,TargetKind::Interact);
+        const auto safe_steps = final_steps(backtrack);
+        check(backtrack.path.next_map_id!=306 &&
+              std::find(safe_steps.begin(),safe_steps.end(),ronka_routes::kCrystalContact)==safe_steps.end(),
+              "the crystal contact cannot be a route leg to a treasure");
+    }
+    const auto stale_switch = goal_for(58,baked::ObjType::Entity,{1,25,31});
+    const auto switch_backtrack = exdeath_routes::route(647,{1,23,15},state,stale_switch,TargetKind::Interact);
+    const auto switch_steps = final_steps(switch_backtrack);
+    check(switch_backtrack.path.next_map_id!=306 &&
+          std::find(switch_steps.begin(),switch_steps.end(),ronka_routes::kCrystalContact)==switch_steps.end(),
+          "autowalking toward the original switch cannot take the crystal contact");
+}
+
 int verify_ff5()
 {
     verify_ff5_karnak_resume();
     verify_ff5_crescent_resume();
     verify_ff5_catapult_return();
     verify_ff5_ronka_assault();
+    verify_ff5_ronka_floor_routes();
     Ff5Receipts fleet;
     fleet.fill(1);
     fleet[105] = fleet[107] = fleet[125] = fleet[153] = fleet[161] = 0;

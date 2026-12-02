@@ -25,6 +25,7 @@
 #include "../refs.h"
 #include "../say.h"
 #include "../field/field_api.h"
+#include "../field/ff5_flight.h"
 #include "../field/object_cache.h"
 #include "../system/system.h"
 
@@ -40,6 +41,11 @@ ref::Method mHideLandingGuide{kMapUIManager, "HideLandingGuide", 0};
 ref::Field fLandingGuide{kMapUIManager, "landingGuide"};
 ref::Class kFF5FlightActions{"Last.Map", "FieldPlayerKeyTwoStepController", game::kFF5};
 ref::Method mFF5FlightActions{kFF5FlightActions, "SetAction", 4};
+ref::Method mFF5FlightSelection{kFF5FlightActions, "SwitchSelectAction", 1};
+ref::Field fFF5FlightUp{kFF5FlightActions, "upAction"}, fFF5FlightDown{kFF5FlightActions, "downAction"};
+ref::Field fFF5FlightSelectedUp{kFF5FlightActions, "selectedUp"};
+ref::Class kFF5PlayerController{"Last.Map", "FieldPlayerController", game::kFF5};
+ref::Field fFF5FlightInput{kFF5PlayerController, "<InputEnable>k__BackingField"};
 
 bool g_last_landable_state = false;
 ref::Class kFF4TransportationEvent{"Serial.FF4.Map","TransportationEvent",game::kFF4};
@@ -152,19 +158,53 @@ void observe_landing_guide(void* self, bool landable)
 }
 
 using FlightActions = void (*)(void*, void*, void*, void*, void*, const void*);
+using FlightSelection = void (*)(void*, bool, const void*);
 FlightActions o_ff5_flight_actions = nullptr;
+FlightSelection o_ff5_flight_selection = nullptr;
+
+std::optional<bool> ff5_flight_choice(void* self)
+{
+    // Native close and cancel disable input and clear both actions. Read the
+    // same selection bit that Confirm will consume, while this menu owns input.
+    if (!kFF5FlightActions.is(self) || !ref::rd<bool>(self, fFF5FlightInput) ||
+        !ref::rd<void*>(self, fFF5FlightUp) || !ref::rd<void*>(self, fFF5FlightDown) ||
+        !fFF5FlightSelectedUp) return {};
+    return ref::rd<bool>(self, fFF5FlightSelectedUp);
+}
+
+void speak_ff5_flight_choice(bool up, bool opening)
+{
+    if (!system::is_field_navigation_ready() || system::input_transition_blocked()) return;
+    const auto vehicle = ::field::current_vehicle();
+    if (!vehicle.valid || vehicle.id != ::field::kFf5RonkaAirship || vehicle.type != 8 || ::field::current_map_id() != 1) return;
+    // Down is the named native action even when the terrain rejects landing.
+    // Only the separate field guide determines when to say "Can land".
+    const auto* line = opening
+        ? (up ? L"Fly higher selected. Down selects Land." : L"Land selected. Up selects Fly higher.")
+        : (up ? L"Fly higher" : L"Land");
+    ffpr::say(T(line), true);
+}
+
 void d_ff5_flight_actions(void* self, void* up, void* down, void* close, void* cancel, const void* mi)
 {
     o_ff5_flight_actions(self, up, down, close, cancel, mi);
-    if (!up || !frame::on_main_thread()) return;
-    hooks::guarded("VehicleLanding.FF5Ascent", [&] {
-        // WorldActionCommand installs this chooser after native Confirm. ID 11
-        // owns the Up script to Ronka. The landing guide owns ground eligibility.
-        if (!kFF5FlightActions.is(self) || !system::is_field_navigation_ready() ||
-            system::input_transition_blocked()) return;
-        const auto vehicle = ::field::current_vehicle();
-        if (vehicle.valid && vehicle.id == 11 && vehicle.type == 8 && ::field::current_map_id() == 1)
-            ffpr::say(T(L"Can take off"), false);
+    if (!up || !down || !frame::on_main_thread()) return;
+    hooks::guarded("VehicleLanding.FF5ChooserOpen", [&] {
+        if (const auto choice = ff5_flight_choice(self)) speak_ff5_flight_choice(*choice, true);
+    });
+}
+
+void d_ff5_flight_selection(void* self, bool up, const void* mi)
+{
+    const auto before = frame::on_main_thread()
+        ? hooks::guarded_r("VehicleLanding.FF5ChooserBefore", std::optional<bool>{},
+                           [&] { return ff5_flight_choice(self); })
+        : std::optional<bool>{};
+    o_ff5_flight_selection(self, up, mi);
+    if (!before || *before == up) return;
+    hooks::guarded("VehicleLanding.FF5ChooserSelect", [&] {
+        if (const auto choice = ff5_flight_choice(self); choice && *choice != *before)
+            speak_ff5_flight_choice(*choice, false);
     });
 }
 
@@ -353,6 +393,8 @@ int install()
     if (kFF5FlightActions.applies()) {
         if (hooks::attach(mFF5FlightActions, &d_ff5_flight_actions, &o_ff5_flight_actions)) ++n;
         else LOGF("[Landing] Could not hook FFV airship actions");
+        if (hooks::attach(mFF5FlightSelection, &d_ff5_flight_selection, &o_ff5_flight_selection)) ++n;
+        else LOGF("[Landing] Could not hook FFV airship selection");
     }
     events::on(events::Kind::MapChanging,[]{reset_landing_state();});
     events::on(events::Kind::BattleEntering,[]{reset_landing_state();});

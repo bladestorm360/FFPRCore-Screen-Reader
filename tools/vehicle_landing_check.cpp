@@ -46,7 +46,23 @@ void show(void* self,bool,const void*){
     ++originals;static_cast<fixture::Node*>(fixture::get(*static_cast<fixture::Node*>(self),"landingGuide"))->active=true;
 }
 void change(void*,bool,const void*){++originals;}
-void flight_actions(void*,void*,void*,void*,void*,const void*){++originals;}
+int flight_selections = 0;
+bool& flight_flag(fixture::Node& node, const char* field) {
+    return *reinterpret_cast<bool*>(reinterpret_cast<char*>(&node) + fixture::offset(field));
+}
+void flight_selection(void* self, bool up, const void*) {
+    ++flight_selections;
+    auto& node = *static_cast<fixture::Node*>(self);
+    if (up && fixture::get(node, "upAction")) flight_flag(node, "selectedUp") = true;
+    else if (fixture::get(node, "downAction")) flight_flag(node, "selectedUp") = false;
+}
+void flight_actions(void* self, void* up, void* down, void*, void*, const void*) {
+    ++originals;
+    auto& node = *static_cast<fixture::Node*>(self);
+    fixture::set(node, "upAction", up);
+    fixture::set(node, "downAction", down);
+    ffpr::fieldnav::vehicle_landing::d_ff5_flight_selection(self, flight_flag(node, "selectedUp"), nullptr);
+}
 void hide(void* self,const void*){
     ++originals;static_cast<fixture::Node*>(fixture::get(*static_cast<fixture::Node*>(self),"landingGuide"))->active=false;
 }
@@ -66,34 +82,59 @@ int main(){
     o_ShowLandingGuide=&landing_fixture::show;o_SwitchLandable=&landing_fixture::change;o_HideLandingGuide=&landing_fixture::hide;
     o_ff4_landing_event=&landing_fixture::landing_event;
     o_ff5_flight_actions=&landing_fixture::flight_actions;
+    o_ff5_flight_selection=&landing_fixture::flight_selection;
     {
         fixture::game=game::Id::FF5;
         Node manager, guide, flight;
         set(manager, "landingGuide", &guide);
+        auto& input_enabled = landing_fixture::flight_flag(flight, "<InputEnable>k__BackingField");
+        input_enabled = true;
         field::fixture_map=1;
         field::fixture_vehicle={true,11,8,{}};
         spoken.clear();
         landing_fixture::originals=0;
+        landing_fixture::flight_selections=0;
+        constexpr auto land_open = L"Land selected. Up selects Fly higher.";
+        constexpr auto climb_open = L"Fly higher selected. Down selects Land.";
         d_ff5_flight_actions(&flight,nullptr,&flight,nullptr,nullptr,nullptr);
-        expect(spoken.empty(),"a native chooser without Up cannot announce takeoff");
+        expect(spoken.empty(),"a one-action setup does not speak a two-choice menu");
         d_ShowLandingGuide(&manager,true,nullptr);
         d_ff5_flight_actions(&flight,&flight,&flight,nullptr,nullptr,nullptr);
-        expect(spoken==std::vector<std::wstring>{L"Can land",L"Can take off"},
-               "native landing terrain and the available Up choice speak distinct cues");
+        expect(spoken==std::vector<std::wstring>{L"Can land",land_open},
+               "native terrain and the actual selected choice are distinct");
+        d_ff5_flight_selection(&flight,true,nullptr);
+        d_ff5_flight_selection(&flight,true,nullptr);
+        d_ff5_flight_selection(&flight,false,nullptr);
+        expect(spoken==std::vector<std::wstring>{L"Can land",land_open,L"Fly higher",L"Land"},
+               "only real native highlight changes are read");
+        input_enabled=false;
+        set(flight,"upAction",nullptr);
+        set(flight,"downAction",nullptr);
+        d_ff5_flight_selection(&flight,true,nullptr);
+        expect(spoken.size()==4,"native close clears input and prevents stale choice speech");
+        landing_fixture::flight_flag(flight,"selectedUp")=true;
+        input_enabled=true;
+        d_ff5_flight_actions(&flight,&flight,&flight,nullptr,nullptr,nullptr);
+        expect(spoken.size()==5&&spoken.back()==climb_open,"reopening respects a remembered Up highlight");
         landing_fixture::blocked=true;
         d_ff5_flight_actions(&flight,&flight,&flight,nullptr,nullptr,nullptr);
+        d_ff5_flight_selection(&flight,false,nullptr);
         landing_fixture::blocked=false;
         field::fixture_vehicle={true,6,8,{}};
         d_ff5_flight_actions(&flight,&flight,&flight,nullptr,nullptr,nullptr);
+        d_ff5_flight_selection(&flight,true,nullptr);
         field::fixture_vehicle={true,11,8,{}};
         field::fixture_map=299;
         d_ff5_flight_actions(&flight,&flight,&flight,nullptr,nullptr,nullptr);
+        d_ff5_flight_selection(&flight,false,nullptr);
+        expect(spoken.size()==5,"transitions, ordinary models and other maps stay quiet");
         field::fixture_map=1;
-        field::fixture_vehicle={true,11,8,{}};
-        d_ff5_flight_actions(&flight,&flight,nullptr,nullptr,nullptr,nullptr);
-        expect(spoken==std::vector<std::wstring>{L"Can land",L"Can take off",L"Can take off"},
-               "only new native chooser openings on the upgraded world airship announce takeoff");
-        expect(landing_fixture::originals==7,"all airship help calls preserve the original once");
+        d_SwitchLandable(&manager,false,nullptr);
+        d_ff5_flight_actions(&flight,&flight,&flight,nullptr,nullptr,nullptr);
+        expect(spoken.size()==6&&spoken.back()==land_open,
+               "the Land choice speaks even where the separate terrain cue stays silent");
+        expect(landing_fixture::originals==9&&landing_fixture::flight_selections==14,
+               "every installation and selection forwards its original once");
         field::fixture_map=4;
     }
     for(int n=1;n<=6;++n){

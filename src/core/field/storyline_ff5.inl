@@ -125,6 +125,11 @@ constexpr std::array kFirstWorld{
     ff5_event(271, L"Defeat the Ronka launchers", 299, 78, 72),
     ff5_event(72, L"Defeat the Soul Cannon", 299, 79),
     ff5_contact(73, L"Reach King Tycoon in the Ronka Ruins", 305, 1),
+    ff5_event(74, L"Enter the Earth Crystal chamber", 305, ronka_routes::kCrystalEntrance, 76),
+    // The airship spawned outside Gohn runs the party scene on its first
+    // ordinary landing. The scene restores the craft accepted at Catapult.
+    Ff5Step{75, {ff5_id(75), L"Land the airship", 1, {-1, -1, -1}, Kind::Spot,
+                 Type::PointIn, baked_route::Cell{}, {}, kFf5PostRonkaAirship}, 76},
     ff5_contact(76, L"Read Cid's note at the Catapult", 293, 32, Type::Entity),
     ff5_event(77, L"Meet Cid at the Tycoon meteorite", 189, 27),
     ff5_contact(78, L"Visit the Walse meteorite with Cid", 244, 5),
@@ -231,6 +236,15 @@ Stage ff5_stage(const Ff5Receipts& scenario)
         return {step.target};
     }
     return {};
+}
+
+bool ff5_ronka_ascent(ObjectiveId objective, int origin_map)
+{
+    // Returning from the exterior retains the battle receipts. Up script 221
+    // can re-enter the exterior until the party leaves this part of the story.
+    return origin_map == 1 &&
+        ((objective >= ff5_id(71) && objective <= ff5_id(74)) ||
+         (objective >= ff5_id(268) && objective <= ff5_id(271)));
 }
 
 bool ff5_library_guide(ObjectiveId objective, int origin_map)

@@ -17,6 +17,7 @@
 #include "field_api.h"
 #include "field_internal.h"
 #include "ff5_flight.h"
+#include "ronka_routes.h"
 #include "target_kind.h"
 #include "nautilus_surface.h"
 #include "world_landmarks.h"
@@ -162,8 +163,18 @@ void route_to_storyline(bool walking, double requested_at, bool automatic = fals
         actions::run("GameModule.PuzzleGuide");
         return;
     }
+    const int map = current_map_id();
+    if (storyline::ff5_ronka_ascent(objective->id, map)) {
+        const auto vehicle = current_vehicle();
+        if (vehicle.valid && vehicle.id == kFf5RonkaAirship && vehicle.type == 8) {
+            readout::cancel();
+            ffpr::fieldnav::autowalk::cancel();
+            speak(T(L"Press Confirm, choose Fly higher with Up, then press Confirm again."));
+            return;
+        }
+    }
     if (!baked_nav::prepared()) { speak(T(L"Navigation map data unavailable")); return; }
-    auto candidates = storyline::contacts(*objective, current_map_id());
+    auto candidates = storyline::contacts(*objective, map);
     if (candidates.empty()) { speak(T(L"Navigation map data unavailable")); return; }
 
     if (walking) {
@@ -273,6 +284,7 @@ void format_current_entity(std::function<void(std::wstring)> publish)
     baked_nav::MapGoal goal;
     goal.map_id = e->remote()?e->remote_map_id:map_id;
     goal.entity_id = e->entity_id;
+    if(e->kind==Kind::TreasureChest)goal.object_type=static_cast<int>(baked::ObjType::TreasureBox);
     if(e->kind==Kind::Vehicle)goal.transportation_id=e->transportation_id;
     if (e->raw_name_known) goal.raw_name = e->audio_hint;
     if(e->remote())goal.cell={e->cell_layer,e->cell_x,e->cell_y};
@@ -367,8 +379,12 @@ void announce_ready_entity(bool walking, double requested_at, bool automatic = f
                 baked_route::Cell cell{selected->cell_layer,selected->cell_x,selected->cell_y};
                 const int map=selected->remote()?selected->remote_map_id:current_map_id();
                 if(!selected->remote()&&!baked_nav::cell_at(field::map_handle(),selected->position(),cell))return;
-                if(map!=walk_goal.map_id||!(cell==walk_goal.cell)||selected->entity_id!=walk_goal.entity_id||
-                   (!walk_goal.raw_name.empty()&&selected->audio_hint!=walk_goal.raw_name))return;
+                const bool same_chest=game::is(game::Id::FF5)&&selected->kind==Kind::TreasureChest&&
+                    walk_goal.object_type==static_cast<int>(baked::ObjType::TreasureBox)&&
+                    ronka_routes::other_copy(walk_goal.map_id)==map&&ronka_routes::chest_flag(map,selected->entity_id)&&
+                    selected->entity_id==walk_goal.entity_id&&cell.x==walk_goal.cell.x&&cell.y==walk_goal.cell.y;
+                if(!same_chest&&(map!=walk_goal.map_id||!(cell==walk_goal.cell)||selected->entity_id!=walk_goal.entity_id||
+                   (!walk_goal.raw_name.empty()&&selected->audio_hint!=walk_goal.raw_name)))return;
             }
             auto message = p.success && !p.description.empty() ? p.description : (!p.reason.empty() ? p.reason : T(L"No path"));
             if (!p.success && p.reason == T(L"Story gated") && selected && !selected->remote()) {

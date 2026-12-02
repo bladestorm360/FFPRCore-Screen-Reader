@@ -1,8 +1,8 @@
 # Vehicle goals, reasons and mounted filtering, October 22
 
-December 1 FFV [native ascent guidance](FF5_CATAPULT_20261101.md#december-1-ronka-assault-and-ascent)
-announces “Can take off” when the upgraded airship's action chooser offers
-Up. The native landing guide continues to own the ground landing cue.
+December 1 FFV [airship choice and Ronka return](FF5_CATAPULT_20261101.md#december-1-airship-chooser-and-ronka-return)
+reads the initial Fly higher or Land selection and reads actual highlight
+changes. The terrain landing cue continues to follow the native field guide.
 
 Later October29 human follow-up: [ordinary-flight preference](INVINCIBLE_PREFERENCE_20261029.md)
 minimizes required Invincible mountain actions before distance, including landing

@@ -23,6 +23,7 @@
 #include "baked_map.h"
 #include "field_internal.h"
 #include "ff5_flight.h"
+#include "ronka_routes.h"
 #include "map_names.h"
 #include "map_state.h"
 #include "save_points.h"
@@ -2162,10 +2163,26 @@ int distance_to_object(const baked_route::Request& request, const baked_route::R
         auto terminal=request;terminal.goals={end};terminal.goal_entry_mask=entry_mask;
         return baked_route::transition_distance(terminal,reach,baked_route::GoalKind::Infer);
     }
+    if (!world) {
+        // A reachable neighbor only proves an indoor exit if its exact final
+        // step obeys native terrain faces, just like the reconstructed route.
+        // Ronka Level 5 has stairs with walkable tiles on their closed sides.
+        auto terminal = request;
+        terminal.goals.clear();
+        terminal.allow_trap_goal = baked::is_trap(o) || baked::world_exit(o);
+        for (int y = o.ty; y < o.ty + o.th; ++y)
+            for (int x = o.tx; x < o.tx + o.tw; ++x) {
+                const Cell goal{o.layer,x,y};
+                if (baked::in_bounds(grid,x,y) &&
+                    (terminal.allow_trap_goal || !baked_route::trap_cell(request,grid,goal)))
+                    terminal.goals.push_back(goal);
+            }
+        return baked_route::transition_distance(terminal,reach);
+    }
     for (int y = o.ty; y < o.ty + o.th; ++y) {
         for (int x = o.tx; x < o.tx + o.tw; ++x) {
             if (!baked::in_bounds(grid,x,y)) continue;
-            const int l = world ? layer : o.layer;
+            const int l = layer;
             bool blocked = false;
             for (const Cell& c : request.blocked)
                 if (c.x == x && c.y == y && (c.layer < 0 || c.layer == l)) { blocked = true; break; }
@@ -2177,24 +2194,6 @@ int distance_to_object(const baked_route::Request& request, const baked_route::R
                     if (!baked_route::direction_allowed(request, Cell{l, x+s[0], y+s[1]}, Cell{l,x,y})) continue;
                     const int dn = reach.distance(Cell{l, x + s[0], y + s[1]});
                     if (dn >= 0 && (d < 0 || dn + 1 < d)) d = dn + 1;
-                }
-                if(!world) {
-                    // Native stair entries may have only a diagonal approach
-                    // (South Figaro Upper: masks159 ->31, with all four
-                    // cardinal neighbors closed). A* already accepts this real
-                    // edge; the flood's terminal exit is not itself expanded.
-                    // Validate the same source/destination direction bits with
-                    // the exact exit as goal. Never invent a corner across zero
-                    // collision or add diagonals to world movement.
-                    static const int diagonal[4][2]={{1,-1},{1,1},{-1,1},{-1,-1}};
-                    std::optional<baked_route::Request> terminal;
-                    const Cell end{l,x,y};
-                    for(const auto& side:diagonal) {
-                        const Cell from{l,x+side[0],y+side[1]};const int dn=reach.distance(from);
-                        if(dn<0||baked_route::layer_after(grid,l,x,y)!=l)continue;
-                        if(!terminal){terminal=request;terminal->goals={end};}
-                        if(baked_route::edge_allowed(*terminal,grid,from,end)&&(d<0||dn+1<d))d=dn+1;
-                    }
                 }
             }
             if (d >= 0 && (best < 0 || d < best)) best = d;
@@ -2328,6 +2327,38 @@ std::wstring map_name_of(int map_id) {
     return resolve_map_name_by_id(map_id);
 }
 
+static int ronka_chest_sibling(const MapGoal& goal)
+{
+    if (goal.object_type != static_cast<int>(baked::ObjType::TreasureBox) ||
+        !ronka_routes::chest_flag(goal.map_id, goal.entity_id) || !game::is(game::Id::FF5)) return 0;
+    const int sibling = ronka_routes::other_copy(goal.map_id);
+    for (const int map : {goal.map_id, sibling}) {
+        const auto* room = baked::submap_by_map_id(map);
+        if (!room) return 0;
+        const auto& objects = baked::grids(*room).objects;
+        if (std::none_of(objects.begin(), objects.end(), [&](const auto& object) {
+            return object.type == baked::ObjType::TreasureBox && object.entity_id() == goal.entity_id &&
+                object.layer == goal.cell.layer && object.tx == goal.cell.x && object.ty == goal.cell.y;
+        })) return 0;
+    }
+    return sibling;
+}
+
+static bool ronka_crystal_contact(const MapGoal& goal)
+{
+    return ronka_routes::crystal_floor(goal.map_id) && goal.entity_id == ronka_routes::kCrystalEntrance &&
+        goal.cell == ronka_routes::kCrystalContact;
+}
+
+static void protect_ronka_treasures(baked_route::Request& request, const MapGoal& goal)
+{
+    // This one-way scene eventually closes the dungeon. A route can enter it
+    // only on an explicit request for this native entrance.
+    if (ronka_routes::crystal_floor(request.submap->first_map_id) && game::is(game::Id::FF5) &&
+        !ronka_crystal_contact(goal))
+        request.blocked.push_back(ronka_routes::kCrystalContact);
+}
+
 CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool with_gates, bool allow_traps, bool with_npcs, bool with_remote_npcs,
     const std::vector<const baked::Object*>* world_targets, std::vector<int>* distances,const baked_route::Reach* current_world_reach,
     bool to_world_departure)
@@ -2341,6 +2372,8 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
     const bool batch=world_targets&&distances;
     if(batch&&(!here->world||here!=there||world_targets->size()>512))return out;
     const bool stair_chest = !batch && baron_stair_chest(goal);
+    const int sibling = batch ? 0 : ronka_chest_sibling(goal);
+    const bool crystal_contact = !batch && game::is(game::Id::FF5) && ronka_crystal_contact(goal);
     const auto* target_vehicle=baked::transport(goal.transportation_id);
     const bool parked_airship_goal=there->world&&target_vehicle&&ff4_airship(target_vehicle->type);
     std::vector<int> target_traps;
@@ -2474,9 +2507,14 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
             if (sm == here) {
                 apply_origin(req);
             } else map_state::add_obstacles(state, *sm, req, with_gates, false, with_remote_npcs);
+            protect_ronka_treasures(req, goal);
             // Keep destinations behind a visible event available; warn on the actual leg.
             req.ignore_hazards = !strict;
             req.avoid_automatic = strict;
+            if (crystal_contact && ronka_routes::crystal_floor(sm->first_map_id)) {
+                req.goals = {ronka_routes::kCrystalContact};
+                req.terminal_goal = true;
+            }
             if(strict) {
                 // Flood through no unselected event. Reviewed transitions are
                 // terminal goals: their actual landing is a separate graph
@@ -2574,11 +2612,13 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
                 goal_steps = cur.cost;
                 break;
             }
-            if (!to_world_departure && !batch && sm == there && !stair_chest) {
+            const bool on_goal_floor = sm == there || (sibling && sm->first_map_id == sibling) ||
+                (crystal_contact && ronka_routes::crystal_floor(sm->first_map_id));
+            if (!to_world_departure && !batch && on_goal_floor && !stair_chest) {
                 int d = -1;
                 for (const Cell& c : goal_cells) {
                     int dc = reach.distance(c);
-                    if (dc < 0 && !goal.examine && !parked_airship_goal) {
+                    if (dc < 0 && !goal.examine && !parked_airship_goal && !crystal_contact) {
                         // a closed goal cell (a chest, a switch): from beside it
                         static const int kSide[4][2] = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
                         for (const auto& s : kSide) {
@@ -2604,6 +2644,8 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
                 }
             }
             for (const Edge& e : edges_of(g, sm == here ? planning_map_id() : sm->first_map_id)) {
+                if (e.dest_map_id == ronka_routes::kCrystalChamber &&
+                    ronka_routes::crystal_floor(sm->first_map_id) && !crystal_contact && game::is(game::Id::FF5)) continue;
                 if (!batch && g_pending && g_pending->goal.map_id == goal.map_id &&
                     g_pending->goal.cell == goal.cell && g_pending->goal.entity_id == goal.entity_id &&g_pending->goal.raw_name==goal.raw_name) {
                     bool repeated = g_pending->completed_transitions.size() >= static_cast<size_t>(kMaxVisitedMaps);
@@ -2710,11 +2752,13 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
         if (goal_state == 0) {
             // On this map: route to the goal itself.
             req.goals = goal_cells;
+            req.terminal_goal = crystal_contact;
             if (!goal.examine && goal.cells.empty()) {
                 std::vector<Cell> around = goals_for(*here, goal.cell, TargetKind::Infer).cells;
                 req.goals.insert(req.goals.end(), around.begin(), around.end());
             }
             apply_origin(req);
+            protect_ronka_treasures(req, goal);
             req.allow_trap_goal = std::any_of(gh.objects.begin(), gh.objects.end(), [&](const auto& object) {
                 return baked::is_trap(object) && object.contains(goal.cell.x, goal.cell.y);
             });
@@ -2766,6 +2810,7 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
             for (int x = o.tx; x < o.tx + o.tw; ++x)
                 req.goals.push_back(Cell{here->world ? start.layer : o.layer, x, y});
         apply_origin(req);
+        protect_ronka_treasures(req, goal);
         req.allow_trap_goal = out.trap_leg||baked::world_exit(o);
         baked_route::Route route = baked_route::find(req);
         if ((stair_chest && here->first_map_id == 20 && o.entity_id() == 3 && hop.via_dest == 17 &&
@@ -3175,6 +3220,7 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
 
         const Blockers live = live_blockers(*sm, g, req.goals);
         req.blocked = live.hard();
+        protect_ronka_treasures(req, destination);
         live.apply_transport(req);
         req.directional = live.directional;
         req.live_hazards = true;
@@ -3432,6 +3478,7 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
             // actual obstruction instead of routing through a sibling door.
             auto proof=req;
             proof.blocked=live.hard(true,true,false);
+            protect_ronka_treasures(proof, destination);
             proof.blocked.insert(proof.blocked.end(),live.fixed_npcs.begin(),live.fixed_npcs.end());
             const auto direct=baked_route::find(proof);
             if (direct.found) {
@@ -3441,7 +3488,8 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
         }
         MapGoal around;
         if (!route.found && (!sm->world || world_dungeon_return)) {
-            if (stair_chest || meteorite_detour) around = g_route_snapshot->goal;
+            if (stair_chest || meteorite_detour || (kind == TargetKind::Interact && ronka_chest_sibling(destination)) ||
+                (game::is(game::Id::FF5) && ronka_crystal_contact(destination))) around = destination;
             around.map_id = map_id;
             around.cell = stair_chest ? kBaronChest : target;
             around.cells = req.goals;
@@ -3572,6 +3620,7 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
         }
         if(phases.empty()&&!alternative_incomplete&&!sm->world&&!live.actors.empty()) {
             auto without=req;without.blocked=live.hard(true,true,false);without.ignore_hazards=true;
+            protect_ronka_treasures(without, destination);
             if(game::flags().has_hidden_passages)without.passages=true;
             auto proof=baked_route::find(without);
             if(!proof.found) {
@@ -4269,7 +4318,8 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
             clear_pending();
             return true;
         }
-        if (goal.map_id == map_id) {
+        if (goal.map_id == map_id || (kind == TargetKind::Interact && ronka_chest_sibling(goal) == map_id) ||
+            (game::is(game::Id::FF5) && ronka_crystal_contact(goal) && ronka_routes::crystal_floor(map_id))) {
             // This floor: the ordinary route (kept while it is walked, the facing at its end);
             // it goes through another floor and back only when this floor is cut (find).
             void* tr = g_route_snapshot ? nullptr : unity::transform(player);
@@ -4711,8 +4761,9 @@ struct Planned {
 #include "troia_passages.inl"
 #include "baron_gate.inl"
 #include "pirate_cave_passage.inl"
+#include "ronka_switch.inl"
 #include "magnetic_cavern.inl"
-#include "lunar_whale_landing.inl"
+#include "story_landing.inl"
 #include "fire_ship_passages.inl"
 #include "jachol_return.inl"
 #include "library_passages.inl"
@@ -4720,7 +4771,7 @@ void annotate_selected_interaction(const RouteSnapshot& snapshot, PathInfo& path
 {
     const auto& goal = snapshot.goal;
     if (!path.success || path.next_map_id || path.npc_approach || path.blocking_party >= 0 ||
-        snapshot.active.key_approach || goal.map_id != snapshot.map_id || goal.entity_id < 0 ||
+        snapshot.active.key_approach || (goal.map_id != snapshot.map_id && ronka_chest_sibling(goal) != snapshot.map_id) || goal.entity_id < 0 ||
         goal.transportation_id || path.walk_phases.empty()) return;
     auto& phase = path.walk_phases.back();
     if (phase.arrival_interaction || phase.manual_after || phase.arrival_direction < 0) return;
@@ -4765,6 +4816,11 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     }
     const bool on_whale = whale && snapshot.map_id == whale->world &&
                           snapshot.vehicle.valid && snapshot.vehicle.id == whale->transport;
+    const bool post_ronka_landing = game::is(game::Id::FF5) && snapshot.map_id == 1 &&
+        snapshot.goal.map_id == 1 && snapshot.goal.storyline && snapshot.kind == TargetKind::Spot &&
+        snapshot.goal.transportation_id == kFf5PostRonkaAirship && snapshot.vehicle.valid &&
+        snapshot.vehicle.id == kFf5PostRonkaAirship && snapshot.state.scenario_value(74) == 1 &&
+        snapshot.state.scenario_value(75) == 0;
     if (whale && snapshot.map_id == whale->world && !on_whale &&
         snapshot.vehicle.valid && ff4_airship(snapshot.vehicle.type)) snapshot.kind = TargetKind::Interact;
     bool vehicle_missing=snapshot.goal.transportation_id>0;
@@ -4865,8 +4921,8 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
         invalidate_active();
         clear_pending();
         result.path.reason = T(L"Navigation data is loading");
-    } else if (on_whale) {
-        plan_whale_landing(snapshot, result.start, result.path);
+    } else if (on_whale || post_ronka_landing) {
+        plan_story_landing(snapshot, result.start, result.path);
     } else if (snapshot.map_id == 160 && magnetic_cavern_target(snapshot.goal, snapshot.kind)) {
         prepare_magnetic_cavern_prefix(snapshot, result.path);
     } else if (snapshot.map_id != 1 && jachol_return::prepare(snapshot, result.path)) {
@@ -4874,6 +4930,9 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     } else if(vehicle_missing)result.path.reason=T(L"Destination is no longer available");
     else if (snapshot.map_id != snapshot.goal.map_id && prepare_library_passage(snapshot, result.path)) {
         // The first physical leg has been proved in the current shelf layout.
+    }
+    else if (prepare_ronka_switch_prefix(snapshot, result.path, true)) {
+        // Both confirmed doors are closed. Follow the reachable switch.
     }
     else if (!route_to_goal(nullptr, nullptr, snapshot.goal, snapshot.kind, snapshot.name, result.path)) {
         result.path.reason = result.path.error = T(L"Navigation map data unavailable");
@@ -4892,6 +4951,7 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     prepare_troia_passage_prefix(snapshot,result.path);
     prepare_baron_gate_prefix(snapshot,result.path);
     prepare_pirate_cave_prefix(snapshot,result.path);
+    prepare_ronka_switch_prefix(snapshot, result.path);
     prepare_fire_ship_prefix(snapshot, result.path);
     if(snapshot.map_id==1) jachol_return::prepare(snapshot, result.path);
     if (snapshot.map_id == snapshot.goal.map_id && (!result.path.success || result.path.event_on_route))

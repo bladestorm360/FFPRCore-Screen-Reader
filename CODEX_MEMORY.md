@@ -15,14 +15,6 @@ cases. The Ancient Sword cast retains its speech. The native enemy sprite
 table has no Old replacement. Include the fix in the next verified build.
 [Ally status evidence](docs/re/BATTLE_LIVE_STATUS_20261029.md#december-2-spell-target-status-audit).
 
-**December 2 FFV Ronka treasure return.** The earlier log shows the route
-to the duplicate Level 4 switch crossing the closing crystal-room event.
-The west stair on the connected Level 4 copy leads to both Level 5
-treasures before the cutoff. The safe route audit is complete. Queue the
-ordinary routing guard after the active description catalogs and retain
-the Library route and Black Chocobo handoff ordering.
-[Safe route and cutoff evidence](docs/re/FF5_CATAPULT_20261101.md#december-2-ronka-treasure-backtrack-after-the-guardian).
-
 **December 2 FFV Ronka crystal chamber.** The threat scene now describes
 the quake and falling meteor, the party scattering, the girl's spell
 and the king falling after the lightning strike. The command and locale
@@ -48,6 +40,49 @@ from the fortress. The installed content and scene timing checks passed.
 The captions stay in the Ctrl+M description queue. Resume the all-six map
 catalogs, then the Library route and Black Chocobo handoffs.
 [Scene evidence](docs/re/VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#december-1-ffv-ronka-cannon-reveal).
+
+**December 2 FFV first landing after Ronka.** The mandatory ordinary
+landing aboard airship 20 has its own Storyline step. It runs the party
+scene, restores airship 6 and advances to the Catapult note. The normal
+aircraft restrictions on the Catapult pad remain in force. This and the
+reclosed-switch fix are hash-verified in the FFV installation.
+[Landing and Catapult evidence](docs/re/FF5_CATAPULT_20261101.md#december-2-first-landing-after-ronka).
+
+**December 2 FFV Ronka Storyline after reloading.** The closed Level 4
+passage is now a Storyline prerequisite even after the guardian. The
+verified route from the save point retains the crystal entrance objective,
+uses the reachable switch, and resumes through the reopened stair. The
+owner confirmed a live 12-entry treasure list. The full chamber scene has
+passed its offline timing check. Resume the Ctrl+M map descriptions.
+[Switch and reload evidence](docs/re/FF5_CATAPULT_20261101.md#december-2-storyline-switch-after-the-guardian).
+
+**December 2 FFV Ronka treasure backtracking.** The 12 native chest
+identities are shared between the original and return copies of Levels 4
+and 5. The live entry wins on the active floor. Cross-floor directions
+retain the selected chest and can reach the matching copy. Ordinary
+routes exclude the last crystal contact, while Storyline selects it
+explicitly after the guardian. Focused offline checks passed and the FFV
+installation is hash-verified. Gameplay confirmation is pending. Resume
+the Ctrl+M and scene descriptions in their worktree.
+[Ronka evidence](docs/re/FF5_CATAPULT_20261101.md#december-2-ronka-treasure-inventory-and-cutoff).
+
+**December 1 FFV upper Ronka stairs.** The indoor floor graph now validates
+the arrival-facing edge into each stair. The logged Level 5 save route,
+five eastern chest routes and the thirteen-leg gangway route to the actual
+Level 4 switch passed focused offline verification. The FFV installation
+is hash-verified. Resume the Ctrl+M map and scene catalog in its own
+worktree, followed by the Library of the Ancients and Black Chocobo handoffs.
+[Stair routes and evidence](docs/re/FF5_CATAPULT_20261101.md#december-1-upper-level-5-stair-routes).
+
+**December 1 FFV Ronka return and interior.** Storyline finds the parked
+upgraded airship and explains the Fly higher action. The airship chooser
+reads Land or Fly higher as the native selection changes. After the
+cannon fight, Storyline directs the player to the Level 4 switch and
+continues to King Tycoon after the door opens. Focused offline, smoke and
+exact-payload scan checks passed and the FFV installation is hash-verified.
+Continue the six-game Ctrl+M and scene catalogs, then the Library route
+and Black Chocobo handoffs in their existing order.
+[Route, chooser and evidence](docs/re/FF5_CATAPULT_20261101.md#december-1-airship-chooser-and-ronka-return).
 
 **December 1 FFV Ronka assault.** Storyline follows the four live launcher
 fights, the revealed Soul Cannon and the scripted fortress entrance. The

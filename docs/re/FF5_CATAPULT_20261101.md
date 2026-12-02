@@ -1,5 +1,226 @@
 # FFV Catapult clue guide
 
+## December 2 first landing after Ronka
+
+After Galuf and Krile left through the Gohn Meteorite, the owner was already
+aboard the airship at World Map cell (62,163). The 830700.515 Storyline
+request tried the Catapult pad at (205,202) and failed. The earlier Ronka
+return left an additional prerequisite missing from the Storyline order.
+
+The native return script `sc_e_0075_12` records receipt 74, removes the
+old aircraft and spawns temporary airship 20 at the logged cell. Its
+ordinary landing action invokes `sc_e_0076_3`. That starts the scene where
+Bartz, Lenna and Faris decide to follow Galuf. The scene returns them to
+the world map, installs airship 6 and records receipt 75. The Catapult
+pad accepts the regular airship as defined by its native target mask.
+Receipt 76 still belongs to Cid's note at the Catapult.
+
+Between receipts 74 and 75, Storyline now finds terrain appropriate for
+the temporary airship and ends with the native landing action. On valid
+ground the directions can give the landing instruction immediately. The
+existing scripted landing planner is shared with the Lunar Whale. Its
+native landing command remains manual. The following Storyline request
+uses the actual Catapult pad and resumes at Cid's note inside.
+
+In the logged (62,163) position, the replay finds ordinary ground three
+steps west at (59,163). The checked terrain includes the native post-Ronka
+Gohn terrain projection. The bounded nearby flight avoids a world flood
+at the cutscene return and took 1.349 ms in the offline worker replay.
+The reclosed-switch route took 1.068 ms in the same build. The complete
+Storyline, browse and remote-exit offline checks passed.
+
+The focused candidate checked 73 resources. The smoke host forwarded
+47 exports and Defender reported no threats in 22 exact payload files.
+The installer checked 138 protected file states. FFV now has DLL SHA-256
+`14c42ca87406f3b58711e979df4788accaabd70fb20e2ebfc4b70b7d68e57837`.
+The evidence is in `build_check/ff5-post-ronka-storyline-20261202`.
+Gameplay confirmation of this candidate is pending.
+
+## December 2 Storyline switch after the guardian
+
+With the treasure fix installed, the owner heard all 12 distinct chests
+marked opened from the Level 4 save point. Storyline still failed there
+at 829956.687 and 829959.875, with the crystal entrance selected and both
+copies of the passage closed. The owner found the reachable switch on 646.
+Native Confirm operated it at 829998.625. The route then reached Level 5
+and the owner entered the crystal scene.
+
+The existing switch guidance previously ended once the guardian receipt
+was set. It now also serves the crystal entrance before the ending scene
+receipt. From Level 4, if the current native door and the projected other
+door are both closed, the planner tests the route to the switch first.
+From farther away the ordinary path is tried first. The objective persists
+through the switch interaction. The entrance on either connected Level 5
+copy completes that same objective. The closure contact is still excluded
+from ordinary treasure and switch travel.
+
+The focused offline replay checks the exact save point (304,13,20), its
+nine-step first leg to the real stair, the arrival at the reachable switch,
+and the seven-step stair leg after the native opening receipt. The direct
+intentional crystal path from Level 5 and the earlier King Tycoon and
+treasure routes also pass. The reported save-point worker replay took
+1.302 ms in the bounded harness. Live capture, queue and audio time are
+outside that measurement. The new build's gameplay confirmation is pending.
+
+## December 2 Ronka treasure inventory and cutoff
+
+The native chest flags 110–121 identify 12 treasure chests. Level 2 has
+one, Level 3 has three, Level 4 has six, and Level 5 has two. The Level 4
+maps 304 and 646 share flags 114–119, positions, interaction layers and
+native entity IDs. The Level 5 maps 305 and 647 share flags 120–121 in
+the same way. The alternate rooms have distinct exits and switches.
+
+The owner's later log records collecting 5,000 gil at 828016.718 in
+Level 4. The local position was (41,24), south of chest 46 at (41,23).
+The alternate-floor cache still called that chest unopened at 828022.625
+and offered no route to its duplicate. In the same sequence the six live
+Level 4 entries and the other six unique chests were all marked opened.
+The verified 188-, 212- and 213-row announcements followed `Category: All`
+in three gameplay sessions. Treasure Chests reached 18 on Level 4 and 14
+on Level 5 when the remote results included a second copy of the live floor.
+
+The inventory groups these eight paired chests by native flag. A local
+entry takes precedence over a copied row so that the active chest's opened
+state updates immediately. Selection can survive switching floor copies.
+The planner verifies the corresponding chest on both maps by type, entity
+ID, layer and cell before routing to the usable copy. Both directions and
+Autowalk keep the original chest as the goal through intermediate stairs
+and face the correct native chest on arrival.
+
+In the earlier owner run at 826452.343–826557.171, the Level 4 switch
+disappeared after use on map 646. A route to the original switch on 304
+crossed Level 5 contact 50 at (23,14), which enters the crystal chamber
+and closes the dungeon. Ordinary plans now exclude that exact contact
+on both Level 5 copies, including route retries and cached walking paths.
+Storyline selects the contact explicitly after the guardian using receipt
+74, then guides the first airship landing when the scene completes. The separate
+southern return at (23,28) still leads back to Level 4. The west stair at
+(19,21) on 646 arrives at (15,15) on 647, on the chest side. From that
+arrival, walk nine steps south and face south for the first chest. Walk
+two steps east and face east for the second.
+
+The focused `storyline_check` replays the reported gil chest through an
+alternate-map selection, both west-stair chest routes and the intentional
+crystal contact. It also checks that the post-guardian treasure and switch
+backtracks cannot step on the cutoff. `remote_exit_check` checks all 12
+entries in both All and Treasure Chests from all six chest-bearing map
+variants. It verifies the live row wins and the selection survives a map
+copy change. These are offline checks using the production baked geometry
+and state model.
+
+The owner requested a separate FFV deployment. The focused build checked
+73 embedded resources. Storyline, browse and remote-exit checks passed.
+The smoke host forwarded 47 exports. Defender reported no threats in the
+exact 22-file staged payload. The installer verified 138 protected file
+states and installed DLL SHA-256
+`9929c0ec71c1fb615db7c89a9bd246b7f80b7dc7ab6e0b3bfd57563819ad383a`.
+The previous verified candidate is reproducible from `b647cfa`.
+Evidence is in `build_check/ff5-ronka-inventory-20261202`. Gameplay
+confirmation of the new routes is pending.
+
+## December 1 upper Level 5 stair routes
+
+The owner took the one-step south exit at (25,12) on Level 4 to reach
+the Level 4 save point in another part of the map. The exit arrives at
+Level 5 PointIn 1, cell (23,2). From there the save point at (13,20)
+and five chests in the eastern pocket were reported unreachable.
+The geometry legitimately joins disjoint parts of both floors.
+
+The offline replay reproduced the failure after arrival with both live
+and projected blocker rules. The floor graph gave Level 5 exit 12 a
+28-step score through a closed stair face. The step-by-step planner
+could not enter that exit from the arrival pocket. It could reach exit 6
+at (31,14). The indoor graph now uses the exact terminal movement
+predicate for all eight neighboring positions. It preserves solid
+obstacles, trap rules and movement direction restrictions. World exit and
+vehicle searches follow their existing rules.
+
+The corrected stair graph also disqualified the assumed approach to the
+normal copy of the Level 4 switch. The upper maze reaches the connected
+copy by Level 5 exit 20, which arrives at map 646 PointIn 14. The native
+switch on that copy opens the stair to the King on map 647. From maps 304
+and 305, Storyline tries the original King room when it is physically
+reachable and uses the connected copy when it is necessary.
+Same-dungeon guidance excludes world travel. Allowing the indoor objective
+to search outside the dungeon made Level 1 direct the player back to the
+gangway, while the gangway sent the player back to Level 1.
+
+The final offline replay reached the save tile, proved the legal return
+for all five eastern chests and followed one chest route to its endpoint.
+Thirteen walking legs from the gangway reached the real switch with no
+trap crossing. The checks also followed the last stair after the native
+switch state and reached King Tycoon on either floor copy. Storyline,
+browsing and remote exit checks passed. The smoke host forwarded 47 exports
+and Defender found zero matching detections in the exact 22-file payload.
+The FFV installation verified 138 protected file states and DLL SHA-256
+`38a6a9dfc0ab1fae3c6edab48ea02436b52eeefa75e19f6bbafbc8f93edd6223`.
+Gameplay confirmation of the new routes is pending. The focused build and
+delivery evidence are in `build_check/ff5-ronka-floor-routes-20261201`.
+
+The original gameplay references are 774975.953–774985.968 and
+775045.781–775069.906. The before-change outputs are in
+`build_check/ff5-ronka-return-chooser-20261201/save-reproduction.txt`
+and `save-graph-diagnostic.txt` alongside it.
+
+## December 1 airship chooser and Ronka return
+
+The version with the initial takeoff cue announced that ascent was available
+when the upgraded ship opened its flight chooser. The game subsequently
+kept the pilot’s highlighted action in `selectedUp`. The two native choices
+are Fly higher and Land. The reader announces the initial highlight and how
+to reach the other choice. An accepted Up or Down movement reads the newly
+highlighted choice. A repeated selection stays quiet. The game retains
+Confirm, Cancel and terrain eligibility. When the lower arrow is selected,
+the word “Land” announces that choice. The field announcement “Can land”
+continues to reflect the native landing guide.
+
+The native world action enables the two-step controller before `SetAction`
+installs both actions and draws the highlight through `SwitchSelectAction`.
+`OnKeyDown` uses that same method for Up and Down.
+Confirm dispatches the action represented by the resulting selection bit.
+Closing or cancelling disables the controller and clears the callbacks.
+The reader observes these two existing calls for mounted world airship 11.
+It reads the current choice on the native owner thread, keeps no menu
+pointer or cached choice and schedules no repeated reads.
+
+Leaving the exterior uses script 1132, whose world continuation restores
+airship 11. Script 221 ascends again, keeping the recorded launcher and
+cannon victories. At Lix, the owner’s route from (174,47) failed by searching
+for a world exit to map 299. The actual parked airship was at (177,44).
+Storyline now binds to the currently observed upgraded airship on foot.
+When aboard, it explains how to choose and confirm Fly higher. On arrival
+the existing native battle receipts continue to select the remaining action.
+
+After the Soul Cannon, native exterior event 80 moves the party to the
+gangway, map 633. The owner reached (13,4) on that gangway and the route
+to King Tycoon was blocked by the real Level 4 door. On the normal Level 4
+map, entity 58 runs switch script 2029 and hides its own actor and door
+collider 78. The alternate Level 4 copy also sets ScenarioFlag2 slot 182.
+Each copy's last stair arrives at PointIn 11 of its own Level 5, where
+the King uses the same interaction.
+Storyline preserves its King Tycoon objective while routing to the ordinary
+switch. The live gate owns the local decision. When it disappears the
+existing planner takes the stairs to Level 5. This is a single field
+interaction and uses normal Storyline guidance.
+
+The focused Storyline replay passed all six titles. The logged Lix re-entry
+reaches the upgraded airship in six steps. The gangway replay reaches the
+first interior stair in 18 steps. Both Level 4 copies guide to the switch
+and then through their last stair to the King without crossing a side
+return event. The landing fixture verifies the initial highlight, accepted
+selection changes, native close and reopen, and independent terrain speech.
+These are offline checks. The owner confirmed the earlier cannon fight,
+gangway entry and original takeoff cue in the game log.
+
+The focused production build verified 73 resources and the smoke host
+forwarded all 47 exports. Defender found zero matching detections in the
+unchanged 22-file payload. After FFV closed, the guarded installer verified
+138 protected file states and the installed FFV SHA-256
+`fbacf519a0098cd2594631a34308db209d84a81c7970d4ef85e0e1c0f902c6f1`.
+The other five installations retained their DLLs. Gameplay confirmation
+of these new changes is pending. The combined evidence is in
+`build_check/ff5-ronka-return-chooser-20261201`.
+
 ## December 2 Ronka treasure backtrack after the guardian
 
 The earlier gameplay run is 826452.343–826557.171. The party returned
@@ -21,10 +242,8 @@ the logged branch with the crystal event blocked.
 
 Evidence is in the workspace's
 `tools/map_descriptions_20261201/ff5-ronka-switch-safe-return.txt`.
-The navigation follow-up should keep the point-of-no-return event out of
-ordinary through routes and resolve the duplicate switch using the
-current native state. The route was verified against the installed map
-grid and scripts. Gameplay replay is pending.
+This native geometry replay led to the treasure cutoff guard documented
+above. It uses the installed map grid and state scripts.
 
 ## December 1 Ronka assault and ascent
 
