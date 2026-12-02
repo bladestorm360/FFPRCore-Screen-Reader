@@ -135,8 +135,9 @@ The smoke host resolved all 47 exports, and Microsoft Defender recorded zero
 detections across the 22 exact payload files. The verified DLL is
 `321d5f2673339268657e578b28da53ab65b8ef6520adff7cc1e9c1162432f981`.
 The first local install verified FF I–IV and VI and all 138 protected states.
-The running FFV was left on its existing version. Package and install records
-are in `build_check/ffpr-bestiary-appearance-20261202/`.
+FFV received the same Bestiary behavior in the later
+[Underground Waterway delivery](VISUAL_DESCRIPTIONS_20261119.md#december-2-ffv-underground-waterway-rescue).
+Package and first install records are in `build_check/ffpr-bestiary-appearance-20261202/`.
 Gameplay confirmation remains pending. From Config or title Extras, open a
 discovered monster such as Fairy Orc in FFV, then press Ctrl+I. Change pages and
 press it again once the next monster is visible. Each press should read the

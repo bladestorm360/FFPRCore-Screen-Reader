@@ -95,8 +95,12 @@ native objectives. The focused route fixture uses the logged forest position.
 The dialogue appearance, scene timing, Storyline and Bestiary checks passed.
 The build verified 79 resources, the smoke host resolved all 47 exports,
 and Defender recorded zero detections for the 22 exact payload files.
-Delivery evidence is in `build_check/ff5-moogle-rescue-20261202/`.
-Gameplay confirmation remains pending.
+The update was installed and hash-verified in FFV as
+`249125c3c77c28600ffc2e9622a81a87034aadc3fc81f08f2e033c5519f9ecd7`.
+It also carries the Regole, first Moogle Forest and Bestiary updates into FFV.
+The installer verified 138 protected file states and the other five games.
+Delivery evidence is in `build_check/ff5-moogle-rescue-20261202/`. Gameplay
+confirmation remains pending.
 
 ## December 2 FFV first Moogle Forest encounter
 
