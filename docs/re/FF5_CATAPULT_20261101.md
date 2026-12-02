@@ -1,5 +1,31 @@
 # FFV Catapult clue guide
 
+## December 2 Walse to Karnak Meteorite
+
+The owner completed Cid's Walse encounter and left the meteorite. On World
+Map the router still searched for Cid's interior cell on map 249. Backslash at
+836902.218, 836938.390 and 836940.140 returned `No path`. The native contact
+at World Map (121,91), entity 49, is a foot-only scripted entrance. Its
+`sc_10010_to_30140` travel routine enters Karnak Meteorite at point 1. The
+world leg now uses that entrance and the local leg resumes at Cid on map 249.
+On the Walse exterior the same objective first uses the actual exit at (12,19).
+
+The focused replay uses the Walse world arrival at (204,85), reaches the Karnak
+entrance by flight in 89 steps, and resumes at contact 5 from the Karnak arrival.
+The flight case took 2.127 ms on the test worker. The complete route from foot
+with an observed same-tile parked Airship took 143.552 ms on the worker. Both
+are offline timings. The earlier live failures computed for 298–399 ms. The
+fixture covers the original Catapult return, post-Ronka landing and all 156 FFV
+Storyline objectives as well.
+
+All six Steam installations have DLL SHA-256
+`e3a4c5da731ea77901de8c99416d20597f49cbc4387d7a5dbd4bf6b528d3f56f`.
+The focused build checked 73 resources. Smoke forwarded 47 exports. Defender
+reported no detections in the 22 exact payload files, and the guarded installer
+verified the installed hashes and 138 protected file states. Evidence is in
+`build_check/ffpr-walse-and-native-interactions-20261202`. Natural gameplay of
+this candidate is pending.
+
 ## December 2 post-Ronka landing under Events
 
 The owner confirmed Storyline gave `3 West, land`, then `land` over valid
@@ -20,7 +46,8 @@ state. The two filter cases ran in 0.926 ms and 1.041 ms on the bounded worker.
 Stopping the ocean search at the first eligible reachable tile reduced the
 same 39-step case from 34.790 ms to 2.456 ms in the offline fixture. Storyline
 passed all 156 FFV objectives. Evidence is in
-`build_check/ff5-post-ronka-events-20261202`. This marker is offline verified.
+`build_check/ff5-post-ronka-events-20261202`. This marker is included in the
+December 2 Walse delivery above.
 
 ## December 2 first landing after Ronka
 

@@ -515,3 +515,31 @@ Its DLL SHA-256 is
 The guarded installer found FFV running. This candidate includes the
 Istory label and Crescent cue fixes. Audible and in-game timing remain
 unverified.
+## December 2 Confirm stances and occupied landing cells
+
+After the Tycoon Meteorite exterior exit, the FFV owner heard `Interact:
+Airship` at 835874.734, followed by directions to step south and board north.
+The same-cell branch of the native Confirm input checks the active icon at
+the player's position before performing its forward search. The six installed
+controllers use that order. Confirm routes now prefer the captured vehicle's
+tile if the player already occupies it or the walking route can reach it
+safely. An established adjacent approach remains available for other terrain.
+The action at the vehicle's tile has no facing direction. The directly selected
+craft gives its boarding action at the end of the approach. The existing
+walk-on ship and submarine cases and manual FFIII/FFVI airship decks keep
+their own phase rules.
+
+The native world landing check uses `IsDuplicateTransportationAll` to reject
+overlap with another enabled same-map vehicle. The worker now compares
+landing candidates with the captured positions of other parked models. It
+does this for the fast adjacent landing, the full landing search, the
+reachable-floor projection, and the post-Ronka event. Flight can still cross
+the occupied cell. FFV also calls the native duplicate check before a positive
+landing cue while the relevant flight context is ready. The current aircraft
+identity is passed to the game's check.
+
+The focused checks covered the same-cell Airship, a parked Wind Drake on the
+preferred landing cell, the alternative legal landing and world entry, and
+occupied/free native guide observations. The reports and installed hashes
+are in `build_check/ffpr-walse-and-native-interactions-20261202`. No runtime
+replay was required for these checks.

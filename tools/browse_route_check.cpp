@@ -146,6 +146,37 @@ template<class Expect> void check_ff5_flight_landings(Expect expect)
                                                "Istory reaches the confirmed grassland landing with a shortest approach");
             }
         }
+        const Cell north_of_istory{1,36,38}, park{1,36,40}, istory{1,36,41};
+        if (const auto* entrance = baked_by_entity_id(grid, 73, baked::ObjType::GotoMap, istory)) {
+            RouteSnapshot occupied(map_state::Resolver(flags,fixture::records));
+            occupied.submap = world;
+            occupied.map_id = occupied.layer = 1;
+            occupied.position = world_of_cell(*world,north_of_istory);
+            occupied.vehicle = {true,6,baked::transport(6)->type,{}};
+            occupied.vehicles = {{nullptr,baked::transport(7)->type,7,L"Wind Drake",world_of_cell(*world,park)}};
+            occupied.goal = {1,istory,false,{},0,73,baked::object_identifier(*entrance)};
+            occupied.kind = TargetKind::Transition;
+            occupied.locale = L"en";
+            const auto result = plan_snapshot(occupied);
+            const auto landing = planned_landing(result);
+            expect(landing && *landing != park && result.path.walk_phases.back().cells.back() == istory,
+                   "the Airship takes a different legal landing and still reaches its entrance when the Wind Drake occupies the preferred cell");
+        }
+
+        const Cell airship_at{1,175,143}; // World Map arrival outside Tycoon Meteorite.
+        RouteSnapshot board(map_state::Resolver(flags,fixture::records));
+        board.submap = world;
+        board.map_id = board.layer = 1;
+        board.position = world_of_cell(*world, airship_at);
+        board.vehicle = {true,1,1,{}};
+        board.vehicles = {{nullptr,baked::transport(6)->type,6,L"",board.position}};
+        board.vehicle_names[6] = L"Airship";
+        board.goal = {1,airship_at,false,{},6};
+        board.kind = TargetKind::Spot;
+        board.locale = L"en";
+        const auto direct = plan_snapshot(board);
+        expect(direct.path.success && direct.path.step_count == 0 && direct.path.description == L"board the Airship",
+               "a directly selected parked Airship speaks its same-tile Confirm action with no extra movement or turn");
     });
     worker.join();
 }

@@ -7,7 +7,8 @@ struct AdjacentLanding {
 
 std::optional<AdjacentLanding> ff5_adjacent_landing(const baked_route::Request& foot,
                                                    const baked_route::Request& ride,
-                                                   const baked::Grids& grid)
+                                                   const baked::Grids& grid,
+                                                   const std::vector<Cell>& occupied)
 {
     if (foot.goals.size() != 1 || ride.landing_group <= 0 ||
         baked::wrap_width(*ride.submap) != grid.width || baked::wrap_height(*ride.submap) != grid.height)
@@ -27,6 +28,7 @@ std::optional<AdjacentLanding> ff5_adjacent_landing(const baked_route::Request& 
     for (size_t i = 0; i < count; ++i) {
         const auto& landing = adjacent[i];
         if (distance_from_aircraft(landing) + 1 > direct_limit ||
+            std::find(occupied.begin(), occupied.end(), landing) != occupied.end() ||
             !baked_route::transport_layer_open(ride, grid, ride.vehicle_group, landing.x, landing.y) ||
             !baked::group_lands(ride.landing_group, baked_route::terrain_at(foot, grid, landing.x, landing.y)) ||
             !baked_route::safe_landing(foot, grid, landing)) continue;

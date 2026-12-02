@@ -42,6 +42,14 @@ int get_attribute(void*,unity::Vec2 cell,const void*){
     return cell.x==3&&cell.y==4?attribute:0;
 }
 bool ready=true,blocked=false;
+bool occupied=false;
+int overlap_reads=0, overlap_vehicle=0;
+bool landing_overlap(void*,int32_t vehicle,const void*) {
+    fixture::native();
+    ++overlap_reads;
+    overlap_vehicle=vehicle;
+    return occupied;
+}
 void show(void* self,bool,const void*){
     ++originals;static_cast<fixture::Node*>(fixture::get(*static_cast<fixture::Node*>(self),"landingGuide"))->active=true;
 }
@@ -83,6 +91,27 @@ int main(){
     o_ff4_landing_event=&landing_fixture::landing_event;
     o_ff5_flight_actions=&landing_fixture::flight_actions;
     o_ff5_flight_selection=&landing_fixture::flight_selection;
+    {
+        fixture::game=game::Id::FF5;
+        field::fixture_map=1;
+        field::fixture_vehicle={true,6,3,{}};
+        Node manager,guide,map,controller;
+        set(manager,"landingGuide",&guide);
+        set(map,"fieldController",&controller);
+        owners["FieldMap"]=&map;
+        extra_methods["IsDuplicateTransportationAll"]=reinterpret_cast<void*>(&landing_fixture::landing_overlap);
+        reset_landing_state();spoken.clear();
+        landing_fixture::occupied=true;
+        d_ShowLandingGuide(&manager,true,nullptr);
+        expect(spoken.empty() && landing_fixture::overlap_reads==1 && landing_fixture::overlap_vehicle==6,
+               "a positive native FFV preview cannot announce an occupied landing");
+        landing_fixture::occupied=false;
+        d_SwitchLandable(&manager,true,nullptr);
+        d_SwitchLandable(&manager,true,nullptr);
+        expect(spoken==std::vector<std::wstring>{L"Can land"} && landing_fixture::overlap_reads==2,
+               "leaving the overlap restores one cue and steady landable state needs no model query");
+        owners.erase("FieldMap");extra_methods.erase("IsDuplicateTransportationAll");
+    }
     {
         fixture::game=game::Id::FF5;
         Node manager, guide, flight;

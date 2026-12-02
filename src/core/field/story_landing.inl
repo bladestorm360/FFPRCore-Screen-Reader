@@ -22,8 +22,10 @@ baked_route::Route find_story_landing(const RouteSnapshot& snapshot, const Cell&
     if (post_ronka) live.apply_transport(foot);
     auto flight = foot;
     world_mode(flight);
+    const auto occupied = occupied_landing_cells(map, snapshot.vehicle.id, start.layer);
     const auto can_land = [&](const Cell& cell) {
         return (!post_ronka || !vehicle_pad_at(map, cell)) &&
+               std::find(occupied.begin(), occupied.end(), cell) == occupied.end() &&
                baked::group_lands(flight.landing_group, baked_route::terrain_at(flight, grid, cell.x, cell.y)) &&
                baked_route::safe_landing(foot, grid, cell);
     };

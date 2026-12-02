@@ -60,11 +60,12 @@ HovercraftAction g_hovercraft_action = HovercraftAction::None;
 // available action, rather than treating those distinct native choices as one.
 enum class LandingAction { Unknown, Land, Dive, Surface };
 LandingAction g_landing_action=LandingAction::Unknown;
-ref::Class kLandingFieldMap{"","FieldMap",game::kFF3};
-ref::Class kLandingFieldController{"Last.Map","FieldController",game::kFF3};
+ref::Class kLandingFieldMap{"","FieldMap",game::kFF3 | game::kFF5};
+ref::Class kLandingFieldController{"Last.Map","FieldController",game::kFF3 | game::kFF5};
 ref::Field fLandingFieldController{kLandingFieldMap,"fieldController"};
 ref::Method mLandingCell{kLandingFieldController,"ConvertWorldPositionToCellPosition",1};
 ref::Method mLandingAttribute{kLandingFieldController,"GetCellAttribute",1};
+ref::Method mLandingOverlap{kLandingFieldController,"IsDuplicateTransportationAll",1};
 void* g_landing_guide = nullptr;
 int g_landing_vehicle_id = 0, g_landing_vehicle_type = 0;
 double g_last_announcement_time = -1.0e9;
@@ -116,6 +117,18 @@ LandingAction available_action(const ::field::VehicleState& vehicle) {
     } catch(...) {return LandingAction::Unknown;}
 }
 
+bool ff5_parked_landing_overlap(const ::field::VehicleState& vehicle)
+{
+    if (!game::is(game::Id::FF5) || vehicle.type == 2 || vehicle.type == 6) return false;
+    const int map = ::field::current_map_id();
+    if (map != 1 && map != 12 && map != 19) return false;
+    // Recheck the native enabled-model overlap at a positive spoken edge.
+    // The game retains its own ignored transport variants and collision rules.
+    void* field = ::field::cache::get(kLandingFieldMap);
+    void* controller = field ? ref::rd<void*>(field, fLandingFieldController) : nullptr;
+    return controller && ref::call<bool>(mLandingOverlap, controller, int32_t{vehicle.id});
+}
+
 void observe_landing_guide(void* self, bool landable)
 {
     if(!kMapUIManager.is(self))return;
@@ -148,6 +161,11 @@ void observe_landing_guide(void* self, bool landable)
     const auto action=landable&&ready?available_action(vehicle):LandingAction::Unknown;
     if(landable&&ready&&action!=LandingAction::Unknown&&
        (!g_last_landable_state||(g_landing_action!=LandingAction::Unknown&&action!=g_landing_action))) {
+        if (ff5_parked_landing_overlap(vehicle)) {
+            g_last_landable_state = false;
+            g_landing_action = LandingAction::Unknown;
+            return;
+        }
         g_last_announcement_time=frame::now();
         const auto* line=action==LandingAction::Surface?L"Can surface":
                          action==LandingAction::Dive?L"Can dive":L"Can land";

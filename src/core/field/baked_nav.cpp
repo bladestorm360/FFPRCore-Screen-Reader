@@ -658,6 +658,19 @@ Vec3 snapshot_position() { return g_route_snapshot->position; }
 VehicleState planning_vehicle() { return g_route_snapshot ? g_route_snapshot->vehicle : field::current_vehicle(); }
 std::vector<int> planning_auto_groups() { return g_route_snapshot ? g_route_snapshot->auto_groups : field::owned_auto_vehicle_groups(); }
 std::vector<VehicleOnMap> planning_vehicles() { return g_route_snapshot ? g_route_snapshot->vehicles : field::vehicles_on_map(); }
+std::vector<Cell> occupied_landing_cells(const baked::Submap& map, int aircraft, int layer)
+{
+    std::vector<Cell> occupied;
+    if (!g_route_snapshot || g_route_snapshot->submap != &map || !map.world) return occupied;
+    const auto& grid = baked::grids(map);
+    for (const auto& model : g_route_snapshot->vehicles) {
+        const auto* row = baked::transport(model.transportation_id);
+        if (!row || row->id == aircraft || row->type <= 1 || row->type == 4 || row->type == kTransportContent) continue;
+        const auto at = cell_of(map, model.pos, layer);
+        if (baked::in_bounds(grid, at.x, at.y)) occupied.push_back(at);
+    }
+    return occupied;
+}
 std::wstring planning_vehicle_name(int id, int type, const std::wstring& message) {
     if (!g_route_snapshot) return field::vehicle_display_name(id, type, message);
     const auto name = g_route_snapshot->vehicle_names.find(id);
@@ -1398,6 +1411,8 @@ baked_route::Reach land_after_ride(const baked_route::Request& riding, const bak
     foot.vehicle_group = 0; foot.vehicle_type = foot.landing_group = 0;
     foot.goals.clear();
     const bool sails = riding.vehicle_type == kTransportShip || riding.vehicle_type == kTransportSubmarine;
+    const auto occupied = sails ? std::vector<Cell>{} :
+        occupied_landing_cells(*riding.submap, riding.transportation_id, riding.start.layer);
     std::vector<Cell> starts;
     std::vector<int> costs;
     constexpr int sides[4][2] = {{0,-1},{1,0},{0,1},{-1,0}};
@@ -1405,6 +1420,7 @@ baked_route::Reach land_after_ride(const baked_route::Request& riding, const bak
         if (planning_cancelled() || (riding.cancelled && riding.cancelled())) return {};
         for (int x=0; x<g.width; ++x) {
             const Cell shore{riding.start.layer,x,y};
+            if (std::find(occupied.begin(), occupied.end(), shore) != occupied.end()) continue;
             if (!baked_route::open(foot,g,shore) ||
                 (riding.landing_group > 0 && !baked::group_lands(riding.landing_group,baked_route::terrain_at(riding,g,x,y)))) continue;
             if (std::any_of(foot.blocked.begin(),foot.blocked.end(),[&](const auto& cell) {
@@ -1456,10 +1472,16 @@ baked_route::Reach parked_vehicle_reach(const baked_route::Request& walking, con
             if(game::is(game::Id::FF3)&&(row->id==6||row->id==15))continue;
             const auto at=cell_of(sm,vehicles[index].pos,walking.start.layer);
             if(!baked::in_bounds(grid,at.x,at.y))continue;
+            const auto& accessible = chained ? combined : walk;
+            if (boarding_approach::confirm_on_vehicle(static_cast<int>(game::current()), row->type) &&
+                boarding_approach::center_allowed(walking, grid, at)) {
+                const int distance = accessible.distance(at);
+                if (distance >= 0 && distance < approach) { chosen = static_cast<int>(index); approach = distance; }
+            }
             for(const auto& side:sides) {
                 const Cell beside{at.layer,(at.x+side[0]+grid.width)%grid.width,(at.y+side[1]+grid.height)%grid.height};
                 if(!boarding_approach::allowed(walking,*row,beside,at)||(chained&&baked_route::terminal_transition(walking,grid,beside)))continue;
-                const int distance=(chained?combined:walk).distance(beside);
+                const int distance=accessible.distance(beside);
                 if(distance>=0&&distance<approach){chosen=static_cast<int>(index);approach=distance;}
             }
         }
@@ -1505,6 +1527,37 @@ bool owned_vehicle_goal_reachable(const baked_route::Request& movement) {
 /// land cell of that area the ship may stop at; an airship: a land cell of that area it may
 /// land on), then walk. The shortest total over the vehicles the party has on this map.
 #include "ff5_flight_landing.inl"
+
+baked_route::Route vehicle_board_approach(baked_route::Request foot, const baked::Grids& grid,
+                                        const baked::TransportRow& model, const Cell& center)
+{
+    foot.goals.clear();
+    foot.goals_open = false;
+    foot.allow_trap_goal = false;
+    if (boarding_approach::confirm_on_vehicle(static_cast<int>(game::current()), model.type) &&
+        boarding_approach::center_allowed(foot, grid, center)) {
+        foot.goals = {center};
+        auto approach = baked_route::find(foot);
+        if (approach.found) return approach;
+        foot.goals.clear();
+    }
+    constexpr int sides[][2]{{0,-1},{1,0},{0,1},{-1,0}};
+    for (const auto& side : sides) {
+        const Cell beside{center.layer, (center.x+side[0]+grid.width)%grid.width,
+                         (center.y+side[1]+grid.height)%grid.height};
+        if (boarding_approach::allowed(foot, model, beside, center)) foot.goals.push_back(beside);
+    }
+    return baked_route::find(foot);
+}
+
+void describe_boarding(Phase& phase, const baked::Grids& grid, const Cell& approach, const Cell& center,
+                       const std::wstring& name)
+{
+    phase.action_cell = approach;
+    phase.vehicle_direction = baked_route::step_direction(approach, center, grid.width, grid.height);
+    phase.action_before = TF(L"board the {0}", {name});
+    if (phase.vehicle_direction >= 0) phase.action_before += L" " + T(direction_key(phase.vehicle_direction));
+}
 
 bool boarding_route(const baked::Submap& sm, const baked::Grids& g, const baked_route::Request& walk,
                     const std::vector<Cell>& goals, std::vector<Phase>& phases,
@@ -1574,23 +1627,12 @@ bool boarding_route(const baked::Submap& sm, const baked::Grids& g, const baked_
         Cell vcell = cell_of(sm, v.pos, walk.start.layer);
         if (!baked::in_bounds(g, vcell.x, vcell.y)) continue;
 
-        // 1. Walk to a cell beside the vehicle.
-        baked_route::Request to_vehicle = foot;
-        to_vehicle.goals.clear();
-        // A boarding approach is an ordinary standable tile. An adjacent town
-        // entrance changes maps and cannot be made legal by goal substitution.
-        to_vehicle.goals_open=false;
+        // Confirm mounts use the occupied interaction tile when reachable.
+        // Walk-on craft retain their actual adjacent shore and movement edge.
         static const int kSide[4][2] = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
-        for (const auto& d : kSide) {
-            Cell c{walk.start.layer, vcell.x + d[0], vcell.y + d[1]};
-            c.x = (c.x + g.width) % g.width; c.y = (c.y + g.height) % g.height;
-            if (boarding_approach::allowed(foot,*row,c,vcell))
-                to_vehicle.goals.push_back(c);
-        }
         baked_route::Route leg1;
         if (!riding) {
-            if (to_vehicle.goals.empty()) continue;
-            leg1 = baked_route::find(to_vehicle);
+            leg1 = vehicle_board_approach(foot, g, *row, vcell);
             if (!leg1.found) continue;
         }
 
@@ -1702,19 +1744,19 @@ bool boarding_route(const baked::Submap& sm, const baked::Grids& g, const baked_
                 if(sails&&!baked_route::direction_allowed(foot,approach,vcell))continue;
                 auto name=planning_vehicle_name(v.transportation_id,v.type,v.message_id);if(name.empty())name=T(L"Vehicle");
                 Phase before;before.cells=leg1.cells;before.movement_transportation_id=0;candidate.push_back(std::move(before));
-                if(sails)aboard.cells.insert(aboard.cells.begin(),approach);aboard.action_cell=approach;
-                const bool deck=game::in(game::kFF3|game::kFF6)&&(row->type==3||row->type==7||row->type==8);
+                if(sails)aboard.cells.insert(aboard.cells.begin(),approach);
+                const bool deck=boarding_approach::manual_deck(static_cast<int>(game::current()), row->type);
                 aboard.vehicle_before=deck?route_progress::VehicleAction::None:sails?route_progress::VehicleAction::WalkOn:route_progress::VehicleAction::ConfirmBoard;
-                aboard.vehicle_direction=baked_route::step_direction(approach,vcell,g.width,g.height);
-                aboard.action_before=TF(L"board the {0}",{name})+L" "+T(direction_key(aboard.vehicle_direction));
+                describe_boarding(aboard, g, approach, vcell, name);
             }
             candidate.push_back(std::move(aboard));best_actions=sailing.mountain_actions;best_total=total;best=std::move(candidate);
             continue;
         }
         baked_route::Route leg2, leg3;
         Cell land_start;
+        const auto occupied = sails ? std::vector<Cell>{} : occupied_landing_cells(sm, row->id, ride.start.layer);
         if (riding && game::is(game::Id::FF5) && ff5_flight(row->id,row->type) && foot.goals==goals) {
-            if (auto adjacent = ff5_adjacent_landing(foot,ride,g)) {
+            if (auto adjacent = ff5_adjacent_landing(foot,ride,g,occupied)) {
                 leg2=std::move(adjacent->flight);
                 leg3=std::move(adjacent->walk);
                 ride.goals={leg2.cells.back()};
@@ -1744,6 +1786,7 @@ bool boarding_route(const baked::Submap& sm, const baked::Grids& g, const baked_
                             if (cost < best_landing) { best_landing = cost; ride.goals = {w}; land_start = here; }
                         }
                     } else {
+                        if (std::find(occupied.begin(), occupied.end(), here) != occupied.end()) continue;
                         const int distance = reachable_ride.distance(here);
                         // Boarding changes the pose to the parked model's cell.
                         // A zero-length flight cannot make that step a shortcut.
@@ -1795,19 +1838,12 @@ bool boarding_route(const baked::Submap& sm, const baked::Grids& g, const baked_
         p2.transportation_id=v.transportation_id;
         p2.movement_transportation_id=v.transportation_id;
         if (!riding) {
-            p2.action_before = TF(L"board the {0}", {name});
-            p2.transportation_id = v.transportation_id;
             // These games board onto an airship deck; reaching the flight controls is manual.
-            const bool deck = game::in(game::kFF3 | game::kFF6) && (row->type == 3 || row->type == 7 || row->type == 8);
+            const bool deck = boarding_approach::manual_deck(static_cast<int>(game::current()), row->type);
             p2.vehicle_before = deck ? route_progress::VehicleAction::None :
                 sails ? route_progress::VehicleAction::WalkOn : route_progress::VehicleAction::ConfirmBoard;
             const auto approach = leg1.cells.back();
-            p2.action_cell = approach;
-            int dx = vcell.x - approach.x, dy = vcell.y - approach.y;
-            if (std::abs(dx) > 1) dx = dx > 0 ? -1 : 1;
-            if (std::abs(dy) > 1) dy = dy > 0 ? -1 : 1;
-            p2.vehicle_direction = dy < 0 ? 0 : dx > 0 ? 1 : dy > 0 ? 2 : 3;
-            p2.action_before += L" " + T(direction_key(p2.vehicle_direction));
+            describe_boarding(p2, g, approach, vcell, name);
             if (sails) p2.cells.insert(p2.cells.begin(), approach);
         }
         Phase p3;
@@ -3379,8 +3415,32 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
         const bool pad_ready=ship_ready && aerial_ready && (!action_pad || (req.vehicle_group>0 && current_transport.valid && baked::vehicle_pad_accepts(*action_pad,current_transport.id))) &&
             (action_pad || aerial || !mounted_foot_target(req,target,kind,goals.face)) &&
             !(sm->world&&req.vehicle_group>0&&goals.face);
-        if (pad_ready && (req.vehicle_group == 0 || riding_goal)) route = baked_route::find(req);
         const auto* parked_model=baked::transport(g_route_snapshot->goal.transportation_id);
+        if (sm->world && req.vehicle_group == 0 && kind == TargetKind::Spot && parked_model &&
+            !g_route_snapshot->goal.storyline && boarding_approach::confirm_on_vehicle(static_cast<int>(game::current()), parked_model->type)) {
+            auto approach = vehicle_board_approach(req, g, *parked_model, target);
+            if (approach.found) {
+                Phase phase;
+                phase.cells = std::move(approach.cells);
+                const auto& observed = g_route_snapshot->vehicles;
+                const auto vehicle = std::find_if(observed.begin(), observed.end(), [&](const auto& value) {
+                    return value.transportation_id == parked_model->id;
+                });
+                const auto vehicle_name = planning_vehicle_name(parked_model->id, parked_model->type,
+                    vehicle == observed.end() ? std::wstring{} : vehicle->message_id);
+                describe_boarding(phase, g, phase.cells.back(), target, vehicle_name.empty() ? T(L"Vehicle") : vehicle_name);
+                phase.action_after = std::move(phase.action_before);
+                phase.action_before.clear();
+                phase.arrival_direction = phase.vehicle_direction;
+                phase.manual_after = true;
+                std::vector<Phase> phases{std::move(phase)};
+                set_active(map_id, target, map_id, phases, 0);
+                fill_result(*sm, phases, out);
+                annotate_events(phases);
+                return true;
+            }
+        }
+        if (pad_ready && (req.vehicle_group == 0 || riding_goal)) route = baked_route::find(req);
         const bool parked_airship=parked_model&&ff4_airship(parked_model->type);
         if (!route.found && sm->world && req.vehicle_group==0 && parked_airship) {
             // Confirm boards from the adjacent interaction tile.
@@ -5515,7 +5575,8 @@ void capture_exit_obstacle(ExitSnapshot& capture, void* entity) {
 }
 void finish_exit_capture(ExitSnapshot& capture) {
     capture.route.auto_groups = field::owned_auto_vehicle_groups();
-    if (capture.with_vehicles || capture.story_filter) {
+    const bool mounted_world = capture.route.submap->world && capture.route.vehicle.valid && capture.route.vehicle.type > 1;
+    if (capture.with_vehicles || capture.story_filter || mounted_world) {
         capture.route.vehicles = field::vehicles_on_map();
         if (capture.route.vehicle_shortcuts && game::is(game::Id::FF4) && capture.route.map_id==1)
             capture.route.hovercraft_carried=ffpr::fieldnav::vehicle_landing::hovercraft_carried();

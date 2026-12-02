@@ -1,11 +1,21 @@
 # Native FFPR durable memory
 
+**December 2 Walse Storyline and shared field update.** After Walse, the
+objective routes to the actual world contact outside Karnak Meteorite and
+continues to Cid. Confirm vehicles use an available same-tile boarding stance.
+Parked vehicle cells are excluded from ordinary planned landings. FFV checks
+the native overlap before its landing cue. The post-Ronka Events marker and
+all-six interaction re-entry are included in the verified local installations.
+Resume Ctrl+M map descriptions, then the Library route and vehicle handoff
+replay in their existing order.
+[Walse and delivery](docs/re/FF5_CATAPULT_20261101.md#december-2-walse-to-karnak-meteorite)
+[Confirm and landing evidence](docs/re/VEHICLE_ROUTING.md#december-2-confirm-stances-and-occupied-landing-cells).
+
 **December 2 landing event and interaction re-entry.** Events now includes
 the temporary airship landing while it advances the post-Ronka scene. All
 six native interaction cue paths use the icon's real appearance edge after
-the leave operation clears it. Offline checks passed for both. Continue the
-reported Confirm boarding stance and parked-vehicle landing work, then the
-remaining Ctrl+M catalog in the description worktree.
+the leave operation clears it. Both passed offline checks and are included in
+the Walse delivery above.
 [Landing event](docs/re/FF5_CATAPULT_20261101.md#december-2-post-ronka-landing-under-events)
 [Interaction cue evidence](docs/re/OBJECT_IDENTITIES.md#interaction--producer-ownership-and-bounds).
 

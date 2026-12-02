@@ -993,7 +993,57 @@ void verify_ff5_catapult_return()
         mounted(*resumed_note,1,{1,62,163},6,163,{1,205,202});
     } else check(false,"the landing scene must advance the first-world storyline");
 
+    std::fill_n(receipts.begin(), 79, 1);
+    std::copy(receipts.begin(), receipts.end(), state.scenario.begin());
+    const auto karnak = ff5_stage(receipts).objective;
+    const auto exterior = karnak ? contacts(*karnak, 1) : std::vector<baked_nav::GuideTarget>{};
+    const auto leave_walse = karnak ? contacts(*karnak, 244) : std::vector<baked_nav::GuideTarget>{};
+    const auto meet_cid = karnak ? contacts(*karnak, 249) : std::vector<baked_nav::GuideTarget>{};
+    check(karnak && karnak->map == 249 && exterior.size() == 1 && leave_walse.size() == 1 && meet_cid.size() == 1,
+          "after Walse the same objective follows the native exit, Karnak entrance and local Cid conversation");
+    if (exterior.size() == 1 && leave_walse.size() == 1 && meet_cid.size() == 1) {
+        using Cell = baked_route::Cell;
+        const Cell walse_arrival{1,204,85}, karnak_entry{1,121,91};
+        check(exterior.front().goal.map_id == 1 && exterior.front().goal.entity_id == 49 &&
+              exterior.front().goal.cell == karnak_entry && exterior.front().kind == TargetKind::Infer,
+              "the world leg targets the actual foot-only Karnak meteorite entry event");
+        state.current_map_id = 244;
+        state.current_area_id = 20;
+        const auto exit = exdeath_routes::route(244,{1,12,9},state,leave_walse.front().goal,leave_walse.front().kind);
+        check(exit.path.success && !exit.path.walk_phases.empty() &&
+              exit.path.walk_phases.back().cells.back() == Cell{1,12,19},
+              "the Walse exterior leads to its native world exit after Cid leaves");
+        state.current_map_id = state.current_area_id = 1;
+        const auto started = std::chrono::steady_clock::now();
+        const auto airborne = exdeath_routes::route(1,walse_arrival,state,exterior.front().goal,exterior.front().kind,false,6);
+        const auto flight_ms = std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-started).count();
+        if (!airborne.path.success)
+            std::printf("Karnak exterior route: %ls / %ls\n",airborne.path.error.c_str(),airborne.path.reason.c_str());
+        check(airborne.path.success && airborne.path.walk_phases.size() >= 2 &&
+              airborne.path.walk_phases.back().cells.back() == karnak_entry,
+              "the world leg flies from Walse, lands and walks to the exact native Karnak event");
+        const auto board_started = std::chrono::steady_clock::now();
+        const auto foot = exdeath_routes::route(1,walse_arrival,state,exterior.front().goal,exterior.front().kind,
+            false,1,{}, {}, {}, walse_arrival,6);
+        const auto board_ms = std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-board_started).count();
+        std::printf("FFV Walse to Karnak: %d steps from flight in %.3f ms, from parked aircraft in %.3f ms\n",
+                    airborne.path.step_count, flight_ms, board_ms);
+        const auto& phases = foot.path.walk_phases;
+        const auto action = std::find_if(phases.begin(), phases.end(), [](const auto& phase) {
+            return phase.vehicle_before == route_progress::VehicleAction::ConfirmBoard;
+        });
+        check(foot.path.success && action != phases.end() && action->action_cell == walse_arrival &&
+              action->vehicle_direction == -1 && action->transportation_id == 6,
+              "a same-cell parked airship is boarded by Confirm before flight without stepping away");
+        state.current_map_id = 249;
+        state.current_area_id = 22;
+        const auto arrived = exdeath_routes::route(249,{1,12,18},state,meet_cid.front().goal,meet_cid.front().kind);
+        check(meet_cid.front().goal.entity_id == 5 && arrived.path.success && !arrived.path.next_map_id,
+              "after entering Karnak, the local route leads to Cid on that floor");
+    }
+
     for (int receipt : {70,76}) {
+        receipts.fill(0);
         std::fill_n(receipts.begin(), receipt, 1);
         const auto returning = ff5_stage(receipts).objective;
         const auto targets = returning ? contacts(*returning, 1) : std::vector<baked_nav::GuideTarget>{};
