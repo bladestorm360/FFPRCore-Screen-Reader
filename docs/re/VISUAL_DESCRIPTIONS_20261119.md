@@ -160,14 +160,49 @@ test and exact 22-file scan passed. The local report is
 
 ## Six-game NPC dialogue appearance audit
 
-Queued December 2 at the owner's request. Audit all installed titles for
-described textures and usable I bindings on native NPC dialogue pages. Reuse
-the frozen sprite indices and direct-talk and event-page inventories. Fix
-verified missing links and missing art, including the reported FFV moogles and
-Bal soldier. Prioritize generic cast names, especially soldiers in long scenes
-where multiple actors share a name. Require actual drawn actors and retain the local evidence for
-ambiguous or intentionally off-camera speakers. Resume the all-six pass
-after Krile's reported FFV flight and interaction cue delivery.
+The audit compared the 12,436 extracted scripted field pages and 2,471
+indexed direct-talk placements against the native speaker labels, exact
+script tracks and localized appearance catalogs. All indexed direct
+placement art has descriptions in every supported language. The pass
+added the following dialogue links.
+
+| Game | New page links | Same-uniform cast links |
+| --- | ---: | ---: |
+| I | 41 | 5 |
+| II | 89 | 14 |
+| III | 78 | 0 |
+| IV | 45 | 3 |
+| V | 61 | 14 |
+| VI | 85 | 8 |
+
+The added pages include the FFII Fynn and Imperial soldiers, the red-armored
+airship crew in FFIV's opening, the guards at Walse and in Castle Bal, and
+Narshe's guards in FFVI. The exact-name pass recognizes local placement
+labels with an ordinal, color or position. Exact reusable native message
+keys and the staged actor remain stronger evidence than these names. The
+map and active script distinguish identical text reused by another scene.
+
+For a generic line with more than one verified possible actor, a shared link
+requires two to four candidates in the same atlas. On I, the reader checks
+each candidate's live identity, visibility and texture. If any candidate
+is absent, hidden or has a different costume, the link is silent.
+The check runs on request and retains the existing 64-actor list bound.
+No new per-frame observation is involved.
+
+The external per-game audit results under
+`../tools/vehicle_handoff_20261202` record the original evidence for every
+link and the separate dispositions for ported and unlinked pages.
+The pass leaves 51 ambiguous and 1,010 named pages without a proven placed
+actor. Those counts include scenes with offscreen speakers, pages owned by
+other native producers and unresolved visual attribution. This checkpoint
+adds bindings for every supported source match made by the pass. The remaining
+pages need stronger visual attribution before a safe link can be added.
+
+All six catalog and locale checks, the focused speaker, interaction, scene and
+Bestiary replays, smoke and Defender passed. The 22-file payload was installed
+and hash-verified for FFI–FFIV and FFVI. FFV was open during that installation.
+The installer preserved all 138 protected file states. Verification is under
+`build_check/ffpr-npc-dialogue-20261202/`.
 
 ## December 2 FFV Underground Waterway rescue
 

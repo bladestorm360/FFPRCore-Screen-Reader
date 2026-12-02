@@ -22,7 +22,9 @@ six to an upper-layer stance beside Krile that avoids the drake's occupied
 tiles. Navigation grouping passed with spoilers off and on. Smoke and
 Defender passed for the 22-file payload. The local FFV install verified
 all payload hashes and 138 protected file states. Evidence is under
-`build_check/ff5-bal-roost-verified-20261202`. Gameplay confirmation is pending.
+`build_check/ff5-bal-roost-verified-20261202`. The owner's next play session reached Krile through the castle and started
+her Storyline dialogue at 855971.921. The owner continued to Quelb after
+the castle gate sequence.
 
 ## December 2 Storyline return to the Library
 

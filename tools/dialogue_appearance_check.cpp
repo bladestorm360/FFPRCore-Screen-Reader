@@ -1030,6 +1030,33 @@ int main()
         require(json::parse(std::string(std::istreambuf_iterator<char>(file), {}), fixture_appearances),
                 "load the shipped speaker catalog for this title");
     };
+    {
+        Node other_property, other_renderer, other_sprite, other_texture;
+        other_property.type = "PropertyTalk";
+        put(actor2, "Property", &other_property);
+        put(actor2, "spriteRenderer", &other_renderer);
+        other_renderer.fields.back() = &other_sprite;
+        other_sprite.fields.back() = &other_texture;
+        load_party_page(game::Id::FF2, 328, L"sc_e_0040_1", L"E0040_00_328_a_09");
+        put(property, "entityId", reinterpret_cast<void*>(8));
+        put(other_property, "entityId", reinterpret_cast<void*>(9));
+        renderer.visible = true;
+        texture.value = L"sactx-64x64-Uncompressed-MO_FF2_N010_C00-12345678";
+        other_texture.value = texture.value;
+        actors = {&actor, &actor2};
+        require(read() && spoken == L"Field appearance mo_ff2_n010_c00",
+                "visible identical Fynn soldiers share their exact generic line's sprite description");
+        other_renderer.visible = false;
+        require(!read(), "a partly hidden generic cast cannot identify the speaker's visible art");
+        other_renderer.visible = true;
+        other_texture.value = L"sactx-64x64-Uncompressed-MO_FF2_N016_C00-12345678";
+        require(!read(), "a changed costume cannot claim the original shared uniform");
+        other_texture.value = texture.value;
+        put(other_property, "entityId", reinterpret_cast<void*>(8));
+        require(!read(), "a duplicate actor ID cannot stand in for the other candidate");
+        put(actor2, "Property", nullptr);
+        put(actor2, "spriteRenderer", nullptr);
+    }
     actors.clear();
     residents.clear();
     party = {&puppet};

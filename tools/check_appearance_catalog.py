@@ -62,6 +62,19 @@ def valid_party_bindings(title, actors, pages, catalog):
     return True
 
 
+def valid_speaker_binding(value, catalog):
+    if type(value) is int:
+        return 0 < value < 2**31
+    if not isinstance(value, dict) or value.keys() != {"actors", "art"}:
+        return False
+    actors = value["actors"]
+    art = value["art"]
+    return (isinstance(actors, list) and 2 <= len(actors) <= 4 and
+            all(type(actor) is int and 0 < actor < 2**31 for actor in actors) and
+            len(set(actors)) == len(actors) and isinstance(art, str) and
+            f"Field appearance {art}" in catalog)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("index_dir", type=Path, help="The external frozen artwork index directory")
@@ -90,7 +103,7 @@ def main():
             if not isinstance(bindings, dict) or any(
                 not location.isdecimal() or not isinstance(scripts, dict) or
                 any(not script.startswith("sc_") or not isinstance(pages, dict) or
-                    any(not message or type(entity) is not int or not 0 < entity < 2**31
+                    any(not message or not valid_speaker_binding(entity, shipped)
                         for message, entity in pages.items())
                     for script, pages in scripts.items())
                 for location, scripts in bindings.items()

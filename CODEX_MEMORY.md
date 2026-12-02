@@ -1,5 +1,11 @@
 # Native FFPR durable memory
 
+**December 2 six-game NPC dialogue appearance audit.** Added 399 verified
+page links, with matching visible uniforms for 44 generic-cast pages.
+The catalog check covered all 12 languages. Further native ownership
+evidence is needed for the remaining named pages.
+[Coverage and evidence](docs/re/VISUAL_DESCRIPTIONS_20261119.md#six-game-npc-dialogue-appearance-audit).
+
 **December 2 FFV Quelb and Dawn Warriors.** Narration covers the three
 werewolves surrounding Bartz, Kelger’s duel, the bedside scene, and the
 Dawn Warriors flashback through Dorgann’s farewell and the return to

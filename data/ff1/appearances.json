@@ -3703,6 +3703,158 @@
         "MSG_LAST_06": 6,
         "MSG_LAST_07": 6
       }
+    },
+    "12": {
+      "sc_e_0007": {
+        "MSG_MATOYA_01": 16,
+        "MSG_MATOYA_02": 16,
+        "MSG_MATOYA_03": 16,
+        "MSG_MATOYA_04": 16
+      },
+      "sc_e_0012": {
+        "MSG_AWAKEPOT_01": {
+          "actors": [
+            14,
+            15,
+            16
+          ],
+          "art": "mo_ff1_n016_c00"
+        },
+        "MSG_AWAKEPOT_02": {
+          "actors": [
+            14,
+            15,
+            16
+          ],
+          "art": "mo_ff1_n016_c00"
+        },
+        "MSG_MATOYA_01": {
+          "actors": [
+            14,
+            15,
+            16
+          ],
+          "art": "mo_ff1_n016_c00"
+        },
+        "MSG_MATOYA_02": 16,
+        "MSG_MATOYA_03": {
+          "actors": [
+            14,
+            15,
+            16
+          ],
+          "art": "mo_ff1_n016_c00"
+        },
+        "MSG_MATOYA_04": {
+          "actors": [
+            14,
+            15,
+            16
+          ],
+          "art": "mo_ff1_n016_c00"
+        },
+        "MSG_MAT_02": 14
+      }
+    },
+    "21": {
+      "sc_dwa_20051_1": {
+        "MSG_DWF_CAV_09": 28
+      },
+      "sc_npc_20051_6": {
+        "MSG_DWF_CAV_09": 28
+      }
+    },
+    "34": {
+      "sc_e_0034": {
+        "MSG_LEARN_01": 126,
+        "MSG_LEARN_02": 126,
+        "MSG_LEARN_03": 126,
+        "MSG_LEARN_04": 126,
+        "MSG_LEARN_05": 126,
+        "MSG_LEARN_06": 126,
+        "MSG_MMD_CTY_26": 126
+      }
+    },
+    "4": {
+      "sc_npc_20020_2": {
+        "MSG_KON_CTY_14": 87
+      },
+      "sc_npc_20020_4": {
+        "MSG_KON_CTY_13": 84
+      }
+    },
+    "40": {
+      "sc_e_0019": {
+        "MSG_GET_STICK_01": 9
+      },
+      "sc_npc_20101_1": {
+        "MSG_GET_STICK_01": 9
+      }
+    },
+    "41": {
+      "sc_npc_20110_10": {
+        "MSG_CLK_CTY_02": 32
+      },
+      "sc_npc_20110_2": {
+        "MSG_CLK_CTY_20": 42
+      },
+      "sc_npc_20110_3": {
+        "MSG_CLK_CTY_17": 40
+      },
+      "sc_npc_20110_4": {
+        "MSG_CLK_CTY_15": 39
+      },
+      "sc_npc_20110_5": {
+        "MSG_CLK_CTY_13": 38
+      },
+      "sc_npc_20110_6": {
+        "MSG_CLK_CTY_11": 37
+      },
+      "sc_npc_20110_7": {
+        "MSG_CLK_CTY_09": 36
+      },
+      "sc_npc_20110_8": {
+        "MSG_CLK_CTY_07": 35
+      },
+      "sc_npc_20110_9": {
+        "MSG_CLK_CTY_05": 34
+      }
+    },
+    "52": {
+      "sc_npc_20130_1": {
+        "MSG_ORK_CTY_12": 36
+      },
+      "sc_npc_20130_2": {
+        "MSG_ORK_CTY_15": 38
+      },
+      "sc_npc_20130_3": {
+        "MSG_ORK_CTY_06": 42
+      }
+    },
+    "59": {
+      "sc_e_0027": {
+        "MSG_SYSTEM_134": 4
+      }
+    },
+    "60": {
+      "sc_npc_20150_1": {
+        "MSG_GAI_CTY_10": 69
+      }
+    },
+    "70": {
+      "sc_e_0035": {
+        "MSG_RFE_CTY_13": 130
+      }
+    },
+    "78": {
+      "sc_e_0016": {
+        "MSG_VAMPIRE_01": 54
+      }
+    },
+    "81": {
+      "sc_e_0018": {
+        "MSG_GIANT_RUBYEAT_01": 11
+      }
     }
   }
 }
