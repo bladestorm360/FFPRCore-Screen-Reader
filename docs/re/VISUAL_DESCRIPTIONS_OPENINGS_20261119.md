@@ -1,5 +1,36 @@
 # Opening and prologue visual actions
 
+## December 2 FFV Ronka chamber, escape and meteorite farewell
+
+The later FFV log records Bartz's warning at 830166.953, Galuf naming
+Exdeath at 830217.187, and Exdeath speaking at 830240.218. Between those
+lines the Earth Crystal breaks, the fragments are revealed in colored
+light, the camera circles over the world map, and magic gathers in the
+chamber. Exdeath then appears at the far end. Exact visible movement,
+particle, and sprite commands anchor those descriptions.
+
+The complete native cutscene audit follows `sc_e_0075` through
+`sc_e_0075_12` to the return of field control. It adds 23 descriptions in
+12 languages, including the king advancing and stirring, Exdeath raising
+his arms, the fragments circling the group, Bartz being thrown down and
+Exdeath vanishing. The king's intervening gestures and collapse precede
+his final lines. His daughters reach for him, and his body flickers out.
+The native `FlashDown` frames alternate opacity on the fallen sprite.
+The escape captions follow the shard lights, explosions in the chamber
+and gangway, and electrical flashes through the connecting passage.
+The existing exterior explosion cue covers the ruins breaking apart.
+The final cues cover Krile following Galuf into the meteorite and the two
+moving warp effects before the world map returns. Ordinary dialogue
+staging on the airship retains the native speech.
+
+Bindings use the exact title, room, native command, actor and original
+draw evidence. The focused replay rejects adjacent commands and covered
+shots and verifies each visible action speaks once. The static check
+matches the script indices, puppet tracks, official sprite and effect
+assets and all supported locales. The offline records are in
+`build_check/ff5-ronka-full-scene-20261202`. Gameplay confirmation and
+local delivery are pending with the description catalog.
+
 ## December 2 FFV Ronka crystal chamber threat
 
 The player's FFV log records the king's threat at 826574.312 and the

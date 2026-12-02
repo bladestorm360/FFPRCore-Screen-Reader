@@ -607,6 +607,58 @@ int main()
     expect(spoken_cues.size() == before_threat + 5 && spoken_cues.back() == L"Ronka King Tycoon struck cue",
            "the new fallen pose narrates the lightning and its result once");
 
+    const auto acts = [](const Cue& cue) {
+        if (cue.trigger == CueTrigger::Move) motion<CueTrigger::Move, native_move>(&puppet, nullptr);
+        else if (cue.trigger == CueTrigger::SetPos) motion<CueTrigger::SetPos, native_set_pos>(&puppet, nullptr);
+        else if (cue.trigger == CueTrigger::CueAnim) ffpr::dialogue::cue_anim(&puppet, nullptr);
+        else if (cue.trigger == CueTrigger::ColorFade) observe_first_play(&puppet, CueTrigger::ColorFade);
+        else play_anim(&puppet, nullptr);
+    };
+    int chamber_actions = 0;
+    for (const auto& cue : cues) {
+        if (!cue.script.starts_with(L"sc_e_0075") || !cue.text.starts_with(L"Ronka ") ||
+            cue.text == L"Ronka ruins explosions cue" || cue.text == L"Ronka crystal chamber shake cue" ||
+            cue.text == L"Ronka crystal chamber party scatters cue" || cue.text == L"Ronka young caster cue" ||
+            cue.text == L"Ronka King Tycoon struck cue") continue;
+        ++chamber_actions;
+        const auto before = spoken_cues.size();
+        ++generation;
+        scene = cue.script;
+        map_id = cue.map;
+        puppet.core = cue.trigger == CueTrigger::ColorFade ? 0 : 1;
+        puppet.id = cue.actor;
+        puppet.pc = cue.instruction - 1;
+        displayed_art = cue.art;
+        displayed_pose = cue.pose;
+        effect.position = {};
+        first = accepted = drawn = true;
+        acts(cue);
+        tick();
+        expect(spoken_cues.size() == before, "the neighbouring command does not play the chamber description");
+
+        puppet.pc = cue.instruction;
+        effect.position = {};
+        first = true;
+        drawn = false;
+        fade_covers = true;
+        acts(cue);
+        effect.position.y += 1;
+        tick();
+        expect(spoken_cues.size() == before, "a covered chamber shot does not speak");
+
+        fade_covers = false;
+        drawn = true;
+        if (cue.trigger == CueTrigger::ColorFade) { first = true; acts(cue); }
+        tick();
+        expect(spoken_cues.size() == before + 1 && spoken_cues.back() == cue.text,
+               "the exact visible Ronka animation publishes the expected description");
+        first = true;
+        acts(cue);
+        tick();
+        expect(spoken_cues.size() == before + 1, "clock repetition does not replay the chamber description");
+    }
+    expect(chamber_actions == 23, "the chamber, escape and departure expose all 23 new descriptions");
+
     std::printf("Scene presentation phases: %d failures\n", failures);
     return failures ? 1 : 0;
 }

@@ -1,5 +1,13 @@
 # Native FFPR durable memory
 
+**December 2 full FFV Ronka crystal scene.** The scene audit covers the
+opening through the return to the world map. Twenty-three new descriptions
+cover the crystal break, Exdeath's arrival and spell gestures, King
+Tycoon's death, escape and the meteorite farewell. Exact native bindings,
+12 locales and focused timing checks passed. Resume FFVI map 247. The
+scene and map catalogs share the pending description delivery.
+[Full scene sequence](docs/re/VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#december-2-ffv-ronka-chamber-escape-and-meteorite-farewell).
+
 **December 2 ally spell-target status.** Active FFV Old is read in the ally
 target, H and number-row readouts across body poses. The 525-row six-game
 audit checked the twelve locales and the targeted Venom, Pig, Imp and Old
