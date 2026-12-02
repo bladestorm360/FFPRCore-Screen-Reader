@@ -1756,6 +1756,62 @@ void verify_ff5_moogle_house()
                     talk.path.description.c_str(), talk.path.reason.c_str());
 }
 
+void verify_ff5_bal_roost()
+{
+    Ff5Receipts receipts;
+    receipts.fill(0);
+    std::fill_n(receipts.begin(), 96, 1);
+    const auto stage = ff5_stage(receipts).objective;
+    check(stage && stage->label == L"Ask Krile about the wind drake",
+          "the Castle Bal arrival advances to Krile at the wind drake roost");
+    if (!stage) return;
+    auto flags = progress_at({}, 174);
+    flags.current_area_id = 45;
+    std::copy(receipts.begin(), receipts.end(), flags.scenario.begin());
+
+    struct Arrival {
+        int map;
+        baked_route::Cell cell;
+        int next_map;
+    };
+    constexpr Arrival approaches[] = {
+        {174, {1,14,9}, 175},
+        {175, {1,22,12}, 176},
+        {176, {1,6,6}, 167},
+    };
+    for (const auto& approach : approaches) {
+        const auto targets = contacts(*stage, approach.map);
+        check(targets.size() == 1 && targets.front().goal.map_id == 167 &&
+              targets.front().goal.cell == baked_route::Cell{1,36,17} && targets.front().kind == TargetKind::Spot,
+              "an interior route targets the native north patio arrival");
+        if (targets.empty()) continue;
+        flags.current_map_id = approach.map;
+        const auto& target = targets.front();
+        const auto plan = exdeath_routes::route(approach.map, approach.cell, flags, target.goal, target.kind);
+        check(plan.path.success && plan.path.next_map_id == approach.next_map && plan.path.step_count > 0,
+              "the interior leg reaches the next room on the north patio route");
+        std::printf("FFV Bal roost: map %d, %d steps to %d (expected %d)\n",
+                    approach.map, plan.path.step_count, plan.path.next_map_id, approach.next_map);
+    }
+
+    const auto from_roof = contacts(*stage, 167);
+    check(from_roof.size() == 1 && from_roof.front().goal.entity_id == 161 && from_roof.front().kind == TargetKind::Interact,
+          "on the roost the native Krile NPC owns the interaction");
+    if (from_roof.empty()) return;
+    flags.current_map_id = 167;
+    const auto& krile = from_roof.front();
+    const auto talk = exdeath_routes::route(167, {1,36,17}, flags, krile.goal, krile.kind,
+                                            false, 1, {}, baked_route::Cell{2,35,23});
+    const auto& phases = talk.path.walk_phases;
+    const auto end = !phases.empty() && !phases.back().cells.empty() ? phases.back().cells.back() : baked_route::Cell{};
+    check(talk.path.success && talk.path.next_map_id == 0 && !talk.path.npc_approach && end.layer == 2 &&
+          std::abs(end.x - 35) + std::abs(end.y - 23) == 1 && !(end.x == 35 && end.y == 22),
+          "the last leg reaches the upper-layer interaction stance next to Krile past the drake's collision");
+    std::printf("FFV Bal roost: Krile %d steps to %d (%d,%d,%d), blocker %d\n",
+                talk.path.step_count, talk.path.next_map_id, end.layer, end.x, end.y, talk.path.npc_approach);
+
+}
+
 int verify_ff5()
 {
     verify_ff5_karnak_resume();
@@ -1766,6 +1822,7 @@ int verify_ff5()
     verify_ff5_ronka_floor_routes();
     verify_ff5_moogle_pit();
     verify_ff5_moogle_house();
+    verify_ff5_bal_roost();
     Ff5Receipts fleet;
     fleet.fill(1);
     fleet[105] = fleet[107] = fleet[125] = fleet[153] = fleet[161] = 0;

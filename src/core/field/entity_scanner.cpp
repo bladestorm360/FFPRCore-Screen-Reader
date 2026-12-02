@@ -804,6 +804,7 @@ void apply_filter() {
     input->events = settings::get_bool(ui::prefs::kEventGroupFilter,ui::prefs::kEventGroupFilterDefault);
     input->reachable_only=!literal_inventory();
     input->story_gates = input->reachable_only&&settings::get_bool(ui::prefs::kStoryGateFilter,ui::prefs::kStoryGateFilterDefault);
+    input->storyline_spoilers = ui::prefs::storyline_spoilers_enabled();
     input->entrance_suffixes = settings::get_bool(ui::prefs::kEntranceSuffixes,ui::prefs::kEntranceSuffixesDefault);
     input->navigation = baked_nav::begin_exit_capture(!input->reachable_only||pathfinding_mode() == ui::prefs::kFilterCurrentMapWithVehicles,
         input->exits || input->events || input->story_gates,input->story_gates);

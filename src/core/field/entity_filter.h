@@ -32,6 +32,7 @@ struct FilterInput {
     bool sort = false, pads = false, exits = false, layer = false, selected_has = false;
     bool events = false, entrance_suffixes = false;
     bool story_gates = false;
+    bool storyline_spoilers = false;
     // Current map is the unfiltered discovery mode. Route evidence can rank
     // rows/group siblings there, but cannot remove a blocked destination.
     bool reachable_only = true;

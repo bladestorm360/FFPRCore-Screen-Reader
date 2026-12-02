@@ -140,6 +140,29 @@ int main() {
             expect(grouped.views[static_cast<size_t>(Category::Events)].order.size()==8,"grouping collapses1524 border copies to3 families plus5 other native events");
             expect(grouped.audio_order.size()==1535,"soundscape physical grouping stays independent from the pathfinder toggle");
         }
+        if(n==5) {
+            FilterInput castle;
+            castle.current_map=174;
+            castle.reachable_only=false;
+            const auto add=[&](int map,int entity,Kind kind,Category category,int destination=0) {
+                FilterRow row;
+                row.index=castle.rows.size();row.remote_map=map;row.entity_id=entity;
+                row.name=L"Test destination";row.kind=kind;row.category=category;row.destination=destination;
+                castle.rows.push_back(std::move(row));
+            };
+            add(173,9,Kind::Event,Category::Events);
+            add(285,4,Kind::MapExit,Category::MapExits);
+            add(173,2,Kind::MapExit,Category::MapExits,172);
+            add(0,1,Kind::MapExit,Category::MapExits,171);
+            auto masked=castle;
+            const auto hidden=build_categories(masked);
+            expect(hidden.views[0].order==std::vector<size_t>({3,2}) && hidden.audio_order==hidden.views[0].order,
+                "Castle Bal hides only Jachol discovery rows in broad browse and audio with spoilers off");
+            auto opted=castle;opted.storyline_spoilers=true;
+            expect(build_categories(opted).views[0].order.size()==4,"the explicit spoiler setting reveals Jachol in Castle Bal");
+            castle.current_map=285;
+            expect(build_categories(castle).views[0].order.size()==4,"ordinary Jachol navigation retains its own entries");
+        }
         if(n!=6)continue;
         const auto* narshe=baked::submap_by_map_id(3);expect(narshe!=nullptr,"Narshe exterior exists");if(!narshe)continue;
         RouteSnapshot intro(map_state::Resolver(map_state::Flags{},fixture::records));

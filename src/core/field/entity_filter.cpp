@@ -208,6 +208,17 @@ Filtered build(FilterInput& input) {
 static Categories categories_impl(FilterInput& input) {
     check_cancelled(input);
     for(auto& row:input.rows)row.story_gated=false;
+    if (game::is(game::Id::FF5) && input.current_map >= 167 && input.current_map <= 176 && !input.storyline_spoilers) {
+        // The basement's hidden Jachol link stays in the route graph. Omit its
+        // contact and any cave destinations from the castle's discovery lists.
+        const auto jachol = [](int map) { return map == 284 || map == 285; };
+        for (auto& row : input.rows) {
+            check_cancelled(input);
+            const int source = row.remote_map ? row.remote_map : input.current_map;
+            if ((source == 173 && row.entity_id == 9) || jachol(source) || jachol(row.destination))
+                row.available = false;
+        }
+    }
     save_points::consolidate(input);
     // If both copies are in the inventory, prefer the live one: its opened
     // state updates immediately, independently of the remote inventory cache.

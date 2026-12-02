@@ -1,5 +1,29 @@
 # Jachol Cave — source/focused/documentation Closed
 
+## December 2 Castle Bal arrival and spoiler protection
+
+After the return to Castle Bal, the owner's log placed the party in the throne
+room at (14, 9). Storyline tried to solve Krile's interaction stance on the
+outside upper layer and failed. The route now targets exterior arrival 7 at
+the north patio. The interior path passes through Krile's room and the adjoining
+passage. From the patio, the exterior's layer transition leads onto the roost
+and the router uses Krile's live position for the final interaction. The lower
+third-floor door opens onto a separate section of the exterior.
+
+With Storyline spoilers off, the Castle Bal list filter omits the basement's
+native Jachol contact (map 173, entity 9) and Jachol destinations. It applies to
+all castle categories and audio markers. The original movement graph, the
+ordinary castle stairs, and Jachol's own destination list remain available.
+The opt-in setting reapplies the filter without changing the player's save.
+
+The focused Storyline replay verified each handoff from the logged throne
+position: 12 steps to Krile's room, 19 to the passage, 16 to the patio, and
+six to an upper-layer stance beside Krile that avoids the drake's occupied
+tiles. Navigation grouping passed with spoilers off and on. Smoke and
+Defender passed for the 22-file payload. The local FFV install verified
+all payload hashes and 138 protected file states. Evidence is under
+`build_check/ff5-bal-roost-verified-20261202`. Gameplay confirmation is pending.
+
 ## December 2 Storyline return to the Library
 
 The owner requested the Library directions from the isolated first-world

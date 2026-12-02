@@ -221,6 +221,11 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
     // any of the three objectives beyond the shelves.
     const bool library_approach = ff5_library_objective(next.id) && !ff5_library_guide(next.id, origin_map);
     if (library_approach) next.map = kLibraryFirstPuzzleRoom;
+    // The roost is reached from the north patio via Krile's room. Route to
+    // the native patio arrival before looking for Krile's live stance.
+    constexpr int kBalExterior = 167;
+    const bool bal_roost_approach = next.id == ff5_id(96) && origin_map != kBalExterior;
+    if (bal_roost_approach) next.map = kBalExterior;
     if (const int pad = ff5_catapult_approach(next.id, origin_map); pad >= 0) {
         next.map = origin_map;
         next.contacts = {pad, -1, -1};
@@ -299,10 +304,11 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
     const auto* map = baked::submap_by_map_id(next.map);
     if (!map) return targets;
     const auto& objects = baked::grids(*map).objects;
-    if (library_approach) {
+    if (library_approach || bal_roost_approach) {
+        const int arrival_point = bal_roost_approach ? 7 : 1;
         const baked::Object* entry = nullptr;
         for (const auto& object : objects) {
-            if (object.type != Type::PointIn || object.a != 1) continue;
+            if (object.type != Type::PointIn || object.a != arrival_point) continue;
             if (entry) return targets;
             entry = &object;
         }

@@ -19,6 +19,11 @@ the selected native asset name so a page turn cannot speak the old image.
 The existing Visual descriptions setting applies.
 [Bestiary controls and ownership](docs/re/BESTIARY.md#december-2-bestiary-sprite-descriptions).
 
+**December 2 Castle Bal.** Storyline uses the north patio arrival through
+Krile's room to reach the wind drake roost. Castle lists hide the Jachol
+shortcut with Storyline spoilers off.
+[Castle Bal route and spoiler protection](docs/re/FF5_JACHOL_GUIDE_20261104.md#december-2-castle-bal-arrival-and-spoiler-protection).
+
 **December 2 FFV Regole inn and Moogle Forest.** Scene cues cover the
 inn at night, Galuf slipping out, Bartz’s search and the cut to the
 tavern. The forest encounter describes the startled moogle, the opening
