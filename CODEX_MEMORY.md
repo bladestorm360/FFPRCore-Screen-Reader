@@ -1,5 +1,11 @@
 # Native FFPR durable memory
 
+**December 2 FFV Archeoaevis.** The first three defense shifts share the same
+gold and olive sprite. The existing boss observer queues a phase cue after
+each exact replacement draws. The three swaps and all twelve locales are
+covered by the focused fixture. Include this cue in the description build.
+[Battle evidence](docs/re/BOSS_VISUALS_20261112.md#december-2-ffv-archeoaevis-defense-shifts).
+
 **December 1 FFV Ronka cannon reveal.** After Bartz and Lenna speak, the
 airship deck shudders. The cutaway describes the steel-gray cannon rising
 from the fortress. The installed content and scene timing checks passed.

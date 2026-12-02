@@ -90,6 +90,12 @@ constexpr const wchar_t* replacement(game::Id title, int party, int before, int 
 {
     if (title == game::Id::FF5) {
         if (party == 519 && before == 377 && after == 355) return L"BossVisual.JuraAevisForm";
+        // Archeoaevis uses identical gold and olive art for each body. The
+        // opening dialogue tells players that the guardian shifts weaknesses.
+        if ((party == 602 && before == 301 && after == 302) ||
+            (party == 603 && before == 302 && after == 303) ||
+            (party == 604 && before == 303 && after == 304))
+            return L"BossVisual.ArcheoaevisShift";
         if (before >= 290 && before <= 292 && before != after) {
             if (party == 445 && after == 290) return L"BossVisual.FlamePerson";
             if (party == 654 && after == 291) return L"BossVisual.FlameHand";

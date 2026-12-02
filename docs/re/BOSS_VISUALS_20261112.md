@@ -1,5 +1,23 @@
 # Boss animation speech in FFIV, FFV and FFVI
 
+## December 2 FFV Archeoaevis defense shifts
+
+The player's FFV log records the guardian's opening fight without a phase
+cue. The story dialogue introduces its ability to change weaknesses.
+The first three phase transitions use abilities 833, 834 and 835 to apply
+parties 602, 603 and 604. The fresh bodies 302, 303 and 304 replace bodies
+301, 302 and 303 in order. The four phases use different elemental defense
+groups and the same gold and pale olive sprite, asset 262, in the same
+formation slot and position. The native flash state alternates the active
+body. The cue describes the defense change and makes no claim about a
+visible color change, a perceptible flicker or individual elements.
+
+The existing replacement observer queues “Archeoaevis changes its
+elemental defenses” after the matching new body draws. The effect of the
+native fourth-phase defeat and revival continues through the native battle
+message. The offline fixture checks all three swaps, the draw gate, the
+revival and wrong-body exclusions, and all twelve locale entries.
+
 ## November 27 FFV Atomos and Magnet
 
 Atomos's fallen-target action 1140 uses its FFV calculation provider.
@@ -213,7 +231,7 @@ research outside Git under `tools/boss_visuals_20261112`.
 | Game | Confirmed silent visual changes covered in source | Native context retained |
 | --- | --- | --- |
 | IV | Barbariccia's wind, Mom Bomb's swelling, Octomammoth's silent tentacle losses, Cagnazzo's water receding after the wave, Rubicante's cloak, Odin's sword, Asura's faces and the elemental lords' silent replacements. | Mist Dragon has a native message for each form. Cagnazzo's buildup, lightning break and shell defense have native messages. The near-final Octomammoth change and the scripted Rubicante encounter use their native messages. |
-| V | Wing Raptor opens or folds its wings. Liquid Flame changes among three distinct images. Sandworm's resurfacing is tied to a verified position change and the native emergence script. | Wing Raptor's counter warning follows an attack. Gilgamesh's morph and Twintania's charge have native lines. Archeoaevis' same-image phase changes carry no visual cue. |
+| V | Wing Raptor opens or folds its wings. Liquid Flame changes among three distinct images. Sandworm's resurfacing is tied to a verified position change and the native emergence script. Archeoaevis's first three phase changes each announce the elemental defense shift. | Wing Raptor's counter warning follows an attack. Gilgamesh's morph, Twintania's charge and Archeoaevis's revival have native lines. |
 | VI | Ymir and Angler Whelk withdraw and reappear. Chadarnook's recurring switches expose the demon or goddess sprite. Ifrit and Shiva switch places. Opera Ultros moves between positions. | Ymir's short cry stays in the native message reader. Chadarnook's opening exchange and Ultros's first spoken entrance stay with the game. |
 
 ## Runtime ownership

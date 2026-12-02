@@ -3933,6 +3933,20 @@
     "th": "ร่างชายชรากะพริบแล้วกลายเป็นมังกรสีน้ำเงินปีกสีเขียวอ่อน",
     "pt": "A imagem do velho pisca e se transforma em um dragão azul de asas verde-claras."
   },
+  "BossVisual.ArcheoaevisShift": {
+    "en": "Archeoaevis changes its elemental defenses.",
+    "ja": "アルケオエイビスの属性耐性が変わる。",
+    "fr": "Archéoeibis modifie ses résistances élémentaires.",
+    "it": "Archeoaevis cambia le sue resistenze elementali.",
+    "de": "Archaeo-Avis ändert seine Elementarresistenzen.",
+    "es": "Arqueoevis cambia sus resistencias elementales.",
+    "ko": "아르키오 에이비스의 속성 내성이 바뀝니다.",
+    "zht": "太古怪鳥的屬性抗性改變了。",
+    "zhc": "太古怪鸟的属性抗性改变了。",
+    "ru": "Археоавис меняет сопротивляемость стихиям.",
+    "th": "อาคิโอแอวีสเปลี่ยนความต้านทานธาตุ",
+    "pt": "Arqueoavis muda suas resistências elementais."
+  },
   "BossVisual.GargoylesRise": {
     "en": "The fallen Gargoyle flickers back into view beside its partner.",
     "ja": "倒れたガーゴイルが明滅し、仲間の隣に再び姿を現す。",

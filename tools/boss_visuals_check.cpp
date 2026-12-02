@@ -662,6 +662,33 @@ void check_ff5_audit_forms(const json::Value& catalog)
     close();
 }
 
+void check_archeoaevis_shifts(const json::Value& catalog)
+{
+    using namespace fixture;
+    title = Id::FF5;
+    check_key(catalog, L"BossVisual.ArcheoaevisShift");
+    open();
+    for (int party = 602; party <= 604; ++party) {
+        master = {party - 301, 262};
+        lord_master = {party - 300, 262};
+        fn.value1 = party;
+        fn.value2 = fn.value3 = 0;
+        const int begin = spoken;
+        lord_drawn = false;
+        finish_mesh = false;
+        d_start_end(&fn, method_info);
+        tick_lord();
+        expect(finish_mesh && spoken == begin && lord_step,
+               "Archeoaevis waits for the incoming same-art body to draw");
+        lord_drawn = true;
+        tick_lord();
+        tick_lord();
+        expect(spoken == begin + 1 && last == L"BossVisual.ArcheoaevisShift" && !lord_step && forwarded,
+               "Each committed Archeoaevis phase shift queues one announcement");
+    }
+    close();
+}
+
 void check_ff5_returning_enemies(const json::Value& catalog)
 {
     using namespace fixture;
@@ -825,8 +852,9 @@ int main()
            "Cagnazzo retains the native lightning and buildup messages");
     expect(!scripted_sprite(Id::FF4,163,14,173,167)&&!scripted_sprite(Id::FF4,226,0,201,167),
            "The scripted Octomammoth and Rubicante text takes priority");
-    expect(!replacement(Id::FF5,602,301,302)&&!replacement(Id::FF5,654,291,291),
-           "Identical art and unrelated replacements are silent");
+    expect(!replacement(Id::FF5,602,301,303)&&!replacement(Id::FF5,605,304,305)&&
+           !replacement(Id::FF4,602,301,302)&&!replacement(Id::FF5,654,291,291),
+           "Other same-art replacements and the native revival cannot queue the phase cue");
     expect(!scripted_sprite(Id::FF6,178,1,191,167)&&!shell(269,true),
            "The shell itself and the wrong title cannot produce a form cue");
     expect(!scripted_sprite(Id::FF4,163,5,168,0)&&!scripted_sprite(Id::FF4,193,1,213,0)&&
@@ -853,6 +881,7 @@ int main()
     check_lord_swaps();
     check_liquid_flame();
     check_ff5_audit_forms(v);
+    check_archeoaevis_shifts(v);
     check_ff5_returning_enemies(v);
     check_neo_reveal();
     check_atomos_pull(v);

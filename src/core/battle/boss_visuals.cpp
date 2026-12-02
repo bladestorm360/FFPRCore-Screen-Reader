@@ -408,7 +408,8 @@ void d_start_end(void* self, const void* mi)
     std::array<uintptr_t, 2> incoming{};
     if (observe()) hooks::guarded("BossVisual.PartyIdentity", [&] {
         const int party = ref::rd<int32_t>(self, fValue1);
-        if (party != 445 && party != 519 && party != 601 && party != 654 && party != 655 && (party < 540 || party > 542)) return;
+        if (party != 445 && party != 519 && party != 654 && party != 655 &&
+            (party < 540 || party > 542) && (party < 601 || party > 604)) return;
         auto* before = ref::rd<void*>(self, fOldUnits);
         auto* after = ref::rd<void*>(self, fNewUnits);
         if (party == 601 && game::is(game::Id::FF5) && unity::array_length(after) == 2) {
