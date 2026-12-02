@@ -310,7 +310,7 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
         }
     };
     append_contacts(next.map,*map);
-    if (ronka_regular_lower) {
+    if (ronka_regular_lower && next.id == ff5_id(73)) {
         if (const auto* alternate = baked::submap_by_map_id(647)) append_contacts(647,*alternate);
     }
     return targets;

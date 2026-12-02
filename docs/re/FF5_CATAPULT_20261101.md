@@ -1,5 +1,31 @@
 # FFV Catapult clue guide
 
+## December 2 Storyline switch after the guardian
+
+With the treasure fix installed, the owner heard all 12 distinct chests
+marked opened from the Level 4 save point. Storyline still failed there
+at 829956.687 and 829959.875, with the crystal entrance selected and both
+copies of the passage closed. The owner found the reachable switch on 646.
+Native Confirm operated it at 829998.625. The route then reached Level 5
+and the owner entered the crystal scene.
+
+The existing switch guidance previously ended once the guardian receipt
+was set. It now also serves the crystal entrance before the ending scene
+receipt. From Level 4, if the current native door and the projected other
+door are both closed, the planner tests the route to the switch first.
+From farther away the ordinary path is tried first. The objective persists
+through the switch interaction. The entrance on either connected Level 5
+copy completes that same objective. The closure contact is still excluded
+from ordinary treasure and switch travel.
+
+The focused offline replay checks the exact save point (304,13,20), its
+nine-step first leg to the real stair, the arrival at the reachable switch,
+and the seven-step stair leg after the native opening receipt. The direct
+intentional crystal path from Level 5 and the earlier King Tycoon and
+treasure routes also pass. The reported save-point worker replay took
+1.302 ms in the bounded harness. Live capture, queue and audio time are
+outside that measurement. The new build's gameplay confirmation is pending.
+
 ## December 2 Ronka treasure inventory and cutoff
 
 The native chest flags 110–121 identify 12 treasure chests. Level 2 has

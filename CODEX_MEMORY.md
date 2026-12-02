@@ -1,5 +1,13 @@
 # Native FFPR durable memory
 
+**December 2 FFV Ronka Storyline after reloading.** The closed Level 4
+passage is now a Storyline prerequisite even after the guardian. The
+verified route from the save point retains the crystal entrance objective,
+uses the reachable switch, and resumes through the reopened stair. The
+owner's earlier fix confirmed a live 12-entry treasure list. Resume the
+rest of the Exdeath crystal scene and the Ctrl+M map descriptions.
+[Switch and reload evidence](docs/re/FF5_CATAPULT_20261101.md#december-2-storyline-switch-after-the-guardian).
+
 **December 2 FFV Ronka treasure backtracking.** The 12 native chest
 identities are shared between the original and return copies of Levels 4
 and 5. The live entry wins on the active floor. Cross-floor directions

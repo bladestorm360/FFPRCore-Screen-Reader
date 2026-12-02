@@ -4926,6 +4926,9 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     else if (snapshot.map_id != snapshot.goal.map_id && prepare_library_passage(snapshot, result.path)) {
         // The first physical leg has been proved in the current shelf layout.
     }
+    else if (prepare_ronka_switch_prefix(snapshot, result.path, true)) {
+        // Both confirmed doors are closed. Follow the reachable switch.
+    }
     else if (!route_to_goal(nullptr, nullptr, snapshot.goal, snapshot.kind, snapshot.name, result.path)) {
         result.path.reason = result.path.error = T(L"Navigation map data unavailable");
     }

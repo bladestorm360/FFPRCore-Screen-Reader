@@ -1251,6 +1251,33 @@ void verify_ff5_ronka_floor_routes()
               plan.path.walk_phases.back().cells.back()==ronka_routes::kCrystalContact,
               "the intentional crystal route can still step onto the native trigger");
     }
+    const auto after_reload = crystal ? contacts(*crystal,304) : std::vector<baked_nav::GuideTarget>{};
+    check(after_reload.size()==1, "the same crystal objective can reach either connected contact");
+    if (!after_reload.empty()) {
+        const auto& target = after_reload.front();
+        state.scenario[438] = 0;
+        state.current_map_id = 304;
+        const auto replay_started = std::chrono::steady_clock::now();
+        const auto save_route = exdeath_routes::route(304,{1,13,20},state,target.goal,target.kind);
+        const auto replay_ms = std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-replay_started).count();
+        std::printf("Ronka post-guardian save point: %d steps to %d, %.3f ms offline replay\n",
+                    save_route.path.step_count, save_route.path.next_map_id, replay_ms);
+        check(save_route.path.success && save_route.path.next_map_id==305 && save_route.path.step_count==9 &&
+              save_route.active && save_route.active->key_approach && save_route.pending.valid &&
+              save_route.pending.goal.entity_id==ronka_routes::kCrystalEntrance,
+              "post-guardian Storyline from the logged save point guides to the connected switch");
+        state.current_map_id = 646;
+        const auto approach = exdeath_routes::route(646,{1,10,13},state,target.goal,target.kind);
+        check(approach.path.success && approach.active && approach.active->key_approach &&
+              !approach.path.walk_phases.empty() && approach.path.walk_phases.back().arrival_interaction &&
+              approach.path.walk_phases.back().arrival_interaction->entity_id==58,
+              "the resumed route faces the real switch and leaves its native interaction available");
+        state.scenario[438] = 1;
+        const auto resumed = exdeath_routes::route(646,{1,25,32},state,target.goal,target.kind);
+        check(resumed.path.success && resumed.path.next_map_id==647 && resumed.path.step_count==7 &&
+              resumed.active && !resumed.active->key_approach,
+              "after the actual switch receipt the retained objective uses the final stair");
+    }
 
     const auto make_chest = [](int map, int id, Cell at) {
         baked_nav::MapGoal goal{map,at,true,{},0,id};
