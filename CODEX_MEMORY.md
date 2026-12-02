@@ -1,5 +1,20 @@
 # Native FFPR durable memory
 
+**December 2 ally spell-target status.** Active FFV Old is read in the ally
+target, H and number-row readouts across body poses. The 525-row six-game
+audit checked the twelve locales and the targeted Venom, Pig, Imp and Old
+cases. The Ancient Sword cast retains its speech. The native enemy sprite
+table has no Old replacement. Include the fix in the next verified build.
+[Ally status evidence](docs/re/BATTLE_LIVE_STATUS_20261029.md#december-2-spell-target-status-audit).
+
+**December 2 FFV Ronka treasure return.** The earlier log shows the route
+to the duplicate Level 4 switch crossing the closing crystal-room event.
+The west stair on the connected Level 4 copy leads to both Level 5
+treasures before the cutoff. The safe route audit is complete. Queue the
+ordinary routing guard after the active description catalogs and retain
+the Library route and Black Chocobo handoff ordering.
+[Safe route and cutoff evidence](docs/re/FF5_CATAPULT_20261101.md#december-2-ronka-treasure-backtrack-after-the-guardian).
+
 **December 2 FFV Ronka crystal chamber.** The threat scene now describes
 the quake and falling meteor, the party scattering, the girl's spell
 and the king falling after the lightning strike. The command and locale

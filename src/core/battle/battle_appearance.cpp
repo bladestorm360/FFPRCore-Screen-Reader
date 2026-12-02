@@ -156,7 +156,7 @@ void append(std::wstring& description, const std::wstring& detail)
 }
 } // namespace
 
-bool ff5_old_appearance_visible(void* player)
+static bool ff5_old_appearance_visible(void* player)
 {
     if (!game::is(game::Id::FF5) || !frame::on_main_thread() ||
         !battle_presentation_ready() || !kBattlePlayerData.is(player)) return false;

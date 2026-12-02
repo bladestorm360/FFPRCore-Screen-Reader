@@ -1,5 +1,37 @@
 # Current ally battle conditions
 
+## December 2 spell-target status audit
+
+FFV's Old branch in the shared ally reader required an exact visible
+aged sprite pose. An ally with an active Old condition could therefore
+omit Old in spell targeting, H and the number row. The shared reader
+now uses the current condition or its active battle function for Old.
+Native IDs 37 and 114 contribute one Old label per ally. Critical still
+uses the native red HP display. Automatic Old appearance cues still
+require a rendered aged party sprite.
+
+The player identified “Bartz: Old” as the Ancient Sword's cast. Its
+installed armament follow-up is ability 684. The enemy art lookup has
+no entry for condition type 32. The Old condition rows have no attached
+battle-effect asset. The player art has the separately verified aged
+costume sheets. Casting speech and enemy condition disclosure follow
+their existing owners.
+
+The audit checked all 525 installed condition records and the relevant
+native labels or mod fallbacks in all 12 locales. FFII's battle Venom
+uses its native wording, and the FFII persistent condition uses its
+localized Poison fallback. FFIV Pig has a native label. FFVI Imp uses
+the localized fallback. The shared condition reader covers active
+named conditions, current Critical and the established Old variants.
+The unnamed internal records include FFIII's KnightDefend controller
+state.
+
+The target fixture replayed current-list and function-only conditions
+in each game, clearing them before the next read. It reproduced three
+Old failures before the correction and passed after it. The existing
+battle-focus replay covers the separate pose-based cue. Reports are
+under `build_check/ally-target-status-20261202`.
+
 Human-initiated scoped follow-up to the closed ally-condition reader, October29.
 Status: source/offline/FFIII delivery Closed in b61153fc/11357184 bytes; canonical
 8290 native names/0 missing,142 used/349 defined/0 undefined, isolated smoke,

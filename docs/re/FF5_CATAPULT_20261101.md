@@ -1,5 +1,31 @@
 # FFV Catapult clue guide
 
+## December 2 Ronka treasure backtrack after the guardian
+
+The earlier gameplay run is 826452.343–826557.171. The party returned
+to the connected Level 4 map 646 and used its adjacent switch. The
+switch opens the southern passage and hides itself. Once it vanished,
+Objects selected the duplicate switch on map 304. The route led through
+map 647 and crossed the crystal-room event at baked tile (23,14).
+That event starts the sequence that ends access to the ruins.
+
+The offline route replay blocks that tile on both Level 5 map identities.
+From map 646, the west stair at (19,21) leads to map 647 at (15,15).
+Both Level 5 treasures are reachable from that landing. Nine steps south
+reaches the tile next to the first chest. Two steps east from there
+reaches the tile next to the second. The southern passage on map 647
+has a separate return warp to Level 4 at (23,28). It clears the switch
+flag and its continuation keeps the landing obstruction hidden.
+The original map 304 switch has no reachable interaction tile from
+the logged branch with the crystal event blocked.
+
+Evidence is in the workspace's
+`tools/map_descriptions_20261201/ff5-ronka-switch-safe-return.txt`.
+The navigation follow-up should keep the point-of-no-return event out of
+ordinary through routes and resolve the duplicate switch using the
+current native state. The route was verified against the installed map
+grid and scripts. Gameplay replay is pending.
+
 ## December 1 Ronka assault and ascent
 
 The owner entered Ronka Ruins on map 299 aboard the fortress airship at

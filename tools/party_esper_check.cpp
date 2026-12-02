@@ -11,6 +11,7 @@
 #include "../src/core/displayed_ui.cpp"
 #include "../src/core/battle/battle_party.cpp"
 #include "../src/core/battle/party_status.cpp"
+#include "../src/core/condition_labels.h"
 #include "../src/core/ui/character_row.cpp"
 #include "../src/core/ui/review_buffer.cpp"
 #include "../src/games/ff6/ability_espers.cpp"
@@ -86,14 +87,20 @@ void* info_functions(void*p){return displayed::field(p,"functions");}
 void* function_condition(void*p){return displayed::field(p,"condition");}
 int condition_id(void*p){return p?static_cast<fixture::Node*>(p)->id:0;}
 int condition_type(void*p){return p?static_cast<fixture::Node*>(p)->command:0;}
-bool ff5_old_appearance_visible(void*){return false;}
-std::wstring condition_name(void*p){return p?static_cast<fixture::Node*>(p)->value:std::wstring();}
+std::wstring condition_name(void*p){
+    if (!p) return {};
+    const auto& data = *static_cast<fixture::Node*>(p);
+    return data.value.empty() ? condition_labels::fallback(data.command) : data.value;
+}
 }
 namespace speech {void request_load(){}}
 namespace sound {void initialize(){}}
 namespace ffpr::ff6 {bool auto_detail(){return fixture::autodetail;}void set_ability_focus(void*,const std::wstring&,const std::wstring&){} }
 namespace ffpr {void say(std::wstring_view v,bool){fixture::spoken.emplace_back(v);}void say_parts(std::vector<std::wstring>v,bool){fixture::spoken.push_back(text::join(v,L". "));}void say_sequence(std::vector<std::wstring>v,bool b){say_parts(std::move(v),b);}}
-namespace modtext {std::wstring T(std::wstring_view v){return std::wstring(v);}std::wstring TF(std::wstring_view v,std::initializer_list<std::wstring>a){return text::format(v,a);}}
+namespace modtext {std::wstring T(std::wstring_view v){
+    if (fixture::game == game::Id::FF2 && v == L"Venom") return L"Poison";
+    return std::wstring(v);
+}std::wstring TF(std::wstring_view v,std::initializer_list<std::wstring>a){return text::format(v,a);}}
 namespace ui {int state_tag(void*p,ref::Field&){fixture::native();return p?static_cast<fixture::Node*>(p)->command:-1;}std::wstring menu_position(const std::wstring&s,int,int){return s;}int cursor_index(void*p){return p?static_cast<fixture::Node*>(p)->id:-1;}}
 namespace actions {void define(const char*name,Fn fn){fixture::party_actions[name]=std::move(fn);}bool run(const char*){return false;}}
 namespace queries {void define(const char*,std::function<bool()>){} }
@@ -397,6 +404,50 @@ int main(){using namespace fixture;background::prepare();int failed=0;auto expec
   expect(ffpr::battle::party_status::current_lines(nullptr,&live_view).empty(),"missing ally data cannot borrow another ally's conditions");
   live_conditions={&reflect};live_view.active=false;spoken.clear();ffpr::battle::announce_slot(1);
   expect(spoken.empty()&&ffpr::battle::displayed_player(&live_copy).empty(),"hidden rows cannot expose current internal ally state");live_view.active=true;
+ }
+ {
+  struct StatusCase { game::Id title; int id, type; const wchar_t* native_name; const wchar_t* expected; };
+  constexpr StatusCase statuses[] = {
+   {game::Id::FF1, 9, 10, L"", L"Poison"},
+   {game::Id::FF2, 10, 10, L"Venom", L"Venom"},
+   {game::Id::FF2, 13, 204, L"", L"Poison"},
+   {game::Id::FF3, 13, 401, L"Mini", L"Mini"},
+   {game::Id::FF4, 15, 403, L"Pig", L"Pig"},
+   {game::Id::FF5, 37, 32, L"Old", L"Old"},
+   {game::Id::FF6, 13, 601, L"", L"Imp"},
+  };
+  for (const auto& status : statuses) {
+   fixture::game = status.title;
+   Node condition, function;
+   condition.id = status.id;
+   condition.command = status.type;
+   condition.value = status.native_name;
+   set(function,"condition",&condition);
+   const std::wstring target_line = std::wstring(L"Robyn, HP 643/1430, ") + status.expected;
+   live_conditions = {&condition};
+   live_functions.clear();
+   expect(ffpr::battle::displayed_player(&live_copy) == target_line,
+          "spell targeting reads the active condition from the selected ally");
+   live_conditions.clear();
+   live_functions = {&function};
+   expect(ffpr::battle::displayed_player(&live_copy) == target_line,
+          "spell targeting includes an active condition carried by a battle function alone");
+   live_functions.clear();
+   expect(ffpr::battle::displayed_player(&live_copy) == L"Robyn, HP 643/1430",
+          "cleared conditions disappear on the next target read");
+  }
+  fixture::game = game::Id::FF5;
+  Node old, alternate, old_function;
+  old.id = 37;
+  alternate.id = 114;
+  old.command = alternate.command = 32;
+  set(old_function,"condition",&alternate);
+  live_conditions = {&old};
+  live_functions = {&old_function};
+  expect(ffpr::battle::displayed_player(&live_copy) == L"Robyn, HP 643/1430, Old",
+         "the two native variants describe one active Old status between visible poses");
+  live_conditions.clear();
+  live_functions.clear();
  }
  // Corrad and Ryko carry independent current conditions. Reordering visible
  // rows changes number ownership, while H/targeting retain native ally identity.

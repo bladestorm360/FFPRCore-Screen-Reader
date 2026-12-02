@@ -3,7 +3,6 @@
 // UI labels and transient effect animations. No status cache or hook is needed.
 // Native source, bounds and verification: docs/re/BATTLE_LIVE_STATUS_20261029.md.
 #include "party_status.h"
-#include "status_appearance.h"
 #include "battle_util.h"
 #include "../displayed_ui.h"
 #include "../il2cpp.h"
@@ -64,16 +63,16 @@ std::vector<std::wstring> current_lines(void* player, void* view)
         if (!condition) return;
         const int type = condition_type(condition);
         if (type == 4) return; // HP color owns Critical.
-        if (ff5 && type == kConditionTypeOld) {
-            // Two native entries can share the same aged body. The current
-            // image owns this one status across both condition sources.
-            if (old_checked) return;
-            old_checked = true;
-            if (ff5_old_appearance_visible(player)) lines.push_back(T(L"Old"));
-            return;
-        }
         const int id = condition_id(condition);
         if (id <= 0) return;
+        if (ff5 && type == kConditionTypeOld) {
+            // Both native Old entries represent the same active condition.
+            // Ally targeting reads current state across all body poses.
+            if (old_checked) return;
+            old_checked = true;
+            lines.push_back(T(L"Old"));
+            return;
+        }
         for (int i = 0; i < count; ++i) if (represented[i] == id) return;
         represented[count++] = id;
         // Existing localized native names/fallbacks exclude unnamed bookkeeping
