@@ -139,6 +139,7 @@ Scene triggers can be selected as destinations. For a story-gated destination, d
 - On the relevant FFV and FFVI world maps, choose **Unique Locations** just after Map Exits. Browse the names and straight-line bearings, then use your usual directions command for a route. FFV has five Prototype Islands southwest of Crescent, numbered from east to west. FFVI has Triangle Island in each world and Dinosaur Forest in the World of Ruin.
 - By default, Storyline selections speak “Destination” or “Clue.” For full names, open the mod menu with F8, then turn on **Speech → Storyline spoilers**.
 - Press I during dialogue to describe an identified speaker whose sprite is visible. During battle, press I while targeting an enemy to hear its current form and visible effects. Press Ctrl+I to describe the acting character, their visible equipment and current effects.
+- Press Ctrl+I on a bestiary detail page to hear the battle appearance description for the monster sprite shown there.
 - Automatic animation narration uses the same screen reader voice as game dialogue. Its gameplay status is under Known Issues.
 - **F8 → Speech → Visual descriptions** controls automatic scene cues and on-demand appearance descriptions. It defaults to On. Game dialogue and the usual item and spell descriptions remain available with either setting.
 

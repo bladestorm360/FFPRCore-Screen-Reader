@@ -167,7 +167,8 @@ void initialize_bindings()
     reg(Key::UpArrow, Mod::Shift, Context::Status, "StatusNavigationReader.JumpToPreviousGroup", "Jump to previous stat group");
     reg(Key::UpArrow, Mod::None, Context::Status, "StatusNavigationReader.NavigatePrevious", "Previous stat");
 
-    // --- Bestiary detail: arrow key navigation ---
+    // --- Bestiary detail ---
+    reg(Key::I, Mod::Ctrl, Context::BestiaryDetail, "Bestiary.ReadMonsterAppearance", "Bestiary monster appearance");
     reg(Key::DownArrow, Mod::Ctrl, Context::BestiaryDetail, "BestiaryNavigationReader.JumpToBottom", "Jump to bottom stat (bestiary)");
     reg(Key::DownArrow, Mod::Shift, Context::BestiaryDetail, "BestiaryNavigationReader.JumpToNextGroup", "Jump to next group (bestiary)");
     reg(Key::DownArrow, Mod::None, Context::BestiaryDetail, "BestiaryNavigationReader.NavigateNext", "Next stat (bestiary)");

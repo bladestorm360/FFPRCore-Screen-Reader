@@ -295,6 +295,7 @@ Checked in this order:
 | Up | `BestiaryNavigationReader.NavigatePrevious` | BestiaryDetail |
 | Shift+Up | `BestiaryNavigationReader.JumpToPreviousGroup` | BestiaryDetail |
 | Ctrl+Up | `BestiaryNavigationReader.JumpToTop` | BestiaryDetail |
+| Ctrl+I | `Bestiary.ReadMonsterAppearance` | BestiaryDetail |
 | Down | `KeyHelpReader.NavigateNext` | KeyHelp |
 | Ctrl+Down | `KeyHelpReader.JumpToBottom` | KeyHelp |
 | Up | `KeyHelpReader.NavigatePrevious` | KeyHelp |

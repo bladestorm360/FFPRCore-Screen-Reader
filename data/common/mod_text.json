@@ -181,6 +181,20 @@
     "th": "รูปลักษณ์ตัวละครที่กำลังออกคำสั่งหรือกระทำ",
     "pt": "Aparência do personagem ativo"
   },
+  "Bestiary monster appearance": {
+    "en": "Bestiary monster appearance",
+    "ja": "モンスター図鑑のモンスターの外見",
+    "fr": "Apparence du monstre dans le bestiaire",
+    "it": "Aspetto del mostro nel bestiario",
+    "de": "Aussehen des Monsters im Bestiarium",
+    "es": "Aspecto del monstruo en el bestiario",
+    "ko": "몬스터 도감의 몬스터 외형",
+    "zht": "怪物圖鑑中的怪物外觀",
+    "zhc": "怪物图鉴中的怪物外观",
+    "ru": "Внешность монстра в бестиарии",
+    "th": "รูปลักษณ์มอนสเตอร์ในสารานุกรม",
+    "pt": "Aparência do monstro no bestiário"
+  },
   "Pause": {
     "en": "Pause",
     "ja": "ポーズ",

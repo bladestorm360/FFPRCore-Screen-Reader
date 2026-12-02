@@ -26,6 +26,7 @@
 #include "../refs.h"
 #include "../say.h"
 #include "../text.h"
+#include "../ui/preferences.h"
 #include "../unity.h"
 #include "../system/system.h"
 
@@ -47,6 +48,7 @@ ref::Field  fLibMenuSelectState{kLibMenu, "selectState"};
 ref::Class  kLibInfo{"Last.UI.KeyInput", "LibraryInfoController"};
 ref::Method mLibInfoSetData{kLibInfo, "SetData", 1};
 ref::Method mLibInfoUpdate{kLibInfo, "UpdateController", 0};
+ref::Field  fLibInfoTarget{kLibInfo, "targetData"};
 
 ref::Class  kLibList{"Last.UI.KeyInput", "LibraryMenuListController"};
 ref::Method mLibListCurrentContent{kLibList, "GetCurrentContent", 0};
@@ -76,6 +78,9 @@ ref::Method mLibContentUpdate{kInfoContent,"UpdateView",1};
 ref::Class  kMonsterData{"Last.OutGame.Library", "MonsterData"};
 ref::Field  fMonsterPictureBook{kMonsterData, "<pictureBookData>k__BackingField"};
 ref::Method mMonsterHabitatNames{kMonsterData, "get_HabitatNameList", 0};
+
+ref::Class  kLibResources{"Last.OutGame.Library", "LibraryResourceLoader"};
+ref::Method mCreateMonsterAssetName{kLibResources, "CreateMonsterAssetName", 3};
 
 ref::Class  kPictureBookData{"Last.Data.PictureBooks", "PictureBookData"};
 ref::Method mPbIsRelease{kPictureBookData, "get_IsRelease", 0};
@@ -120,6 +125,34 @@ bool g_formation_announce_pending = false;
 void* picture_book(void* monster_data)
 {
     return monster_data ? ref::rd<void*>(monster_data, fMonsterPictureBook) : nullptr;
+}
+
+void read_monster_appearance()
+{
+    if (!frame::on_main_thread() || !is_in_detail() || !g_detail_data_ready ||
+        queries::is("GameStatePatches.IsInputTransitionBlocked") ||
+        !ui::prefs::visual_descriptions_enabled()) return;
+
+    const Tracker& t = tracker();
+    if (!t.validate_state() || ref::rd<void*>(t.active_controller, fLibInfoTarget) != t.current_monster_data) return;
+    void* book = picture_book(t.current_monster_data);
+    if (!book || !ref::call<bool>(mPbIsRelease, book)) return;
+
+    void* view = displayed::field(t.active_controller, "view");
+    void* sprite = displayed::image_sprite(displayed::field(view, "monsterImage"));
+    if (!unity::alive(sprite)) return;
+    std::wstring art = text::lower(unity::name(sprite));
+    if (art.empty()) return;
+
+    // Stats can update before ImageSetupTask replaces the previous page's sprite.
+    // The same native name builder verifies the current image without loading assets.
+    void* asset_group = nullptr;
+    void* asset_name = nullptr;
+    ref::call_static<void>(mCreateMonsterAssetName, t.current_monster_data, &asset_group, &asset_name);
+    if (art != text::lower(ref::str(asset_name))) return;
+
+    const std::wstring key = L"Enemy appearance " + art;
+    if (modtext::has(key)) ffpr::say(T(key), true);
 }
 
 void reset_bestiary_menu_states()
@@ -581,6 +614,7 @@ void d_PreviousMap(void* self, const void* mi)
 
 int install()
 {
+    actions::define("Bestiary.ReadMonsterAppearance", &read_monster_appearance);
     actions::define("Bestiary.ReadControls",[] {
         auto* controller=tracker().active_controller;
         auto* view=unity::alive(controller)?displayed::field(controller,"view"):nullptr;

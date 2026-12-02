@@ -107,3 +107,38 @@ October24 final build/all required checks and47-export smoke pass. Item capture,
 owned controls, F9 and real map/review fixtures pass in all applicable adapters.
 Recovery/resource/deployment receipts: build_check/mysidia_objects_20261024/.
 [Shared delivery and remaining gameplay checks](../TESTING.md#october24-map-bestiary-targeting-and-navigation-follow-up).
+
+## December 2 Bestiary sprite descriptions
+
+Ctrl+I on a Bestiary detail page reads the shared battle appearance for the
+currently shown monster sprite in all six games. It works from title Extras and
+the in-game Config menu, and follows the Visual descriptions setting. A press
+with a hidden sprite, unreleased entry or missing description stays silent.
+
+`Bestiary.ReadMonsterAppearance` checks the current KeyInput detail controller,
+its selected `targetData` and its visible `LibraryInfoView.monsterImage`. The
+native `LibraryResourceLoader.CreateMonsterAssetName` formats the current entry's
+full asset name. All six `ImageSetupTask` implementations use that same name to
+load the image. Comparing it to the rendered sprite's name keeps a page turn from
+reading the previous monster while the new image loads. The action uses the
+existing detail input context, reads on the owner thread and queues only owned
+description text. It adds no hook, background task or per-frame image query.
+
+`bestiary_check` covers both entry paths in each game, explicit repeat requests,
+release and visibility gates, the visual setting, transitions, same-group palette
+changes, missing descriptions and detail close. The FFV Fairy Orc screenshot
+matches the shipped `mn_ff5_067_c00` battle appearance. Native detail and image
+task inspection notes are in the workspace `tools/bestiary_appearance_20261202/`.
+
+The four focused checks passed and the build verified all 79 embedded resources.
+The smoke host resolved all 47 exports, and Microsoft Defender recorded zero
+detections across the 22 exact payload files. The verified DLL is
+`321d5f2673339268657e578b28da53ab65b8ef6520adff7cc1e9c1162432f981`.
+The first local install verified FF I–IV and VI and all 138 protected states.
+The running FFV was left on its existing version. Package and install records
+are in `build_check/ffpr-bestiary-appearance-20261202/`.
+Gameplay confirmation remains pending. From Config or title Extras, open a
+discovered monster such as Fairy Orc in FFV, then press Ctrl+I. Change pages and
+press it again once the next monster is visible. Each press should read the
+current sprite, with no old description during the turn. Toggle Visual
+descriptions off to confirm Ctrl+I stays silent on the same page.
