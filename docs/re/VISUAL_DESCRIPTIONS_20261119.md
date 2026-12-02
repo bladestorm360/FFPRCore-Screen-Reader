@@ -96,7 +96,11 @@ The command audit and scene timing, storyline and dialogue appearance checks
 passed. The route replay covers the logged one-step south exit, its outdoor
 approach, and the later interaction stance. All five cues are available in
 all 12 languages. The 47-export smoke check and exact 22-file Defender scan
-passed. Evidence is in `build_check/ff5-moogle-village-20261202/`.
+passed. FFV was installed and hash-verified as
+`ae91a1fa633a558de96277decd5568e0910efec4f6ce629668dd81ee7577f9ed`.
+The installer verified all 138 protected file states and the other five games.
+Evidence is in `build_check/ff5-moogle-village-20261202/`. Gameplay confirmation
+remains pending.
 
 ## December 2 FFV Underground Waterway rescue
 
