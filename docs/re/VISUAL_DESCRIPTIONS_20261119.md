@@ -95,7 +95,7 @@ FFVI also has English drafts for all 631 identities. They cover the towns,
 the Phantom Train, the Floating Continent, Zozo, the Phoenix Cave,
 Dreamscape rooms, Kefka's Tower, and the remaining distinct maps.
 Identical prose is used only where the reviewed rooms share its visible
-features. The checker confirms 2,380 drafted identities and 2,272 in all 12
+features. The checker confirms 2,380 drafted identities and 2,328 in all 12
 languages. FFI's 120 map entries and two world landmark states pass assembly
 and round-trip validation. All 338 FFII entries also pass assembly
 and round-trip validation across the 12 languages. This includes the
@@ -140,12 +140,11 @@ vehicle decks.
 It includes the distinct later views of Paloom and Poft, the Altair and
 Gatrea interiors, and Castle Fynn. The exact installed message
 names were checked for Onrac, Lufenia and Mirage Tower in FFI, and for ten FFII
-towns and castles across the first world. FFVI has 523 fully localized maps, including the earlier settlements
-and late-world variants, with the latest work covering lower Figaro Castle,
-Owzer’s Mansion, South Figaro Cave, Darill’s Tomb and Mt. Zozo. The
-production assembler wrote and read back 2,272 localized maps and all 10
-landmark identities in a temporary workspace. There are 108 FFVI entries
-remaining. Production remains gated on the complete
+towns and castles across the first world. FFVI has 579 fully localized maps, including the earlier settlements
+and late-world variants, the Veldt and Yeti caves, Zone Eater, Ancient Castle,
+the dream maps and Ebot’s Rock. The production assembler wrote and read
+back 2,328 localized maps and all 10 landmark identities in a temporary
+workspace. There are 52 FFVI entries remaining. Production remains gated on the complete
 set. The requested FFV scene captions remain queued for that delivery.
 
 The six installed group parsers and layer constructors were checked against

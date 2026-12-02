@@ -163,7 +163,7 @@ the all-six Ctrl+M map catalogs from the inventory below.
 
 **December 1 Ctrl+M checkpoint.** The scope ledger accounts for every
 installed master identity and requires 2,380 map descriptions. The English
-drafts cover all 2,380 identities, with 2,272 fully localized. FFI's 120
+drafts cover all 2,380 identities, with 2,328 fully localized. FFI's 120
 descriptions and its two world landmark states pass catalog assembly in
 all 12 languages. All 338 FFII entries pass catalog assembly and
 round-trip verification in all 12 languages. Its
@@ -184,11 +184,11 @@ castle and wilderness variants, and airship decks. FFI–FFIV have 1,144
 verified map entries. FFV has 605 fully localized entries. All 605 maps pass catalog assembly and
 round-trip verification in all 12 languages, including the last Rift floors,
 vehicle decks, and alternate field layouts. The first five games account for
-1,749 verified map entries. FFVI has 523 localized maps and 108 remaining.
-The latest checkpoint covers the lower Figaro Castle, Owzer’s Mansion,
-South Figaro Cave, Darill’s Tomb and Mt. Zozo. Continue with FFVI map 476.
-The production catalog round trip verified 2,272 map entries and all 10
-landmark identities. The
+1,749 verified map entries. FFVI has 579 localized maps and 52 remaining.
+The latest checkpoint covers the Cultists’ Tower, Veldt and Yeti caves,
+Zone Eater, Ancient Castle, the dream maps and Ebot’s Rock. Continue with
+FFVI map 545. The production catalog round trip verified 2,328 map entries
+and all 10 landmark identities. The
 ready-field lookup and persistent Speech
 language override pass focused checks. Production remains gated on the full
 six-game catalogs. Use the native MapRange witnesses for FFVI and the
