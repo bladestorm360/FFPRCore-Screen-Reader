@@ -95,7 +95,7 @@ FFVI also has English drafts for all 631 identities. They cover the towns,
 the Phantom Train, the Floating Continent, Zozo, the Phoenix Cave,
 Dreamscape rooms, Kefka's Tower, and the remaining distinct maps.
 Identical prose is used only where the reviewed rooms share its visible
-features. The checker confirms 2,380 drafted identities and 1,240 in all 12
+features. The checker confirms 2,380 drafted identities and 1,279 in all 12
 languages. FFI's 120 map entries and two world landmark states pass assembly
 and round-trip validation. All 338 FFII entries also pass assembly
 and round-trip validation across the 12 languages. This includes the
@@ -110,14 +110,15 @@ the Cave of Tides, the Amur Sewers, Goldor Manor, the Dragon Spire, the
 Saronia Catacombs, the Cave of the Circle, the Temple of Time, the Ancient Ruins, the Sunken
 Cave, Lake Dohr, Bahamut’s Lair, the Cave of Shadows, Doga’s Grotto,
 the Ancients’ Maze, the Crystal Tower, Eureka and the World of Darkness.
-FFIV has 301 fully localized maps, including Castle Baron, the Town of Baron,
+All 340 FFIV entries also pass assembly and round-trip verification in all
+12 languages, including Castle Baron, the Town of Baron,
 Kaipo, Damcyan Castle, Fabul Castle, Mysidia, Mist, Mythril, Eblan Castle,
 Troia, Agart, Eblan Settlement, the Dwarven Castle, Land of Summons,
 Tomra, the Crystal Palace, the Lunar Whale, both early waterways,
 Antlion Cave, Mt. Hobs, Mt. Ordeals, the Magnetic Cavern, the Tower of Zot
 the Tower and Giant of Babel, the Cave of Eblan, Sylvan Cave and the
 Cave of Summons, the Sealed Cavern, both lunar paths and the Cave of
-Bahamut.
+Bahamut, the Lunar Subterrane, late castle variants and airship decks.
 The proper names match the installed 12-language game table.
 The recent FFIII–FFVI batches add 91 localized rooms with
 previously verified identical layouts, including tower sections and machinery
