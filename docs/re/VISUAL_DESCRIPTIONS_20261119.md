@@ -140,6 +140,24 @@ Native asset inspection verified 30 action commands and the two additional
 page-timed cues. The 47-export smoke test and exact 22-file Defender scan
 passed. Evidence is in `build_check/ff5-bal-visuals-20261202/`.
 
+### Quelb duel and the Dawn Warriors flashback
+
+The confrontation uses the same native scene's door, motion, question
+bubble, attack effect and shake commands to follow Kelger through the
+duel. In his bedroom, Dorgann’s name makes Kelger and Galuf start. The
+flashback then follows the four warriors gathering around Exdeath,
+Dorgann hesitating and joining the seal, the flashes and flyover,
+Exdeath disappearing, Dorgann’s farewell, and the return to the bedside.
+
+At map 582 the native actor label uses a different Japanese spelling
+from the speaker tag. Its placed asset and puppet track independently
+identify Kelger as entity 2. All four of his map 582 pages now use
+that exact binding, including “Look sharp, lads, he’s recovering!”
+A production reader replay exercises the reported page and rejects a
+different actor or an undrawn sprite. The focused checks, 47-export smoke
+test and exact 22-file scan passed. The local report is
+`build_check/ff5-quelb-flashback-20261202/`.
+
 ## Six-game NPC dialogue appearance audit
 
 Queued December 2 at the owner's request. Audit all installed titles for

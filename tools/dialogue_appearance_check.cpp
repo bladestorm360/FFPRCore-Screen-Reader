@@ -936,6 +936,33 @@ int main()
             "the wind drake release page describes the drawn front soldier's red armor");
     put(property, "entityId", reinterpret_cast<void*>(57));
     require(!read(), "a soldier in the rear rank does not replace the foreground speaker");
+    current_map = 167;
+    battle_script.value = L"sc_e_0096_2";
+    id.value = L"E0096_02_167_a_01";
+    put(property, "entityId", reinterpret_cast<void*>(43));
+    require(read() && spoken == L"Field appearance mo_ff5_n101_c01",
+            "the reported Castle Bal soldier page points to its red-armored speaker");
+
+    current_map = 136;
+    battle_script.value = L"sc_e_0096";
+    id.value = L"E0096_00_136_a_01";
+    put(property, "entityId", reinterpret_cast<void*>(37));
+    texture.value = L"sactx-64x64-Uncompressed-MO_FF5_N119_C00-12345678";
+    require(read() && spoken == L"Field appearance mo_ff5_n119_c00",
+            "the exact tree-house dialogue page describes its visible moogle");
+
+    current_map = 582;
+    battle_script.value = L"sc_e_0100_2";
+    id.value = L"E0100_02_580_a_07";
+    put(property, "entityId", reinterpret_cast<void*>(2));
+    texture.value = L"sactx-64x64-Uncompressed-MO_FF5_N022_C00-12345678";
+    require(read() && spoken == L"Field appearance mo_ff5_n022_c00",
+            "Kelger's warning reads the visible flashback sprite despite the alternate native spelling");
+    put(property, "entityId", reinterpret_cast<void*>(4));
+    require(!read(), "the other Dawn Warrior does not inherit Kelger's page");
+    put(property, "entityId", reinterpret_cast<void*>(2));
+    renderer.visible = false;
+    require(!read(), "Kelger must be on screen for his sprite description");
     renderer.visible = false;
     current_map = 251;
     battle_script.value = L"sc_e_0053_1";

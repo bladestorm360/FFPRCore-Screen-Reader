@@ -671,13 +671,14 @@ int main()
             cue.script != L"sc_e_0091" && !cue.script.starts_with(L"sc_e_0093_") &&
             cue.script != L"sc_e_0094" && cue.script != L"sc_e_0095" && cue.script != L"sc_e_0096" &&
             !cue.script.starts_with(L"sc_e_0096_") && cue.script != L"sc_e_0098" && cue.script != L"sc_e_0098_4" &&
-            cue.script != L"sc_e_0100") continue;
+            cue.script != L"sc_e_0100" && !cue.script.starts_with(L"sc_e_0100_")) continue;
         ++ff5_sequence_actions;
         const auto before = spoken_cues.size();
         ++generation;
         scene = cue.script;
         map_id = cue.map;
-        const bool main_command = cue.trigger == CueTrigger::FadeIn || cue.trigger == CueTrigger::Shake;
+        const bool main_command = cue.trigger == CueTrigger::FadeIn || cue.trigger == CueTrigger::Shake ||
+            cue.trigger == CueTrigger::ColorFade;
         puppet.core = main_command ? 0 : 1;
         puppet.id = cue.actor;
         puppet.pc = cue.instruction + 1;
@@ -698,7 +699,7 @@ int main()
         fade_covers = false;
         drawn = true;
         effect.position.y += 1;
-        if (cue.trigger == CueTrigger::Shake) { first = true; acts(cue); }
+        if (cue.trigger == CueTrigger::Shake || cue.trigger == CueTrigger::ColorFade) { first = true; acts(cue); }
         tick();
         expect(spoken_cues.size() == before + 1 && spoken_cues.back() == cue.text,
                "the exact visible scene cue speaks at its authored action");
@@ -707,7 +708,7 @@ int main()
         tick();
         expect(spoken_cues.size() == before + 1, "repeated clocks do not repeat the scene cue");
     }
-    expect(ff5_sequence_actions == 71, "the warp through the Quelb ambush has its reviewed scene cues");
+    expect(ff5_sequence_actions == 96, "the warp through the Dawn Warriors flashback has its reviewed scene cues");
 
     const auto before_aborted = spoken_cues.size();
     ++generation;

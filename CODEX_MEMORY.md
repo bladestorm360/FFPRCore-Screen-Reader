@@ -1,5 +1,11 @@
 # Native FFPR durable memory
 
+**December 2 FFV Quelb and Dawn Warriors.** Narration covers the three
+werewolves surrounding Bartz, Kelger’s duel, the bedside scene, and the
+Dawn Warriors flashback through Dorgann’s farewell and the return to
+Quelb. Kelger’s warning now identifies his exact flashback sprite.
+[Quelb and flashback evidence](docs/re/VISUAL_DESCRIPTIONS_20261119.md#quelb-duel-and-the-dawn-warriors-flashback).
+
 **December 2 FFV wind-drake flight and Castle Bal departure.** Narration
 follows the moogle, Krile and the drake through the Bal arrival, then follows
 the party through the gate and onto the bridge. The I command has linked
