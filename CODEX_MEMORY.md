@@ -1,5 +1,14 @@
 # Native FFPR durable memory
 
+**December 2 six-game description delivery.** Ctrl+M now reads all 2,380
+map descriptions in 12 languages across the six Steam installations.
+The same checked build includes the requested FFV scenes, the active
+ally status corrections, and the Storyline routes after Gohn Meteorite
+and back to the Library of the Ancients. The Catalog, input, scene,
+battle status, Storyline and Jachol checks pass. Resume the queued
+vehicle autowalk handoff check.
+[Delivery evidence](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-2-verified-local-delivery).
+
 **December 2 FFV sailing airship.** The Ship heard on the Walse water
 landing is the airship's native sailing model. Vehicles and movement speech
 name it as such. Map Exits, Events and Storyline use the observed shore,

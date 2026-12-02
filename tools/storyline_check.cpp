@@ -1233,7 +1233,8 @@ void verify_ff5_catapult_return()
 
 void verify_ff5_meteorite_departure()
 {
-    Ff5Receipts receipts{};
+    Ff5Receipts receipts;
+    receipts.fill(0);
     std::fill_n(receipts.begin(), 83, 1);
     receipts[198] = 1; // The native briefing enables the world warp.
     const auto objective = ff5_stage(receipts).objective;
@@ -1245,6 +1246,7 @@ void verify_ff5_meteorite_departure()
     std::copy(receipts.begin(), receipts.end(), state.scenario.begin());
     state.scenario[990] = state.scenario[991] = state.scenario[992] = 1;
     state.scenario[993] = state.scenario[994] = state.scenario[995] = 1;
+    state.scenario[996] = 1; // The briefing enables the native warp tile's terrain.
     state.current_area_id = 35;
     const auto exterior = contacts(*objective, 307);
     const auto deeper = contacts(*objective, 308);

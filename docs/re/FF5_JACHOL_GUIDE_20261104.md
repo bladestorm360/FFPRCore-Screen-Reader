@@ -12,6 +12,12 @@ terrain. An unreachable craft cannot trigger the cave detour. The
 existing switch stances and native transitions carry the same objective
 through the cave. The route still tries a direct trip first.
 
+The focused replay passes 82 checks. It follows the east landing, B2
+stair, B1 switch, and western world exit, then boards a Black Chocobo
+parked on a verified west-side forest tile. With the bird absent, the
+worker gives no cave return if it cannot prove onward access. The
+original walk-on contact, flight and dismount rules remain in use.
+
 ## December 1 return from B2
 
 The owner's log places the B2 wall climb at first-world PointIn 27,

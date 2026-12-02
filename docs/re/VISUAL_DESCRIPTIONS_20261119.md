@@ -206,8 +206,21 @@ Offline field-reader and modal-input tests passed. The catalog checker audits
 draft coverage and, once the map scope ledger is complete, verifies all six
 production catalogs against it and the reviewed prose. The production build
 validates this gate before enabling the command and embedding the catalogs.
-Deliver the combined catalogs and reader after this gate and the local
-installation checks pass.
+### December 2 verified local delivery
+
+The catalog readback, field hotkey, locale override and modal binding checks
+pass. The same build passes the FFV scene timing and boss appearance checks
+and the all-six ally status checks. The route checks cover the Black Chocobo
+and Jachol return to the Library, the actual World Map exit after Gohn
+Meteorite, and boarding and landing for the lighted warp point.
+
+All six local Steam installations have DLL SHA-256
+`a2dc06629a5cbe9a880e9160ca591c5dc4b211af23e1442669790994705662e7`.
+The build verified all 79 embedded resources. The smoke host resolved 47
+exports, Defender found no detections in the 22 exact payload files, and
+the installer verified 138 protected file states. The evidence is in
+`build_check/ffpr-map-and-scene-descriptions-20261202`. The new map, scene
+and route behaviors are ready for gameplay confirmation.
 
 ## November 23 focused enemy descriptions
 

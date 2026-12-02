@@ -13,10 +13,20 @@ Walse or Karnak. Their own world exits use PointIn 12 and 9 respectively.
 Storyline now gives the local World Map exit from those meteorites,
 including their connected interior rooms. On the world map the same
 objective picks Event 138 at (146,115). The game enables it after the
-full briefing and accepts an on-foot approach. The normal planner uses
+full briefing and accepts an on-foot approach. The installed world
+terrain table resolves this exact tile from raw 49 to 6 before flag 996,
+then to 20 when the briefing lights the warp. The route uses the same
+conversion, including 20's ground access and lack of an airship landing.
+The normal planner uses
 the ready vehicle observations for boarding, flight and landing, then
 walks to the actual event. That script takes the party to the second
 world and records completion there.
+
+The replay from the reported (12,12) position reaches the native south exit.
+The deeper-floor replay reaches the same exterior, and the world replay
+boards a parked airship, lands, and reaches Event 138 on foot. The fix
+passes the 156-objective FFV suite and is included in the verified
+[local description delivery](VISUAL_DESCRIPTIONS_20261119.md#december-2-verified-local-delivery).
 
 ## December 2 the airship after a water landing
 
@@ -68,7 +78,8 @@ FFV installation matches DLL SHA-256
 `0583973d362160d9483f9543017dff9ebfc210fd1edb3d1da1a2a2dc008305be`.
 The guarded installer verified 138 protected file states. Logs, resource
 receipts and install evidence are in `build_check/ff5-walse-wind-drake-20261202`.
-Gameplay confirmation of the new build is pending.
+The owner's next game log confirms the sailing boarding announcement at
+841404.171, flight at 841408.000, and entry to Karnak at 841428.796.
 
 ## December 2 Walse to Karnak Meteorite
 

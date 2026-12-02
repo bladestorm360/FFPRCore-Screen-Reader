@@ -1138,6 +1138,7 @@ void apply_ff5_world_terrain(baked_route::Request& request, const map_state::Res
     resolve_terrain(62, flag(989), 20, 16); // Fire-Powered Ship contact becomes water.
     resolve_terrain(42, flag(990), 6, 20);  // Walse Meteorite.
     resolve_terrain(48, flag(992), 20, 6);  // Karnak Castle footprint.
+    resolve_terrain(49, flag(996), 6, 20);  // The warp point lights after the four meteorites.
     const auto sunk = flag(991);
     if (sunk && (*sunk == 0 || end == 0)) {
         constexpr std::array<uint8_t, 5> before{6, 3, 6, 6, 20}, after{16, 16, 16, 3, 16};
