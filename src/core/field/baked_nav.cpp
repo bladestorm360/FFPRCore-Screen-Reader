@@ -1398,6 +1398,42 @@ bool moving_flight(int transportation_id, int type) {
         ff4_airship(type) || (type == 10 && game::is(game::Id::FF4) && transportation_id == 7);
 }
 
+const baked::TransportRow* ff5_sailing_takeoff(const baked_route::Request& sailing)
+{
+    if (!game::is(game::Id::FF5) || !g_route_snapshot || !sailing.submap ||
+        !sailing.submap->world || sailing.vehicle_type != kTransportShip) return nullptr;
+    const int flight = ff5_sailing_airship_flight(sailing.transportation_id);
+    if (!flight) return nullptr;
+    const int world = sailing.submap->first_map_id;
+    const auto& state = g_route_snapshot->state;
+    // The native up script chooses the output model from these receipts.
+    // Match the observed sailing form to that branch before offering takeoff.
+    int expected = 0;
+    if (world == 1) {
+        if (state.scenario_value(70) == 0 || state.scenario_value(74) == 1) expected = 6;
+        else if (state.scenario_value(70) == 1 && state.scenario_value(74) == 0) expected = 11;
+    } else if (world == 19 && state.scenario_value(125) == 1) {
+        if (state.scenario_value(146) == 0) expected = 7;
+        else if (state.scenario_value(146) == 1) expected = 19;
+    }
+    const auto* aircraft = flight == expected ? baked::transport(flight) : nullptr;
+    if (!aircraft) return nullptr;
+    const auto& grid = baked::grids(*sailing.submap);
+    return baked_route::open(sailing, grid, sailing.start) &&
+           baked_route::transport_layer_open(sailing, grid, aircraft->group, sailing.start.x, sailing.start.y)
+        ? aircraft : nullptr;
+}
+
+baked_route::Request ff5_takeoff_request(baked_route::Request movement, const baked::TransportRow& aircraft)
+{
+    movement.transportation_id = aircraft.id;
+    movement.vehicle_group = aircraft.group;
+    movement.vehicle_type = aircraft.type;
+    movement.landing_group = aircraft.landing_group;
+    movement.goals_open = false;
+    return movement;
+}
+
 // Pure worker reachability after legally leaving a vehicle.
 // Seed all reachable shores once; never flood the whole map separately per shore.
 baked_route::Reach land_after_ride(const baked_route::Request& riding, const baked_route::Reach& ride,
@@ -1444,7 +1480,16 @@ baked_route::Reach land_after_ride(const baked_route::Request& riding, const bak
             if (cost>=0) { starts.push_back(shore); costs.push_back(cost); }
         }
     }
-    return baked_route::flood(foot,starts,costs);
+    auto landed = baked_route::flood(foot, starts, costs);
+    if (const auto* aircraft = ff5_sailing_takeoff(riding)) {
+        const auto flight = ff5_takeoff_request(riding, *aircraft);
+        auto flown = land_after_ride(flight, baked_route::flood(flight), after_boarding);
+        if (!landed.submap) return flown;
+        if (!flown.submap || flown.dist[0].size() != landed.dist[0].size()) return landed;
+        for (size_t cell = 0; cell < landed.dist[0].size(); ++cell)
+            landed.dist[0][cell] = std::min(landed.dist[0][cell], flown.dist[0][cell]);
+    }
+    return landed;
 }
 
 // List preparation needs distances, not a complete route for every exit. Flood
@@ -1561,7 +1606,8 @@ void describe_boarding(Phase& phase, const baked::Grids& grid, const Cell& appro
 
 bool boarding_route(const baked::Submap& sm, const baked::Grids& g, const baked_route::Request& walk,
                     const std::vector<Cell>& goals, std::vector<Phase>& phases,
-                    const air_transitions::Rule* aerial=nullptr, bool shortcut=false)
+                    const air_transitions::Rule* aerial=nullptr, bool shortcut=false,
+                    const VehicleOnMap* takeoff_model=nullptr)
 {
     const bool riding = walk.vehicle_group > 0;
     auto foot = walk;
@@ -1569,7 +1615,9 @@ bool boarding_route(const baked::Submap& sm, const baked::Grids& g, const baked_
     foot.transportation_id=0;
     foot.goals_open = true;
     std::vector<VehicleOnMap> vehicles;
-    if (riding) {
+    if (takeoff_model) {
+        vehicles.push_back(*takeoff_model);
+    } else if (riding) {
         const auto current = planning_vehicle();
         VehicleOnMap vehicle;
         vehicle.transportation_id = current.id; vehicle.type = current.type;
@@ -1756,7 +1804,10 @@ bool boarding_route(const baked::Submap& sm, const baked::Grids& g, const baked_
         Cell land_start;
         const auto occupied = sails ? std::vector<Cell>{} : occupied_landing_cells(sm, row->id, ride.start.layer);
         if (riding && game::is(game::Id::FF5) && ff5_flight(row->id,row->type) && foot.goals==goals) {
-            if (auto adjacent = ff5_adjacent_landing(foot,ride,g,occupied)) {
+            // A shore takeoff can start outside the usual direct flight line.
+            // Prove its adjacent landing with a bounded search before the full
+            // landing floods. Other flight requests keep their existing budget.
+            if (auto adjacent = ff5_adjacent_landing(foot,ride,g,occupied,takeoff_model ? 3072 : 1024)) {
                 leg2=std::move(adjacent->flight);
                 leg3=std::move(adjacent->walk);
                 ride.goals={leg2.cells.back()};
@@ -1867,7 +1918,7 @@ bool boarding_route(const baked::Submap& sm, const baked::Grids& g, const baked_
         best.push_back(p3);
         // Preserve the exact owned flight rules and landing selected above.
         // A newer airborne origin can reuse this endpoint and the foot leg.
-        if (riding && !walk.ignore_hazards && walk.transport_gates && moving_flight(row->id, row->type) &&
+        if (riding && !takeoff_model && !walk.ignore_hazards && walk.transport_gates && moving_flight(row->id, row->type) &&
             g_route_snapshot && g_route_snapshot->submap==&sm && g_route_snapshot->goal.moving_flight_directions &&
             g_route_snapshot->goal.map_id==g_route_snapshot->map_id) {
             ride.cancelled={}; // the new owned job supplies its own epoch
@@ -1878,6 +1929,87 @@ bool boarding_route(const baked::Submap& sm, const baked::Grids& g, const baked_
     phases = std::move(best);
     prepare_mountain_phases(sm,phases);
     return true;
+}
+
+// An observed sailing airship already owns its flying form through the native
+// takeoff script. Keep the walk-on shore, takeoff and arrival as separate modes.
+bool ff5_sailing_airship_route(const baked::Submap& sm, const baked::Grids& grid,
+                              const baked_route::Request& from, const std::vector<Cell>& goals,
+                              std::vector<Phase>& phases, const air_transitions::Rule* aerial)
+{
+    if (!game::is(game::Id::FF5) || !sm.world || !g_route_snapshot ||
+        g_route_snapshot->goal.transportation_id > 0 || goals.empty()) return false;
+    const bool aboard = from.vehicle_group > 0;
+    const auto models = aboard ? std::vector<VehicleOnMap>{{nullptr, from.vehicle_type, from.transportation_id,
+        {}, world_of_cell(sm, from.start)}} : planning_vehicles();
+    int best_steps = INT_MAX;
+    for (const auto& model : models) {
+        if (planning_cancelled()) return false;
+        if (!ff5_sailing_airship_flight(model.transportation_id)) continue;
+        const auto* ship = baked::transport(model.transportation_id);
+        if (!ship || ship->type != model.type) continue;
+        auto sailing = from;
+        sailing.start = cell_of(sm, model.pos, from.start.layer);
+        sailing.transportation_id = ship->id;
+        sailing.vehicle_group = ship->group;
+        sailing.vehicle_type = ship->type;
+        sailing.landing_group = ship->landing_group;
+        const auto* aircraft = ff5_sailing_takeoff(sailing);
+        if (!aircraft) continue;
+        baked_route::Route approach;
+        if (!aboard) {
+            approach = vehicle_board_approach(from, grid, *ship, sailing.start);
+            if (!approach.found) continue;
+        }
+        const auto flight = ff5_takeoff_request(std::move(sailing), *aircraft);
+        const VehicleOnMap converted{nullptr, aircraft->type, aircraft->id, {}, model.pos};
+        std::vector<Phase> tail;
+        if (!boarding_route(sm, grid, flight, goals, tail, aerial, false, &converted) || tail.empty())
+            continue;
+        const int steps = phase_steps(tail) + (aboard ? 0 : approach.steps() + 1);
+        if (steps >= best_steps) continue;
+        best_steps = steps;
+        phases.clear();
+        if (!aboard) {
+            Phase walk;
+            walk.cells = std::move(approach.cells);
+            walk.movement_transportation_id = 0;
+            Phase board;
+            board.cells = {walk.cells.back(), flight.start};
+            board.transportation_id = board.movement_transportation_id = ship->id;
+            board.vehicle_before = route_progress::VehicleAction::WalkOn;
+            describe_boarding(board, grid, walk.cells.back(), flight.start,
+                planning_vehicle_name(ship->id, ship->type, model.message_id));
+            phases.push_back(std::move(walk));
+            phases.push_back(std::move(board));
+        }
+        if (ship->id == kFf5DivingSailingAirship) {
+            // Confirm opens Take off/Dive. Stop autowalk for the player's
+            // choice while keeping the onward flight in the directions.
+            if (aboard) {
+                Phase menu;
+                menu.cells = {flight.start};
+                menu.transportation_id = menu.movement_transportation_id = ship->id;
+                phases.push_back(std::move(menu));
+            }
+            phases.back().action_after = T(L"take off");
+            phases.back().manual_after = true;
+        } else {
+            tail.front().vehicle_before = route_progress::VehicleAction::ConfirmBoard;
+            tail.front().action_cell = flight.start;
+            tail.front().action_before = T(L"take off");
+        }
+        if (aircraft->id == kFf5RonkaAirship && tail.size() > 1 &&
+            tail.back().vehicle_before == route_progress::VehicleAction::ConfirmLand) {
+            // The upgraded aircraft can also open Fly higher/Land on arrival.
+            auto& before_landing = tail[tail.size() - 2];
+            before_landing.action_after = std::move(tail.back().action_before);
+            before_landing.manual_after = true;
+            tail.back().vehicle_before = route_progress::VehicleAction::None;
+        }
+        phases.insert(phases.end(), std::make_move_iterator(tail.begin()), std::make_move_iterator(tail.end()));
+    }
+    return !phases.empty();
 }
 
 #include "world_vehicle_journey.inl"
@@ -3514,8 +3646,10 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
         // An aircraft already in use can often land directly at this world
         // destination. Prove that before exploring unrelated dungeon returns.
         std::vector<Phase> owned_flight;
+        if (!route.found && sm->world)
+            ff5_sailing_airship_route(*sm, g, req, req.goals, owned_flight, aerial);
         const bool tried_owned_flight = !route.found && sm->world && game::is(game::Id::FF5) &&
-            req.vehicle_group > 0 && ff5_flight(req.transportation_id, req.vehicle_type);
+            owned_flight.empty() && req.vehicle_group > 0 && ff5_flight(req.transportation_id, req.vehicle_type);
         if (tried_owned_flight) boarding_route(*sm, g, req, req.goals, owned_flight, aerial);
         const bool magnetic_cavern = magnetic_cavern_target(g_route_snapshot->goal, kind);
         const bool meteorite_detour = game::is(game::Id::FF5) && sm->world && map_id == 1 &&
@@ -4301,9 +4435,9 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
                     const bool used=state.consumed(*there,object);
                     all_consumed &= used;
                     const int title=static_cast<int>(game::current());
-                    const bool current_scene=there==here&&(air_transitions::saronia_entry(title,goal.map_id,object)||
-                        air_transitions::rift_entry(title,goal.map_id,object));
-                    active |= (current_scene?planning_object_active(*there,object):state.active(*there,object))&&!used;
+                    const bool projected_contact=there==here&&(air_transitions::saronia_entry(title,goal.map_id,object)||
+                        air_transitions::rift_entry(title,goal.map_id,object)||ff5_catapult_pad(object));
+                    active |= (projected_contact?planning_object_active(*there,object):state.active(*there,object))&&!used;
                 }
             // A ready current native instance is authoritative if a remote initializer
             // cannot be projected. Other-floor targets must have known active state.
@@ -6024,10 +6158,16 @@ std::vector<int> exit_distances(ExitSnapshot& capture, const std::vector<ExitTar
                 // Pad activation belongs to a real mounted transport, never a
                 // fictitious walking/landing goal on an impassable mountain.
                 result[i]=snapshot.vehicle.valid&&req.vehicle_group>0&&baked::vehicle_pad_accepts(*pad,snapshot.vehicle.id)?reach.distance(at):-1;
-                if(result[i]<0&&capture.with_vehicles&&req.vehicle_group==0) {
+                const auto* current_takeoff = ff5_sailing_takeoff(req);
+                if (result[i]<0 && (current_takeoff || (capture.with_vehicles && req.vehicle_group==0))) {
                     if(!mounted_ready) {
                         mounted_ready=true;
+                        if (current_takeoff) {
+                            const auto flight = ff5_takeoff_request(req, *current_takeoff);
+                            mounted.push_back({current_takeoff->id, 0, baked_route::flood(flight)});
+                        }
                         for(const auto& vehicle:snapshot.vehicles) {
+                            if (req.vehicle_group > 0) break;
                             if(cancelled&&cancelled())return result;
                             const auto* row=baked::transport(vehicle.transportation_id);
                             if(!row||row->type==1||row->type==kTransportContent)continue;
@@ -6037,6 +6177,8 @@ std::vector<int> exit_distances(ExitSnapshot& capture, const std::vector<ExitTar
                             for(const auto& side:sides) {
                                 Cell beside{parked_at.layer,(parked_at.x+side[0]+g.width)%g.width,(parked_at.y+side[1]+g.height)%g.height};
                                 if(!baked_route::open(foot,g,beside))continue;
+                                if (ff5_sailing_airship_flight(row->id) && game::is(game::Id::FF5) &&
+                                    !boarding_approach::allowed(foot,*row,beside,parked_at)) continue;
                                 if((row->type==kTransportShip||row->type==kTransportSubmarine)&&!baked_route::direction_allowed(foot,beside,parked_at))continue;
                                 const int distance=reach.distance(beside);
                                 if(distance>=0&&(approach<0||distance<approach))approach=distance;
@@ -6044,6 +6186,11 @@ std::vector<int> exit_distances(ExitSnapshot& capture, const std::vector<ExitTar
                             if(approach<0)continue;
                             auto ride=req;ride.start=parked_at;ride.goals.clear();ride.goals_open=false;
                             ride.vehicle_group=row->group;ride.vehicle_type=row->type;ride.landing_group=row->landing_group;
+                            ride.transportation_id=row->id;
+                            if (const auto* aircraft = ff5_sailing_takeoff(ride)) {
+                                const auto flight = ff5_takeoff_request(ride, *aircraft);
+                                mounted.push_back({aircraft->id, approach+1, baked_route::flood(flight)});
+                            }
                             mounted.push_back({row->id,approach+1,baked_route::flood(ride)});
                         }
                     }

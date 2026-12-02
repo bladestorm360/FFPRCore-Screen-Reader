@@ -194,7 +194,16 @@ void speak_ff5_flight_choice(bool up, bool opening)
 {
     if (!system::is_field_navigation_ready() || system::input_transition_blocked()) return;
     const auto vehicle = ::field::current_vehicle();
-    if (!vehicle.valid || vehicle.id != ::field::kFf5RonkaAirship || vehicle.type != 8 || ::field::current_map_id() != 1) return;
+    if (!vehicle.valid) return;
+    const int map = ::field::current_map_id();
+    if (vehicle.id == ::field::kFf5DivingSailingAirship && vehicle.type == 2 && map == 19) {
+        const auto* line = opening
+            ? (up ? L"Take off selected. Down selects Dive." : L"Dive selected. Up selects Take off.")
+            : (up ? L"Take off" : L"Dive");
+        ffpr::say(T(line), true);
+        return;
+    }
+    if (vehicle.id != ::field::kFf5RonkaAirship || vehicle.type != 8 || map != 1) return;
     // Down is the named native action even when the terrain rejects landing.
     // Only the separate field guide determines when to say "Can land".
     const auto* line = opening

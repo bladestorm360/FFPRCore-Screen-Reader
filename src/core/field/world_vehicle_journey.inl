@@ -58,7 +58,8 @@ bool vehicle_journey_route(const baked::Submap& sm,const baked::Grids& grid,
                            const baked_route::Request& movement,const std::vector<Cell>& goals,
                            std::vector<Phase>& phases,const air_transitions::Rule* aerial=nullptr,
                            bool direct_tried=false,bool shortcut=false) {
-    if(!direct_tried&&boarding_route(sm,grid,movement,goals,phases,aerial,shortcut))return true;
+    if(!direct_tried && (ff5_sailing_airship_route(sm,grid,movement,goals,phases,aerial) ||
+        boarding_route(sm,grid,movement,goals,phases,aerial,shortcut)))return true;
     if(!g_route_snapshot||!sm.world)return false;
     const bool ff1_ship=game::is(game::Id::FF1)&&g_route_snapshot->goal.transportation_id==4;
     // Ship4's water is not a final walking/airship landing area. The existing

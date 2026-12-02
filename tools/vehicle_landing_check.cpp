@@ -164,6 +164,15 @@ int main(){
                "the Land choice speaks even where the separate terrain cue stays silent");
         expect(landing_fixture::originals==9&&landing_fixture::flight_selections==14,
                "every installation and selection forwards its original once");
+        field::fixture_map=19;
+        field::fixture_vehicle={true,::field::kFf5DivingSailingAirship,2,{}};
+        spoken.clear();
+        landing_fixture::flight_flag(flight,"selectedUp")=false;
+        d_ff5_flight_actions(&flight,&flight,&flight,nullptr,nullptr,nullptr);
+        d_ff5_flight_selection(&flight,true,nullptr);
+        d_ff5_flight_selection(&flight,false,nullptr);
+        expect(spoken==std::vector<std::wstring>{L"Dive selected. Up selects Take off.",L"Take off",L"Dive"},
+               "the merged-world ship announces its real takeoff and dive menu");
         field::fixture_map=4;
     }
     for(int n=1;n<=6;++n){

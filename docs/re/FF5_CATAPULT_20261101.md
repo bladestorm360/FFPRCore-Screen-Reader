@@ -1,5 +1,57 @@
 # FFV Catapult clue guide
 
+## December 2 the airship after a water landing
+
+The owner heard `On Ship` immediately after landing north of the Wind Drake
+at Walse. After reloading, only Ship and Wind Drake appeared under Vehicles.
+The reader log records the party at (204,85), the sailing craft at (204,82),
+and the failed Storyline requests to Karnak at (121,91). A replay with just the
+Wind Drake reproduces the failure. Its movement and landing rules do not
+provide a complete route to that contact.
+
+FFV can switch the airship to a sailing model on a water landing. The
+resident `sc_airship_to_ship` and `sc_ship_to_airship` scripts select inverse
+transportation transfers. The installed `Current.TransfarShipOfFirstWorld`
+and `TransfarAirShipOfFirstWorld` methods exchange flight 6 and sailing 14.
+The native variants are 11 and 15 during the Ronka upgrade, and 7 and 17
+or 19 and 18 in the merged world. The normal Ship, Fire-Powered Ship and
+submarine have their own IDs and actions. The shared name producer now calls
+the four exact sailing forms `Airship in sailing mode` in all 12 locales.
+Movement speech and the Vehicles list both use that name.
+
+The route worker matches the observed sailing model to its world and the
+same story receipts that select the native takeoff script. On foot it
+requires a real walk-on shore and the exact parked craft. Aboard it begins
+at the current cell. For a single native action the route uses Confirm and
+expects the exact flying model. The merged world's Take off or Dive menu
+reads its actual highlight and waits for the player to choose. The Ronka
+aircraft's Fly higher or Land menu also gets a manual route stop. The
+existing flight, landing and walking planner
+continues the trip. Exit and event reachability use compatible flight
+terrain and shore rules. A plain vehicle selection still gives directions
+to board the craft. A mounted Catapult event still ends at its own native
+activation pad and the Karnak entrance still requires reaching it on foot.
+The merged-world destination check uses the same receipt-145 pad
+availability as event browsing. The native map initializer keeps this pad
+available after the aircraft is upgraded.
+
+The active-Walse replay takes four steps around the entrance and boards
+the craft from the south. It reaches the Karnak entrance in 97 movement
+steps. The selected route took 5.257 ms on the bounded offline worker,
+with three searches and no world floods. The prior live failures took
+331–440 ms of worker computation. The merged-world replay stops for
+Take off and then reaches the actual Catapult pad. Ordinary Map Exits,
+Events browsing, all 156 FFV Storyline objectives, the native landing
+choice hooks and the autowalk suite passed.
+
+The focused build verified 73 resources and 47 forwarded smoke exports.
+Defender reported no detections in all 22 exact payload files. The Steam
+FFV installation matches DLL SHA-256
+`0583973d362160d9483f9543017dff9ebfc210fd1edb3d1da1a2a2dc008305be`.
+The guarded installer verified 138 protected file states. Logs, resource
+receipts and install evidence are in `build_check/ff5-walse-wind-drake-20261202`.
+Gameplay confirmation of the new build is pending.
+
 ## December 2 Walse to Karnak Meteorite
 
 The owner completed Cid's Walse encounter and left the meteorite. On World

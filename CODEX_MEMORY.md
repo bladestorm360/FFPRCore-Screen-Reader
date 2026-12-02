@@ -1,5 +1,12 @@
 # Native FFPR durable memory
 
+**December 2 FFV sailing airship.** The Ship heard on the Walse water
+landing is the airship's native sailing model. Vehicles and movement speech
+name it as such. Map Exits, Events and Storyline use the observed shore,
+native takeoff, and the destination's own entry rules. Resume the
+Ctrl+M description queue after installing the verified FFV fix.
+[Sailing airship evidence](docs/re/FF5_CATAPULT_20261101.md#december-2-the-airship-after-a-water-landing).
+
 **December 2 Walse Storyline and shared field update.** After Walse, the
 objective routes to the actual world contact outside Karnak Meteorite and
 continues to Cid. Confirm vehicles use an available same-tile boarding stance.

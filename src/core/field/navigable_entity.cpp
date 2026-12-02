@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <cwctype>
 #include "field_internal.h"
+#include "ff5_flight.h"
 #include "baked_map.h"
 #include "baked_nav.h"
 #include "ff5_flight.h"
@@ -204,6 +205,8 @@ std::wstring vehicle_name(int id, const std::wstring& message_id)
 
 std::wstring vehicle_game_name(int transportation_id, const std::wstring& message_id)
 {
+    if (game::is(game::Id::FF5) && ff5_sailing_airship_flight(transportation_id))
+        return T(L"Airship in sailing mode");
     // 1. The transportation master's own name (every game: the GPS labels use the same keys).
     if (!message_id.empty()) {
         std::wstring msg = text::clean(get_message(message_id, true));

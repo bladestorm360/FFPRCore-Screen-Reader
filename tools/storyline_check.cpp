@@ -995,6 +995,8 @@ void verify_ff5_catapult_return()
 
     std::fill_n(receipts.begin(), 79, 1);
     std::copy(receipts.begin(), receipts.end(), state.scenario.begin());
+    // The real save has already seen the Walse meteorite and tower sinking.
+    state.scenario[429] = state.scenario[990] = state.scenario[991] = 1;
     const auto karnak = ff5_stage(receipts).objective;
     const auto exterior = karnak ? contacts(*karnak, 1) : std::vector<baked_nav::GuideTarget>{};
     const auto leave_walse = karnak ? contacts(*karnak, 244) : std::vector<baked_nav::GuideTarget>{};
@@ -1035,6 +1037,123 @@ void verify_ff5_catapult_return()
         check(foot.path.success && action != phases.end() && action->action_cell == walse_arrival &&
               action->vehicle_direction == -1 && action->transportation_id == 6,
               "a same-cell parked airship is boarded by Confirm before flight without stepping away");
+        const Cell sailing_airship{1,204,82}, drake_cell{1,205,86};
+        const auto drake = exdeath_routes::route(1, walse_arrival, state, exterior.front().goal,
+            exterior.front().kind, false, 1, {}, {}, {}, drake_cell, 4);
+        check(!drake.path.success, "the Wind Drake alone cannot reach the Karnak entrance from the observed Walse shore");
+
+        using namespace baked_nav;
+        const auto& world_objects = baked::grids(*baked::submap_by_map_id(1)).objects;
+        const auto walse_contact = std::find_if(world_objects.begin(), world_objects.end(), [](const auto& object) {
+            return object.type == baked::ObjType::Event && object.entity_id() == 48 && object.tx == 204 && object.ty == 84;
+        });
+        check(walse_contact != world_objects.end(), "the later Walse entrance uses its actual foot-only native event");
+        const auto observe_walse = [&](RouteSnapshot& snapshot) {
+            if (walse_contact == world_objects.end()) return;
+            NativeObstacle event;
+            event.type = int(baked::ObjType::Event);
+            event.cell = {1,204,84};
+            event.id = 48;
+            event.raw_name = baked::object_identifier(*walse_contact);
+            event.trigger = event.enabled = event.applies = event.transportation_restricted = true;
+            event.transportation_ids = baked_route::transportation_bit(1);
+            snapshot.obstacles.push_back(std::move(event));
+        };
+        const auto replay = [&](MapGoal goal, TargetKind kind, bool aboard, int ship = 14) {
+            RouteSnapshot snapshot(map_state::Resolver(state, fixture::records));
+            snapshot.map_id = 1;
+            snapshot.submap = baked::submap_by_map_id(1);
+            snapshot.layer = 1;
+            snapshot.position = world_of_cell(*snapshot.submap, aboard ? sailing_airship : walse_arrival);
+            snapshot.vehicle = {true, aboard ? ship : 1, aboard ? 2 : 1, {}};
+            snapshot.locale = L"en";
+            snapshot.kind = kind;
+            snapshot.goal = std::move(goal);
+            snapshot.vehicles.push_back({nullptr, 7, 4, {}, world_of_cell(*snapshot.submap, drake_cell)});
+            if (!aboard) snapshot.vehicles.push_back({nullptr, 2, ship, {}, world_of_cell(*snapshot.submap, sailing_airship)});
+            snapshot.vehicle_names[14] = L"Airship in sailing mode";
+            observe_walse(snapshot);
+            return plan_snapshot(snapshot);
+        };
+        const auto takes_off = [&](const Planned& route) {
+            return route.path.success && std::any_of(route.path.walk_phases.begin(), route.path.walk_phases.end(), [&](const auto& phase) {
+                return phase.vehicle_before == route_progress::VehicleAction::ConfirmBoard &&
+                       phase.transportation_id == 6 && phase.action_cell == sailing_airship;
+            });
+        };
+        baked_route::reset_work_profile();
+        const auto start_sailing = std::chrono::steady_clock::now();
+        const auto story_foot = replay(exterior.front().goal, TargetKind::Infer, false);
+        const auto sailing_ms = std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start_sailing).count();
+        const auto search_work = baked_route::work_profile();
+        const auto story_sailing = replay(exterior.front().goal, TargetKind::Infer, true);
+        const auto& ship_phases = story_foot.path.walk_phases;
+        check(takes_off(story_foot) && ship_phases.size() == 4 &&
+              ship_phases[1].vehicle_before == route_progress::VehicleAction::WalkOn && ship_phases[1].transportation_id == 14 &&
+              ship_phases.back().vehicle_before == route_progress::VehicleAction::ConfirmLand &&
+              ship_phases.back().cells.back() == karnak_entry,
+              "Walse Storyline reaches the shore, boards the sailing airship, takes off and lands for the native foot event");
+        check(!ship_phases.empty() && std::find(ship_phases.front().cells.begin(), ship_phases.front().cells.end(),
+              Cell{1,204,84}) == ship_phases.front().cells.end(),
+              "the boarding approach avoids re-entering the Walse Meteorite");
+        check(takes_off(story_sailing) && story_sailing.path.walk_phases.front().action_before == L"take off" &&
+              story_sailing.path.walk_phases.back().cells.back() == karnak_entry,
+              "Walse Storyline starts with native takeoff when already aboard");
+        std::printf("FFV Walse sailing airship: %d steps, %.3f ms / %ls\n", story_foot.path.step_count, sailing_ms,
+                    story_foot.path.success ? story_foot.path.description.c_str() : story_foot.path.reason.c_str());
+        std::printf("  %d searches in %.3f ms, %d floods in %.3f ms\n",
+                    search_work.find_calls, search_work.find_ms, search_work.flood_calls, search_work.flood_ms);
+
+        MapGoal hangar; hangar.map_id = 1; hangar.cell = {1,205,202};
+        hangar.entity_id = 163;
+        const auto event = replay(hangar, TargetKind::Infer, false);
+        check(takes_off(event) && event.path.walk_phases.back().cells.back() == hangar.cell &&
+              event.path.walk_phases.back().manual_after,
+              "the ordinary Events route takes off and approaches the native Catapult pad aboard");
+        const auto* world = baked::submap_by_map_id(1);
+        const auto& objects = baked::grids(*world).objects;
+        const auto tule = std::find_if(objects.begin(), objects.end(), [](const auto& object) {
+            return object.type == baked::ObjType::GotoMap && object.entity_id() == 9 && object.a == 30;
+        });
+        check(tule != objects.end(), "the native Tule map exit exists");
+        if (tule != objects.end()) {
+            MapGoal town; town.map_id = 1; town.cell = {1,tule->tx,tule->ty};
+            town.entity_id = tule->entity_id();
+            const auto mapped = replay(town, TargetKind::Transition, false);
+            check(takes_off(mapped) && mapped.path.walk_phases.back().cells.back() == town.cell,
+                  "an ordinary Map Exit uses the same takeoff and lands to walk into its native entrance");
+            state.scenario[74] = 0;
+            const auto ronka_form = replay(town, TargetKind::Transition, true, 15);
+            state.scenario[74] = 1;
+            check(ronka_form.path.success && ronka_form.path.walk_phases.front().transportation_id == kFf5RonkaAirship &&
+                  std::any_of(ronka_form.path.walk_phases.begin(), ronka_form.path.walk_phases.end(), [](const auto& phase) {
+                      return phase.manual_after && phase.action_after == L"land";
+                  }),
+                  "the Ronka sailing form raises the upgraded aircraft and hands the landing choice to the player");
+        }
+        MapGoal ship; ship.map_id = 1; ship.cell = sailing_airship; ship.transportation_id = 14;
+        const auto selected_ship = replay(ship, TargetKind::Spot, false);
+        check(selected_ship.path.success && !takes_off(selected_ship) && selected_ship.path.walk_phases.size() == 2 &&
+              selected_ship.path.walk_phases.back().vehicle_before == route_progress::VehicleAction::WalkOn,
+              "direct vehicle selection still stops after boarding the sailing form");
+        check(!takes_off(replay(exterior.front().goal, TargetKind::Infer, false, 2)) &&
+              !takes_off(replay(exterior.front().goal, TargetKind::Infer, true, 15)),
+              "the regular ship and a sailing form mismatched to the current story cannot take off");
+        ExitSnapshot browsing(true, map_state::Resolver(state, fixture::records));
+        auto& browse_state = browsing.route;
+        browse_state.map_id = 1;
+        browse_state.submap = world;
+        browse_state.layer = 1;
+        browse_state.position = world_of_cell(*world, walse_arrival);
+        browse_state.vehicle = {true, 1, 1, {}};
+        browse_state.vehicles.push_back({nullptr, 2, 14, {}, world_of_cell(*world, sailing_airship)});
+        observe_walse(browse_state);
+        const auto distances = exit_distances(browsing, {
+            {world_of_cell(*world, karnak_entry), 1, 249, karnak_entry, TargetKind::Infer},
+            {world_of_cell(*world, hangar.cell), 1, 296, hangar.cell, TargetKind::Infer}
+        }, {});
+        check(distances.size() == 2 && distances[0] > 0 && distances[1] > 0,
+              "with vehicles browsing counts both the foot-only event and the airborne pad via the sailing airship");
         state.current_map_id = 249;
         state.current_area_id = 22;
         const auto arrived = exdeath_routes::route(249,{1,12,18},state,meet_cid.front().goal,meet_cid.front().kind);
@@ -1061,6 +1180,47 @@ void verify_ff5_catapult_return()
     if (upgrade) {
         mounted(*upgrade,19,{1,205,200},7,122,{1,206,200});
         mounted(*upgrade,19,{1,207,200},19,122,{1,206,200});
+    }
+    {
+        using namespace baked_nav;
+        const auto* merged = baked::submap_by_map_id(19);
+        const auto& grid = baked::grids(*merged);
+        const auto* ship = baked::transport(kFf5DivingSailingAirship);
+        const auto* air = baked::transport(ff5_sailing_airship_flight(ship->id));
+        const baked_route::Cell merged_hangar{1,206,200};
+        std::optional<baked_route::Cell> water;
+        for (int y = 195; y <= 205 && !water; ++y)
+            for (int x = 201; x <= 211 && !water; ++x)
+                if (baked::vehicle_open(grid, ship->group, x, y) && baked::vehicle_open(grid, air->group, x, y) &&
+                    baked::group_crosses(ship->group, baked::attribute(grid, x, y)) &&
+                    baked::group_crosses(air->group, baked::attribute(grid, x, y)))
+                    water = baked_route::Cell{1,x,y};
+        check(water.has_value(), "the upgraded merged-world airship has actual navigable water beside the Catapult");
+        if (water && upgrade) {
+            state.scenario[146] = 1;
+            state.current_map_id = 19;
+            RouteSnapshot snapshot(map_state::Resolver(state, fixture::records));
+            snapshot.map_id = 19;
+            snapshot.submap = merged;
+            snapshot.layer = 1;
+            snapshot.position = world_of_cell(*merged, *water);
+            snapshot.vehicle = {true, ship->id, ship->type, {}};
+            const auto targets = contacts(*upgrade, 19);
+            check(targets.size() == 1, "the merged-world test uses the native Catapult event");
+            if (targets.size() != 1) return;
+            snapshot.goal = targets.front().goal;
+            snapshot.kind = targets.front().kind;
+            const auto flight = plan_snapshot(snapshot);
+            std::printf("FFV merged sailing menu from (%d,%d): %zu phases, %ls / %ls / %ls\n",
+                        water->x, water->y, flight.path.walk_phases.size(), flight.path.description.c_str(),
+                        flight.path.error.c_str(), flight.path.reason.c_str());
+            check(flight.path.success && flight.path.walk_phases.size() == 2 &&
+                  flight.path.walk_phases.front().manual_after &&
+                  flight.path.walk_phases.front().action_after == L"take off" &&
+                  flight.path.walk_phases.back().movement_transportation_id == air->id &&
+                  flight.path.walk_phases.back().cells.back() == merged_hangar,
+                  "the merged-world takeoff pauses for the native menu and continues to the airship-only Catapult pad");
+        }
     }
 }
 

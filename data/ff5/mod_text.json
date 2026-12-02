@@ -1063,6 +1063,62 @@
     "th": "เลือกลงจอดอยู่ กดขึ้นเพื่อเลือกบินสูงขึ้น",
     "pt": "Pousar selecionado. Para cima seleciona Subir."
   },
+  "Take off": {
+    "en": "Take off",
+    "ja": "離陸する",
+    "fr": "Décoller",
+    "it": "Decolla",
+    "de": "Abheben",
+    "es": "Despegar",
+    "ko": "이륙",
+    "zht": "起飛",
+    "zhc": "起飞",
+    "ru": "Взлететь",
+    "th": "บินขึ้น",
+    "pt": "Decolar"
+  },
+  "Dive": {
+    "en": "Dive",
+    "ja": "潜航する",
+    "fr": "Plonger",
+    "it": "Immergiti",
+    "de": "Tauchen",
+    "es": "Sumergirse",
+    "ko": "잠수",
+    "zht": "下潛",
+    "zhc": "下潜",
+    "ru": "Погрузиться",
+    "th": "ดำลงใต้น้ำ",
+    "pt": "Mergulhar"
+  },
+  "Take off selected. Down selects Dive.": {
+    "en": "Take off selected. Down selects Dive.",
+    "ja": "「離陸する」を選択中。下で「潜航する」を選びます。",
+    "fr": "Décoller est sélectionné. Bas sélectionne Plonger.",
+    "it": "Decolla è selezionato. Giù seleziona Immergiti.",
+    "de": "Abheben ausgewählt. Nach unten wählt Tauchen.",
+    "es": "Despegar está seleccionado. Abajo selecciona Sumergirse.",
+    "ko": "이륙이 선택되었습니다. 아래로 잠수를 선택합니다.",
+    "zht": "已選擇起飛。按下可選擇下潛。",
+    "zhc": "已选择起飞。按下可选择下潜。",
+    "ru": "Выбран взлёт. Кнопка «Вниз» выбирает погружение.",
+    "th": "เลือกบินขึ้นอยู่ กดลงเพื่อเลือกดำลงใต้น้ำ",
+    "pt": "Decolar selecionado. Para baixo seleciona Mergulhar."
+  },
+  "Dive selected. Up selects Take off.": {
+    "en": "Dive selected. Up selects Take off.",
+    "ja": "「潜航する」を選択中。上で「離陸する」を選びます。",
+    "fr": "Plonger est sélectionné. Haut sélectionne Décoller.",
+    "it": "Immergiti è selezionato. Su seleziona Decolla.",
+    "de": "Tauchen ausgewählt. Nach oben wählt Abheben.",
+    "es": "Sumergirse está seleccionado. Arriba selecciona Despegar.",
+    "ko": "잠수가 선택되었습니다. 위로 이륙을 선택합니다.",
+    "zht": "已選擇下潛。按上可選擇起飛。",
+    "zhc": "已选择下潜。按上可选择起飞。",
+    "ru": "Выбрано погружение. Кнопка «Вверх» выбирает взлёт.",
+    "th": "เลือกดำลงใต้น้ำอยู่ กดขึ้นเพื่อเลือกบินขึ้น",
+    "pt": "Mergulhar selecionado. Para cima seleciona Decolar."
+  },
   "Board the airship.": {
     "en": "Board the airship.",
     "ja": "飛空艇に乗ります。",
@@ -2938,6 +2994,20 @@
     "ru": "Воздушный корабль",
     "th": "เรือเหาะ",
     "pt": "Navio Voador"
+  },
+  "Airship in sailing mode": {
+    "en": "Airship in sailing mode",
+    "ja": "航行中の飛空艇",
+    "fr": "Vaisseau en mode navigation",
+    "it": "Aeronave in modalità navigazione",
+    "de": "Luftschiff im Schiffsmodus",
+    "es": "Barco volador en modo navegación",
+    "ko": "항해 모드의 비공정",
+    "zht": "航行模式的飛空艇",
+    "zhc": "航行模式的飞空艇",
+    "ru": "Воздушный корабль в режиме плавания",
+    "th": "เรือเหาะในโหมดเดินเรือ",
+    "pt": "Navio voador em modo de navegação"
   },
   "Catapult Hangar": {
     "en": "Catapult Hangar",
