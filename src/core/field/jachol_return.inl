@@ -29,10 +29,19 @@ baked_route::Request movement(const baked::Submap& area, Cell start)
     return request;
 }
 
+bool library_return(const RouteSnapshot& snapshot)
+{
+    const auto& goal = snapshot.goal;
+    return goal.storyline && goal.map_id == 1 && goal.entity_id == 32 &&
+        goal.cell == Cell{1,79,119} && snapshot.kind == TargetKind::Infer &&
+        snapshot.state.scenario_value(58) == 0;
+}
+
 bool target_from_west(const RouteSnapshot& snapshot)
 {
     const auto& goal=snapshot.goal;
-    if(goal.map_id!=1||goal.storyline) return false;
+    if(goal.map_id!=1) return false;
+    if(goal.storyline) return library_return(snapshot);
     if(goal.transportation_id==5) return true;
     return snapshot.kind==TargetKind::Transition&&goal.transportation_id==0&&
         ((goal.entity_id==89&&goal.cell.x==west_door.x&&goal.cell.y==west_door.y)||
@@ -54,7 +63,15 @@ bool can_continue_from_west(RouteSnapshot& snapshot)
     }
     request.goals={{1,snapshot.goal.cell.x,snapshot.goal.cell.y}};
     request.goals_open=true;
-    return baked_route::find(request).found;
+    if (baked_route::find(request).found) return true;
+    if (!library_return(snapshot)) return false;
+    // Reuse the native vehicle phases to prove there is a usable onward
+    // route from the west arrival before sending the party through the cave.
+    request.terminal_goal = true;
+    request.allow_trap_goal = true;
+    std::vector<Phase> onward;
+    return vehicle_journey_route(*snapshot.submap, baked::grids(*snapshot.submap),
+                                 request, request.goals, onward);
 }
 
 bool publish(RouteSnapshot& snapshot, PathInfo& path, Phase phase, int next_map=0,

@@ -1,5 +1,23 @@
 # FFV Catapult clue guide
 
+## December 2 warp point after Gohn Meteorite
+
+After winning the Gohn battle and hearing Cid and Mid explain the
+intersection, the owner returned to the meteorite exterior at (12,12).
+Storyline tried to reach a world-map cell in the same request and said
+`No path` three times. The native preparation scene records bit 198 and
+returns to map 307 at PointIn 3. The southern exit takes the party back to
+world PointIn 24. The corresponding final briefings can also occur at
+Walse or Karnak. Their own world exits use PointIn 12 and 9 respectively.
+
+Storyline now gives the local World Map exit from those meteorites,
+including their connected interior rooms. On the world map the same
+objective picks Event 138 at (146,115). The game enables it after the
+full briefing and accepts an on-foot approach. The normal planner uses
+the ready vehicle observations for boarding, flight and landing, then
+walks to the actual event. That script takes the party to the second
+world and records completion there.
+
 ## December 2 the airship after a water landing
 
 The owner heard `On Ship` immediately after landing north of the Wind Drake

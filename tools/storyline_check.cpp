@@ -831,7 +831,8 @@ void verify_ff5_crescent_resume()
     for (const int receipt : {417, 418, 419, 423, 424, 425, 426, 427}) receipts[receipt] = 1;
 
     auto state = progress_at({}, 123);
-    const auto plan = [&](int map, baked_route::Cell start, int vehicle = 1) {
+    const auto plan = [&](int map, baked_route::Cell start, int vehicle = 1,
+                          std::optional<baked_route::Cell> parked = {}) {
         const auto objective = ff5_stage(receipts).objective;
         if (!objective) return exdeath_routes::Planned{};
         const auto targets = contacts(*objective, map);
@@ -840,7 +841,8 @@ void verify_ff5_crescent_resume()
         state.current_area_id = map == 123 ? 31 : (map == 129 ? 32 : 1);
         std::copy(receipts.begin(), receipts.end(), state.scenario.begin());
         const auto& target = targets.front();
-        return exdeath_routes::route(map, start, state, target.goal, target.kind, false, vehicle);
+        return exdeath_routes::route(map, start, state, target.goal, target.kind, false, vehicle,
+                                     {}, {}, {}, parked, 5);
     };
     const auto approach = ff5_stage(receipts).objective;
     check(approach && approach->map == 129 && approach->contacts[0] == 96,
@@ -870,6 +872,11 @@ void verify_ff5_crescent_resume()
         flight.path.reason.c_str(), flight.path.error.c_str());
     check(library && library->map == 1 && library->contacts[0] == 32 && flight.path.success,
           "the mounted return leads to the world entrance that triggers the Library scene");
+    const auto board = plan(1, {1,216,202}, 1, baked_route::Cell{1,212,209});
+    check(board.path.success && std::any_of(board.path.walk_phases.begin(), board.path.walk_phases.end(), [](const auto& phase) {
+        return phase.vehicle_before == route_progress::VehicleAction::ConfirmBoard && phase.transportation_id == 5;
+    }) && board.path.walk_phases.back().cells.back() == baked_route::Cell{1,79,119},
+          "the return from Crescent uses the observed parked Black Chocobo and reaches the native Library entrance");
 
     receipts[58] = 1;
     receipts[415] = receipts[364] = 0;
@@ -1222,6 +1229,69 @@ void verify_ff5_catapult_return()
                   "the merged-world takeoff pauses for the native menu and continues to the airship-only Catapult pad");
         }
     }
+}
+
+void verify_ff5_meteorite_departure()
+{
+    Ff5Receipts receipts{};
+    std::fill_n(receipts.begin(), 83, 1);
+    receipts[198] = 1; // The native briefing enables the world warp.
+    const auto objective = ff5_stage(receipts).objective;
+    check(objective && objective->map == 1 && objective->contacts[0] == 138,
+          "finishing the meteorite briefing advances to the native warp point");
+    if (!objective) return;
+    using Cell = baked_route::Cell;
+    auto state = progress_at({}, 307);
+    std::copy(receipts.begin(), receipts.end(), state.scenario.begin());
+    state.scenario[990] = state.scenario[991] = state.scenario[992] = 1;
+    state.scenario[993] = state.scenario[994] = state.scenario[995] = 1;
+    state.current_area_id = 35;
+    const auto exterior = contacts(*objective, 307);
+    const auto deeper = contacts(*objective, 308);
+    check(exterior.size() == 1 && exterior.front().goal.map_id == 307 && exterior.front().goal.entity_id == 1 &&
+          exterior.front().kind == TargetKind::Transition && deeper.size() == 1 && deeper.front().goal.map_id == 307,
+          "after the Gohn boss, Storyline selects the world exit from either Gohn layer");
+    if (!exterior.empty()) {
+        const auto& target = exterior.front();
+        const auto exit = exdeath_routes::route(307, {1,12,12}, state, target.goal, target.kind);
+        check(exit.path.success && !exit.path.walk_phases.empty() &&
+              exit.path.walk_phases.back().cells.back() == Cell{1,12,19},
+              "the logged post-briefing position reaches the southern World Map exit");
+        if (!deeper.empty()) {
+            state.current_map_id = 308;
+            const auto interior = exdeath_routes::route(308, {1,12,16}, state, target.goal, target.kind);
+            check(interior.path.success && interior.path.next_map_id == 307,
+                  "from the first interior, travel out through the meteorite exterior");
+        }
+    }
+    for (const auto [map, id] : {std::pair{244,2}, std::pair{249,1}}) {
+        const auto target = contacts(*objective, map);
+        check(target.size() == 1 && target.front().goal.map_id == map && target.front().goal.entity_id == id &&
+              target.front().kind == TargetKind::Transition,
+              "the other two meteorites also select their own world exit if the final briefing ran there");
+    }
+    const auto world = contacts(*objective, 1);
+    check(world.size() == 1 && world.front().goal.entity_id == 138 && world.front().goal.cell == Cell{1,146,115} &&
+          world.front().kind == TargetKind::Infer,
+          "on the world map the guide targets the actual foot-only event");
+    if (world.empty()) return;
+    state.current_map_id = state.current_area_id = 1;
+    const auto& warp = world.front();
+    const auto* surface = baked::submap_by_map_id(1);
+    auto resolver = map_state::Resolver(state, fixture::records);
+    const auto* arrival = baked_nav::point_in(*surface, 24, resolver);
+    check(arrival != nullptr, "the native Gohn exit returns at its actual World Map arrival");
+    if (!arrival) return;
+    const Cell gohn_exit{1,arrival->tx,arrival->ty}, parked_airship{1,62,158};
+    const auto route = exdeath_routes::route(1, gohn_exit, state, warp.goal, warp.kind,
+                                             false, 1, {}, {}, {}, parked_airship, 6);
+    if (!route.path.success)
+        std::printf("Gohn departure world: %ls / %ls\n", route.path.error.c_str(), route.path.reason.c_str());
+    check(route.path.success && std::any_of(route.path.walk_phases.begin(), route.path.walk_phases.end(), [](const auto& phase) {
+        return phase.vehicle_before == route_progress::VehicleAction::ConfirmBoard && phase.transportation_id == 6;
+    }) && route.path.walk_phases.back().movement_transportation_id == 0 &&
+          route.path.walk_phases.back().cells.back() == warp.goal.cell,
+          "the party boards the observed airship after leaving Gohn, lands, and enters the world warp on foot");
 }
 
 void verify_ff5_ronka_assault()
@@ -1580,6 +1650,7 @@ int verify_ff5()
     verify_ff5_karnak_resume();
     verify_ff5_crescent_resume();
     verify_ff5_catapult_return();
+    verify_ff5_meteorite_departure();
     verify_ff5_ronka_assault();
     verify_ff5_ronka_floor_routes();
     Ff5Receipts fleet;

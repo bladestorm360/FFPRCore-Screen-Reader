@@ -1,5 +1,17 @@
 # Jachol Cave — source/focused/documentation Closed
 
+## December 2 Storyline return to the Library
+
+The owner requested the Library directions from the isolated first-world
+landing at (84,176). The old route said `Requires vehicle` while the Black
+Chocobo appeared beyond the barrier. The Library's receipt-58 objective now
+uses the verified B2 and B1 return when an onward trip from (76,178) can
+be proved. The onward check uses the Library's own foot-only world contact
+and can board the observed Black Chocobo, fly, and land on suitable
+terrain. An unreachable craft cannot trigger the cave detour. The
+existing switch stances and native transitions carry the same objective
+through the cave. The route still tries a direct trip first.
+
 ## December 1 return from B2
 
 The owner's log places the B2 wall climb at first-world PointIn 27,

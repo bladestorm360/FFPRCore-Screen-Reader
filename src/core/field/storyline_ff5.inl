@@ -137,7 +137,7 @@ constexpr std::array kFirstWorld{
     ff5_contact(80, L"Clear the monster from the Karnak meteorite", 247, 11, Type::Entity),
     ff5_contact(81, L"Meet Cid and Mid at the last meteorite", 307, 26),
     ff5_event(82, L"Clear the last meteorite", 309, 3),
-    ff5_warp(83, L"Follow Galuf to the second world", 1, 138)
+    ff5_event(83, L"Follow Galuf to the second world", 1, 138)
 };
 constexpr std::array kSecondWorld{
     ff5_spot(84, L"Use a tent or cottage on the island", 12, {1,206,110}),

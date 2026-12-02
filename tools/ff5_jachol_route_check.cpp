@@ -20,7 +20,8 @@ Planned route(map_state::Flags f,Cell at,int map,int id,std::optional<Cell> movi
  Planned p;std::thread t([&]{p=plan_snapshot(s);});t.join();std::printf("Jachol %d from%d,%d,%d ->%d/%d live%d success%d next%d %s %s\n",f.current_map_id,at.layer,at.x,at.y,map,id,moving.has_value(),p.path.success,p.path.next_map_id,text::to_utf8(p.path.reason).c_str(),text::to_utf8(p.path.full_description).c_str());return p;
 }
 ff5::library::Plan advice(const map_state::Flags& f,Cell at,bool fresh=true,bool hidden=false){ff5::jachol::Snapshot s;s.map=f.current_map_id;s.flags=f;s.player=at;s.locale=L"en";s.fresh=fresh;s.skull_hidden=hidden;s.chest_door_hidden=door_open;return ff5::jachol::plan(s,fixture::guide_recipes);}
-Planned escape_plan(map_state::Flags flags, int map, Cell start, const MapGoal& goal, TargetKind kind)
+Planned escape_plan(map_state::Flags flags, int map, Cell start, const MapGoal& goal, TargetKind kind,
+                    bool parked_bird = true)
 {
  flags.current_map_id=map;
  flags.current_area_id=map==1?1:map==112?30:78;
@@ -30,10 +31,11 @@ Planned escape_plan(map_state::Flags flags, int map, Cell start, const MapGoal& 
  snapshot.layer=start.layer;
  snapshot.position=world_of_cell(*snapshot.submap,start);
  snapshot.vehicle={true,1,baked::transport(1)->type,{}};
+ snapshot.vehicle_shortcuts=goal.storyline;
  snapshot.goal=goal;
  snapshot.kind=kind;
  snapshot.locale=L"en";
- if(map==1) snapshot.vehicles.push_back({nullptr,10,5,{},world_of_cell(*snapshot.submap,{1,99,192})});
+ if(map==1&&parked_bird) snapshot.vehicles.push_back({nullptr,10,5,{},world_of_cell(*snapshot.submap,{1,99,192})});
  obstacles(snapshot);
  Planned result;
  std::thread worker([&]{result=plan_snapshot(snapshot);});
@@ -140,6 +142,36 @@ void verify_escape(map_state::Flags flags)
   check(endpoint(west_exit,{1,12,9})&&west_exit.path.next_map_id==1&&west_exit.pending.incoming_transition&&
         west_exit.pending.incoming_transition->arrival==Cell{1,76,178},"the cave route uses the west world arrival");
  }
+ // The owner's world-map failure occurred on the isolated east landing.
+ // The modeled parking cell is the same verified west-side forest used above.
+ flags.scenario[47]=flags.scenario[56]=flags.scenario[364]=flags.scenario[415]=1;
+ const auto* library_contact=baked_by_entity_id(baked::grids(*baked::submap_by_map_id(1)),
+     32,baked::ObjType::Event,{1,79,119});
+ check(library_contact!=nullptr,"the actual Library world return contact exists");
+ if(!library_contact)return;
+ MapGoal library{1,{1,79,119},false,{},0,32,baked::object_identifier(*library_contact)};
+ library.storyline=true;
+ library.allow_world_transit=true;
+ const auto start=escape_plan(flags,1,{1,84,176},library,TargetKind::Infer);
+ check(endpoint(start,{1,84,175})&&start.path.next_map_id==285,
+       "after the B2 climb, Storyline uses the cave return if the Black Chocobo is reachable from the west");
+ const auto stairs_to_library=escape_plan(flags,285,entry(285,1),library,TargetKind::Infer);
+ check(endpoint(stairs_to_library,{1,40,55})&&stairs_to_library.path.next_map_id==284,
+       "the Library objective follows the native staircase back to B1");
+ const auto switch_to_library=escape_plan(flags,284,entry(284,2),library,TargetKind::Infer);
+ check(endpoint(switch_to_library,{1,17,18})&&switch_to_library.path.walk_phases.back().manual_after,
+       "the Library route gives the B1 switch as its next action");
+ const auto west_to_library=escape_plan(flags,284,{1,13,10},library,TargetKind::Infer);
+ check(endpoint(west_to_library,{1,12,9})&&west_to_library.path.next_map_id==1&&
+       west_to_library.pending.incoming_transition&&west_to_library.pending.incoming_transition->arrival==Cell{1,76,178},
+       "the Library route leaves B1 at the verified western landfall");
+ const auto fly=escape_plan(flags,1,{1,76,178},library,TargetKind::Infer);
+ check(endpoint(fly,{1,79,119})&&std::any_of(fly.path.walk_phases.begin(),fly.path.walk_phases.end(),[](const auto& phase) {
+   return phase.vehicle_before==route_progress::VehicleAction::ConfirmBoard&&phase.transportation_id==5;
+ }),"on the west the route boards the Black Chocobo and lands for the Library scene");
+ const auto without_bird=escape_plan(flags,1,{1,84,176},library,TargetKind::Infer,false);
+ check(!without_bird.path.success||without_bird.path.next_map_id!=285,
+       "without a proved onward trip, Storyline does not send the party into the Jachol return loop");
 }
 bool journey(map_state::Flags& f,Cell& at,int expected,std::optional<Cell> skull={}){
  const auto p=advice(f,at);if(p.unknown||p.targets.empty())return false;

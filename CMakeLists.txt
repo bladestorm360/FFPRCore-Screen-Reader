@@ -103,7 +103,14 @@ if(FFPR_COMPLETE_MAP_CATALOGS)
     if(NOT FFPR_MAP_CHECK STREQUAL "0")
         message(FATAL_ERROR "Ctrl+M map description catalogs failed coverage validation.")
     endif()
-    target_compile_definitions(ffpr_core PRIVATE FFPR_COMPLETE_MAP_CATALOGS)
+    # Only these files read the catalog gate. A data release need not
+    # recompile unrelated field, battle and menu sources.
+    set_property(SOURCE
+        src/core/field/map_descriptions.cpp
+        src/core/input/input_manager.cpp
+        src/core/modtext.cpp
+        src/core/ui/mod_menu.cpp
+        APPEND PROPERTY COMPILE_DEFINITIONS FFPR_COMPLETE_MAP_CATALOGS)
 endif()
 file(GLOB FFPR_SOUNDS CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/data/sounds/*.wav")
 foreach(s ${FFPR_SOUNDS})

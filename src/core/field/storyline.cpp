@@ -242,6 +242,20 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
             next.object_type = Type::Event;
         }
     }
+    if (next.id == ff5_id(83)) {
+        // Any of these three meteorites can finish the native preparation
+        // scene. Leave by its real exterior door to recapture the parked
+        // craft on the world map before approaching the foot-only warp.
+        int exit = -1;
+        if (origin_map >= 244 && origin_map <= 246) { next.map = 244; exit = 2; }
+        else if (origin_map >= 247 && origin_map <= 249) { next.map = 249; exit = 1; }
+        else if (origin_map >= 307 && origin_map <= 309) { next.map = 307; exit = 1; }
+        if (exit >= 0) {
+            next.contacts = {exit, -1, -1};
+            next.kind = Kind::Transition;
+            next.object_type = Type::GotoMap;
+        }
+    }
     // The fortress airship uses a scripted dismount at the door. Route to
     // that step contact first. Once inside, normal foot routing takes over.
     if ((next.id == ff5_id(73) || next.id == ff5_id(74)) && origin_map == 299) {
