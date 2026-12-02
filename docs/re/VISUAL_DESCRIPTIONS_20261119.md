@@ -95,7 +95,7 @@ FFVI also has English drafts for all 631 identities. They cover the towns,
 the Phantom Train, the Floating Continent, Zozo, the Phoenix Cave,
 Dreamscape rooms, Kefka's Tower, and the remaining distinct maps.
 Identical prose is used only where the reviewed rooms share its visible
-features. The checker confirms 2,380 drafted identities and 1,410 in all 12
+features. The checker confirms 2,380 drafted identities and 1,450 in all 12
 languages. FFI's 120 map entries and two world landmark states pass assembly
 and round-trip validation. All 338 FFII entries also pass assembly
 and round-trip validation across the 12 languages. This includes the
@@ -124,10 +124,11 @@ The recent FFIII–FFVI batches add 91 localized rooms with
 previously verified identical layouts, including tower sections and machinery
 rooms. Each group shares the exact visual paragraph already reviewed in English.
 Gohn, the Catapult Living Quarters and hangar, and the outer Ronka layout
-and gangway now have all 12 locales. FFV has 240 fully localized maps, including Istory, Crescent, Lix, Moore,
+and gangway now have all 12 locales. FFV has 280 fully localized maps, including Istory, Crescent, Lix, Moore,
 Tule, Carwen, the Town of Walse, Castle Walse, the sunken Tower of Walse,
 Castle Tycoon, Karnak and its castle, Jachol, the Black Chocobo Forest,
-Moogle Village, Regole, and the first Surgate Castle maps.
+Moogle Village, Regole, Surgate Castle, Quelb, Castle of Bal, Phantom Village,
+the Tycoon Meteorite and the first cave floors.
 It includes the distinct later views of Paloom and Poft, the Altair and
 Gatrea interiors, and Castle Fynn. The exact installed message
 names were checked for Onrac, Lufenia and Mirage Tower in FFI, and for ten FFII
