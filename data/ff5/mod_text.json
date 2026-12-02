@@ -1063,6 +1063,20 @@
     "th": "ปืนใหญ่สีเทาเหล็กขนาดมหึมาที่มีแต้มสีส้มยกตัวขึ้นมาจากใจกลางป้อมปราการ",
     "pt": "Um canhão enorme cinza-aço, com detalhes alaranjados, sobe do centro da fortaleza."
   },
+  "Ronka King Tycoon walks away cue": {
+    "en": "Lenna jerks sideways as King Tycoon heads up the aisle between the stone figures.",
+    "ja": "レナがはっと横に飛びのく。タイクーン王は石像の間の通路を奥へと進む。",
+    "fr": "Lenna sursaute de côté tandis que le roi de Tycoon remonte l'allée entre les statues de pierre.",
+    "it": "Lenna scatta di lato mentre re Tycoon risale il corridoio tra le figure di pietra.",
+    "de": "Lenna zuckt zur Seite, als König Tycoon den Gang zwischen den Steinfiguren hinaufgeht.",
+    "es": "Lenna se aparta de golpe mientras el rey Tycoon avanza por el pasillo entre las figuras de piedra.",
+    "ko": "레나가 움찔하며 옆으로 물러섭니다. 타이쿤 왕은 석상 사이 통로를 따라 안쪽으로 향합니다.",
+    "zht": "蕾娜猛地往旁邊一閃。泰空王沿著石像之間的走道往深處走去。",
+    "zhc": "蕾娜猛地往旁边一闪。泰空王沿着石像之间的走道往深处走去。",
+    "ru": "Ленна резко отшатывается в сторону, а король Тайкун идёт по проходу между каменными фигурами.",
+    "th": "เลนนาสะดุ้งผละไปด้านข้าง ขณะที่พระราชาไทคูนเดินลึกเข้าไปตามทางระหว่างรูปสลักหิน",
+    "pt": "Lenna dá um salto para o lado enquanto o rei Tycoon segue pelo corredor entre as figuras de pedra."
+  },
   "Defeat the Ronka launchers": {
     "en": "Defeat the Ronka launchers",
     "ja": "ロンカ遺跡の砲台を倒す",

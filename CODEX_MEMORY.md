@@ -1,5 +1,11 @@
 # Native FFPR durable memory
 
+**December 2 FFV King Tycoon at Ronka.** The caption after the king's
+taunt describes Lenna's startled sidestep and the king walking up the
+aisle. Both King Tycoon room layouts and all twelve locales are covered.
+The caption stays in the Ctrl+M description queue.
+[Scene evidence](docs/re/VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#december-2-ffv-king-tycoon-leaves-the-ronka-chamber).
+
 **December 2 FFV Archeoaevis.** The first three defense shifts share the same
 gold and olive sprite. The existing boss observer queues a phase cue after
 each exact replacement draws. The three swaps and all twelve locales are

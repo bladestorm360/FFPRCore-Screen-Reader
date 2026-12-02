@@ -1,5 +1,21 @@
 # Opening and prologue visual actions
 
+## December 2 FFV King Tycoon leaves the Ronka chamber
+
+The player's FFV log places the king's taunt at 826326.546 and Lenna's
+next line at 826340.250. Both Ronka room layouts, maps 305 and 647, use
+the same continuation after the taunt in `sc_e_0074_1`. Lenna jolts to the
+side in her Surprise pose. The king takes one step aside and then walks
+up the aisle between the stone figures. The party starts to follow.
+
+The caption speaks on the king's longer walk at instruction 65. The
+existing motion cue requires the visible king sprite, actor 1 with
+field art `mo_ff5_v004_c01`, and a changed position. The two installed
+layouts and all 12 locales passed the asset and text check. The offline
+replay covers the first step, actual movement, drawing and one caption
+per event in both layouts. The caption stays in the Ctrl+M delivery
+queue. Evidence is in `build_check/ff5-ronka-tycoon-20261202`.
+
 ## December 1 FFV Ronka cannon reveal
 
 The owner’s log identifies Bartz’s “So much for their defenses!” and

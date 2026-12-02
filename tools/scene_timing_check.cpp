@@ -500,6 +500,36 @@ int main()
     tick();
     expect(spoken_cues.size() == before_ronka + 2, "the return to the fortress does not replay the reveal");
 
+    scene = L"sc_e_0074_1";
+    puppet.id = 1;
+    displayed_art = L"mo_ff5_v004_c01";
+    for (const int floor : {305, 647}) {
+        const auto before = spoken_cues.size();
+        ++generation;
+        map_id = floor;
+        puppet.pc = 64;
+        first = true;
+        motion<CueTrigger::Move, native_move>(&puppet, nullptr);
+        tick();
+        expect(spoken_cues.size() == before, "Tycoon's first step leaves the longer walk cue pending");
+        puppet.pc = 65;
+        first = true;
+        drawn = false;
+        motion<CueTrigger::Move, native_move>(&puppet, nullptr);
+        tick();
+        expect(spoken_cues.size() == before, "the king must actually move before his walk cue");
+        effect.position.y += 1;
+        tick();
+        expect(spoken_cues.size() == before, "an undrawn Tycoon sprite cannot trigger the cue");
+        drawn = true;
+        tick();
+        first = true;
+        motion<CueTrigger::Move, native_move>(&puppet, nullptr);
+        tick();
+        expect(spoken_cues.size() == before + 1 && spoken_cues.back() == L"Ronka King Tycoon walks away cue",
+               "both Ronka layouts narrate the visible walk once after the taunt");
+    }
+
     std::printf("Scene presentation phases: %d failures\n", failures);
     return failures ? 1 : 0;
 }
