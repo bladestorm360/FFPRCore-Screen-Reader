@@ -576,12 +576,43 @@ extra shore tile. The follower emits ordinary input for WalkOn/WalkOff boundarie
 walk_edge retains native collision and checks the baked ride/foot/landing rules.
 No world/transform/mechanics or grid writes occur.
 
-Explicit boarding/landing queues one native Confirm frame; FF6 plane/special-plane
-landing uses Back. Input manager and listener routes receive the same pulse. Obsolete
-or unsafe requests release it; the confirmed native transportation id and input-ready
-controller own continuation, with a bounded 10-second failed-action wait. Automatic
-vehicle transitions tolerate native input handoff and verify the resulting mode before
-continuing. On-foot/owned automatic-content modes are valid walking continuations.
+Explicit boarding and landing use the ready field's current world action binding.
+Input manager and listener routes receive the same single-frame edge. Obsolete
+or unsafe requests release it. The confirmed native transportation id and input-ready
+controller own continuation, with a bounded 10-second failed-action wait. On-foot and
+owned automatic-content modes are valid walking continuations.
+
+### December 2 world action order
+
+The native FieldMap player update checks its world action before the movement
+observer in all six installed games. In FFV those calls are at 0x3808B0 and
+0x3808CB. A successful world command skips that movement observation.
+Previously an action queued during the movement observation was available
+after the world action's poll and expired before that poll ran again.
+The FFV Ground Bird controller selects the native AirShip input format.
+The default field format uses Action, and the AirShip format uses Cancel.
+This separately explains why a simulated Confirm could miss a Black
+Chocobo landing. The original gameplay log cannot attribute the successful
+button inputs that followed the reported autowalk stops.
+
+Autowalk releases steering on the settled stance and offers one edge
+for the next complete input frame. It checks the same map, tile, source
+vehicle, ready controller and the live `FieldMap.keyWorldAction` when
+the edge is requested. Boarding resumes only after the planned native
+model appears. Landing resumes after the native walking mode is ready.
+Manual input, mod menus, party changes, battle and map transitions retire
+an obsolete edge. A declined handoff releases control and reports that
+the vehicle action did not complete. Observation does not run in the
+native loading window.
+
+FFV destination routes and direct Black Chocobo selection issue this same
+world action. The planner's FFIII and FFVI parked deck boundaries still
+stop for the player's input. Native shore movement owns walk-on and walk-off
+ships. The FFIII Enterprise conversions, FFIV hovercraft and airship,
+FFV sailing airship takeoff and ordinary mounts, and FFVI flight landing
+use the native binding when their established route emits a world action.
+FFV's native vehicle choices and the FFIV cargo actions still stop at their
+existing manual boundaries.
 
 FF6 FieldPlayerKeyAirshipController.LateUpdateObserveInput 0x5F3FD0 uses its cardinal
 branch when isDownPageUp or both isDownShiftDown/isDownShiftUp are set. OnKey(2/3)

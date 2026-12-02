@@ -28,6 +28,17 @@ boards a parked airship, lands, and reaches Event 138 on foot. The fix
 passes the 156-objective FFV suite and is included in the verified
 [local description delivery](VISUAL_DESCRIPTIONS_20261119.md#december-2-verified-local-delivery).
 
+### Directions after boarding
+
+The follow-up log shows that newly requested directions aboard the
+airship at (62,158) dropped the landing and walking phases, then said
+`Already here` over the warp. The player landed at (145,115) and
+walked east to trigger the scene. Event 138 now uses the mounted-to-foot
+planner for both Storyline and Events. This forces a separate legal
+landing and a final walking leg even when the request starts directly
+above the event at (146,115). Normal coordinate-only waypoints keep their
+own entry rules.
+
 ## December 2 the airship after a water landing
 
 The owner heard `On Ship` immediately after landing north of the Wind Drake

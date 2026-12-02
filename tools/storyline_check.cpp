@@ -1294,6 +1294,24 @@ void verify_ff5_meteorite_departure()
     }) && route.path.walk_phases.back().movement_transportation_id == 0 &&
           route.path.walk_phases.back().cells.back() == warp.goal.cell,
           "the party boards the observed airship after leaving Gohn, lands, and enters the world warp on foot");
+    for (const Cell aboard : {parked_airship, Cell{1,147,115}, warp.goal.cell}) {
+        const auto flight = exdeath_routes::route(1, aboard, state, warp.goal, warp.kind, false, 6);
+        check(flight.path.success && flight.path.walk_phases.size() >= 2 &&
+              flight.path.walk_phases.back().vehicle_before == route_progress::VehicleAction::ConfirmLand &&
+              flight.path.walk_phases.back().action_cell != warp.goal.cell &&
+              flight.path.walk_phases.back().movement_transportation_id == 0 &&
+              flight.path.walk_phases.back().cells.size() >= 2 &&
+              flight.path.walk_phases.back().cells.back() == warp.goal.cell,
+              "fresh directions aboard, including directly above the warp, land separately and walk onto Event138");
+    }
+    const auto foot = exdeath_routes::route(1, {1,145,115}, state, warp.goal, warp.kind);
+    std::printf("Gohn warp on foot: %d steps, %ls / %ls\n",
+                foot.path.step_count, foot.path.description.c_str(), foot.path.error.c_str());
+    check(foot.path.success && foot.path.step_count == 1 && !foot.path.walk_phases.empty() &&
+          foot.path.walk_phases.front().cells.front() == Cell{1,145,115} &&
+          foot.path.walk_phases.back().cells.back() == warp.goal.cell &&
+          foot.path.description.starts_with(L"1 East"),
+          "the logged successful landing west of the trigger has a one-step walking approach");
 }
 
 void verify_ff5_ronka_assault()

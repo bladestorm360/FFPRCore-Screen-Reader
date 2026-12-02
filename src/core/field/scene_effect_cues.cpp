@@ -23,8 +23,9 @@ ref::Class kFirePuppet{"Last.Interpreter.Instructions", "Puppet", game::kFF5};
 ref::Method mSetPos{kFirePuppet, "SetPos", 1}, mMove{kFirePuppet, "Move", 1}, mCueAnim{kFirePuppet, "CueAnim", 1};
 ref::Class kFlightPuppet{"Last.Interpreter.Instructions", "Puppet", game::kFF2 | game::kFF4};
 ref::Method mMoveBirdView{kFlightPuppet, "MoveBirdView", 1};
-ref::Class kFader{"Last.Interpreter.Instructions", "External.Fader", game::kFF4};
+ref::Class kFader{"Last.Interpreter.Instructions", "External.Fader", game::kFF4 | game::kFF5};
 ref::Method mColorFade{kFader, "ColorFade", 1};
+ref::Method mFadeIn{kFader, "FadeIn", 1};
 ref::Class kFf5Misc{"Last.Interpreter.Instructions", "External.Misc", game::kFF5};
 ref::Method mShake{kFf5Misc, "Shake", 1};
 ref::Class kCore{"Last.Interpreter", "Core"}, kPuppetCore{"Last.Interpreter", "PuppetCore"};
@@ -42,7 +43,7 @@ ref::Method mParticleCount{kParticle, "get_particleCount", 0};
 ref::Class kTileAnim{"Last.Entity.Field", "FieldTileAnimRegionEntity", game::kFF5};
 ref::Method mTileAnimFrame{kTileAnim, "GetElapsedFrame", 0};
 
-enum class CueTrigger { PlayAnim, Show, MoveBirdView, ColorFade, SetPos, Move, CueAnim, Shake };
+enum class CueTrigger { PlayAnim, Show, MoveBirdView, ColorFade, SetPos, Move, CueAnim, Shake, FadeIn };
 enum class CueEvidence { Draw, TileFrame, NativeStart };
 struct Cue {
     game::Id title;
@@ -233,7 +234,25 @@ constexpr std::array cues{
     Cue{game::Id::FF5, 583, 13, 41, L"sc_e_0075_11", L"Ronka meteorite departure cue"},
     Cue{game::Id::FF5, 1, 162, 33, L"sc_e_0066_1", L"Catapult hatch opens cue", CueTrigger::PlayAnim, L"mo_ff5_b052_c00"},
     Cue{game::Id::FF5, 1, 500, 51, L"sc_e_0066_1", L"Catapult airship launch cue", CueTrigger::PlayAnim, L"mo_ff5_v004_c00"},
+    Cue{game::Id::FF5, 584, 0, 7, L"sc_e_0084_1", L"Warp clearing reveal cue", CueTrigger::FadeIn},
+    Cue{game::Id::FF5, 584, 2, 145, L"sc_e_0084_1", L"Warp Faris farewell cue", CueTrigger::PlayAnim, L"mo_ff5_p004_c00"},
     Cue{game::Id::FF5, 584, 16, 187, L"sc_e_0084_1", L"Meteor journey light cue"},
+    Cue{game::Id::FF5, 583, 18, 106, L"sc_e_0084_2", L"Warp passage sparks cue"},
+    Cue{game::Id::FF5, 12, 0, 7, L"sc_e_0084_3", L"Warp new world flyover cue", CueTrigger::FadeIn},
+    Cue{game::Id::FF5, 612, 0, 4, L"sc_e_0084_4", L"Warp island reveal cue", CueTrigger::FadeIn},
+    Cue{game::Id::FF5, 612, -1, 132, L"sc_e_0084_4", L"Warp party looks around cue", CueTrigger::Move, L"mo_ff5_p001_c00"},
+    Cue{game::Id::FF5, 583, 17, 46, L"sc_e_0372_3", L"Galuf sees floating image cue", CueTrigger::Show, L"mo_ff5_b087_c00", {}, 0, 1.5},
+    Cue{game::Id::FF5, 583, 5, 75, L"sc_e_0372_3", L"Exdeath appears with captives cue", CueTrigger::PlayAnim, L"mo_ff5_n001_c00"},
+    Cue{game::Id::FF5, 320, 64, 141, L"sc_e_0372_6", L"Galuf wind drake takeoff cue", CueTrigger::PlayAnim, L"mo_ff5_n042_c00"},
+    Cue{game::Id::FF5, 320, 59, 183, L"sc_e_0372_6", L"Galuf mounts wind drake cue", CueTrigger::PlayAnim, L"mo_ff5_p003_c00"},
+    Cue{game::Id::FF5, 320, 60, 219, L"sc_e_0372_6", L"Krile waves to Galuf cue", CueTrigger::PlayAnim, L"mo_ff5_p005_c00"},
+    Cue{game::Id::FF5, 12, 0, 4, L"sc_e_0372_7", L"Galuf wind drake world flight cue", CueTrigger::FadeIn},
+    Cue{game::Id::FF5, 587, 34, 49, L"sc_e_0372_8", L"Galuf wind drake close flight cue", CueTrigger::PlayAnim, L"mo_ff5_n042_c00"},
+    Cue{game::Id::FF5, 320, -3, 58, L"sc_e_0089", L"Big Bridge party runs cue", CueTrigger::Move, L"mo_ff5_p003_c00"},
+    Cue{game::Id::FF5, 12, 700, 27, L"sc_e_0089_1", L"Big Bridge barrier lights cue", CueTrigger::PlayAnim, {}, {}, 0, 2.0},
+    Cue{game::Id::FF5, 320, -3, 130, L"sc_e_0089_2", L"Big Bridge barrier hurls party cue", CueTrigger::CueAnim, L"mo_ff5_p003_c00", L"kickl_00"},
+    Cue{game::Id::FF5, 320, 38, 195, L"sc_e_0089_2", L"Big Bridge Krile searches cue", CueTrigger::Show, L"mo_ff5_p005_c00"},
+    Cue{game::Id::FF5, 588, -4, 112, L"sc_e_0089_3", L"Gloceana party landing cue", CueTrigger::CueAnim, L"mo_ff5_p004_c00", L"downr_00"},
     Cue{game::Id::FF5, 136, 31, 43, L"sc_e_0094", L"Moogle village scatters cue", CueTrigger::PlayAnim, L"mo_ff5_n119_c00"},
     Cue{game::Id::FF5, 19, 809, 29, L"sc_e_0137_2", L"Merged world water cue"},
     Cue{game::Id::FF5, 19, 400, 55, L"sc_e_0137_4", L"Merged world Bahamut cue", CueTrigger::Show, L"mo_ff5_n045_c00"},
@@ -268,6 +287,7 @@ using SceneCommand = int (*)(void*, const void*);
 SceneCommand native_play = nullptr, native_show = nullptr, native_move_bird_view = nullptr, native_color_fade = nullptr;
 SceneCommand native_set_pos = nullptr, native_move = nullptr, native_cue_anim = nullptr;
 SceneCommand native_shake = nullptr;
+SceneCommand native_fade_in = nullptr;
 uint64_t last_generation = 0;
 std::array<bool, cues.size()> queued{};
 
@@ -344,7 +364,8 @@ void schedule_scene_cue(size_t index, int core_index, uint64_t generation, unity
 
 size_t current_cue(void* core, CueTrigger trigger, int& core_index, uint64_t& generation)
 {
-    const bool main_command = trigger == CueTrigger::ColorFade || trigger == CueTrigger::Shake;
+    const bool main_command = trigger == CueTrigger::ColorFade || trigger == CueTrigger::Shake ||
+        trigger == CueTrigger::FadeIn;
     core_index = ref::rd<int>(core, fCoreId);
     if (main_command ? core_index != 0 : core_index < 1 || core_index > 32) return cues.size();
     const int actor = main_command ? 0 : ref::rd<int>(core, fActorId);
@@ -464,6 +485,35 @@ int color_fade(void* core, const void* method)
     return result;
 }
 
+int fade_in(void* core, const void* method)
+{
+    size_t index = cues.size();
+    int core_index = 0;
+    uint64_t generation = 0;
+    if (frame::on_main_thread()) hooks::guarded("SceneEffects.FadeInBefore", [&] {
+        index = current_cue(core, CueTrigger::FadeIn, core_index, generation);
+    });
+    const int result = native_fade_in(core, method);
+    if (index != cues.size()) hooks::guarded("SceneEffects.FadeInAfter", [&] {
+        if (system::field_event_generation() != generation) return;
+        queued[index] = true;
+        const double deadline = frame::now() + 3.0;
+        // This main-core cue describes the shot revealed by the fade. The
+        // continuance is bounded and keeps no native objects across frames.
+        frame::every_frame([index, generation, deadline] {
+            if (system::field_event_generation() != generation || frame::now() > deadline ||
+                !ui::prefs::visual_descriptions_enabled()) return false;
+            if (fieldnav::map_transition::is_screen_fading()) return true;
+            auto* interpreter = running_scene();
+            const auto& row = cues[index];
+            if (interpreter && ::field::current_map_id() == row.map &&
+                ref::rd_str_bounded(interpreter, fScript, 48) == row.script) say(T(row.text), false);
+            return false;
+        }, "SceneEffects.FadeIn", 240);
+    });
+    return result;
+}
+
 int shake(void* core, const void* method)
 {
     size_t index = cues.size();
@@ -555,6 +605,7 @@ int install_effect_cues()
     if (hooks::attach(mMoveBirdView, &move_bird_view, &native_move_bird_view)) ++count;
     if (hooks::attach(mColorFade, &color_fade, &native_color_fade)) ++count;
     if (game::is(game::Id::FF5)) {
+        if (hooks::attach(mFadeIn, &fade_in, &native_fade_in)) ++count;
         if (hooks::attach(mSetPos, &motion<CueTrigger::SetPos, native_set_pos>, &native_set_pos)) ++count;
         if (hooks::attach(mMove, &motion<CueTrigger::Move, native_move>, &native_move)) ++count;
         if (hooks::attach(mCueAnim, &cue_anim, &native_cue_anim)) ++count;

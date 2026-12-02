@@ -251,7 +251,7 @@ void check_effect_cues()
     put(effect, "particleArray", &particles);
     battle_interpreter = &interpreter;
     native_play = native_show = native_move_bird_view = native_color_fade = native_animation;
-    native_move = native_set_pos = native_shake = native_animation;
+    native_move = native_set_pos = native_shake = native_fade_in = native_animation;
     int expected_native_plays = original_plays;
     for (const auto& cue : cues) {
         current_game = cue.title;
@@ -261,10 +261,11 @@ void check_effect_cues()
         const bool is_sprite = !cue.art.empty();
         const bool is_color = cue.trigger == CueTrigger::ColorFade;
         const bool is_shake = cue.trigger == CueTrigger::Shake;
+        const bool is_fade_in = cue.trigger == CueTrigger::FadeIn;
         const bool tile_frame = cue.evidence == CueEvidence::TileFrame;
         const bool native_start = cue.evidence == CueEvidence::NativeStart;
         const bool immediate = is_color || is_shake || tile_frame;
-        expected_native_plays += native_start ? 6 : immediate ? 7 : 8;
+        expected_native_plays += native_start || is_fade_in ? 6 : immediate ? 7 : 8;
         auto dispatch = play_anim;
         if (cue.trigger == CueTrigger::Show) dispatch = show;
         if (cue.trigger == CueTrigger::MoveBirdView) dispatch = move_bird_view;
@@ -276,7 +277,9 @@ void check_effect_cues()
         }
         if (is_color) dispatch = color_fade;
         if (is_shake) dispatch = shake;
-        put(core, "<coreID>k__BackingField", reinterpret_cast<void*>((is_color || is_shake) ? uintptr_t{0} : uintptr_t{1}));
+        if (is_fade_in) dispatch = fade_in;
+        put(core, "<coreID>k__BackingField",
+            reinterpret_cast<void*>((is_color || is_shake || is_fade_in) ? uintptr_t{0} : uintptr_t{1}));
         put(core, "<entity>k__BackingField", tile_frame ? &tile_region : is_sprite ? &card : &effect);
         put(core, "<entityID>k__BackingField", reinterpret_cast<void*>(static_cast<uintptr_t>(cue.actor)));
         ++event_generation;
@@ -297,6 +300,20 @@ void check_effect_cues()
         dispatch(&core, nullptr);
         require(!observation && spoken.empty(), "another instruction on the same actor is silent");
         --instruction;
+        if (is_fade_in) {
+            fading = true;
+            dispatch(&core, nullptr);
+            require(observation && render_budget == 240 && observation() && spoken.empty(),
+                    "a scene reveal waits while the native fade covers the shot");
+            fading = false;
+            require(!observation() && spoken == cue.text && !speech_interrupted,
+                    "the revealed shot queues one exact description");
+            observation = {};
+            spoken.clear();
+            dispatch(&core, nullptr);
+            require(!observation && spoken.empty(), "repeated fade clocks cannot claim the same cue");
+            continue;
+        }
         if (native_start) {
             dispatch(&core, nullptr);
             require(!observation, "A verified native start has no per-frame renderer scan");
@@ -346,6 +363,10 @@ void check_effect_cues()
         require(observation() && spoken.empty(), "faded footage is silent");
         fading = false;
         if (is_sprite) {
+            if (cue.trigger == CueTrigger::Move || cue.trigger == CueTrigger::SetPos) {
+                require(observation() && spoken.empty(), "a drawn sprite waits for native displacement");
+                card.position.x += 1;
+            }
             card_texture.value = L"sactx-64x64-Uncompressed-MO_FF1_E000_C00-12345678";
             require(observation() && spoken.empty(), "a different card atlas is silent");
             std::wstring art(cue.art);
@@ -905,6 +926,17 @@ int main()
     const std::string ff5_bytes{std::istreambuf_iterator<char>(ff5_appearances), {}};
     require(json::parse(ff5_bytes, fixture_appearances), "load the shipped FFV party speaker bindings");
     current_game = game::Id::FF5;
+    current_map = 320;
+    battle_script.value = L"sc_e_0372_6";
+    id.value = L"E0372_05_320_a_03";
+    put(property, "entityId", reinterpret_cast<void*>(58));
+    texture.value = L"sactx-64x64-Uncompressed-MO_FF5_N101_C01-12345678";
+    renderer.visible = true;
+    require(read() && spoken == L"Field appearance mo_ff5_n101_c01",
+            "the wind drake release page describes the drawn front soldier's red armor");
+    put(property, "entityId", reinterpret_cast<void*>(57));
+    require(!read(), "a soldier in the rear rank does not replace the foreground speaker");
+    renderer.visible = false;
     current_map = 251;
     battle_script.value = L"sc_e_0053_1";
     id.value = L"E0053_01_251_a_02";

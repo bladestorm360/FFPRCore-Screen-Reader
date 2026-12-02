@@ -5292,18 +5292,18 @@
     "th": "สัตว์ร่างล่ำหมอบ หัวแหลมมีเขา แบมือให้เห็นกรงเล็บทั้งสองข้าง และชูปีกเรียวยาวสองข้าง ผิวสีเขียว ปีกสีเทา"
   },
   "Enemy appearance mn_ff5_139_c00": {
-    "en": "It shows a stocky armored man in a wide stance with exposed face, gold and steel shoulder guards, a horned helmet, red waist cloth and weapons at his sides.",
-    "ja": "がっしりした鎧の男が大股に構える。顔を出し、金と鋼の肩甲、角兜と赤い腰布を着け、脇に武器がある。",
-    "fr": "Un homme trapu en armure, campé sur ses jambes écartées, au visage découvert et au casque cornu. Il porte des épaulières d'or et d'acier, un tissu rouge à la taille et des armes sur les côtés.",
-    "zht": "披甲矮壯男子寬站，臉外露，帶金與鋼色肩甲、帶角盔、紅腰布及兩側武器。",
-    "zhc": "披甲矮壮男子宽站，脸外露，带金与钢色肩甲、带角盔、红腰布及两侧武器。",
-    "es": "Hombre recio con armadura y pies separados, rostro al descubierto, hombreras de oro y acero, casco con cuernos y tela roja a la cintura. Lleva armas a los lados.",
-    "pt": "Homem robusto de armadura e pés afastados, rosto descoberto, ombreiras em ouro e aço, elmo com chifres e tecido vermelho na cintura. Carrega armas dos lados.",
-    "it": "Uomo robusto in armatura a piedi divaricati, con volto scoperto, spallacci oro e acciaio, elmo cornuto e stoffa rossa in vita. Porta armi ai lati.",
-    "de": "Kräftiger gerüsteter Mann mit gespreizten Füßen, freiem Gesicht, goldenen und stählernen Schulterplatten, gehörntem Helm und rotem Stoff an der Taille. Er trägt seitlich Waffen.",
-    "ru": "Крепкий мужчина в доспехах стоит, расставив ноги, с открытым лицом, золотыми и стальными наплечниками, рогатым шлемом и красной тканью на поясе. По бокам оружие.",
-    "ko": "다부진 남자가 갑옷을 입고 발을 벌렸다. 얼굴이 드러나고 금색과 강철 어깨판, 뿔 달린 투구, 붉은 허리천을 착용했다. 양옆에 무기를 찼다.",
-    "th": "ชายร่างกำยำสวมเกราะยืนแยกเท้า เปิดใบหน้า เกราะไหล่สีทองและเหล็ก หมวกมีเขา ผ้าคาดเอวแดง และอาวุธอยู่ข้างตัว"
+    "en": "A stocky armored man stands with his feet wide apart. His face is exposed beneath a horned helmet, with gold and steel shoulder guards and a red cloth at his waist. A curved blue-white blade tops the long polearm slung across his back. A smaller pale, axe-like blade sticks up beside it.",
+    "ja": "がっしりした鎧の男が足を大きく開いて立つ。角兜から顔をのぞかせ、金と鋼の肩甲と赤い腰布を着けている。背に斜めに負った長柄武器の先には青白い湾曲した刃があり、その隣に斧に似た小さな白っぽい刃が突き出ている。",
+    "fr": "Un homme trapu en armure se tient les jambes écartées. Son visage est découvert sous un casque cornu. Il porte des épaulières d'or et d'acier et un tissu rouge à la taille. Une longue arme d'hast à lame incurvée bleu et blanc barre son dos. Une lame plus petite et pâle, en forme de hache, dépasse à côté.",
+    "zht": "披甲的矮壯男子雙腳分開站立。帶角的頭盔露出他的臉，肩上有金與鋼色的護甲，腰間繫著紅布。他背上斜背著一把長柄武器，頂端是藍白色的彎刃，旁邊還露出一片較小的淺色斧形刃。",
+    "zhc": "披甲的矮壮男子双脚分开站立。带角的头盔露出他的脸，肩上有金与钢色的护甲，腰间系着红布。他背上斜背着一把长柄武器，顶端是蓝白色的弯刃，旁边还露出一片较小的浅色斧形刃。",
+    "es": "Un hombre fornido con armadura se planta con las piernas separadas. Lleva el rostro descubierto bajo un casco con cuernos, hombreras de oro y acero y tela roja en la cintura. Una larga arma de asta con hoja curva azul y blanca cruza su espalda. A su lado sobresale una hoja menor y pálida, parecida a la de un hacha.",
+    "pt": "Um homem robusto de armadura fica de pernas afastadas. Seu rosto aparece sob um elmo com chifres. Ele usa ombreiras de ouro e aço e um pano vermelho na cintura. Uma longa arma de haste com lâmina curva azul e branca cruza suas costas. Ao lado dela sobressai uma lâmina menor e clara, parecida com a de um machado.",
+    "it": "Un uomo robusto in armatura sta a gambe larghe. Ha il volto scoperto sotto un elmo cornuto, spallacci d'oro e acciaio e un panno rosso in vita. Sulla schiena porta una lunga arma inastata con una lama curva bianca e azzurra. Accanto spunta una lama più piccola e chiara, simile a quella di un'ascia.",
+    "de": "Ein stämmiger Mann in Rüstung steht breitbeinig da. Unter dem gehörnten Helm ist sein Gesicht frei. Er trägt goldene und stählerne Schulterplatten und ein rotes Hüfttuch. Quer über dem Rücken trägt er eine lange Stangenwaffe mit gebogener blauweißer Klinge. Daneben ragt eine kleinere, helle, axtähnliche Klinge hervor.",
+    "ru": "Коренастый мужчина в доспехах стоит, широко расставив ноги. Под рогатым шлемом видно лицо. На плечах золотые и стальные наплечники, на поясе красная ткань. За спиной у него длинное древковое оружие с изогнутым бело-голубым лезвием. Рядом выступает меньшее светлое лезвие, похожее на топор.",
+    "ko": "다부진 남자가 갑옷을 입고 두 발을 넓게 벌려 섰습니다. 뿔 달린 투구 아래로 얼굴이 보이고, 금빛과 강철 어깨 보호대와 붉은 허리천을 착용했습니다. 등에는 청백색으로 휜 날이 달린 긴 장병기를 비스듬히 멨습니다. 그 옆으로 도끼날을 닮은 작은 옅은색 날이 솟아 있습니다.",
+    "th": "ชายร่างกำยำสวมเกราะยืนแยกเท้ากว้าง ใบหน้าโผล่พ้นหมวกเกราะมีเขา สวมเกราะไหล่สีทองกับสีเหล็กและผ้าสีแดงที่เอว อาวุธด้ามยาวพาดเฉียงอยู่บนหลัง ปลายเป็นใบมีดโค้งสีฟ้าขาว ข้างกันมีใบมีดสีอ่อนขนาดเล็กคล้ายคมขวานโผล่ขึ้นมา"
   },
   "Enemy appearance mn_ff5_140_c00": {
     "en": "It spreads multiple arms with curved blades around the same gold-orange layered armor, with a long decorated sword angled across the front.",
@@ -12037,7 +12037,8 @@
       },
       "sc_e_0372_6": {
         "E0372_05_320_a_01": 59,
-        "E0372_05_320_a_02": 59
+        "E0372_05_320_a_02": 59,
+        "E0372_05_320_a_03": 58
       },
       "sc_e_0087_1": {
         "E0087_00_320_a_02": 59

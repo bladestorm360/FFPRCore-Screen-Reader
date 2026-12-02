@@ -6,6 +6,60 @@ original field-script reconciliation is preserved as historical evidence.
 The next major-scene narration audit is deferred until usage resets.
 [Audit scope and completion criteria](VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#next-audit-after-usage-resets).
 
+## December 2 FFV warp and Galuf’s flight
+
+The native warp chain `sc_e_0084_1` through `sc_e_0084_4` begins
+in the rocky grass clearing, follows the brightness and the party’s
+disappearance through the warp, and continues through the aerial view
+and the landing on the island. Bartz and Lenna’s last movement before
+message `E0084_00_310_a_11` owns the cue immediately before Bartz speaks.
+The rendered clearing and island backgrounds supplied the terrain details.
+
+The lensed scene on map 583 shows a floating circular image and the
+captives before Exdeath’s threat. `sc_e_0372_3` displays the circle at
+command 46 and flashes the placed Exdeath actor at 75. The wind drake
+release on map 320 uses `sc_e_0372_6` for takeoff, Galuf’s jump, and
+Krile’s wave. The world-map shot in `sc_e_0372_7` and the closer
+flight in `sc_e_0372_8` have their own cues.
+
+The main-core reveal cue follows the native FFV FadeIn command. It waits
+for the overlay to clear while the matching field event remains active.
+Actor cues continue to require a drawn sprite or live particle evidence.
+This delivery also corrects the native FFV ColorFade attachment used
+by the earlier Ronka chamber cues.
+
+On the bridge, the visible foreground soldier in the supplied image is
+actor 58. The exact native page `E0372_05_320_a_03` binds it to the red
+armor appearance `mo_ff5_n101_c01` for the existing I command.
+Other dialogue and hidden actors leave that binding inactive.
+
+Gilgamesh’s first battle sprite `mn_ff5_139_c00` shows a long polearm
+slung across his back. Its curved blue-white blade rises above his
+shoulder and its shaft extends past his hip. A smaller pale blade with
+an axe-like hook rises next to it. The localized appearance now names
+those visible shapes in place of the old generic weapon wording.
+
+### Big Bridge and Gloceana
+
+After Krile’s warning, `sc_e_0089` starts Galuf’s run at command
+58. The World 2 continuation displays the actual barrier emitter,
+and the return to the bridge uses the red and white flashes and
+Galuf’s displaced pose. A later shot shows Krile on the empty bridge.
+The transfer to map 588 shows two white flashes followed by all four
+characters tumbling into a grassy hollow beside a rocky ledge. Faris’s
+drawn landing pose at command 112 precedes her first page.
+
+The December 2 follow-up passed the focused Storyline, browse,
+autowalk, scene timing, and dialogue appearance checks. The FFV catalog
+contains all 604 expected appearance keys in all 12 languages. The final
+DLL, SHA-256 `3a89bb54d47bb91cbf219143f508fab72878b6171397667fdf8579e7bfd592cb`,
+was installed and hash-verified in all six Steam games. The smoke host
+verified all 47 exports and Defender reported zero detection events across
+the 22 exact payload files. The installer verified 138 protected file states.
+Local evidence is in `build_check/ffpr-vehicle-warp-bridge-20261202/`.
+The mod was verified offline and at installation. Live cue timing and
+automatic handoffs still await gameplay confirmation.
+
 ## Ctrl+M map descriptions
 
 Ctrl+M reads an on-demand description of the full current map in FF1–FFVI.

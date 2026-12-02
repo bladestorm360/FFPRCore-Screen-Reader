@@ -31,6 +31,7 @@ void* dispatched_candidate=nullptr;
 bool confirm_starts_event=false;
 uint64_t tick=10; double seconds=1;
 bool ready=true, focus=true, menu=false, manual=false, edge_open=true;
+int cancel_key=0;
 bool automatic_readout=false, transition_blocked=false, pose_ready=true;
 int pose_reads=0, obstacle_queries=0;
 unity::Vec3 attempted_destination{};
@@ -151,7 +152,7 @@ void* Method::ptr(){std::string n=name;if(n=="get_IsMoving")return reinterpret_c
  if(n=="TakeAction")return reinterpret_cast<void*>(&fixture::take_action);
  return nullptr;}
 il2cpp::Method* Method::get(){return reinterpret_cast<il2cpp::Method*>(ptr());}
-std::wstring rd_str(void*,Field&){return L"Action";}
+std::wstring rd_str(void* key,Field&){return key==&fixture::cancel_key?L"Cancel":L"Action";}
 std::wstring str(void* name){return static_cast<fixture::ScriptName*>(name)->text;}
 void call_failed_note(const char*){std::abort();}
 }
@@ -192,6 +193,7 @@ void define(const char*, std::function<bool()>) {}
 bool is(const char* name) {
     const std::string_view key = name;
     if (key == "GameStatePatches.IsFieldNavigationReady") return fixture::ready;
+    if (key == "GameStatePatches.IsInputTransitionBlocked") return fixture::transition_blocked;
     if (key == "ControllerRouter.IsFieldActive") return fixture::ready;
     if (key == "MoveStateHelper.IsOnFoot") return fixture::vehicle.type==1;
     return key == "NavigationTargetTracker.IsEntity" && fixture::selected_target.valid;
@@ -215,6 +217,11 @@ bool input_transition_blocked(){return fixture::transition_blocked;}
 }
 namespace field::cache {void*get(ref::Class&t){return std::string(t.name)=="FieldMap"?&fixture::map:&fixture::controller;}void*get_or_refresh(ref::Class&t){return get(t);} }
 namespace field {
+std::optional<VehicleWorldKey> vehicle_world_key()
+{
+    const bool flight_profile = fixture::controller.mode == 3 || fixture::controller.airship;
+    return flight_profile ? VehicleWorldKey::Back : VehicleWorldKey::Confirm;
+}
 namespace baked {
 const Submap* submap_by_map_id(int id) { static const Submap map{}; return id==101 ? &map : nullptr; }
 std::wstring name_of(const Submap&) { return L"DoorFloor"; }
@@ -1137,20 +1144,151 @@ template<class Expect> void check_route_refresh(Expect expect)
     expect(readout::current(ordinary),"stopping a guide preserves a later ordinary directions request");
 }
 
+template<class Expect> void check_ff5_vehicle_handoffs(Expect expect)
+{
+    namespace walk = ffpr::fieldnav::autowalk;
+    const walk::Cell park{1,36,38}, flight_tile{1,36,39}, landing{1,36,40}, istory{1,36,41};
+    const field::VehicleState foot{true,1,1,L""}, bird{true,5,10,L""};
+    fixture::game = game::Id::FF5;
+    walk::g_key_bird.hooked = true;
+    fixture::cell = park;
+    fixture::vehicle = foot;
+    const auto axis = [] { return walk::d_InputAxis(nullptr, nullptr); };
+    const auto world_action = [] {
+        const auto key = field::vehicle_world_key() == field::VehicleWorldKey::Back ? &fixture::cancel_key : nullptr;
+        return input::d_listener_down(nullptr, key, 3, false, false, nullptr);
+    };
+    const auto next_frame = [] { fixture::step(); walk::input_updated(); };
+    walk::Phase approach, fly, continue_on_foot;
+    approach.cells = {park};
+    fly.cells = {park, flight_tile, landing};
+    fly.action_before = L"board the Black Chocobo";
+    fly.action_cell = park;
+    fly.vehicle_before = walk::VehicleAction::ConfirmBoard;
+    fly.transportation_id = 5;
+    continue_on_foot.cells = {landing, istory};
+    continue_on_foot.action_before = L"land";
+    continue_on_foot.action_cell = landing;
+    continue_on_foot.vehicle_before = walk::VehicleAction::ConfirmLand;
+    continue_on_foot.transportation_id = 5;
+    field::PathInfo path;
+    path.success = path.wraps = true;
+    path.map_width = path.map_height = 256;
+    path.walk_phases = {approach, fly, continue_on_foot};
+
+    walk::start(path);
+    fixture::player.moving = true;
+    expect(!world_action() && !axis().y, "Black Chocobo boarding waits while the native player is still moving");
+    fixture::player.moving = false;
+    next_frame();
+    expect(!world_action() && !axis().y && !world_action(), "world action runs before the board stance is armed");
+    next_frame();
+    expect(world_action(), "action-first world input sees the Black Chocobo boarding edge");
+    // A successful WorldActionCommand can skip the axis for the entire frame.
+    fixture::transition_blocked = true;
+    fixture::ready = fixture::controller.enabled = false;
+    next_frame();
+    expect(!world_action() && !axis().y && walk::active(), "native boarding owns its transition and keeps the route pending");
+    fixture::transition_blocked = false;
+    fixture::ready = fixture::controller.enabled = true;
+    fixture::controller.mode = 3;
+    fixture::vehicle = bird;
+    next_frame();
+    expect(!world_action() && axis().x != 0.f && walk::active(),
+        "the native Black Chocobo mode starts turning toward the flight leg");
+    fixture::field_controller.angle = 180;
+    next_frame();
+    expect(axis().y == 1.f, "the Black Chocobo moves forward when facing the planned southbound leg");
+    fixture::cell = flight_tile;
+    next_frame();
+    expect(!world_action() && axis().y == 1.f, "the flight continues through the planned tile");
+    fixture::cell = landing;
+    next_frame();
+    expect(!world_action() && !axis().y && !world_action(), "Istory grassland is reached before a single complete-frame landing edge");
+    next_frame();
+    expect(!input::d_GetKeyDown(nullptr, 0, nullptr) && world_action(),
+        "the flying Black Chocobo uses the native Back binding instead of the walking Confirm binding");
+    next_frame();
+    expect(!world_action() && !axis().y, "an outstanding landing never repeats Confirm or moves while still aboard");
+    fixture::vehicle = foot;
+    fixture::controller.mode = 0;
+    next_frame();
+    expect(axis().y == -1.f && walk::active(), "the confirmed native walking mode continues toward Istory");
+    fixture::cell = istory;
+    next_frame();
+    axis();
+    expect(!walk::active(), "the destination walk completes after boarding, flight and landing");
+
+    field::baked_nav::MapGoal direct_goal{1,park,false,{},5};
+    path.walk_phases = {approach, fly};
+    path.walk_phases.back().cells = {park};
+    fixture::cell = park;
+    walk::start(path, &direct_goal);
+    next_frame();
+    expect(!world_action() && !axis().y && walk::active(), "direct selection already on the mount still arms autowalk");
+    next_frame();
+    expect(world_action(), "directly selected Black Chocobo receives the native Confirm");
+    fixture::controller.mode = 3;
+    fixture::vehicle = bird;
+    next_frame();
+    axis();
+    expect(!walk::active() && !world_action(), "direct selection completes only after the native Black Chocobo mode");
+
+    fixture::controller.mode = 0;
+    fixture::vehicle = foot;
+    walk::start(path, &direct_goal);
+    axis();
+    fixture::manual = true;
+    next_frame();
+    fixture::manual = false;
+    expect(!walk::active() && !world_action(), "real manual input cancels a queued vehicle key before the world reads it");
+    walk::start(path, &direct_goal);
+    axis();
+    fixture::cell = flight_tile;
+    next_frame();
+    expect(!world_action(), "moving away from the verified action tile drops the queued vehicle key");
+    walk::cancel();
+
+    path.walk_phases = {continue_on_foot};
+    fixture::cell = landing;
+    fixture::controller.mode = 3;
+    fixture::vehicle = bird;
+    walk::start(path);
+    axis();
+    next_frame();
+    expect(world_action(), "the declined-landing case dispatches the correct native edge once");
+    fixture::vehicle = {true,7,10,L""};
+    next_frame();
+    expect(!world_action() && !axis().y && walk::active(), "a different riding mode is not a successful dismount");
+    fixture::seconds += walk::kVehicleHandoffSeconds;
+    next_frame();
+    expect(!walk::active() && !world_action() &&
+        fixture::spoken.back() == L"Autowalk stopped. The vehicle action did not complete.",
+        "a declined landing times out with a specific message and releases input");
+    fixture::cell = {1,1,1};
+    fixture::game = game::Id::FF1;
+    fixture::controller.mode = 0;
+    fixture::field_controller.angle = 0;
+    fixture::vehicle = foot;
+}
+
 int main(){
  namespace a=ffpr::fieldnav::autowalk;int failures=0;auto expect=[&](bool b,const char*s){if(!b){++failures;std::printf("FAIL %s\n",s);}};
  a::install();
  fixture::controller.player=&fixture::player;fixture::map.controller=&fixture::field_controller;a::g_hooked=true;a::o_InputAxis=&fixture::native_axis;a::o_airship_update=&fixture::flight;
  input::o_GetKeyDown=input::o_GetKey=input::o_GetKeyUp=&fixture::native_key;input::o_listener_down=&fixture::listener;
+ check_ff5_vehicle_handoffs(expect);
  field::PathInfo p;p.success=true;p.map_width=p.map_height=8;
  a::Phase walk;walk.cells={{1,1,1}};a::Phase fly;fly.cells={{1,2,1},{1,3,1},{1,4,1}};fly.action_before=L"board";fly.vehicle_before=a::VehicleAction::ConfirmBoard;fly.transportation_id=3;fly.vehicle_direction=1;fly.action_cell=a::Cell{1,1,1};
  a::Phase land;land.cells={{1,4,1},{1,4,2}};land.action_before=L"land";land.vehicle_before=a::VehicleAction::ConfirmLand;land.transportation_id=3;land.action_cell=a::Cell{1,4,1};p.walk_phases={walk,fly,land};
- a::start(p);expect(a::active(),"valid route starts");auto axis=a::d_InputAxis(nullptr,nullptr);expect(axis.x==0&&axis.y==0&&input::d_GetKeyDown(nullptr,0,nullptr),"planned boarding queues native confirm without movement");
+ a::start(p);expect(a::active(),"valid route starts");auto axis=a::d_InputAxis(nullptr,nullptr);expect(axis.x==0&&axis.y==0&&!input::d_GetKeyDown(nullptr,0,nullptr),"axis-first producer arms without moving or issuing a partial-frame Confirm");
+ fixture::step();a::d_InputAxis(nullptr,nullptr);expect(input::d_GetKeyDown(nullptr,0,nullptr),"axis-first consumer sees Confirm on the next complete frame");
  expect(!input::d_GetKeyDown(nullptr,1,nullptr)&&input::d_listener_down(nullptr,nullptr,3,false,false,nullptr),"one pulse reaches manager and listener only for correct action");
  fixture::step();fixture::ready=false;fixture::controller.enabled=false;a::input_updated();expect(a::active()&&a::d_InputAxis(nullptr,nullptr).x==0,"boarding animation releases movement and preserves route");
  fixture::ready=true;fixture::controller.enabled=true;fixture::vehicle={true,3,3,L""};fixture::cell={1,2,1};fixture::step();axis=a::d_InputAxis(nullptr,nullptr);expect(axis.x==1&&a::active(),"matching boarded owner resumes riding leg");
  fixture::player.moving=true;expect(a::d_InputAxis(nullptr,nullptr).x==0,"native in-progress movement cannot advance route");fixture::player.moving=false;fixture::cell={1,3,1};fixture::step();expect(a::d_InputAxis(nullptr,nullptr).x==1,"next completed tile advances route");
- fixture::cell={1,4,1};fixture::step();a::d_InputAxis(nullptr,nullptr);expect(input::d_GetKeyDown(nullptr,0,nullptr),"landing uses native confirm");fixture::vehicle={true,1,1,L""};fixture::step();axis=a::d_InputAxis(nullptr,nullptr);expect(axis.y==-1&&a::active(),"native walking state resumes last leg");
+ fixture::cell={1,4,1};fixture::step();a::d_InputAxis(nullptr,nullptr);
+ fixture::step();expect(input::d_GetKeyDown(nullptr,0,nullptr),"landing uses native confirm");fixture::vehicle={true,1,1,L""};fixture::step();axis=a::d_InputAxis(nullptr,nullptr);expect(axis.y==-1&&a::active(),"native walking state resumes last leg");
  fixture::cell={1,4,2};fixture::step();a::d_InputAxis(nullptr,nullptr);expect(!a::active()&&!a::virtual_key(0),"arrival releases all synthetic input");
  for(int game_number:{3,6}) {
   fixture::game=static_cast<game::Id>(game_number);fixture::cell={1,1,1};fixture::vehicle={true,1,1,L""};
@@ -1160,7 +1298,8 @@ int main(){
  fixture::game=game::Id::FF6;fixture::controller.airship=true;fixture::vehicle={true,3,3,L""};fixture::cell={1,2,1};fixture::field_controller.angle=90;fly.action_before.clear();fly.vehicle_before=a::VehicleAction::None;land.vehicle_before=a::VehicleAction::BackLand;p.walk_phases={fly,land};a::start(p);
  axis=a::d_InputAxis(nullptr,nullptr);expect(std::fabs(axis.x)<.00001&&std::fabs(axis.y+1)<.00001,"FF6 native camera rotation receives inverse-transformed cardinal axis");a::d_airship_update(&fixture::controller,nullptr);expect(fixture::shoulders&&!fixture::controller.up&&!fixture::controller.down,"FF6 holds both native shoulder inputs during flight and restores them afterwards");
  fixture::controller.up=true;a::d_airship_update(&fixture::controller,nullptr);expect(fixture::controller.up&&!fixture::controller.down,"native pre-existing shoulder hold survives synthetic flight");fixture::controller.up=false;
- fixture::cell={1,3,1};fixture::step();a::d_InputAxis(nullptr,nullptr);fixture::cell={1,4,1};fixture::step();a::d_InputAxis(nullptr,nullptr);expect(input::d_GetKeyDown(nullptr,1,nullptr)&&!input::d_GetKeyDown(nullptr,0,nullptr),"FF6 lands with Back rather than Confirm");
+ fixture::cell={1,3,1};fixture::step();a::d_InputAxis(nullptr,nullptr);fixture::cell={1,4,1};fixture::step();a::d_InputAxis(nullptr,nullptr);
+ fixture::step();expect(input::d_GetKeyDown(nullptr,1,nullptr)&&!input::d_GetKeyDown(nullptr,0,nullptr),"FF6 lands with Back rather than Confirm");
  a::cancel();fixture::cell={1,2,1};fixture::controller.cached={.75f,.75f};
  a::Phase corner;corner.cells={{1,2,1},{1,3,1},{1,3,2}};p.walk_phases={corner};a::start(p);fixture::step();a::d_airship_update(&fixture::controller,nullptr);
  expect(std::fabs(fixture::moved.x-1)<.00001&&std::fabs(fixture::moved.y)<.00001,"flight movement consumes current route axis rather than prior stored input");

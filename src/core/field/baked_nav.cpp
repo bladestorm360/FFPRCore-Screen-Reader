@@ -1194,10 +1194,14 @@ void world_mode(baked_route::Request& req)
 }
 
 // Ordinary entries, interactions and ground landmarks require a foot approach. Vehicle
-// pads, reviewed ship scenes, arbitrary spots and step events keep their own rules.
+// pads, reviewed ship scenes, arbitrary spots and other step events keep their own rules.
 bool mounted_foot_target(const baked_route::Request& req, const Cell& target, TargetKind kind, bool face) {
     if(!req.submap||!req.submap->world||req.vehicle_group<=0)return false;
     if(kind==TargetKind::GroundSpot)return true;
+    // After the meteorite briefing, World 1 Event138 transfers the party only
+    // on foot. A flight to its coordinates cannot complete the destination.
+    if(game::is(game::Id::FF5) && req.submap->first_map_id==1 &&
+       target==Cell{1,146,115} && (kind==TargetKind::Infer || kind==TargetKind::Transition))return true;
     if(baked_route::native_ground_entry(req.vehicle_type))return false;
     // An explicitly selected parked Ship needs its real boarding shore. Merely
     // hovering over its water tile cannot complete a pickup from the Airship.
@@ -3561,12 +3565,26 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
                 });
                 const auto vehicle_name = planning_vehicle_name(parked_model->id, parked_model->type,
                     vehicle == observed.end() ? std::wstring{} : vehicle->message_id);
-                describe_boarding(phase, g, phase.cells.back(), target, vehicle_name.empty() ? T(L"Vehicle") : vehicle_name);
-                phase.action_after = std::move(phase.action_before);
-                phase.action_before.clear();
-                phase.arrival_direction = phase.vehicle_direction;
-                phase.manual_after = true;
-                std::vector<Phase> phases{std::move(phase)};
+                const auto& name = vehicle_name.empty() ? T(L"Vehicle") : vehicle_name;
+                std::vector<Phase> phases;
+                if (game::is(game::Id::FF5) && parked_model->id == kFf5BlackChocobo) {
+                    // A selected Black Chocobo uses the same native handoff as
+                    // a destination route, including when already on its tile.
+                    Phase aboard;
+                    aboard.cells = {target};
+                    aboard.transportation_id = aboard.movement_transportation_id = parked_model->id;
+                    aboard.vehicle_before = route_progress::VehicleAction::ConfirmBoard;
+                    describe_boarding(aboard, g, phase.cells.back(), target, name);
+                    phases.push_back(std::move(phase));
+                    phases.push_back(std::move(aboard));
+                } else {
+                    describe_boarding(phase, g, phase.cells.back(), target, name);
+                    phase.action_after = std::move(phase.action_before);
+                    phase.action_before.clear();
+                    phase.arrival_direction = phase.vehicle_direction;
+                    phase.manual_after = true;
+                    phases.push_back(std::move(phase));
+                }
                 set_active(map_id, target, map_id, phases, 0);
                 fill_result(*sm, phases, out);
                 annotate_events(phases);

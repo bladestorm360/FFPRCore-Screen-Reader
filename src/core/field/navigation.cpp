@@ -44,6 +44,8 @@ std::vector<int> g_auto_groups;
 int g_auto_map = 0;
 ref::Field fPlayerMoveState{r::kFieldPlayer, "moveState"};
 ref::Method mCurrentVehicleMap{r::kTransportationInfo,"get_StayMapId",0};
+ref::Class kInputValue{"System.Input", "InputValue"};
+ref::Field fWorldAction{r::kFieldMap, "keyWorldAction"}, fWorldActionName{kInputValue, "Name"};
 ref::Class kPlayerSprite{"Last.Entity.Field","FieldSpriteEntity"};
 ref::Field fPlayerAsset{kPlayerSprite,"<AssetStructure>k__BackingField"};
 ref::Field fVehicleAsset{r::kTransportationInfo,"<Structure>k__BackingField"};
@@ -214,6 +216,17 @@ void* map_handle()
 {
     void* pc = player_controller();
     return pc ? ref::rd<void*>(pc, r::fMapHandle) : nullptr;
+}
+
+std::optional<VehicleWorldKey> vehicle_world_key()
+{
+    auto* map = cache::get(r::kFieldMap);
+    auto* key = map ? ref::rd<void*>(map, fWorldAction) : nullptr;
+    if (!key) return {};
+    const auto name = ref::rd_str_bounded(key, fWorldActionName, 6);
+    if (name == L"Action") return VehicleWorldKey::Confirm;
+    if (name == L"Cancel") return VehicleWorldKey::Back;
+    return {};
 }
 
 unity::Vec3 player_position()

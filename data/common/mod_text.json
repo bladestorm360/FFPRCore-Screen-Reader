@@ -16463,6 +16463,20 @@
     "th": "คืนค่าการกำหนดปุ่มคีย์บอร์ดและคอนโทรลเลอร์ทั้งหมดของม็อด โดยไม่เปลี่ยนการตั้งค่าอื่น",
     "pt": "Restaura todas as associações de teclado e controle do mod sem alterar outras preferências."
   },
+  "Autowalk stopped. The vehicle action did not complete.": {
+    "en": "Autowalk stopped. The vehicle action did not complete.",
+    "ja": "オートウォークを停止しました。乗り物の操作が完了しませんでした。",
+    "fr": "L’automarche s’est arrêtée. La manœuvre du véhicule n’a pas abouti.",
+    "it": "L’autopercorso si è fermato. La manovra del veicolo non è stata completata.",
+    "de": "Der Autowalk wurde gestoppt. Das Fahrzeugmanöver wurde nicht abgeschlossen.",
+    "es": "Se detuvo el autodesplazamiento. La maniobra del vehículo no se completó.",
+    "ko": "자동 이동이 중지되었습니다. 탈것 조작이 완료되지 않았습니다.",
+    "zht": "自動行走已停止。載具操作未完成。",
+    "zhc": "自动行走已停止。载具操作未完成。",
+    "ru": "Автоматическое движение остановлено. Действие с транспортом не завершено.",
+    "th": "หยุดเดินอัตโนมัติ การควบคุมยานพาหนะไม่สำเร็จ",
+    "pt": "A caminhada automática foi interrompida. A manobra do veículo não foi concluída."
+  },
   "Autowalk is waiting for player input.": {
     "en": "Autowalk is waiting for player input.",
     "ja": "オートウォークはプレイヤー入力を待っています。",

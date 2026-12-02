@@ -1,12 +1,22 @@
 # Native FFPR durable memory
 
+**December 2 FFV warp and Galuf scenes.** The World 1 warp remains a
+walking event after an airborne directions request. The FFV follow-up
+adds the warp and island arrival, the Exdeath warning, the bridge wind
+drake release, the flight, and the soldier’s I appearance binding.
+The shared vehicle handoff reads the live field action binding and offers
+one input edge on the next complete frame. FFV’s Black Chocobo uses the
+same handoff for a destination route and direct selection.
+[Warp route](docs/re/FF5_CATAPULT_20261101.md#directions-after-boarding)
+[Scenes](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-2-ffv-warp-and-galufs-flight)
+[Native handoff](docs/re/AUTOWALK.md#december-2-world-action-order).
+
 **December 2 six-game description delivery.** Ctrl+M now reads all 2,380
 map descriptions in 12 languages across the six Steam installations.
 The same checked build includes the requested FFV scenes, the active
 ally status corrections, and the Storyline routes after Gohn Meteorite
 and back to the Library of the Ancients. The Catalog, input, scene,
-battle status, Storyline and Jachol checks pass. Resume the queued
-vehicle autowalk handoff check.
+battle status, Storyline and Jachol checks pass.
 [Delivery evidence](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-2-verified-local-delivery).
 
 **December 2 FFV sailing airship.** The Ship heard on the Walse water

@@ -78,7 +78,7 @@ namespace frame {
 bool on_main_thread() { return true; }
 double now() { return fixture::clock_seconds; }
 int every_frame(Step step, const char*, int cap) {
-    if (cap != 16 && cap != 320) std::abort();
+    if (cap != 16 && cap != 240 && cap != 320) std::abort();
     fixture::observations.push_back(std::move(step));
     return 1;
 }
@@ -134,6 +134,7 @@ int main()
     native_play = fixture::play;
     native_cue_anim = fixture::cue_anim;
     native_shake = fixture::shake;
+    native_fade_in = fixture::shake;
     int failures = 0;
     auto expect = [&](bool passed, const char* why) {
         if (!passed) { ++failures; std::printf("FAIL %s\n", why); }
@@ -610,8 +611,10 @@ int main()
     const auto acts = [](const Cue& cue) {
         if (cue.trigger == CueTrigger::Move) motion<CueTrigger::Move, native_move>(&puppet, nullptr);
         else if (cue.trigger == CueTrigger::SetPos) motion<CueTrigger::SetPos, native_set_pos>(&puppet, nullptr);
+        else if (cue.trigger == CueTrigger::Show) ffpr::dialogue::show(&puppet, nullptr);
         else if (cue.trigger == CueTrigger::CueAnim) ffpr::dialogue::cue_anim(&puppet, nullptr);
         else if (cue.trigger == CueTrigger::ColorFade) observe_first_play(&puppet, CueTrigger::ColorFade);
+        else if (cue.trigger == CueTrigger::FadeIn) fade_in(&puppet, nullptr);
         else play_anim(&puppet, nullptr);
     };
     int chamber_actions = 0;
@@ -658,6 +661,60 @@ int main()
         expect(spoken_cues.size() == before + 1, "clock repetition does not replay the chamber description");
     }
     expect(chamber_actions == 23, "the chamber, escape and departure expose all 23 new descriptions");
+
+    int warp_and_bridge_actions = 0;
+    for (const auto& cue : cues) {
+        if (cue.title != game::Id::FF5) continue;
+        if (!cue.script.starts_with(L"sc_e_0084_") && !cue.script.starts_with(L"sc_e_0372_") &&
+            !cue.script.starts_with(L"sc_e_0089")) continue;
+        ++warp_and_bridge_actions;
+        const auto before = spoken_cues.size();
+        ++generation;
+        scene = cue.script;
+        map_id = cue.map;
+        puppet.core = cue.trigger == CueTrigger::FadeIn ? 0 : 1;
+        puppet.id = cue.actor;
+        puppet.pc = cue.instruction + 1;
+        displayed_art = cue.art;
+        displayed_pose = cue.pose;
+        first = accepted = drawn = true;
+        acts(cue);
+        tick();
+        expect(spoken_cues.size() == before, "the following instruction cannot start the scene cue");
+
+        puppet.pc = cue.instruction;
+        effect.position = {};
+        first = fade_covers = true;
+        drawn = false;
+        acts(cue);
+        tick();
+        expect(spoken_cues.size() == before, "the fade covers the current shot before narration");
+        fade_covers = false;
+        drawn = true;
+        effect.position.y += 1;
+        tick();
+        expect(spoken_cues.size() == before + 1 && spoken_cues.back() == cue.text,
+               "the exact visible scene cue speaks at its authored action");
+        first = true;
+        acts(cue);
+        tick();
+        expect(spoken_cues.size() == before + 1, "repeated clocks do not repeat the scene cue");
+    }
+    expect(warp_and_bridge_actions == 19, "the warp, warning, flight, barrier and arrival have timed descriptions");
+
+    const auto before_aborted = spoken_cues.size();
+    ++generation;
+    scene = L"sc_e_0084_4";
+    map_id = 612;
+    puppet.core = 0;
+    puppet.pc = 4;
+    first = fade_covers = true;
+    expect(fade_in(&puppet, nullptr) == 6, "the scene detour preserves the native fade result");
+    tick();
+    ++generation;
+    fade_covers = false;
+    tick();
+    expect(spoken_cues.size() == before_aborted, "a map transition discards a pending scene reveal");
 
     std::printf("Scene presentation phases: %d failures\n", failures);
     return failures ? 1 : 0;

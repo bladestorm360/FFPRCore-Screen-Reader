@@ -104,9 +104,12 @@ bool g_turning=false;
 Cell g_last_cell;
 bool g_have_cell = false;
 VehicleAction g_vehicle_action = VehicleAction::None;
-int g_vehicle_id = 0, g_key_action = -1;
+int g_vehicle_id = 0, g_vehicle_source_id = 0, g_key_action = -1;
 uint64_t g_key_frame = 0;
+bool g_key_offered = false;
+Cell g_vehicle_action_cell;
 double g_vehicle_deadline = 0;
+constexpr double kVehicleHandoffSeconds = 10.0;
 double g_boundary_deadline = 0;
 Cell g_boundary_target;
 VehicleAction g_boundary_action = VehicleAction::None;
@@ -253,6 +256,19 @@ bool controller_ok(void* player)
     void* pc = field::player_controller();
     return player && pc && unity::active_in_hierarchy(pc) && controller_supported(pc)
         && ref::rd<void*>(pc, fPlayer) == player && ref::rd<bool>(pc, fInputEnable);
+}
+
+void clear_vehicle_handoff()
+{
+    g_vehicle_action = VehicleAction::None;
+    g_key_action = -1;
+    g_key_offered = false;
+}
+
+void fail_vehicle_handoff()
+{
+    cancel();
+    ffpr::say(T(L"Autowalk stopped. The vehicle action did not complete."));
 }
 
 bool player_cell(void* map, void* pl, Cell& cell)
@@ -415,15 +431,22 @@ unity::Vec2 axis(unity::Vec2 native)
     if (g_interaction) return {};
     if(g_planning || g_replan_needed)return {}; // release movement until a fresh route is published
     if (g_vehicle_action != VehicleAction::None) {
-        const auto vehicle = field::current_vehicle();
+        // Native loading and vehicle animation retain their own input and
+        // pointers. Resume only on a settled, ready owner in the same field.
+        if (!context_ok()) return native;
+        auto* player = field::player();
+        if (!controller_ok(player) || ref::call<bool>(mIsMoving, player)) return {};
+        if (field::current_map_id() != g_map) { cancel(); return native; }
+        if (frame::count() <= g_key_frame) return {};
+        const auto vehicle = g_key_offered ? field::current_vehicle() : field::VehicleState{};
         const bool boarded = vehicle.valid && vehicle.id == g_vehicle_id;
         const bool completed = g_vehicle_action == VehicleAction::ConfirmBoard ? boarded :
             vehicle.valid && (vehicle.type == 1 || vehicle.type == 5);
-        if (completed && context_ok() && controller_ok(field::player())) {
+        if (completed) {
             g_route->complete_vehicle_action(); g_vehicle_action = VehicleAction::None;
             g_progress_at = frame::now(); g_have_cell = false;
         } else {
-            if (frame::now() > g_vehicle_deadline) { cancel(); ffpr::say(T(L"Autowalk blocked")); }
+            if (frame::now() >= g_vehicle_deadline) fail_vehicle_handoff();
             return {};
         }
     }
@@ -569,10 +592,24 @@ unity::Vec2 axis(unity::Vec2 native)
     }
     const bool faced = step.face_direction >= 0 && field::face_player(pl, step.face_direction);
     if (step.result == Result::Action && step.vehicle_action != VehicleAction::None) {
-        if (step.face_direction >= 0 && !faced) { cancel(); ffpr::say(T(L"Autowalk blocked")); return {}; }
+        if (step.face_direction >= 0 && !faced) { fail_vehicle_handoff(); return {}; }
+        const auto source = field::current_vehicle();
+        const auto native_key = field::vehicle_world_key();
+        if (!native_key || !source.valid || (step.vehicle_action == VehicleAction::ConfirmBoard ?
+            source.id == step.transportation_id : source.id != step.transportation_id)) {
+            fail_vehicle_handoff();
+            return {};
+        }
         g_vehicle_action = step.vehicle_action; g_vehicle_id = step.transportation_id;
-        g_key_action = step.vehicle_action == VehicleAction::BackLand ? 1 : 0;
-        g_key_frame = frame::count(); g_vehicle_deadline = frame::now() + 10.0;
+        g_vehicle_source_id = source.id;
+        g_vehicle_action_cell = at;
+        g_key_action = static_cast<int>(*native_key);
+        // FieldMap polls its configured world action before ObserveInput reads
+        // this axis. Aircraft can bind it to Back. Publish one edge for the
+        // next complete input frame.
+        g_key_frame = frame::count() + 1;
+        g_key_offered = false;
+        g_vehicle_deadline = frame::now() + kVehicleHandoffSeconds;
         return {};
     }
     if (step.result == Result::OffRoute) {
@@ -661,8 +698,7 @@ int install()
         g_battle_pause = g_active && g_has_goal ? BattlePause::Fighting : BattlePause::None;
         g_active = g_planning = false;
         ++g_walk_generation;
-        g_key_action = -1;
-        g_vehicle_action = VehicleAction::None;
+        clear_vehicle_handoff();
         g_boundary_deadline = 0;
         g_interaction.reset();
         g_interaction_approach.reset();
@@ -676,7 +712,8 @@ int install()
         if (g_battle_pause == BattlePause::Fighting) g_battle_pause = BattlePause::Returning;
     });
     events::on(events::Kind::PartyChanging, [] {
-        g_active=g_planning=false;g_key_action=-1;
+        g_active=g_planning=false;
+        clear_vehicle_handoff();
         g_battle_pause = BattlePause::None;
         g_interaction.reset();
         g_interaction_approach.reset();
@@ -689,6 +726,7 @@ int install()
     events::on(events::Kind::SceneLoaded, [] { if (field::scene_name() == L"Title") cancel(); });
     events::on(events::Kind::MapChanging, [] {
         if (!g_active) {g_planning=false;return;}
+        clear_vehicle_handoff();
         g_interaction.reset();
         g_interaction_approach.reset();
         g_field_action_wait.reset();
@@ -771,7 +809,8 @@ void cancel(bool announce)
     g_step_contact.reset();
     g_last_prerequisite.reset();
     g_door_script_frame.reset();
-    g_vehicle_action = VehicleAction::None; g_key_action = -1; g_key_frame = 0; g_boundary_deadline = 0;
+    clear_vehicle_handoff();
+    g_boundary_deadline = 0;
     g_transition.clear();
     frame::cancel_label("Autowalk.");
     if (was_active) {
@@ -868,9 +907,6 @@ void input_updated()
     // the field, its controller or the player pose is restored.
     if (g_battle_pause != BattlePause::None &&
         (g_battle_pause == BattlePause::Fighting || !queries::is("GameStatePatches.IsFieldNavigationReady"))) return;
-    if (g_vehicle_action != VehicleAction::None && frame::now() > g_vehicle_deadline) {
-        cancel(); ffpr::say(T(L"Autowalk blocked")); return;
-    }
     if (!input::game_window_focused() || !ui::prefs::autowalk_enabled() || input::suppress_game_input()) {
         cancel(); return;
     }
@@ -890,6 +926,10 @@ void input_updated()
         || (input::right_trigger()>.5f&&!b::navigation_controller_input(b::kRightTrigger));
     for(int i=0;i<input::kButtonCount;++i)manual_pad|=input::button_pressed(i)&&!b::navigation_controller_input(i);
     if (manual_key || (manual_pad && !request_key)) { cancel(true); return; }
+    if (g_vehicle_action != VehicleAction::None && frame::now() >= g_vehicle_deadline) {
+        fail_vehicle_handoff();
+        return;
+    }
     if (g_transition.waiting()) {
         if (g_transition.expired(frame::now())) { cancel(); ffpr::say(T(L"Autowalk stopped. Route changed.")); }
         return;
@@ -939,7 +979,7 @@ void input_updated()
         g_map = landed_map;
         g_battle_pause = BattlePause::None;
         g_transition.clear();
-        g_vehicle_action = VehicleAction::None;
+        clear_vehicle_handoff();
         g_boundary_deadline = 0;
         g_active = true;
         g_replan_needed = g_wait_announced = false;
@@ -1005,13 +1045,27 @@ void input_updated()
 }
 bool virtual_key(int action, bool up)
 {
-    if (!virtual_input_active() || g_key_action != action || !safe_context()) return false;
+    if (!virtual_input_active() || g_key_action != action || !context_ok()) return false;
     const auto now = frame::count();
-    return up ? now == g_key_frame + 1 : now == g_key_frame;
+    if (up) return g_key_offered && now == g_key_frame + 1;
+    if (now != g_key_frame || g_vehicle_action == VehicleAction::None) return false;
+    if (g_key_offered) return true;
+    auto* player = field::player();
+    auto* map = field::map_handle();
+    Cell at;
+    if (!map || !controller_ok(player) || field::current_map_id() != g_map ||
+        ref::call<bool>(mIsMoving, player) || !field::baked_nav::player_cell(map, player, at) ||
+        at != g_vehicle_action_cell) return false;
+    const auto source = field::current_vehicle();
+    const auto native_key = field::vehicle_world_key();
+    if (!source.valid || source.id != g_vehicle_source_id || !native_key ||
+        static_cast<int>(*native_key) != action) return false;
+    g_key_offered = true;
+    return true;
 }
 bool virtual_input_active()
 {
-    if (!g_active || g_key_action < 0) return false;
+    if (!frame::on_main_thread() || !g_active || g_key_action < 0) return false;
     const auto now = frame::count();
     return now == g_key_frame || now == g_key_frame + 1;
 }

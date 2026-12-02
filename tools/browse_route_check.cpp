@@ -177,6 +177,19 @@ template<class Expect> void check_ff5_flight_landings(Expect expect)
         const auto direct = plan_snapshot(board);
         expect(direct.path.success && direct.path.step_count == 0 && direct.path.description == L"board the Airship",
                "a directly selected parked Airship speaks its same-tile Confirm action with no extra movement or turn");
+        const Cell bird_at{1,212,209}; // Real Crescent forest arrival after meeting the Black Chocobo.
+        board.position = world_of_cell(*world,bird_at);
+        board.vehicles = {{nullptr,baked::transport(5)->type,5,L"",board.position}};
+        board.vehicle_names[5] = L"Black Chocobo";
+        board.goal = {1,bird_at,false,{},5};
+        const auto bird = plan_snapshot(board);
+        expect(bird.path.success && bird.path.step_count == 0 && bird.path.description == L"board the Black Chocobo" &&
+               bird.path.walk_phases.size() == 2 &&
+               bird.path.walk_phases.back().vehicle_before == route_progress::VehicleAction::ConfirmBoard &&
+               bird.path.walk_phases.back().transportation_id == 5 &&
+               bird.path.walk_phases.back().action_cell == bird_at &&
+               !bird.path.walk_phases.back().manual_after,
+               "directly selecting the parked Black Chocobo publishes a same-tile native boarding phase");
     });
     worker.join();
 }

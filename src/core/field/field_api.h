@@ -18,6 +18,11 @@ namespace field {
 // Current input-enabled controller from the native field owner (bounded list fallback).
 void* player_controller();
 
+// The ready field's own world action binding changes with its native
+// movement controller. Return the corresponding native input action.
+enum class VehicleWorldKey { Confirm = 0, Back = 1 };
+std::optional<VehicleWorldKey> vehicle_world_key();
+
 // A failed or unavailable native collision query cannot prove an obstacle.
 bool confirm_blocked_move(void* player, unity::Vec3 destination);
 

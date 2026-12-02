@@ -2463,6 +2463,24 @@ of Time, the two deeper locked rooms need two keys while the earlier door is
 closed, or one key after that earlier door is opened. Thief uses no key.
 These checks remain natural gameplay confirmation, not a launch/revisit request.
 [Exact evidence and limits](re/FF3_KEY_GATES_20261101.md).
+## FFV vehicle handoff and warp arrival
+
+1. On foot beside the parked Black Chocobo, select it in Vehicles and start
+   Autowalk. Expect it to board and finish only after the game reports the
+   Black Chocobo.
+2. Start Autowalk to a destination that needs the Black Chocobo. Expect it
+   to board, fly, land, and walk the remaining part of the route. Manual
+   movement before a handoff should stop Autowalk. If a native vehicle
+   handoff fails, expect the specific vehicle-action message.
+3. After the last meteorite briefing, select Storyline while airborne.
+   Directions should name a separate landing and the final walking steps
+   to the warp. Listen for the departure, flight and island arrival cues
+   through Bartz’s first line in Galuf’s world.
+4. Later, listen for the floating image, Exdeath’s appearance, the wind
+   drake takeoff and Galuf’s flight. On the soldier’s reply to the release
+   order, I should read the red armor description. During Galuf’s fight
+   against Gilgamesh, the enemy appearance should name the polearm.
+
 ## Manual route readout
 
 Use a field route with at least four turns. With no saved readout choices,
