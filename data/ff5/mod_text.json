@@ -1161,6 +1161,20 @@
     "pt": "Entre na câmara do Cristal da Terra",
     "zhc": "进入土之水晶的房间"
   },
+  "Land the airship": {
+    "en": "Land the airship",
+    "ja": "飛空艇を着陸させる",
+    "fr": "Faire atterrir l’aéronef",
+    "it": "Fai atterrare l’aeronave",
+    "de": "Lande mit dem Luftschiff",
+    "es": "Aterriza con el barco volador",
+    "ko": "비공정 착륙하기",
+    "zht": "讓飛空艇降落",
+    "ru": "Посадить воздушный корабль",
+    "th": "นำเรือเหาะลงจอด",
+    "pt": "Pouse a aeronave",
+    "zhc": "让飞空艇降落"
+  },
   "Read Cid's note at the Catapult": {
     "en": "Read Cid's note at the Catapult",
     "ja": "カタパルトでシドの書き置きを読む",

@@ -1,5 +1,41 @@
 # FFV Catapult clue guide
 
+## December 2 first landing after Ronka
+
+After Galuf and Krile left through the Gohn Meteorite, the owner was already
+aboard the airship at World Map cell (62,163). The 830700.515 Storyline
+request tried the Catapult pad at (205,202) and failed. The earlier Ronka
+return left an additional prerequisite missing from the Storyline order.
+
+The native return script `sc_e_0075_12` records receipt 74, removes the
+old aircraft and spawns temporary airship 20 at the logged cell. Its
+ordinary landing action invokes `sc_e_0076_3`. That starts the scene where
+Bartz, Lenna and Faris decide to follow Galuf. The scene returns them to
+the world map, installs airship 6 and records receipt 75. The Catapult
+pad accepts the regular airship as defined by its native target mask.
+Receipt 76 still belongs to Cid's note at the Catapult.
+
+Between receipts 74 and 75, Storyline now finds terrain appropriate for
+the temporary airship and ends with the native landing action. On valid
+ground the directions can give the landing instruction immediately. The
+existing scripted landing planner is shared with the Lunar Whale. Its
+native landing command remains manual. The following Storyline request
+uses the actual Catapult pad and resumes at Cid's note inside.
+
+In the logged (62,163) position, the replay finds ordinary ground three
+steps west at (59,163). The checked terrain includes the native post-Ronka
+Gohn terrain projection. The bounded nearby flight avoids a world flood
+at the cutscene return and took 1.349 ms in the offline worker replay.
+The reclosed-switch route took 1.068 ms in the same build. The complete
+Storyline, browse and remote-exit offline checks passed.
+
+The focused candidate checked 73 resources. The smoke host forwarded
+47 exports and Defender reported no threats in 22 exact payload files.
+The installer checked 138 protected file states. FFV now has DLL SHA-256
+`14c42ca87406f3b58711e979df4788accaabd70fb20e2ebfc4b70b7d68e57837`.
+The evidence is in `build_check/ff5-post-ronka-storyline-20261202`.
+Gameplay confirmation of this candidate is pending.
+
 ## December 2 Storyline switch after the guardian
 
 With the treasure fix installed, the owner heard all 12 distinct chests

@@ -4763,7 +4763,7 @@ struct Planned {
 #include "pirate_cave_passage.inl"
 #include "ronka_switch.inl"
 #include "magnetic_cavern.inl"
-#include "lunar_whale_landing.inl"
+#include "story_landing.inl"
 #include "fire_ship_passages.inl"
 #include "jachol_return.inl"
 #include "library_passages.inl"
@@ -4816,6 +4816,11 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     }
     const bool on_whale = whale && snapshot.map_id == whale->world &&
                           snapshot.vehicle.valid && snapshot.vehicle.id == whale->transport;
+    const bool post_ronka_landing = game::is(game::Id::FF5) && snapshot.map_id == 1 &&
+        snapshot.goal.map_id == 1 && snapshot.goal.storyline && snapshot.kind == TargetKind::Spot &&
+        snapshot.goal.transportation_id == kFf5PostRonkaAirship && snapshot.vehicle.valid &&
+        snapshot.vehicle.id == kFf5PostRonkaAirship && snapshot.state.scenario_value(74) == 1 &&
+        snapshot.state.scenario_value(75) == 0;
     if (whale && snapshot.map_id == whale->world && !on_whale &&
         snapshot.vehicle.valid && ff4_airship(snapshot.vehicle.type)) snapshot.kind = TargetKind::Interact;
     bool vehicle_missing=snapshot.goal.transportation_id>0;
@@ -4916,8 +4921,8 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
         invalidate_active();
         clear_pending();
         result.path.reason = T(L"Navigation data is loading");
-    } else if (on_whale) {
-        plan_whale_landing(snapshot, result.start, result.path);
+    } else if (on_whale || post_ronka_landing) {
+        plan_story_landing(snapshot, result.start, result.path);
     } else if (snapshot.map_id == 160 && magnetic_cavern_target(snapshot.goal, snapshot.kind)) {
         prepare_magnetic_cavern_prefix(snapshot, result.path);
     } else if (snapshot.map_id != 1 && jachol_return::prepare(snapshot, result.path)) {

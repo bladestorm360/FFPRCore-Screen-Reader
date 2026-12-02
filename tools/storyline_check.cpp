@@ -952,6 +952,47 @@ void verify_ff5_catapult_return()
               "Storyline continues to Cid and Mid from the native hangar arrival");
     }
 
+    std::fill_n(receipts.begin(),75,1);
+    std::copy(receipts.begin(), receipts.end(), state.scenario.begin());
+    state.current_map_id = state.current_area_id = 1;
+    const auto first_landing = ff5_stage(receipts).objective;
+    const auto land_goals = first_landing ? contacts(*first_landing,1) : std::vector<baked_nav::GuideTarget>{};
+    check(first_landing && first_landing->label == L"Land the airship" && land_goals.size()==1 &&
+          land_goals.front().goal.transportation_id==kFf5PostRonkaAirship,
+          "the post-Ronka receipt selects the actual temporary aircraft before the Catapult note");
+    if (land_goals.size()==1) {
+        const auto& target = land_goals.front();
+        const baked_route::Cell aboard{1,62,163};
+        const auto started = std::chrono::steady_clock::now();
+        const auto landing = exdeath_routes::route(1,aboard,state,target.goal,target.kind,false,kFf5PostRonkaAirship);
+        const auto elapsed = std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-started).count();
+        const auto& phases = landing.path.walk_phases;
+        check(landing.path.success && landing.path.next_map_id==0 && phases.size()==1 &&
+              !phases.front().cells.empty() && phases.front().cells.front()==aboard && phases.front().manual_after &&
+              phases.front().transportation_id==kFf5PostRonkaAirship && phases.front().action_after==L"land",
+              "from the logged Gohn position the route performs flight and stops for the normal landing action");
+        if (phases.size()==1 && !phases.front().cells.empty()) {
+            const auto end = phases.front().cells.back();
+            baked_route::Request projected;
+            projected.submap = baked::submap_by_map_id(1);
+            const auto& grid = baked::grids(*projected.submap);
+            auto resolver = map_state::Resolver(state,fixture::records);
+            baked_nav::apply_ff5_world_terrain(projected,&resolver);
+            const auto* model = baked::transport(kFf5PostRonkaAirship);
+            check(model && baked::group_lands(model->landing_group,baked_route::terrain_at(projected,grid,end.x,end.y)) &&
+                  !grid.vehicle_pads.contains(end.y*grid.width+end.x),
+                  "the chosen field cell permits an ordinary landing without using an aircraft-specific pad");
+            std::printf("FFV post-Ronka airship: %d steps to (%d,%d), %.3f ms offline worker replay\n",
+                        landing.path.step_count, end.x, end.y, elapsed);
+        }
+    }
+    receipts[75] = state.scenario[75] = 1;
+    if (const auto resumed_note = ff5_stage(receipts).objective) {
+        check(resumed_note->contacts[0]==32 && resumed_note->map==293,
+              "the landing scene receipt reveals Cid's note as the next objective");
+        mounted(*resumed_note,1,{1,62,163},6,163,{1,205,202});
+    } else check(false,"the landing scene must advance the first-world storyline");
+
     for (int receipt : {70,76}) {
         std::fill_n(receipts.begin(), receipt, 1);
         const auto returning = ff5_stage(receipts).objective;

@@ -1,5 +1,12 @@
 # Native FFPR durable memory
 
+**December 2 FFV first landing after Ronka.** The mandatory ordinary
+landing aboard airship 20 has its own Storyline step. It runs the party
+scene, restores airship 6 and advances to the Catapult note. The normal
+aircraft restrictions on the Catapult pad remain in force. This and the
+reclosed-switch fix are hash-verified in the FFV installation.
+[Landing and Catapult evidence](docs/re/FF5_CATAPULT_20261101.md#december-2-first-landing-after-ronka).
+
 **December 2 FFV Ronka Storyline after reloading.** The closed Level 4
 passage is now a Storyline prerequisite even after the guardian. The
 verified route from the save point retains the crystal entrance objective,
