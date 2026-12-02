@@ -163,6 +163,10 @@ std::optional<MountainEdge> mountain_edge(const Request&,const baked::Grids&,con
 /// `goals` = not found.
 Route find(const Request& r);
 
+/// Find the first eligible reachable cell for an ordinary world vehicle.
+/// Uses the live cardinal movement rules and stops at the nearest match.
+std::optional<Cell> nearest_world_cell(const Request& r, const std::function<bool(const Cell&)>& eligible);
+
 /// How a route may end at its target (user, 2026-10-11: "pinpoint", never "within 1 step").
 ///  Interact    an NPC, chest, switch: end on a neighbouring cell the target is used from (a
 ///              service NPC: a legal approach across its counter) and say which way to face;

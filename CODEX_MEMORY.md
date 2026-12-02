@@ -1,5 +1,14 @@
 # Native FFPR durable memory
 
+**December 2 landing event and interaction re-entry.** Events now includes
+the temporary airship landing while it advances the post-Ronka scene. All
+six native interaction cue paths use the icon's real appearance edge after
+the leave operation clears it. Offline checks passed for both. Continue the
+reported Confirm boarding stance and parked-vehicle landing work, then the
+remaining Ctrl+M catalog in the description worktree.
+[Landing event](docs/re/FF5_CATAPULT_20261101.md#december-2-post-ronka-landing-under-events)
+[Interaction cue evidence](docs/re/OBJECT_IDENTITIES.md#interaction--producer-ownership-and-bounds).
+
 **December 2 FFV first landing after Ronka.** The mandatory ordinary
 landing aboard airship 20 has its own Storyline step. It runs the party
 scene, restores airship 6 and advances to the Catapult note. The normal

@@ -1,5 +1,6 @@
 #pragma once
 #include "baked_router.h"
+#include <string_view>
 
 namespace field::ronka_routes {
 
@@ -28,5 +29,14 @@ constexpr int kCrystalEntrance = 50;
 constexpr baked_route::Cell kCrystalContact{1, 23, 14};
 
 constexpr bool crystal_floor(int map) { return map == 305 || map == 647; }
+
+// The post-Ronka scene is an aircraft action, so it has no native map actor.
+// Its Events row follows the nearest proved ordinary landing cell.
+inline constexpr int kLandingWorld = 1, kLandingEvent = -500020;
+inline constexpr std::wstring_view kLandingIdentity = L"ffpr:land:post_ronka";
+constexpr bool landing_marker(int game, int map, int id, std::wstring_view raw)
+{
+    return game == 5 && map == kLandingWorld && id == kLandingEvent && raw == kLandingIdentity;
+}
 
 }

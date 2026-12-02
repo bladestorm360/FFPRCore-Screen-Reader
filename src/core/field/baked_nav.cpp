@@ -4816,11 +4816,13 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     }
     const bool on_whale = whale && snapshot.map_id == whale->world &&
                           snapshot.vehicle.valid && snapshot.vehicle.id == whale->transport;
-    const bool post_ronka_landing = game::is(game::Id::FF5) && snapshot.map_id == 1 &&
-        snapshot.goal.map_id == 1 && snapshot.goal.storyline && snapshot.kind == TargetKind::Spot &&
-        snapshot.goal.transportation_id == kFf5PostRonkaAirship && snapshot.vehicle.valid &&
-        snapshot.vehicle.id == kFf5PostRonkaAirship && snapshot.state.scenario_value(74) == 1 &&
-        snapshot.state.scenario_value(75) == 0;
+    const bool ronka_landing_event = snapshot.kind == TargetKind::AirshipTransition &&
+        ronka_routes::landing_marker(static_cast<int>(game::current()), snapshot.goal.map_id,
+            snapshot.goal.entity_id, snapshot.goal.raw_name);
+    const bool post_ronka_landing = post_ronka_landing_available(snapshot) &&
+        (ronka_landing_event || (snapshot.goal.map_id == ronka_routes::kLandingWorld &&
+         snapshot.goal.storyline && snapshot.kind == TargetKind::Spot &&
+         snapshot.goal.transportation_id == kFf5PostRonkaAirship));
     if (whale && snapshot.map_id == whale->world && !on_whale &&
         snapshot.vehicle.valid && ff4_airship(snapshot.vehicle.type)) snapshot.kind = TargetKind::Interact;
     bool vehicle_missing=snapshot.goal.transportation_id>0;
@@ -4922,7 +4924,13 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
         clear_pending();
         result.path.reason = T(L"Navigation data is loading");
     } else if (on_whale || post_ronka_landing) {
-        plan_story_landing(snapshot, result.start, result.path);
+        plan_story_landing(snapshot, result.start, result.path, post_ronka_landing);
+        if (post_ronka_landing && result.path.success)
+            result.goal.cell = result.path.walk_phases.front().cells.back();
+    } else if (ronka_landing_event) {
+        invalidate_active();
+        clear_pending();
+        result.path.reason = T(L"Destination is no longer available");
     } else if (snapshot.map_id == 160 && magnetic_cavern_target(snapshot.goal, snapshot.kind)) {
         prepare_magnetic_cavern_prefix(snapshot, result.path);
     } else if (snapshot.map_id != 1 && jachol_return::prepare(snapshot, result.path)) {
@@ -5582,6 +5590,20 @@ std::optional<AirTransitionTarget> air_transition_target(ExitSnapshot& capture,c
     const std::optional<MapGoal>& selected,std::function<bool()> cancelled,bool story_entry,bool require_reachable) {
     auto& snapshot=capture.route; snapshot.cancelled=cancelled; modtext::LocaleScope locale(snapshot.locale); SnapshotScope scope(snapshot);
     const auto* sm=snapshot.submap;
+    if (story_entry && post_ronka_landing_available(snapshot)) {
+        const auto start = cell_of(*sm, snapshot.position, snapshot.layer);
+        const auto route = find_story_landing(snapshot, start, true);
+        if (!route.found || planning_cancelled()) return {};
+        AirTransitionTarget result;
+        result.goal.map_id = snapshot.map_id;
+        result.goal.cell = route.cells.back();
+        result.goal.entity_id = ronka_routes::kLandingEvent;
+        result.goal.raw_name = ronka_routes::kLandingIdentity;
+        result.position = world_of_cell(*sm, result.goal.cell);
+        result.name = T(L"Land the airship");
+        result.distance = route.steps();
+        return result;
+    }
     if(!sm||!sm->world||!game::is(game::Id::FF3)||(snapshot.map_id!=1&&snapshot.map_id!=2&&snapshot.map_id!=4))return {};
     if(story_entry&&snapshot.map_id!=4)return {};
     if(story_entry&&std::none_of(baked::grids(*sm).objects.begin(),baked::grids(*sm).objects.end(),[&](const auto& o){

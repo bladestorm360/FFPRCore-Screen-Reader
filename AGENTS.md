@@ -65,6 +65,10 @@ have standing approval. Proceed automatically after the existing source and
 destination checks. Honor explicit holds and reverify authorization if the
 destination changes.
 
+Owner clarification, December 2. A separate FFPR backup repository requires
+explicit owner permission before creation or use. Routine checkpoint approval
+applies to the established `FFPRCore-Screen-Reader` remote.
+
 Owner build sequencing update, November 6. Use at most one shared slot for an
 FFPR build across all chats, including separate folders and game targets. Batch
 fixes that are close to ready into one build and deployment. If the owner asks

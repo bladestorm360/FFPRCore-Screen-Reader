@@ -11,6 +11,8 @@
 #include "field_internal.h"
 #include "baked_map.h"
 #include "baked_nav.h"
+#include "ff5_flight.h"
+#include "ronka_routes.h"
 #include "../game.h"
 #include "../fieldnav/vehicle_landing.h"
 #include "../modtext.h"
@@ -277,7 +279,14 @@ bool Entity::is_interactive() const
 /// the game hides them for another vehicle). A ScriptTrigger has no backing entity.
 bool Entity::is_alive() const
 {
-    if (local_baked_map_id) return local_baked_map_id == current_map_id();
+    if (local_baked_map_id) {
+        if (local_baked_map_id != current_map_id()) return false;
+        if (ronka_routes::landing_marker(static_cast<int>(game::current()), local_baked_map_id, entity_id, audio_hint)) {
+            const auto vehicle = current_vehicle();
+            return vehicle.valid && vehicle.id == kFf5PostRonkaAirship;
+        }
+        return true;
+    }
     if (kind == Kind::ScriptTrigger) return true;
     if (remote()) return true;   // another floor, from the baked data: nothing live to check
     if (!game || !live_entity(game)) return false;

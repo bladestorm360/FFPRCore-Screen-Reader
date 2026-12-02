@@ -1,5 +1,27 @@
 # FFV Catapult clue guide
 
+## December 2 post-Ronka landing under Events
+
+The owner confirmed Storyline gave `3 West, land`, then `land` over valid
+ground. On the same flight, Events listed only Catapult Hangar at 834690.312.
+The report also records the ordinary landing and the start of the native party
+scene at 834705.109.
+
+Events now adds one localized `Land the airship` marker on World Map while
+airship 20 is occupied, receipt 74 is set and receipt 75 is clear. Its coordinate
+follows a proved landing using the Storyline movement and terrain rules.
+Directions recalculate from the current pose and stop for the manual Land
+command. The selected marker survives a change in the nearest landing tile.
+The existing Catapult Hangar event and entrances use their own native contacts.
+
+The browse replay covered the reported return pose, current legal ground,
+open ocean, both destination filters, cancellation, changed pose and expired
+state. The two filter cases ran in 0.926 ms and 1.041 ms on the bounded worker.
+Stopping the ocean search at the first eligible reachable tile reduced the
+same 39-step case from 34.790 ms to 2.456 ms in the offline fixture. Storyline
+passed all 156 FFV objectives. Evidence is in
+`build_check/ff5-post-ronka-events-20261202`. This marker is offline verified.
+
 ## December 2 first landing after Ronka
 
 After Galuf and Krile left through the Gohn Meteorite, the owner was already
@@ -34,7 +56,7 @@ The focused candidate checked 73 resources. The smoke host forwarded
 The installer checked 138 protected file states. FFV now has DLL SHA-256
 `14c42ca87406f3b58711e979df4788accaabd70fb20e2ebfc4b70b7d68e57837`.
 The evidence is in `build_check/ff5-post-ronka-storyline-20261202`.
-Gameplay confirmation of this candidate is pending.
+The later owner log confirms the Storyline landing route and the native scene.
 
 ## December 2 Storyline switch after the guardian
 

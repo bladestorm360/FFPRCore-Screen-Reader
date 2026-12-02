@@ -111,25 +111,36 @@ used; the remaining player procedure is in TESTING.
 `field/interaction_cue.cpp` hooks FieldInteractiveIcon.PlayNear/PlayFront after the
 native engine decides range/selection. The icon's type, rendererEnable flag and
 actual enabled/on-screen/nontransparent sprite renderer must be ready. Owner must
-still match at publication. The cue is Interaction available: [object]. NPC names
+still match at publication. The cue is `Interact: [object]`. NPC names
 and chest type-only labels use existing native readers; other objects use the
 same safe_event_label as navigation. Full dialogue still belongs to native interaction.
 
-A fixed64-slot registry identifies an occurrence by icon+owner until native Hide or
-draw-disable; Near-to-Front within that occurrence does not repeat. Leaving and
-reapproaching is a new event, not text deduplication. Hide/draw-disable cancel its
-worker. MapChanging/BattleEntering retire epochs; safe MapChanged/BattleStart clear
-state. Additive scene loads preserve still-ready field context. Only copied label
-and locale go to the formatter; native pointers remain in owner callbacks. Full
-capacity leaves an observation unconsumed for a later native update to retry.
-No new proximity loop or input automation is added; speech follows the global toggle.
+The December 2 native review covered `NearTarget`, `LeaveTaret`, `Hide`, and both
+Play methods across all six games. Each NPC and ordinary object leave method
+clears `playingAnimKey` and deactivates the icon through an inlined Hide body.
+Chest leave either inlines the same work or calls Hide. This explains why the
+old icon-keyed announcement survived the leave callback for some interactables.
 
-native_cues_check exercises unchanged markers, cancelled parked work, reappearance,
-hidden renderer, actual Iron gate data and sprite fallback. oct22_catalog_check
-verifies99 changed/new entries in12 locales and all generated labels' locale sets.
-These do not prove physical screen-reader timing or every map instance. The
-prioritized nonvisual procedure is in TESTING. Keep the observer tied to native
-appearance/Hide ownership, not repeated wording or an independently guessed range.
+Play observes the native animation going from empty to active. Near and Front
+changes during the same visible opportunity keep producing one message. The
+same NPC, object, chest or vehicle speaks again on a new appearance. A true
+draw-enable edge can also reveal an active icon. One next-frame check lets the
+renderer enter the visible set if needed.
+
+The 64 slots track outstanding worker ownership and release when work publishes.
+They store no spoken text or submitted-marker history. Native Hide and
+draw-disable cancel pending work. An inlined leave is rechecked before speech, and
+a quick re-entry replaces any pending work for that icon. Map and battle entry
+retire epochs and clear them at the safe lifecycle point. Only the copied label
+and locale go to the worker. The current speech setting and displayed renderer
+gate output.
+
+The all-six `native_cues_check` passed NPC, ordinary object, chest and vehicle
+re-entry with the same labels. It also covers held visibility, Near/Front
+changes, delayed renderer visibility, rapid replacement and cancellation.
+Natural gameplay of the updated candidate is pending. The private scratch
+trace is `tools/map_descriptions_20261201/ff*-interaction-body.txt` in the
+parent workspace. The replay report is in `build_check/ff5-post-ronka-events-20261202`.
 # October24 passage-label refinement
 
 [Concealing-object evidence](HIDDEN_PASSAGES_20261024.md) now identifies Paul's

@@ -150,6 +150,122 @@ template<class Expect> void check_ff5_flight_landings(Expect expect)
     worker.join();
 }
 
+template<class Expect> void check_ff5_ronka_landing_event(Expect expect)
+{
+    using namespace field;
+    using namespace baked_nav;
+    using namespace filter_worker;
+    const auto* world = baked::submap_by_map_id(ronka_routes::kLandingWorld);
+    const auto* aircraft = baked::transport(kFf5PostRonkaAirship);
+    if (!world || !aircraft) { expect(false, "FFV temporary airship and world bake load"); return; }
+    std::ifstream source("data/ff5/mapstate.json", std::ios::binary);
+    const std::string bytes(std::istreambuf_iterator<char>(source), {});
+    json::Value records;
+    if (!json::parse(bytes, records)) { expect(false, "FFV post-Ronka initializer data loads"); return; }
+    std::thread worker([&] {
+        map_state::Flags flags;
+        flags.current_map_id = flags.current_area_id = ronka_routes::kLandingWorld;
+        std::fill_n(flags.scenario.begin(), 429, 0);
+        std::fill_n(flags.scenario.begin(), 75, 1);
+        flags.scenario[993] = flags.scenario[994] = 1; // Gohn's native terrain after Ronka rises.
+        flags.scenario[1023] = 0;
+        const VehicleState airborne{true, kFf5PostRonkaAirship, aircraft->type, {}};
+        const Cell return_position{1,62,163}, landable{1,59,166};
+        const auto populate = [&](RouteSnapshot& snapshot, Cell position, const VehicleState& vehicle) {
+            snapshot.submap = world;
+            snapshot.map_id = ronka_routes::kLandingWorld;
+            snapshot.layer = 1;
+            snapshot.position = world_of_cell(*world, position);
+            snapshot.vehicle = vehicle;
+            snapshot.locale = L"en";
+        };
+        const auto input_at = [&](Cell position, const VehicleState& vehicle, bool reachable_only) {
+            FilterInput input;
+            input.current_map = ronka_routes::kLandingWorld;
+            input.world = true;
+            input.reachable_only = reachable_only;
+            input.navigation = std::make_shared<ExitSnapshot>(false, map_state::Resolver(flags,records));
+            populate(input.navigation->route, position, vehicle);
+            auto& hangar = input.rows.emplace_back();
+            hangar.category = Category::Events;
+            hangar.name = L"Catapult Hangar";
+            return input;
+        };
+        MapGoal goal;
+        for (bool reachable_only : {false, true}) {
+            auto input = input_at(return_position, airborne, reachable_only);
+            const auto started = std::chrono::steady_clock::now();
+            const auto rows = build_categories(input);
+            const auto elapsed = std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-started).count();
+            std::printf("FFV post-Ronka landing Events at (%d,%d), reachable %d, steps %d, cell (%d,%d): %.3f ms\n",
+                        return_position.x, return_position.y, reachable_only,
+                        rows.story_target ? rows.story_target->distance : -1,
+                        rows.story_target ? rows.story_target->goal.cell.x : -1,
+                        rows.story_target ? rows.story_target->goal.cell.y : -1, elapsed);
+            expect(rows.story_target && rows.story_target->name == L"Land the airship" &&
+                   rows.story_target->goal.cell == Cell{1,59,163} && rows.story_target->distance == 3 &&
+                   rows.views[static_cast<size_t>(Category::Events)].order == std::vector<size_t>{0,1} &&
+                   rows.views[static_cast<size_t>(Category::MapExits)].order.empty(),
+                   "Land the airship is one usable Events row beside Catapult Hangar in both filter modes");
+            if (rows.story_target) goal = rows.story_target->goal;
+        }
+        if (goal.raw_name.empty()) return;
+        RouteSnapshot directions(map_state::Resolver(flags,records));
+        populate(directions, return_position, airborne);
+        directions.goal = goal;
+        directions.kind = TargetKind::AirshipTransition;
+        const auto from_sea = plan_snapshot(directions).path;
+        expect(from_sea.success && from_sea.description == L"3 West, land" &&
+               from_sea.walk_phases.size() == 1 && from_sea.walk_phases.front().manual_after,
+               "The selected Events row follows the same manual native landing as Storyline");
+
+        populate(directions, landable, airborne);
+        const auto over_ground = plan_snapshot(directions).path;
+        std::printf("FFV post-Ronka Events directions: %ls / %ls\n",
+                    from_sea.description.c_str(), over_ground.description.c_str());
+        expect(over_ground.success && over_ground.description == L"land" && over_ground.step_count == 0,
+               "An existing Events selection replans to immediate landing after the owner moves over legal ground");
+        auto moved = input_at(landable, airborne, true);
+        moved.selected_has = true;
+        moved.selected_map = directions.map_id;
+        moved.selected_category = Category::Events;
+        moved.selected_entity_id = goal.entity_id;
+        moved.selected_raw = goal.raw_name;
+        moved.selected_x = goal.cell.x;
+        moved.selected_y = goal.cell.y;
+        const auto moved_rows = build_categories(moved);
+        expect(moved_rows.story_target && moved_rows.story_target->goal.cell == landable &&
+               moved_rows.views[static_cast<size_t>(Category::Events)].restored == 1,
+               "The single landing event retains selection when the best landing cell moves");
+
+        auto on_foot = input_at(landable, {true,1,1,{}}, false);
+        expect(!build_categories(on_foot).story_target, "The event disappears once the player is on foot");
+        auto cancelled = input_at(return_position, airborne, false);
+        expect(!air_transition_target(*cancelled.navigation, {}, {}, [] { return true; }, true),
+               "Cancelled inventory cannot publish a landing marker");
+        auto ocean = input_at({1,0,0}, airborne, false);
+        const auto started = std::chrono::steady_clock::now();
+        const auto ocean_rows = build_categories(ocean);
+        const auto elapsed = std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-started).count();
+        std::printf("FFV post-Ronka landing over open ocean: %d steps, %.3f ms\n",
+                    ocean_rows.story_target ? ocean_rows.story_target->distance : -1, elapsed);
+        expect(ocean_rows.story_target && ocean_rows.story_target->distance > 4,
+               "Flying over open sea still publishes an Events row at proved navigable land");
+        flags.scenario[75] = 1;
+        auto complete = input_at(landable, airborne, false);
+        expect(!build_categories(complete).story_target, "A completed landing scene hides the marker even with a stale vehicle");
+        complete.navigation->route.goal = goal;
+        complete.navigation->route.kind = TargetKind::AirshipTransition;
+        const auto stale = plan_snapshot(complete.navigation->route).path;
+        expect(!stale.success && stale.reason == L"Destination is no longer available",
+               "Directions reject a retained landing event after it expires");
+        flags.scenario[74] = flags.scenario[75] = 0;
+        auto early = input_at(return_position, airborne, false);
+        expect(!build_categories(early).story_target, "The landing event cannot reveal itself before the Ronka return");
+    });
+    worker.join();
+}
+
 template<class Expect> void check_ff4_lunar_subterrane_exits(Expect expect)
 {
     using namespace field;
@@ -1103,7 +1219,7 @@ int main() {
         expect(field::baked::load(storage.back().data(),storage.back().size()),"real game bake loads");
         for(int i=0;i<field::baked::submap_count();++i)field::baked::grids(*field::baked::submap_at(i));
         g_loaded=true;g_prepared=true;
-        if(number==5) { check_ff5_water_pushbacks(expect); check_ff5_flight_landings(expect); }
+        if(number==5) { check_ff5_water_pushbacks(expect); check_ff5_flight_landings(expect); check_ff5_ronka_landing_event(expect); }
         if(number==4) {
             check_ff4_lunar_subterrane_exits(expect);
             check_ff4_underworld(expect);
