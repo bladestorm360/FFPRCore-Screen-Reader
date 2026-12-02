@@ -86,7 +86,7 @@ the all-six Ctrl+M map catalogs from the inventory below.
 
 **December 1 Ctrl+M checkpoint.** The scope ledger accounts for every
 installed master identity and requires 2,380 map descriptions. The English
-drafts cover all 2,380 identities, with 1,490 fully localized. FFI's 120
+drafts cover all 2,380 identities, with 1,532 fully localized. FFI's 120
 descriptions and its two world landmark states pass catalog assembly in
 all 12 languages. All 338 FFII entries pass catalog assembly and
 round-trip verification in all 12 languages. Its
@@ -104,10 +104,10 @@ games account for 804 verified map entries. Named locations match the
 installed localized names. All 340 FFIV entries pass catalog assembly and round-trip verification
 in all 12 languages. The last group covers the Lunar Subterrane, late
 castle and wilderness variants, and airship decks. FFI–FFIV have 1,144
-verified map entries. FFV has 320 fully localized entries. The latest batch covers the Pirates’
-Hideout and ship, the Wind Shrine, the Torna Canal, the Ship Graveyard,
-North Mountain, and the first floors of the Tower of Walse.
-Continue with FFV map 239. The
+verified map entries. FFV has 362 fully localized entries. The latest batch completes the Tower of
+Walse, the Walse Meteorite, the Fire-Powered Ship and the Library of the
+Ancients. It also covers Jachol Cave, the desert pyramid exterior, the
+remaining Gohn rooms and most Catapult rooms. Continue with FFV map 295. The
 ready-field lookup and persistent Speech
 language override pass focused checks. Production remains gated on the full
 six-game catalogs. Use the native MapRange witnesses for FFVI and the
