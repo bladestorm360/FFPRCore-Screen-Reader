@@ -530,6 +530,83 @@ int main()
                "both Ronka layouts narrate the visible walk once after the taunt");
     }
 
+    const auto before_threat = spoken_cues.size();
+    ++generation;
+    scene = L"sc_e_0075";
+    map_id = 306;
+    puppet.core = 0;
+    puppet.pc = 40;
+    first = true;
+    ffpr::dialogue::shake(&puppet, nullptr);
+    expect(spoken_cues.size() == before_threat, "the Ronka quake follows the threat and sound staging");
+    puppet.pc = 41;
+    first = true;
+    ffpr::dialogue::shake(&puppet, nullptr);
+    expect(spoken_cues.size() == before_threat + 1 && spoken_cues.back() == L"Ronka crystal chamber shake cue",
+           "the chamber shake uses the native onset");
+
+    ++generation;
+    scene = L"sc_e_0075_1";
+    map_id = 596;
+    puppet.core = 1;
+    puppet.id = 2;
+    puppet.pc = 21;
+    first = accepted = fade_covers = drawn = true;
+    const double meteor_start = clock_seconds;
+    play_anim(&puppet, nullptr);
+    clock_seconds = meteor_start + .5;
+    tick();
+    expect(spoken_cues.size() == before_threat + 1, "the meteor waits for the start of the cutaway");
+    clock_seconds = meteor_start + .75;
+    tick();
+    tick();
+    expect(spoken_cues.size() == before_threat + 1, "an opaque meteor cutaway remains silent");
+    fade_covers = false;
+    tick();
+    expect(spoken_cues.size() == before_threat + 2 && spoken_cues.back() == L"Opening meteor cue",
+           "the same visible meteor effect speaks after the cutaway fades in");
+
+    ++generation;
+    scene = L"sc_e_0075_2";
+    map_id = 306;
+    puppet.id = -1;
+    puppet.pc = 190;
+    first = true;
+    displayed_art = L"mo_ff5_p001_c00";
+    motion<CueTrigger::Move, native_move>(&puppet, nullptr);
+    tick();
+    expect(spoken_cues.size() == before_threat + 2, "the party must move on the return shot");
+    effect.position.y += 1;
+    tick();
+    expect(spoken_cues.size() == before_threat + 3 && spoken_cues.back() == L"Ronka crystal chamber party scatters cue",
+           "the backward jump marks the party scattering");
+    puppet.id = 65;
+    puppet.pc = 291;
+    first = true;
+    drawn = false;
+    play_anim(&puppet, nullptr);
+    tick();
+    expect(spoken_cues.size() == before_threat + 3, "the girl's casting effect must be drawn");
+    drawn = true;
+    tick();
+    expect(spoken_cues.size() == before_threat + 4 && spoken_cues.back() == L"Ronka young caster cue",
+           "the casting effect introduces the girl before her first line");
+
+    puppet.id = 1;
+    puppet.pc = 317;
+    first = true;
+    displayed_art = L"mo_ff5_v004_c01";
+    displayed_pose = L"lookdown_02";
+    motion<CueTrigger::Move, native_move>(&puppet, nullptr);
+    effect.position.x += 1;
+    tick();
+    expect(spoken_cues.size() == before_threat + 4, "a standing king cannot trigger the knockdown cue");
+    displayed_pose = L"down_00";
+    tick();
+    tick();
+    expect(spoken_cues.size() == before_threat + 5 && spoken_cues.back() == L"Ronka King Tycoon struck cue",
+           "the new fallen pose narrates the lightning and its result once");
+
     std::printf("Scene presentation phases: %d failures\n", failures);
     return failures ? 1 : 0;
 }

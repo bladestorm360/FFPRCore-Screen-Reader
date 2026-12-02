@@ -1,5 +1,24 @@
 # Opening and prologue visual actions
 
+## December 2 FFV Ronka crystal chamber threat
+
+The player's FFV log records the king's threat at 826574.312 and the
+girl's first line at 826616.187. The intervening shots now use the
+chamber shake, meteor cutaway, the companions scattering on return,
+the girl's raised hand, and the king's fall after the lightning strike.
+
+The cue follows instruction 41 in `sc_e_0075` for the chamber shake.
+The cutaway on map 596 uses the same actor, asset and visual command as
+the opening meteor. The cue waits through the native fade. Back on map
+306, the longer `sc_e_0075_2` uses the first visible backward jump at
+instruction 190, the casting effect at 291 and the visible fallen king
+pose at 317. The girl's name is left to the subsequent dialogue.
+
+The exact command and locale checks cover all five captions. Offline
+replay verifies movement, the cutaway fade, the actual casting effect,
+and the king's rendered fall. Gameplay confirmation is pending.
+Evidence is in `build_check/ff5-ronka-crystal-20261202`.
+
 ## December 2 FFV King Tycoon leaves the Ronka chamber
 
 The player's FFV log places the king's taunt at 826326.546 and Lenna's

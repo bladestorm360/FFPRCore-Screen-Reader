@@ -1,5 +1,12 @@
 # Native FFPR durable memory
 
+**December 2 FFV Ronka crystal chamber.** The threat scene now describes
+the quake and falling meteor, the party scattering, the girl's spell
+and the king falling after the lightning strike. The command and locale
+checks and focused timing replay passed. The captions stay in the
+Ctrl+M description queue.
+[Scene evidence](docs/re/VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#december-2-ffv-ronka-crystal-chamber-threat).
+
 **December 2 FFV King Tycoon at Ronka.** The caption after the king's
 taunt describes Lenna's startled sidestep and the king walking up the
 aisle. Both King Tycoon room layouts and all twelve locales are covered.
