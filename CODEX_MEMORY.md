@@ -92,7 +92,7 @@ the all-six Ctrl+M map catalogs from the inventory below.
 
 **December 1 Ctrl+M checkpoint.** The scope ledger accounts for every
 installed master identity and requires 2,380 map descriptions. The English
-drafts cover all 2,380 identities, with 1,943 fully localized. FFI's 120
+drafts cover all 2,380 identities, with 1,992 fully localized. FFI's 120
 descriptions and its two world landmark states pass catalog assembly in
 all 12 languages. All 338 FFII entries pass catalog assembly and
 round-trip verification in all 12 languages. Its
@@ -113,11 +113,11 @@ castle and wilderness variants, and airship decks. FFI–FFIV have 1,144
 verified map entries. FFV has 605 fully localized entries. All 605 maps pass catalog assembly and
 round-trip verification in all 12 languages, including the last Rift floors,
 vehicle decks, and alternate field layouts. The first five games account for
-1,749 verified map entries. FFVI has 194 localized maps and 437 remaining.
-The latest checkpoint adds Nikeah and Kohlingen interiors, Dragon's Neck
-Cabin, Jidoor shops, the Opera House, the Blackjack and Albrook harbor.
-Continue with FFVI map 623. The production catalog round trip verified
-1,943 map entries and all 10 landmark identities. The
+1,749 verified map entries. FFVI has 243 localized maps and 388 remaining.
+The latest checkpoint adds the Albrook deck, Tzen, Maranda, Vector, the
+Esper settlement, the Imperial Observation Post and the Imperial Palace.
+Continue with FFVI map 615. The production catalog round trip verified
+1,992 map entries and all 10 landmark identities. The
 ready-field lookup and persistent Speech
 language override pass focused checks. Production remains gated on the full
 six-game catalogs. Use the native MapRange witnesses for FFVI and the
