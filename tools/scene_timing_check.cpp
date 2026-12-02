@@ -669,7 +669,9 @@ int main()
         if (!cue.script.starts_with(L"sc_e_0084_") && !cue.script.starts_with(L"sc_e_0372_") &&
             !cue.script.starts_with(L"sc_e_0089") && !cue.script.starts_with(L"sc_e_0090") &&
             cue.script != L"sc_e_0091" && !cue.script.starts_with(L"sc_e_0093_") &&
-            cue.script != L"sc_e_0094" && cue.script != L"sc_e_0095") continue;
+            cue.script != L"sc_e_0094" && cue.script != L"sc_e_0095" && cue.script != L"sc_e_0096" &&
+            !cue.script.starts_with(L"sc_e_0096_") && cue.script != L"sc_e_0098" && cue.script != L"sc_e_0098_4" &&
+            cue.script != L"sc_e_0100") continue;
         ++ff5_sequence_actions;
         const auto before = spoken_cues.size();
         ++generation;
@@ -705,7 +707,7 @@ int main()
         tick();
         expect(spoken_cues.size() == before + 1, "repeated clocks do not repeat the scene cue");
     }
-    expect(ff5_sequence_actions == 41, "the warp through Moogle Village has its reviewed scene cues");
+    expect(ff5_sequence_actions == 71, "the warp through the Quelb ambush has its reviewed scene cues");
 
     const auto before_aborted = spoken_cues.size();
     ++generation;

@@ -102,6 +102,55 @@ The installer verified all 138 protected file states and the other five games.
 Evidence is in `build_check/ff5-moogle-village-20261202/`. Gameplay confirmation
 remains pending.
 
+## December 2 Krile’s wind drake and Castle Bal departure
+
+The flight sequence starts at the visible moogle at the tree-house door. It
+describes the party stepping outside, the moogle finding Krile, the guard and
+drake on the terrace, the moogle formations, the two views of the flight,
+the landing and reunion, the return to Castle Bal, and the throne-room arrival.
+Each action uses the exact native script and command. Two page-timed cues
+cover the bouncing moogle in flight and Krile turning toward Galuf. The exact
+scripted pages and visible actor art also connect the reported red-armored
+soldier and moogles to the I command.
+
+The owner’s next log at 856087–856142 identifies the Castle Bal gate departure.
+The seven departure cues cover the formation inside the gate, the soldiers'
+movement, the gate opening, Galuf crossing, the gate closing, monsters
+approaching, and the scene resuming on the bridge after the encounter. Refusing
+the gate prompt does not enter those opening and closing command locations.
+The departure's generic soldier pages use the same visible uniform art as the
+center guard. All 30 new visual cues have wording in the 12 supported languages.
+
+With Storyline spoilers off, the Interact prompt uses a reviewed physical
+subject when available or says Scene trigger. The proven village contact says
+Moogle by the tree-house door when the moogle's actual sprite is visible.
+Story outcome labels require Storyline spoilers to stay enabled through speech
+delivery. The native indicator still owns the interaction's range and visibility.
+
+### Quelb’s werewolf ambush
+
+The owner's log places the unnamed warning at 856304.953 in Kelger's house,
+before Bartz replies at 856316.343. In map 165, the two early werewolves' tracks
+converge on the party, then the third runs in to cut off the doorway as Bartz
+recoils. The two descriptions use the visible werewolf model and those
+separate native motion commands. Both have wording in all 12 languages.
+
+The focused interaction, dialogue, scene timing and Bestiary checks passed.
+Native asset inspection verified 30 action commands and the two additional
+page-timed cues. The 47-export smoke test and exact 22-file Defender scan
+passed. Evidence is in `build_check/ff5-bal-visuals-20261202/`.
+
+## Six-game NPC dialogue appearance audit
+
+Queued December 2 at the owner's request. Audit all installed titles for
+described textures and usable I bindings on native NPC dialogue pages. Reuse
+the frozen sprite indices and direct-talk and event-page inventories. Fix
+verified missing links and missing art, including the reported FFV moogles and
+Bal soldier. Prioritize generic cast names, especially soldiers in long scenes
+where multiple actors share a name. Require actual drawn actors and retain the local evidence for
+ambiguous or intentionally off-camera speakers. Resume the all-six pass
+after Krile's reported FFV flight and interaction cue delivery.
+
 ## December 2 FFV Underground Waterway rescue
 
 The owner's FFV log shows Tyrannosaur defeated, the native exchange between

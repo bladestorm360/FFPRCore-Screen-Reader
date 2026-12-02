@@ -1,6 +1,9 @@
 #include "event_labels.h"
 #include "field_internal.h"
 #include "../modtext.h"
+#include <algorithm>
+#include <iterator>
+#include <string_view>
 
 namespace field {
 bool event_route_only(const std::wstring& raw) {
@@ -40,20 +43,62 @@ std::wstring reviewed_boss_name(const std::wstring& raw, int map_id, int entity_
     const auto* label = data::game_json("eventlabels").get(key);
     return label && label->is_string() && label->s.starts_with(L"@name:") ? label_text(label->s) : std::wstring();
 }
+namespace {
+const json::Value* event_label(const std::wstring& raw, int map_id, int entity_id, int object_type)
+{
+    const auto& labels = data::game_json("eventlabels");
+    if (map_id > 0 && entity_id >= 0) {
+        const auto key = L"@object:" + std::to_wstring(map_id) + L":" + std::to_wstring(entity_id) +
+            L":" + std::to_wstring(object_type) + L":" + raw;
+        if (const auto* label = labels.get(key); label && label->is_string() && !label->s.empty()) return label;
+    }
+    const auto* label = labels.get(raw);
+    return label && label->is_string() && !label->s.empty() ? label : nullptr;
+}
+
+const json::Value* event_label(void* entity)
+{
+    void* property = entity_property(entity);
+    if (!property) return nullptr;
+    if (kDefaultProperty.is(property)) {
+        const auto asset = ref::rd<int32_t>(property, fAsset);
+        const auto* label = data::game_json("eventlabels").get(L"@sprite:" + std::to_wstring(asset));
+        if (label && label->is_string() && !label->s.empty()) return label;
+    }
+    return event_label(ref::rd_str(property, r::fPropName), current_map_id_or_user_data(),
+                       ref::rd<int32_t>(property, r::fPropEntityId), ref::rd<int32_t>(property, r::fPropObjectType));
+}
+
+std::wstring event_fallback(const std::wstring& type)
+{
+    return type == L"Event" ? T(L"Event trigger") : T(L"Interactive object");
+}
+}
+
+std::wstring scene_interaction_label(void* entity)
+{
+    // Keep reviewed physical subjects. Navigation metadata can also name
+    // story outcomes, unrevealed characters and destinations.
+    static constexpr std::wstring_view physical[] = {
+        L"Altar", L"Bed", L"Bell", L"Book", L"Bookshelf", L"Bridge", L"Bucket", L"Cave entrance",
+        L"Chain", L"Chest", L"Crystal", L"Door", L"Elevator", L"Engine", L"Escalator", L"Flame",
+        L"Fountain", L"Gate", L"Hole", L"Iron gate", L"Ladder", L"Lever", L"Magic Circle", L"Mirror",
+        L"Moving platform", L"Orb", L"Passage", L"Passage barrier", L"Piano", L"Pot", L"Rock",
+        L"Save Point", L"Stairs", L"Statue", L"Switch", L"Sword", L"Tablet", L"Telescope",
+        L"Treasure Chest", L"Urn", L"Vent", L"Wall", L"Warp Tile", L"Water current", L"Well", L"Window",
+    };
+    if (const auto* label = event_label(entity); label &&
+        std::ranges::find(physical, std::wstring_view{label->s}) != std::end(physical))
+        return label_text(label->s);
+    return T(L"Scene trigger");
+}
+
 std::wstring safe_event_label(void* entity, const std::wstring& type)
 {
     if (type == L"ToLayer") return T(L"Layer transition");
     if (type == L"Warp Tile") return T(L"Warp Tile");
-    void* property = entity_property(entity);
-    if(kDefaultProperty.is(property)) {
-        const auto asset=ref::rd<int32_t>(property,fAsset);
-        const auto* label=data::game_json("eventlabels").get(L"@sprite:"+std::to_wstring(asset));
-        if(label && label->is_string() && !label->s.empty())return label_text(label->s);
-    }
-    const auto raw = property ? ref::rd_str(property, r::fPropName) : std::wstring();
-    const int entity_id = property ? ref::rd<int32_t>(property, r::fPropEntityId) : -1;
-    const int object_type = property ? ref::rd<int32_t>(property, r::fPropObjectType) : -1;
-    return safe_event_label(raw, type, current_map_id_or_user_data(), entity_id, object_type);
+    if (const auto* label = event_label(entity)) return label_text(label->s);
+    return event_fallback(type);
 }
 std::wstring safe_event_label(const std::wstring& raw, const std::wstring& type)
 {
@@ -63,14 +108,9 @@ std::wstring safe_event_label(const std::wstring& raw, const std::wstring& type,
 {
     if (type == L"ToLayer") return T(L"Layer transition");
     if (type == L"Warp Tile") return T(L"Warp Tile");
-    const auto& labels = data::game_json("eventlabels");
-    if (map_id > 0 && entity_id >= 0) {
-        const auto key = L"@object:" + std::to_wstring(map_id) + L":" + std::to_wstring(entity_id) +
-            L":" + std::to_wstring(object_type) + L":" + raw;
-        if (const auto* label = labels.get(key); label && label->is_string() && !label->s.empty()) return label_text(label->s);
-    }
-    if (const auto* label = labels.get(raw); label && label->is_string() && !label->s.empty()) return label_text(label->s);
+    if (const auto* label = event_label(raw, map_id, entity_id, object_type))
+        return label_text(label->s);
     // Unknown future identifiers never fall back to raw names or unrevealed dialogue.
-    return type == L"Event" ? T(L"Event trigger") : T(L"Interactive object");
+    return event_fallback(type);
 }
 }

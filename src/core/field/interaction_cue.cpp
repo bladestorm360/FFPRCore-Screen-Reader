@@ -3,9 +3,11 @@
 // Only copied labels/locale go to the formatting worker. See docs/MAP_LABELS.md.
 #include "field_internal.h"
 #include "field_api.h"
+#include "baked_map.h"
 #include "event_labels.h"
 #include "entity_translator.h"
 #include "../core.h"
+#include "../dialogue/dialogue.h"
 #include "../displayed_ui.h"
 #include "../hooks.h"
 #include "../modtext.h"
@@ -52,30 +54,55 @@ bool native_appearance(void* icon) {
 bool visible(void* icon) {
     return displayed::renderer_visible(ref::rd<void*>(icon, fRenderer));
 }
-std::wstring object_label(void* object) {
+struct Label {
+    std::wstring text;
+    bool spoilers = false;
+};
+
+Label object_label(void* object) {
     // Resident vehicle sprites also inherit FieldNonPlayer. Resolve their
     // actual Transportation model before the generic NPC branch, as discovery
     // does; the native entity's placeholder name may be just "NPC".
     int type=0,id=0; std::wstring message;
-    if(vehicle_type_of(object,type,id,message))return vehicle_display_name(id,type,message);
-    if(r::kFieldTresureBox.is(object))return T(L"Treasure Chest"); // type only, never contents
-    if(r::kFieldNonPlayer.is(object)) {
+    if(vehicle_type_of(object,type,id,message))return {vehicle_display_name(id,type,message)};
+    if(r::kFieldTresureBox.is(object))return {T(L"Treasure Chest")}; // type only, never contents
+    const bool npc = r::kFieldNonPlayer.is(object);
+    auto* property = entity_property(object);
+    const auto object_type = static_cast<baked::ObjType>(object_type_of(property));
+    constexpr int run_script = 2;
+    const bool scripted = r::kPropertyEvent.is(property) &&
+        ref::rd<int>(property, r::fEventActionId) == run_script && ref::rd<int>(property, r::fEventScriptId) > 0;
+    if (scripted || object_type == baked::ObjType::Event || object_type == baked::ObjType::RandomEvent) {
+        if (ui::prefs::storyline_spoilers_enabled()) {
+            auto name = npc_display_label(entity_name_from_property(object)).base;
+            if (!name.empty()) return {std::move(name), true};
+        }
+        // This actor runs a scene whose title names a different character.
+        // The actual visible moogle and its doorway are what the player can check.
+        if (npc && scripted && game::is(game::Id::FF5) && ref::rd<int>(property, r::fEventScriptId) == 379 &&
+            ref::rd<int>(property, r::fPropEntityId) == 37 && current_map_id_or_user_data() == 136 &&
+            ffpr::dialogue::drawn_field_actor_art(object) == L"mo_ff5_n119_c00")
+            return {T(L"Moogle by the tree-house door")};
+        return {scene_interaction_label(object)};
+    }
+    if(npc) {
         // NPC labels use the same prefix parser/translation as pathfinding.
         // Keep the descriptive base; script IDs and instance ordinals are not
         // useful when the native marker identifies this exact nearby actor.
         auto name=npc_display_label(entity_name_from_property(object)).base;
-        return name.empty()?T(L"NPC"):name;
+        return {name.empty()?T(L"NPC"):std::move(name)};
     }
-    return safe_event_label(object,L"Interactive Object");
+    return {safe_event_label(object,L"Interactive Object")};
 }
 void submit(PendingCue& cue, void* icon, void* object) {
-    struct Input { std::wstring label,locale; };
+    struct Input { Label label; std::wstring locale; };
     worker_job::start(cue.work,Input{object_label(object),modtext::lang()},[](Input& input) {
         modtext::LocaleScope locale(input.locale);
-        return TF(L"Interact: {0}",{input.label});
-    },[&cue,icon,object](std::wstring line) {
+        return Label{TF(L"Interact: {0}",{input.label.text}), input.label.spoilers};
+    },[&cue,icon,object](Label line) {
         cue.icon = nullptr;
-        if (native_appearance(icon) && ref::rd<void*>(icon, fOwner) == object && visible(icon)) ffpr::say(line, false);
+        if ((!line.spoilers || ui::prefs::storyline_spoilers_enabled()) && native_appearance(icon) &&
+            ref::rd<void*>(icon, fOwner) == object && visible(icon)) ffpr::say(line.text, false);
     });
 }
 void appeared(void* icon) {

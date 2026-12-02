@@ -2,13 +2,15 @@
 // Real interaction/status detours, real all-six policy and labels; fake native
 // renderers and parked workers. No game, device, runtime probe or hidden stats.
 #define main bestiary_fixture_main
+#define FFPR_NATIVE_CUES_FIXTURE
 #include "bestiary_check.cpp"
+#undef FFPR_NATIVE_CUES_FIXTURE
 #undef main
 #include "../src/core/field/interaction_cue.cpp"
 #include "../src/core/battle/enemy_status.cpp"
 #include <fstream>
 namespace fixture {
-bool worker=false,ready=true,battle=true,status_on=true,speech=true;
+bool worker=false,ready=true,battle=true,status_on=true,speech=true,spoilers=false;
 int wrong_owner=0,native_calls=0,map_id=0;
 std::map<int,Node*> vehicle_models;int model_count_override=-1,model_lookups=0;
 std::vector<std::function<void()>> jobs;
@@ -52,7 +54,15 @@ bool on_main_thread(){return !fixture::worker;}
 void post(Task task){every_frame([task=std::move(task)]{task();return false;},"Post",1);}
 }
 namespace background {bool post(std::function<void()> job,Lane){fixture::jobs.push_back(std::move(job));return true;}}
-namespace settings {bool get_bool(const char* key,bool def){return std::string(key)=="EnemyStatusAnnouncements"?fixture::status_on:std::string(key)=="SpeechEnabled"?fixture::speech:def;}}
+namespace settings {
+bool get_bool(const char* key,bool def){
+    const std::string_view name(key);
+    if(name=="EnemyStatusAnnouncements")return fixture::status_on;
+    if(name=="SpeechEnabled")return fixture::speech;
+    if(name=="StorylineSpoilers")return fixture::spoilers;
+    if(name=="VisualDescriptions")return fixture::visual_descriptions;
+    return def;
+}}
 namespace data {const json::Value& game_json(const char* kind){return std::string(kind)=="translation"?fixture::names:fixture::labels;}}
 namespace modtext {const std::wstring& lang(){return fixture::locale;}}
 namespace modtext {LocaleScope::LocaleScope(std::wstring){}LocaleScope::~LocaleScope(){}}
@@ -63,12 +73,17 @@ bool renderer_visible(void* p){fixture::native();return container_visible(p)&&st
 namespace fixture {int renderer_count=1;void* vehicle=nullptr;int vehicle_id=0;}
 namespace unity {std::vector<void*> components_in_children(void* p,ref::Class&,bool){fixture::native();return std::vector<void*>(fixture::renderer_count,p);}void* get_component_in_children(void* p,ref::Class&,bool){fixture::native();return displayed::field(p,"shader");}}
 namespace ffpr::system {bool is_field_navigation_ready(){return fixture::ready;}}
+namespace ffpr::dialogue {
+std::wstring drawn_field_actor_art(void* p,std::wstring_view){
+    return displayed::world_visible(p)?L"mo_ff5_n119_c00":L"";
+}}
 namespace field {
 bool vehicle_type_of(void* p,int& type,int& id,std::wstring& message){fixture::native();
     if(p!=fixture::vehicle)return vehicle_identity_from_model(p,&fixture::vehicle_models,fixture::map_id,type,id,message);
     type=3;id=fixture::vehicle_id;message=L"Airship";return true;}
 std::wstring vehicle_display_name(int,int,const std::wstring& message){fixture::native();return message;}
 void* entity_property(void* p){return displayed::field(p,"property");}
+int object_type_of(void* p){return p?ref::rd<int>(p,r::fPropObjectType):-1;}
 std::wstring entity_name_from_property(void* p){return p?static_cast<fixture::Node*>(p)->words:L"";}
 npc_names::Label npc_display_label(const std::wstring& name){return npc_names::parse(name);}
 int current_map_id_or_user_data(){fixture::native();return fixture::map_id;}
@@ -77,6 +92,9 @@ ref::Class kPropertyEntity{"Last.Map","PropertyEntity"};
 ref::Field fPropName{kPropertyEntity,"<Name>k__BackingField"};
 ref::Field fPropEntityId{kPropertyEntity,"<EntityId>k__BackingField"};
 ref::Field fPropObjectType{kPropertyEntity,"<ObjectType>k__BackingField"};
+ref::Class kPropertyEvent{"Last.Map","PropertyEvent"};
+ref::Field fEventActionId{kPropertyEvent,"<ActionId>k__BackingField"};
+ref::Field fEventScriptId{kPropertyEvent,"<ScriptId>k__BackingField"};
 ref::Class kFieldTresureBox{"Last.Entity.Field","FieldTresureBox"};
 ref::Class kFieldNonPlayer{"Last.Entity.Field","FieldNonPlayer"};
 }
@@ -183,6 +201,30 @@ int main(){
     expect(spoken==std::vector<std::wstring>({L"Interact: Jun"}),"native NPC interaction cue omits developer script prefix and ordinal");
     for(int n=1;n<=6;++n) {
         fixture::game=static_cast<game::Id>(n);
+        load(n);
+        raw=L"Future scene metadata";object.words=L"Future scene title";
+        auto& route_label=labels.obj[raw];
+        route_label.type=json::Value::Type::String;
+        route_label.s=L"Future scene title";
+        for(const auto type : {field::baked::ObjType::NPC, field::baked::ObjType::Event, field::baked::ObjType::RandomEvent, field::baked::ObjType::Entity}) {
+            object.kind=type==field::baked::ObjType::NPC?"NPC":"Object";
+            integer(property,"<ObjectType>k__BackingField",static_cast<int>(type));
+            integer(property,"<ActionId>k__BackingField",2);
+            integer(property,"<ScriptId>k__BackingField",100);
+            spoken.clear();reenter();flush();
+            expect(spoken==std::vector<std::wstring>{L"Interact: Scene trigger"},"NPC and event script prompts keep titles hidden by default in all six games");
+            spoilers=true;spoken.clear();reenter();flush();
+            expect(spoken==std::vector<std::wstring>{L"Interact: Future scene title"},"the spoiler setting permits a named scene prompt");
+            spoken.clear();reenter();spoilers=false;flush();
+            expect(spoken.empty(),"disabling spoilers suppresses a queued scene title");
+        }
+        route_label.s=L"Switch";
+        spoken.clear();reenter();flush();
+        expect(spoken==std::vector<std::wstring>{L"Interact: Switch"},"a reviewed physical subject is still available with spoilers off");
+        integer(property,"<ObjectType>k__BackingField",0);
+        integer(property,"<ActionId>k__BackingField",0);
+        integer(property,"<ScriptId>k__BackingField",0);
+        raw=L"鉄格子";object.words=L"ev_e_0013: Jun";
         for (const auto kind : {"NPC", "Object", "Chest"}) {
             spoken.clear();object.kind=kind;
             reenter();flush();
@@ -205,6 +247,17 @@ int main(){
         expect(spoken==std::vector<std::wstring>({L"Interact: Airship",L"Interact: Airship"}),"return to the same vehicle repeats its twice visible interaction prompt");
         fixture::vehicle=nullptr;
     }
+    fixture::game=game::Id::FF5;fixture::map_id=136;load(5);
+    raw=L"sc_e_0096:クルルが助けに来る";object.kind="NPC";object.words=L"Krile Comes to the Rescue";
+    integer(property,"<ObjectType>k__BackingField",6);integer(property,"<EntityId>k__BackingField",37);
+    integer(property,"<ActionId>k__BackingField",2);integer(property,"<ScriptId>k__BackingField",379);
+    spoken.clear();reenter();flush();
+    expect(spoken==std::vector<std::wstring>{L"Interact: Moogle by the tree-house door"},"the reported trigger describes the visible moogle rather than Krile's scene title");
+    object.rendered=false;spoken.clear();reenter();flush();
+    expect(spoken==std::vector<std::wstring>{L"Interact: Scene trigger"},"an undrawn moogle cannot be used to describe the interaction");
+    object.rendered=true;integer(property,"<ObjectType>k__BackingField",0);
+    integer(property,"<EntityId>k__BackingField",0);integer(property,"<ActionId>k__BackingField",0);
+    integer(property,"<ScriptId>k__BackingField",0);raw=L"鉄格子";load(2);
     fixture::vehicle=nullptr;fixture::game=game::Id::FF2;
     // A freshly recreated world-map vehicle has native identity before the
     // asynchronous discovery cache is populated. Ordinary NPCs can reuse the

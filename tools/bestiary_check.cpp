@@ -76,7 +76,9 @@ namespace log_ {void write(const char*,...) {}}
 namespace game {Id current(){return fixture::game;}}
 namespace actions {void define(const char* name,Fn fn){fixture::registered_actions[name]=std::move(fn);}bool run(const char* name){auto it=fixture::registered_actions.find(name);if(it==fixture::registered_actions.end())return false;it->second();return true;}}
 namespace queries {void define(const char*,std::function<bool()> ){}bool is(const char* name){return std::string_view(name)=="GameStatePatches.IsInputTransitionBlocked"&&fixture::transition_blocked;}}
+#ifndef FFPR_NATIVE_CUES_FIXTURE
 namespace settings {bool get_bool(const char*,bool){return fixture::visual_descriptions;}}
+#endif
 namespace events {void on(Kind,Handler){}}
 namespace menu_state {
 static std::map<std::string,bool> states;
@@ -99,7 +101,9 @@ void nav_initialize(std::vector<StatEntry> e){fixture::entries=std::move(e);++fi
 void nav_reset(){fixture::entries.clear();}bool nav_is_active(){return !fixture::entries.empty();}
 }
 namespace frame {
+#ifndef FFPR_NATIVE_CUES_FIXTURE
 bool on_main_thread(){return std::this_thread::get_id()==fixture::native_owner;}
+#endif
 uint64_t count(){return fixture::ticks;}double now(){return fixture::clock+=.0001;}
 int every_frame(Step step,const char* label,int){fixture::tasks.push_back({std::move(step),label?label:""});return int(fixture::tasks.size());}
 void cancel_label(const char* label){std::erase_if(fixture::tasks,[=](const auto& t){return t.label.starts_with(label);});}

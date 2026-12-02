@@ -7,6 +7,8 @@ namespace field {
 bool event_route_only(const std::wstring& raw);
 // Exact native actor contacts that present and initiate a boss encounter.
 std::wstring reviewed_boss_name(const std::wstring& raw, int map_id, int entity_id, int object_type);
+// A scene prompt may use physical subjects from reviewed metadata.
+std::wstring scene_interaction_label(void* entity);
 std::wstring safe_event_label(void* entity, const std::wstring& type);
 // Copied raw identifier only: immutable label table, safe on an owned worker.
 std::wstring safe_event_label(const std::wstring& raw, const std::wstring& type);

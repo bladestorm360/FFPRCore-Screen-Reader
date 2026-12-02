@@ -384,6 +384,8 @@ constexpr StagedCue staged_cues[] = {
     {game::Id::FF3, 106, L"sc_e_0076_2", L"E0076_02_106_a_06", L"Saronia king down cue", 33, L"mo_ff3_n009_c01", L"down_00"},
     {game::Id::FF5, 93, L"sc_e_0052_1", L"E0052_00_093_a_08", L"Mid raised hand cue", 17, L"mo_ff5_n017_c00", L"righthandup_00"},
     {game::Id::FF5, 136, L"sc_e_0096_7", L"E0096_05_136_a_01", L"Moogle raised paw cue", 17, L"mo_ff5_n119_c00", L"righthandup_00"},
+    {game::Id::FF5, 643, L"sc_e_0096_5", L"E0096_04_582_a_02", L"Krile flight moogle points cue", 11, L"mo_ff5_n119_c00", {}, true},
+    {game::Id::FF5, 136, L"sc_e_0096_7", L"E0096_05_136_a_03", L"Krile flight reunion cue", 41, L"mo_ff5_p005_c00", {}, true},
     {game::Id::FF5, 298, L"sc_e_0066", L"E0066_00_298_a_05", L"Cid celebrates cue", 5, L"mo_ff5_n016_c00", L"handsup_00"},
     {game::Id::FF5, 306, L"sc_e_0075_2", L"E0075_00_306_a_08", L"Krile reunion cue", 21, L"mo_ff5_p005_c00", L"handsup_00"},
     {game::Id::FF5, 582, L"sc_e_0100_2", L"E0100_02_580_a_01", L"Exdeath fallen armor cue", 28, L"mo_ff5_n001_c00", L"down_00"},

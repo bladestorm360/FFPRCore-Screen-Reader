@@ -1,5 +1,17 @@
 # Native FFPR durable memory
 
+**December 2 FFV wind-drake flight and Castle Bal departure.** Narration
+follows the moogle, Krile and the drake through the Bal arrival, then follows
+the party through the gate and onto the bridge. The I command has linked
+moogle and soldier pages. Interaction prompts respect Storyline spoilers
+and can identify a verified physical subject.
+[Scene and interaction evidence](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-2-kriles-wind-drake-and-castle-bal-departure).
+
+**Queued December 2.** Audit dialogue-owned NPC sprite descriptions across
+all six games, fix missing art and bind each verified speaker to the native
+page. Continue the gameplay-reported FFV prompts and Krile flight first.
+[NPC dialogue audit scope](docs/re/VISUAL_DESCRIPTIONS_20261119.md#six-game-npc-dialogue-appearance-audit).
+
 **December 2 FFV Moogle Village.** The village entrance narration follows the
 moogles' visible retreat and the screen shake. The recognition scene describes
 the rescued moogle's reaction and the party gathering before Lenna speaks.
