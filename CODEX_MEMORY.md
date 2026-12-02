@@ -161,48 +161,19 @@ the all-six Ctrl+M map catalogs from the inventory below.
 [Browsing and verification](docs/re/WORLD_LANDMARKS_20261201.md#browsing-and-category-order) ·
 [NPC labels](docs/MAP_LABELS.md#december-1-ffv-npc-world-annotations).
 
-**December 1 Ctrl+M checkpoint.** The scope ledger accounts for every
-installed master identity and requires 2,380 map descriptions. The English
-drafts cover all 2,380 identities, with 2,328 fully localized. FFI's 120
-descriptions and its two world landmark states pass catalog assembly in
-all 12 languages. All 338 FFII entries pass catalog assembly and
-round-trip verification in all 12 languages. Its
-current batch covers the later Altair and Gatrea layouts, their shops
-and the cave, ice cavern, stone chamber and metal deck drafts. The latest
-last work covers the tower rooms, later interiors and the remaining shops.
-Verified
-matching layouts in FFIII–FFVI also received their locales,
-including the repeated tower sections and machinery rooms. Gohn, selected
-Catapult interiors, and the outer Ronka layout now have all 12 locales.
-All 346 FFIII entries are localized and pass assembly and round-trip
-verification in all 12 languages, including the Crystal Tower, Eureka,
-the World of Darkness and the final airship layouts. The three complete
-games account for 804 verified map entries. Named locations match the
-installed localized names. All 340 FFIV entries pass catalog assembly and round-trip verification
-in all 12 languages. The last group covers the Lunar Subterrane, late
-castle and wilderness variants, and airship decks. FFI–FFIV have 1,144
-verified map entries. FFV has 605 fully localized entries. All 605 maps pass catalog assembly and
-round-trip verification in all 12 languages, including the last Rift floors,
-vehicle decks, and alternate field layouts. The first five games account for
-1,749 verified map entries. FFVI has 579 localized maps and 52 remaining.
-The latest checkpoint covers the Cultists’ Tower, Veldt and Yeti caves,
-Zone Eater, Ancient Castle, the dream maps and Ebot’s Rock. Continue with
-FFVI map 545. The production catalog round trip verified 2,328 map entries
-and all 10 landmark identities. The
-ready-field lookup and persistent Speech
-language override pass focused checks. Production remains gated on the full
-six-game catalogs. Use the native MapRange witnesses for FFVI and the
-whole-layout summaries to review visual claims. The all-six comparison
-identified 47 changes from editor-hidden tile groups. The ready-field
-landmark reader passes its focused check. The catalog has 18 localized
-branch entries, including the first-world Gohn terrain and all six games.
-Continue the remaining visual-state review and translations in the
-`worktrees/ctrl-m-map-descriptions` source checkout. Finish them before the
-all-six deployment.
+**December 2 Ctrl+M catalog completion.** All 2,380 map descriptions are
+complete in 12 languages. The catalog includes 120 FFI, 338 FFII, 346
+FFIII, 340 FFIV, 605 FFV and 631 FFVI map identities. The production
+catalogs pass assembly and exact readback for all six games, including
+18 localized branches on 10 maps with distinctive landmark states. The
+last FFVI entries cover Kefka's Tower and the special scenario and world
+views. Ctrl+M reads the full current map in the ready field, using Auto
+language or the persistent Speech override. The Library route and
+combined production delivery remain next.
 [Coverage, witnesses and delivery gate](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-1-inventory-and-delivery-checkpoint).
 
-**December 1 pre-deployment queue.** Finish all six map description catalogs
-first. Then fix FFV Storyline guidance back to the Library of the Ancients
+**December 1 pre-deployment queue.** The six catalogs are complete.
+Fix FFV Storyline guidance back to the Library of the Ancients
 when the Black Chocobo is the available vehicle. The owner's report says
 the objective requests a vehicle and looks for the Fire-Powered Ship or
 airship. Verify against the owner's game log and the actual reachable

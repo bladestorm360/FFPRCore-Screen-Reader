@@ -6,10 +6,10 @@ original field-script reconciliation is preserved as historical evidence.
 The next major-scene narration audit is deferred until usage resets.
 [Audit scope and completion criteria](VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#next-audit-after-usage-resets).
 
-## Planned Ctrl+M map descriptions
+## Ctrl+M map descriptions
 
-Add an on-demand description of the full current playable map in FF1–FFVI.
-Ctrl+M should speak a concise overview of the layout, terrain or architecture,
+Ctrl+M reads an on-demand description of the full current map in FF1–FFVI.
+It speaks a concise overview of the layout, terrain or architecture,
 and major landmarks across the map. Give broad spatial relationships where
 they help the player form a mental picture. Moving to another part of the
 same map should still return the full overview. This applies to overworlds,
@@ -95,8 +95,8 @@ FFVI also has English drafts for all 631 identities. They cover the towns,
 the Phantom Train, the Floating Continent, Zozo, the Phoenix Cave,
 Dreamscape rooms, Kefka's Tower, and the remaining distinct maps.
 Identical prose is used only where the reviewed rooms share its visible
-features. The checker confirms 2,380 drafted identities and 2,328 in all 12
-languages. FFI's 120 map entries and two world landmark states pass assembly
+features. The checker confirms all 2,380 identities in all 12 languages.
+FFI's 120 map entries and two world landmark states pass assembly
 and round-trip validation. All 338 FFII entries also pass assembly
 and round-trip validation across the 12 languages. This includes the
 alternate Altair and Gatrea exteriors, stone tower rooms, violet
@@ -140,12 +140,12 @@ vehicle decks.
 It includes the distinct later views of Paloom and Poft, the Altair and
 Gatrea interiors, and Castle Fynn. The exact installed message
 names were checked for Onrac, Lufenia and Mirage Tower in FFI, and for ten FFII
-towns and castles across the first world. FFVI has 579 fully localized maps, including the earlier settlements
-and late-world variants, the Veldt and Yeti caves, Zone Eater, Ancient Castle,
-the dream maps and Ebot’s Rock. The production assembler wrote and read
-back 2,328 localized maps and all 10 landmark identities in a temporary
-workspace. There are 52 FFVI entries remaining. Production remains gated on the complete
-set. The requested FFV scene captions remain queued for that delivery.
+towns and castles across the first world. All 631 FFVI maps are localized,
+including the Veldt and Yeti caves, Zone Eater, Ancient Castle, the dreams,
+Ebot’s Rock, Kefka’s Tower and the special scenario and world views. The
+production assembler wrote and verified all 2,380 localized map descriptions
+and 18 branches across 10 landmark identities. The requested FFV scene
+captions are included in the combined delivery queue.
 
 The six installed group parsers and layer constructors were checked against
 the local native binaries. The editor visibility bytes do not filter the

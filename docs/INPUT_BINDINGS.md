@@ -327,6 +327,7 @@ Checked in this order:
 | G | `Mod.AnnounceGilAmount` | Global |
 | H | `Mod.AnnounceCharacterStatus` | Global |
 | M | `Mod.AnnounceCurrentMap` | Global |
+| Ctrl+M | `Mod.AnnounceMapDescription` reads the full current map | Field |
 | Alt+M | Announce terrain from the current field or battle, FFV and FFVI | Field, Battle |
 | Shift+M | `Mod.ToggleMapExitFilter` | Global |
 | Alt+Backslash | `Mod.ToggleEventGroupFilter`: persistent Navigation event grouping, default off; both keymaps | Field |
