@@ -60,6 +60,34 @@ Local evidence is in `build_check/ffpr-vehicle-warp-bridge-20261202/`.
 The mod was verified offline and at installation. Live cue timing and
 automatic handoffs still await gameplay confirmation.
 
+## December 2 FFV Regole inn
+
+The optional Regole stay starts on inn map 146. `sc_e_0090` reveals
+all four in bed at FadeIn 11, then Galuf raises his arms and slips out.
+The question mark over Bartz is the existing actor 10 at command 198.
+The continuation on map 141 reveals the blue night tint. Bartz looks
+around outside the inn before his question. Afterward, he searches
+farther into town, gets an exclamation mark at actor 103’s command
+119, and heads west. In the tavern on map 144, Galuf looks down and
+laughs at command 89 before his first line about the brew. The cues
+use the native reveal, drawn art and pose checks in all 12 languages.
+
+## December 2 FFV first Moogle Forest encounter
+
+The owner’s FFV log records the Moogle interaction followed by the
+first “Kupo!” and the party’s discussion. On map 324, `sc_e_0091`
+starts actor 3’s startled hops at command 37, then opens the pit
+animation (actor 7) and shakes the screen at command 4. The moogle
+bounces and disappears into the opening. Galuf’s movement at 107
+anchors the description of the party gathering at the edge.
+
+The shared replay verifies each of the nine Regole and Moogle Forest
+cues at its exact command. The checked payload embeds all 79 resources
+and includes the nine lines in all 12 languages. The dialogue appearance
+and isolated startup checks passed. Defender reported no detections on
+the 22 exact payload files. The candidate and check receipts are under
+`build_check/ff5-regole-moogle-20261202/`.
+
 ## Ctrl+M map descriptions
 
 Ctrl+M reads an on-demand description of the full current map in FF1–FFVI.

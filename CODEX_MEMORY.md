@@ -1,5 +1,12 @@
 # Native FFPR durable memory
 
+**December 2 FFV Regole inn and Moogle Forest.** Scene cues cover the
+inn at night, Galuf slipping out, Bartz’s search and the cut to the
+tavern. The forest encounter describes the startled moogle, the opening
+pit and the party gathering at the edge.
+[Regole scene](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-2-ffv-regole-inn).
+[Moogle encounter](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-2-ffv-first-moogle-forest-encounter).
+
 **December 2 FFV warp and Galuf scenes.** The World 1 warp remains a
 walking event after an airborne directions request. The FFV follow-up
 adds the warp and island arrival, the Exdeath warning, the bridge wind

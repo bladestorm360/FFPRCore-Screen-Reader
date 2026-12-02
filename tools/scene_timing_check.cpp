@@ -615,6 +615,7 @@ int main()
         else if (cue.trigger == CueTrigger::CueAnim) ffpr::dialogue::cue_anim(&puppet, nullptr);
         else if (cue.trigger == CueTrigger::ColorFade) observe_first_play(&puppet, CueTrigger::ColorFade);
         else if (cue.trigger == CueTrigger::FadeIn) fade_in(&puppet, nullptr);
+        else if (cue.trigger == CueTrigger::Shake) ffpr::dialogue::shake(&puppet, nullptr);
         else play_anim(&puppet, nullptr);
     };
     int chamber_actions = 0;
@@ -662,17 +663,19 @@ int main()
     }
     expect(chamber_actions == 23, "the chamber, escape and departure expose all 23 new descriptions");
 
-    int warp_and_bridge_actions = 0;
+    int ff5_sequence_actions = 0;
     for (const auto& cue : cues) {
         if (cue.title != game::Id::FF5) continue;
         if (!cue.script.starts_with(L"sc_e_0084_") && !cue.script.starts_with(L"sc_e_0372_") &&
-            !cue.script.starts_with(L"sc_e_0089")) continue;
-        ++warp_and_bridge_actions;
+            !cue.script.starts_with(L"sc_e_0089") && !cue.script.starts_with(L"sc_e_0090") &&
+            cue.script != L"sc_e_0091") continue;
+        ++ff5_sequence_actions;
         const auto before = spoken_cues.size();
         ++generation;
         scene = cue.script;
         map_id = cue.map;
-        puppet.core = cue.trigger == CueTrigger::FadeIn ? 0 : 1;
+        const bool main_command = cue.trigger == CueTrigger::FadeIn || cue.trigger == CueTrigger::Shake;
+        puppet.core = main_command ? 0 : 1;
         puppet.id = cue.actor;
         puppet.pc = cue.instruction + 1;
         displayed_art = cue.art;
@@ -692,6 +695,7 @@ int main()
         fade_covers = false;
         drawn = true;
         effect.position.y += 1;
+        if (cue.trigger == CueTrigger::Shake) { first = true; acts(cue); }
         tick();
         expect(spoken_cues.size() == before + 1 && spoken_cues.back() == cue.text,
                "the exact visible scene cue speaks at its authored action");
@@ -700,7 +704,7 @@ int main()
         tick();
         expect(spoken_cues.size() == before + 1, "repeated clocks do not repeat the scene cue");
     }
-    expect(warp_and_bridge_actions == 19, "the warp, warning, flight, barrier and arrival have timed descriptions");
+    expect(ff5_sequence_actions == 28, "the warp through the first Moogle Forest encounter has its reviewed scene cues");
 
     const auto before_aborted = spoken_cues.size();
     ++generation;
