@@ -86,7 +86,7 @@ the all-six Ctrl+M map catalogs from the inventory below.
 
 **December 1 Ctrl+M checkpoint.** The scope ledger accounts for every
 installed master identity and requires 2,380 map descriptions. The English
-drafts cover all 2,380 identities, with 1,574 fully localized. FFI's 120
+drafts cover all 2,380 identities, with 1,613 fully localized. FFI's 120
 descriptions and its two world landmark states pass catalog assembly in
 all 12 languages. All 338 FFII entries pass catalog assembly and
 round-trip verification in all 12 languages. Its
@@ -104,10 +104,10 @@ games account for 804 verified map entries. Named locations match the
 installed localized names. All 340 FFIV entries pass catalog assembly and round-trip verification
 in all 12 languages. The last group covers the Lunar Subterrane, late
 castle and wilderness variants, and airship decks. FFI–FFIV have 1,144
-verified map entries. FFV has 404 fully localized entries. The latest batch completes the Catapult
-and Ronka Ruins, including the two alternate rooms involved in the Level 5
-route fix. It also covers the Gohn Meteorite, early Castle Exdeath, Big Bridge,
-Underground Waterway, Gil Cave and Drakenvale. Continue with FFV map 343. The
+verified map entries. FFV has 443 fully localized entries. The latest batch completes Kuza, the
+Sealed Castle, Xezat’s Fleet, the Barrier Tower, and Ghido’s Cave. The green
+Forest of Moore and early tree passages are localized. Continue with FFV
+map 382. The
 ready-field lookup and persistent Speech
 language override pass focused checks. Production remains gated on the full
 six-game catalogs. Use the native MapRange witnesses for FFVI and the
