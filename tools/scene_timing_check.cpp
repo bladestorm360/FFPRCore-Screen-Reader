@@ -668,7 +668,7 @@ int main()
         if (cue.title != game::Id::FF5) continue;
         if (!cue.script.starts_with(L"sc_e_0084_") && !cue.script.starts_with(L"sc_e_0372_") &&
             !cue.script.starts_with(L"sc_e_0089") && !cue.script.starts_with(L"sc_e_0090") &&
-            cue.script != L"sc_e_0091") continue;
+            cue.script != L"sc_e_0091" && !cue.script.starts_with(L"sc_e_0093_")) continue;
         ++ff5_sequence_actions;
         const auto before = spoken_cues.size();
         ++generation;
@@ -704,7 +704,7 @@ int main()
         tick();
         expect(spoken_cues.size() == before + 1, "repeated clocks do not repeat the scene cue");
     }
-    expect(ff5_sequence_actions == 28, "the warp through the first Moogle Forest encounter has its reviewed scene cues");
+    expect(ff5_sequence_actions == 36, "the warp through the Underground Waterway rescue has its reviewed scene cues");
 
     const auto before_aborted = spoken_cues.size();
     ++generation;

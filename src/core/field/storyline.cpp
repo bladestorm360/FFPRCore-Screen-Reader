@@ -256,6 +256,13 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
             next.object_type = Type::GotoMap;
         }
     }
+    // The opened forest pit is the intended approach to the fallen moogle.
+    // Inside the waterway the same objective still targets its discovery scene.
+    if (next.id == ff5_id(91) && (origin_map < 325 || origin_map > 327)) {
+        next.map = 324;
+        next.contacts = {11, 12, -1};
+        next.object_type = Type::Warp;
+    }
     // The fortress airship uses a scripted dismount at the door. Route to
     // that step contact first. Once inside, normal foot routing takes over.
     if ((next.id == ff5_id(73) || next.id == ff5_id(74)) && origin_map == 299) {

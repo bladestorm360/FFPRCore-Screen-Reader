@@ -1665,6 +1665,45 @@ void verify_ff5_ronka_floor_routes()
           "autowalking toward the original switch cannot take the crystal contact");
 }
 
+void verify_ff5_moogle_pit()
+{
+    Ff5Receipts receipts;
+    receipts.fill(0);
+    std::fill_n(receipts.begin(), 91, 1);
+    const auto objective = ff5_stage(receipts).objective;
+    check(objective && objective->label == L"Reach the fallen moogle",
+          "the forest encounter advances to the fallen moogle");
+    if (!objective) return;
+
+    const auto targets = contacts(*objective, 324);
+    check(targets.size() == 2 && targets[0].goal.map_id == 324 && targets[1].goal.map_id == 324 &&
+          targets[0].goal.entity_id == 11 && targets[1].goal.entity_id == 12,
+          "Storyline selects both native pit tiles on the forest map");
+    const auto world_targets = contacts(*objective, 12);
+    check(world_targets.size() == 2 && world_targets.front().goal.map_id == 324,
+          "leaving the forest early still routes back to its pit");
+    const auto cave_targets = contacts(*objective, 325);
+    check(cave_targets.size() == 1 && cave_targets.front().goal.map_id == 325 && cave_targets.front().goal.entity_id == 43,
+          "once in the waterway Storyline targets the fallen moogle's discovery scene");
+    if (targets.empty()) return;
+
+    auto flags = progress_at({}, 324);
+    flags.current_area_id = 42;
+    std::copy(receipts.begin(), receipts.end(), flags.scenario.begin());
+    const auto& pit = targets.front();
+    const auto found = exdeath_routes::route(324, {0,26,24}, flags, pit.goal, pit.kind);
+    check(found.path.success && found.path.step_count == 1 && found.path.description.starts_with(L"1 East"),
+          "from the player log position Storyline gives the one-step east route to the pit");
+    if (!found.path.success || found.path.step_count != 1)
+        std::printf("FFV forest pit: %d steps, %ls / %ls\n", found.path.step_count,
+                    found.path.description.c_str(), found.path.reason.c_str());
+
+    receipts[91] = 1;
+    const auto rescue = ff5_stage(receipts).objective;
+    check(rescue && rescue->map == 325 && rescue->contacts[0] == 44,
+          "the discovery scene still advances to the Tyrannosaur encounter");
+}
+
 int verify_ff5()
 {
     verify_ff5_karnak_resume();
@@ -1673,6 +1712,7 @@ int verify_ff5()
     verify_ff5_meteorite_departure();
     verify_ff5_ronka_assault();
     verify_ff5_ronka_floor_routes();
+    verify_ff5_moogle_pit();
     Ff5Receipts fleet;
     fleet.fill(1);
     fleet[105] = fleet[107] = fleet[125] = fleet[153] = fleet[161] = 0;

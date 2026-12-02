@@ -1,5 +1,11 @@
 # Native FFPR durable memory
 
+**December 2 FFV moogle rescue and forest pit.** The post-Tyrannosaur
+scene describes Lenna approaching the moogle, its world-map route and
+the return to the Underground Waterway. Between the forest encounter and
+the discovery scene, Storyline now guides the player to the forest pit.
+[Rescue narration and route](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-2-ffv-underground-waterway-rescue).
+
 **December 2 six-game Bestiary appearance.** Ctrl+I describes the
 current visible monster sprite using the battle catalog. The action checks
 the selected native asset name so a page turn cannot speak the old image.

@@ -72,6 +72,32 @@ farther into town, gets an exclamation mark at actor 103’s command
 laughs at command 89 before his first line about the brew. The cues
 use the native reveal, drawn art and pose checks in all 12 languages.
 
+## December 2 FFV Underground Waterway rescue
+
+The owner's FFV log shows Tyrannosaur defeated, the native exchange between
+Lenna and the moogle, and the return to map 325. The eight scene cues use
+the post-battle `sc_e_0093_1` actions for the moogle's retreat, Lenna's
+steps and gesture, the moogle approaching, and its departure. On world
+map 12, `sc_e_0093_2` shows it looking around and setting off along the
+winding route past the sand toward the forest. The fade into `sc_e_0093_3`
+describes the four characters back at the rescue spot after the moogle leaves.
+The cues use existing main-thread sprite and fade checks and all 12 languages.
+
+At 848230.468 in the owner's rotated log, Storyline routed from forest map
+324 toward scene 43 in the waterway via the ordinary west exit. The pit
+was one step east, as the route to a waterway chest confirmed. Once the
+forest scene sets receipt 90, the corresponding Storyline objective now
+targets either of the two native pit cells on map 324 until the player
+enters the waterway. The pit's script `sc_e_0487` takes the player to map
+325. Inside the waterway, the discovery and boss triggers retain their
+native objectives. The focused route fixture uses the logged forest position.
+
+The dialogue appearance, scene timing, Storyline and Bestiary checks passed.
+The build verified 79 resources, the smoke host resolved all 47 exports,
+and Defender recorded zero detections for the 22 exact payload files.
+Delivery evidence is in `build_check/ff5-moogle-rescue-20261202/`.
+Gameplay confirmation remains pending.
+
 ## December 2 FFV first Moogle Forest encounter
 
 The owner’s FFV log records the Moogle interaction followed by the
