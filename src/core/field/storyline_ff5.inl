@@ -10,6 +10,7 @@ constexpr Id ff5_id(int flag) { return static_cast<Id>(static_cast<int>(Id::Ff5S
 constexpr int kLibraryFirstPuzzleRoom = 275;
 constexpr int kLibraryLastRoom = 283;
 constexpr int kRonkaCannonRevealed = 256 + 16;
+constexpr int kMoogleLeftHouse = 256 + 36;
 constexpr bool ff5_library_objective(Id id) { return id >= ff5_id(48) && id <= ff5_id(50); }
 
 int ff5_catapult_approach(Id id, int map)
@@ -233,6 +234,20 @@ Stage ff5_stage(const Ff5Receipts& scenario)
         if (!scenario[step.receipt]) return {};
         if (scenario[step.receipt] == 1) continue;
         if (step.receipt == 72 && scenario[kRonkaCannonRevealed] != 1) return {};
+        if (step.receipt == 95) {
+            // The moogle is staged off-map until the party steps outside its house.
+            // After the appearance scene, its scripted doorway placement takes over.
+            if (!scenario[kMoogleLeftHouse]) return {};
+            auto target = step.target;
+            if (scenario[kMoogleLeftHouse] == 0) {
+                target.contacts = {67, 66, 68};
+                target.kind = Kind::Infer;
+                target.object_type = Type::Event;
+            } else {
+                target.authored_spawn = baked_route::Cell{0,34,15};
+            }
+            return {target};
+        }
         return {step.target};
     }
     return {};

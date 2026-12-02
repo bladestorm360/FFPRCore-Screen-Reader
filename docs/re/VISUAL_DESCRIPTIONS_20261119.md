@@ -72,6 +72,32 @@ farther into town, gets an exclamation mark at actor 103’s command
 laughs at command 89 before his first line about the brew. The cues
 use the native reveal, drawn art and pose checks in all 12 languages.
 
+## December 2 FFV Moogle Village
+
+The owner's log identifies two separate animations on village map 136. The
+first uses `sc_e_0094` when the party steps onto event 11. The first
+description follows actor 33's actual retreat at command 51. A separate cue
+follows the main-core shake at command 14 as the last moogle panics. The
+recognition scene `sc_e_0095` uses the rescued moogle's surprise movement at
+command 38, actor 65's exclamation effect at command 58, and Bartz's movement
+out of the group at command 98. All precede Lenna's first recognition page.
+The cues use the existing bounded renderer and command checks.
+
+After the rescued moogle takes the party into house map 139, the owner's
+route log shows a target on the village at (-2, 9), the moogle's staged
+off-map position. The `Meet Krile in the Moogle Village` objective now uses
+the step triggers outside the house until `sc_e_0095_2` moves the moogle
+through the door and sets ScenarioFlag2 slot 36. The first leg from the
+logged house arrival uses its south exit. Once the moogle appears, the
+objective uses its authored doorway location and the existing live NPC
+position when observed. The house conversation and treasure are optional.
+
+The command audit and scene timing, storyline and dialogue appearance checks
+passed. The route replay covers the logged one-step south exit, its outdoor
+approach, and the later interaction stance. All five cues are available in
+all 12 languages. The 47-export smoke check and exact 22-file Defender scan
+passed. Evidence is in `build_check/ff5-moogle-village-20261202/`.
+
 ## December 2 FFV Underground Waterway rescue
 
 The owner's FFV log shows Tyrannosaur defeated, the native exchange between

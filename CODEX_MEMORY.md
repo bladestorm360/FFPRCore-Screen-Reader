@@ -1,5 +1,12 @@
 # Native FFPR durable memory
 
+**December 2 FFV Moogle Village.** The village entrance narration follows the
+moogles' visible retreat and the screen shake. The recognition scene describes
+the rescued moogle's reaction and the party gathering before Lenna speaks.
+Storyline leads through the house exit to the moogle's appearance trigger,
+then to its outdoor interaction position.
+[Village narration and Storyline](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-2-ffv-moogle-village).
+
 **December 2 FFV moogle rescue and forest pit.** The post-Tyrannosaur
 scene describes Lenna approaching the moogle, its world-map route and
 the return to the Underground Waterway. Between the forest encounter and

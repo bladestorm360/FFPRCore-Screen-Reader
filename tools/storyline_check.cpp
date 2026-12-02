@@ -1704,6 +1704,58 @@ void verify_ff5_moogle_pit()
           "the discovery scene still advances to the Tyrannosaur encounter");
 }
 
+void verify_ff5_moogle_house()
+{
+    Ff5Receipts receipts;
+    receipts.fill(0);
+    std::fill_n(receipts.begin(), 95, 1);
+    const auto inside = ff5_stage(receipts).objective;
+    check(inside && inside->label == L"Meet Krile in the Moogle Village",
+          "the rescued moogle taking the party inside advances to meeting Krile");
+    if (!inside) return;
+    const auto contacts_inside = contacts(*inside, 139);
+    check(contacts_inside.size() == 3 && contacts_inside.front().goal.map_id == 136 &&
+          contacts_inside.front().goal.entity_id == 67 && contacts_inside.front().kind == TargetKind::Infer,
+          "before the moogle emerges, its native outdoor scene is the next contact");
+    if (contacts_inside.empty()) return;
+
+    auto flags = progress_at({}, 139);
+    flags.current_area_id = 44;
+    std::copy(receipts.begin(), receipts.end(), flags.scenario.begin());
+    const auto& trigger = contacts_inside.front();
+    const auto exit = exdeath_routes::route(139, {1,7,11}, flags, trigger.goal, trigger.kind);
+    check(exit.path.success && exit.path.next_map_id == 136 && exit.path.step_count == 1 &&
+          exit.path.description.starts_with(L"1 South"),
+          "from the logged house arrival Storyline points one step south to the village exit");
+    if (!exit.path.success || exit.path.next_map_id != 136)
+        std::printf("FFV moogle house exit: %d steps to %d, %ls / %ls\n", exit.path.step_count,
+                    exit.path.next_map_id, exit.path.description.c_str(), exit.path.reason.c_str());
+
+    flags.current_map_id = 136;
+    const auto doorway = exdeath_routes::route(136, {0,34,15}, flags, trigger.goal, trigger.kind);
+    check(doorway.path.success && doorway.path.step_count == 1 && doorway.path.description.starts_with(L"1 South"),
+          "the village arrival is one step from the native scene that brings the moogle outside");
+    if (!doorway.path.success || doorway.path.step_count != 1)
+        std::printf("FFV moogle doorway: %d steps, %ls / %ls\n", doorway.path.step_count,
+                    doorway.path.description.c_str(), doorway.path.reason.c_str());
+
+    constexpr int moogle_left_house = 256 + 36;
+    receipts[moogle_left_house] = flags.scenario[moogle_left_house] = 1;
+    const auto met_outside = ff5_stage(receipts).objective;
+    const auto moogle = met_outside ? contacts(*met_outside, 136) : std::vector<baked_nav::GuideTarget>{};
+    check(moogle.size() == 1 && moogle.front().goal.entity_id == 37 && moogle.front().kind == TargetKind::Interact &&
+          moogle.front().goal.cell == baked_route::Cell{0,34,15},
+          "after the appearance scene the objective uses the moogle's authored outside position");
+    if (moogle.empty()) return;
+    const auto talk = exdeath_routes::route(136, {0,34,17}, flags, moogle.front().goal, moogle.front().kind,
+                                            false, 1, {}, baked_route::Cell{0,34,15});
+    check(talk.path.success && talk.path.step_count == 1 && talk.path.description.starts_with(L"1 North"),
+          "the spawned moogle is reachable at a native interaction stance");
+    if (!talk.path.success || talk.path.step_count != 1)
+        std::printf("FFV outside moogle: %d steps, %ls / %ls\n", talk.path.step_count,
+                    talk.path.description.c_str(), talk.path.reason.c_str());
+}
+
 int verify_ff5()
 {
     verify_ff5_karnak_resume();
@@ -1713,6 +1765,7 @@ int verify_ff5()
     verify_ff5_ronka_assault();
     verify_ff5_ronka_floor_routes();
     verify_ff5_moogle_pit();
+    verify_ff5_moogle_house();
     Ff5Receipts fleet;
     fleet.fill(1);
     fleet[105] = fleet[107] = fleet[125] = fleet[153] = fleet[161] = 0;
