@@ -44,7 +44,17 @@ backtracks cannot step on the cutoff. `remote_exit_check` checks all 12
 entries in both All and Treasure Chests from all six chest-bearing map
 variants. It verifies the live row wins and the selection survives a map
 copy change. These are offline checks using the production baked geometry
-and state model. The routes are queued for combined local delivery.
+and state model.
+
+The owner requested a separate FFV deployment. The focused build checked
+73 embedded resources. Storyline, browse and remote-exit checks passed.
+The smoke host forwarded 47 exports. Defender reported no threats in the
+exact 22-file staged payload. The installer verified 138 protected file
+states and installed DLL SHA-256
+`9929c0ec71c1fb615db7c89a9bd246b7f80b7dc7ab6e0b3bfd57563819ad383a`.
+The previous verified candidate is reproducible from `b647cfa`.
+Evidence is in `build_check/ff5-ronka-inventory-20261202`. Gameplay
+confirmation of the new routes is pending.
 
 ## December 1 upper Level 5 stair routes
 

@@ -5,8 +5,9 @@ identities are shared between the original and return copies of Levels 4
 and 5. The live entry wins on the active floor. Cross-floor directions
 retain the selected chest and can reach the matching copy. Ordinary
 routes exclude the last crystal contact, while Storyline selects it
-explicitly after the guardian. Focused offline checks passed. Deployment
-and gameplay confirmation remain with the combined description delivery.
+explicitly after the guardian. Focused offline checks passed and the FFV
+installation is hash-verified. Gameplay confirmation is pending. Resume
+the Ctrl+M and scene descriptions in their worktree.
 [Ronka evidence](docs/re/FF5_CATAPULT_20261101.md#december-2-ronka-treasure-inventory-and-cutoff).
 
 **December 1 FFV upper Ronka stairs.** The indoor floor graph now validates
