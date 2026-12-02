@@ -1,5 +1,14 @@
 # Native FFPR durable memory
 
+**December 2 FFV Ronka treasure backtracking.** The 12 native chest
+identities are shared between the original and return copies of Levels 4
+and 5. The live entry wins on the active floor. Cross-floor directions
+retain the selected chest and can reach the matching copy. Ordinary
+routes exclude the last crystal contact, while Storyline selects it
+explicitly after the guardian. Focused offline checks passed. Deployment
+and gameplay confirmation remain with the combined description delivery.
+[Ronka evidence](docs/re/FF5_CATAPULT_20261101.md#december-2-ronka-treasure-inventory-and-cutoff).
+
 **December 1 FFV upper Ronka stairs.** The indoor floor graph now validates
 the arrival-facing edge into each stair. The logged Level 5 save route,
 five eastern chest routes and the thirteen-leg gangway route to the actual

@@ -38,7 +38,7 @@ struct FilterInput {
     int selected_remote = 0, selected_x = 0, selected_y = 0;
     Category category = Category::All, selected_category = Category::All;
     std::wstring selected_name;
-    bool continued_goal = false, continued_aerial = false;
+    bool continued_goal = false, continued_aerial = false, continued_chest = false;
     int continued_map = 0, continued_x = 0, continued_y = 0, current_map = 0;
     bool world = false;
     int selected_entity_id = -1, continued_entity_id = -1;

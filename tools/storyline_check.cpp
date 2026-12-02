@@ -1236,6 +1236,65 @@ void verify_ff5_ronka_floor_routes()
               !steps.empty() && steps.back().manual_after && steps.back().action_after == L"Examine the switch",
               "the complete gangway itinerary reaches the actual switch through its native stair");
     }
+
+    state.scenario[73] = state.scenario[438] = 1;
+    cleared[73] = 1;
+    const auto crystal = ff5_stage(cleared).objective;
+    const auto contacts_after_guardian = crystal ? contacts(*crystal,647) : std::vector<baked_nav::GuideTarget>{};
+    check(contacts_after_guardian.size()==1 && contacts_after_guardian.front().goal.map_id==647 &&
+          contacts_after_guardian.front().goal.cell==ronka_routes::kCrystalContact,
+          "Storyline explicitly selects the last crystal contact after the guardian");
+    if (!contacts_after_guardian.empty()) {
+        const auto& target = contacts_after_guardian.front();
+        const auto plan = exdeath_routes::route(647,{1,23,15},state,target.goal,target.kind);
+        check(plan.path.success && !plan.path.walk_phases.empty() && !plan.path.walk_phases.back().cells.empty() &&
+              plan.path.walk_phases.back().cells.back()==ronka_routes::kCrystalContact,
+              "the intentional crystal route can still step onto the native trigger");
+    }
+
+    const auto make_chest = [](int map, int id, Cell at) {
+        baked_nav::MapGoal goal{map,at,true,{},0,id};
+        goal.object_type = static_cast<int>(baked::ObjType::TreasureBox);
+        return goal;
+    };
+    const auto final_steps = [](const auto& route) {
+        const auto& phases = route.path.walk_phases;
+        return phases.empty() ? std::vector<Cell>{} : phases.back().cells;
+    };
+    state.treasure[115] = 1;
+    state.current_map_id = 304;
+    const auto local_alias = exdeath_routes::route(304,{1,41,24},state,make_chest(646,46,{1,41,23}),TargetKind::Interact);
+    check(local_alias.path.success && !local_alias.path.next_map_id && local_alias.path.step_count==0 &&
+          !local_alias.path.walk_phases.empty() && local_alias.path.walk_phases.back().arrival_interaction &&
+          local_alias.path.walk_phases.back().arrival_interaction->entity_id==46,
+          "the just-opened gil chest on 304 resolves locally even from a 646 selection");
+
+    for (const auto& [id,at] : std::array<std::pair<int,Cell>,2>{{{33,{1,15,25}}, {34,{1,18,24}}}}) {
+        const auto target = make_chest(305,id,at);
+        state.current_map_id = 646;
+        const auto west = exdeath_routes::route(646,{1,25,32},state,target,TargetKind::Interact);
+        const auto steps_to_west = final_steps(west);
+        check(west.path.success && west.path.next_map_id==647 && !steps_to_west.empty() &&
+              steps_to_west.back()==Cell{1,19,21} && !west.path.required_trap,
+              "both Level 5 chests route through the west stair from the logged switch stance");
+        state.current_map_id = 647;
+        const auto landing = exdeath_routes::route(647,{1,15,15},state,target,TargetKind::Interact);
+        check(landing.path.success && !landing.path.next_map_id && !landing.path.walk_phases.empty() &&
+              landing.path.walk_phases.back().arrival_interaction &&
+              landing.path.walk_phases.back().arrival_interaction->entity_id==id,
+              "the continued chest route can reach the native counterpart after the stair");
+        const auto backtrack = exdeath_routes::route(647,{1,23,15},state,target,TargetKind::Interact);
+        const auto safe_steps = final_steps(backtrack);
+        check(backtrack.path.next_map_id!=306 &&
+              std::find(safe_steps.begin(),safe_steps.end(),ronka_routes::kCrystalContact)==safe_steps.end(),
+              "the crystal contact cannot be a route leg to a treasure");
+    }
+    const auto stale_switch = goal_for(58,baked::ObjType::Entity,{1,25,31});
+    const auto switch_backtrack = exdeath_routes::route(647,{1,23,15},state,stale_switch,TargetKind::Interact);
+    const auto switch_steps = final_steps(switch_backtrack);
+    check(switch_backtrack.path.next_map_id!=306 &&
+          std::find(switch_steps.begin(),switch_steps.end(),ronka_routes::kCrystalContact)==switch_steps.end(),
+          "autowalking toward the original switch cannot take the crystal contact");
 }
 
 int verify_ff5()

@@ -1,3 +1,4 @@
+#include "ronka_routes.h"
 #include "storyline.h"
 #include "ff5_flight.h"
 #include "baked_map.h"
@@ -228,7 +229,7 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
     }
     // The fortress airship uses a scripted dismount at the door. Route to
     // that step contact first. Once inside, normal foot routing takes over.
-    if (next.id == ff5_id(73) && origin_map == 299) {
+    if ((next.id == ff5_id(73) || next.id == ff5_id(74)) && origin_map == 299) {
         next.map = 299;
         next.contacts = {80, -1, -1};
         next.kind = Kind::Infer;
@@ -236,7 +237,7 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
     }
     // The upper stair maze leads to the second copy of the lower floors.
     // On the regular lower floors, prefer the King on that copy if reachable.
-    const bool ronka_interior = next.id == ff5_id(73) &&
+    const bool ronka_interior = (next.id == ff5_id(73) || next.id == ff5_id(74)) &&
         ((origin_map >= 300 && origin_map <= 305) || origin_map == 633 ||
          origin_map == 639 || origin_map == 640 || origin_map == 646 || origin_map == 647);
     const bool ronka_regular_lower = ronka_interior && (origin_map == 304 || origin_map == 305);

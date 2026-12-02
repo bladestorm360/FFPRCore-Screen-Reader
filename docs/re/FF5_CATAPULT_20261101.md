@@ -1,5 +1,51 @@
 # FFV Catapult clue guide
 
+## December 2 Ronka treasure inventory and cutoff
+
+The native chest flags 110–121 identify 12 treasure chests. Level 2 has
+one, Level 3 has three, Level 4 has six, and Level 5 has two. The Level 4
+maps 304 and 646 share flags 114–119, positions, interaction layers and
+native entity IDs. The Level 5 maps 305 and 647 share flags 120–121 in
+the same way. The alternate rooms have distinct exits and switches.
+
+The owner's later log records collecting 5,000 gil at 828016.718 in
+Level 4. The local position was (41,24), south of chest 46 at (41,23).
+The alternate-floor cache still called that chest unopened at 828022.625
+and offered no route to its duplicate. In the same sequence the six live
+Level 4 entries and the other six unique chests were all marked opened.
+The verified 188-, 212- and 213-row announcements followed `Category: All`
+in three gameplay sessions. Treasure Chests reached 18 on Level 4 and 14
+on Level 5 when the remote results included a second copy of the live floor.
+
+The inventory groups these eight paired chests by native flag. A local
+entry takes precedence over a copied row so that the active chest's opened
+state updates immediately. Selection can survive switching floor copies.
+The planner verifies the corresponding chest on both maps by type, entity
+ID, layer and cell before routing to the usable copy. Both directions and
+Autowalk keep the original chest as the goal through intermediate stairs
+and face the correct native chest on arrival.
+
+In the earlier owner run at 826452.343–826557.171, the Level 4 switch
+disappeared after use on map 646. A route to the original switch on 304
+crossed Level 5 contact 50 at (23,14), which enters the crystal chamber
+and closes the dungeon. Ordinary plans now exclude that exact contact
+on both Level 5 copies, including route retries and cached walking paths.
+Storyline selects the contact explicitly after the guardian using receipt
+74, then continues to the Catapult when the scene completes. The separate
+southern return at (23,28) still leads back to Level 4. The west stair at
+(19,21) on 646 arrives at (15,15) on 647, on the chest side. From that
+arrival, walk nine steps south and face south for the first chest. Walk
+two steps east and face east for the second.
+
+The focused `storyline_check` replays the reported gil chest through an
+alternate-map selection, both west-stair chest routes and the intentional
+crystal contact. It also checks that the post-guardian treasure and switch
+backtracks cannot step on the cutoff. `remote_exit_check` checks all 12
+entries in both All and Treasure Chests from all six chest-bearing map
+variants. It verifies the live row wins and the selection survives a map
+copy change. These are offline checks using the production baked geometry
+and state model. The routes are queued for combined local delivery.
+
 ## December 1 upper Level 5 stair routes
 
 The owner took the one-step south exit at (25,12) on Level 4 to reach

@@ -826,6 +826,7 @@ void apply_filter() {
     std::wstring continued_name;
     input->continued_goal = baked_nav::pending_goal(continued, continued_kind, continued_name);
     input->continued_aerial=continued_kind==TargetKind::AirshipTransition;
+    input->continued_chest=continued.object_type==static_cast<int>(baked::ObjType::TreasureBox);
     input->current_map = map_id; input->continued_map = continued.map_id;
     input->continued_x = continued.cell.x; input->continued_y = continued.cell.y;
     input->continued_entity_id = continued.entity_id;

@@ -2,6 +2,8 @@
 #include "target_kind.h"
 #include "navigation_labels.h"
 #include "save_points.h"
+#include "ronka_routes.h"
+#include "../game.h"
 #include <algorithm>
 #include <cmath>
 #include <map>
@@ -28,9 +30,17 @@ float point_distance(Vec3 a, Vec3 b) {
     const auto x=a.x-b.x, y=a.y-b.y, z=a.z-b.z;
     return static_cast<float>(std::sqrt(static_cast<double>(x*x+y*y+z*z)));
 }
+int ronka_chest(const FilterRow& row, const FilterInput& input)
+{
+    if (row.kind != Kind::TreasureChest || !game::is(game::Id::FF5)) return 0;
+    return ronka_routes::chest_flag(row.remote_map ? row.remote_map : input.current_map, row.entity_id);
+}
 // Exact copied identity only: the native ID zero is a valid identity too.
 bool continued_row(const FilterRow& row, const FilterInput& input) {
-    return input.continued_goal && (row.remote_map ? row.remote_map : input.current_map) == input.continued_map &&
+    if (!input.continued_goal) return false;
+    if (const int flag = ronka_chest(row,input); flag && input.continued_chest &&
+        flag == ronka_routes::chest_flag(input.continued_map,input.continued_entity_id)) return true;
+    return (row.remote_map ? row.remote_map : input.current_map) == input.continued_map &&
         (row.remote_map || row.cell_valid) && row.cell_x == input.continued_x && row.cell_y == input.continued_y &&
         (input.continued_entity_id < 0 || row.entity_id == input.continued_entity_id) &&
         (input.continued_raw.empty() || row.raw_name == input.continued_raw);
@@ -43,6 +53,8 @@ bool saved_selection_row(const FilterRow& row, const FilterInput& input) {
         const int map = row.remote_map ? row.remote_map : input.current_map;
         return row.kind == Kind::Vehicle && row.transportation_id == input.selected_transportation_id && map == input.selected_map;
     }
+    if (const int flag = ronka_chest(row,input); flag && input.selected_category == row.category &&
+        flag == ronka_routes::chest_flag(input.selected_map,input.selected_entity_id)) return true;
     if (input.selected_entity_id >= 0 && row.entity_id != input.selected_entity_id) return false;
     if (!input.selected_raw.empty() && row.raw_name != input.selected_raw) return false;
     if (input.selected_map > 0) {
@@ -196,6 +208,20 @@ static Categories categories_impl(FilterInput& input) {
     check_cancelled(input);
     for(auto& row:input.rows)row.story_gated=false;
     save_points::consolidate(input);
+    // If both copies are in the inventory, prefer the live one: its opened
+    // state updates immediately, independently of the remote inventory cache.
+    std::array<FilterRow*, 8> ronka_chests{};
+    for (auto& row : input.rows) {
+        check_cancelled(input);
+        const int flag = ronka_chest(row,input);
+        if (!row.available || !flag) continue;
+        auto*& first = ronka_chests[flag - 114];
+        if (!first) first = &row;
+        else if (first->remote_map && !row.remote_map) {
+            first->available = false;
+            first = &row;
+        } else row.available = false;
+    }
     if (input.state) for (auto& row:input.rows) {
         check_cancelled(input);
         if (row.kind == Kind::MapExit && input.state->sunk_walse_tower_entrance(

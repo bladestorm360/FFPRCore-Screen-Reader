@@ -360,6 +360,59 @@ void ff4_zot_chest(map_state::Flags flags) {
             leg.map,leg.start.x,leg.start.y,plan.path.success,plan.path.next_map_id,end.x,end.y,plan.path.step_count);
     }
 }
+void ronka_chest_inventory(map_state::Flags flags)
+{
+    flags.current_area_id = 34;
+    flags.scenario[71] = flags.scenario[72] = flags.scenario[73] = 1;
+    flags.treasure[115] = 1;
+    for (const int map : {301,302,304,305,646,647}) {
+        flags.current_map_id = map;
+        map_state::Resolver state(flags,fixture::records);
+        field::filter_worker::FilterInput input;
+        input.current_map = map;
+        input.reachable_only = false;
+        input.selected_has = true;
+        input.selected_map = 646;
+        input.selected_category = Category::Chests;
+        input.selected_entity_id = 46;
+        input.selected_x = 41;
+        input.selected_y = 23;
+        auto add = [&](int id, int remote, baked_route::Cell cell) {
+            field::filter_worker::FilterRow row;
+            row.index = input.rows.size();
+            row.kind = Kind::TreasureChest;
+            row.category = Category::Chests;
+            row.entity_id = id;
+            row.remote_map = remote;
+            row.cell_valid = true;
+            row.cell_layer = cell.layer;
+            row.cell_x = cell.x;
+            row.cell_y = cell.y;
+            input.rows.push_back(std::move(row));
+        };
+        // Deliberately feed remote rows first. A native live row that has
+        // observed a chest opening still wins over an earlier remote cache.
+        for (const auto& row : connected_objects_snapshot(map,state))
+            if (row.type == baked::ObjType::TreasureBox) {
+                if (ronka_routes::chest_flag(row.map_id,row.entity_id) == 115)
+                    expect(row.opened == true,"both remote gil chest copies use the actual opened receipt");
+                add(row.entity_id,row.map_id,row.cell);
+            }
+        const auto* room = baked::submap_by_map_id(map);
+        for (const auto& object : baked::grids(*room).objects)
+            if (object.type == baked::ObjType::TreasureBox && state.active(*room,object))
+                add(object.entity_id(),0,{object.layer,object.tx,object.ty});
+        const auto views = field::filter_worker::build_categories(input);
+        const auto& treasure = views.views[static_cast<size_t>(Category::Chests)];
+        expect(treasure.order.size() == 12 && views.views[0].order.size() == 12,
+               "Ronka has 12 shared treasure identities from each connected chest floor");
+        expect(treasure.restored >= 0 && input.rows[treasure.order[static_cast<size_t>(treasure.restored)]].entity_id == 46,
+               "the selected Ronka chest survives a change of physical copy");
+        if ((map == 304 || map == 646) && treasure.restored >= 0)
+            expect(input.rows[treasure.order[static_cast<size_t>(treasure.restored)]].remote_map == 0,
+                   "a live Ronka chest wins over its stale copied row");
+    }
+}
 }
 int main(){
     std::setvbuf(stdout,nullptr,_IONBF,0);policy_cases();
@@ -375,7 +428,7 @@ int main(){
         auto flags=std::make_unique<map_state::Flags>();flags->scenario.fill(0);flags->treasure.fill(0);flags->global.fill(0);
         if(number==3){dwarven(*flags);town_returns(*flags);animated_object_floors();}
         if(number==4){kaipo_returns(*flags);ff4_return_floors(*flags);ff4_world_entrances(*flags);ff4_zot_chest(*flags);}
-        if(number==5)karnak_town(*flags);
+        if(number==5){karnak_town(*flags);ronka_chest_inventory(*flags);}
         int largest=0,root=0;
         for(int i=0;i<baked::submap_count();++i){
             const auto* sm=baked::submap_at(i);if(sm->world||sm->first_map_id<=0)continue;
