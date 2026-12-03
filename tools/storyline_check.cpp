@@ -1847,7 +1847,7 @@ void verify_ff5_drakenvale()
         {330, 50, {1,11,38}, 338, 6, 332},
         {338, 50, {1,4,6}, 338, 6, 339},
         {339, 50, {1,7,8}, 338, 6, 338},
-        {338, 50, {1,11,3}, 338, 6, 0},
+        {338, 50, {1,11,8}, 338, 6, 0},
     };
     for (const auto& leg : legs) {
         flags.current_map_id = leg.map;
@@ -1861,6 +1861,11 @@ void verify_ff5_drakenvale()
         const auto plan = exdeath_routes::route(leg.map, leg.start, flags, target.goal, target.kind);
         check(plan.path.success && !plan.path.trap_repeat_blocked && plan.path.next_map_id == leg.next,
               "the native Drakenvale leg reaches the next verified contact");
+        if (leg.map == 339) {
+            const auto& transition = plan.pending.incoming_transition;
+            check(transition && transition->entity_id == 1 && transition->arrival == baked_route::Cell{1,11,8},
+                  "the normal stairs from Cave 6 arrive on the south side of the cave switch");
+        }
         std::printf("FFV Drakenvale: %d -> %d, next %d, %d steps, %ls / %ls\n", leg.map, leg.target,
                     plan.path.next_map_id, plan.path.step_count, plan.path.error.c_str(), plan.path.reason.c_str());
     }

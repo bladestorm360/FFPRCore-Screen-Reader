@@ -443,11 +443,20 @@ localized name identifies the castle while the native story state selects
 which of its two interiors opens.
 
 After Kelger's scene, Storyline takes the north gate to the World 2 side
-linked to Drakenvale. It guides to the valley's entrance before selecting
-its cave switch. The switch's scripted return records ScenarioFlag2 101
-after the cliff passage opens. Storyline then resumes the dragon grass
+linked to Drakenvale. It guides to the valley's entrance, through the fall
+and back up the stairs to the cave switch. The switch's scripted return
+records ScenarioFlag2 101 after the cliff passage opens. Storyline then resumes the dragon grass
 objective. This keeps the existing repeat check for physical falls and
 does not issue native inputs or write game state.
+
+The December 3 Steam FFV update uses source `17239f1` and `hid.dll` SHA-256
+`4d171f7403c4170eab6804bb346df26e845ffb66b5212d57353e599a8c0034f8`.
+The focused build verified 79 embedded resources and 9,374 native names.
+The Storyline, dialogue, NPC and interaction checks passed. The isolated
+host resolved 47 exports, Defender found no threats in the 22 exact
+files, and all installed hashes matched. The installer preserved the
+player's settings and save-file states. Gameplay confirmation is pending.
+Local receipts are in `build_check/quelb-20261203`.
 
 ## October24 explicit NPC story-name masking
 
