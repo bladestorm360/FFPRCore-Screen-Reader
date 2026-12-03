@@ -37,6 +37,13 @@ the plant's attack and the post-battle Dragon Grass pickup. After the item
 message closes, request Storyline directions from the same spot. Expect
 directions to the ordinary cave exit, then follow the route back to Bal.
 
+## December 3 FFV Castle Bal moat
+
+After the guard refuses Galuf and the party reaches the moat, request
+Storyline directions. Follow the directions to the north end of the moat
+and press Confirm when prompted to cross. Once the party is inside the
+wall, Storyline should continue through the tower and stairs to Krile.
+
 ## V1.1 animation narration
 
 Enemy appearance descriptions are included. Automatic animation narration

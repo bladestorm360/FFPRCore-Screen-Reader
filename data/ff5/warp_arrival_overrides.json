@@ -2052,5 +2052,20 @@
     "ordinary_travel": true,
     "automatic_current": true,
     "evidence": "Eastbound return from the western chest corridor, docs/re/FF5_FIRE_SHIP_ROUTING_20261127.md"
+  },
+  {
+    "submap": "Map_20190",
+    "entity_id": 185,
+    "object_id": 185,
+    "destination_map": 167,
+    "original_point": 0,
+    "continuation": "sc_e_0515",
+    "continuation_sha256": "f6a3da6b581134eeebfbb99119092aa0b0ded7f2fe9ebb24f98382b717ab9b95",
+    "same_map": true,
+    "arrival_cell": [14, 37, 2],
+    "approach_mask": 15,
+    "ordinary_travel": true,
+    "interaction_travel": true,
+    "evidence": "Manual passage from the outer moat to the inner courtyard. The final player pose is on the Upper walkable bank. docs/MAP_LABELS.md#castle-bal-moat-passage-after-the-gate-scene"
   }
 ]

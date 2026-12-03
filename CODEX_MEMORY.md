@@ -19,6 +19,8 @@ The Dragon Grass scene covers the plant's attack and the pickup after the
 battle. Storyline returns to Bal from the summit via the normal stairs and
 Quelb's south gate. [Dragon Grass cues](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-3-ffv-dragon-grass)
 and [return route evidence](docs/MAP_LABELS.md#return-to-bal-after-collecting-dragon-grass).
+After Bal's gate scene, the native moat passage connects the party's new
+position to Krile's room. [Moat route](docs/MAP_LABELS.md#castle-bal-moat-passage-after-the-gate-scene).
 Quelb's entry is a Map Exit. Its residents,
 shops and inn have role labels, and the meal narration follows the four
 exact native pages. [Routing and entrance evidence](docs/MAP_LABELS.md#december-3-quelb-and-drakenvale)

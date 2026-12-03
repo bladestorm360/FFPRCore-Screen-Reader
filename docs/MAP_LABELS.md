@@ -503,6 +503,20 @@ The route fixture starts at the reported summit position and verifies the
 37-step first leg, the cave descent, both sides of Quelb, and Bal's return
 event. [Local build and installation record](SECURITY_AND_DISTRIBUTION.md#december-3-ffv-dragon-grass-and-return-to-bal).
 
+### Castle Bal moat passage after the gate scene
+
+The guard refuses Galuf at the gate. The native scene leaves the party in
+the moat at (15,47), and the next Storyline goal is Krile's room. The missing
+connection was the native passage at the north end of the outer moat. It
+accepts Confirm from an adjacent open tile and returns the party to the
+inner bank on the same map. Storyline keeps Krile as its destination while
+guiding the interaction, then uses the tower and the interior stairs.
+
+The offline check uses the actual post-scene pose and replays each native
+arrival through Krile's event. The bake comparison changes only the moat
+passage and its arrival. Existing map geometry, route links and Storyline
+objectives are preserved.
+
 ## October24 explicit NPC story-name masking
 
 The user narrows the pathfinding-identification exception for reviewed identities
