@@ -133,7 +133,7 @@ storyline::Stage storyline_stage(bool cycle = false)
         map_state::read_scenario_flags(receipts);
         stage = storyline::ff5_stage(receipts);
         if (stage.objective)
-            stage.local_guide = storyline::ff5_library_guide(stage.objective->id, current_map_id());
+            stage.local_guide = storyline::ff5_local_guide(stage.objective->id, current_map_id());
     } else if (game::is(game::Id::FF6)) {
         storyline::Ff6Receipts receipts;
         map_state::read_scenario_flags(receipts);

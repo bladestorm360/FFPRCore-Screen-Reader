@@ -14,6 +14,7 @@
 #include <queue>
 #include <tuple>
 #include "baked_nav.h"
+#include "storyline.h"
 #include "current_directions.h"
 #include "airship_transitions.h"
 #include "nautilus_surface.h"
@@ -288,7 +289,9 @@ const baked::Object* vehicle_pad_at(const baked::Submap& sm,const Cell& target) 
 void vehicle_pad_terminal(Phase& phase,const baked::Object* pad) {
     if(!pad)return;
     phase.manual_after=true; // native vehicle action/landing owns activation
-    if ((game::is(game::Id::FF2) && pad->a == 134) || ff5_catapult_pad(*pad))
+    const bool xezat_fleet = game::is(game::Id::FF5) && planning_map_id() == 12 &&
+        pad->a == 390 && pad->entity_id() == 71;
+    if ((game::is(game::Id::FF2) && pad->a == 134) || ff5_catapult_pad(*pad) || xezat_fleet)
         phase.action_after = T(L"land");
 }
 /// The goals for `target` under the player's movement rules now (baked_router.h goals_for).
@@ -1113,7 +1116,7 @@ void apply_ff5_world_terrain(baked_route::Request& request, const map_state::Res
 {
     if (!request.submap->world || !game::is(game::Id::FF5)) return;
     const int map = request.submap->first_map_id;
-    if (map != 1 && map != 19) return;
+    if (map != 1 && map != 12 && map != 19) return;
     const auto flag = [state](int id) { return state ? state->scenario_value(id) : map_state::scenario_flag(id); };
     const auto end = flag(1023);
     // MapAssetLoader.CreateMapFootInfo resolves story-dependent foot
@@ -1124,6 +1127,20 @@ void apply_ff5_world_terrain(baked_route::Request& request, const map_state::Res
         if (active && (*active == 0 || end == 0))
             request.world_terrain[raw - 33] = *active == 0 ? before : after;
     };
+    if (map == 12) {
+        if (flag(103) != 1) return;
+        // The native World 2 foot table changes Ghido's island to sea when
+        // it sinks and changes the Barrier Tower footprint after its fall.
+        const auto island_sank = flag(997);
+        resolve_terrain(43, island_sank, 6, 16);
+        resolve_terrain(44, island_sank, 3, 16);
+        resolve_terrain(47, island_sank, 20, 16);
+        resolve_terrain(50, island_sank, 7, 16);
+        resolve_terrain(51, island_sank, 8, 16);
+        resolve_terrain(61, island_sank, 28, 16);
+        resolve_terrain(48, flag(998), 20, 28);
+        return;
+    }
     if (map == 19) {
         // The merged world's bridge and Void terrain come from this separate
         // table. Unconverted IDs leave the native ship approach disconnected.
@@ -3324,6 +3341,18 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
         const Cell target = cell_of(*sm, to, 1);
         auto goals = goals_for(*sm, target, kind);
         const auto& destination = g_route_snapshot->goal;
+        if (destination.storyline && kind == TargetKind::Infer && destination.map_id == planning_map_id() &&
+            destination.cells.size() == 1 && destination.cells.front() == destination.cell &&
+            destination.cell.x == target.x && destination.cell.y == target.y && destination.entity_id >= 0) {
+            const auto* event = baked_by_entity_id(g, destination.entity_id, baked::ObjType::Event,
+                                                   destination.cell, destination.raw_name);
+            if (event && event->layer == destination.cell.layer && baked_route::step_event(*event) &&
+                planning_object_active(*sm, *event)) {
+                goals = {};
+                goals.cells = destination.cells;
+                req.terminal_goal = true;
+            }
+        }
         if (game::is(game::Id::FF5) && sm->first_map_id == 112 && kind == TargetKind::Infer &&
             destination.map_id == 112 && destination.entity_id >= 0) {
             // The upper ground and lower water overlap on the map. Selecting
@@ -3355,10 +3384,15 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
         }
         req.goals = goals.cells;
         world_mode(req);
-        const bool surface_marker=nautilus_surface::matches(static_cast<int>(game::current()),planning_map_id(),target,
+        const bool nautilus_marker=nautilus_surface::matches(static_cast<int>(game::current()),planning_map_id(),target,
             g_route_snapshot->goal.entity_id,g_route_snapshot->goal.raw_name);
+        const bool moore_marker = game::is(game::Id::FF5) && destination.storyline &&
+                                  destination.map_id == 18 && planning_map_id() == 18 &&
+                                  destination.entity_id < 0 && target == storyline::kFf5MooreSurfacing;
+        const bool surface_marker = nautilus_marker || moore_marker;
         if(surface_marker && (kind!=TargetKind::Spot || !planning_vehicle().valid ||
-            planning_vehicle().id!=14 || planning_vehicle().type!=kTransportSubmarine)) {
+            planning_vehicle().id!=(moore_marker ? 8 : 14) || planning_vehicle().type!=kTransportSubmarine ||
+            (moore_marker && !baked::group_lands(req.landing_group, baked_route::terrain_at(req,g,target.x,target.y))))) {
             out.error=L"No path found";return true;
         }
         const auto* action_pad=kind==TargetKind::Infer?vehicle_pad_at(*sm,target):nullptr;
@@ -3893,11 +3927,19 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
                  out.reason.empty() ? L"no reason known" : out.reason.c_str());
             return true;
         }
-        if (kind == TargetKind::Transition && !next_map && phases.size() == 1 &&
+        // The generator scene enables the escape warp under the party.
+        // Its native step trigger needs a new entry after control returns.
+        const bool tower_escape = destination.storyline && game::is(game::Id::FF5) && map_id == 353 &&
+                                  destination.map_id == 353 && destination.entity_id == 16 &&
+                                  destination.cell == Cell{1,10,15};
+        if ((kind == TargetKind::Transition || tower_escape) && !next_map && phases.size() == 1 &&
             phases.front().cells.size() == 1 && req.start.x == target.x && req.start.y == target.y &&
             std::any_of(g.objects.begin(), g.objects.end(), [&](const auto& door) {
                 return (g_route_snapshot->goal.entity_id < 0 || door.entity_id() == g_route_snapshot->goal.entity_id) &&
-                       fire_ship_return_door(*sm, door, req.start) && planning_object_active(*sm, door);
+                       (fire_ship_return_door(*sm, door, req.start) ||
+                        (tower_escape && door.type == baked::ObjType::Warp && door.a == 599 &&
+                         door.layer == req.start.layer && door.contains(req.start.x, req.start.y))) &&
+                       planning_object_active(*sm, door);
             })) {
             const auto step = return_door_step(req, req.start);
             if (!step) {

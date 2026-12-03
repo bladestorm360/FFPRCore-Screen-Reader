@@ -44,6 +44,27 @@ Storyline directions. Follow the directions to the north end of the moat
 and press Confirm when prompted to cross. Once the party is inside the
 wall, Storyline should continue through the tower and stairs to Krile.
 
+## December 3 FFV Galuf's World
+
+1. After speaking with Krile, request Storyline directions. Follow the
+   tower exit to the wind drake scene. After landing on the island, follow
+   the next directions toward Surgate or proceed to the fleet. On deck,
+   request directions again after the alarm and after returning from below.
+2. After the generator breaks, follow the two-step return to the escape
+   contact. In Ghido's cave, use the guided stone and stair actions. After
+   meeting Ghido, follow directions back to the submarine. Surface when
+   prompted, then request directions again for the forest entrance.
+3. In the Forest of Moore, examine both hollow trees as directed. Follow
+   the rescue scene into the refuge and talk to the moogle there. Request
+   Storyline again for the Guardian Tree. At Castle Exdeath, follow the
+   moving-floor and bridge directions and examine the empty chest when
+   directed. After Gilgamesh, the next directions should lead to Exdeath.
+
+The offline replay uses the production route planner and native arrivals.
+The stone, forest, and Exdeath checks exercise the corresponding route
+prerequisites. Live speech, battle progression and player confirmation
+remain gameplay checks.
+
 ## V1.1 animation narration
 
 Enemy appearance descriptions are included. Automatic animation narration

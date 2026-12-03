@@ -12,6 +12,11 @@ constexpr int kLibraryLastRoom = 283;
 constexpr int kRonkaCannonRevealed = 256 + 16;
 constexpr int kMoogleLeftHouse = 256 + 36;
 constexpr int kDrakenvalePassageOpened = 256 + 101;
+constexpr int kForestFirstTreeOpened = 256 + 181;
+constexpr int kForestSecondTreeOpened = 256 + 182;
+constexpr int kForestMoogleArrived = 256 + 83;
+constexpr int kForestRefugeHelped = 256 + 84;
+constexpr int kGilgameshChestOpened = 256 + 81;
 constexpr bool ff5_library_objective(Id id) { return id >= ff5_id(48) && id <= ff5_id(50); }
 
 int ff5_catapult_approach(Id id, int map)
@@ -161,7 +166,7 @@ constexpr std::array kSecondWorld{
     ff5_event(100, L"Defeat the dragon grass and collect it", 342, 1),
     ff5_event(101, L"Return to the closed gates of Bal", 167, 187),
     ff5_event(102, L"Visit Krile in the castle", 175, 53),
-    ff5_contact(103, L"Heal and board the wind drake", 167, 201),
+    ff5_contact(103, L"Heal and board the wind drake", 176, 7, Type::GotoMap, Kind::Transition),
     ff5_event(104, L"Fly to the island where Ghido lives", 12, 66),
     // The fleet accepts the drake when the party flies there directly.
     ff5_contact(105, L"Speak to the guards at Castle Surgate", 153, 16, Type::Entity, Kind::Interact, 106),
@@ -255,6 +260,41 @@ Stage ff5_stage(const Ff5Receipts& scenario)
             }
             return {target};
         }
+        if (step.receipt == 119) {
+            // These are ordinary interactions. Their native receipts open
+            // different passages, so the fire marker is actionable only after both.
+            if (!scenario[kForestFirstTreeOpened] || !scenario[kForestSecondTreeOpened]) return {};
+            const bool first = scenario[kForestFirstTreeOpened] == 0;
+            if (first || scenario[kForestSecondTreeOpened] == 0) {
+                auto target = step.target;
+                target.map = first ? 377 : 379;
+                target.contacts = {first ? 60 : 17, -1, -1};
+                target.kind = Kind::Interact;
+                target.object_type = Type::Entity;
+                target.instruction = L"Examine the switch";
+                return {target};
+            }
+        }
+        if (step.receipt == 120 && !scenario[kForestMoogleArrived]) return {};
+        if (step.receipt == 120 && scenario[kForestMoogleArrived] == 0) {
+            // Any of these native step contacts calls the rescue scene. Its
+            // receipt reveals the separate entrance to the moogle refuge.
+            auto target = step.target;
+            target.map = 381;
+            target.contacts = {104, 105, 102};
+            return {target};
+        }
+        if (step.receipt == 120 && !scenario[kForestRefugeHelped]) return {};
+        if (step.receipt == 120 && scenario[kForestRefugeHelped] == 0) {
+            // The moogle has opened the refuge but still blocks the north
+            // door. Its conversation records that the party can leave.
+            return {ff5_contact(120, step.target.label, 382, 10, Type::NPC).target};
+        }
+        if (step.receipt == 124 && !scenario[kGilgameshChestOpened]) return {};
+        if (step.receipt == 124 && scenario[kGilgameshChestOpened] == 0) {
+            // The room enables its Gilgamesh contact after the empty chest.
+            return {ff5_contact(124, step.target.label, 403, 15, Type::Entity).target};
+        }
         return {step.target};
     }
     return {};
@@ -269,8 +309,13 @@ bool ff5_ronka_ascent(ObjectiveId objective, int origin_map)
          (objective >= ff5_id(268) && objective <= ff5_id(271)));
 }
 
-bool ff5_library_guide(ObjectiveId objective, int origin_map)
+bool ff5_local_guide(ObjectiveId objective, int origin_map)
 {
-    return ff5_library_objective(objective) &&
-        origin_map >= kLibraryFirstPuzzleRoom && origin_map <= kLibraryLastRoom;
+    if (ff5_library_objective(objective))
+        return origin_map >= kLibraryFirstPuzzleRoom && origin_map <= kLibraryLastRoom;
+    // The existing guides own the native puzzle state. Each returns to
+    // ordinary Storyline directions after its final playable exit.
+    if (objective == ff5_id(117)) return origin_map >= 370 && origin_map <= 372;
+    if (objective == ff5_id(124)) return origin_map >= 397 && origin_map <= 401;
+    return false;
 }

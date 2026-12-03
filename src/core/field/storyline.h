@@ -61,9 +61,12 @@ Stage ff3_stage(const Ff3Receipts& scenario, int origin_map = 0);
 // Tower of Babel's Lugae lock records slot 17 in ScenarioFlag2.
 using Ff4Receipts = std::array<std::optional<int>, 274>;
 Stage ff4_stage(const Ff4Receipts& scenario);
-using Ff5Receipts = std::array<std::optional<int>, 429>;
+// The Forest of Moore's second tree opens on ScenarioFlag2 slot 182.
+using Ff5Receipts = std::array<std::optional<int>, 439>;
+// Paired seabed and surface tile on the navigable sea west of Moore.
+inline constexpr baked_route::Cell kFf5MooreSurfacing{1,26,116};
 Stage ff5_stage(const Ff5Receipts& scenario);
-bool ff5_library_guide(ObjectiveId objective, int origin_map);
+bool ff5_local_guide(ObjectiveId objective, int origin_map);
 bool ff5_ronka_ascent(ObjectiveId objective, int origin_map);
 using Ff6Receipts = std::array<std::optional<int>, 592>;
 Stage ff6_stage(const Ff6Receipts& scenario, int origin_map, std::optional<bool> has_dried_meat = {});

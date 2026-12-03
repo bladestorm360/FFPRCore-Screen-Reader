@@ -13,9 +13,9 @@ this pass. Animation narration has a separate open request.
 
 | Order | Coverage | Status |
 | --- | --- | --- |
-| 1 | Return scene landing in the moat through Krile's room | Offline verified and installed. Gameplay confirmation pending. |
-| 2 | Krile's room through the end of the second world, including Surgate and the direct fleet branch | In progress. Native scenario receipts and map transfers indexed. |
-| 3 | Merged world through the Rift entrance, including the tablet route and native optional branches | Pending physical route replay. |
+| 1 | Return scene landing in the moat through Krile's room | Offline verified and installed. The FFV gameplay log records crossing the moat and reaching Krile. |
+| 2 | Krile's room through the end of Galuf's World, including Surgate and the direct fleet branch | In progress. Follow each native route, fix failures and install the verified Galuf's World update before starting the merged world. |
+| 3 | Merged world through the Rift entrance, including the tablet route and native optional branches | Pending Galuf's World verification and installation. |
 | 4 | Rift entrance through the ending | Pending physical route replay. |
 
 For each route, start from the native player position and vehicle state
@@ -26,3 +26,30 @@ the final step, interaction, or vehicle action against the native contact.
 Record missing transitions, loops, blocked conditions and unresolved
 native landings as gaps. A contact that resolves in the map data is only
 an input to this check. The replay cannot confirm live timing or inputs.
+
+FFV's GPS tables describe area markers, display flags and map positions.
+No native active-objective tracker has been identified in the inspected
+FFV UI and save model. These Storyline steps use the native event receipts
+and the interaction or transition that writes each one.
+
+## Galuf's World route changes
+
+- After Krile, the north tower exit and the drake on the patio lead to the
+  same flight scene. Ghido's Island and the Barrier Tower use the World 2
+  terrain changes recorded in the game's map foot rules. The fleet requires
+  a native landing with the wind drake. The deck approach reaches the room
+  exit before Storyline requests Xezat's current position.
+- After destroying the barrier generator, re-enter the activated escape
+  contact from an adjacent tile. Ghido's cave uses the existing stone and
+  flooded-passage guide. On the way back from Ghido, the cave entrance
+  returns the party to its submarine. The surfaced craft can land on the
+  coast west of the Great Forest of Moore. The exterior approach reaches
+  the actual forest entrance.
+- The two hollow trees are ordinary interactions. Storyline picks each
+  closed passage's control before routing to the fire. The rescue trigger
+  first reveals the moogle refuge. The scripted moogle in the refuge opens
+  the onward route to the Guardian Tree.
+- The first Castle Exdeath scene requires standing on the upper level.
+  Storyline uses the existing moving-floor and bridge guide inside the
+  restored castle. The empty treasure chest enables the Gilgamesh encounter.
+  The replay also checks the exit from that scene to Exdeath's final room.

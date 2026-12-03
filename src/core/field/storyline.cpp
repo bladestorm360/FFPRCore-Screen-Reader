@@ -219,7 +219,7 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
     // The first puzzle room has a native entry independent of its shelf
     // layout. A route from outside must reach that entry before attempting
     // any of the three objectives beyond the shelves.
-    const bool library_approach = ff5_library_objective(next.id) && !ff5_library_guide(next.id, origin_map);
+    const bool library_approach = ff5_library_objective(next.id) && !ff5_local_guide(next.id, origin_map);
     if (library_approach) next.map = kLibraryFirstPuzzleRoom;
     // The roost is reached from the north patio via Krile's room. Route to
     // the native patio arrival before looking for Krile's live stance.
@@ -294,6 +294,88 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
         next.contacts = drakenvale_return ? std::array{22, 21, 23} : std::array{92, -1, -1};
         next.kind = Kind::Transition;
         next.object_type = Type::Warp;
+    }
+    if (next.id == ff5_id(103) && origin_map == kBalExterior) {
+        // The gate-side drake belongs to the earlier rescue. After Krile's
+        // conversation the tower door starts the scene, or the patio's
+        // active drake interaction starts the same continuation.
+        next.map = kBalExterior;
+        next.contacts = {261, -1, -1};
+        next.kind = Kind::Interact;
+        next.object_type = Type::Entity;
+    }
+    if (next.id == ff5_id(105) && origin_map == 12) {
+        next.map = 12;
+        next.contacts = {13, 103, -1};
+        next.kind = Kind::Transition;
+        next.object_type = Type::GotoMap;
+    }
+    if (next.id == ff5_id(108) && origin_map >= 348 && origin_map <= 352) {
+        // Xezat is placed on the deck during its initializer. Reach the
+        // native deck exit before asking for his live interaction stance.
+        next.map = 349;
+        next.contacts = {1, -1, -1};
+        next.kind = Kind::Transition;
+        next.object_type = Type::Warp;
+    }
+    if (next.id == ff5_id(117) && origin_map == 18) {
+        // From the submarine, the cave's underwater entrance is the native
+        // handoff. Once inside, the original objective continues to Ghido.
+        next.map = 18;
+        next.contacts = {65, -1, -1};
+        next.kind = Kind::Transition;
+        next.object_type = Type::Warp;
+    }
+    if (next.id == ff5_id(117) && (origin_map == 618 || origin_map == 369)) {
+        next.map = 369;
+        next.contacts = {2, -1, -1};
+        next.kind = Kind::Transition;
+        next.object_type = Type::GotoMap;
+    }
+    if (next.id == ff5_id(118)) {
+        if ((origin_map >= 369 && origin_map <= 375) || origin_map == 618) {
+            // Ghido's room changes the shore approach; its return crossing
+            // and the cave-mouth submarine interaction are both native.
+            next.map = origin_map == 375 ? 375 : 618;
+            next.contacts = {origin_map == 375 ? 5 : 63, -1, -1};
+            next.kind = Kind::Infer;
+            next.object_type = Type::Warp;
+        } else if (origin_map == 18) {
+            next.map = 18;
+            next.contacts = {-1, -1, -1};
+            next.kind = Kind::Spot;
+            next.authored_spawn = kFf5MooreSurfacing;
+        } else if (origin_map == 12) {
+            next.map = 12;
+            next.contacts = {52, -1, -1};
+            next.kind = Kind::Transition;
+            next.object_type = Type::GotoMap;
+        }
+    }
+    if (next.id == ff5_id(119) && next.object_type == Type::Event && origin_map == 379) {
+        next.map = 379;
+        next.contacts = {10, -1, -1};
+        next.kind = Kind::Transition;
+        next.object_type = Type::GotoMap;
+    }
+    if (next.id == ff5_id(119) && next.object_type == Type::Event && (origin_map == 380 || origin_map == 381)) {
+        // The second tree's passage comes out in the burning forest, where
+        // the same native scene has its own copy of the step contact.
+        next.map = 381;
+    }
+    if (next.id == ff5_id(120) && next.map == 382 && origin_map == 381) {
+        next.map = 381;
+        next.contacts = {43, 44, -1};
+        next.kind = Kind::Transition;
+        next.object_type = Type::Warp;
+    }
+    if (next.id == ff5_id(124) && origin_map >= 393 && origin_map <= 396) {
+        // Reach the south entry of the moving floor before asking its guide
+        // to read the current layout and the bridge state.
+        next.map = 397;
+        next.contacts = {-1, -1, -1};
+        next.kind = Kind::Spot;
+        next.authored_spawn = baked_route::Cell{2,6,17};
     }
     // The fortress airship uses a scripted dismount at the door. Route to
     // that step contact first. Once inside, normal foot routing takes over.
@@ -375,6 +457,11 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
             goal.examine = next.kind == Kind::Interact && next.id >= Id::Vampire;
             goal.allow_world_transit = !ronka_interior && !drakenvale_return && !quelb_return;
             goal.storyline = true;
+            // These native step contacts overlap other layers or scenery.
+            // Preserve the event's exact stand-on tile for both route legs.
+            if (next.object_type == Type::Event &&
+                (next.id == ff5_id(121) || next.id == ff5_id(123) ||
+                 next.id == ff5_id(124) || next.id == ff5_id(125))) goal.cells = {goal.cell};
             targets.push_back({std::move(goal), next.kind, std::wstring(next.instruction)});
         }
     };
