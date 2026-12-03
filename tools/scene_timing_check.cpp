@@ -671,7 +671,8 @@ int main()
             cue.script != L"sc_e_0091" && !cue.script.starts_with(L"sc_e_0093_") &&
             cue.script != L"sc_e_0094" && cue.script != L"sc_e_0095" && cue.script != L"sc_e_0096" &&
             !cue.script.starts_with(L"sc_e_0096_") && cue.script != L"sc_e_0098" && cue.script != L"sc_e_0098_4" &&
-            cue.script != L"sc_e_0100" && !cue.script.starts_with(L"sc_e_0100_")) continue;
+            cue.script != L"sc_e_0100" && !cue.script.starts_with(L"sc_e_0100_") &&
+            cue.script != L"sc_e_0101" && cue.script != L"sc_e_0101_1") continue;
         ++ff5_sequence_actions;
         const auto before = spoken_cues.size();
         ++generation;
@@ -708,7 +709,8 @@ int main()
         tick();
         expect(spoken_cues.size() == before + 1, "repeated clocks do not repeat the scene cue");
     }
-    expect(ff5_sequence_actions == 96, "the warp through the Dawn Warriors flashback has its reviewed scene cues");
+    expect(ff5_sequence_actions == 106,
+           "the warp through the Dragon Grass scene has its reviewed cues, including both sides of the battle");
 
     int switch_cues = 0;
     for (const auto& cue : cues) {

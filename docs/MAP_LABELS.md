@@ -485,6 +485,20 @@ files, and all installed hashes matched. The installer preserved the
 player's settings and save-file states. Gameplay confirmation is pending.
 Local receipts are in `build_check/quelb-20261203`.
 
+### Return to Bal after collecting Dragon Grass
+
+The first Storyline request after the Dragon Pod battle starts at the
+grass pickup position on the summit. Receipt 100 advances the stage to
+Bal. Inside Drakenvale, the return objective uses the ordinary stairs to
+the native World 2 exit. The same descent applies to the save room, where
+the player's log also recorded the trap warning from the direct Bal search.
+
+From the valley's world exit, the route enters Quelb from the north. The
+world graph checks the baked entrance's approach direction, which chooses
+the native arrival inside the north gate. In Quelb, Storyline uses the
+south gate. Once south of Quelb it leads directly to Bal's entrance and
+then the native return event.
+
 ## October24 explicit NPC story-name masking
 
 The user narrows the pathfinding-identification exception for reviewed identities

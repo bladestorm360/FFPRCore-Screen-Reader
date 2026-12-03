@@ -284,6 +284,17 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
         }
         if (origin_map == 338 && next.map == 338) next.instruction = L"Examine the switch";
     }
+    const bool returning_to_bal = next.id == ff5_id(101);
+    const bool drakenvale_return = returning_to_bal && origin_map >= 330 && origin_map <= 342;
+    const bool quelb_return = returning_to_bal && origin_map >= 161 && origin_map <= 166;
+    if (drakenvale_return || quelb_return) {
+        // After the battle, descend to the valley's world exit before
+        // planning the walk to Bal. In Quelb the south gate leads to Bal.
+        next.map = drakenvale_return ? 330 : 161;
+        next.contacts = drakenvale_return ? std::array{22, 21, 23} : std::array{92, -1, -1};
+        next.kind = Kind::Transition;
+        next.object_type = Type::Warp;
+    }
     // The fortress airship uses a scripted dismount at the door. Route to
     // that step contact first. Once inside, normal foot routing takes over.
     if ((next.id == ff5_id(73) || next.id == ff5_id(74)) && origin_map == 299) {
@@ -362,7 +373,7 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
             goal.entity_id = entity;
             goal.raw_name = baked::object_identifier(*match);
             goal.examine = next.kind == Kind::Interact && next.id >= Id::Vampire;
-            goal.allow_world_transit = !ronka_interior;
+            goal.allow_world_transit = !ronka_interior && !drakenvale_return && !quelb_return;
             goal.storyline = true;
             targets.push_back({std::move(goal), next.kind, std::wstring(next.instruction)});
         }

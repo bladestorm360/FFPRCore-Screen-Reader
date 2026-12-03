@@ -335,6 +335,18 @@ constexpr std::array cues{
     Cue{game::Id::FF5, 337, 0, 3, L"sc_e_0251_2", L"Drakenvale switch cliff reveal cue", CueTrigger::FadeIn},
     Cue{game::Id::FF5, 337, 13, 23, L"sc_e_0251_2", L"Drakenvale switch passage opens cue", CueTrigger::CueAnim, {}, {}, 0, 0, CueEvidence::TileFrame},
     Cue{game::Id::FF5, 338, 0, 2, L"sc_e_0251_3", L"Drakenvale switch cave return cue", CueTrigger::FadeIn},
+    // These are the summit's field scripts on either side of the Dragon Pod battle.
+    // The plant is split between the visible grass, body and vine actors.
+    Cue{game::Id::FF5, 342, -4, 70, L"sc_e_0101", L"Dragon Grass party spots it cue", CueTrigger::Move, L"mo_ff5_p004_c00"},
+    Cue{game::Id::FF5, 342, 0, 6, L"sc_e_0101", L"Dragon Grass ground shakes cue", CueTrigger::Shake},
+    Cue{game::Id::FF5, 342, 6, 98, L"sc_e_0101", L"Dragon Grass plant rears cue", CueTrigger::PlayAnim, L"mo_ff5_b019_c00"},
+    Cue{game::Id::FF5, 342, -2, 123, L"sc_e_0101", L"Dragon Grass Lenna and Faris fall cue", CueTrigger::CueAnim, L"mo_ff5_p002_c00", L"downl_00"},
+    Cue{game::Id::FF5, 342, -1, 139, L"sc_e_0101", L"Dragon Grass Bartz and Galuf rush in cue", CueTrigger::Move, L"mo_ff5_p001_c00"},
+    Cue{game::Id::FF5, 342, -4, 214, L"sc_e_0101", L"Dragon Grass party fights back cue", CueTrigger::SetPos, L"mo_ff5_p004_c00"},
+    Cue{game::Id::FF5, 342, 0, 2, L"sc_e_0101_1", L"Dragon Grass after battle cue", CueTrigger::FadeIn},
+    Cue{game::Id::FF5, 342, 8, 100, L"sc_e_0101_1", L"Dragon Grass plant disappears cue", CueTrigger::Show, L"mo_ff5_b017_c00", L"default_00"},
+    Cue{game::Id::FF5, 342, -2, 146, L"sc_e_0101_1", L"Dragon Grass Lenna gathers it cue", CueTrigger::CueAnim, L"mo_ff5_p002_c00", L"attackl_01"},
+    Cue{game::Id::FF5, 342, -4, 173, L"sc_e_0101_1", L"Dragon Grass party regroups cue", CueTrigger::Move, L"mo_ff5_p004_c00"},
     Cue{game::Id::FF5, 19, 809, 29, L"sc_e_0137_2", L"Merged world water cue"},
     Cue{game::Id::FF5, 19, 400, 55, L"sc_e_0137_4", L"Merged world Bahamut cue", CueTrigger::Show, L"mo_ff5_n045_c00"},
     Cue{game::Id::FF5, 19, 800, 38, L"sc_e_0138_1", L"Void sphere cue"},

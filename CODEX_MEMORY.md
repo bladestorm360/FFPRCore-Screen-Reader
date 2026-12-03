@@ -15,6 +15,10 @@ guiding to the dragon grass. Deep chests become reachable after the switch.
 The switch route uses one pit from the entry ledge and the lower cave stairs.
 The switch scene describes the cave shake, the cliff opening and the return
 to the cave. [Switch cues](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-3-drakenvale-switch).
+The Dragon Grass scene covers the plant's attack and the pickup after the
+battle. Storyline returns to Bal from the summit via the normal stairs and
+Quelb's south gate. [Dragon Grass cues](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-3-ffv-dragon-grass)
+and [return route evidence](docs/MAP_LABELS.md#return-to-bal-after-collecting-dragon-grass).
 Quelb's entry is a Map Exit. Its residents,
 shops and inn have role labels, and the meal narration follows the four
 exact native pages. [Routing and entrance evidence](docs/MAP_LABELS.md#december-3-quelb-and-drakenvale)

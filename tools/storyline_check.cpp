@@ -2037,6 +2037,90 @@ void verify_ff5_drakenvale()
                 plan.path.step_count, plan.path.error.c_str(), plan.path.reason.c_str());
 }
 
+void verify_ff5_drakenvale_return()
+{
+    Ff5Receipts receipts;
+    receipts.fill(0);
+    std::fill_n(receipts.begin(), 101, 1);
+    receipts[357] = 1;
+    const auto post_battle = ff5_stage(receipts).objective;
+    check(post_battle && post_battle->map == 167 && post_battle->contacts[0] == 187,
+          "the Dragon Grass receipt advances to the return to Bal");
+    if (!post_battle) return;
+
+    auto flags = progress_at({}, 342);
+    std::copy(receipts.begin(), receipts.end(), flags.scenario.begin());
+    flags.current_area_id = 50;
+    constexpr struct { int map; baked_route::Cell at; int next; } descent[] = {
+        {342, {1,19,25}, 340}, // the first playable tile after collecting the grass
+        {341, {1,4,5}, 340},   // the save room, where the owner reproduced the same failure
+        {340, {1,6,33}, 337}, {340, {1,13,33}, 337},
+        {337, {1,53,30}, 336}, {336, {1,6,10}, 335}, {335, {1,42,28}, 334},
+        {334, {1,5,23}, 333}, {333, {1,24,12}, 332}, {332, {1,9,5}, 330},
+        {330, {1,14,22}, 0},
+    };
+    for (const auto& leg : descent) {
+        flags.current_map_id = leg.map;
+        const auto targets = contacts(*post_battle, leg.map);
+        check(!targets.empty(), "Storyline offers a return leg from the current Drakenvale floor");
+        if (targets.empty()) continue;
+        const auto& target = targets.front();
+        check(target.goal.map_id == 330 && target.goal.entity_id == 22 && !target.goal.allow_world_transit,
+              "the return targets the verified valley exit until the player reaches World 2");
+        const auto route = exdeath_routes::route(leg.map, leg.at, flags, target.goal, target.kind);
+        check(route.path.success && route.path.next_map_id == leg.next && !route.path.required_trap &&
+              !route.path.trap_repeat_blocked,
+              "the Bal objective leaves Drakenvale through the actual stairs and exterior exit");
+        std::printf("FFV return from Drakenvale %d -> %d, next %d, %d steps, %ls\n",
+                    leg.map, target.goal.map_id, route.path.next_map_id, route.path.step_count, route.path.reason.c_str());
+    }
+    flags.current_map_id = 12;
+    flags.current_area_id = 1;
+    constexpr struct { baked_route::Cell start; int next; } approaches[] = {
+        {{1,80,136}, 161}, {{1,83,148}, 167},
+    };
+    for (const auto& [start, next] : approaches) {
+        const auto world_targets = contacts(*post_battle, 12);
+        check(!world_targets.empty(), "Storyline keeps the Bal approach on World 2");
+        if (world_targets.empty()) continue;
+        const auto& target = world_targets.front();
+        check(target.goal.map_id == 167 && target.goal.entity_id == 187,
+              "World 2 retains Bal's actual return event");
+        const auto route = exdeath_routes::route(12, start, flags, target.goal, target.kind);
+        check(route.path.success && route.path.next_map_id == next && !route.path.required_trap &&
+              !route.path.trap_repeat_blocked,
+              "the world route to Bal works from the valley exit and the south side of Quelb");
+        if (next == 161 && route.path.success && !route.path.walk_phases.empty()) {
+            const auto& leg = route.path.walk_phases.back();
+            check(leg.cells.size() >= 2 && leg.cells[leg.cells.size() - 2] == baked_route::Cell{1,83,146} &&
+                  leg.cells.back() == baked_route::Cell{1,83,147} &&
+                  leg.action_after.find(L"take the exit") != std::wstring::npos,
+                  "Storyline enters the north of Quelb heading south, using map-exit directions");
+        }
+        std::printf("FFV return on World 2 from %d,%d: next %d, %d steps, %ls\n",
+                    start.x, start.y, route.path.next_map_id, route.path.step_count, route.path.reason.c_str());
+    }
+    const auto in_quelb = contacts(*post_battle, 161);
+    check(in_quelb.size() == 1 && in_quelb.front().goal.entity_id == 92,
+          "the north arrival in Quelb routes to the native south gate");
+    if (!in_quelb.empty()) {
+        flags.current_map_id = 161;
+        flags.current_area_id = 49;
+        const auto across_quelb = exdeath_routes::route(161, {1,30,8}, flags, in_quelb.front().goal, in_quelb.front().kind);
+        check(across_quelb.path.success && !across_quelb.path.required_trap,
+              "the native south gate is reachable from the northern arrival");
+    }
+    const auto at_bal = contacts(*post_battle, 167);
+    check(at_bal.size() == 1 && at_bal.front().goal.entity_id == 187,
+          "returning to Bal retains its native reunion event");
+    if (at_bal.empty()) return;
+    flags.current_area_id = 45;
+    flags.current_map_id = 167;
+    const auto reunion = exdeath_routes::route(167, {2,20,50}, flags, at_bal.front().goal, at_bal.front().kind);
+    check(reunion.path.success && reunion.path.next_map_id == 0 && !reunion.path.required_trap,
+          "the normal south gate arrival can reach the native Bal return event");
+}
+
 int verify_ff5()
 {
     verify_ff5_karnak_resume();
@@ -2049,6 +2133,7 @@ int verify_ff5()
     verify_ff5_moogle_house();
     verify_ff5_bal_roost();
     verify_ff5_drakenvale();
+    verify_ff5_drakenvale_return();
     Ff5Receipts fleet;
     fleet.fill(1);
     fleet[105] = fleet[107] = fleet[125] = fleet[153] = fleet[161] = 0;

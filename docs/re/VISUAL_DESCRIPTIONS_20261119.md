@@ -170,6 +170,23 @@ requires the visible cook's costume. The native rest and shop actions share
 the room but have their own scripts and receive no meal cues. The same
 visual descriptions setting and native dialogue guards apply.
 
+## December 3 FFV Dragon Grass
+
+The owner's log covers the summit approach, the Dragon Pod battle, and the
+field continuation through the Dragon Grass pickup. The first field script
+describes the party gathering, Lenna and Faris rushing in, the ground shaking,
+the plant appearing, the pair falling, and Bartz and Galuf intervening.
+After the battle, the continuation describes the party around the plant,
+the monster's disappearance, Lenna gathering the grass, and the reunion.
+
+The cues use the exact field script, actor and instruction in the installed
+FFV map bundle. Body and grass use their separate atlases. Lenna's fall and
+pickup use the visible poses resolved from the installed animation data.
+The post-battle cue waits for the field fade. The existing speaker pages,
+battle observer and item announcement retain their own native producers.
+The replay covers all ten cues at three modeled frame rates and checks
+all 12 languages. Gameplay confirmation of the narration is pending.
+
 ## December 3 Drakenvale switch
 
 The FFV switch scene moves from the cave to the mountain path and back.

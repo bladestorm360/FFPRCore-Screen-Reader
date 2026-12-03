@@ -2336,9 +2336,10 @@ int distance_to_object(const baked_route::Request& request, const baked_route::R
     if(entry_mask) {
         // A shared flood can reach this terminal from another side. Only the
         // reviewed incoming heading selects this particular native landing.
-        if(world||o.tw!=1||o.th!=1)return -1;
-        const Cell end{o.layer,o.tx,o.ty};if(request.start==end)return -1;
+        if((world&&!baked::world_exit(o))||o.tw!=1||o.th!=1)return -1;
+        const Cell end{world?layer:o.layer,o.tx,o.ty};if(request.start==end)return -1;
         auto terminal=request;terminal.goals={end};terminal.goal_entry_mask=entry_mask;
+        if(world)return baked_route::transition_distance(terminal,reach);
         return baked_route::transition_distance(terminal,reach,baked_route::GoalKind::Infer);
     }
     if (!world) {
@@ -3047,7 +3048,7 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
         // takes over on entry and later supplies a playable map arrival.
         if (scene_transfer(o)) {
             out.event_on_route = true;
-        } else if (o.type == baked::ObjType::Warp) {
+        } else if (o.type == baked::ObjType::Warp && !(here->world && baked::world_exit(o) && req.goal_entry_mask)) {
             p.action_after = out.trap_leg ? T(L"step on the trap") : (o.d&255) == 1 ?
                 (req.goal_entry_mask?TF(L"Step on {0}.",{T(L"Passage")}):T(L"step on the warp")) :
                 (o.d&255) == 2 ? T(L"interact to cross") : T(L"examine the warp");

@@ -30,6 +30,13 @@ the intro. The expanded cold-start narration still needs gameplay confirmation.
    Expect directions through the newly opened cliff passage and into the
    treasure cave by the normal stairs.
 
+## December 3 FFV Dragon Grass completion
+
+With Visual Descriptions on, expect field narration at the summit around
+the plant's attack and the post-battle Dragon Grass pickup. After the item
+message closes, request Storyline directions from the same spot. Expect
+directions to the ordinary cave exit, then follow the route back to Bal.
+
 ## V1.1 animation narration
 
 Enemy appearance descriptions are included. Automatic animation narration
