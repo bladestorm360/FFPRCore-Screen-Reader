@@ -236,6 +236,7 @@ bool direction_allowed(const Request& r, const Cell& from, const Cell& to);
 void add_collision(std::vector<Cell>& blocked,std::vector<Request::Directional>& directional,const Cell& cell,int id);
 /// Native trigger table enables ordinary map entry for these mounted types.
 inline bool native_ground_entry(int type) {return type==5||type==11||type==12;}
+bool boko_valley_entry(const Request& request, const Cell& target);
 // Native baked cardinal masks and the parser's explicit diagonal stair edges.
 bool edge_allowed(const Request& r, const baked::Grids& g, const Cell& from, const Cell& to);
 // Owned multi-world planning shares every ordinary neighbour guard. Fixed

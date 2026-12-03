@@ -131,7 +131,7 @@ storyline::Stage storyline_stage(bool cycle = false)
     } else if (game::is(game::Id::FF5)) {
         storyline::Ff5Receipts receipts;
         map_state::read_scenario_flags(receipts);
-        stage = storyline::ff5_stage(receipts);
+        stage = storyline::ff5_stage(receipts, current_map_id());
         if (stage.objective)
             stage.local_guide = storyline::ff5_local_guide(stage.objective->id, current_map_id());
     } else if (game::is(game::Id::FF6)) {
@@ -174,7 +174,36 @@ void route_to_storyline(bool walking, double requested_at, bool automatic = fals
         }
     }
     if (!baked_nav::prepared()) { speak(T(L"Navigation map data unavailable")); return; }
-    auto candidates = storyline::contacts(*objective, map);
+    storyline::Ff5RouteContext route_context;
+    if (objective->id == storyline::kFf5ForkTower && map == 19 && current_vehicle().id <= 1) {
+        const auto vehicles = saved_world_vehicles();
+        route_context.recover_shrine_airship = std::any_of(vehicles.begin(), vehicles.end(), [](const auto& craft) {
+            return craft.map == 19 && craft.id == 7;
+        });
+    }
+    if (objective->id == storyline::kFf5RiftEntrance && map == 19 && current_vehicle().id <= 1) {
+        // Completing Istory Falls can leave the airship in its underwater
+        // form. Read the native saved vehicle records on this request only.
+        const auto vehicles = saved_world_vehicles();
+        route_context.retrieve_submarine = std::any_of(vehicles.begin(), vehicles.end(), [](const auto& craft) {
+            return craft.map == 29 && craft.id == 13;
+        }) && std::none_of(vehicles.begin(), vehicles.end(), [](const auto& craft) {
+            return craft.map == 19 && (craft.id == 7 || craft.id == 17 || craft.id == 18 || craft.id == 19);
+        });
+    }
+    if (game::is(game::Id::FF5) && map == 465)
+        route_context.trench_passage_open = map_state::area_value(map, 2);
+    if (map == 543 && game::is(game::Id::FF5)) {
+        if (const auto* floor = baked::submap_by_map_id(map)) {
+            const auto& objects = baked::grids(*floor).objects;
+            const auto actor = std::find_if(objects.begin(), objects.end(), [](const auto& object) {
+                return object.type == baked::ObjType::Entity && object.entity_id() == 13;
+            });
+            if (actor != objects.end())
+                route_context.rift_tree_hidden = map_state::entity_hidden(map, 13, baked::object_identifier(*actor));
+        }
+    }
+    auto candidates = storyline::contacts(*objective, map, route_context);
     if (candidates.empty()) { speak(T(L"Navigation map data unavailable")); return; }
 
     if (walking) {

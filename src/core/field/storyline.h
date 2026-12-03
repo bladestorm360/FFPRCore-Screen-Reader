@@ -65,7 +65,11 @@ Stage ff4_stage(const Ff4Receipts& scenario);
 using Ff5Receipts = std::array<std::optional<int>, 439>;
 // Paired seabed and surface tile on the navigable sea west of Moore.
 inline constexpr baked_route::Cell kFf5MooreSurfacing{1,26,116};
-Stage ff5_stage(const Ff5Receipts& scenario);
+inline constexpr baked_route::Cell kFf5TrenchDive{1,232,168};
+inline constexpr baked_route::Cell kFf5IstorySurfacing{1,57,66};
+inline constexpr auto kFf5RiftEntrance = static_cast<ObjectiveId>(static_cast<int>(ObjectiveId::Ff5Scenario) + 153);
+inline constexpr auto kFf5ForkTower = static_cast<ObjectiveId>(static_cast<int>(ObjectiveId::Ff5Scenario) + 143);
+Stage ff5_stage(const Ff5Receipts& scenario, int origin_map = 0);
 bool ff5_local_guide(ObjectiveId objective, int origin_map);
 bool ff5_ronka_ascent(ObjectiveId objective, int origin_map);
 using Ff6Receipts = std::array<std::optional<int>, 592>;
@@ -84,5 +88,11 @@ std::wstring_view selection_label_key(const Stage& selected, bool spoilers);
 
 // Copy exact baked contacts from their owning map. The caller must supply a
 // ready immutable map catalog and let the router check current state/movement.
-std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int origin_map);
+struct Ff5RouteContext {
+    bool retrieve_submarine = false;
+    bool recover_shrine_airship = false;
+    std::optional<bool> rift_tree_hidden;
+    std::optional<int> trench_passage_open;
+};
+std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int origin_map, Ff5RouteContext context = {});
 }

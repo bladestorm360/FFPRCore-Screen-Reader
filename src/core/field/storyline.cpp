@@ -204,7 +204,7 @@ std::wstring_view selection_label_key(const Stage& selected, bool spoilers)
     return selected.advice && selected.advice->id == selected.objective->id ? L"Clue" : L"Destination";
 }
 
-std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int origin_map)
+std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int origin_map, Ff5RouteContext context)
 {
     auto next = objective;
     if (ff5_ronka_ascent(next.id, origin_map)) {
@@ -376,6 +376,231 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
         next.contacts = {-1, -1, -1};
         next.kind = Kind::Spot;
         next.authored_spawn = baked_route::Cell{2,6,17};
+    }
+    if (next.id == ff5_id(131) && origin_map == 19) {
+        next.map = 19;
+        next.contacts = {50, -1, -1};
+        next.kind = Kind::Transition;
+    }
+    if (next.id == ff5_id(129) && next.map == 73 && origin_map == 70) {
+        next.map = 70;
+        next.contacts = {64, 62, -1};
+        next.kind = Kind::Transition;
+        next.object_type = Type::GotoMap;
+    }
+    if (next.id == ff5_id(133) && origin_map == 19) {
+        // Boko and the party on foot use separate native contacts on the
+        // same tile. Each follows the route's actual transportation mask.
+        next.map = 19;
+        next.contacts = {700, 66, -1};
+        next.kind = Kind::Transition;
+        next.object_type = Type::Warp;
+    }
+    if ((next.id == ff5_id(134) || next.id == ff5_id(138)) && origin_map != 409) {
+        next.kind = Kind::Transition;
+        if (next.id == ff5_id(134) && (origin_map == 272 || origin_map == 273)) {
+            // The Library's exit script selects the new world at runtime.
+            // Its default destination in the map data is the first world.
+            next.map = 272;
+            next.contacts = {24, -1, -1};
+            next.object_type = Type::Warp;
+        } else {
+            next.map = 19;
+            next.contacts = {next.id == ff5_id(134) ? 81 : 79, -1, -1};
+            next.object_type = Type::GotoMap;
+        }
+    }
+    if (next.id == ff5_id(136) && next.map == 19 && origin_map == 409) {
+        // The eastern exit returns the party to the Library side of the
+        // ridge. The quicksand scene is on the west side of the tree.
+        next.map = 409;
+        next.contacts = {6, 5, -1};
+        next.kind = Kind::Transition;
+        next.object_type = Type::GotoMap;
+    }
+    if (next.id == ff5_id(142) && origin_map == 427 && next.map == 442) {
+        next.map = 427;
+        next.contacts = {7, -1, -1};
+        next.kind = Kind::Transition;
+        next.object_type = Type::GotoMap;
+    }
+    if (next.id == ff5_id(142) && next.map == 442) {
+        if (origin_map == 428 || origin_map == 433) {
+            next.map = origin_map;
+            next.contacts = {3, -1, -1};
+            next.kind = Kind::Transition;
+            next.object_type = Type::GotoMap;
+        } else if (origin_map >= 429 && origin_map <= 432 && origin_map != 430) {
+            next.map = origin_map;
+            next.contacts = {5, -1, -1};
+            next.kind = Kind::Transition;
+            next.object_type = Type::Warp;
+        }
+    }
+    if (next.id == ff5_id(143) && origin_map >= 427 && origin_map <= 442) {
+        next.map = 427;
+        next.contacts = {6, -1, -1};
+        next.kind = Kind::Transition;
+        next.object_type = Type::GotoMap;
+    }
+    if (next.id == kFf5ForkTower && origin_map == 19 && context.recover_shrine_airship) {
+        baked_nav::MapGoal aircraft;
+        aircraft.map_id = origin_map;
+        aircraft.storyline = true;
+        aircraft.transportation_id = 7;
+        return {{std::move(aircraft), Kind::Spot, {}}};
+    }
+    if (next.id == ff5_id(147) && origin_map == 19) {
+        next.map = 19;
+        next.contacts = {-1, -1, -1};
+        next.kind = Kind::Spot;
+        next.authored_spawn = kFf5TrenchDive;
+    } else if (next.id == ff5_id(147) && origin_map == 29) {
+        next.map = 29;
+        next.contacts = {76, -1, -1};
+        next.kind = Kind::Transition;
+        next.object_type = Type::Warp;
+    } else if (next.id == ff5_id(147) && origin_map == 624) {
+        next.map = 624;
+        next.contacts = {2, -1, -1};
+        next.kind = Kind::Transition;
+        next.object_type = Type::GotoMap;
+    }
+    if (next.id == ff5_id(148) && origin_map >= 462 && origin_map <= 464) {
+        next.contacts = {4, -1, -1};
+        next.map = origin_map;
+        next.kind = Kind::Transition;
+        next.object_type = Type::GotoMap;
+    } else if (next.id == ff5_id(148) && origin_map == 465 && context.trench_passage_open == 0) {
+        // The first ordinary corridor control removes the two collision
+        // actors separating the entrance from the onward staircase.
+        next.contacts = {14, -1, -1};
+        next.map = 465;
+        next.kind = Kind::Interact;
+        next.object_type = Type::Entity;
+    } else if (next.id == ff5_id(148) && origin_map >= 463 && origin_map < 473) {
+        next.map = 473;
+        next.contacts = {-1, -1, -1};
+        next.kind = Kind::Spot;
+        next.authored_spawn = baked_route::Cell{2,3,11};
+    }
+    if (next.id == ff5_id(149)) {
+        if (origin_map == 474 || origin_map == 473) {
+            next.map = origin_map;
+            next.contacts = {3, -1, -1};
+            next.kind = Kind::Transition;
+            next.object_type = Type::GotoMap;
+        } else if (origin_map >= 462 && origin_map <= 469) {
+            constexpr std::array exits{2, 2, 2, 7, 3, 10, 9, 2};
+            next.map = origin_map;
+            next.contacts = {exits[origin_map - 462], -1, -1};
+            next.kind = Kind::Transition;
+            next.object_type = Type::GotoMap;
+        } else if (origin_map == 472 || origin_map == 624) {
+            next.map = 624;
+            next.contacts = {63, -1, -1};
+            next.kind = Kind::Infer;
+            next.object_type = Type::Warp;
+        } else if (origin_map == 29) {
+            next.map = 29;
+            next.contacts = {75, -1, -1};
+            next.kind = Kind::Transition;
+            next.object_type = Type::Warp;
+        } else if (origin_map == 620 || origin_map == 475) {
+            next.map = 475;
+            next.contacts = {2, -1, -1};
+            next.kind = Kind::Transition;
+            next.object_type = Type::GotoMap;
+        }
+    }
+    if (next.id == ff5_id(150) && next.map != 476 && origin_map >= 476 && origin_map <= 478) {
+        next.map = origin_map;
+        next.contacts = origin_map == 476 ? std::array{6, -1, -1} :
+                        origin_map == 477 ? std::array{3, 5, -1} : std::array{7, -1, -1};
+        next.kind = Kind::Transition;
+        next.object_type = origin_map == 478 ? Type::Warp : Type::GotoMap;
+    } else if (next.id == ff5_id(150) && origin_map == 483 && next.map == 484) {
+        next.map = 483;
+        next.contacts = {22, 23, -1};
+        next.kind = Kind::Transition;
+        next.object_type = Type::Warp;
+    }
+    if (next.id == kFf5RiftEntrance) {
+        if (origin_map == 484 || origin_map == 620) {
+            next.map = origin_map;
+            next.contacts = {origin_map == 484 ? 12 : 63, -1, -1};
+            next.kind = Kind::Infer;
+            next.object_type = Type::Warp;
+        } else if (origin_map == 475 || (origin_map == 19 && context.retrieve_submarine)) {
+            next.map = origin_map;
+            next.contacts = {origin_map == 475 ? 4 : 708, -1, -1};
+            next.kind = Kind::Transition;
+            next.object_type = Type::GotoMap;
+        } else if (origin_map == 29) {
+            next.map = 29;
+            next.contacts = {-1, -1, -1};
+            next.kind = Kind::Spot;
+            next.authored_spawn = kFf5IstorySurfacing;
+        }
+    }
+    if (next.id == ff5_id(156) && origin_map == 525) {
+        next.map = 525;
+        next.contacts = {154, -1, -1};
+        next.kind = Kind::Transition;
+        next.object_type = Type::GotoMap;
+    }
+    if (next.id == ff5_id(156) && (origin_map == 526 || origin_map == 531)) {
+        next.map = origin_map;
+        next.contacts = {origin_map == 526 ? 5 : 6, -1, -1};
+        next.kind = Kind::Interact;
+        next.object_type = Type::Entity;
+    }
+    if (next.id == ff5_id(156) && origin_map >= 527 && origin_map <= 530) {
+        // The lower path ends at a manual ascent, so the graph cannot
+        // shortcut it on the way to the forest. Use the real foot arrivals.
+        constexpr std::array entries{baked_route::Cell{1,10,4}, baked_route::Cell{0,9,3},
+                                     baked_route::Cell{1,10,19}, baked_route::Cell{1,4,8}};
+        next.map = origin_map + 1;
+        next.contacts = {-1, -1, -1};
+        next.kind = Kind::Spot;
+        next.authored_spawn = entries[origin_map - 527];
+    }
+    if (next.id == ff5_id(156) && origin_map == 543) {
+        const bool battle_pending = next.map == 543;
+        next.map = 543;
+        if (context.rift_tree_hidden == false) {
+            next.contacts = {13, -1, -1};
+            next.kind = Kind::Interact;
+            next.object_type = Type::Entity;
+        } else if (battle_pending) {
+            if (context.rift_tree_hidden == true) {
+                next.contacts = {21, -1, -1};
+                next.kind = Kind::Infer;
+                next.object_type = Type::Event;
+            }
+        } else {
+            next.contacts = {3, -1, -1};
+            next.kind = Kind::Transition;
+            next.object_type = Type::GotoMap;
+        }
+    }
+    if (next.id == ff5_id(157) && origin_map == 551) {
+        next.map = 551;
+        next.contacts = {25, -1, -1};
+        next.kind = Kind::Transition;
+        next.object_type = Type::Warp;
+    }
+    if (next.id == ff5_id(158) && (origin_map == 560 || origin_map == 553)) {
+        next.map = origin_map;
+        next.contacts = origin_map == 560 ? std::array{10, 9, -1} : std::array{5, -1, -1};
+        next.kind = Kind::Transition;
+        next.object_type = Type::GotoMap;
+    }
+    if (next.id == ff5_id(159) && origin_map == 563) {
+        next.map = 563;
+        next.contacts = {5, -1, -1};
+        next.kind = Kind::Transition;
+        next.object_type = Type::GotoMap;
     }
     // The fortress airship uses a scripted dismount at the door. Route to
     // that step contact first. Once inside, normal foot routing takes over.

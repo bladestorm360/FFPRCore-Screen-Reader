@@ -15,8 +15,8 @@ this pass. Animation narration has a separate open request.
 | --- | --- | --- |
 | 1 | Return scene landing in the moat through Krile's room | Offline verified and installed. The FFV gameplay log records crossing the moat and reaching Krile. |
 | 2 | Krile's room through the end of Galuf's World, including Surgate and the direct fleet branch | Offline verified and installed. The focused replay passed 94 route legs. Gameplay confirmation is pending. |
-| 3 | Merged world through the Rift entrance, including the tablet route and native optional branches | In progress from the first native landing in the merged world. |
-| 4 | Rift entrance through the ending | Pending physical route replay. |
+| 3 | Merged world through the Rift entrance, including the tablet route and native optional branches | The production replay has reached the approach to every tablet. The merged-world route is still under verification. |
+| 4 | Rift entrance through the ending | The late castle and final portals have been replayed through the Exdeath contact. Verification of the approach through the forest is in progress. |
 
 For each route, start from the native player position and vehicle state
 after the previous objective or its continuation. Feed that state into
@@ -59,3 +59,31 @@ identifies the production build. The focused tests exercised 94 Storyline
 legs with zero unresolved contacts, 16 Ghido puzzle episodes, 10 forest
 legs and 109 Exdeath puzzle legs. The companion checks replay their native
 state changes before Storyline resumes on the far side.
+
+## Merged-world and Rift checkpoints
+
+- Tycoon's welcome and overnight scenes gate separate contacts. Faris's
+  rescue uses the live rope scene followed by the native escape warp. The
+  replay includes the western Guardian Tree exit and quicksand contact as
+  distinct handoffs toward the Pyramid.
+- The Island Shrine entrance has its own seal scene. The vent toward the
+  tablet requires the first lever on and the second off. The other native
+  vent landings can return to the switch room. Fork Tower retains its
+  existing party assignment and paired battle guide.
+- Land the upgraded airship and dive at the paired sea tile outside the
+  Great Sea Trench. The first corridor control opens the way to the
+  separate skull and chest puzzle. The return takes the available stairs
+  and boards the submarine before the route to Istory Falls.
+- Istory Falls opens its seal after the gargoyle battle. In the first
+  cavern, native contact 43 moves the party one tile south from Ground
+  17,28 to 17,29. That current reaches the western bank and can be
+  represented by an ordinary automatic crossing. The other entrance
+  currents retain their existing boundaries. In the lower spike room,
+  the third control opens the final drop. If the recovered aircraft is
+  still underwater, return to the cave, board it and surface before flying
+  into the Rift.
+- Use the native chain interaction to descend from the Rift desert.
+  Calofisteri's first interaction enables the battle on the forest exit.
+  The castle route uses the active Halicarnassus contact. Gilgamesh guards
+  the mandatory final portal after Twintania, and the final approach uses
+  Exdeath's actual battle contact.

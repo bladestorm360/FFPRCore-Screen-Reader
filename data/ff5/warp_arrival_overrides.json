@@ -2067,5 +2067,18 @@
     "ordinary_travel": true,
     "interaction_travel": true,
     "evidence": "Manual passage from the outer moat to the inner courtyard. The final player pose is on the Upper walkable bank. docs/MAP_LABELS.md#castle-bal-moat-passage-after-the-gate-scene"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 43,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_1",
+    "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
+    "same_map": true,
+    "arrival_cell": [17, 29, 1],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "The first Istory Falls cavern's compulsory current to the western bank. The controlled actor moves one tile south on Ground. docs/re/FF5_LATE_STORYLINE_20261203.md"
   }
 ]

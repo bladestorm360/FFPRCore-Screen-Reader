@@ -1219,6 +1219,9 @@ void world_mode(baked_route::Request& req)
 // pads, reviewed ship scenes, arbitrary spots and other step events keep their own rules.
 bool mounted_foot_target(const baked_route::Request& req, const Cell& target, TargetKind kind, bool face) {
     if(!req.submap||!req.submap->world||req.vehicle_group<=0)return false;
+    // The Death Valley entrance runs its dismount continuation after Boko
+    // steps onto the trigger. The ordinary town-entry rule would land first.
+    if (kind == TargetKind::Transition && baked_route::boko_valley_entry(req, target)) return false;
     if(kind==TargetKind::GroundSpot)return true;
     // After the meteorite briefing, World 1 Event138 transfers the party only
     // on foot. A flight to its coordinates cannot complete the destination.
@@ -3389,11 +3392,27 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
         const bool moore_marker = game::is(game::Id::FF5) && destination.storyline &&
                                   destination.map_id == 18 && planning_map_id() == 18 &&
                                   destination.entity_id < 0 && target == storyline::kFf5MooreSurfacing;
-        const bool surface_marker = nautilus_marker || moore_marker;
+        const bool istory_marker = game::is(game::Id::FF5) && destination.storyline &&
+                                   destination.map_id == 29 && planning_map_id() == 29 &&
+                                   destination.entity_id < 0 && target == storyline::kFf5IstorySurfacing;
+        const bool surface_marker = nautilus_marker || moore_marker || istory_marker;
         if(surface_marker && (kind!=TargetKind::Spot || !planning_vehicle().valid ||
-            planning_vehicle().id!=(moore_marker ? 8 : 14) || planning_vehicle().type!=kTransportSubmarine ||
-            (moore_marker && !baked::group_lands(req.landing_group, baked_route::terrain_at(req,g,target.x,target.y))))) {
+            planning_vehicle().id!=(istory_marker ? 13 : moore_marker ? 8 : 14) || planning_vehicle().type!=kTransportSubmarine ||
+            ((moore_marker || istory_marker) && !baked::group_lands(req.landing_group, baked_route::terrain_at(req,g,target.x,target.y))))) {
             out.error=L"No path found";return true;
+        }
+        const bool trench_dive = game::is(game::Id::FF5) && destination.storyline && kind == TargetKind::Spot &&
+                                 destination.map_id == 19 && planning_map_id() == 19 &&
+                                 destination.entity_id < 0 && target == storyline::kFf5TrenchDive;
+        if (trench_dive) {
+            const auto* sea = baked::submap_by_map_id(29);
+            const auto* sub = baked::transport(13);
+            if ((req.transportation_id != 18 && req.transportation_id != 19) ||
+                baked_route::terrain_at(req,g,target.x,target.y) != 16 || !sea || !sub ||
+                !baked::group_crosses(sub->group, baked::attribute(baked::grids(*sea),target.x,target.y))) {
+                out.error = L"No path found";
+                return true;
+            }
         }
         const auto* action_pad=kind==TargetKind::Infer?vehicle_pad_at(*sm,target):nullptr;
         const air_transitions::Rule* aerial=nullptr;
@@ -3417,6 +3436,7 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
         }
         if(action_pad)req.goals_open=false;
         if (req.vehicle_group > 0) req.goals_open = baked_route::native_ground_entry(req.vehicle_type);
+        if (kind == TargetKind::Transition && baked_route::boko_valley_entry(req, target)) req.terminal_goal = true;
         if(req.vehicle_type==kTransportSubmarine&&std::any_of(g.objects.begin(),g.objects.end(),[&](const auto& object){
             return baked::submarine_entry(object)&&object.contains(target.x,target.y);
         }))req.goals_open=true;
@@ -3610,8 +3630,11 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
             (action_pad || aerial || !mounted_foot_target(req,target,kind,goals.face)) &&
             !(sm->world&&req.vehicle_group>0&&goals.face);
         const auto* parked_model=baked::transport(g_route_snapshot->goal.transportation_id);
+        const bool recovering_shrine_airship = destination.storyline && game::is(game::Id::FF5) &&
+                                                map_id == 19 && parked_model && parked_model->id == 7;
         if (sm->world && req.vehicle_group == 0 && kind == TargetKind::Spot && parked_model &&
-            !g_route_snapshot->goal.storyline && boarding_approach::confirm_on_vehicle(static_cast<int>(game::current()), parked_model->type)) {
+            (!destination.storyline || recovering_shrine_airship) &&
+            boarding_approach::confirm_on_vehicle(static_cast<int>(game::current()), parked_model->type)) {
             auto approach = vehicle_board_approach(req, g, *parked_model, target);
             if (approach.found) {
                 Phase phase;
@@ -3932,11 +3955,15 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
         const bool tower_escape = destination.storyline && game::is(game::Id::FF5) && map_id == 353 &&
                                   destination.map_id == 353 && destination.entity_id == 16 &&
                                   destination.cell == Cell{1,10,15};
+        const bool rift_forest_exit = destination.storyline && game::is(game::Id::FF5) && map_id == 543 &&
+                                      destination.map_id == 543 && destination.entity_id == 3 &&
+                                      destination.cell == Cell{1,52,43};
         if ((kind == TargetKind::Transition || tower_escape) && !next_map && phases.size() == 1 &&
             phases.front().cells.size() == 1 && req.start.x == target.x && req.start.y == target.y &&
             std::any_of(g.objects.begin(), g.objects.end(), [&](const auto& door) {
                 return (g_route_snapshot->goal.entity_id < 0 || door.entity_id() == g_route_snapshot->goal.entity_id) &&
                        (fire_ship_return_door(*sm, door, req.start) ||
+                        (rift_forest_exit && door.type == baked::ObjType::GotoMap && door.a == 544) ||
                         (tower_escape && door.type == baked::ObjType::Warp && door.a == 599 &&
                          door.layer == req.start.layer && door.contains(req.start.x, req.start.y))) &&
                        planning_object_active(*sm, door);
@@ -3953,6 +3980,12 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
             // Native confirmation owns surfacing. End the movement/beacon at
             // the real basin tile and leave this action manual, including at0 steps.
             phases.back().action_after=T(L"surface here");phases.back().manual_after=true;
+        }
+        if (trench_dive) {
+            // The upgraded flight form becomes the sailing form on this
+            // water tile. Its native menu then exposes the Dive action.
+            phases.back().action_after = T(req.transportation_id == 19 ? L"land" : L"dive here");
+            phases.back().manual_after = true;
         }
         if (phases.back().action_after.empty()) annotate_facing(phases.back(), goals);
         set_active(map_id, target, map_id, phases, next_map);

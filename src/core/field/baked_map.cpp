@@ -308,7 +308,10 @@ const Grids& grids(const Submap& s)
             // bake contains that exact terminal crossing.
             return !has_current_crossing(o);
         }
-        case 476: return o.a == 2132 || o.a == 2136 || o.a == 2137;
+        case 476:
+            // The main waterfall approach has one reviewed transfer to the
+            // western bank. The other pushes retain their existing boundary.
+            return (o.a == 2132 || o.a == 2136 || o.a == 2137) && !has_current_crossing(o);
         case 478:
             // Istory Falls currents carry the party to reviewed landings.
             // Let the route graph and timed-current guard own those contacts.

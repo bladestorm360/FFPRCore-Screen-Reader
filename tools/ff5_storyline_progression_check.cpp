@@ -20,7 +20,10 @@ struct Journey {
     Arrival start;
     std::optional<Arrival> parked;
     std::array<int, 4> added_flags{};
-    bool skipped_surgate = false;
+    int unfinished_receipt = 0;
+    bool companion_guide = false;
+    std::array<int, 4> area_flags{};
+    std::optional<bool> rift_tree_hidden;
 };
 
 using baked_nav::GuideTarget;
@@ -32,6 +35,7 @@ Planned follow_leg(const Journey& journey, Arrival origin, const Ff5Receipts& re
     const auto* room = baked::submap_by_map_id(origin.map);
     auto flags = exdeath_routes::flags(origin.map, 0, 0);
     std::copy(receipts.begin(), receipts.end(), flags.scenario.begin());
+    std::copy(journey.area_flags.begin(), journey.area_flags.end(), flags.area.begin());
     for (const int flag : journey.added_flags) {
         if (flag > 0 && static_cast<size_t>(flag) < flags.scenario.size()) flags.scenario[flag] = 1;
     }
@@ -59,8 +63,13 @@ Planned follow_leg(const Journey& journey, Arrival origin, const Ff5Receipts& re
                                            {static_cast<float>(parked.cell.x), static_cast<float>(parked.cell.y), 0}});
     }
     for (const auto& source : baked::grids(*room).objects) {
+        const bool rope_scene = origin.map == 408 && flags.scenario[342] == 1 && flags.scenario[343] == 0 &&
+                                source.type == baked::ObjType::Event && source.entity_id() == 18;
+        const bool rift_forest = origin.map == 543 && journey.rift_tree_hidden == true;
+        if (rift_forest && source.type == baked::ObjType::Entity && source.entity_id() == 13) continue;
+        const bool rift_battle = rift_forest && source.type == baked::ObjType::Event && source.entity_id() == 21;
         if (source.type == baked::ObjType::PointIn || source.type == baked::ObjType::GotoMap ||
-            source.type == baked::ObjType::Warp || !snapshot.state.active(*room, source, true)) continue;
+            source.type == baked::ObjType::Warp || (!rope_scene && !rift_battle && !snapshot.state.active(*room, source, true))) continue;
         const auto actor = snapshot.state.effective(*room, source);
         baked_nav::NativeObstacle obstacle;
         obstacle.type = static_cast<int>(actor.type);
@@ -83,7 +92,70 @@ Planned follow_leg(const Journey& journey, Arrival origin, const Ff5Receipts& re
         snapshot.obstacles.push_back(std::move(obstacle));
     }
     ++exdeath_routes::legs;
-    return baked_nav::plan_snapshot(snapshot);
+    auto result = baked_nav::plan_snapshot(snapshot);
+    if (origin.map == 19 && journey.receipt == 141) {
+        for (const auto& phase : result.path.walk_phases) {
+            if (phase.cells.empty()) continue;
+            std::printf("    flight recovery L%d,%d,%d -> L%d,%d,%d model %d action %ls\n",
+                        phase.cells.front().layer, phase.cells.front().x, phase.cells.front().y,
+                        phase.cells.back().layer, phase.cells.back().x, phase.cells.back().y,
+                        phase.transportation_id, phase.action_after.c_str());
+        }
+    }
+    if (!result.path.success && (journey.receipt == 131 || journey.receipt == 136) &&
+        result.goal.map_id == origin.map) {
+        baked_route::Request movement;
+        movement.submap = room;
+        movement.start = origin.cell;
+        movement.goals = {result.goal.cell};
+        movement.ignore_hazards = true;
+        movement.goals_open = true;
+        movement.terminal_goal = true;
+        if (origin.vehicle > 1) {
+            const auto* row = baked::transport(origin.vehicle);
+            movement.transportation_id = row->id;
+            movement.vehicle_group = row->group;
+            movement.vehicle_type = row->type;
+            movement.landing_group = row->landing_group;
+        }
+        baked_nav::apply_ff5_world_terrain(movement, &snapshot.state);
+        const auto base = baked_route::find(movement);
+        const auto& grid = baked::grids(*room);
+        baked_nav::SnapshotScope scope(snapshot);
+        const auto live = baked_nav::live_blockers(*room, grid, movement.goals);
+        auto exact = movement;
+        exact.transitions = baked_nav::current_transitions(*room);
+        exact.blocked = live.hard();
+        exact.directional = live.directional;
+        exact.live_traps = true;
+        exact.traps = live.traps;
+        exact.allow_trap_goal = true;
+        live.apply_transport(exact);
+        const auto from_live = baked_route::find(exact);
+        movement.transitions = std::make_shared<baked::TransitionGrid>();
+        movement.live_traps = true;
+        const auto terrain = baked_route::find(movement);
+        std::printf("    base terrain from map %d to L%d,%d,%d: %d (%d without baked transitions), start/goal attr %d/%d\n", origin.map,
+                    result.goal.cell.layer, result.goal.cell.x, result.goal.cell.y, base.found ? base.steps() : -1,
+                    terrain.found ? terrain.steps() : -1, baked_route::terrain_at(movement, grid, origin.cell.x, origin.cell.y),
+                    baked_route::terrain_at(movement, grid, result.goal.cell.x, result.goal.cell.y));
+        std::printf("    same search with projected blockers: %d\n", from_live.found ? from_live.steps() : -1);
+        if (!from_live.found) {
+            const auto reached = baked_route::flood(exact);
+            for (size_t i = 1; i < terrain.cells.size(); ++i) {
+                const auto at = terrain.cells[i];
+                if (reached.reachable(at)) continue;
+                std::printf("    first disconnected terrain step L%d,%d,%d is terminal=%d current=%d\n", at.layer, at.x, at.y,
+                            baked_route::terminal_transition(exact, grid, at), baked::current_pushback(grid, at.layer, at.x, at.y));
+                for (const auto& actor : grid.objects)
+                    if (actor.contains(at.x, at.y))
+                        std::printf("      actor type %d id %d group %ls active %d\n", int(actor.type), actor.entity_id(),
+                                    baked::str(actor.group).c_str(), snapshot.state.active(*room, actor, true));
+                break;
+            }
+        }
+    }
+    return result;
 }
 
 bool walk_story(const Journey& journey)
@@ -91,18 +163,25 @@ bool walk_story(const Journey& journey)
     Ff5Receipts receipts;
     receipts.fill(0);
     std::fill_n(receipts.begin(), journey.receipt, 1);
-    if (journey.skipped_surgate) receipts[105] = 0;
+    if (journey.unfinished_receipt > 0) receipts[journey.unfinished_receipt] = 0;
     for (const int flag : journey.added_flags) {
         if (flag > 0 && static_cast<size_t>(flag) < receipts.size()) receipts[flag] = 1;
     }
-    const auto stage = ff5_stage(receipts);
+    const auto stage = ff5_stage(receipts, journey.start.map);
     if (!stage.objective || static_cast<int>(stage.objective->id) - static_cast<int>(ObjectiveId::Ff5Scenario) != journey.receipt)
         return false;
+    if (journey.companion_guide) return ff5_local_guide(stage.objective->id, journey.start.map);
     Arrival origin = journey.start;
     std::set<std::tuple<int, int, int, int, int>> seen;
     for (int leg = 0; leg < 48; ++leg) {
         if (!seen.emplace(origin.map, origin.cell.layer, origin.cell.x, origin.cell.y, origin.vehicle).second) return false;
-        auto targets = contacts(*stage.objective, origin.map);
+        Ff5RouteContext context;
+        context.retrieve_submarine = origin.map == 19 && origin.vehicle == 1 && journey.parked &&
+                                     journey.parked->map == 29 && journey.parked->vehicle == 13;
+        context.recover_shrine_airship = journey.receipt == 143 && origin.map == 19 && origin.vehicle == 1 && journey.parked.has_value();
+        context.rift_tree_hidden = journey.rift_tree_hidden;
+        context.trench_passage_open = journey.area_flags[2];
+        auto targets = contacts(*stage.objective, origin.map, context);
         if (targets.empty()) return false;
         std::printf("Trying receipt %d from map %d L%d,%d,%d, vehicle %d\n", journey.receipt,
                     origin.map, origin.cell.layer, origin.cell.x, origin.cell.y, origin.vehicle);
@@ -111,7 +190,11 @@ bool walk_story(const Journey& journey)
         std::printf("%3d %d/L%d,%d,%d (vehicle %d) -> %d in %d steps | %ls %ls\n", journey.receipt,
                     origin.map, origin.cell.layer, origin.cell.x, origin.cell.y, origin.vehicle,
                     path.next_map_id, path.step_count, path.reason.c_str(), path.error.c_str());
-        if (!path.success || !path.reason.empty() || path.walk_phases.empty()) return false;
+        if (!path.success || !path.reason.empty() || path.walk_phases.empty()) {
+            if (!path.walk_phases.empty() && path.walk_phases.back().arrival_interaction)
+                std::printf("    native interaction %d before final contact\n", path.walk_phases.back().arrival_interaction->entity_id);
+            return false;
+        }
         if (!path.next_map_id) {
             const auto& last = path.walk_phases.back();
             if (result.goal.map_id != origin.map || last.cells.empty()) return false;
@@ -122,8 +205,12 @@ bool walk_story(const Journey& journey)
                         end.y, result.goal.map_id, target.layer, target.x, target.y, result.goal.entity_id, interaction);
             if (journey.receipt == 106 && origin.map == 12 && !last.manual_after) return false;
             if (journey.receipt == 116 && end == origin.cell && path.step_count == 0) return false;
+            if (journey.receipt == 143 && context.recover_shrine_airship && !last.manual_after) return false;
+            if (journey.receipt == 156 && origin.map == 543 && result.goal.entity_id == 3 && path.step_count == 0) return false;
             if (journey.receipt == 118 && origin.map == 18 &&
                 (!last.manual_after || last.action_after != L"surface here")) return false;
+            if (journey.receipt == 147 && origin.map == 19 &&
+                (!last.manual_after || last.action_after != (origin.vehicle == 19 ? L"land" : L"dive here"))) return false;
             return end == target || (interaction >= 0 && interaction == result.goal.entity_id);
         }
         const auto& next = result.pending.incoming_transition ? result.pending.incoming_transition : result.pending.incoming_trap;
@@ -134,12 +221,25 @@ bool walk_story(const Journey& journey)
             // The companion puzzle checks run the native continuation on
             // these floors. Assert that Storyline reaches its actual entry.
             return (journey.receipt == 117 && next->destination == 370 && next->arrival == baked_route::Cell{0,18,6}) ||
-                   (journey.receipt == 124 && next->destination == 397 && next->arrival == baked_route::Cell{2,6,17});
+                   (journey.receipt == 124 && next->destination == 397 && next->arrival == baked_route::Cell{2,6,17}) ||
+                   (journey.receipt == 148 && next->destination == 473 && next->arrival == baked_route::Cell{2,3,11}) ||
+                   (journey.receipt == 143 && next->destination == 443 && next->arrival == baked_route::Cell{1,13,22});
         }
         origin = {next->destination, next->arrival, floor->world ? origin.vehicle : 1};
         if (floor->world) origin.cell.layer = 1;
     }
     return false;
+}
+
+void audit_journeys(std::span<const Journey> journeys, int receipt)
+{
+    for (const auto& journey : journeys) {
+        if (receipt && receipt != journey.receipt) continue;
+        const bool complete = walk_story(journey);
+        std::printf("FFV receipt %d %s\n", journey.receipt,
+                    complete ? (journey.companion_guide ? "selects companion guide" : "reaches contact") : "unresolved");
+        check(complete, "the prior native landing links to the next Storyline contact");
+    }
 }
 
 void audit_following_bal(int receipt)
@@ -153,7 +253,7 @@ void audit_following_bal(int receipt)
         {105, {153, {1,24,39}}, {}, {997}},      // actual Surgate castle landing
         {106, {154, {1,14,12}}, Arrival{12, {1,77,112}, 4}, {997}}, // Surgate introduction, drake on the approach
         {107, {347, {1,17,28}}},                 // landing on the fleet
-        {107, {347, {1,17,28}}, {}, {}, true},  // direct fleet landing, without visiting Surgate
+        {107, {347, {1,17,28}}, {}, {}, 105},   // direct fleet landing, without visiting Surgate
         {108, {351, {1,10,9}}},                  // rest and alarm below deck
         {108, {347, {1,17,22}}},                 // deck arrival after leaving the stairs
         {109, {347, {1,17,29}}},                 // Xezat's attack scene
@@ -188,12 +288,114 @@ void audit_following_bal(int receipt)
         {124, {403, {2,14,14}}, {}, {337,359}},   // the chest reveals Gilgamesh
         {125, {403, {2,7,10}}, {}, {359}},        // Gilgamesh's banishment
     };
-    for (const auto& journey : chapter) {
-        if (receipt && receipt != journey.receipt) continue;
-        const bool complete = walk_story(journey);
-        std::printf("FFV receipt %d %s\n", journey.receipt, complete ? "reaches contact" : "unresolved");
-        check(complete, "the prior native landing links to the next Storyline contact");
-    }
+    audit_journeys(chapter, receipt);
+}
+
+void audit_merged(int receipt)
+{
+    const Journey chapter[] = {
+        {127, {19, {1,183,137}}, {}, {}, 126},   // after the world's native merge
+        {127, {73, {1,19,10}}},                 // after Tycoon's welcome scene
+        {129, {70, {1,35,20}}, {}, {}, 128},     // the scripted step after talking to Krile
+        {129, {73, {1,20,16}}, {}, {}, 128},     // return through the east side door
+        {129, {73, {1,14,24}}},                 // morning in Tycoon
+        {130, {19, {1,184,133}}},               // after the bridge conversation
+        {131, {19, {1,165,116}, 9}},            // Boko has been mounted
+        {131, {19, {1,121,89}, 9}},             // last mounted approach to the valley
+        {131, {407, {1,17,9}}},                 // the north entrance to the valley
+        {132, {408, {1,14,18}}},                // after the fight in the pit
+        {132, {408, {1,14,16}}, {}, {342}},     // the first rope scene
+        {132, {408, {1,15,13}}, {}, {341,342}}, // approach after the rope is lowered
+        {132, {408, {1,15,13}}, {}, {341,342,343}},
+        {132, {408, {1,15,13}}, {}, {341,342,343,344}},
+        {133, {19, {1,121,89}, 9}},             // after Faris rescues the party
+        {133, {368, {1,17,23}}},                // Ghido's outer cave
+        {133, {630, {1,10,37}}},                // entry to Ghido's cave
+        {134, {273, {1,10,15}}},                // after Ghido's library scene
+        {134, {19, {1,79,120}}},                // Library's merged-world exit
+        {134, {409, {1,33,18}}},                // east entrance to the Guardian Tree
+        {136, {409, {1,19,18}}, {}, {}, 135},    // after the tree's world history scene
+        {136, {19, {1,54,121}}, {}, {}, 135},   // west exit of the Guardian Tree
+        {136, {19, {1,50,121}}},                // quicksand stops
+        {137, {410, {2,25,48}}, {}, {}, 0, true}, // pass to the Pyramid route fixture
+        {138, {410, {2,25,21}}, Arrival{19, {1,87,105}, 17}, {262}}, // first tablet and native ship release
+        {138, {409, {1,6,14}}, {}, {262}},       // return to the tree from its western side
+        {139, {19, {1,58,121}}, Arrival{19, {1,87,105}, 17}, {262}}, // Lenna rejoins at the Guardian Tree
+        {141, {19, {1,174,46}, 7}, {}, {262,999}}, // the recovered airship takes flight
+        {141, {427, {1,8,13}}, {}, {262,999}},  // Island Shrine entrance
+        {142, {427, {1,8,13}}, {}, {262,999}},  // after the Shrine guardian
+        {142, {427, {1,8,11}}, {}, {240,262,439,999}}, // Shrine door and collision opening
+        {142, {428, {1,22,33}}, {}, {240,262,439,999}}, // native landing inside the Shrine door
+        {142, {429, {1,6,7}}, {}, {240,262,439,999}}, // the first vent's doorway
+        {142, {430, {1,7,7}}, {}, {240,262,439,999}}, // first lever
+        {142, {430, {1,7,7}}, {}, {167,168,240,439}}, // second lever left on
+        {142, {430, {1,7,7}}, {}, {167,240,439,999}}, // selected vent to the onward branch
+        {142, {433, {1,11,12}}, {}, {167,240,439,999}}, // native vent landing
+        {142, {434, {0,7,14}}, {}, {167,240,439,999}}, // continue to the tablet
+        {143, {442, {1,16,9}}, Arrival{19, {1,125,155}, 7}, {167,262,263,999}}, // second tablet
+        {143, {19, {1,132,155}}, Arrival{19, {1,125,155}, 7}, {262,263,988,999}}, // recover the Shrine approach's aircraft
+        {143, {19, {1,125,155}, 7}, {}, {262,263,988,999}}, // aboard the recovered airship
+        {143, {443, {1,13,22}}, {}, {}, 0, true}, // pass to the Fork Tower route fixture
+        {144, {444, {2,19,46}}, {}, {228,231,234,237}, 0, true}, // first playable split party
+        {145, {453, {2,27,46}}, {}, {228,231,234,237}, 0, true}, // entry to the second tower
+        {146, {19, {1,206,202}}, Arrival{19, {1,206,201}, 7}, {999,1000}}, // tower disappears
+        {147, {19, {1,206,200}, 19}, {}, {999,1000}}, // Cid's airship upgrade
+        {147, {19, kFf5TrenchDive, 18}, {}, {999,1000}}, // native water landing
+        {147, {29, kFf5TrenchDive, 13}, {}, {999,1000}}, // native dive arrival
+        {147, {624, {1,7,9}}, {}, {999,1000}}, // from the submarine vestibule
+        {147, {462, {2,11,5}}, {}, {999,1000}}, // first playable Trench entrance
+        {148, {462, {2,16,23}}, {}, {999,1000}}, // Great Sea Trench guardian falls
+        {148, {463, {2,5,13}}, {}, {999,1000}},  // after the first Trench stair
+        {148, {464, {1,5,5}}, {}, {999,1000}},   // onward from the second stair
+        {148, {465, {2,11,8}}, {}, {999,1000}},  // the ordinary first corridor control
+        {148, {465, {2,11,11}}, {}, {999,1000}, 0, false, {0,0,1}}, // first corridor control opens the route
+        {149, {474, {1,10,15}}, {}, {264,999,1000}}, // third tablet
+        {149, {473, {2,17,4}}, {}, {195,264,999,1000}, 0, false, {1,0,1}}, // chest and skull passage remain open
+        {149, {472, {1,15,6}}, {}, {195,264,999,1000}, 0, false, {1,0,1}}, // return through the Trench stairs
+        {149, {468, {2,39,22}}, {}, {195,264,999,1000}, 0, false, {1,0,1}},
+        {149, {467, {1,26,16}}, {}, {195,264,999,1000}, 0, false, {1,0,1}},
+        {149, {466, {2,24,27}}, {}, {195,264,999,1000}, 0, false, {1,0,1}},
+        {149, {465, {2,22,5}}, {}, {195,264,999,1000}, 0, false, {1,0,1}},
+        {149, {464, {1,5,12}}, {}, {195,264,999,1000}, 0, false, {1,0,1}},
+        {149, {463, {2,42,22}}, {}, {195,264,999,1000}, 0, false, {1,0,1}},
+        {149, {462, {2,16,22}}, {}, {195,264,999,1000}, 0, false, {1,0,1}},
+        {149, {624, {1,7,6}}, {}, {195,264,999,1000}},
+        {149, {29, {1,232,168}, 13}, {}, {264,999,1000}}, // from the Trench back into the submarine
+        {149, {475, {1,10,6}}, {}, {264,999,1000}}, // seabed cave leads to the shore
+        {150, {476, {1,21,40}}, {}, {264,999,1000}}, // Istory entrance guardian falls
+        {150, {476, {1,21,35}}, {}, {264,293,999,1000}}, // seal opens behind the guardian
+        {150, {476, {1,17,29}}, {}, {264,293,999,1000}}, // the main current crosses to the west bank
+        {150, {477, {1,10,15}}, {}, {264,293,999,1000}}, // upper hall entrance
+        {150, {478, {0,24,2}}, {}, {264,293,999,1000}}, // actual left waterfall entrance
+        {150, {479, {1,31,13}}, {}, {264,293,999,1000}}, // after the upper waterfall exit
+        {150, {483, {1,13,15}}, {}, {264,293,999,1000}}, // reach the last spike-room control
+        {150, {483, {1,4,19}}, {}, {293,404,999,1000}}, // the exit drop opens
+        {150, {484, {1,12,36}}, {}, {293,404,999,1000}}, // lower cavern after the drop
+        {153, {484, {0,12,33}}, Arrival{19, {1,57,44}, 19}, {265,999,1000}, 151}, // fourth tablet, before the optional battle
+        {153, {19, {1,57,44}}, Arrival{29, kFf5IstorySurfacing, 13}, {265,999,1000}}, // airship still below the sea
+        {153, {475, {1,19,12}}, Arrival{29, kFf5IstorySurfacing, 13}, {265,999,1000}}, // retrace into the seabed cave
+        {153, {620, {1,7,6}}, Arrival{29, kFf5IstorySurfacing, 13}, {265,999,1000}}, // submarine interaction
+        {153, {29, kFf5IstorySurfacing, 13}, {}, {265,999,1000}}, // surface in open water
+        {153, {19, kFf5IstorySurfacing, 18}, {}, {265,999,1000}}, // take off and enter the Rift
+        {154, {606, {1,13,4}}, {}, {978,999,1000}}, // entering the Rift
+        {156, {525, {1,53,14}}},                // after the greeting in the Rift desert
+        {156, {526, {1,4,8}}},                  // after the Rift desert exit
+        {156, {527, {1,4,6}}},                  // after the chain descent
+        {156, {531, {1,4,8}}},                  // the native ascent chain
+        {156, {532, {1,4,7}}},                  // above the chain
+        {156, {543, {1,9,40}}},                 // first approach in the Rift forest
+        {156, {543, {1,51,42}}, {}, {}, 0, false, {}, true}, // after the tree interaction
+        {156, {543, {1,52,43}}, {}, {413}, 0, false, {}, true}, // Calofisteri opens the forest exit
+        {156, {544, {1,3,6}}, {}, {413}},        // continue from the native forest exit
+        {157, {551, {1,6,7}}, {}, {206}},       // after Apanda
+        {158, {560, {1,7,8}}, {}, {206}},       // after Catastrophe's scene
+        {158, {553, {1,22,50}}, {}, {206}},     // return to the Rift castle exterior
+        {158, {563, {1,5,6}}, {}, {206}},       // royal chamber approach
+        {159, {563, {1,10,5}}, {}, {206}},      // after Halicarnassus
+        {161, {553, {1,22,30}}, {}, {206}, 160}, // Twintania, before the final area
+        {161, {565, {2,22,19}}, {}, {206}},    // Gilgamesh releases the portal
+    };
+    audit_journeys(chapter, receipt);
 }
 }
 
@@ -201,8 +403,9 @@ int main(int argc, char** argv)
 {
     std::setvbuf(stdout, nullptr, _IONBF, 0);
     if (argc > 2) return 2;
-    const int receipt = argc == 2 ? std::atoi(argv[1]) : 0;
-    if (argc == 2 && (receipt < 103 || receipt > 125)) return 2;
+    const bool merged = argc == 2 && std::string_view(argv[1]) == "merged";
+    const int receipt = argc == 2 && !merged ? std::atoi(argv[1]) : 0;
+    if (argc == 2 && !merged && (receipt < 103 || receipt > 161 || receipt == 126)) return 2;
     const auto read = [](const char* path) {
         std::ifstream stream(path, std::ios::binary);
         return std::string(std::istreambuf_iterator<char>(stream), {});
@@ -212,9 +415,10 @@ int main(int argc, char** argv)
         !json::parse(read("data/ff5/mapstate.json"), fixture::records)) return 2;
     fixture::game_id = game::Id::FF5;
     baked_nav::g_loaded = baked_nav::g_prepared = true;
-    std::thread worker(audit_following_bal, receipt);
+    std::thread worker(merged || receipt >= 127 ? audit_merged : audit_following_bal, receipt);
     worker.join();
-    std::printf("FFV after Bal: %d production route legs, %d unresolved contacts\n",
+    std::printf("FFV %s: %d production route legs, %d unresolved contacts\n",
+                merged || receipt >= 127 ? "merged world" : "after Bal",
                 exdeath_routes::legs, exdeath_routes::failures);
     return exdeath_routes::failures || fixture::wrong_owner ? 3 : 0;
 }

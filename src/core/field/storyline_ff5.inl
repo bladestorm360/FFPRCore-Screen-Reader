@@ -221,13 +221,13 @@ constexpr std::array kRift{
     ff5_event(154, L"Proceed through the Rift desert", 525, 10),
     ff5_contact(156, L"Examine the book and defeat Apanda", 551, 27, Type::Entity),
     ff5_contact(157, L"Defeat Catastrophe in the Rift castle", 560, 40),
-    ff5_event(158, L"Defeat Halicarnassus", 563, 1),
+    Ff5Step{158, {ff5_id(158), L"Defeat Halicarnassus", 563, {9, 1, -1}, Kind::Infer, Type::Event}},
     ff5_event(159, L"Defeat Twintania", 553, 39),
     ff5_event(161, L"Face Exdeath and Neo Exdeath", 569, 3)
 };
 }
 
-Stage ff5_stage(const Ff5Receipts& scenario)
+Stage ff5_stage(const Ff5Receipts& scenario, int origin_map)
 {
     if (scenario[161] == 1) return {{}, {}, true};
     if (scenario[0] != 1 || !scenario[83] || !scenario[125] || !scenario[153]) return {};
@@ -295,6 +295,63 @@ Stage ff5_stage(const Ff5Receipts& scenario)
             // The room enables its Gilgamesh contact after the empty chest.
             return {ff5_contact(124, step.target.label, 403, 15, Type::Entity).target};
         }
+        if (step.receipt == 127 && scenario[126] == 0) {
+            // The courtyard door starts Tycoon's welcome. The native scene
+            // places the party upstairs and enables Krile's courtyard contact.
+            return {ff5_warp(127, step.target.label, 70, 167, Kind::Transition).target};
+        }
+        if (step.receipt == 129 && scenario[128] == 0) {
+            // After the courtyard conversation, the upstairs departure
+            // script starts the overnight scene before the gate opens.
+            return {ff5_warp(129, step.target.label, 73, 34, Kind::Transition).target};
+        }
+        if (step.receipt == 132) {
+            // Faris's rescue begins on the approach and then plays several
+            // distinct step events around the rope. Each native receipt
+            // enables its successor, including the final escape warp.
+            constexpr std::array<int, 3> gates{342, 343, 344};
+            constexpr std::array<int, 3> events{65, 18, 19};
+            for (size_t i = 0; i < gates.size(); ++i) {
+                if (!scenario[gates[i]]) return {};
+                if (scenario[gates[i]] == 0) return {ff5_event(132, step.target.label, 408, events[i]).target};
+            }
+        }
+        if (step.receipt == 136 && scenario[135] == 0) {
+            return {ff5_event(136, step.target.label, 19, 200).target};
+        }
+        if (step.receipt == 142 && scenario[240] == 0) {
+            // The doorway has a separate native opening scene after the
+            // guardian battle. The tablet remains behind that doorway.
+            return {ff5_event(142, step.target.label, 427, 10).target};
+        }
+        if (step.receipt == 142 && origin_map == 430) {
+            // Only the first lever on and the second off selects the vent
+            // to the branch with a staircase toward the tablet.
+            if (scenario[167] == 0 || scenario[168] == 1)
+                return {ff5_contact(142, step.target.label, 430, scenario[167] == 0 ? 14 : 1, Type::Entity).target};
+            if (scenario[167] == 1 && scenario[168] == 0)
+                return {ff5_warp(142, step.target.label, 430, 15, Kind::Transition).target};
+            return {};
+        }
+        if (step.receipt == 156 && scenario[413] == 0) {
+            // Calofisteri blocks the only onward exit from the Rift forest.
+            // The first interaction reveals a separate step-on battle.
+            return {ff5_contact(156, L"Defeat Calofisteri", 543, 13, Type::Entity).target};
+        }
+        if (step.receipt == 150 && scenario[293] == 0) {
+            // After the gargoyles, the separate tablet scene opens the
+            // entrance barrier and moves the party into the first cavern.
+            return {ff5_event(150, step.target.label, 476, 70).target};
+        }
+        if (step.receipt == 150 && scenario[404] == 0) {
+            // The third spike-room control alone opens the tablet route.
+            return {ff5_contact(150, step.target.label, 483, 20, Type::Entity).target};
+        }
+        if (step.receipt == 161 && scenario[160] == 0) {
+            // Gilgamesh stands on the next portal. His encounter enables
+            // that same tile as a crossing to the rest of the final area.
+            return {ff5_contact(161, step.target.label, 565, 8, Type::NPC).target};
+        }
         return {step.target};
     }
     return {};
@@ -317,5 +374,9 @@ bool ff5_local_guide(ObjectiveId objective, int origin_map)
     // ordinary Storyline directions after its final playable exit.
     if (objective == ff5_id(117)) return origin_map >= 370 && origin_map <= 372;
     if (objective == ff5_id(124)) return origin_map >= 397 && origin_map <= 401;
+    if (objective == ff5_id(137)) return origin_map >= 410 && origin_map <= 426;
+    if (objective >= ff5_id(143) && objective <= ff5_id(145))
+        return (origin_map >= 443 && origin_map <= 461) || (origin_map >= 648 && origin_map <= 651);
+    if (objective == ff5_id(148)) return origin_map == 473 || origin_map == 474;
     return false;
 }
