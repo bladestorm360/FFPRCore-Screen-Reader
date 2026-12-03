@@ -72,6 +72,10 @@ def initializer_code(script,game,region):
         digest=hashlib.sha256(json.dumps(script,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest()
         assert digest=='cb8e2a844de521a5ad58bd0422e5faa62691019d7191d98e32d16371cc674392'
         assert list(region[:2])==[0,0]
+    surgate_barrel = game == 'ff5' and (script.get('submap'), script.get('name')) == ('Map_20171_7', 'sc_map_20171_7')
+    if surgate_barrel:
+        encoded = json.dumps(script['mnemonics'], sort_keys=True, separators=(',', ':'), ensure_ascii=False)
+        assert hashlib.sha256(encoded.encode()).hexdigest() == 'd442479e5896d01ff1a6836029514c5d4d6ffb64a6c3429e2ab920af9fa8f6b0'
     # Exact train initializer: two optional ghost-membership branches converge
     # before its unconditional boss group. Native B5B680 reads jump address
     # iValues[3] and calls Main.JumpCommon. Keep membership unknown and use the
@@ -196,7 +200,10 @@ def initializer_code(script,game,region):
             # than one unambiguous baked object. Keep them native-only.
             # Hide/Show and slot/actor/entry ownership are verified on all six
             # native interpreters. Absolute position units remain FFVI-only.
-            effect=puppet_navigation_effect(script,ints[2],region,game=='ff6') if ints[1]>0 else None
+            # The opened Surgate barrel is parked outside the map until the
+            # emptiness script moves it back onto the original barrel tile.
+            positions = game == 'ff6' or (surgate_barrel and ints[1] == 67 and ints[2] == 95)
+            effect=puppet_navigation_effect(script,ints[2],region,positions) if ints[1]>0 else None
             if owzer_timer and script['submap']=='Map_30631_4' and ints[1]==51:
                 # These four exact bodies only LookAt0/1/2/3 after Ready.
                 # Ready shows the decorative NPC; facing cannot hide or move it.

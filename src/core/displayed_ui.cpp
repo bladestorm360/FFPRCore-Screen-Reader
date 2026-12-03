@@ -74,19 +74,22 @@ void* field(void* object, const char* name)
     return it->second < 0 ? nullptr : il2cpp::read_field<void*>(object, it->second);
 }
 
-bool visible(void* component)
+namespace {
+bool visible_with_clip(void* component, bool check_clip)
 {
     if (!unity::alive(component) || !unity::active_in_hierarchy(component)) return false;
     if (kBehaviour.is(component) && !ref::call<bool>(mEnabled, component)) return false;
     if (kGraphic.is(component)) {
         if (mColor && ref::call<Color>(mColor, component).a <= 0) return false;
         void* renderer = ref::call<void*>(mCanvasRenderer, component);
-        if (renderer && ((mCull && ref::call<bool>(mCull, renderer)) ||
+        if (renderer && ((check_clip && mCull && ref::call<bool>(mCull, renderer)) ||
                          (mAlpha && ref::call<float>(mAlpha, renderer) <= 0) ||
                          (mOwnAlpha && ref::call<float>(mOwnAlpha, renderer) <= 0))) return false;
     }
     return true;
 }
+}
+bool visible(void* component) { return visible_with_clip(component, true); }
 bool container_visible(void* component)
 {
     return unity::alive(component) && unity::active_in_hierarchy(component);
@@ -112,6 +115,10 @@ bool world_visible(void* entity)
 std::wstring text(void* component)
 {
     return visible(component) ? ::text::clean(unity::ui_text(component)) : std::wstring();
+}
+std::wstring focused_row_text(void* component)
+{
+    return visible_with_clip(component, false) ? ::text::clean(unity::ui_text(component)) : std::wstring();
 }
 bool image_visible(void* component)
 {

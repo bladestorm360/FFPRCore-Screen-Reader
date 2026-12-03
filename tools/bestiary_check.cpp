@@ -21,6 +21,7 @@ void* controls_owner=nullptr;
 std::map<std::string,actions::Fn> registered_actions;
 std::wstring appearance_key;
 bool visual_descriptions=true, transition_blocked=false;
+bool dialogue=false, choice=false;
 game::Id game=game::Id::FF2;
 void tick(){++ticks;auto work=std::move(tasks);tasks.clear();for(auto& task:work)if(task.run())tasks.push_back(std::move(task));}
 void native_data(void*,void*,const void*){}
@@ -75,8 +76,16 @@ namespace hooks {bool attach_raw(ref::Method&,void*,void**){return false;}void n
 namespace log_ {void write(const char*,...) {}}
 namespace game {Id current(){return fixture::game;}}
 namespace actions {void define(const char* name,Fn fn){fixture::registered_actions[name]=std::move(fn);}bool run(const char* name){auto it=fixture::registered_actions.find(name);if(it==fixture::registered_actions.end())return false;it->second();return true;}}
-namespace queries {void define(const char*,std::function<bool()> ){}bool is(const char* name){return std::string_view(name)=="GameStatePatches.IsInputTransitionBlocked"&&fixture::transition_blocked;}}
-#ifndef FFPR_NATIVE_CUES_FIXTURE
+namespace queries {
+void define(const char*,std::function<bool()> ){}
+bool is(const char* name){
+    const std::string_view query(name);
+    if(query=="MessageWindowPatches.IsInDialogue")return fixture::dialogue;
+    if(query=="MessageChoice.IsOpen")return fixture::choice;
+    return query=="GameStatePatches.IsInputTransitionBlocked"&&fixture::transition_blocked;
+}
+}
+#if !defined(FFPR_NATIVE_CUES_FIXTURE) && !defined(FFPR_MAP_PANELS_FIXTURE)
 namespace settings {bool get_bool(const char*,bool){return fixture::visual_descriptions;}}
 #endif
 namespace events {void on(Kind,Handler){}}

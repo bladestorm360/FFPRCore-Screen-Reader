@@ -490,6 +490,16 @@ std::wstring_view ff4_non_destination(int map, int id, int type)
 Detection interactive_detector(Context& c)
 {
     if (entity_is_scenery(c.fe) || placeholder(c)) return skip();
+    if (game::is(game::Id::FF5) && c.object_type() == int(baked::ObjType::Entity)) {
+        // Surgate's opened barrel exists outside the room until the first
+        // inspection relocates it. Check its actual native position.
+        auto* property = c.property();
+        if (property && r::fPropEntityId.get() >= 0 && ref::rd<int32_t>(property, r::fPropEntityId) == 67 &&
+            current_map_id_or_user_data() == 160 && ref::rd_str(property, r::fPropName) == L"sc_e_0362：開封後") {
+            baked_route::Cell actual;
+            if (!baked_nav::cell_at(map_handle(), c.position, actual)) return skip();
+        }
+    }
     if (game::is(game::Id::FF4)) {
         if (auto* property=c.property(); property && r::fPropEntityId.get()>=0) {
             const auto expected=ff4_non_destination(current_map_id_or_user_data(),

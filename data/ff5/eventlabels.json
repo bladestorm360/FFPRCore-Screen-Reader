@@ -1080,6 +1080,8 @@
   "@object:153:103:2:ワールドマップ": "World map transition",
   "@object:153:59:2:ワールドマップ": "World map transition",
   "@object:153:60:2:ワールドマップ": "World map transition",
+  "@object:153:61:2:スイッチ削除": "Gate",
+  "@object:153:201:2:スイッチ削除": "Gate",
   "@object:153:62:2:ワールドマップ": "World map transition",
   "@object:153:63:2:ワールドマップ": "World map transition",
   "@object:160:64:5:sc_e_0362": "Barrel",

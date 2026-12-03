@@ -102,6 +102,23 @@ The installer verified all 138 protected file states and the other five games.
 Evidence is in `build_check/ff5-moogle-village-20261202/`. Gameplay confirmation
 remains pending.
 
+## December 3 Wind drake, Ghido’s Island and the Surgate guards
+
+The feeding and island scenes use native animation, movement, flash and
+reveal starts. The terrace descriptions cover the drake’s refusal and
+recovery, Lenna’s fall and recovery, Krile’s remedy and departure. The
+island sequence follows the tremors, the party running back, the island
+sinking, the cut to Exdeath and the wind drake surfacing with the party.
+These cues can speak without a dialogue page. Asset identities and the
+actual first visible pose qualify sprite cues. The blue flash uses the
+original FFV overlay command and a ready, unoccluded event.
+
+I uses Krile’s placed actor for her nine lines in the feeding scene. The
+Surgate entrance and hall use the guards’ actual actor identities and the
+red armor sprite. The spoken description uses the artwork visible in the
+current scene. The opening challenge can come from either of two guards
+with the same outfit.
+
 ## December 2 Krile’s wind drake and Castle Bal departure
 
 The flight sequence starts at the visible moogle at the tree-house door. It

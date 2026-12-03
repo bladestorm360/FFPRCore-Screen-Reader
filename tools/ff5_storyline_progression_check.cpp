@@ -121,6 +121,9 @@ bool walk_story(const Journey& journey)
             std::printf("    arrival L%d,%d,%d, target %d/L%d,%d,%d entity %d, interaction %d\n", end.layer, end.x,
                         end.y, result.goal.map_id, target.layer, target.x, target.y, result.goal.entity_id, interaction);
             if (journey.receipt == 106 && origin.map == 12 && !last.manual_after) return false;
+            if (journey.receipt == 104 && origin.vehicle == 4 &&
+                (path.walk_phases.size() != 2 || last.movement_transportation_id != 0 ||
+                 last.vehicle_before != route_progress::VehicleAction::ConfirmLand || last.cells.size() < 2)) return false;
             if (journey.receipt == 116 && end == origin.cell && path.step_count == 0) return false;
             if (journey.receipt == 118 && origin.map == 18 &&
                 (!last.manual_after || last.action_after != L"surface here")) return false;
@@ -149,6 +152,8 @@ void audit_following_bal(int receipt)
     const Journey chapter[] = {
         {103, {175, {1,18,5}}},                  // Krile's bedroom conversation
         {104, {12, {1,85,176}, 4}},               // wind drake departs Bal
+        {104, {12, {1,112,101}, 4}},              // over Ghido's trigger, still airborne
+        {104, {12, {1,109,101}}},                // on foot after the observed landing approach
         {105, {12, {1,112,101}, 4}, {}, {997}},  // Ghido's island sinks
         {105, {153, {1,24,39}}, {}, {997}},      // actual Surgate castle landing
         {106, {154, {1,14,12}}, Arrival{12, {1,77,112}, 4}, {997}}, // Surgate introduction, drake on the approach

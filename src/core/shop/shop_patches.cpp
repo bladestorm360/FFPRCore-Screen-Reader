@@ -11,6 +11,7 @@
 #include "../core.h"
 #include "../dedup.h"
 #include "../frame.h"
+#include "../game.h"
 #include "../hooks.h"
 #include "../log.h"
 #include "../modtext.h"
@@ -64,6 +65,7 @@ ref::Field  fItemIconTextView{kListItem, "iconTextView"};
 ref::Field  fItemContentId{kListItem, "<ContentId>k__BackingField"};
 ref::Class  kListItemView{"Last.UI.KeyInput", "ShopListItemContentView"};
 ref::Field  fPriceText{kListItemView, "priceText"};
+ref::Field  fOwnedText{kListItemView, "haveText"};
 ref::Class  kIconTextView{"Last.UI", "IconTextView"};
 ref::Field  fIconNameText{kIconTextView, "nameText"};
 
@@ -100,16 +102,6 @@ void* find_active_main_content_controller()
     return nullptr;
 }
 
-std::wstring extract_price(void* content)
-{
-    if (!content) return {};
-    void* view = ref::rd<void*>(content, fItemContentView);
-    if (!view) return {};
-    void* price_text = ref::rd<void*>(view, fPriceText);
-    if (!price_text) return {};
-    return displayed::text(price_text);
-}
-
 /// ResolveShopItemType: 2 = weapon, 3 = armor, -1 = unknown.
 int resolve_shop_item_type(int content_id)
 {
@@ -135,7 +127,7 @@ std::wstring command_name(int command_id)
     }
 }
 
-/// AnnounceFocusedItem: rendered name and price, then the current info panel with Autodetail.
+/// Announce the name, displayed ownership count and unit price, then the optional info panel.
 /// Price also stays cached for native quantity/cost controls; I reads the currently toggled panel.
 /// Empty slots announce "Empty" but keep the cache, so those keys still describe the last real
 /// item while the cursor passes gaps in the sell inventory.
@@ -154,13 +146,22 @@ void announce_focused_item(void* content, int index, int count)
         return;
     }
 
-    std::wstring price = extract_price(content);
+    void* view = ref::rd<void*>(content, fItemContentView);
+    void* price_text = view ? ref::rd<void*>(view, fPriceText) : nullptr;
+    const bool ff5 = game::is(game::Id::FF5);
+    // Both FF5 lists populate these same cells. A spell hides haveText itself.
+    // Native focus can change before the numeric cells' scroll mask is refreshed.
+    std::wstring price = ff5 ? displayed::focused_row_text(price_text) : displayed::text(price_text);
 
     int content_id = ref::rd<int32_t>(content, fItemContentId);
     set_last_item(item_name, price, content_id, resolve_shop_item_type(content_id));
 
     std::vector<std::wstring> parts{item_name};
-    if (!text::is_blank(price)) parts.push_back(std::move(price));
+    if (ff5 && view) {
+        auto owned = displayed::focused_row_text(ref::rd<void*>(view, fOwnedText));
+        if (!owned.empty()) parts.push_back(TF(L"{0} owned", {owned}));
+    }
+    if (!text::is_blank(price)) parts.push_back(ff5 ? TF(L"{0} gil", {price}) : std::move(price));
     if (ui::prefs::auto_detail_enabled()) {
         std::wstring detail = description_from_ui();
         if (!text::is_blank(detail)) parts.push_back(std::move(detail));

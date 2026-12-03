@@ -24,10 +24,10 @@ int main() {
         key.words=L"W, S";caption.words=L"Scroll";other_caption.words=L"Hidden previous monster";other_hint.visible=false;
         spoken.clear();ffpr::system::announce_controls_for(&controller);map_fixture::drain();
         expect(spoken==std::vector<std::wstring>({L"W, S: Scroll"}),"all-six owned bars read rendered shortcut plus action and exclude hidden sibling entries");
-        spoken.clear();ffpr::system::announce_controls_for(nullptr);map_fixture::drain();expect(spoken==std::vector<std::wstring>({L"No controls displayed"}),"missing owned bar reports no controls instead of using another cached bar");
+        spoken.clear();ffpr::system::announce_controls_for(nullptr);map_fixture::drain();expect(spoken.empty(),"a missing owned bar stays silent");
         controller.visible=false;spoken.clear();ffpr::system::announce_controls_for(&controller);map_fixture::drain();expect(spoken==std::vector<std::wstring>({L"W, S: Scroll"}),"a separately rooted rendered bar remains readable with an inactive controller");controller.visible=true;
         spoken.clear();ffpr::system::announce_controls_for(&controller);view.visible=false;map_fixture::drain();expect(spoken.empty(),"closing the owning rendered bar cancels pending controls speech");view.visible=true;
-        view.visible=false;spoken.clear();ffpr::system::announce_controls_for(&controller);map_fixture::drain();expect(spoken==std::vector<std::wstring>({L"No controls displayed"}),"an explicit controls request on an already hidden bar reports no controls");view.visible=true;
+        view.visible=false;spoken.clear();ffpr::system::announce_controls_for(&controller);map_fixture::drain();expect(spoken.empty(),"an already hidden bar stays silent");view.visible=true;
         spoken.clear();ffpr::system::announce_controls_for(&controller);ffpr::system::cancel_controls_reading();map_fixture::drain();expect(spoken.empty(),"scene retirement cancels capture before worker publication");
         Node pooled,pooled_view;set(pooled,"view",&pooled_view);List empty_controls;set(pooled,"contentList",&empty_controls);
         controller.visible=false;ffpr::system::register_controls_owner(&controller);ffpr::system::register_controls_owner(&pooled);
@@ -36,7 +36,7 @@ int main() {
         pooled_view.visible=false;spoken.clear();ffpr::system::announce_current_controls();map_fixture::drain();
         expect(spoken==std::vector<std::wstring>({L"W, S: Scroll"}),"hidden preloaded bars cannot replace a rendered published footer");
         ffpr::system::retire_controls_owner(&controller);spoken.clear();ffpr::system::announce_current_controls();map_fixture::drain();
-        expect(spoken==std::vector<std::wstring>({L"No controls displayed"}),"a retired bar cannot leak controls from the prior screen");
+        expect(spoken.empty(),"a retired bar stays silent");
         controller.visible=true;view.visible=true;ffpr::system::register_controls_owner(&controller);
         spoken.clear();ffpr::system::announce_current_controls();ffpr::system::retire_controls_owner(&controller);map_fixture::drain();
         expect(spoken.empty(),"destroying a snapshotted owner cancels the request before dereferencing it");
@@ -47,6 +47,15 @@ int main() {
         ffpr::system::register_controls_icon(&standalone);
         spoken.clear();ffpr::system::announce_current_controls();map_fixture::drain();
         expect(spoken==std::vector<std::wstring>({L"Tab: Change Equipment"}),"standalone battle hint is readable with no footer controller");
+        fixture::dialogue=true;
+        spoken.clear();ffpr::system::announce_current_controls();map_fixture::drain();
+        expect(spoken.empty(),"plain field dialogue cannot borrow a retained battle control");
+        fixture::dialogue=false;
+        ffpr::system::announce_current_controls();
+        fixture::dialogue=true;
+        map_fixture::drain();
+        expect(spoken.empty(),"a field dialogue cancels an in-flight generic controls request");
+        fixture::dialogue=false;
         ffpr::system::register_controls_owner(&controller);ffpr::system::register_controls_icon(&entry);
         spoken.clear();ffpr::system::announce_current_controls();map_fixture::drain();
         expect(spoken==std::vector<std::wstring>({L"W, S: Scroll, Tab: Change Equipment"}),"footer plus standalone controls are combined, same physical footer child occurs once");
