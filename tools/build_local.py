@@ -21,6 +21,7 @@ OUT = ROOT / 'out'
 # Retain the argument variants used by the complete build for these fixtures.
 CHECK_CASES = {
     'controller_worker_check': [[], ['failure']],
+    'ff5_storyline_progression_check': [[], ['merged']],
     'map_geometry_check': [['--verify-relays']],
     'npc_label_audit_check': [[f'ff{number}'] for number in range(1, 7)],
     'npc_oscillation_check': [['--verify']],

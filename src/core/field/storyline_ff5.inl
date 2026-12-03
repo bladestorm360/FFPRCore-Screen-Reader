@@ -339,7 +339,7 @@ Stage ff5_stage(const Ff5Receipts& scenario, int origin_map)
             if (!scenario[167] || !scenario[168]) return {};
             if (scenario[167] == 1 || scenario[168] == 1)
                 return {ff5_contact(143, step.target.label, 430, scenario[167] == 1 ? 14 : 1, Type::Entity).target};
-            return {ff5_warp(143, step.target.label, 430, 16, Kind::Transition).target};
+            return {ff5_spot(143, step.target.label, 429, {1,10,10}).target};
         }
         if (step.receipt == 156 && scenario[413] == 0) {
             // Calofisteri blocks the only onward exit from the Rift forest.

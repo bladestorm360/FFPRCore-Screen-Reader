@@ -920,6 +920,10 @@ if errorlevel 1 exit /b 1
 if errorlevel 1 exit /b 1
 "out\checks\ff5_story_contacts_route_check.exe" > build_check\ff5_story_contacts_route_report.txt 2>&1
 if errorlevel 1 exit /b 1
+"out\checks\ff5_storyline_progression_check.exe" > build_check\ff5_storyline_progression_report.txt 2>&1
+if errorlevel 1 exit /b 1
+"out\checks\ff5_storyline_progression_check.exe" merged > build_check\ff5_merged_storyline_report.txt 2>&1
+if errorlevel 1 exit /b 1
 "out\checks\ff5_gogo_owner_check.exe" > build_check\ff5_gogo_owner_report.txt 2>&1
 if errorlevel 1 exit /b 1
 "out\checks\ff5_istory_route_check.exe" > build_check\ff5_istory_route_report.txt 2>&1

@@ -37,7 +37,7 @@ Planned follow_leg(const Journey& journey, Arrival origin, const Ff5Receipts& re
     std::copy(receipts.begin(), receipts.end(), flags.scenario.begin());
     std::copy(journey.area_flags.begin(), journey.area_flags.end(), flags.area.begin());
     for (const int flag : journey.added_flags) {
-        if (flag > 0 && static_cast<size_t>(flag) < flags.scenario.size()) flags.scenario[flag] = 1;
+        if (flag >= static_cast<int>(receipts.size()) && static_cast<size_t>(flag) < flags.scenario.size()) flags.scenario[flag] = 1;
     }
     const auto* metadata = fixture::records.get(baked::str(room->name));
     const auto* area = metadata ? metadata->get(L"area_id") : nullptr;
@@ -211,8 +211,6 @@ bool walk_story(const Journey& journey)
                  last.vehicle_before != route_progress::VehicleAction::ConfirmLand || last.cells.size() < 2)) return false;
             if (journey.receipt == 116 && end == origin.cell && path.step_count == 0) return false;
             if (journey.receipt == 143 && context.recover_shrine_airship && !last.manual_after) return false;
-            if (journey.receipt == 143 && origin.map == 19 && result.goal.entity_id == 106 && origin.vehicle == 7 &&
-                (last.movement_transportation_id != 0 || last.vehicle_before != route_progress::VehicleAction::ConfirmLand)) return false;
             if (journey.receipt == 143 && origin.map == 430 && stage.objective->object_type == baked::ObjType::Entity) {
                 const int lever = result.goal.entity_id == 14 ? 167 : result.goal.entity_id == 1 ? 168 : -1;
                 if (lever < 0 || receipts[lever] != 1 || last.arrival_direction < 0 ||
@@ -221,22 +219,6 @@ bool walk_story(const Journey& journey)
                 receipts[lever] = 0;
                 origin.cell = end;
                 seen.clear();
-                continue;
-            }
-            if (journey.receipt == 143 && origin.map == 430 && result.goal.entity_id == 16 && end == target) {
-                const auto* entry = baked::submap_by_map_id(429);
-                const auto* from = baked::submap_by_map_id(430);
-                const auto& objects = baked::grids(*from).objects;
-                const auto vent = std::find_if(objects.begin(), objects.end(), [](const auto& object) {
-                    return object.type == baked::ObjType::Warp && object.entity_id() == 16 && object.a == 429;
-                });
-                if (!entry || vent == objects.end()) return false;
-                auto flags = exdeath_routes::flags(429, 0, 0);
-                std::copy(receipts.begin(), receipts.end(), flags.scenario.begin());
-                map_state::Resolver state(flags, fixture::records);
-                const auto* landing = baked_nav::point_in(*entry, vent->b, state);
-                if (!landing || baked_route::Cell{landing->layer, landing->tx, landing->ty} != baked_route::Cell{1,10,10}) return false;
-                origin = {429, {landing->layer, landing->tx, landing->ty}};
                 continue;
             }
             if (journey.receipt == 156 && origin.map == 543 && result.goal.entity_id == 3 && path.step_count == 0) return false;
@@ -248,6 +230,19 @@ bool walk_story(const Journey& journey)
         }
         const auto& next = result.pending.incoming_transition ? result.pending.incoming_transition : result.pending.incoming_trap;
         if (!next || next->destination != path.next_map_id || next->random_transfer) return false;
+        if (journey.receipt == 143 && origin.map == 430 && (next->entity_id != 16 ||
+            next->destination != 429 || next->arrival != baked_route::Cell{1,10,10})) return false;
+        if (journey.receipt == 143 && origin.map == 19 && next->destination == 443) {
+            const auto& last = path.walk_phases.back();
+            if (next->entity_id != 106 || (origin.vehicle == 7 && (last.movement_transportation_id != 0 ||
+                last.vehicle_before != route_progress::VehicleAction::ConfirmLand))) return false;
+            if (context.recover_shrine_airship) {
+                const bool boarded = std::any_of(path.walk_phases.begin(), path.walk_phases.end(), [](const auto& phase) {
+                    return phase.vehicle_before == route_progress::VehicleAction::ConfirmBoard;
+                });
+                if (boarded != (origin.cell == baked_route::Cell{1,132,155})) return false;
+            }
+        }
         const auto* floor = baked::submap_by_map_id(next->destination);
         if (!floor) return false;
         if (ff5_local_guide(stage.objective->id, next->destination)) {
@@ -442,11 +437,11 @@ void audit_rift_chain_return()
     GuideTarget guide;
     guide.kind = TargetKind::Spot;
     guide.goal.map_id = 528;
-    guide.goal.cell = {1,10,4};
+    guide.goal.cell = {1,10,19};
     guide.goal.storyline = true;
     for (const auto& [actor, landing] : std::array{
             std::pair{21, baked_route::Cell{0,19,12}}, std::pair{17, baked_route::Cell{0,11,10}},
-            std::pair{18, baked_route::Cell{0,11,3}}, std::pair{8, baked_route::Cell{1,10,4}}}) {
+            std::pair{18, baked_route::Cell{0,11,3}}, std::pair{8, baked_route::Cell{1,10,19}}}) {
         const auto route = follow_leg(journey, origin, receipts, {guide});
         const auto& next = route.pending.incoming_transition ? route.pending.incoming_transition : route.pending.incoming_trap;
         const int destination = actor == 8 ? 528 : 529;
@@ -505,7 +500,7 @@ void audit_merged(int receipt)
         {143, {442, {1,16,9}}, Arrival{19, {1,125,155}, 7}, {167,262,263,999}}, // second tablet
         {143, {19, {1,132,155}}, Arrival{19, {1,125,155}, 7}, {262,263,988,999}}, // recover the Shrine approach's aircraft
         {143, {19, {1,125,155}, 7}, {}, {262,263,988,999}}, // aboard the recovered airship
-        {143, {19, {1,206,202}}, {}, {262,263,988,999}}, // landed near the native entrance
+        {143, {19, {1,206,202}}, Arrival{19, {1,206,202}, 7}, {262,263,988,999}}, // landed near the entrance
         {143, {443, {1,13,22}}, {}, {}, 0, true}, // pass to the Fork Tower route fixture
         {144, {444, {2,19,46}}, {}, {228,231,234,237}, 0, true}, // first playable split party
         {145, {453, {2,27,46}}, {}, {228,231,234,237}, 0, true}, // entry to the second tower
@@ -570,6 +565,13 @@ void audit_merged(int receipt)
         {161, {565, {2,22,19}}, {}, {206}},    // Gilgamesh releases the portal
     };
     audit_journeys(chapter, receipt);
+    if (receipt == 0 || receipt == 161) {
+        Ff5Receipts ending;
+        ending.fill(0);
+        std::fill_n(ending.begin(), 162, 1);
+        const auto stage = ff5_stage(ending, 569);
+        check(stage.complete && !stage.objective, "the final native battle receipt completes Storyline");
+    }
 }
 }
 

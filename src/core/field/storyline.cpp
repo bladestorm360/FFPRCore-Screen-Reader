@@ -452,19 +452,6 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
             next.object_type = Type::GotoMap;
         }
     }
-    if (next.id == kFf5ForkTower && origin_map == 19 && context.recover_shrine_airship) {
-        baked_nav::MapGoal aircraft;
-        aircraft.map_id = origin_map;
-        aircraft.storyline = true;
-        aircraft.transportation_id = 7;
-        return {{std::move(aircraft), Kind::Spot, {}}};
-    }
-    if (next.id == kFf5ForkTower && origin_map == 19) {
-        next.map = 19;
-        next.contacts = {106, -1, -1};
-        next.kind = Kind::Transition;
-        next.object_type = Type::GotoMap;
-    }
     if (next.id == ff5_id(147) && origin_map == 19) {
         next.map = 19;
         next.contacts = {-1, -1, -1};
@@ -710,6 +697,15 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
         }
     };
     append_contacts(next.map,*map);
+    if (next.id == kFf5ForkTower && origin_map == 19 && context.recover_shrine_airship) {
+        // A player who already landed by Fork Tower can walk straight in.
+        // Recover a parked airship when the planner cannot finish the approach.
+        baked_nav::MapGoal aircraft;
+        aircraft.map_id = origin_map;
+        aircraft.storyline = true;
+        aircraft.transportation_id = 7;
+        targets.push_back({std::move(aircraft), Kind::Spot, {}});
+    }
     if (ronka_regular_lower && next.id == ff5_id(73)) {
         if (const auto* alternate = baked::submap_by_map_id(647)) append_contacts(647,*alternate);
     }
