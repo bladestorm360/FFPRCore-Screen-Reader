@@ -1,5 +1,25 @@
 # Build and distribution security
 
+## December 3 FFV Surgate, wind drake, and shop update
+
+FFV was updated locally from `fd9905c9521c1a7cdaa737dc8b6493fe4f462349`,
+with DLL SHA-256 `a1a36cc30e553e737cf02df03ba13c03d97b3a3bb9e5494bd9f9adda6e49911d`.
+The delivery starts from the verified Galuf's World source and includes the
+Castle Bal and Ghido scene descriptions, screen-owned controls, the on-foot
+Ghido trigger, the Surgate soldier and gate labels, the staged barrel fix,
+and the FFV Buy and Sell readout.
+
+The build verified 79 embedded resources and ran six focused checks with the
+intended map data. The route replay covered 104 production legs with no
+unresolved contacts, including the library's native blocker and both barrel
+states. The native name audit found no missing names in 9,431 checks. The
+isolated loader resolved all 47 exports. Defender definitions `1.463.584.0`
+reported no threats or detection events in the 22 exact staged files.
+Installation verified all 22 hashes and preserved 13 protected file states,
+including saves and settings. Receipts are in
+`build_check/wind-drake-surgate-shop-20261203`. Audible confirmation in
+gameplay is pending.
+
 ## December 3 FFV Galuf's World Storyline
 
 The installed FFV DLL was built from `c1d1eb8` and has SHA-256

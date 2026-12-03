@@ -1,5 +1,13 @@
 # Native FFPR durable memory
 
+**December 3 FFV Surgate and shop follow-up.** The verified local install
+includes the Surgate contacts and two barrel placements, the wind drake and
+Ghido narration, sprite descriptions, and quiet controls review during plain
+dialogue. Buy and Sell read the name, shown ownership and price in gil.
+[Delivery evidence](docs/SECURITY_AND_DISTRIBUTION.md#december-3-ffv-surgate-wind-drake-and-shop-update),
+[shop behavior](docs/re/SHOP_COMPARISON_20261026.md#december-3-ffv-shop-list-readout),
+and [remaining Storyline work](docs/re/FF5_LATE_STORYLINE_20261203.md).
+
 **December 3 startup and Battle settings.** FFV and FFVI announce initial
 title-menu focus after native skip release, fade completion and a rendered
 selection. The player confirmed FFV's menu timing. Startup speech reads the

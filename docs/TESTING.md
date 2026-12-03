@@ -44,6 +44,18 @@ Storyline directions. Follow the directions to the north end of the moat
 and press Confirm when prompted to cross. Once the party is inside the
 wall, Storyline should continue through the tower and stairs to Krile.
 
+## December 3 FFV Surgate and shop follow-up
+
+1. Browse Sell in a shop. A highlighted Dragon Fang with 16 owned and a
+   price of 2,500 gil should read its name, 16 owned, and 2,500 gil.
+2. Browse Buy. Ordinary items read the displayed stock, including zero.
+   Spell rows read their name and price when the stock cell is hidden.
+3. At Surgate, browse NPCs for Soldier and Events for Gate. The library
+   should never announce an off-map Barrel. The elder can block the actual
+   barrel until the party defeats Exdeath in his castle.
+4. During the wind drake dialogue, press I on a Krile line to hear the
+   speaker's sprite description. Shift+I stays quiet during plain dialogue.
+
 ## December 3 FFV Galuf's World
 
 1. After speaking with Krile, request Storyline directions. Follow the

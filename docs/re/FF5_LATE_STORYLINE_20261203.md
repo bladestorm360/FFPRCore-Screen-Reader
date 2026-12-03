@@ -16,7 +16,7 @@ after the Storyline routes are complete.
 | Order | Coverage | Status |
 | --- | --- | --- |
 | 1 | Return scene landing in the moat through Krile's room | Offline verified and installed. The FFV gameplay log records crossing the moat and reaching Krile. |
-| 2 | Krile's room through the end of Galuf's World, including Surgate and the direct fleet branch | Offline verified and installed. The focused replay passed 94 route legs. Gameplay confirmation is pending. |
+| 2 | Krile's room through the end of Galuf's World, including Surgate and the direct fleet branch | Offline verified and installed. The follow-up replay passed 104 production legs, including the mounted and on-foot Ghido approaches and the Surgate contacts. Gameplay confirms the original castle route and the native manual landing at Ghido. The follow-up audible output is pending. |
 | 3 | Merged world through the Rift entrance, including the tablet route and native optional branches | The production replay has reached the approach to every tablet. The merged-world route is still under verification. |
 | 4 | Rift entrance through the ending | The late castle and final portals have been replayed through the Exdeath contact. Verification of the approach through the forest is in progress. |
 
@@ -58,11 +58,15 @@ and the interaction or transition that writes each one.
   restored castle. The empty treasure chest enables the Gilgamesh encounter.
   The replay also checks the exit from that scene to Exdeath's final room.
 
-The [install record](../SECURITY_AND_DISTRIBUTION.md#december-3-ffv-galufs-world-storyline)
-identifies the production build. The focused tests exercised 94 Storyline
-legs with zero unresolved contacts, 16 Ghido puzzle episodes, 10 forest
-legs and 109 Exdeath puzzle legs. The companion checks replay their native
-state changes before Storyline resumes on the far side.
+The first Galuf's World checks exercised 94 Storyline legs, 16 Ghido puzzle
+episodes, 10 forest legs and 109 Exdeath puzzle legs. The follow-up replay
+checked 104 production legs with zero unresolved contacts. It includes the
+actual wind drake landing before the foot trigger, both castle gate step
+triggers, the soldier's talk position, and the library route before and after
+the stationary elder's group retires. The sealed and opened barrels were
+reached from the actual library landing. The companion checks replay their
+native state changes before Storyline resumes on the far side.
+[Installation record](../SECURITY_AND_DISTRIBUTION.md#december-3-ffv-surgate-wind-drake-and-shop-update)
 
 ## Merged-world and Rift checkpoints
 
