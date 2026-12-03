@@ -1,5 +1,12 @@
 # Native FFPR durable memory
 
+**December 3 FFV Storyline through the ending.** The merged world and
+Rift update is offline verified and installed. The replay checked 180
+production legs, including the native Shrine return, Fork Tower landing,
+Rift chains in both directions, and the final battle approach.
+[Route audit](docs/re/FF5_LATE_STORYLINE_20261203.md) and
+[verified installation](docs/SECURITY_AND_DISTRIBUTION.md#december-3-ffv-merged-world-and-rift-storyline).
+
 **December 3 FFV Surgate and shop follow-up.** The verified local install
 includes the Surgate contacts and two barrel placements, the wind drake and
 Ghido narration, sprite descriptions, and quiet controls review during plain

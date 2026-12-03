@@ -1,5 +1,19 @@
 # Build and distribution security
 
+## December 3 FFV merged-world and Rift Storyline
+
+FFV was updated locally from `7442c579d3128d69cfa65a9cfc71b25af5f25274`,
+with DLL SHA-256 `679678444962c6217e5f9cf6a7c568e3da01f9264bc93ebd4b6962f56b362860`.
+The focused build verified 79 embedded resources. Storyline replayed 104
+Galuf's World legs and 180 merged-world and Rift legs with zero unresolved
+contacts. The Pyramid, Fork Tower, Island Shrine, Great Sea Trench, and
+Istory Falls production route checks passed. The isolated loader resolved
+all 47 exports. Defender definitions `1.463.584.0` reported no threats or
+detection events for the 22 exact staged files. The installed hashes match
+all 22 files and 13 protected file states, including saves and settings,
+were preserved. Receipts are in `build_check/merged-world-storyline-20261203`.
+Gameplay confirmation of the new routes is pending.
+
 ## December 3 FFV Surgate, wind drake, and shop update
 
 FFV was updated locally from `fd9905c9521c1a7cdaa737dc8b6493fe4f462349`,

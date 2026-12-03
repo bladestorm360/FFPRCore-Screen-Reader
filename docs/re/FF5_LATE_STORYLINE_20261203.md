@@ -17,8 +17,8 @@ after the Storyline routes are complete.
 | --- | --- | --- |
 | 1 | Return scene landing in the moat through Krile's room | Offline verified and installed. The FFV gameplay log records crossing the moat and reaching Krile. |
 | 2 | Krile's room through the end of Galuf's World, including Surgate and the direct fleet branch | Offline verified and installed. The follow-up replay passed 104 production legs, including the mounted and on-foot Ghido approaches and the Surgate contacts. Gameplay confirms the original castle route and the native manual landing at Ghido. The follow-up audible output is pending. |
-| 3 | Merged world through the Rift entrance, including the tablet route and native optional branches | The production replay passed the Guardian Tree, shrine return, Fork Tower approaches, and all four tablet routes. The installation candidate is under verification. |
-| 4 | Rift entrance through the ending | The production replay passed the chains in both directions, both castle roof copies, and the final Exdeath contact. The installation candidate is under verification. |
+| 3 | Merged world through the Rift entrance, including the tablet route and native optional branches | Offline verified and installed. The production replay passed the Guardian Tree, shrine return, Fork Tower approaches, and all four tablet routes. |
+| 4 | Rift entrance through the ending | Offline verified and installed. The production replay passed the chains in both directions, both castle roof copies, and the final Exdeath contact. |
 
 For each route, start from the native player position and vehicle state
 after the previous objective or its continuation. Feed that state into
@@ -124,7 +124,10 @@ contacts. It reached the western exit from the post-Lenna position, reset
 the Shrine lever and rode the return vent, and reached Fork Tower from
 the air and on foot. It includes the chain-room return, the alternate
 Twintania roof, the Gilgamesh portal, and the last native battle trigger.
-A final regression checks Fork Tower with the airship parked on the
-party's current landing tile. The focused installation build runs both
-chapters of `ff5_storyline_progression_check` and the companion Pyramid,
-Fork Tower, Island Shrine, Great Sea Trench, and Istory Falls route checks.
+The final candidate passed the Fork Tower approach with the airship
+parked on the party's current landing tile. The native finale records
+Storyline completion in the continuation after the final battle. Both
+chapters of `ff5_storyline_progression_check` passed, along with the
+companion Pyramid, Fork Tower, Island Shrine, Great Sea Trench, and
+Istory Falls route checks.
+[Installation record](../SECURITY_AND_DISTRIBUTION.md#december-3-ffv-merged-world-and-rift-storyline)
