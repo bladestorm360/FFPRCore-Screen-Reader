@@ -251,20 +251,22 @@ void check_effect_cues()
     put(effect, "particleArray", &particles);
     battle_interpreter = &interpreter;
     native_play = native_show = native_move_bird_view = native_color_fade = native_animation;
-    native_move = native_set_pos = native_shake = native_fade_in = native_animation;
+    native_move = native_set_pos = native_shake = native_fade_in = native_flash = native_animation;
     int expected_native_plays = original_plays;
     for (const auto& cue : cues) {
         current_game = cue.title;
         current_map = cue.map;
         script.value = cue.script;
         instruction = cue.instruction;
-        const bool is_sprite = !cue.art.empty();
+        const bool is_player = cue.evidence == CueEvidence::PlayerDraw;
+        const bool is_sprite = is_player || !cue.art.empty();
         const bool is_color = cue.trigger == CueTrigger::ColorFade;
         const bool is_shake = cue.trigger == CueTrigger::Shake;
+        const bool is_flash = cue.trigger == CueTrigger::Flash;
         const bool is_fade_in = cue.trigger == CueTrigger::FadeIn;
         const bool tile_frame = cue.evidence == CueEvidence::TileFrame;
         const bool native_start = cue.evidence == CueEvidence::NativeStart;
-        const bool immediate = is_color || is_shake || tile_frame;
+        const bool immediate = is_color || is_shake || is_flash || tile_frame;
         expected_native_plays += native_start || is_fade_in ? 6 : immediate ? 7 : 8;
         auto dispatch = play_anim;
         if (cue.trigger == CueTrigger::Show) dispatch = show;
@@ -277,9 +279,10 @@ void check_effect_cues()
         }
         if (is_color) dispatch = color_fade;
         if (is_shake) dispatch = shake;
+        if (is_flash) dispatch = flash;
         if (is_fade_in) dispatch = fade_in;
         put(core, "<coreID>k__BackingField",
-            reinterpret_cast<void*>((is_color || is_shake || is_fade_in) ? uintptr_t{0} : uintptr_t{1}));
+            reinterpret_cast<void*>((is_color || is_shake || is_flash || is_fade_in) ? uintptr_t{0} : uintptr_t{1}));
         put(core, "<entity>k__BackingField", tile_frame ? &tile_region : is_sprite ? &card : &effect);
         put(core, "<entityID>k__BackingField", reinterpret_cast<void*>(static_cast<uintptr_t>(cue.actor)));
         ++event_generation;
@@ -367,9 +370,9 @@ void check_effect_cues()
                 require(observation() && spoken.empty(), "a drawn sprite waits for native displacement");
                 card.position.x += 1;
             }
-            card_texture.value = L"sactx-64x64-Uncompressed-MO_FF1_E000_C00-12345678";
-            require(observation() && spoken.empty(), "a different card atlas is silent");
-            std::wstring art(cue.art);
+            card_texture.value = is_player ? L"Unrecognized atlas" : L"sactx-64x64-Uncompressed-MO_FF1_E000_C00-12345678";
+            require(observation() && spoken.empty(), "unqualified sprite artwork is silent");
+            std::wstring art(is_player ? L"mo_ff5_p001_c00" : cue.art);
             for (auto& ch : art) if (ch >= L'a' && ch <= L'z') ch -= L'a' - L'A';
             card_texture.value = L"sactx-64x64-Uncompressed-" + art + L"-12345678";
             card_renderer.visible = false;
