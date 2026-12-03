@@ -315,12 +315,18 @@ void audit_surgate_contacts()
           link->arrival == Cell{library_entry->layer,library_entry->tx,library_entry->ty},
           "Surgate exterior reaches the actual library entrance");
     if (!link || link->destination != 160) return;
+    const auto blocked = exdeath_routes::route(160, link->arrival, library_flags,
+        goal_at(160, *sealed, sealed_cell, true), TargetKind::Interact);
+    // The stationary elder stands in the only access to the alcove until
+    // the Castle Exdeath receipt retires his native entity group.
+    const auto* elder = exact(*library, baked::ObjType::NPC, 34);
+    check(elder && before.active(*library, *elder) && blocked.path.npc_approach &&
+          adjacent(end_at(blocked), Cell{1,29,6}), "the early barrel route stops by the actual blocking elder");
+    library_flags.scenario[125] = 1;
+    map_state::Resolver later(library_flags, fixture::records);
+    check(elder && !later.active(*library, *elder), "the later native story state clears the elder's alcove");
     const auto to_sealed = exdeath_routes::route(160, link->arrival, library_flags,
         goal_at(160, *sealed, sealed_cell, true), TargetKind::Interact);
-    if (const auto end = end_at(to_sealed))
-        std::printf("Surgate unopened barrel end L%d,%d,%d target L%d,%d,%d facing %d\n",
-                    end->layer,end->x,end->y,sealed_cell.layer,sealed_cell.x,sealed_cell.y,
-                    to_sealed.path.walk_phases.back().arrival_direction);
     check(adjacent(end_at(to_sealed), sealed_cell), "library entrance reaches the unopened barrel's interaction");
 
     // The native initializer restores the swapped barrel on a later visit only
