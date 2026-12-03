@@ -13,6 +13,8 @@ and [gameplay checks](docs/TESTING.md#december-3-startup-and-battle-settings).
 gate and the valley entrance, then tracks the native cave switch before
 guiding to the dragon grass. Deep chests become reachable after the switch.
 The switch route uses one pit from the entry ledge and the lower cave stairs.
+The switch scene describes the cave shake, the cliff opening and the return
+to the cave. [Switch cues](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-3-drakenvale-switch).
 Quelb's entry is a Map Exit. Its residents,
 shops and inn have role labels, and the meal narration follows the four
 exact native pages. [Routing and entrance evidence](docs/MAP_LABELS.md#december-3-quelb-and-drakenvale)

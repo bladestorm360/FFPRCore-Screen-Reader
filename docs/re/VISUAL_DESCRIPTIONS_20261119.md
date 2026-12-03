@@ -170,6 +170,24 @@ requires the visible cook's costume. The native rest and shop actions share
 the room but have their own scripts and receive no meal cues. The same
 visual descriptions setting and native dialogue guards apply.
 
+## December 3 Drakenvale switch
+
+The FFV switch scene moves from the cave to the mountain path and back.
+The owner's gameplay log shows the switch prompt and the two scene
+transitions. The first cave script starts the camera shake at instruction 4.
+The exterior script positions the camera at the cliff before its fade at
+instruction 3. Its tile-region actor 13 applies the open passage at
+instruction 23. The final cave script places the camera back inside
+before the fade at instruction 2.
+
+The four cues use the existing scene narration hooks. The cliff and cave
+reveals speak after their fades. The passage cue follows the tile region's
+applied frame change. The cues require the exact map, script, instruction
+and actor. Visual Descriptions controls all four. The offline replay checks
+all 12 languages and all three native scripts. The actual detour fixture
+checks covered shots, unchanged tile frames and repeated instructions.
+Gameplay confirmation of the new narration is pending.
+
 ## Six-game NPC dialogue appearance audit
 
 The audit compared the 12,436 extracted scripted field pages and 2,471

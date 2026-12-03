@@ -710,6 +710,43 @@ int main()
     }
     expect(ff5_sequence_actions == 96, "the warp through the Dawn Warriors flashback has its reviewed scene cues");
 
+    int switch_cues = 0;
+    for (const auto& cue : cues) {
+        if (cue.title != game::Id::FF5 || !cue.script.starts_with(L"sc_e_0251_")) continue;
+        ++switch_cues;
+        const auto before = spoken_cues.size();
+        ++generation;
+        map_id = cue.map;
+        scene = cue.script;
+        puppet.id = cue.actor;
+        puppet.core = cue.trigger == CueTrigger::CueAnim ? 1 : 0;
+        puppet.pc = cue.instruction + 1;
+        first = true;
+        acts(cue);
+        tick();
+        expect(spoken_cues.size() == before, "a neighbouring switch instruction stays quiet");
+
+        puppet.pc = cue.instruction;
+        first = fade_covers = true;
+        advance_tile = false;
+        acts(cue);
+        tick();
+        expect(spoken_cues.size() == before, "a covered switch shot or an unapplied cliff tile change stays quiet");
+        fade_covers = false;
+        if (cue.trigger != CueTrigger::FadeIn) {
+            first = advance_tile = true;
+            acts(cue);
+        }
+        tick();
+        expect(spoken_cues.size() == before + 1 && spoken_cues.back() == cue.text,
+               "the exact revealed switch scene speaks its shake, cliff, passage or return cue");
+        first = true;
+        acts(cue);
+        tick();
+        expect(spoken_cues.size() == before + 1, "the same switch instruction speaks once per scene");
+    }
+    expect(switch_cues == 4, "the Drakenvale switch covers the cave shake, cliff reveal, passage opening and return");
+
     const auto before_aborted = spoken_cues.size();
     ++generation;
     scene = L"sc_e_0084_4";

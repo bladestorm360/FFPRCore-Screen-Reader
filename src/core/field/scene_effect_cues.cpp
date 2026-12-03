@@ -330,6 +330,11 @@ constexpr std::array cues{
     Cue{game::Id::FF5, 309, 11, 71, L"sc_e_0100_5", L"Dawn Warriors flashback Galuf lingers cue", CueTrigger::CueAnim, L"mo_ff5_p003_c00"},
     Cue{game::Id::FF5, 166, 0, 5, L"sc_e_0100_6", L"Dawn Warriors flashback returns to Quelb cue", CueTrigger::FadeIn},
     Cue{game::Id::FF5, 166, -1, 63, L"sc_e_0100_6", L"Dawn Warriors flashback Bartz approaches cue", CueTrigger::Move, L"mo_ff5_p001_c00"},
+    // The switch cuts to the mountain path, reveals the opened tiles, and returns to the cave.
+    Cue{game::Id::FF5, 338, 0, 4, L"sc_e_0251_1", L"Drakenvale switch cave shakes cue", CueTrigger::Shake},
+    Cue{game::Id::FF5, 337, 0, 3, L"sc_e_0251_2", L"Drakenvale switch cliff reveal cue", CueTrigger::FadeIn},
+    Cue{game::Id::FF5, 337, 13, 23, L"sc_e_0251_2", L"Drakenvale switch passage opens cue", CueTrigger::CueAnim, {}, {}, 0, 0, CueEvidence::TileFrame},
+    Cue{game::Id::FF5, 338, 0, 2, L"sc_e_0251_3", L"Drakenvale switch cave return cue", CueTrigger::FadeIn},
     Cue{game::Id::FF5, 19, 809, 29, L"sc_e_0137_2", L"Merged world water cue"},
     Cue{game::Id::FF5, 19, 400, 55, L"sc_e_0137_4", L"Merged world Bahamut cue", CueTrigger::Show, L"mo_ff5_n045_c00"},
     Cue{game::Id::FF5, 19, 800, 38, L"sc_e_0138_1", L"Void sphere cue"},

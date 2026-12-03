@@ -24,7 +24,9 @@ the intro. The expanded cold-start narration still needs gameplay confirmation.
 2. Select the cave switch in Interactive Objects. Follow the route through
    the entrance cave's pit and up the normal stairs from the lower cave.
    Request directions again on the switch side. Expect a walk to the switch.
-3. Examine the switch and let the scene finish. Select the same chests again.
+3. With Visual Descriptions on, examine the switch. Expect narration for the
+   cave shaking, the view outside, the passage opening, and the return to
+   the cave. Let the scene finish and select the same chests again.
    Expect directions through the newly opened cliff passage and into the
    treasure cave by the normal stairs.
 
