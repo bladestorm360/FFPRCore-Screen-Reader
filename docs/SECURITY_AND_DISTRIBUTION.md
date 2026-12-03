@@ -1,5 +1,19 @@
 # Build and distribution security
 
+## December 3 FFV Castle Bal moat
+
+The installed FFV DLL was built from `689d61a` and has SHA-256
+`a8468bab6eb8375ac46c960efd35eb77d5f7291ff5d8bf11ab6cbef9b94d08f2`.
+The focused route check passed five actual legs from the moat through
+Krile's room. The bake comparison verified that the remaining map geometry
+and route links were unchanged. The isolated host resolved all 47 exports.
+
+Defender definitions `1.463.584.0` reported no threats in 22 exact files.
+All installed hashes matched the scan and 13 protected file states,
+including settings and saves, were preserved. The local build and
+installation receipts are in `build_check/bal-moat-20261203`. Gameplay
+confirmation remains pending.
+
 ## December 3 FFV Dragon Grass and return to Bal
 
 The installed FFV DLL was built from `1377203` and has SHA-256
