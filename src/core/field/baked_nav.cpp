@@ -4541,6 +4541,15 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
         const int map_id = planning_map_id();
         MapGoal goal = goal_in;
         const bool surgate_barrel = kind == TargetKind::Interact && surgate_barrel_goal(goal);
+        // The elder occupies the only approach until the native receipt is
+        // set. Apply the same unavailable result before a route across floors
+        // can offer a first leg toward that blocked interaction.
+        if (surgate_barrel && g_route_snapshot && g_route_snapshot->state.scenario_value(125) != 1) {
+            invalidate_active();
+            clear_pending();
+            out.error = L"No path found";
+            return true;
+        }
         // The two cliff colliders block the only entrance to the treasure
         // cave until the switch's cutscene publishes ScenarioFlag2 101.
         // Report the usual unreachable result for targets on its far side.
@@ -4641,14 +4650,6 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
                     }
                 }
             }
-        }
-        // The stationary elder owns the only approach until the Castle
-        // Exdeath scene retires his group. Check it before planning a detour.
-        if (surgate_barrel && g_route_snapshot && g_route_snapshot->state.scenario_value(125) == 0) {
-            out.reason = T(L"Defeat Exdeath in his castle");
-            invalidate_active();
-            clear_pending();
-            return true;
         }
         const auto world_route=[&]() {
             return try_world_journey(goal,kind,name,out);
@@ -5316,23 +5317,12 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     if (snapshot.map_id == snapshot.goal.map_id && (!result.path.success || result.path.event_on_route))
         prepare_library_passage(snapshot, result.path);
     if (snapshot.map_id == 1) prepare_magnetic_cavern_prefix(snapshot, result.path);
-    // The west library pocket reaches the east alcove through the native
-    // book passage. The east courtyard entrance can already reach it, so
-    // name this prerequisite only after the actual route has failed.
-    if (!result.path.success && (snapshot.map_id == 159 || snapshot.map_id == 160) &&
-        snapshot.kind == TargetKind::Interact && surgate_barrel_goal(snapshot.goal) &&
-        snapshot.state.scenario_value(125) == 1 &&
-        (result.path.reason.empty() || result.path.reason == T(L"Story gated"))) {
-        constexpr std::array books{521, 522, 523};
-        const bool missing_book = std::any_of(books.begin(), books.end(), [&](int flag) {
-            return snapshot.state.scenario_value(flag) == 0;
-        });
-        const bool closed_passage = snapshot.map_id == 160 &&
-            std::any_of(snapshot.obstacles.begin(), snapshot.obstacles.end(), [](const NativeObstacle& actor) {
-                return actor.enabled && actor.applies && actor.id == 58 && actor.cell == Cell{1,22,8} &&
-                       actor.raw_name == L"壁のコリジョン";
-            });
-        if (missing_book || closed_passage) result.path.reason = T(L"Finish the library book puzzle to open the passage");
+    // From the west wing the closed book passage can still prevent the route.
+    // Keep the standard unreachable readout when the passage blocks the way.
+    if (!result.path.success && snapshot.kind == TargetKind::Interact && surgate_barrel_goal(snapshot.goal) &&
+        result.path.reason == T(L"Story gated")) {
+        result.path.reason.clear();
+        result.path.error = L"No path found";
     }
     annotate_selected_interaction(snapshot, result.path);
     if (waterfall_state == 0 && !result.path.success && result.path.reason.empty() &&

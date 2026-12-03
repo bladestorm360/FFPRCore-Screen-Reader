@@ -305,6 +305,10 @@ void audit_surgate_contacts()
     const auto adjacent = [](std::optional<Cell> end, Cell target) {
         return end && end->layer == target.layer && std::abs(end->x - target.x) + std::abs(end->y - target.y) == 1;
     };
+    const auto unreachable = [](const Planned& route) {
+        return !route.path.success && !route.path.next_map_id && route.path.reason.empty() &&
+               route.path.error == L"No path found" && !route.pending.valid;
+    };
     for (const auto& [id, start] : std::array{std::pair{61, Cell{1,24,35}}, std::pair{201, Cell{1,24,39}}}) {
         const auto* gate = exact(*exterior, baked::ObjType::Event, id);
         check(gate && baked_route::step_event(*gate), "Surgate gate uses a native walk trigger");
@@ -332,7 +336,6 @@ void audit_surgate_contacts()
           "unopened barrel is active and the off-map opened copy is absent");
 
     const auto barrel_goal = goal_at(160, *sealed, sealed_cell, true);
-    constexpr auto prerequisite = L"Defeat Exdeath in his castle";
     auto exterior_flags = flags;
     exterior_flags.scenario[125] = 1;
     const auto exterior_route = exdeath_routes::route(153, {1,31,18}, exterior_flags,
@@ -348,8 +351,8 @@ void audit_surgate_contacts()
     // The stationary elder stands in the only access to the alcove until
     // the Castle Exdeath receipt retires his native entity group.
     const auto* elder = exact(*library, baked::ObjType::NPC, 34);
-    check(elder && before.active(*library, *elder) && !blocked.path.success && blocked.path.reason == prerequisite,
-          "the east entrance reports the story prerequisite while the elder occupies the passage");
+    check(elder && before.active(*library, *elder) && unreachable(blocked),
+          "the east entrance reports the standard unreachable result while the elder occupies the passage");
     library_flags.scenario[125] = 1;
     map_state::Resolver later(library_flags, fixture::records);
     check(elder && !later.active(*library, *elder), "the later native story state clears the elder's alcove");
@@ -395,8 +398,7 @@ void audit_surgate_contacts()
     const auto too_early = exdeath_routes::route(160, lower_arrival, early, barrel_goal, TargetKind::Interact);
     std::printf("Surgate lower arrival before Castle Exdeath: %d steps, map %d | %ls %ls\n",
                 too_early.path.step_count, too_early.path.next_map_id, too_early.path.reason.c_str(), too_early.path.error.c_str());
-    check(!too_early.path.success && too_early.path.reason == prerequisite,
-          "the lower library arrival explains the native elder prerequisite");
+    check(unreachable(too_early), "the lower library arrival uses the standard unreachable result");
     const auto browse_at = [&](int map, Cell cell, map_state::Flags state) {
         state.current_map_id = map;
         baked_nav::RouteSnapshot snapshot(map_state::Resolver(state, fixture::records));
@@ -431,19 +433,23 @@ void audit_surgate_contacts()
     };
     auto after_elder = early;
     after_elder.scenario[125] = 1;
-    constexpr auto book_prerequisite = L"Finish the library book puzzle to open the passage";
-    for (const auto& [map, cell] : std::array{std::pair{160, lower_arrival}, std::pair{159, corridor_approach}}) {
-        const auto browse = browse_at(map, cell, early);
-        check(!browse.direct && !browse.via_map_id && browse.reason == prerequisite,
-              "barrel browsing names the prerequisite from both sides of the lower staircase");
+    const std::array approach_floors{std::pair{160, lower_arrival}, std::pair{159, corridor_approach},
+        std::pair{158, Cell{1,2,8}}, std::pair{156, Cell{1,16,14}},
+        std::pair{154, Cell{1,6,4}}, std::pair{153, Cell{1,24,31}}};
+    for (const auto& [map, cell] : approach_floors) {
+        early.current_map_id = map;
+        const auto story_route = exdeath_routes::route(map, cell, early, barrel_goal, TargetKind::Interact);
+        const auto story_browse = browse_at(map, cell, early);
+        check(unreachable(story_route) && !story_browse.direct && !story_browse.via_map_id && story_browse.reason.empty(),
+              "the elder-blocked barrel uses the standard unreachable readout across the castle floors");
         after_elder.current_map_id = map;
         const auto shelf_route = exdeath_routes::route(map, cell, after_elder, barrel_goal, TargetKind::Interact);
         const auto shelf_browse = browse_at(map, cell, after_elder);
-        std::printf("Surgate room %d with the book passage closed: %ls / %ls\n",
-                    map, shelf_route.path.reason.c_str(), shelf_browse.reason.c_str());
-        check(!shelf_route.path.success && shelf_route.path.reason == book_prerequisite &&
-              !shelf_browse.direct && !shelf_browse.via_map_id && shelf_browse.reason == book_prerequisite,
-              "the closed book passage is named by both directions and browsing");
+        std::printf("Surgate room %d with the book passage closed: next floor %d, browse via %d | %ls %ls\n",
+                    map, shelf_route.path.next_map_id, shelf_browse.via_map_id,
+                    shelf_route.path.reason.c_str(), shelf_route.path.error.c_str());
+        check(unreachable(shelf_route) && !shelf_browse.direct && !shelf_browse.via_map_id && shelf_browse.reason.empty(),
+              "the book-blocked barrel uses the standard unreachable readout across the lower approach");
     }
 
     const auto replay = [&](const baked::Object& barrel, Cell target, map_state::Flags state) {
