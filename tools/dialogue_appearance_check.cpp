@@ -377,7 +377,8 @@ void check_effect_cues()
             card_renderer.visible = true;
             card_sprite.value = L"Default_00";
             if (!cue.pose.empty()) {
-                require(observation() && spoken.empty(), "the same atlas in an idle pose cannot claim a motion cue");
+                if (cue.pose == L"default_00") card_sprite.value = L"Unmatched_00";
+                require(observation() && spoken.empty(), "the same atlas in a different pose cannot claim a cue");
                 card_sprite.value = std::wstring(cue.pose) + L"(Clone)";
             }
             require(!observation() && spoken == cue.text && !speech_interrupted,
