@@ -15,7 +15,7 @@ float alpha(void* canvas, const void*) { return static_cast<fixture::Node*>(canv
 }
 namespace menu_state { void reset_all() {} }
 namespace dedup {
-bool index(const char* key, int value, Scope scope) { return text(key, std::to_wstring(value), scope); }
+bool index(const char* key, int64_t value, Scope scope) { return text(key, std::to_wstring(value), scope); }
 }
 namespace ffpr::shop {
 void* cached_or_find_controller() { return shop_fixture::controller; }
