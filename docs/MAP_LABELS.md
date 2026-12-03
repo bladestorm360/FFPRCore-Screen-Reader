@@ -380,7 +380,8 @@ inspection replaces the original barrel with that actor at Ground 31,4.
 Local browsing uses its live position. Remote browsing applies the native
 room initializer, including its library-story branch, and includes the
 opened actor only when that initializer places it in the room. The original
-barrel remains available before the inspection.
+barrel exists before the inspection. The stationary elder blocks its alcove
+until the Castle Exdeath receipt retires his native group.
 
 | id | sub-map | label | evidence |
 |---|---|---|---|
