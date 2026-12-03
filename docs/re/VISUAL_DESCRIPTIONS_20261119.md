@@ -180,6 +180,10 @@ submits independently on its own animation. The two spin cues check the
 visible player sprite, including alternate leader and job atlases. The
 return scene at the main gate uses a different script.
 
+The installed scene script and focused detour check verified the three
+separate cue starts and the absence of dialogue. The cues are available
+in all twelve languages. [Local installation](../SECURITY_AND_DISTRIBUTION.md#december-3-ffv-castle-bal-moat-narration)
+
 ## December 3 FFV Dragon Grass
 
 The owner's log covers the summit approach, the Dragon Pod battle, and the

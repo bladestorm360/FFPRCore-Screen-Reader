@@ -1,5 +1,16 @@
 # Build and distribution security
 
+## December 3 FFV Castle Bal moat narration
+
+The installed FFV DLL was built from `dd54e77` and has SHA-256
+`7af56b11f289996dec900739e26146231bfc1af1a94062fe1246584f307c3171`.
+The focused scene timing check passed, the build verified 79 resources,
+and the isolated host resolved all 47 exports. Defender definitions
+`1.463.584.0` reported no threats on the 22 exact staged files. All hashes
+matched after installation and 13 protected file states were preserved.
+Receipts are in `build_check/bal-moat-narration-20261203`. Gameplay cue
+timing remains to be confirmed.
+
 ## December 3 FFV Castle Bal moat
 
 The installed FFV DLL was built from `689d61a` and has SHA-256
