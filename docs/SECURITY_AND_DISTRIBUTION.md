@@ -1,5 +1,23 @@
 # Build and distribution security
 
+## December 3 FFV Surgate lower library route
+
+FFV was updated locally from `4b6887296f64eb5ecaeb5b817e84a2a6f532c15f`.
+The DLL SHA-256 is `96ef4a6565c61cae8cc896e43826edcf8087b960beed40d9cc3bac22c23a2cc3`.
+The replay reproduced the previous failure from the lower staircase. It
+then verified both browse and directions before clearing the elder and
+book passage prerequisites. After clearance, the unopened and opened
+barrel routes each reach the interaction using the two native stair
+transitions. The Galuf's World and merged-world checks passed 114 and
+180 production legs respectively, with zero unresolved contacts.
+The entity scanner check passed. The build verified all 79 embedded
+resources and 9,431 native names. The isolated loader resolved all 47
+exports. Defender definitions `1.463.584.0` reported no threats or
+detection events across 22 exact staged files. The installed hashes
+match all 22, and the installer preserved 13 protected file states,
+including saves and settings. Receipts are in
+`build_check/surgate-barrel-return-20261203`. Gameplay confirmation is pending.
+
 ## December 3 FFV merged-world and Rift Storyline
 
 FFV was updated locally from `7442c579d3128d69cfa65a9cfc71b25af5f25274`,
