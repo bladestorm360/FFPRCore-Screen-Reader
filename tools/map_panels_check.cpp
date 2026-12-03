@@ -1,7 +1,9 @@
 // check-sources: menus/map_panels_data.cpp bestiary/bestiary_reader.cpp ui/navigation_buffer.cpp text.cpp dedup.cpp
 // Actual map detours/renderer capture/owned formatting; no game or UI control.
 #define main retained_bestiary_main
+#define FFPR_MAP_PANELS_FIXTURE
 #include "bestiary_check.cpp"
+#undef FFPR_MAP_PANELS_FIXTURE
 #undef main
 #include <thread>
 #include <chrono>

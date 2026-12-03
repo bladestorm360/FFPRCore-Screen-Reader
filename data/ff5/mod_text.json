@@ -1,4 +1,18 @@
 {
+  "{0} owned": {
+    "en": "{0} owned",
+    "ja": "所持数 {0}",
+    "fr": "Quantité possédée : {0}",
+    "it": "Quantità posseduta: {0}",
+    "de": "Im Besitz: {0}",
+    "es": "En posesión: {0}",
+    "ko": "보유 수량 {0}",
+    "zhc": "持有 {0} 件",
+    "zht": "持有 {0} 件",
+    "ru": "В наличии: {0}",
+    "th": "มีอยู่ {0} ชิ้น",
+    "pt": "No inventário: {0}"
+  },
   "Blocked by flames": {
     "en": "Blocked by flames",
     "ja": "炎に阻まれている",

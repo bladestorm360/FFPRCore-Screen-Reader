@@ -5,14 +5,7 @@
 #include "map_panels_check.cpp"
 #undef announce_controls_for
 #include "../src/core/system/key_help_owned.cpp"
-namespace controls_fixture {void* manager=nullptr;bool dialogue=false, choice=false;}
-namespace queries {
-bool is(const char* name) {
-    const std::string_view query(name);
-    if (query == "MessageWindowPatches.IsInDialogue") return controls_fixture::dialogue;
-    return query == "MessageChoice.IsOpen" && controls_fixture::choice;
-}
-}
+namespace controls_fixture {void* manager=nullptr;}
 namespace ref {void* instance(Class&){fixture::native_read();return controls_fixture::manager;}}
 namespace unity {
 void* transform(void* p){fixture::native_read();return p;}
@@ -54,15 +47,15 @@ int main() {
         ffpr::system::register_controls_icon(&standalone);
         spoken.clear();ffpr::system::announce_current_controls();map_fixture::drain();
         expect(spoken==std::vector<std::wstring>({L"Tab: Change Equipment"}),"standalone battle hint is readable with no footer controller");
-        controls_fixture::dialogue=true;
+        fixture::dialogue=true;
         spoken.clear();ffpr::system::announce_current_controls();map_fixture::drain();
         expect(spoken.empty(),"plain field dialogue cannot borrow a retained battle control");
-        controls_fixture::dialogue=false;
+        fixture::dialogue=false;
         ffpr::system::announce_current_controls();
-        controls_fixture::dialogue=true;
+        fixture::dialogue=true;
         map_fixture::drain();
         expect(spoken.empty(),"a field dialogue cancels an in-flight generic controls request");
-        controls_fixture::dialogue=false;
+        fixture::dialogue=false;
         ffpr::system::register_controls_owner(&controller);ffpr::system::register_controls_icon(&entry);
         spoken.clear();ffpr::system::announce_current_controls();map_fixture::drain();
         expect(spoken==std::vector<std::wstring>({L"W, S: Scroll, Tab: Change Equipment"}),"footer plus standalone controls are combined, same physical footer child occurs once");

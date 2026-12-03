@@ -19,6 +19,8 @@ void* image_sprite(void* component);
 /// Accessible type equivalent for a rendered UI_Common_Icon equipment sprite.
 std::wstring equipment_icon(void* image);
 std::wstring text(void* text_component);
+/// A text cell on a native cursor-selected row. The scroll mask can still describe the previous frame.
+std::wstring focused_row_text(void* text_component);
 std::wstring text_field(void* view, const char* name);
 std::vector<std::wstring> texts(void* root);
 /// Native before/after row, including rendered multiplier/percentage fields.
