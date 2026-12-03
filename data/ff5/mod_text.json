@@ -6215,6 +6215,48 @@
     "th": "ทุกคนกลับมารวมตัวกัน",
     "pt": "O grupo se reúne novamente."
   },
+  "Bal moat shakes cue": {
+    "en": "The screen shakes beside the castle wall.",
+    "ja": "城壁のそばで画面が揺れます。",
+    "fr": "L’écran tremble au pied du mur du château.",
+    "it": "Lo schermo trema accanto alle mura del castello.",
+    "de": "Der Bildschirm bebt an der Burgmauer.",
+    "es": "La pantalla tiembla junto a la muralla del castillo.",
+    "ko": "성벽 옆에서 화면이 흔들립니다.",
+    "zht": "城牆旁的畫面開始晃動。",
+    "zhc": "城墙旁的画面开始晃动。",
+    "ru": "У замковой стены экран начинает трястись.",
+    "th": "หน้าจอสั่นข้างกำแพงปราสาท",
+    "pt": "A tela treme junto à muralha do castelo."
+  },
+  "Bal moat enters passage cue": {
+    "en": "The party spins and slips into the passage.",
+    "ja": "一行がくるりと回り、通路の中へ消えます。",
+    "fr": "Le groupe tournoie et se glisse dans le passage.",
+    "it": "Il gruppo ruota su se stesso e si infila nel passaggio.",
+    "de": "Die Gruppe dreht sich und schlüpft in den Durchgang.",
+    "es": "El grupo da una vuelta y se cuela por el paso.",
+    "ko": "일행이 빙글 돌며 통로로 들어갑니다.",
+    "zht": "一行人轉了一圈，鑽進通道。",
+    "zhc": "一行人转了一圈，钻进通道。",
+    "ru": "Отряд кружится и скрывается в проходе.",
+    "th": "ทุกคนหมุนตัวแล้วลอดเข้าไปในทางลับ",
+    "pt": "O grupo gira e entra pela passagem."
+  },
+  "Bal moat emerges cue": {
+    "en": "The party spins into view inside the wall.",
+    "ja": "一行が城壁の内側でくるりと回って現れます。",
+    "fr": "Le groupe réapparaît en tournoyant à l’intérieur des remparts.",
+    "it": "Il gruppo ricompare ruotando all’interno delle mura.",
+    "de": "Die Gruppe taucht wirbelnd hinter der Burgmauer auf.",
+    "es": "El grupo reaparece girando dentro de la muralla.",
+    "ko": "일행이 성벽 안쪽에서 빙글 돌며 나타납니다.",
+    "zht": "一行人旋轉著出現在城牆內側。",
+    "zhc": "一行人旋转着出现在城墙内侧。",
+    "ru": "Отряд, кружась, появляется по ту сторону стены.",
+    "th": "ทุกคนหมุนตัวโผล่ออกมาด้านในกำแพง",
+    "pt": "O grupo reaparece girando do lado de dentro da muralha."
+  },
   "Drakenvale switch cave shakes cue": {
     "en": "The switch sets the cave shaking.",
     "ja": "スイッチを押すと洞窟が揺れます。",

@@ -170,6 +170,16 @@ requires the visible cook's costume. The native rest and shop actions share
 the room but have their own scripts and receive no meal cues. The same
 visual descriptions setting and native dialogue guards apply.
 
+## December 3 Castle Bal moat passage
+
+Confirm at the north end of Bal's outer moat starts `sc_e_0515`. This
+passage plays without a dialogue box. The camera shake speaks at native
+instruction 2. The visible player spins before disappearing at instruction
+26, then spins into view on the inner bank at instruction 44. Each cue
+submits independently on its own animation. The two spin cues check the
+visible player sprite, including alternate leader and job atlases. The
+return scene at the main gate uses a different script.
+
 ## December 3 FFV Dragon Grass
 
 The owner's log covers the summit approach, the Dragon Pod battle, and the

@@ -749,6 +749,38 @@ int main()
     }
     expect(switch_cues == 4, "the Drakenvale switch covers the cave shake, cliff reveal, passage opening and return");
 
+    const auto before_moat = spoken_cues.size();
+    ++generation;
+    scene = L"sc_e_0515";
+    map_id = 167;
+    puppet.core = 0;
+    puppet.id = 0;
+    puppet.pc = 2;
+    first = true;
+    ffpr::dialogue::shake(&puppet, nullptr);
+    expect(spoken_cues.size() == before_moat + 1 && spoken_cues.back() == L"Bal moat shakes cue",
+           "the dialogue-free moat shake speaks on the native command");
+    puppet.core = 1;
+    puppet.id = -1001;
+    for (const auto [pc, key, art] : {std::tuple{26, L"Bal moat enters passage cue", L"mo_ff5_p001_c00"},
+                                     std::tuple{44, L"Bal moat emerges cue", L"mo_ff5_p003_c01"}}) {
+        const auto before = spoken_cues.size();
+        puppet.pc = pc;
+        displayed_art = art;
+        first = true;
+        drawn = false;
+        ffpr::dialogue::play_anim(&puppet, nullptr);
+        tick();
+        expect(spoken_cues.size() == before, "invisible moat spin does not speak early");
+        drawn = true;
+        tick();
+        expect(spoken_cues.size() == before + 1 && spoken_cues.back() == key,
+               "the first drawn spin speaks independently of the player's costume");
+        tick();
+        expect(spoken_cues.size() == before + 1, "the moat spin speaks once");
+    }
+    displayed_art.clear();
+
     const auto before_aborted = spoken_cues.size();
     ++generation;
     scene = L"sc_e_0084_4";

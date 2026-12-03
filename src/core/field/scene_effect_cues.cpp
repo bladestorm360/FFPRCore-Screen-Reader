@@ -44,7 +44,7 @@ ref::Class kTileAnim{"Last.Entity.Field", "FieldTileAnimRegionEntity", game::kFF
 ref::Method mTileAnimFrame{kTileAnim, "GetElapsedFrame", 0};
 
 enum class CueTrigger { PlayAnim, Show, MoveBirdView, ColorFade, SetPos, Move, CueAnim, Shake, FadeIn };
-enum class CueEvidence { Draw, TileFrame, NativeStart };
+enum class CueEvidence { Draw, TileFrame, NativeStart, PlayerDraw };
 struct Cue {
     game::Id title;
     int map, actor, instruction;
@@ -347,6 +347,11 @@ constexpr std::array cues{
     Cue{game::Id::FF5, 342, 8, 100, L"sc_e_0101_1", L"Dragon Grass plant disappears cue", CueTrigger::Show, L"mo_ff5_b017_c00", L"default_00"},
     Cue{game::Id::FF5, 342, -2, 146, L"sc_e_0101_1", L"Dragon Grass Lenna gathers it cue", CueTrigger::CueAnim, L"mo_ff5_p002_c00", L"attackl_01"},
     Cue{game::Id::FF5, 342, -4, 173, L"sc_e_0101_1", L"Dragon Grass party regroups cue", CueTrigger::Move, L"mo_ff5_p004_c00"},
+    // The moat passage has no dialogue. The two Spin clips use the current
+    // player sprite, whose atlas depends on the leader and job.
+    Cue{game::Id::FF5, 167, 0, 2, L"sc_e_0515", L"Bal moat shakes cue", CueTrigger::Shake},
+    Cue{game::Id::FF5, 167, -1001, 26, L"sc_e_0515", L"Bal moat enters passage cue", CueTrigger::PlayAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF5, 167, -1001, 44, L"sc_e_0515", L"Bal moat emerges cue", CueTrigger::PlayAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw},
     Cue{game::Id::FF5, 19, 809, 29, L"sc_e_0137_2", L"Merged world water cue"},
     Cue{game::Id::FF5, 19, 400, 55, L"sc_e_0137_4", L"Merged world Bahamut cue", CueTrigger::Show, L"mo_ff5_n045_c00"},
     Cue{game::Id::FF5, 19, 800, 38, L"sc_e_0138_1", L"Void sphere cue"},
@@ -435,9 +440,11 @@ void schedule_scene_cue(size_t index, int core_index, uint64_t generation, unity
             const auto now = unity::position(transform);
             if (now.x == origin.x && now.y == origin.y && now.z == origin.z) return true;
         }
-        const bool drawn = cue.art.empty()
-            ? shown_particles(actor, next)
-            : drawn_field_actor_art(actor, cue.pose) == cue.art;
+        const bool player = cue.evidence == CueEvidence::PlayerDraw;
+        const auto drawn = cue.art.empty() && !player ? shown_particles(actor, next) : [&] {
+            const auto art = drawn_field_actor_art(actor, cue.pose);
+            return player ? !art.empty() : art == cue.art;
+        }();
         if (!drawn) return true;
         say(T(cue.text), false);
         return false;
@@ -550,7 +557,8 @@ int play_anim(void* core, const void* method)
         hooks::guarded("SceneEffects.PlayAnimAfter", [&] {
             auto* actor = ref::rd<void*>(core, fActor);
             if (cues[index].evidence == CueEvidence::NativeStart) queue_native_start(index, generation, actor);
-            else if (!cues[index].art.empty() || kEffect.is(actor)) schedule_scene_cue(index, core_index, generation, {});
+            else if (!cues[index].art.empty() || cues[index].evidence == CueEvidence::PlayerDraw || kEffect.is(actor))
+                schedule_scene_cue(index, core_index, generation, {});
         });
     return result;
 }
