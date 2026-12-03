@@ -8,7 +8,7 @@ is retained externally in `tools/dialogue_sprite_audit_20261203`.
 
 | Game | Authorized scope and current milestone |
 | --- | --- |
-| I | Active. Starting with the native opening and Cornelia progression. |
+| I | Active. The opening through Bikke and both Cornelia clues pass offline. Next is the voyage from Pravoka to Marsh Cave. |
 | II | Queued after I. |
 | III | Queued after II. |
 | IV | Queued after III. |
@@ -23,3 +23,30 @@ including vehicle and map state. Check the route to each required
 interaction, trigger, or prerequisite in the production pathfinder with
 the intended shipped data. Nearby contact fixtures can support this work.
 They do not establish the route from a preceding objective by themselves.
+
+## Final Fantasy I opening
+
+The native GPS catalog and saved GPS flags describe map markers, positions,
+and visibility. The opening routes use the actual ScenarioFlag1 receipts
+from the opening, the audience, the rescue return, the Lute gift, the bridge
+construction, and the prologue. The opening's final player placement is
+Overworld Ground (145,155), one tile north of the earlier nearby fixture.
+The [opening route replay](../../tools/ff1_storyline_route_check.cpp) uses the
+real cutscene endpoints, follows each reported map transition, and verifies
+the expected actor or step trigger. It also exercises both Cornelia dancer
+clues that Storyline offers during these chapters.
+
+The first run reached five main contacts and both clues. The map 1 bridge
+route ended at (143,146) while native event 89 occupies (145,145). The
+bridge scenery shares that tile and caused inferred routing to treat it as
+an examination target. The correction gives the Storyline objective the
+exact step goal. World contacts use the shared movement layer while native
+indoor contacts retain their own layer.
+
+The corrected replay walks from the post-construction castle arrival,
+through the south exit, and onto the bridge event at (145,145). All 19
+production legs pass through Bikke, with zero unresolved contacts and zero
+native calls from the replay worker. Baseline, corrected results, and the
+resource receipt are retained in `build_check/ff1-storyline-opening-20261203`.
+The FF1 directory is absent from the configured Steam library, so FF1
+installation is pending. The offline campaign audit can continue.

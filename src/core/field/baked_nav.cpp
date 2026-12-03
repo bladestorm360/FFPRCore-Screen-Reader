@@ -3362,7 +3362,8 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
             destination.cell.x == target.x && destination.cell.y == target.y && destination.entity_id >= 0) {
             const auto* event = baked_by_entity_id(g, destination.entity_id, baked::ObjType::Event,
                                                    destination.cell, destination.raw_name);
-            if (event && event->layer == destination.cell.layer && baked_route::step_event(*event) &&
+            // Authored world contacts use the common world movement layer.
+            if (event && (sm->world || event->layer == destination.cell.layer) && baked_route::step_event(*event) &&
                 planning_object_active(*sm, *event)) {
                 goals = {};
                 goals.cells = destination.cells;

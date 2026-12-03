@@ -691,7 +691,7 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
             // These native step contacts overlap other layers or scenery.
             // Preserve the event's exact stand-on tile for both route legs.
             if (next.object_type == Type::Event &&
-                (next.id == ff5_id(121) || next.id == ff5_id(123) ||
+                (next.id == Id::CrossBridge || next.id == ff5_id(121) || next.id == ff5_id(123) ||
                  next.id == ff5_id(124) || next.id == ff5_id(125))) goal.cells = {goal.cell};
             targets.push_back({std::move(goal), next.kind, std::wstring(next.instruction)});
         }
