@@ -14,8 +14,8 @@ this pass. Animation narration has a separate open request.
 | Order | Coverage | Status |
 | --- | --- | --- |
 | 1 | Return scene landing in the moat through Krile's room | Offline verified and installed. The FFV gameplay log records crossing the moat and reaching Krile. |
-| 2 | Krile's room through the end of Galuf's World, including Surgate and the direct fleet branch | In progress. Follow each native route, fix failures and install the verified Galuf's World update before starting the merged world. |
-| 3 | Merged world through the Rift entrance, including the tablet route and native optional branches | Pending Galuf's World verification and installation. |
+| 2 | Krile's room through the end of Galuf's World, including Surgate and the direct fleet branch | Offline verified and installed. The focused replay passed 94 route legs. Gameplay confirmation is pending. |
+| 3 | Merged world through the Rift entrance, including the tablet route and native optional branches | In progress from the first native landing in the merged world. |
 | 4 | Rift entrance through the ending | Pending physical route replay. |
 
 For each route, start from the native player position and vehicle state
@@ -53,3 +53,9 @@ and the interaction or transition that writes each one.
   Storyline uses the existing moving-floor and bridge guide inside the
   restored castle. The empty treasure chest enables the Gilgamesh encounter.
   The replay also checks the exit from that scene to Exdeath's final room.
+
+The [install record](../SECURITY_AND_DISTRIBUTION.md#december-3-ffv-galufs-world-storyline)
+identifies the production build. The focused tests exercised 94 Storyline
+legs with zero unresolved contacts, 16 Ghido puzzle episodes, 10 forest
+legs and 109 Exdeath puzzle legs. The companion checks replay their native
+state changes before Storyline resumes on the far side.

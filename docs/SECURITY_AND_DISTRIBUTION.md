@@ -1,5 +1,17 @@
 # Build and distribution security
 
+## December 3 FFV Galuf's World Storyline
+
+The installed FFV DLL was built from `c1d1eb8` and has SHA-256
+`90f7b74e1934e0d24a67b8a00c7f6e1cf4e2c9a63d034837d3d1e272a6cdd601`.
+The focused build passed the Storyline, Ghido, forest and Exdeath checks,
+verified 79 embedded resources and resolved all 47 exports in the isolated
+host. Defender definitions `1.463.584.0` reported no threats or detection
+events for the 22 exact staged files. The installed hashes matched the
+scanned payload and 13 protected file states, including settings and saves,
+were preserved. Receipts are in `build_check/galuf-world-storyline-20261203`.
+Gameplay confirmation is pending.
+
 ## December 3 FFV Castle Bal moat narration
 
 The installed FFV DLL was built from `dd54e77` and has SHA-256
