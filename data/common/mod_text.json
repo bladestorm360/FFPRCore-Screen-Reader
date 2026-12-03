@@ -14836,8 +14836,33 @@
     "th": "วัตถุที่โต้ตอบได้",
     "pt": "Objeto interativo"
   },
-  "Wait to watch the intro cinematic.": {
-    "en": "Wait to watch the intro cinematic."
+  "Notice for minors. Obtain permission from a parent or guardian before playing, and agree with them on how long to play.": {
+    "en": "Notice for minors. Obtain permission from a parent or guardian before playing, and agree with them on how long to play.",
+    "ja": "未成年の方へ。遊ぶ前に保護者の同意を得て、遊ぶ時間などを保護者と相談して決めてください。",
+    "fr": "Avis aux mineurs. Demandez l’autorisation d’un parent ou d’un tuteur avant de jouer et convenez avec lui du temps de jeu.",
+    "it": "Avviso ai minori. Prima di giocare, chiedete il permesso a un genitore o tutore e concordate con lui la durata del gioco.",
+    "de": "Hinweis für Minderjährige. Hole vor dem Spielen die Zustimmung eines Erziehungsberechtigten ein und vereinbare mit ihm die Spielzeit.",
+    "es": "Aviso para menores. Antes de jugar, pide permiso a tu madre, padre o tutor y acuerda con esa persona cuánto tiempo jugarás.",
+    "ko": "미성년자 안내. 게임을 하기 전에 보호자의 동의를 받고 플레이 시간 등을 보호자와 상의해 정하세요.",
+    "zht": "未成年人須知。遊玩前請先取得家長或監護人同意，並和他們商量遊玩時間。",
+    "zhc": "未成年人须知。游玩前请先取得家长或监护人同意，并和他们商量游玩时间。",
+    "ru": "Предупреждение для несовершеннолетних. Перед игрой получите согласие родителя или опекуна и обсудите с ним, сколько времени можно играть.",
+    "th": "ประกาศสำหรับผู้เยาว์ โปรดขออนุญาตผู้ปกครองก่อนเล่น และตกลงระยะเวลาเล่นกับผู้ปกครอง",
+    "pt": "Aviso para menores. Antes de jogar, obtenha a permissão de um responsável e combine com ele o tempo de jogo."
+  },
+  "Copyright notice. Unauthorized online distribution may lead to civil or criminal penalties. Knowingly downloading an illegal copy is also prohibited.": {
+    "en": "Copyright notice. Unauthorized online distribution may lead to civil or criminal penalties. Knowingly downloading an illegal copy is also prohibited.",
+    "ja": "著作権に関する注意。無断でインターネット配信や配布を行うと、民事上または刑事上の処罰を受ける可能性があります。違法と知りながらダウンロードする行為も禁止されています。",
+    "fr": "Avis de droit d’auteur. La diffusion non autorisée en ligne peut entraîner des sanctions civiles ou pénales. Le téléchargement délibéré d’une copie illégale est également interdit.",
+    "it": "Avviso sul diritto d’autore. La distribuzione online non autorizzata può comportare sanzioni civili o penali. È vietato anche scaricare consapevolmente una copia illegale.",
+    "de": "Urheberrechtshinweis. Eine unerlaubte Verbreitung im Internet kann zivil- oder strafrechtliche Folgen haben. Auch das bewusste Herunterladen einer illegalen Kopie ist verboten.",
+    "es": "Aviso de derechos de autor. La distribución no autorizada por Internet puede dar lugar a sanciones civiles o penales. También está prohibido descargar a sabiendas una copia ilegal.",
+    "ko": "저작권 안내. 무단 인터넷 배포는 민사상 또는 형사상 처벌을 받을 수 있습니다. 불법 복제물임을 알면서 다운로드하는 행위도 금지됩니다.",
+    "zht": "著作權聲明。未經授權在網路上散布，可能面臨民事或刑事處罰。明知是非法副本而下載也受到禁止。",
+    "zhc": "著作权声明。未经授权在网上传播，可能面临民事或刑事处罚。明知是非法副本而下载也受到禁止。",
+    "ru": "Уведомление об авторских правах. Распространение в интернете без разрешения может повлечь гражданскую или уголовную ответственность. Заведомое скачивание незаконной копии также запрещено.",
+    "th": "ประกาศลิขสิทธิ์ การเผยแพร่ทางอินเทอร์เน็ตโดยไม่ได้รับอนุญาตอาจมีโทษทางแพ่งหรืออาญา ห้ามดาวน์โหลดสำเนาที่รู้ว่าไม่ถูกกฎหมายด้วย",
+    "pt": "Aviso de direitos autorais. A distribuição não autorizada pela internet pode acarretar sanções civis ou penais. Também é proibido baixar intencionalmente uma cópia ilegal."
   },
   "Tutorial Chamber": {
     "en": "Tutorial Chamber",

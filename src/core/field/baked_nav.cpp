@@ -54,6 +54,11 @@ namespace {
 using baked_route::Cell;
 using unity::Vec3;
 
+constexpr int kDrakenvalePassageFlag = 256 + 101;
+constexpr int kDrakenvaleSwitchCave = 338;
+constexpr int kDrakenvaleLowerCave = 339;
+constexpr Cell kDrakenvaleSwitch{1, 11, 6};
+
 bool scene_transfer(const baked::Object& object)
 {
     constexpr int kSceneTransfer = 1 << 26; // reviewed scene owns its eventual transfer
@@ -2588,6 +2593,12 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
         std::optional<map_state::Resolver> copied_state;
         if(!shared_world1)copied_state.emplace(planning_state());
         auto& state=shared_world1?g_route_snapshot->state:*copied_state;
+        const bool drakenvale_switch = !batch && game::is(game::Id::FF5) &&
+            goal.map_id == kDrakenvaleSwitchCave && goal.cell == kDrakenvaleSwitch &&
+            (goal.entity_id == -1 || goal.entity_id == 6) && state.scenario_value(kDrakenvalePassageFlag) == 0;
+        const bool drakenvale_lower_chest = !batch && game::is(game::Id::FF5) &&
+            goal.map_id == kDrakenvaleLowerCave && goal.cell == Cell{1,8,9} &&
+            (goal.entity_id == -1 || goal.entity_id == 7);
         auto sealed = [&](const baked::Object& o) {
             // A manual ladder/jump is used from its legal approach, never by
             // entering its solid actor tile. The flood/goals already retain
@@ -2819,7 +2830,14 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
             for (const Edge& e : edges_of(g, sm == here ? planning_map_id() : sm->first_map_id)) {
                 if (e.dest_map_id == ronka_routes::kCrystalChamber &&
                     ronka_routes::crystal_floor(sm->first_map_id) && !crystal_contact && game::is(game::Id::FF5)) continue;
-                if (!batch && g_pending && g_pending->goal.map_id == goal.map_id &&
+                // From the entry ledge, the scripted fall reaches the lower
+                // cave. Its normal west stairs return on the switch side.
+                // These two edges can be re-used after the player backtracks.
+                // The search still disallows using one pit twice in a plan.
+                const bool drakenvale_stairs = drakenvale_switch && sm->first_map_id == kDrakenvaleLowerCave &&
+                    e.object->type == baked::ObjType::GotoMap && e.object->entity_id() == 1 &&
+                    e.object->tx == 2 && e.object->ty == 8 && e.dest_map_id == kDrakenvaleSwitchCave && e.dest_point == 2;
+                if (!batch && !drakenvale_stairs && g_pending && g_pending->goal.map_id == goal.map_id &&
                     g_pending->goal.cell == goal.cell && g_pending->goal.entity_id == goal.entity_id &&g_pending->goal.raw_name==goal.raw_name) {
                     bool repeated = g_pending->completed_transitions.size() >= static_cast<size_t>(kMaxVisitedMaps);
                     for (const auto& used : g_pending->completed_transitions)
@@ -2834,7 +2852,11 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
                     bool repeated = false;
                     for (int parent = best; parent >= 0; parent = states[static_cast<size_t>(parent)].parent)
                         repeated |= states[static_cast<size_t>(parent)].via == e.object;
-                    if (!batch && g_pending && g_pending->goal.map_id == goal.map_id &&
+                    const bool drakenvale_drop = (drakenvale_switch || drakenvale_lower_chest) &&
+                        sm->first_map_id == kDrakenvaleSwitchCave &&
+                        e.object->entity_id() == 7 && e.object->tx == 13 && e.object->ty == 4 &&
+                        e.dest_map_id == kDrakenvaleLowerCave && e.dest_point == 2;
+                    if (!batch && !drakenvale_drop && g_pending && g_pending->goal.map_id == goal.map_id &&
                         g_pending->goal.cell == goal.cell) {
                         repeated |= g_pending->completed_traps.size() >= static_cast<size_t>(kMaxVisitedMaps);
                         for (const auto& used : g_pending->completed_traps)
@@ -4426,6 +4448,17 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
         if(try_blackjack_journey(goal_in,kind,name,out))return true;
         const int map_id = planning_map_id();
         MapGoal goal = goal_in;
+        // The two cliff colliders block the only entrance to the treasure
+        // cave until the switch's cutscene publishes ScenarioFlag2 101.
+        // Report the usual unreachable result for targets on its far side.
+        if (g_route_snapshot && game::is(game::Id::FF5) &&
+            map_id >= 330 && map_id <= kDrakenvaleLowerCave && goal.map_id >= 340 && goal.map_id <= 342 &&
+            g_route_snapshot->state.scenario_value(kDrakenvalePassageFlag) == 0) {
+            invalidate_active();
+            clear_pending();
+            out.error = L"No path found";
+            return true;
+        }
         // A chest approach must reach a cell that can face the chest. Keep
         // the separate rules for animated pickups and other native actions.
         if(kind==TargetKind::Interact&&ordinary_chest_goal(baked::grids(*there),goal.cell,goal.entity_id))

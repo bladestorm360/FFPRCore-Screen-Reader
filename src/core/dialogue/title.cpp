@@ -35,6 +35,7 @@ ref::Class kSplashLogo{"Last.UI", "SplashLogoView", game::kFF5 | game::kFF6};
 ref::Field fTitleCommandController{kTitleWindow, "commandController"};
 ref::Field fTitleView{kTitleWindow, "view"};
 ref::Field fTitleStartText{kTitleWindowView, "startText"};
+ref::Field fTitleCopyright{kTitleWindowView, "copyrightText"};
 ref::Field fTitleLogo{kTitleWindowView, "logoImage"};
 ref::Field fTitleMenu{kTitleWindowView, "menuParent"};
 ref::Field fTitleKeyReleased{kCinematicTitleWindow, "keyReleased"};
@@ -46,6 +47,7 @@ ref::Field fTitleActiveContents{kTitleCommand, "activeContents"};
 ref::Field fSplashState{kSplashStep, "<>1__state"};
 ref::Field fSplashPresentation{kSplashStep, "splashLogoView"};
 ref::Field fSplashText{kSplashLogo, "splashText"};
+ref::Field fSplashImage{kSplashLogo, "image"};
 
 ref::Method mInitSelect{kTitleWindow, "InitSelect", 0};
 ref::Method mUpdateSelect{kCinematicTitleWindow, "UpdateSelect", 0};
@@ -64,6 +66,7 @@ void dismiss_press_prompt();
 void* g_pending_main_focus = nullptr; // Compared and read only on native title callbacks.
 void* g_pending_main_command = nullptr; // Identity only. Never dereferenced.
 bool g_title_brand_pending = false;
+bool g_title_credit_pending = false;
 
 void cancel_main_focus()
 {
@@ -71,15 +74,35 @@ void cancel_main_focus()
     g_pending_main_command = nullptr;
 }
 
-void prepend_title_brand(void* view, std::wstring& line)
+std::wstring take_title_brand(void* view)
 {
-    if (!g_title_brand_pending) return;
+    if (!g_title_brand_pending) return {};
     void* sprite = displayed::image_sprite(ref::rd<void*>(view, fTitleLogo));
-    if (!sprite) return;
+    if (!sprite) return {};
     const auto name = unity::name(sprite);
-    if (name != L"TitleLogoImage" && name != L"TitleLogoImage_EN" && name != L"TitleLogoImage_ZH-CH") return;
+    if (name != L"TitleLogoImage" && name != L"TitleLogoImage_EN" && name != L"TitleLogoImage_ZH-CH") return {};
     g_title_brand_pending = false;
-    line = (game::is(game::Id::FF5) ? L"Final Fantasy V. " : L"Final Fantasy VI. ") + line;
+    return game::is(game::Id::FF5) ? L"Final Fantasy V" : L"Final Fantasy VI";
+}
+
+std::wstring take_title_credit(void* view)
+{
+    if (!g_title_credit_pending) return {};
+    auto credit = displayed::text(ref::rd<void*>(view, fTitleCopyright));
+    if (text::is_blank(credit)) return {};
+    g_title_credit_pending = false;
+    return credit;
+}
+
+void append_title_part(std::wstring& line, const std::wstring& part)
+{
+    if (part.empty()) return;
+    if (!line.empty()) {
+        if (line.back() != L'.' && line.back() != L'!' && line.back() != L'?' &&
+            line.back() != L'。' && line.back() != L'！' && line.back() != L'？') line += L'.';
+        line += L' ';
+    }
+    line += part;
 }
 
 // --- TitleMenuReader ------------------------------------------------------------------------
@@ -156,8 +179,8 @@ void d_UpdateSelect(void* self, const void* mi)
         cancel_main_focus();
         field::cache::register_object(kTitleWindow, self);
         field::cache::register_object(kTitleCommand, cmd);
-        auto focus = ui::menu_position(line, index, count);
-        prepend_title_brand(view, focus);
+        auto focus = take_title_brand(view);
+        append_title_part(focus, ui::menu_position(line, index, count));
         LOGF("[Title] Announcing initial title-menu focus after native input readiness");
         ffpr::say(focus, true);
     });
@@ -182,8 +205,8 @@ void d_InitializeExtra(void* self, const void* mi)
 // All six UpdateNone bodies inline SetEnableStartObject after fade/preload
 // readiness. Observe that native producer AFTER it activates view.startParent;
 // Indicator.Hide is too early and needlessly requires a later frame/scene cache.
-// Read one text candidate only while this native title phase is pending. Native
-// phase updates also own delayed renderer readiness, without a frame deadline.
+// Only the native press phase owns the intro screen's prompt, artwork and credit.
+// Native phase updates also own delayed renderer readiness, without a frame deadline.
 // FF5/FF6 own cinematic timing; no mod timer predicts when their prompt appears.
 bool g_press_prompt_armed = false;
 bool g_title_main_menu_shown = false;
@@ -196,24 +219,30 @@ void dismiss_press_prompt()
     g_prompt_controller = nullptr;
 }
 
-// Same native callback as activation when ready; no native pointer or work is
-// deferred to a worker. say() copies the one ready line into the speech queue.
+bool title_screen_pending()
+{
+    return g_press_prompt_armed || ((g_title_brand_pending || g_title_credit_pending) && !g_title_main_menu_shown);
+}
+
+// Read the live title presentation after the game has put up its press prompt.
+// Late artwork or legal text can follow as a continuation of that presentation.
 void speak_press_prompt_if_shown(void* ctrl)
 {
-    if (!g_press_prompt_armed || g_title_main_menu_shown || !ctrl ||
+    if (!title_screen_pending() || g_title_main_menu_shown || !ctrl ||
         ctrl != g_prompt_controller || !unity::alive(ctrl)) return;
     void* view = ref::rd<void*>(ctrl, fTitleView);
-    void* start_text = ref::rd<void*>(view, fTitleStartText);
-    auto raw = displayed::text(start_text);
-    if (text::is_blank(raw)) return;
-    g_press_prompt_armed = false;
-    LOGW(L"[Title] press prompt shown, text=", raw.c_str());
-    // Preserve the game's displayed wording first. This is mod guidance,
-    // requested by the user, only for games with native idle intro playback.
-    if (game::flags().title_idle_cinematic)
-        raw += L". " + T(L"Wait to watch the intro cinematic.");
-    prepend_title_brand(view, raw);
-    ffpr::say(raw, true);
+    const bool first = g_press_prompt_armed;
+    std::wstring prompt;
+    if (first) {
+        prompt = displayed::text(ref::rd<void*>(view, fTitleStartText));
+        if (text::is_blank(prompt)) return;
+        g_press_prompt_armed = false;
+        LOGW(L"[Title] press prompt shown, text=", prompt.c_str());
+    }
+    auto line = take_title_brand(view);
+    append_title_part(line, prompt);
+    append_title_part(line, take_title_credit(view));
+    if (!line.empty()) ffpr::say(line, first);
 }
 
 void arm_for_controller(void* ctrl)
@@ -252,7 +281,7 @@ void d_UpdateNone(void* self, const void* mi)
 {
     { timing::Scope native("Title UpdateNone",timing::Kind::Original);
       o_UpdateNone(self, mi); }
-    if (!g_press_prompt_armed || (g_prompt_controller && self != g_prompt_controller)) return;
+    if (!title_screen_pending() || (g_prompt_controller && self != g_prompt_controller)) return;
     hooks::guarded("Title.UpdateNone", [=] {
         if (!kTitleWindow.is(self)) return;
         if (!g_prompt_controller) arm_for_controller(self);
@@ -263,7 +292,7 @@ void d_UpdateNone(void* self, const void* mi)
 void d_UpdateShortcut(void* self, const void* mi)
 {
     o_UpdateShortcut(self, mi);
-    if (!g_press_prompt_armed || (g_prompt_controller && self != g_prompt_controller)) return;
+    if (!title_screen_pending() || (g_prompt_controller && self != g_prompt_controller)) return;
     hooks::guarded("Title.UpdateShortcut", [=] {
         if (!kTitleWindow.is(self)) return;
         if (!g_prompt_controller) arm_for_controller(self);
@@ -302,10 +331,29 @@ void d_TouchSetEnableMainMenu(void* self, bool is_enable, const void* mi)
 using SplashStep_t = bool (*)(void* self, const void* mi);
 SplashStep_t o_SplashStep;
 void* g_pending_splash = nullptr; // The active native presentation iterator, identity only.
+bool g_splash_text_read = false;
+bool g_splash_image_read = false;
+
+std::wstring splash_image_label(void* sprite)
+{
+    const auto name = unity::name(sprite);
+    if (name == L"UI_Common_TitleLogoImage01") return L"Square Enix";
+    if (name == L"UI_Common_TitleLogoImage03") return L"CRIWARE";
+    if (name == L"UI_Common_TitleLogoImage04" || name == L"UI_Common_TitleLogoImage05")
+        return L"Final Fantasy Pixel Remaster";
+    if (name == L"UI_Common_TitleLogoImage02")
+        return T(L"Notice for minors. Obtain permission from a parent or guardian before playing, and agree with them on how long to play.");
+    if (name == L"HomeConsole3840_2160white")
+        return T(L"Copyright notice. Unauthorized online distribution may lead to civil or criminal penalties. Knowingly downloading an illegal copy is also prohibited.");
+    return {};
+}
 
 bool d_SplashStep(void* self, const void* mi)
 {
-    if (self && fSplashState.get() >= 0 && ref::rd<int>(self, fSplashState) == 0) g_pending_splash = self;
+    if (self && fSplashState.get() >= 0 && ref::rd<int>(self, fSplashState) == 0) {
+        g_pending_splash = self;
+        g_splash_text_read = g_splash_image_read = false;
+    }
     const bool playing = o_SplashStep(self, mi);
     if (!self || self != g_pending_splash) return playing;
     if (!playing) {
@@ -316,10 +364,28 @@ bool d_SplashStep(void* self, const void* mi)
         // SplashController calls this iterator for one presentation at a time.
         // Its first step can yield before alpha becomes positive.
         void* presentation = ref::rd<void*>(self, fSplashPresentation);
-        auto line = displayed::text(ref::rd<void*>(presentation, fSplashText));
-        if (text::is_blank(line)) return;
-        g_pending_splash = nullptr;
-        ffpr::say(line, false);
+        std::wstring line;
+        if (!g_splash_image_read) {
+            void* image = ref::rd<void*>(presentation, fSplashImage);
+            if (void* sprite = displayed::image_sprite(image)) {
+                line = splash_image_label(sprite);
+                g_splash_image_read = true;
+            } else if (!image) {
+                g_splash_image_read = true;
+            }
+        }
+        if (!g_splash_text_read) {
+            void* label = ref::rd<void*>(presentation, fSplashText);
+            auto notice = displayed::text(label);
+            if (!text::is_blank(notice)) {
+                append_title_part(line, notice);
+                g_splash_text_read = true;
+            } else if (!label) {
+                g_splash_text_read = true;
+            }
+        }
+        if (g_splash_image_read && g_splash_text_read) g_pending_splash = nullptr;
+        if (!line.empty()) ffpr::say(line, false);
     });
     return playing;
 }
@@ -361,6 +427,7 @@ void arm_press_prompt()
 {
     // One scene-entry recovery lookup; the native activation event owns readiness.
     g_title_brand_pending = game::flags().title_idle_cinematic;
+    g_title_credit_pending = g_title_brand_pending;
     arm_for_controller(field::cache::get(kTitleWindow));
 }
 

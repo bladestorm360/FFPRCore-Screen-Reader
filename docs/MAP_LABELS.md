@@ -449,6 +449,33 @@ records ScenarioFlag2 101 after the cliff passage opens. Storyline then resumes 
 objective. This keeps the existing repeat check for physical falls and
 does not issue native inputs or write game state.
 
+### Deep cave chests and the switch
+
+The three chests that reported a trap loop all lie across the closed cliff
+passage. The native cliff initializer keeps its two colliders in place until
+the switch's scene records ScenarioFlag2 101. The navigation list and
+directions use the ordinary unreachable result for destinations across that
+passage while it is closed. After it opens, the native stairs connect to all
+three chests and the save point.
+
+The switch itself is on a different side of its cave from the outdoor entry.
+The switch only accepts interaction from the south. The pit drops the party
+from the entry ledge to the lower cave, where the normal west stairs lead
+up to the switch side.
+Once on the switch side, the party can approach the switch without another
+fall. Previous visits to that one pit and those stairs do not prevent them
+being used after the player backtracks. The lower cave chest can be reached
+by the same fall from the entry ledge, or by the normal stairs when the
+party is already on the switch side. The planned route retains its repeated
+trap check.
+
+The player's log reproduced all three blocked chest routes from Cave 1 and
+Cave 3. The retained native scripts identify the pit landing, the normal
+stairs, and the switch scene. The route fixture compares both switch states,
+the entrance ledge with falls disallowed, and the exact lower landing with
+prior traversal records. It verifies all seven chests using the native
+landings and the cave's actual interaction positions.
+
 The December 3 Steam FFV update uses source `17239f1` and `hid.dll` SHA-256
 `4d171f7403c4170eab6804bb346df26e845ffb66b5212d57353e599a8c0034f8`.
 The focused build verified 79 embedded resources and 9,374 native names.

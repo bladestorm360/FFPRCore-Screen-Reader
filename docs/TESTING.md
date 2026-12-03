@@ -2,8 +2,9 @@
 
 ## December 3 startup and Battle settings
 
-1. Cold-start FFV and FFVI. Expect the game name with “Press any button”
-   when the title logo is visible. Leave the prompt idle to start the intro.
+1. Cold-start FFV and FFVI. Expect each logo the game shows, followed by
+   the game title, “Press any button,” and the copyright line on the title
+   screen. Leave the prompt idle to start the intro.
 2. Skip the intro with one button press. Hold it briefly, then release it.
    Expect the selected option, usually Load Game with a save, when the
    menu becomes usable. A direction press should then move to the next
@@ -13,7 +14,19 @@
 4. With a fresh mod settings file, Enemy HP Display reads Hidden. An
    existing saved Enemy HP mode remains selected.
 
-Startup timing remains to be confirmed in gameplay.
+The player confirmed that FFV waits until the menu is usable after skipping
+the intro. The expanded cold-start narration still needs gameplay confirmation.
+
+## December 3 FFV Drakenvale chest approaches
+
+1. With the cliff passage closed, browse the deep cave chests. Expect the
+   ordinary unreachable result.
+2. Select the cave switch in Interactive Objects. Follow the route through
+   the entrance cave's pit and up the normal stairs from the lower cave.
+   Request directions again on the switch side. Expect a walk to the switch.
+3. Examine the switch and let the scene finish. Select the same chests again.
+   Expect directions through the newly opened cliff passage and into the
+   treasure cave by the normal stairs.
 
 ## V1.1 animation narration
 

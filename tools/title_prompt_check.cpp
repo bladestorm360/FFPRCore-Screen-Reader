@@ -21,6 +21,7 @@ struct Object {
     void* menu = nullptr;
     void* rows = nullptr;
     void* logo = nullptr;
+    void* credit = nullptr;
     bool released = false;
     int state = 0;
     std::wstring text;
@@ -28,6 +29,7 @@ struct Object {
 Object line{"Text"}, view{"TitleWindowView"}, command{"TitleMenuCommandController"}, title{"TitleWindowController"};
 Object menu{"GameObject"}, command_view{"TitleMenuCommandView"}, row{"TitleCommandContentView"}, row_text{"Text"};
 Object logo{"Image"}, logo_sprite{"Sprite"}, splash{"Iterator"}, splash_view{"SplashLogoView"}, splash_text{"Text"};
+Object credit{"Text"};
 Object other{"OtherWindow"};
 game::Flags flags;
 game::Id game_id = game::Id::FF5;
@@ -104,7 +106,8 @@ int32_t Field::get() {
     if (std::strcmp(name,"keyReleased")==0) return offsetof(fixture::Object,released);
     if (std::strcmp(name,"activeContents")==0) return offsetof(fixture::Object,rows);
     if (std::strcmp(name,"nameText")==0 || std::strcmp(name,"splashText")==0) return offsetof(fixture::Object,start);
-    if (std::strcmp(name,"logoImage")==0) return offsetof(fixture::Object,logo);
+    if (std::strcmp(name,"logoImage")==0 || std::strcmp(name,"image")==0) return offsetof(fixture::Object,logo);
+    if (std::strcmp(name,"copyrightText")==0) return offsetof(fixture::Object,credit);
     if (std::strcmp(name,"<>1__state")==0) return offsetof(fixture::Object,state);
     if (std::strcmp(name,"splashLogoView")==0) return offsetof(fixture::Object,view);
     return -1;
@@ -116,7 +119,7 @@ void* game_object(void* p) { return alive(p) ? p : nullptr; }
 bool active_in_hierarchy(void* p) { return alive(p) && static_cast<fixture::Object*>(p)->active; }
 int list_count(void* p) { return p == &fixture::row ? 4 : 0; }
 void* list_at(void* p, int i) { return i == 0 && p == &fixture::row ? p : nullptr; }
-std::wstring name(void* p) { return p == &fixture::logo_sprite ? L"TitleLogoImage_EN" : L""; }
+std::wstring name(void* p) { return p == &fixture::logo_sprite ? fixture::logo_sprite.text : L""; }
 }
 namespace ui {
 int cursor_index(void* p) { return p == &fixture::command ? 0 : -1; }
@@ -162,7 +165,7 @@ namespace settings { bool get_bool(const char*, bool def) { return def; } void s
 int main() {
     using namespace fixture;
     title.command=&command; title.view=&view; view.start=&line; command.cursor=&command;
-    line.text=L"Press any button";
+    line.text=L"Press any button"; logo_sprite.text=L"TitleLogoImage_EN";
     int failures=0;
     auto expect=[&](bool ok,const char* why) { if(!ok) { ++failures; std::printf("FAIL %s\n",why); } };
     flags.title_idle_cinematic=true; speech::init(); ffpr::dialogue::install();
@@ -180,7 +183,7 @@ int main() {
         drain();
         expect(output.size()==1 && output[0].interrupt && output[0].text.find("Press any button")==0,
             "actual speech ingress/adapter submit the prompt as one interrupting event");
-        expect(!output.empty() && (output[0].text.find("intro cinematic")!=std::string::npos)==(game>=5),"only FF5/FF6 append their existing intro instruction");
+        expect(!output.empty() && output[0].text=="Press any button","all six speak the native prompt without a cinematic instruction");
         expect(output[0].text.find("open the title menu")==std::string::npos && output[0].text.find("or press")==std::string::npos,"native press-any-button prompt has no redundant mod button clause");
         int reads=text_reads;
         for(int i=0;i<100;++i) call("UpdateNone");
@@ -214,7 +217,8 @@ int main() {
     expect(text_reads==reads && output.empty(),"unrelated owner cannot supply a title prompt");
     title.alive=false; call("UpdateNone"); drain(); expect(output.empty(),"destroyed owner cannot speak");
     title.alive=true; command.view=&command_view; command.rows=&row; command_view.menu=&menu;
-    view.menu=&menu; view.logo=&logo; row.start=&row_text; row_text.text=L"Load Game";
+    view.menu=&menu; view.logo=&logo; view.credit=&credit; row.start=&row_text; row_text.text=L"Load Game";
+    credit.text=L"Native copyright wording";
     for (const auto id : {game::Id::FF5, game::Id::FF6}) {
         game_id=id; flags.title_idle_cinematic=true; output.clear();
         scene_loaded(); logo.rendered=false; call("InitNone");
@@ -238,8 +242,14 @@ int main() {
         output.clear(); call("InitSelect"); call("InitializeOption"); call("UpdateSelect"); drain();
         expect(output.size()==1 && output[0].text=="Load Game", "leaving for Options cancels delayed main-menu speech");
         output.clear(); scene_loaded(); call("InitNone"); call("UpdateNone"); drain();
-        expect(output.size()==1 && output[0].text.starts_with(brand+". Press any button"),
-               "visible startup logo is spoken with the native press prompt");
+        expect(output.size()==1 && output[0].text==brand+". Press any button. Native copyright wording",
+               "rendered title logo, prompt and copyright are read once in order");
+        output.clear(); scene_loaded(); call("InitNone"); credit.rendered=false; logo.rendered=false;
+        call("UpdateNone"); drain();
+        expect(output.size()==1 && output[0].text=="Press any button", "the prompt is ready before optional artwork and credit");
+        output.clear(); credit.rendered=true; logo.rendered=true; call("UpdateNone"); call("UpdateNone"); drain();
+        expect(output.size()==1 && !output[0].interrupt && output[0].text==brand+". Native copyright wording",
+               "late visible logo and credit complete the same splash without repeating the prompt");
     }
     auto step=reinterpret_cast<bool (*)(void*, const void*)>(detours.at("MoveNext"));
     splash.view=&splash_view; splash_view.start=&splash_text; splash_text.text=L"Startup notice";
@@ -249,6 +259,21 @@ int main() {
     expect(output.size()==1 && output[0].text=="Startup notice", "one visible splash notice per native presentation");
     output.clear(); splash.state=0; splash_playing=false; step(&splash,nullptr); drain();
     expect(output.empty(), "completed or skipped splash does not speak");
+    splash_view.start=nullptr; splash_view.logo=&logo; splash_playing=true;
+    for (const auto& branding : std::vector<std::pair<const wchar_t*, const char*>>{
+            {L"UI_Common_TitleLogoImage01","Square Enix"},
+            {L"UI_Common_TitleLogoImage04","Final Fantasy Pixel Remaster"},
+            {L"UI_Common_TitleLogoImage05","Final Fantasy Pixel Remaster"},
+            {L"UI_Common_TitleLogoImage03","CRIWARE"}}) {
+        output.clear(); splash.state=0; logo_sprite.text=branding.first; logo.rendered=false;
+        step(&splash,nullptr); drain();
+        expect(output.empty(), "an undrawn logo cannot announce");
+        logo.rendered=true; step(&splash,nullptr); step(&splash,nullptr); drain();
+        expect(output.size()==1 && output[0].text==branding.second,
+               "each actual native logo is announced once in its presentation");
+    }
+    output.clear(); splash.state=0; logo_sprite.text=L"UnrecognizedImage"; step(&splash,nullptr); drain();
+    expect(output.empty(), "recognition stays scoped to reviewed startup images");
     std::printf("Title prompt: all-six native event/visibility/phase cancellation and actual worker/adapter; worst fake-native capture %.3f us; %d failures\n",worst_capture_us,failures);
     speech::shutdown();
     return failures?1:0;

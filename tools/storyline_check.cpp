@@ -1869,6 +1869,156 @@ void verify_ff5_drakenvale()
         std::printf("FFV Drakenvale: %d -> %d, next %d, %d steps, %ls / %ls\n", leg.map, leg.target,
                     plan.path.next_map_id, plan.path.step_count, plan.path.error.c_str(), plan.path.reason.c_str());
     }
+
+    // The four chests on the near side remain reachable with the passage
+    // closed, including the lower cave's chest beside the fall landing.
+    const struct {
+        int map;
+        baked_route::Cell chest, arrival;
+    } early_chests[] = {
+        {331, {1,6,6}, {1,3,6}},
+        {334, {1,15,20}, {1,7,8}},
+        {337, {1,52,21}, {1,50,11}},
+        {339, {1,8,9}, {1,7,8}},
+    };
+    for (const auto& entry : early_chests) {
+        const auto* room = baked::submap_by_map_id(entry.map);
+        const auto* chest = room ? baked_nav::baked_by_entity_id(baked::grids(*room), entry.map == 337 ? 17 : 7,
+                                                                 baked::ObjType::TreasureBox, entry.chest) : nullptr;
+        check(chest && chest->tx == entry.chest.x && chest->ty == entry.chest.y,
+              "each of the four near-side chests has its exact native identity");
+        if (!chest) continue;
+        flags.scenario[357] = 0;
+        baked_nav::MapGoal goal{entry.map, entry.chest, true, {}, 0, chest->entity_id(), baked::object_identifier(*chest)};
+        goal.object_type = static_cast<int>(chest->type);
+        flags.current_map_id = 331;
+        const auto first = exdeath_routes::route(331, {1,3,6}, flags, goal, TargetKind::Interact);
+        check(first.path.success && !first.path.trap_repeat_blocked && first.path.required_trap == (entry.map == 339),
+              "from Cave 1 every near-side chest is reachable and only the lower-cave route needs a fall");
+        flags.current_map_id = entry.map;
+        const auto final = exdeath_routes::route(entry.map, entry.arrival, flags, goal, TargetKind::Interact);
+        check(final.path.success && final.path.next_map_id == 0 && !final.path.required_trap,
+              "from each native landing the near-side chest can be reached by walking");
+    }
+
+    // Verify the other three chests at the actual positions in the gameplay log.
+    const auto* deep_cave = baked::submap_by_map_id(340);
+    if (deep_cave) {
+        flags.current_map_id = 331;
+        int chests = 0;
+        for (const auto& chest : baked::grids(*deep_cave).objects) {
+            if (chest.type != baked::ObjType::TreasureBox) continue;
+            ++chests;
+            baked_nav::MapGoal goal{340, {chest.layer,chest.tx,chest.ty}, true, {}, 0, chest.entity_id(),
+                                    baked::object_identifier(chest)};
+            goal.object_type = static_cast<int>(baked::ObjType::TreasureBox);
+            for (const int opened : {0, 1}) {
+                flags.scenario[357] = opened;
+                const auto route = exdeath_routes::route(331, {1,3,6}, flags, goal, TargetKind::Interact);
+                if (opened)
+                    check(route.path.success && !route.path.required_trap && route.path.next_map_id == 330,
+                          "the open passage gives all three Drakenvale chests an ordinary route from Cave 1");
+                else
+                    check(!route.path.success && !route.path.trap_repeat_blocked && route.path.reason.empty() &&
+                          !route.pending.valid && route.path.error == L"No path found",
+                          "the closed passage gives the usual unreachable result for each deep chest");
+                std::printf("FFV Drakenvale chest %d at %d,%d switch %d: next %d, %ls\n", chest.entity_id(),
+                            chest.tx, chest.ty, opened, route.path.next_map_id, route.path.reason.c_str());
+            }
+
+            flags.scenario[357] = 1;
+            flags.current_map_id = 338;
+            const auto reopened = exdeath_routes::route(338, {1,11,6}, flags, goal, TargetKind::Interact);
+            check(reopened.path.success && reopened.path.next_map_id == 337 &&
+                  reopened.active && !reopened.active->key_approach,
+                  "the cave switch receipt resumes the chest route through the opened cliff");
+            flags.current_map_id = 337;
+            const auto cliff = exdeath_routes::route(337, {1,46,25}, flags, goal, TargetKind::Interact);
+            check(cliff.path.success && cliff.path.next_map_id == 340 && !cliff.path.required_trap,
+                  "the opened cliff uses the normal treasure cave stairs without a fall");
+            flags.current_map_id = 340;
+            const auto final = exdeath_routes::route(340, {1,14,4}, flags, goal, TargetKind::Interact);
+            check(final.path.success && final.path.next_map_id == 0 && !final.path.required_trap,
+                  "the native cave arrival can walk up to and face every deep chest");
+            flags.current_map_id = 331;
+        }
+        check(chests == 3, "all three deep cave chests are present in the real map");
+    }
+    using namespace baked_nav;
+    const auto* switch_room = baked::submap_by_map_id(338);
+    if (switch_room) {
+        const Cell switch_cell{1,11,6};
+        const auto* control = baked_by_entity_id(baked::grids(*switch_room), 6, baked::ObjType::Entity, switch_cell);
+        check(control != nullptr, "Drakenvale switch is a real native object");
+        if (control) {
+            MapGoal goal{338, switch_cell, true, {}, 0, 6, baked::object_identifier(*control)};
+            goal.object_type = static_cast<int>(control->type);
+            baked_route::Request movement;
+            movement.submap = switch_room;
+            goal.cells = baked_route::goals_for(movement, switch_cell, baked_route::GoalKind::Interact, control).cells;
+            check(goal.cells == std::vector<Cell>{{1,11,7}},
+                  "the switch accepts interaction only from its native south side");
+            const auto* lower = baked::submap_by_map_id(339);
+            const Cell chest_cell{1,8,9};
+            const auto* lower_chest = lower ? baked_by_entity_id(baked::grids(*lower), 7, baked::ObjType::TreasureBox, chest_cell) : nullptr;
+            flags.scenario[357] = 0;
+            for (const auto& [room, at] :
+                {std::pair{338, Cell{1,4,6}}, std::pair{339, Cell{1,7,8}}}) {
+                flags.current_map_id = room;
+                RouteSnapshot snapshot(map_state::Resolver(flags, fixture::records));
+                snapshot.submap = baked::submap_by_map_id(room);
+                snapshot.map_id = room;
+                snapshot.layer = at.layer;
+                snapshot.position = world_of_cell(*snapshot.submap, at);
+                snapshot.goal = goal;
+                snapshot.kind = TargetKind::Interact;
+                snapshot.vehicle = {true, 1, baked::transport(1)->type, {}};
+                // Simulate returning to the source component after following
+                // these exact legs once, with the same switch still selected.
+                snapshot.pending.valid = true;
+                snapshot.pending.goal = goal;
+                snapshot.pending.completed_traps.push_back({338,7,339,13,4,{1,13,4},{1,7,8},true});
+                snapshot.pending.completed_transitions.push_back({339,1,338,2,8,{1,2,8},{1,11,8},true});
+                for (const auto& object : baked::grids(*snapshot.submap).objects) {
+                    if (!baked_route::step_event(object) || !snapshot.state.active(*snapshot.submap, object)) continue;
+                    NativeObstacle obstacle;
+                    obstacle.id = object.entity_id(); obstacle.type = int(object.type);
+                    obstacle.raw_name = baked::object_identifier(object);
+                    obstacle.cell = {object.layer,object.tx,object.ty};
+                    obstacle.trigger = true;
+                    snapshot.obstacles.push_back(std::move(obstacle));
+                }
+                SnapshotScope scope(snapshot);
+                const auto no_fall = find_across(nullptr, nullptr, goal, true, false);
+                const auto route = find_across(nullptr, nullptr, goal, true, true);
+                if (room == 338) {
+                    check(!no_fall.found, "no route to the switch exists without the fall from its entrance ledge");
+                    check(route.found && route.trap_leg && route.trap_entity == 7 && route.trap_x == 13 &&
+                          route.trap_y == 4 && route.next_map_id == 339 && route.trap_arrival == Cell{1,7,8},
+                          "the switch still uses the single intended fall after returning to the entrance ledge");
+                    if (lower_chest) {
+                        MapGoal chest_goal{339, chest_cell, true, {}, 0, 7, baked::object_identifier(*lower_chest)};
+                        chest_goal.object_type = static_cast<int>(lower_chest->type);
+                        movement.submap = lower;
+                        chest_goal.cells = baked_route::goals_for(movement, chest_cell, baked_route::GoalKind::Interact, lower_chest).cells;
+                        snapshot.pending.goal = chest_goal;
+                        const auto drop = find_across(nullptr, nullptr, chest_goal, true, true);
+                        check(drop.found && drop.trap_leg && drop.trap_entity == 7 && drop.trap_x == 13 &&
+                              drop.trap_y == 4 && drop.next_map_id == 339 && drop.trap_arrival == Cell{1,7,8},
+                              "the lower chest remains reachable after backtracking across a previously used fall");
+                        snapshot.position = world_of_cell(*snapshot.submap, {1,11,8});
+                        const auto stairs = find_across(nullptr, nullptr, chest_goal, true, false);
+                        check(stairs.found && !stairs.trap_leg && stairs.trap_entity == 3 && stairs.next_map_id == 339,
+                              "the lower chest uses normal stairs when the party is already on the switch side");
+                    }
+                } else {
+                    check(no_fall.found && route.found && !route.trap_leg && route.trap_entity == 1 &&
+                          route.next_map_id == 338 && route.trap_arrival == Cell{1,11,8},
+                          "from the fall landing, the normal stairs reach the switch side even after earlier use");
+                }
+            }
+        }
+    }
     receipts[357] = 1;
     flags.scenario[357] = 1;
     const auto opened = ff5_stage(receipts).objective;

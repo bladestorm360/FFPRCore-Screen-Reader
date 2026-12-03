@@ -10,20 +10,33 @@ a new command. Both conditions and the two active menu containers must agree bef
 the mod reads the selected row's rendered label. The title phase owns the pending
 announcement and cancels it if the menu closes or switches to Options or Extras.
 
-The splash presenter can read its own visible text once per native presentation.
-The title window reads the game name when its shipped title sprite is visible and
-includes it with the press prompt, or with initial focus when the player skips
-straight to the menu. The title asset bundles in both games contain
-`TitleLogoImage`, `TitleLogoImage_EN` and `TitleLogoImage_ZH-CH`. The splash and
-title hooks use one native owner and its displayed controls. They copy text into
-the existing speech queue and stop reading after publication or phase exit.
+The game's splash presenter reads Square Enix, Final Fantasy Pixel Remaster and
+CRIWARE when their own sprites are visible. Its two image-based notices are
+available in all 12 mod languages when the game shows them. The shared splash
+prefab, its ordered logo slots and the matching textures in both installs
+establish the mapping. The game controls which screens appear and when they
+can be skipped. View or language changes do not change the logo order.
+
+The title window reads the title logo, the native press prompt and the
+copyright line from the title view. The logo and copyright are spoken once
+per title scene and can follow the prompt if their renderer becomes ready
+later. The game name can accompany initial menu focus when the press screen
+is skipped. The artwork remains undescribed. The game controls its cinematic
+and the mod speaks the native press prompt without extra instructions.
+
+The title asset bundles contain `TitleLogoImage`, `TitleLogoImage_EN` and
+`TitleLogoImage_ZH-CH`. In both title prefabs the copyright field points to a
+separate text component below the logo and prompt. The native view supplies
+the copyright wording in the game's language. The observers read only their
+native presentation owner and copy text to the existing speech queue.
 
 The local exact-binary method and bundle receipts are in
 `../tools/ff5_ff6_title_20261203` relative to the Core checkout. The focused test
 uses the title callbacks and speech queue with simulated visibility, held input,
-fade completion, skipping and submenu changes. Cold startup and cinematic skip
-still require gameplay confirmation. The managed splash observer covers visible
-splash text and the title logo observer covers the game's title artwork.
+fade completion, skipping and submenu changes. The player confirmed the FF5
+cinematic skip fix. The expanded logo and copyright sequence still needs
+gameplay confirmation. The splash observer starts at the game's first managed
+presentation.
 
 ## Current timing and hook-installation follow-up, October 13
 
