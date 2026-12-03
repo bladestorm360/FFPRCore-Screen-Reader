@@ -8,7 +8,7 @@ is retained externally in `tools/dialogue_sprite_audit_20261203`.
 
 | Game | Authorized scope and current milestone |
 | --- | --- |
-| I | Active. The opening through Nerrick's canal objective passes offline, including the actual voyage to Marsh Cave and the available clues. Next is the Cavern of Earth. |
+| I | Active. The opening through the Canoe award passes offline, including the voyages, the available clues, the Earth Crystal, and the route from Lich to Crescent Lake. Next are the Fire Crystal and the airship. |
 | II | Queued after I. |
 | III | Queued after II. |
 | IV | Queued after III. |
@@ -58,3 +58,13 @@ and bounded analysis are retained outside Git in
 `tools/ff1_storyline_audit_20261203`.
 The FF1 directory is absent from the configured Steam library, so FF1
 installation is pending. The offline campaign audit can continue.
+
+## Final Fantasy I from the canal to the Canoe
+
+The replay uses the Dwarf Cave placement after Nerrick's canal scene. It
+follows the moving ship location and verifies the Vampire, Star Ruby,
+Giant, Sadda, stone slab, and Lich contacts from their preceding quest
+states. From the restored Earth Crystal, the native return lands at
+Overworld (58,180), and the route goes on to the Canoe sage. The cumulative
+check passes 91 production legs with zero unresolved contacts and zero
+worker-native calls. The report is in the opening replay evidence directory.

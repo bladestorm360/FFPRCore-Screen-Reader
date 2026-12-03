@@ -41,6 +41,8 @@ map_state::Flags scene_state(const Ff1Receipts& receipts, const baked::Submap& r
     flags.treasure[247] = receipts[12];
     flags.treasure[248] = receipts[13];
     flags.treasure[505] = receipts[14];
+    flags.treasure[508] = receipts[17];
+    flags.treasure[253] = receipts[19];
     flags.current_map_id = room.first_map_id;
     const auto* map = fixture::records.get(baked::str(room.name));
     const auto* area = map ? map->get(L"area_id") : nullptr;
@@ -139,7 +141,7 @@ std::optional<Arrival> leave_pravoka(const Ff1Receipts& receipts, Arrival after_
     return Arrival{world->first_map_id, {1,landing->tx,landing->ty}};
 }
 
-void audit_to_canal(Ff1Receipts receipts, RouteArrival after_crown)
+void audit_to_canoe(Ff1Receipts receipts, RouteArrival after_crown)
 {
     // The chest victory continuation opens the chest and grants the Crown
     // while the party stays on the verified interaction side.
@@ -149,11 +151,15 @@ void audit_to_canal(Ff1Receipts receipts, RouteArrival after_crown)
         std::pair{ObjectiveId::BringCrown, 11}, std::pair{ObjectiveId::MeetMatoya, 8},
         std::pair{ObjectiveId::ReturnEye, 12}, std::pair{ObjectiveId::WakePrince, 13},
         std::pair{ObjectiveId::GetPowder, 14}, std::pair{ObjectiveId::OpenCanal, 15},
+        std::pair{ObjectiveId::Vampire, 16}, std::pair{ObjectiveId::StarRuby, 17},
+        std::pair{ObjectiveId::GiveRuby, 18}, std::pair{ObjectiveId::EarthRod, 19},
+        std::pair{ObjectiveId::EarthSlab, 20}, std::pair{ObjectiveId::Lich, 21},
+        std::pair{ObjectiveId::Canoe, 22},
     };
     for (const auto& [expected, completion] : steps) {
         const auto stage = ff1_stage(receipts, current.party.map);
         const bool matches = stage.objective && stage.objective->id == expected;
-        exdeath_routes::check(matches, "the preceding native receipt selects the next objective through the canal");
+        exdeath_routes::check(matches, "the preceding native receipt selects the next objective through the canoe award");
         if (!matches) return;
         if (stage.advice)
             exdeath_routes::check(replay(receipts, current.party, *stage.advice, current.ship).has_value(),
@@ -164,6 +170,9 @@ void audit_to_canal(Ff1Receipts receipts, RouteArrival after_crown)
         current = *arrival;
         receipts[completion] = 1;
         if (completion == 11) current.party = {33, {0,25,15}}; // Astos victory sets the party here.
+        if (completion == 15) current.party = {21, {2,25,53}}; // The canal scene returns the party to the cave.
+        if (completion == 18) ++current.party.cell.x; // The successful handover backs the party one tile east.
+        if (completion == 21) current.party = {80, {0,13,29}}; // The restored crystal scene walks one tile north.
     }
 }
 
@@ -210,7 +219,7 @@ void audit_opening()
             const auto crown = crown_selected ? replay(receipts, *world, *stage.objective, ship, true) : std::nullopt;
             exdeath_routes::check(crown.has_value(),
                                   "the party boards Bikke's ship and reaches the Crown chest in Marsh Cave");
-            if (crown) audit_to_canal(receipts, *crown);
+            if (crown) audit_to_canoe(receipts, *crown);
         }
     }
 }
@@ -232,7 +241,7 @@ int main()
     std::thread worker(audit_opening);
     worker.join();
     const int failures = exdeath_routes::failures;
-    std::printf("FFI opening through the canal: %d checks, %d production legs, %d unresolved, %d worker-native calls\n",
+    std::printf("FFI opening through the canoe award: %d checks, %d production legs, %d unresolved, %d worker-native calls\n",
                 exdeath_routes::assertions, exdeath_routes::legs, failures, fixture::wrong_owner.load());
     return failures || fixture::wrong_owner ? 3 : 0;
 }
