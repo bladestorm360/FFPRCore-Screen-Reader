@@ -832,6 +832,7 @@ int main() {
         // the underworld/airship action pads. Geometry/reachability is separately
         // checked by actual owned planner fixtures, never this host's route stub.
         std::ifstream input("../tools/world_event_capture_20261029/inventory.json",std::ios::binary);
+        if (!input) input.open("../../tools/world_event_capture_20261029/inventory.json",std::ios::binary);
         std::string inventory{std::istreambuf_iterator<char>(input),{}};json::Value facts;
         expect(json::parse(inventory,facts),"IV/V/VI exact world-event inventory is available");
         int scripted=0;
