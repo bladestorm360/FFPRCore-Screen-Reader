@@ -145,8 +145,108 @@ bool walk_story(const Journey& journey)
     return false;
 }
 
+void audit_surgate_contacts()
+{
+    using baked_nav::MapGoal;
+    using baked_route::Cell;
+    const auto* exterior = baked::submap_by_map_id(153);
+    const auto* library = baked::submap_by_map_id(160);
+    if (!exterior || !library) { check(false, "Surgate exterior and library exist"); return; }
+    auto flags = exdeath_routes::flags(153, 0, 0);
+    flags.scenario[105] = 1;
+    flags.current_area_id = 52;
+    const auto exact = [](const baked::Submap& room, baked::ObjType type, int id) -> const baked::Object* {
+        const auto& objects = baked::grids(room).objects;
+        const auto at = std::find_if(objects.begin(), objects.end(), [&](const auto& actor) {
+            return actor.type == type && actor.entity_id() == id;
+        });
+        return at == objects.end() ? nullptr : &*at;
+    };
+    const auto goal_at = [](int map, const baked::Object& actor, Cell cell, bool examine) {
+        MapGoal goal;
+        goal.map_id = map;
+        goal.cell = cell;
+        goal.entity_id = actor.entity_id();
+        goal.raw_name = baked::object_identifier(actor);
+        goal.object_type = int(actor.type);
+        goal.examine = examine;
+        return goal;
+    };
+    const auto end_at = [](const Planned& route) -> std::optional<Cell> {
+        if (!route.path.success || route.path.next_map_id || route.path.walk_phases.empty() ||
+            route.path.walk_phases.back().cells.empty()) return {};
+        return route.path.walk_phases.back().cells.back();
+    };
+    const auto adjacent = [](std::optional<Cell> end, Cell target) {
+        return end && end->layer == target.layer && std::abs(end->x - target.x) + std::abs(end->y - target.y) == 1;
+    };
+    for (const auto& [id, start] : std::array{std::pair{61, Cell{1,24,35}}, std::pair{201, Cell{1,24,39}}}) {
+        const auto* gate = exact(*exterior, baked::ObjType::Event, id);
+        check(gate && baked_route::step_event(*gate), "Surgate gate uses a native walk trigger");
+        if (!gate) continue;
+        const Cell target{gate->layer, gate->tx, gate->ty};
+        const auto route = exdeath_routes::route(153, start, flags, goal_at(153, *gate, target, false), TargetKind::Spot);
+        std::printf("Surgate gate %d steps %d: %ls / %ls\n", id, route.path.step_count, route.path.reason.c_str(), route.path.error.c_str());
+        check(end_at(route) == target, "Surgate gate route steps on its actual trigger");
+    }
+    if (const auto* soldier = exact(*exterior, baked::ObjType::NPC, 20)) {
+        const Cell target{soldier->layer, soldier->tx, soldier->ty};
+        const auto route = exdeath_routes::route(153, {1,24,39}, flags, goal_at(153, *soldier, target, true), TargetKind::Interact);
+        check(adjacent(end_at(route), target), "Surgate Soldier can be reached at his native talk position");
+    } else check(false, "Surgate Soldier retains his native NPC identity");
+
+    flags.scenario[520] = 1; // Either gate trigger or the soldier opens it.
+    auto library_flags = flags;
+    library_flags.current_map_id = 160;
+    const auto* sealed = exact(*library, baked::ObjType::Entity, 64);
+    const auto* opened = exact(*library, baked::ObjType::Entity, 67);
+    if (!sealed || !opened) { check(false, "Surgate barrel native variants exist"); return; }
+    const Cell sealed_cell{sealed->layer, sealed->tx, sealed->ty}, opened_cell{1,31,4};
+    map_state::Resolver before(library_flags, fixture::records);
+    check(before.active(*library, *sealed) && !before.active(*library, *opened),
+          "unopened barrel is active and the off-map opened copy is absent");
+
+    const auto exterior_route = exdeath_routes::route(153, {1,31,18}, flags,
+        goal_at(160, *sealed, sealed_cell, true), TargetKind::Interact);
+    const auto link = exterior_route.pending.incoming_transition;
+    const auto* library_entry = baked_nav::point_in(*library, 5, before);
+    if (link) std::printf("Surgate exterior arrival %d/L%d,%d,%d\n", link->destination, link->arrival.layer, link->arrival.x, link->arrival.y);
+    check(exterior_route.path.success && link && link->destination == 160 && library_entry &&
+          link->arrival == Cell{library_entry->layer,library_entry->tx,library_entry->ty},
+          "Surgate exterior reaches the actual library entrance");
+    if (!link || link->destination != 160) return;
+    const auto to_sealed = exdeath_routes::route(160, link->arrival, library_flags,
+        goal_at(160, *sealed, sealed_cell, true), TargetKind::Interact);
+    if (const auto end = end_at(to_sealed))
+        std::printf("Surgate unopened barrel end L%d,%d,%d target L%d,%d,%d facing %d\n",
+                    end->layer,end->x,end->y,sealed_cell.layer,sealed_cell.x,sealed_cell.y,
+                    to_sealed.path.walk_phases.back().arrival_direction);
+    check(adjacent(end_at(to_sealed), sealed_cell), "library entrance reaches the unopened barrel's interaction");
+
+    // The native initializer restores the swapped barrel on a later visit only
+    // after the three books have been returned. Earlier, the live scene owns it.
+    for (int receipt : {432, 521, 522, 523}) library_flags.scenario[receipt] = 1;
+    map_state::Resolver after(library_flags, fixture::records);
+    const auto shown = after.effective(*library, *opened);
+    check(!after.active(*library, *sealed) && after.active(*library, *opened) &&
+          Cell{shown.layer,shown.tx,shown.ty} == opened_cell, "barrel receipt replaces the original with the opened copy at its native placement");
+    auto returning_flags = library_flags;
+    returning_flags.current_map_id = 153;
+    const auto remote_opened = exdeath_routes::route(153, {1,31,18}, returning_flags,
+        goal_at(160, *opened, opened_cell, true), TargetKind::Interact);
+    check(remote_opened.path.success && remote_opened.pending.incoming_transition &&
+          remote_opened.pending.incoming_transition->destination == 160,
+          "the projected opened barrel remains a valid destination from the exterior");
+    const auto to_opened = exdeath_routes::route(160, link->arrival, library_flags,
+        goal_at(160, *opened, opened_cell, true), TargetKind::Interact);
+    check(adjacent(end_at(to_opened), opened_cell), "library entrance reaches the opened barrel's interaction");
+    std::printf("Surgate library barrel, sealed steps %d, opened steps %d\n",
+                to_sealed.path.step_count, to_opened.path.step_count);
+}
+
 void audit_following_bal(int receipt)
 {
+    if (receipt == 0) audit_surgate_contacts();
     // Start after the listed native event/continuation. The router supplies
     // each intermediate arrival, including the exact layer and local exits.
     const Journey chapter[] = {

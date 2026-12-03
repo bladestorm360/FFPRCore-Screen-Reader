@@ -22,6 +22,8 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FFPR = os.path.dirname(ROOT)
+if os.path.basename(FFPR).lower() == "worktrees":
+    FFPR = os.path.dirname(FFPR)
 DUMPS = {
     "ff1": os.path.join(FFPR, "ff1", "dump.cs"),
     "ff2": os.path.join(FFPR, "ff2", "dump.cs"),

@@ -377,9 +377,10 @@ original walk triggers and native actions.
 
 The library’s opened-barrel actor is staged outside the room. The first
 inspection replaces the original barrel with that actor at Ground 31,4.
-Local browsing uses its real position, and remote browsing uses the
-opening receipt and verified placement. The original barrel remains
-available before the inspection.
+Local browsing uses its live position. Remote browsing applies the native
+room initializer, including its library-story branch, and includes the
+opened actor only when that initializer places it in the room. The original
+barrel remains available before the inspection.
 
 | id | sub-map | label | evidence |
 |---|---|---|---|
