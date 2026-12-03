@@ -27,6 +27,20 @@
     "th": "เปลวไฟขวางทาง",
     "pt": "Passagem bloqueada pelas chamas"
   },
+  "Finish the library book puzzle to open the passage": {
+    "en": "Finish the library book puzzle to open the passage",
+    "ja": "図書館の本の謎を解いて通路を開ける",
+    "fr": "Résolvez l’énigme des livres de la bibliothèque pour ouvrir le passage",
+    "it": "Risolvi l’enigma dei libri della biblioteca per aprire il passaggio",
+    "de": "Löse das Bücherrätsel in der Bibliothek, um den Durchgang zu öffnen",
+    "es": "Resuelve el puzle de los libros de la biblioteca para abrir el paso",
+    "ko": "도서관의 책 퍼즐을 풀어 통로 열기",
+    "zhc": "解开图书馆的书本谜题，打开通道",
+    "zht": "解開圖書館的書本謎題，打開通道",
+    "ru": "Решите загадку с книгами в библиотеке, чтобы открыть проход",
+    "th": "แก้ปริศนาหนังสือในห้องสมุดเพื่อเปิดทางผ่าน",
+    "pt": "Resolva o enigma dos livros da biblioteca para abrir a passagem"
+  },
   "Approach the Tycoon meteorite": {
     "en": "Approach the Tycoon meteorite",
     "ja": "タイクーンの隕石に近づく",

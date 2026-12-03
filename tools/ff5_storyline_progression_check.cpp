@@ -331,8 +331,12 @@ void audit_surgate_contacts()
     check(before.active(*library, *sealed) && !before.active(*library, *opened),
           "unopened barrel is active and the off-map opened copy is absent");
 
-    const auto exterior_route = exdeath_routes::route(153, {1,31,18}, flags,
-        goal_at(160, *sealed, sealed_cell, true), TargetKind::Interact);
+    const auto barrel_goal = goal_at(160, *sealed, sealed_cell, true);
+    constexpr auto prerequisite = L"Defeat Exdeath in his castle";
+    auto exterior_flags = flags;
+    exterior_flags.scenario[125] = 1;
+    const auto exterior_route = exdeath_routes::route(153, {1,31,18}, exterior_flags,
+        barrel_goal, TargetKind::Interact);
     const auto link = exterior_route.pending.incoming_transition;
     const auto* library_entry = baked_nav::point_in(*library, 5, before);
     if (link) std::printf("Surgate exterior arrival %d/L%d,%d,%d\n", link->destination, link->arrival.layer, link->arrival.x, link->arrival.y);
@@ -340,13 +344,12 @@ void audit_surgate_contacts()
           link->arrival == Cell{library_entry->layer,library_entry->tx,library_entry->ty},
           "Surgate exterior reaches the actual library entrance");
     if (!link || link->destination != 160) return;
-    const auto blocked = exdeath_routes::route(160, link->arrival, library_flags,
-        goal_at(160, *sealed, sealed_cell, true), TargetKind::Interact);
+    const auto blocked = exdeath_routes::route(160, link->arrival, library_flags, barrel_goal, TargetKind::Interact);
     // The stationary elder stands in the only access to the alcove until
     // the Castle Exdeath receipt retires his native entity group.
     const auto* elder = exact(*library, baked::ObjType::NPC, 34);
-    check(elder && before.active(*library, *elder) && blocked.path.npc_approach &&
-          adjacent(end_at(blocked), Cell{1,29,6}), "the early barrel route stops by the actual blocking elder");
+    check(elder && before.active(*library, *elder) && !blocked.path.success && blocked.path.reason == prerequisite,
+          "the east entrance reports the story prerequisite while the elder occupies the passage");
     library_flags.scenario[125] = 1;
     map_state::Resolver later(library_flags, fixture::records);
     check(elder && !later.active(*library, *elder), "the later native story state clears the elder's alcove");
@@ -373,6 +376,102 @@ void audit_surgate_contacts()
     check(adjacent(end_at(to_opened), opened_cell), "library entrance reaches the opened barrel's interaction");
     std::printf("Surgate library barrel, sealed steps %d, opened steps %d\n",
                 to_sealed.path.step_count, to_opened.path.step_count);
+
+    // The lower staircase in the owner log lands in a different section
+    // from the courtyard entrance tested above. Preserve that native arrival.
+    const Cell lower_arrival{1,12,16};
+    const Cell corridor_approach{1,9,17};
+    const auto* corridor = baked::submap_by_map_id(159);
+    const auto* lower_stair = corridor ? exact(*corridor, baked::ObjType::GotoMap, 4) : nullptr;
+    if (!lower_stair) { check(false, "the lower staircase has its native route contact"); return; }
+    const auto downstairs = exdeath_routes::route(159, corridor_approach, flags,
+        goal_at(159, *lower_stair, {lower_stair->layer, lower_stair->tx, lower_stair->ty}, false), TargetKind::Transition);
+    const auto* lower_point = baked_nav::point_in(*library, lower_stair->b, before);
+    check(downstairs.path.success && end_at(downstairs) == Cell{1,9,18} && lower_stair->a == 160 &&
+          lower_point && lower_arrival == Cell{lower_point->layer, lower_point->tx, lower_point->ty},
+          "walking onto the exact lower staircase supplies the reported arrival tile");
+    auto early = flags;
+    early.current_map_id = 160;
+    const auto too_early = exdeath_routes::route(160, lower_arrival, early, barrel_goal, TargetKind::Interact);
+    std::printf("Surgate lower arrival before Castle Exdeath: %d steps, map %d | %ls %ls\n",
+                too_early.path.step_count, too_early.path.next_map_id, too_early.path.reason.c_str(), too_early.path.error.c_str());
+    check(!too_early.path.success && too_early.path.reason == prerequisite,
+          "the lower library arrival explains the native elder prerequisite");
+    const auto browse_at = [&](int map, Cell cell, map_state::Flags state) {
+        state.current_map_id = map;
+        baked_nav::RouteSnapshot snapshot(map_state::Resolver(state, fixture::records));
+        snapshot.map_id = map;
+        snapshot.submap = baked::submap_by_map_id(map);
+        snapshot.position = baked_nav::world_of_cell(*snapshot.submap, cell);
+        snapshot.layer = cell.layer;
+        snapshot.vehicle = {true, 1, baked::transport(1)->type, {}};
+        snapshot.locale = L"en";
+        snapshot.goal = barrel_goal;
+        snapshot.goal.object_type = -1;
+        snapshot.goal.examine = false;
+        snapshot.kind = TargetKind::Interact;
+        if (map == 160) {
+            // Browsing consumes the same live wall and far-side trigger as
+            // directions. An empty observation opens the passage in this test.
+            for (const auto& [type, id] : std::array{std::pair{baked::ObjType::Entity, 58},
+                                                   std::pair{baked::ObjType::Event, 59}}) {
+                const auto* actor = exact(*library, type, id);
+                if (!actor || !snapshot.state.active(*library, *actor, true)) continue;
+                baked_nav::NativeObstacle observed;
+                observed.id = id;
+                observed.type = int(type);
+                observed.collision = actor->a;
+                observed.cell = {actor->layer, actor->tx, actor->ty};
+                observed.raw_name = baked::object_identifier(*actor);
+                observed.trigger = baked_route::step_event(*actor);
+                snapshot.obstacles.push_back(std::move(observed));
+            }
+        }
+        return baked_nav::plan_browse_snapshot(snapshot).route;
+    };
+    auto after_elder = early;
+    after_elder.scenario[125] = 1;
+    constexpr auto book_prerequisite = L"Finish the library book puzzle to open the passage";
+    for (const auto& [map, cell] : std::array{std::pair{160, lower_arrival}, std::pair{159, corridor_approach}}) {
+        const auto browse = browse_at(map, cell, early);
+        check(!browse.direct && !browse.via_map_id && browse.reason == prerequisite,
+              "barrel browsing names the prerequisite from both sides of the lower staircase");
+        after_elder.current_map_id = map;
+        const auto shelf_route = exdeath_routes::route(map, cell, after_elder, barrel_goal, TargetKind::Interact);
+        const auto shelf_browse = browse_at(map, cell, after_elder);
+        std::printf("Surgate room %d with the book passage closed: %ls / %ls\n",
+                    map, shelf_route.path.reason.c_str(), shelf_browse.reason.c_str());
+        check(!shelf_route.path.success && shelf_route.path.reason == book_prerequisite &&
+              !shelf_browse.direct && !shelf_browse.via_map_id && shelf_browse.reason == book_prerequisite,
+              "the closed book passage is named by both directions and browsing");
+    }
+
+    const auto replay = [&](const baked::Object& barrel, Cell target, map_state::Flags state) {
+        int map = 160;
+        Cell start = lower_arrival;
+        std::set<std::tuple<int, int, int, int>> visited;
+        for (int count = 0; count < 12 && visited.emplace(map, start.layer, start.x, start.y).second; ++count) {
+            state.current_map_id = map;
+            const auto leg = exdeath_routes::route(map, start, state, goal_at(160, barrel, target, true), TargetKind::Interact);
+            std::printf("Surgate lower arrival barrel %d: from %d/L%d,%d,%d, %d steps to %d | %ls %ls\n",
+                        barrel.entity_id(), map, start.layer, start.x, start.y, leg.path.step_count,
+                        leg.path.next_map_id, leg.path.reason.c_str(), leg.path.error.c_str());
+            if (!leg.path.success || leg.path.npc_approach || !leg.path.reason.empty()) return false;
+            if (!leg.path.next_map_id) {
+                if (count == 0 || map != 160 || end_at(leg) != Cell{1,30,4}) return false;
+                const auto& approach = leg.path.walk_phases.back().arrival_interaction;
+                return approach && approach->entity_id == barrel.entity_id() && approach->cell == target;
+            }
+            const auto& next = leg.pending.incoming_transition ? leg.pending.incoming_transition : leg.pending.incoming_trap;
+            if (!next || next->destination != leg.path.next_map_id || next->random_transfer) return false;
+            map = next->destination;
+            start = next->arrival;
+        }
+        return false;
+    };
+    for (int book : {521, 522, 523}) after_elder.scenario[book] = 1;
+    check(replay(*sealed, sealed_cell, after_elder), "lower library arrival reaches the sealed barrel across the needed rooms");
+    check(replay(*opened, opened_cell, library_flags), "lower library arrival reaches the opened barrel across the needed rooms");
 }
 
 void audit_following_bal(int receipt)

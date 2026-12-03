@@ -10,8 +10,9 @@ through the castle to Krile's scene. The route test passed all five legs.
 The audit covers the remaining FFV Storyline objectives beginning in
 Krile's room. Earlier-game objectives and the other five games are outside
 this pass. The reported wind drake, Ghido and Surgate description fixes
-take priority while this audit is active. Audit missing sprite descriptions
-after the Storyline routes are complete.
+were installed during the route audit. The owner has placed the remaining
+speaker-description audit after Storyline verification across all six games.
+[Overall audit ledger](STORYLINE_AUDIT_20261203.md)
 
 | Order | Coverage | Status |
 | --- | --- | --- |

@@ -1,5 +1,10 @@
 # Native FFPR durable memory
 
+**December 3 six-game Storyline audit.** The remaining FFV routes are
+complete offline and installed. The owner confirmed that the Storyline
+audit across all six titles comes before the all-six speaker description
+audit. FFI is the next active game. [Overall audit ledger](docs/re/STORYLINE_AUDIT_20261203.md).
+
 **December 3 FFV Storyline through the ending.** The merged world and
 Rift update is offline verified and installed. The replay checked 180
 production legs, including the native Shrine return, Fork Tower landing,

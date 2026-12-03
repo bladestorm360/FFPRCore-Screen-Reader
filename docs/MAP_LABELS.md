@@ -383,6 +383,17 @@ opened actor only when that initializer places it in the room. The original
 barrel exists before the inspection. The stationary elder blocks its alcove
 until the Castle Exdeath receipt retires his native group.
 
+The earlier replay used the east courtyard entrance and missed the lower
+staircase arrival on the other side of the library. The barrel's browse
+label and directions now give the Castle Exdeath prerequisite while the
+elder's passage is blocked. From the lower staircase, the book puzzle's
+closed passage also blocks access to the east wing. The mod names that
+prerequisite when no route reaches the barrel. The existing puzzle guide
+supplies the book and librarian actions. After the passage opens, the route
+uses the connecting stairs to reach the barrel's section. The east courtyard
+entrance can reach that section without using the book passage. Both barrel
+variants use the same interaction approach.
+
 | id | sub-map | label | evidence |
 |---|---|---|---|
 | 49 | Map_20031_1 Walse | House | generic man, Silver Specs |

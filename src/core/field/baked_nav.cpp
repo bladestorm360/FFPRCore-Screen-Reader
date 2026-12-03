@@ -2449,6 +2449,15 @@ bool fire_ship_return_door(const baked::Submap& room, const baked::Object& door,
     });
 }
 
+constexpr Cell kSurgateBarrel{1,31,4};
+
+bool surgate_barrel_goal(const MapGoal& goal)
+{
+    if (!game::is(game::Id::FF5) || goal.map_id != 160 || goal.cell != kSurgateBarrel) return false;
+    return (goal.entity_id == 64 && (goal.raw_name.empty() || goal.raw_name == L"sc_e_0362")) ||
+           (goal.entity_id == 67 && (goal.raw_name.empty() || goal.raw_name == L"sc_e_0362：開封後"));
+}
+
 bool return_door_plan(const ActiveRoute& route)
 {
     if (route.phases.size() != 1) return false;
@@ -3785,13 +3794,15 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
         }
         MapGoal around;
         if (!route.found && (!sm->world || world_dungeon_return)) {
-            if (stair_chest || meteorite_detour || (kind == TargetKind::Interact && ronka_chest_sibling(destination)) ||
+            if (stair_chest || meteorite_detour || surgate_barrel_goal(destination) ||
+                (kind == TargetKind::Interact && ronka_chest_sibling(destination)) ||
                 (game::is(game::Id::FF5) && ronka_crystal_contact(destination))) around = destination;
             around.map_id = map_id;
             around.cell = stair_chest ? kBaronChest : target;
             around.cells = req.goals;
             if(parked_airship) around.transportation_id=g_route_snapshot->goal.transportation_id;
-            if(kind==TargetKind::Interact&&ordinary_chest_goal(g,target,g_route_snapshot->goal.entity_id))
+            if (kind == TargetKind::Interact &&
+                (surgate_barrel_goal(destination) || ordinary_chest_goal(g, target, destination.entity_id)))
                 around.examine=true;
         }
         // Try the known land connection before offering a vehicle. While
@@ -4528,6 +4539,7 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
         if(try_blackjack_journey(goal_in,kind,name,out))return true;
         const int map_id = planning_map_id();
         MapGoal goal = goal_in;
+        const bool surgate_barrel = kind == TargetKind::Interact && surgate_barrel_goal(goal);
         // The two cliff colliders block the only entrance to the treasure
         // cave until the switch's cutscene publishes ScenarioFlag2 101.
         // Report the usual unreachable result for targets on its far side.
@@ -4541,13 +4553,13 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
         }
         // A chest approach must reach a cell that can face the chest. Keep
         // the separate rules for animated pickups and other native actions.
-        if(kind==TargetKind::Interact&&ordinary_chest_goal(baked::grids(*there),goal.cell,goal.entity_id))
+        if (surgate_barrel ||
+            (kind == TargetKind::Interact && ordinary_chest_goal(baked::grids(*there), goal.cell, goal.entity_id)))
             goal.examine=true;
         std::vector<Cell> remote_npc_cells;
         if (goal.entity_id >= 0 && goal.transportation_id<=0) {
             auto state = planning_state();
             bool active = false,matched=false,all_consumed=true, npc_identity=false;
-            const bool surgate_barrel = game::is(game::Id::FF5) && goal.map_id == 160 && goal.entity_id == 67;
             for (const auto& object : baked::grids(*there).objects)
                 if ((object.type == baked::ObjType::NPC || object.type == baked::ObjType::ShopNPC) &&
                     object.entity_id() == goal.entity_id &&
@@ -4628,6 +4640,14 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
                     }
                 }
             }
+        }
+        // The stationary elder owns the only approach until the Castle
+        // Exdeath scene retires his group. Check it before planning a detour.
+        if (surgate_barrel && g_route_snapshot && g_route_snapshot->state.scenario_value(125) == 0) {
+            out.reason = T(L"Defeat Exdeath in his castle");
+            invalidate_active();
+            clear_pending();
+            return true;
         }
         const auto world_route=[&]() {
             return try_world_journey(goal,kind,name,out);
@@ -5295,6 +5315,24 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     if (snapshot.map_id == snapshot.goal.map_id && (!result.path.success || result.path.event_on_route))
         prepare_library_passage(snapshot, result.path);
     if (snapshot.map_id == 1) prepare_magnetic_cavern_prefix(snapshot, result.path);
+    // The west library pocket reaches the east alcove through the native
+    // book passage. The east courtyard entrance can already reach it, so
+    // name this prerequisite only after the actual route has failed.
+    if (!result.path.success && (snapshot.map_id == 159 || snapshot.map_id == 160) &&
+        snapshot.kind == TargetKind::Interact && surgate_barrel_goal(snapshot.goal) &&
+        snapshot.state.scenario_value(125) == 1 &&
+        (result.path.reason.empty() || result.path.reason == T(L"Story gated"))) {
+        constexpr std::array books{521, 522, 523};
+        const bool missing_book = std::any_of(books.begin(), books.end(), [&](int flag) {
+            return snapshot.state.scenario_value(flag) == 0;
+        });
+        const bool closed_passage = snapshot.map_id == 160 &&
+            std::any_of(snapshot.obstacles.begin(), snapshot.obstacles.end(), [](const NativeObstacle& actor) {
+                return actor.enabled && actor.applies && actor.id == 58 && actor.cell == Cell{1,22,8} &&
+                       actor.raw_name == L"壁のコリジョン";
+            });
+        if (missing_book || closed_passage) result.path.reason = T(L"Finish the library book puzzle to open the passage");
+    }
     annotate_selected_interaction(snapshot, result.path);
     if (waterfall_state == 0 && !result.path.success && result.path.reason.empty() &&
         result.path.error == L"No path found") {
