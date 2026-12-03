@@ -438,10 +438,19 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
         }
     }
     if (next.id == ff5_id(143) && origin_map >= 427 && origin_map <= 442) {
-        next.map = 427;
-        next.contacts = {6, -1, -1};
-        next.kind = Kind::Transition;
-        next.object_type = Type::GotoMap;
+        if (origin_map >= 431) {
+            // Reach the lever room from the deep half of the shrine first.
+            // Only then can the player change its return vent.
+            next.map = 430;
+            next.contacts = {-1, -1, -1};
+            next.kind = Kind::Spot;
+            next.authored_spawn = baked_route::Cell{1,7,7};
+        } else if (origin_map <= 429) {
+            next.map = 427;
+            next.contacts = {6, -1, -1};
+            next.kind = Kind::Transition;
+            next.object_type = Type::GotoMap;
+        }
     }
     if (next.id == kFf5ForkTower && origin_map == 19 && context.recover_shrine_airship) {
         baked_nav::MapGoal aircraft;
@@ -449,6 +458,12 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
         aircraft.storyline = true;
         aircraft.transportation_id = 7;
         return {{std::move(aircraft), Kind::Spot, {}}};
+    }
+    if (next.id == kFf5ForkTower && origin_map == 19) {
+        next.map = 19;
+        next.contacts = {106, -1, -1};
+        next.kind = Kind::Transition;
+        next.object_type = Type::GotoMap;
     }
     if (next.id == ff5_id(147) && origin_map == 19) {
         next.map = 19;
@@ -601,6 +616,10 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
         next.contacts = {5, -1, -1};
         next.kind = Kind::Transition;
         next.object_type = Type::GotoMap;
+    }
+    if (next.id == ff5_id(159) && (origin_map == 564 || origin_map == 652)) {
+        // The royal corridor's north door lands on the alternate roof copy.
+        next.map = 652;
     }
     // The fortress airship uses a scripted dismount at the door. Route to
     // that step contact first. Once inside, normal foot routing takes over.

@@ -75,9 +75,11 @@ native state changes before Storyline resumes on the far side.
   replay includes the western Guardian Tree exit and quicksand contact as
   distinct handoffs toward the Pyramid.
 - The Island Shrine entrance has its own seal scene. The vent toward the
-  tablet requires the first lever on and the second off. The other native
-  vent landings can return to the switch room. Fork Tower retains its
-  existing party assignment and paired battle guide.
+  tablet requires the first lever on and the second off. Return to the
+  lever room from the deep floor and turn both off for the vent to the
+  entrance side. Use the parked aircraft after leaving the shrine. The
+  Fork Tower approach uses the native door before the later Catapult
+  replaces it. The tower retains its party assignment and paired battle guide.
 - Land the upgraded airship and dive at the paired sea tile outside the
   Great Sea Trench. The first corridor control opens the way to the
   separate skull and chest puzzle. The return takes the available stairs
@@ -95,3 +97,31 @@ native state changes before Storyline resumes on the far side.
   The castle route uses the active Halicarnassus contact. Gilgamesh guards
   the mandatory final portal after Twintania, and the final approach uses
   Exdeath's actual battle contact.
+
+### Rift chain crossings
+
+The route crosses three gaps on the bottom floor of the chain room. Each
+chain is approached from the side its native motion expects. Its paired
+return chain restores the other landing. The graph uses those six native
+contacts and waits for the game to finish each interaction before the next
+walking leg. The verified bake changed no terrain, physical actors, or
+exit metadata across the 655 rooms.
+
+| Crossing | Forward contact and landing | Return contact and landing |
+| --- | --- | --- |
+| Entrance platform | 16 to 12,7 | 18 to 11,3 |
+| Middle platform | 19 to 10,15 | 17 to 11,10 |
+| East platform | 20 to 20,4 | 21 to 19,12 |
+
+The replay beginning at the native chain-room entrance checks the forward
+route through the room. A separate reverse replay starts at the arrival
+from the next floor and must use the three paired return contacts before
+the native exit. Movement evidence and the generation procedure are in the
+external workspace analysis folder `tools/ff5_late_storyline_20261203`.
+
+The last completed merged-world replay covered 162 production legs. The
+Guardian Tree's western exit passed from the post-Lenna position. The
+Shrine reached its return lever room. The replay still had to continue
+after the lever, reach Fork Tower from the air and on foot, and cross the
+Rift chain room. The revised replay is pending while these routes are
+verified.

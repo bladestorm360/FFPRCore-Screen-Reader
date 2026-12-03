@@ -207,6 +207,16 @@ bool Resolver::sunk_walse_tower_entrance(int source_map, int entity, int destina
 
 bool Resolver::active(const baked::Submap& sm, const baked::Object& object, bool obstacle)
 {
+    if (baked::game_number() == 5 && sm.first_map_id == 19 && scenario_value(145) == 0) {
+        // The sea update can leave the initializer opaque to the route model.
+        // The later Catapult's collision and boarding pads are still absent.
+        const auto group = baked::str(object.group);
+        if (group == L"ev_e_0146" && object.tx >= 205 && object.tx <= 207 &&
+            object.ty >= 199 && object.ty <= 201) return false;
+        if (group == L"ev_e_0145" && object.type == baked::ObjType::GotoMap &&
+            object.entity_id() == 106 && object.a == 443 && object.tx == 206 && object.ty == 200 &&
+            scenario_value(137) == 1 && scenario_value(139) == 1) return true;
+    }
     if (object.type == baked::ObjType::GotoMap &&
         sunk_walse_tower_entrance(sm.first_map_id, object.entity_id(), object.a)) return false;
     // Both pads turn into native pushback contacts at this story milestone.

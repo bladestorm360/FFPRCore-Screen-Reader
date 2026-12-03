@@ -2080,5 +2080,119 @@
     "ordinary_travel": true,
     "automatic_current": true,
     "evidence": "The first Istory Falls cavern's compulsory current to the western bank. The controlled actor moves one tile south on Ground. docs/re/FF5_LATE_STORYLINE_20261203.md"
+  },
+  {
+    "submap": "Map_30551_4",
+    "entity_id": 16,
+    "object_id": 10,
+    "destination_map": 529,
+    "original_point": 0,
+    "continuation": "sc_e_0513_1",
+    "continuation_sha256": "af9cbe78e9d5748477916561fd004bd90f702ba720ed4af75791e1a59606f6cd",
+    "same_map": true,
+    "arrival_cell": [
+      12,
+      7,
+      0
+    ],
+    "approach_mask": 8,
+    "ordinary_travel": true,
+    "interaction_travel": true,
+    "evidence": "docs/re/FF5_LATE_STORYLINE_20261203.md#rift-chain-crossings"
+  },
+  {
+    "submap": "Map_30551_4",
+    "entity_id": 18,
+    "object_id": 13,
+    "destination_map": 529,
+    "original_point": 0,
+    "continuation": "sc_e_0513_2",
+    "continuation_sha256": "6f49806c8b0e0a1d34a0f471df52a449a575b729ffe9961abaeefbb54b34c4bc",
+    "same_map": true,
+    "arrival_cell": [
+      11,
+      3,
+      0
+    ],
+    "approach_mask": 4,
+    "ordinary_travel": true,
+    "interaction_travel": true,
+    "evidence": "docs/re/FF5_LATE_STORYLINE_20261203.md#rift-chain-crossings"
+  },
+  {
+    "submap": "Map_30551_4",
+    "entity_id": 19,
+    "object_id": 14,
+    "destination_map": 529,
+    "original_point": 0,
+    "continuation": "sc_e_0513_3",
+    "continuation_sha256": "b9e7d128985d3da864664cb1a87be14e223df0c5c7296119b6230dd34c368bed",
+    "same_map": true,
+    "arrival_cell": [
+      10,
+      15,
+      0
+    ],
+    "approach_mask": 2,
+    "ordinary_travel": true,
+    "interaction_travel": true,
+    "evidence": "docs/re/FF5_LATE_STORYLINE_20261203.md#rift-chain-crossings"
+  },
+  {
+    "submap": "Map_30551_4",
+    "entity_id": 17,
+    "object_id": 12,
+    "destination_map": 529,
+    "original_point": 0,
+    "continuation": "sc_e_0513_4",
+    "continuation_sha256": "9e499d3b08c9a17f9685b55b7049784240c136f7c7d928dc0e856246a4d90cae",
+    "same_map": true,
+    "arrival_cell": [
+      11,
+      10,
+      0
+    ],
+    "approach_mask": 4,
+    "ordinary_travel": true,
+    "interaction_travel": true,
+    "evidence": "docs/re/FF5_LATE_STORYLINE_20261203.md#rift-chain-crossings"
+  },
+  {
+    "submap": "Map_30551_4",
+    "entity_id": 21,
+    "object_id": 17,
+    "destination_map": 529,
+    "original_point": 0,
+    "continuation": "sc_e_0513_5",
+    "continuation_sha256": "3d8e2862000fcaed6f9f0aeb3a9ebe7612fdf46208ea4503d4a6c0ac436760fb",
+    "same_map": true,
+    "arrival_cell": [
+      19,
+      12,
+      0
+    ],
+    "approach_mask": 2,
+    "ordinary_travel": true,
+    "interaction_travel": true,
+    "evidence": "docs/re/FF5_LATE_STORYLINE_20261203.md#rift-chain-crossings"
+  },
+  {
+    "submap": "Map_30551_4",
+    "entity_id": 20,
+    "object_id": 15,
+    "destination_map": 529,
+    "original_point": 0,
+    "continuation": "sc_e_0513_6",
+    "continuation_sha256": "3091d5b079a4f72766c50a1f354abb0874c7e4ffd454293fbd45eec35409733d",
+    "same_map": true,
+    "arrival_cell": [
+      20,
+      4,
+      0
+    ],
+    "approach_mask": 4,
+    "ordinary_travel": true,
+    "interaction_travel": true,
+    "evidence": "docs/re/FF5_LATE_STORYLINE_20261203.md#rift-chain-crossings"
   }
 ]

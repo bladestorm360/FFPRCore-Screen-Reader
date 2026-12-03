@@ -76,6 +76,10 @@ def initializer_code(script,game,region):
     if surgate_barrel:
         encoded = json.dumps(script['mnemonics'], sort_keys=True, separators=(',', ':'), ensure_ascii=False)
         assert hashlib.sha256(encoded.encode()).hexdigest() == 'd442479e5896d01ff1a6836029514c5d4d6ffb64a6c3429e2ab920af9fa8f6b0'
+    guardian_tree = game == 'ff5' and (script.get('submap'), script.get('name')) == ('Map_20240', 'sc_map_20240')
+    if guardian_tree:
+        encoded = json.dumps(script['mnemonics'], sort_keys=True, separators=(',', ':'), ensure_ascii=False)
+        assert hashlib.sha256(encoded.encode()).hexdigest() == '80354d5b0b45d9fb98719e8edbc8486743d99f2702c24d7054e0c896c63b76b3'
     # Exact train initializer: two optional ghost-membership branches converge
     # before its unconditional boss group. Native B5B680 reads jump address
     # iValues[3] and calls Main.JumpCommon. Keep membership unknown and use the
@@ -150,9 +154,11 @@ def initializer_code(script,game,region):
     if dream_alias:
         proof=json.loads((ROOT/'docs/re/dream_native_20261104.json').read_text(encoding='utf-8'))
         assert hashlib.sha256(json.dumps(script['mnemonics'],sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()==proof['source_script_hashes'][script['submap']+'/'+script['name']]
-    for m in script.get('mnemonics')or[]:
+    for index, m in enumerate(script.get('mnemonics') or []):
         op=m['mnemonic'];v=m.get('operands')or{};ints=list(v.get('iValues')or[])+[0]*8
-        if narshe_close and op=='SysCall' and (v.get('sValues')or[''])[0]=='近景１：表示':
+        if guardian_tree and index == 1 and op == 'SysCall' and (v.get('sValues') or [''])[0] == '長老の木近景：マスクあり':
+            code.append([0])  # Foreground display mask. The following groups own the walking contacts.
+        elif narshe_close and op=='SysCall' and (v.get('sValues')or[''])[0]=='近景１：表示':
             code.append([0])
         elif dream_alias and op=='SysCall'and(v.get('sValues')or[''])[0]in(
                 'パペット入れ替え：スロット２先頭','パペット入れ替え：スロット３先頭',

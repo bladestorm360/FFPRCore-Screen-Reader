@@ -333,6 +333,14 @@ Stage ff5_stage(const Ff5Receipts& scenario, int origin_map)
                 return {ff5_warp(142, step.target.label, 430, 15, Kind::Transition).target};
             return {};
         }
+        if (step.receipt == 143 && origin_map == 430) {
+            // With both levers off, the return vent drops the party near the
+            // Shrine entrance. Address each ordinary lever in its native state.
+            if (!scenario[167] || !scenario[168]) return {};
+            if (scenario[167] == 1 || scenario[168] == 1)
+                return {ff5_contact(143, step.target.label, 430, scenario[167] == 1 ? 14 : 1, Type::Entity).target};
+            return {ff5_warp(143, step.target.label, 430, 16, Kind::Transition).target};
+        }
         if (step.receipt == 156 && scenario[413] == 0) {
             // Calofisteri blocks the only onward exit from the Rift forest.
             // The first interaction reveals a separate step-on battle.

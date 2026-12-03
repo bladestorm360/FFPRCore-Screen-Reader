@@ -167,14 +167,16 @@ bool walk_story(const Journey& journey)
     for (const int flag : journey.added_flags) {
         if (flag > 0 && static_cast<size_t>(flag) < receipts.size()) receipts[flag] = 1;
     }
-    const auto stage = ff5_stage(receipts, journey.start.map);
-    if (!stage.objective || static_cast<int>(stage.objective->id) - static_cast<int>(ObjectiveId::Ff5Scenario) != journey.receipt)
+    const auto start_stage = ff5_stage(receipts, journey.start.map);
+    if (!start_stage.objective || static_cast<int>(start_stage.objective->id) - static_cast<int>(ObjectiveId::Ff5Scenario) != journey.receipt)
         return false;
-    if (journey.companion_guide) return ff5_local_guide(stage.objective->id, journey.start.map);
+    if (journey.companion_guide) return ff5_local_guide(start_stage.objective->id, journey.start.map);
     Arrival origin = journey.start;
     std::set<std::tuple<int, int, int, int, int>> seen;
     for (int leg = 0; leg < 48; ++leg) {
         if (!seen.emplace(origin.map, origin.cell.layer, origin.cell.x, origin.cell.y, origin.vehicle).second) return false;
+        const auto stage = ff5_stage(receipts, origin.map);
+        if (!stage.objective || stage.objective->id != start_stage.objective->id) return false;
         Ff5RouteContext context;
         context.retrieve_submarine = origin.map == 19 && origin.vehicle == 1 && journey.parked &&
                                      journey.parked->map == 29 && journey.parked->vehicle == 13;
@@ -209,6 +211,34 @@ bool walk_story(const Journey& journey)
                  last.vehicle_before != route_progress::VehicleAction::ConfirmLand || last.cells.size() < 2)) return false;
             if (journey.receipt == 116 && end == origin.cell && path.step_count == 0) return false;
             if (journey.receipt == 143 && context.recover_shrine_airship && !last.manual_after) return false;
+            if (journey.receipt == 143 && origin.map == 19 && result.goal.entity_id == 106 && origin.vehicle == 7 &&
+                (last.movement_transportation_id != 0 || last.vehicle_before != route_progress::VehicleAction::ConfirmLand)) return false;
+            if (journey.receipt == 143 && origin.map == 430 && stage.objective->object_type == baked::ObjType::Entity) {
+                const int lever = result.goal.entity_id == 14 ? 167 : result.goal.entity_id == 1 ? 168 : -1;
+                if (lever < 0 || receipts[lever] != 1 || last.arrival_direction < 0 ||
+                    end.layer != target.layer || std::abs(end.x - target.x) + std::abs(end.y - target.y) != 1) return false;
+                // Native interaction toggles that lever and leaves the player on the approach tile.
+                receipts[lever] = 0;
+                origin.cell = end;
+                seen.clear();
+                continue;
+            }
+            if (journey.receipt == 143 && origin.map == 430 && result.goal.entity_id == 16 && end == target) {
+                const auto* entry = baked::submap_by_map_id(429);
+                const auto* from = baked::submap_by_map_id(430);
+                const auto& objects = baked::grids(*from).objects;
+                const auto vent = std::find_if(objects.begin(), objects.end(), [](const auto& object) {
+                    return object.type == baked::ObjType::Warp && object.entity_id() == 16 && object.a == 429;
+                });
+                if (!entry || vent == objects.end()) return false;
+                auto flags = exdeath_routes::flags(429, 0, 0);
+                std::copy(receipts.begin(), receipts.end(), flags.scenario.begin());
+                map_state::Resolver state(flags, fixture::records);
+                const auto* landing = baked_nav::point_in(*entry, vent->b, state);
+                if (!landing || baked_route::Cell{landing->layer, landing->tx, landing->ty} != baked_route::Cell{1,10,10}) return false;
+                origin = {429, {landing->layer, landing->tx, landing->ty}};
+                continue;
+            }
             if (journey.receipt == 156 && origin.map == 543 && result.goal.entity_id == 3 && path.step_count == 0) return false;
             if (journey.receipt == 118 && origin.map == 18 &&
                 (!last.manual_after || last.action_after != L"surface here")) return false;
@@ -402,8 +432,37 @@ void audit_following_bal(int receipt)
     audit_journeys(chapter, receipt);
 }
 
+void audit_rift_chain_return()
+{
+    Ff5Receipts receipts;
+    receipts.fill(0);
+    std::fill_n(receipts.begin(), 156, 1);
+    Arrival origin{529, {0,21,3}};
+    Journey journey{156, origin};
+    GuideTarget guide;
+    guide.kind = TargetKind::Spot;
+    guide.goal.map_id = 528;
+    guide.goal.cell = {1,10,4};
+    guide.goal.storyline = true;
+    for (const auto& [actor, landing] : std::array{
+            std::pair{21, baked_route::Cell{0,19,12}}, std::pair{17, baked_route::Cell{0,11,10}},
+            std::pair{18, baked_route::Cell{0,11,3}}, std::pair{8, baked_route::Cell{1,10,4}}}) {
+        const auto route = follow_leg(journey, origin, receipts, {guide});
+        const auto& next = route.pending.incoming_transition ? route.pending.incoming_transition : route.pending.incoming_trap;
+        const int destination = actor == 8 ? 528 : 529;
+        const bool reached = route.path.success && route.path.next_map_id == destination && next &&
+                              next->entity_id == actor && next->arrival == landing;
+        std::printf("Rift chain return %d: %d steps, map %d | %ls %ls\n", actor, route.path.step_count,
+                    route.path.next_map_id, route.path.reason.c_str(), route.path.error.c_str());
+        check(reached, "Rift chain return reaches the exact native interaction or exit and its landing");
+        if (!reached) return;
+        origin = {destination, landing};
+    }
+}
+
 void audit_merged(int receipt)
 {
+    if (receipt == 0 || receipt == 156) audit_rift_chain_return();
     const Journey chapter[] = {
         {127, {19, {1,183,137}}, {}, {}, 126},   // after the world's native merge
         {127, {73, {1,19,10}}},                 // after Tycoon's welcome scene
@@ -446,6 +505,7 @@ void audit_merged(int receipt)
         {143, {442, {1,16,9}}, Arrival{19, {1,125,155}, 7}, {167,262,263,999}}, // second tablet
         {143, {19, {1,132,155}}, Arrival{19, {1,125,155}, 7}, {262,263,988,999}}, // recover the Shrine approach's aircraft
         {143, {19, {1,125,155}, 7}, {}, {262,263,988,999}}, // aboard the recovered airship
+        {143, {19, {1,206,202}}, {}, {262,263,988,999}}, // landed near the native entrance
         {143, {443, {1,13,22}}, {}, {}, 0, true}, // pass to the Fork Tower route fixture
         {144, {444, {2,19,46}}, {}, {228,231,234,237}, 0, true}, // first playable split party
         {145, {453, {2,27,46}}, {}, {228,231,234,237}, 0, true}, // entry to the second tower
@@ -503,7 +563,10 @@ void audit_merged(int receipt)
         {158, {553, {1,22,50}}, {}, {206}},     // return to the Rift castle exterior
         {158, {563, {1,5,6}}, {}, {206}},       // royal chamber approach
         {159, {563, {1,10,5}}, {}, {206}},      // after Halicarnassus
+        {159, {564, {1,4,8}}, {}, {206}},       // corridor leading to the second roof copy
+        {159, {652, {1,22,34}}, {}, {206}},     // arrive on Twintania's actual roof
         {161, {553, {1,22,30}}, {}, {206}, 160}, // Twintania, before the final area
+        {161, {652, {1,22,30}}, {}, {206}, 160}, // same throne-route roof after Twintania
         {161, {565, {2,22,19}}, {}, {206}},    // Gilgamesh releases the portal
     };
     audit_journeys(chapter, receipt);
