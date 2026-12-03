@@ -1,4 +1,29 @@
-# Title prompt and intro presentation, October 11
+# Title prompt and intro presentation
+
+## FF5 and FF6 startup speech, December 3
+
+The initial main-menu announcement follows `TitleWindowController.UpdateSelect` in FF5
+and FF6. The native `InitSelect` activates the menu and chooses a cursor before it
+accepts input. The select update first releases the input that skipped the cinematic.
+The native command handler also waits for `FadeManager.IsFadeFinish` before it reads
+a new command. Both conditions and the two active menu containers must agree before
+the mod reads the selected row's rendered label. The title phase owns the pending
+announcement and cancels it if the menu closes or switches to Options or Extras.
+
+The splash presenter can read its own visible text once per native presentation.
+The title window reads the game name when its shipped title sprite is visible and
+includes it with the press prompt, or with initial focus when the player skips
+straight to the menu. The title asset bundles in both games contain
+`TitleLogoImage`, `TitleLogoImage_EN` and `TitleLogoImage_ZH-CH`. The splash and
+title hooks use one native owner and its displayed controls. They copy text into
+the existing speech queue and stop reading after publication or phase exit.
+
+The local exact-binary method and bundle receipts are in
+`../tools/ff5_ff6_title_20261203` relative to the Core checkout. The focused test
+uses the title callbacks and speech queue with simulated visibility, held input,
+fade completion, skipping and submenu changes. Cold startup and cinematic skip
+still require gameplay confirmation. The managed splash observer covers visible
+splash text and the title logo observer covers the game's title artwork.
 
 ## Current timing and hook-installation follow-up, October 13
 

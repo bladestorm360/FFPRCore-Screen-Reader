@@ -1,5 +1,20 @@
 # Playability and natural-play confirmation records
 
+## December 3 startup and Battle settings
+
+1. Cold-start FFV and FFVI. Expect the game name with “Press any button”
+   when the title logo is visible. Leave the prompt idle to start the intro.
+2. Skip the intro with one button press. Hold it briefly, then release it.
+   Expect the selected option, usually Load Game with a save, when the
+   menu becomes usable. A direction press should then move to the next
+   available choice and speak it.
+3. Open F8 and Battle. The EXP counter switch, volume, and preview are
+   present in games with EXP. FFII omits them.
+4. With a fresh mod settings file, Enemy HP Display reads Hidden. An
+   existing saved Enemy HP mode remains selected.
+
+Startup timing remains to be confirmed in gameplay.
+
 ## V1.1 animation narration
 
 Enemy appearance descriptions are included. Automatic animation narration

@@ -1,5 +1,13 @@
 # Native FFPR durable memory
 
+**December 3 startup and Battle settings.** FFV and FFVI announce initial
+title-menu focus after native skip release, fade completion and a rendered
+selection. Startup speech covers the rendered title logo and native splash
+text. Battle contains EXP counter controls in all games with EXP. Enemy HP
+starts Hidden across all six, with saved selections preserved. See
+[title evidence](docs/re/TITLE_PROMPT.md#ff5-and-ff6-startup-speech-december-3)
+and [gameplay checks](docs/TESTING.md#december-3-startup-and-battle-settings).
+
 **December 3 FFV Quelb and Drakenvale.** Storyline leads through the north
 gate and the valley entrance, then tracks the native cave switch before
 guiding to the dragon grass. Quelb's entry is a Map Exit. Its residents,

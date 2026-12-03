@@ -1,5 +1,10 @@
 # Features: the porting checklist
 
+December 3 native settings. Battle contains the EXP counter toggle, volume,
+preview and custom cue settings in FFI and FFIII through FFVI. FFII has no
+experience counter. Enemy HP starts Hidden in all six games. Saved Numbers,
+Percentage and Hidden selections keep their existing values.
+
 November3 [Narshe chase](re/NARSHE_CHASE_GUIDANCE_20261103.md): full native room/chest/pursuit/
 motionless ledge wait/Mog rescue guide, including actual northern mine floors.
 19th guide within32; actual16 assertions/11 continuations/current+old models/
@@ -262,16 +267,16 @@ Historical managed menu layouts, in order:
 | `AutoDetail` | bool | on | 1 5 | Auto Detail | F7 |
 | `AutoDetailOnFocus` | bool | on | 2 3 4 | Auto Detail | F7 |
 | `StickClickNormalization` | bool | off | All | Stick Click Normalization | L3+R3 together |
-| `ExpCounter` | bool | on | 1 3 4 5 | EXP Counter Sound | — |
+| `ExpCounter` | bool | on | 1 3 4 5 6 | Battle, EXP Counter Sound | — |
 | `EnemyLetters` | bool | off | 5 | Enemy Letters | — |
-| `EnemyHPDisplay` | int 0-2 | 0 numbers | All | Enemy HP Display (1 percent, 2 hidden) | F5 |
+| `EnemyHPDisplay` | int 0-2 | 2 hidden | All | Battle, Enemy HP Display (0 numbers, 1 percent, 2 hidden) | F5 |
 | `MultiHitDamage` | int 0-1 | 1 with hit count | 1 2 3 | Multi-hit Damage (0 total only) | — |
 | `WallBumpVolume` | int 0-100 | 50 | All | Wall Bump Volume | — |
 | `FootstepVolume` | int 0-100 | 50 | All | Footstep Volume | — |
 | `WallToneVolume` | int 0-100 | 50 | All | Wall Tone Volume | — |
 | `BeaconVolume` | int 0-100 | 50 | All | Beacon Volume | — |
 | `LandingPingVolume` | int 0-100 | 50 | 5 | Landing Ping Volume | — |
-| `ExpCounterVolume` | int 0-100 | 50 | 1 3 4 5 | EXP Counter Volume | — |
+| `ExpCounterVolume` | int 0-100 | 50 | 1 3 4 5 6 | Battle, EXP Counter Volume | — |
 
 Notes for the settings import:
 

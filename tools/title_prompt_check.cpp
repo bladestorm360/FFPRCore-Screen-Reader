@@ -18,11 +18,20 @@ struct Object {
     void* view = nullptr;
     void* start = nullptr;
     void* cursor = nullptr;
+    void* menu = nullptr;
+    void* rows = nullptr;
+    void* logo = nullptr;
+    bool released = false;
+    int state = 0;
     std::wstring text;
 };
 Object line{"Text"}, view{"TitleWindowView"}, command{"TitleMenuCommandController"}, title{"TitleWindowController"};
+Object menu{"GameObject"}, command_view{"TitleMenuCommandView"}, row{"TitleCommandContentView"}, row_text{"Text"};
+Object logo{"Image"}, logo_sprite{"Sprite"}, splash{"Iterator"}, splash_view{"SplashLogoView"}, splash_text{"Text"};
 Object other{"OtherWindow"};
 game::Flags flags;
+game::Id game_id = game::Id::FF5;
+bool fade_complete = false, splash_playing = false;
 std::wstring scene = L"Title";
 std::map<std::string, void*> detours;
 events::Handler scene_loaded;
@@ -44,6 +53,8 @@ void native_update(void*, const void*) {
 }
 void native_noop(void*, const void*) { ++native_calls; }
 void native_menu(void*, bool enable, const void*) { ++native_calls; if (enable) line.active = false; }
+bool native_fade(void*, const void*) { return fade_complete; }
+bool native_splash(void* owner, const void*) { static_cast<Object*>(owner)->state = 1; return splash_playing; }
 PrismConfig config() { return {}; }
 PrismContext* init(PrismConfig*) { return reinterpret_cast<PrismContext*>(1); }
 void shutdown(PrismContext*) {}
@@ -75,6 +86,10 @@ namespace ref {
 Class::Class(const char* n, const char* c, uint8_t g, const char* a) : ns(n), name(c), games(g), assembly(a) {}
 Field::Field(Class& c, const char* n, const char* a) : cls(c), name(n), alt(a) {}
 Method::Method(Class& c, const char* n, int a) : cls(c), name(n), argc(a) {}
+il2cpp::Method* Method::get() { return nullptr; }
+void* Method::ptr() { return reinterpret_cast<void*>(&fixture::native_fade); }
+void* instance(Class&) { return &fixture::other; }
+void call_failed_note(const char*) { std::abort(); }
 il2cpp::Class* Class::get() {
     static std::map<std::string, int> keys;
     return reinterpret_cast<il2cpp::Class*>(&keys[name]);
@@ -85,6 +100,13 @@ int32_t Field::get() {
     if (std::strcmp(name,"view")==0) return offsetof(fixture::Object,view);
     if (std::strcmp(name,"startText")==0) return offsetof(fixture::Object,start);
     if (std::strcmp(name,"selectCursor")==0) return offsetof(fixture::Object,cursor);
+    if (std::strcmp(name,"menuParent")==0 || std::strcmp(name,"mainMenuParent")==0) return offsetof(fixture::Object,menu);
+    if (std::strcmp(name,"keyReleased")==0) return offsetof(fixture::Object,released);
+    if (std::strcmp(name,"activeContents")==0) return offsetof(fixture::Object,rows);
+    if (std::strcmp(name,"nameText")==0 || std::strcmp(name,"splashText")==0) return offsetof(fixture::Object,start);
+    if (std::strcmp(name,"logoImage")==0) return offsetof(fixture::Object,logo);
+    if (std::strcmp(name,"<>1__state")==0) return offsetof(fixture::Object,state);
+    if (std::strcmp(name,"splashLogoView")==0) return offsetof(fixture::Object,view);
     return -1;
 }
 }
@@ -92,9 +114,20 @@ namespace unity {
 bool alive(void* p) { return p && static_cast<fixture::Object*>(p)->alive; }
 void* game_object(void* p) { return alive(p) ? p : nullptr; }
 bool active_in_hierarchy(void* p) { return alive(p) && static_cast<fixture::Object*>(p)->active; }
-int list_count(void*) { return 0; }
+int list_count(void* p) { return p == &fixture::row ? 4 : 0; }
+void* list_at(void* p, int i) { return i == 0 && p == &fixture::row ? p : nullptr; }
+std::wstring name(void* p) { return p == &fixture::logo_sprite ? L"TitleLogoImage_EN" : L""; }
+}
+namespace ui {
+int cursor_index(void* p) { return p == &fixture::command ? 0 : -1; }
+std::wstring menu_position(const std::wstring& line, int index, int count) {
+    return line + L", (" + std::to_wstring(index + 1) + L" of " + std::to_wstring(count) + L")";
+}
 }
 namespace displayed {
+void* image_sprite(void* p) {
+    return unity::active_in_hierarchy(p) && static_cast<fixture::Object*>(p)->rendered ? &fixture::logo_sprite : nullptr;
+}
 std::wstring text(void* p) {
     ++fixture::text_reads;
     return unity::active_in_hierarchy(p) && static_cast<fixture::Object*>(p)->rendered
@@ -107,8 +140,10 @@ bool attach_raw(ref::Method& m, void* detour, void** original) {
     if (std::strcmp(m.name,"InitNone")==0) *original=reinterpret_cast<void*>(&fixture::init_none);
     else if (std::strcmp(m.name,"InitShortcutCommand")==0) *original=reinterpret_cast<void*>(&fixture::init_shortcut);
     else if (std::strcmp(m.name,"InitSelect")==0) *original=reinterpret_cast<void*>(&fixture::init_select);
+    else if (std::strcmp(m.name,"UpdateSelect")==0) *original=reinterpret_cast<void*>(&fixture::native_noop);
     else if (std::strncmp(m.name,"Update",6)==0) *original=reinterpret_cast<void*>(&fixture::native_update);
     else if (std::strcmp(m.name,"SetEnableMainMenu")==0) *original=reinterpret_cast<void*>(&fixture::native_menu);
+    else if (std::strcmp(m.name,"MoveNext")==0) *original=reinterpret_cast<void*>(&fixture::native_splash);
     else *original=reinterpret_cast<void*>(&fixture::native_noop);
     return true;
 }
@@ -119,7 +154,7 @@ namespace actions { void define(const char*, Fn) {} bool run(const char*) { retu
 namespace menu_state { void reset_all() {} }
 namespace field { const std::wstring& scene_name() { return fixture::scene; } }
 namespace ffpr::system { void wait_and_read_cursor(void*) { ++fixture::focus_reads; ffpr::say(L"Load Game",true); } }
-namespace game { const Flags& flags() { return fixture::flags; } }
+namespace game { const Flags& flags() { return fixture::flags; } Id current() { return fixture::game_id; } }
 namespace modtext { std::wstring T(std::wstring_view v) { return std::wstring(v); } }
 namespace log_ { void write(const char*, ...) {} void writeW(const wchar_t*, const wchar_t*) {} }
 namespace settings { bool get_bool(const char*, bool def) { return def; } void save_pending() {} }
@@ -130,7 +165,7 @@ int main() {
     line.text=L"Press any button";
     int failures=0;
     auto expect=[&](bool ok,const char* why) { if(!ok) { ++failures; std::printf("FAIL %s\n",why); } };
-    speech::init(); ffpr::dialogue::install();
+    flags.title_idle_cinematic=true; speech::init(); ffpr::dialogue::install();
     double worst_capture_us=0;
     for(int game=1;game<=6;++game) {
         flags.title_idle_cinematic=game>=5;
@@ -178,6 +213,42 @@ int main() {
     scene=L"Title"; call("InitNone"); int reads=text_reads; call("UpdateNone",&other); drain();
     expect(text_reads==reads && output.empty(),"unrelated owner cannot supply a title prompt");
     title.alive=false; call("UpdateNone"); drain(); expect(output.empty(),"destroyed owner cannot speak");
+    title.alive=true; command.view=&command_view; command.rows=&row; command_view.menu=&menu;
+    view.menu=&menu; view.logo=&logo; row.start=&row_text; row_text.text=L"Load Game";
+    for (const auto id : {game::Id::FF5, game::Id::FF6}) {
+        game_id=id; flags.title_idle_cinematic=true; output.clear();
+        scene_loaded(); logo.rendered=false; call("InitNone");
+        title.released=false; fade_complete=false;
+        call("InitSelect");
+        const int generic_reads=focus_reads;
+        for(int i=0;i<120;++i) call("UpdateSelect");
+        drain(); expect(output.empty(), "native menu phase does not announce while skip is held");
+        title.released=true; call("UpdateSelect"); drain();
+        expect(output.empty(), "released skip cannot announce through native fade");
+        fade_complete=true; menu.active=false; call("UpdateSelect"); drain();
+        expect(output.empty(), "finished fade cannot announce a hidden menu");
+        menu.active=true; row_text.rendered=false; call("UpdateSelect"); drain();
+        expect(output.empty(), "active menu cannot announce an undrawn selection");
+        logo.rendered=true; row_text.rendered=true; call("UpdateSelect",&other); drain();
+        expect(output.empty(), "unrelated owner cannot publish delayed focus");
+        call("UpdateSelect"); call("UpdateSelect"); drain();
+        const std::string brand=id==game::Id::FF5 ? "Final Fantasy V" : "Final Fantasy VI";
+        expect(output.size()==1 && output[0].text==brand+". Load Game, (1 of 4)" && focus_reads==generic_reads,
+               "ready native selection speaks the correct visible logo and one selected row");
+        output.clear(); call("InitSelect"); call("InitializeOption"); call("UpdateSelect"); drain();
+        expect(output.size()==1 && output[0].text=="Load Game", "leaving for Options cancels delayed main-menu speech");
+        output.clear(); scene_loaded(); call("InitNone"); call("UpdateNone"); drain();
+        expect(output.size()==1 && output[0].text.starts_with(brand+". Press any button"),
+               "visible startup logo is spoken with the native press prompt");
+    }
+    auto step=reinterpret_cast<bool (*)(void*, const void*)>(detours.at("MoveNext"));
+    splash.view=&splash_view; splash_view.start=&splash_text; splash_text.text=L"Startup notice";
+    output.clear(); splash_playing=true; splash_text.rendered=false; step(&splash,nullptr); drain();
+    expect(output.empty(), "splash fade starts with no announcement before display");
+    splash_text.rendered=true; step(&splash,nullptr); step(&splash,nullptr); drain();
+    expect(output.size()==1 && output[0].text=="Startup notice", "one visible splash notice per native presentation");
+    output.clear(); splash.state=0; splash_playing=false; step(&splash,nullptr); drain();
+    expect(output.empty(), "completed or skipped splash does not speak");
     std::printf("Title prompt: all-six native event/visibility/phase cancellation and actual worker/adapter; worst fake-native capture %.3f us; %d failures\n",worst_capture_us,failures);
     speech::shutdown();
     return failures?1:0;

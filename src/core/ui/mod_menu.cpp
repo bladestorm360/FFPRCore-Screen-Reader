@@ -288,34 +288,48 @@ void initialize()
         ui::confirmation::open(T(L"Restore all bindings to their defaults?"),[] {input::bindings::reset_all();ffpr::say_menu(T(L"All bindings restored"),false);});
     },L"Reset all bindings help");reset.parent=controls_page;v.push_back(reset);
 
-    // All audio settings, including the results-screen EXP sound, live together.
+    const bool custom_enabled = settings::get_bool(sound::custom::enabled_key, true);
+    const auto add_sound_page = [&](sound::cues::Id id, int parent) {
+        const int cue_page = static_cast<int>(v.size());
+        Item cue = header(sound::cues::definitions[static_cast<size_t>(id)].label);
+        cue.kind = Kind::Submenu;
+        cue.parent = parent;
+        v.push_back(std::move(cue));
+        auto child = [&](Item item) { item.parent = cue_page; v.push_back(std::move(item)); };
+        if (custom_enabled) {
+            const auto& key = sound::custom::keys(id);
+            child(toggle(L"Use custom sound", key.enabled, true, L"Use custom sound help", L"Use custom sound help"));
+            child(volume(L"Custom sound volume", key.volume, 50, L"Custom sound volume help"));
+            const bool wall = sound::custom::wall(id);
+            if (wall) {
+                auto loop = toggle(L"Loop custom wall sound", key.loop, true, L"Loop custom wall sound help", L"Loop custom wall sound help");
+                loop.rebuild_menu = true;
+                child(std::move(loop));
+            }
+            if (sound::custom::periodic(id) && (!wall || !settings::get_bool(key.loop, true))) {
+                Item interval = volume(L"Repeat interval", key.repeat, 0, L"Custom repeat interval help");
+                interval.kind = Kind::Range; interval.int_min = 200; interval.int_max = 5000; interval.int_step = 100;
+                interval.zero_default = true; interval.unit = L"{0} ms";
+                child(std::move(interval));
+            }
+        }
+        auto preview = action(L"Preview", nullptr, L"Sound preview help");
+        preview.cue = id;
+        child(std::move(preview));
+    };
+
     v.push_back(header(L"Navigation audio"));
     v.push_back(toggle(L"Navigation audio master", "NavigationAudio", true,
                        L"Navigation audio master help", L"Navigation audio master help"));
     v.push_back(toggle(L"HRTF", "HRTF", false, L"HRTF help", L"HRTF help"));
     Item custom_toggle=toggle(L"Custom sounds",sound::custom::enabled_key,true,L"Custom sounds help",L"Custom sounds help");
     custom_toggle.rebuild_menu=true;v.push_back(std::move(custom_toggle));
-    if(settings::get_bool(sound::custom::enabled_key,true)) {
+    if (custom_enabled) {
         const int custom_page=int(v.size());Item page=header(L"Custom sound settings");page.kind=Kind::Submenu;v.push_back(page);
         for(size_t n=0;n<sound::cues::count;++n) {
-            const auto id=sound::cues::Id(n);const auto& key=sound::custom::keys(id);
-            if((id==sound::cues::Id::Counter&&game::is(game::Id::FF2))||(id==sound::cues::Id::Landing&&!landing_pings))continue;
-            const int cue_page=int(v.size());Item cue=header(sound::cues::definitions[n].label);
-            cue.kind=Kind::Submenu;cue.parent=custom_page;v.push_back(std::move(cue));
-            auto child=[&](Item item){item.parent=cue_page;v.push_back(std::move(item));};
-            child(toggle(L"Use custom sound",key.enabled,true,L"Use custom sound help",L"Use custom sound help"));
-            child(volume(L"Custom sound volume",key.volume,50,L"Custom sound volume help"));
-            const bool wall=sound::custom::wall(id);
-            if(wall) {
-                auto loop=toggle(L"Loop custom wall sound",key.loop,true,L"Loop custom wall sound help",L"Loop custom wall sound help");
-                loop.rebuild_menu=true;child(std::move(loop));
-            }
-            if(sound::custom::periodic(id)&&(!wall||!settings::get_bool(key.loop,true))) {
-                Item interval=volume(L"Repeat interval",key.repeat,0,L"Custom repeat interval help");
-                interval.kind=Kind::Range;interval.int_min=200;interval.int_max=5000;interval.int_step=100;
-                interval.zero_default=true;interval.unit=L"{0} ms";child(std::move(interval));
-            }
-            auto preview=action(L"Preview",nullptr,L"Sound preview help");preview.cue=id;child(std::move(preview));
+            const auto id = sound::cues::Id(n);
+            if (id == sound::cues::Id::Counter || (id == sound::cues::Id::Landing && !landing_pings)) continue;
+            add_sound_page(id, custom_page);
         }
     }
     v.push_back(toggle(L"Soundscape", "Soundscape", false, L"Soundscape help", L"Soundscape help"));
@@ -366,24 +380,15 @@ void initialize()
                            L"Volume of the landing pings."));
     }
 
-    // EXP counter remains conditional because FF2 has no experience points.
-    if (!game::is(game::Id::FF2)) {
-        v.push_back(toggle(L"EXP Counter Sound", p::kExpCounter, p::kExpCounterDefault,
-                           L"On. A rapid tick plays while the EXP bar fills on the battle results screen.",
-                           L"Off. The EXP bar fills silently on the battle results screen."));
-        v.push_back(volume(L"EXP Counter Volume", p::kExpCounterVolume, p::kExpCounterVolumeDefault,
-                           L"Volume of the EXP counter tick, zero to one hundred percent."));
-    }
-
-    // Battle
     const int previews_page=static_cast<int>(v.size());
     Item previews=header(L"Sound previews"); previews.kind=Kind::Submenu; v.push_back(previews);
     for(size_t n=0;n<sound::cues::first_entity;++n) {
-        if((n==size_t(sound::cues::Id::Counter) && game::is(game::Id::FF2)) ||
+        if(n==size_t(sound::cues::Id::Counter) ||
            (n==size_t(sound::cues::Id::Landing) && !landing_pings)) continue;
         Item preview=action(sound::cues::definitions[n].label,nullptr,L"Sound preview help");
         preview.parent=previews_page; preview.cue=sound::cues::Id(n); v.push_back(std::move(preview));
     }
+    const int battle_page = static_cast<int>(v.size());
     v.push_back(header(L"Battle"));
     v.push_back(enumeration(L"Enemy HP Display", {L"Numbers", L"Percentage", L"Hidden"},
                             p::kEnemyHPDisplay, p::kEnemyHPDisplayDefault, p::kEnemyHPDisplayMax,
@@ -399,6 +404,14 @@ void initialize()
     v.push_back(toggle(L"Battle results: changed stats", p::kAnnounceResultStatChanges, p::kAnnounceResultStatChangesDefault,
                        L"On. Announces only the displayed stats that changed on each battle growth page. Arrows still review the full table.",
                        L"Off. Changed stats remain available with I and arrow review."));
+    if (!game::is(game::Id::FF2)) {
+        v.push_back(toggle(L"EXP Counter Sound", p::kExpCounter, p::kExpCounterDefault,
+                           L"On. A rapid tick plays while the EXP bar fills on the battle results screen.",
+                           L"Off. The EXP bar fills silently on the battle results screen."));
+        v.push_back(volume(L"EXP Counter Volume", p::kExpCounterVolume, p::kExpCounterVolumeDefault,
+                           L"Volume of the EXP counter tick, zero to one hundred percent."));
+        add_sound_page(sound::cues::Id::Counter, battle_page);
+    }
 
     // Close Menu action
     v.push_back(action(L"Close Menu", &close_menu, L"Closes the mod menu and returns to the game."));

@@ -162,8 +162,8 @@ int main()
         {ui::prefs::kBeaconWithDirections, L"Navigation audio"},
         {ui::prefs::kLandingPings, L"Navigation audio"},
         {ui::prefs::kLandingPingVolume, L"Navigation audio"},
-        {ui::prefs::kExpCounter, L"Navigation audio"},
-        {ui::prefs::kExpCounterVolume, L"Navigation audio"},
+        {ui::prefs::kExpCounter, L"Battle"},
+        {ui::prefs::kExpCounterVolume, L"Battle"},
     };
     for (int n = 1; n <= 6; ++n) {
         fixture::values.erase(ui::prefs::kModWarnings);
@@ -243,8 +243,8 @@ int main()
                 if (!item.key || std::string(item.key) != toggle_key) return;
                 expect(item.kind == ui::mod_menu::Kind::Toggle && i + 1 < items.size() &&
                        items[i + 1].kind == ui::mod_menu::Kind::Volume && items[i + 1].key &&
-                       std::string(items[i + 1].key) == volume_key && section == L"Navigation audio",
-                       "audio toggle and its volume remain adjacent in Navigation audio");
+                       std::string(items[i + 1].key) == volume_key && items[i + 1].parent == item.parent,
+                       "audio toggle and its volume remain adjacent in their section");
             };
             adjacent_volume(ui::prefs::kWallTones, ui::prefs::kWallToneVolume);
             adjacent_volume(ui::prefs::kFootsteps, ui::prefs::kFootstepVolume);
@@ -543,7 +543,61 @@ int main()
         expect(!ui::prefs::puzzle_guide_verbose()&&fixture::values[ui::prefs::kPuzzleGuideVerbosity]==0,"guide Minimal selection restores the requested behavior");
         const int custom_page=find_name(L"Custom sound settings");size_t cues=0;
         for(const auto& item:ui::mod_menu::st().items)if(item.parent==custom_page)++cues;
-        expect(custom_page>=0&&cues==sound::cues::count-((game==2||game==4||game==6)?1:0),"all-six custom submenu has only applicable cue IDs");
+        expect(custom_page>=0&&cues==sound::cues::count-1-((game==4||game==6)?1:0),"all-six navigation custom submenu has only applicable navigation cues");
+        const int exp_page = find_name(L"EXP counter");
+        const auto& exp = sound::custom::keys(sound::cues::Id::Counter);
+        auto check_exp_menu = [&](bool custom) {
+            const auto& items = ui::mod_menu::st().items;
+            const int page = find_name(L"EXP counter");
+            const int battle = find_name(L"Battle");
+            const int previews = static_cast<int>(std::count_if(items.begin(), items.end(), [&](const auto& item) {
+                return item.cue == sound::cues::Id::Counter && item.parent == page;
+            }));
+            const int exp_rows = static_cast<int>(std::count_if(items.begin(), items.end(), [](const auto& item) {
+                return item.cue == sound::cues::Id::Counter;
+            }));
+            if (game == 2) {
+                expect(page < 0 && exp_rows == 0 && find_key(exp.enabled) < 0, "FFII exposes no EXP counter controls");
+                return;
+            }
+            expect(page >= 0 && items[page].parent == battle && previews == 1 && exp_rows == 1,
+                   "the sole EXP preview is under Battle");
+            const int enabled = find_key(exp.enabled);
+            const int volume = find_key(exp.volume);
+            expect(custom ? enabled >= 0 && volume >= 0 && items[enabled].parent == page && items[volume].parent == page :
+                            enabled < 0 && volume < 0,
+                   "the EXP custom controls are under Battle when custom sounds are enabled");
+        };
+        check_exp_menu(true);
+        if (exp_page >= 0) {
+            const auto& items = ui::mod_menu::st().items;
+            const auto preview = std::find_if(items.begin(), items.end(), [&](const auto& item) {
+                return item.parent == exp_page && item.cue == sound::cues::Id::Counter;
+            });
+            if (preview != items.end()) {
+                focus(static_cast<int>(preview - items.begin()));
+                const auto before = fixture::previews.size();
+                ui::mod_menu::toggle_current_item();
+                expect(fixture::previews.size() == before + 1 && fixture::previews.back() == int(sound::cues::Id::Counter),
+                       "Battle plays the actual EXP preview");
+            }
+        }
+        const auto hp_key = ui::prefs::kEnemyHPDisplay;
+        fixture::values.erase(hp_key);
+        const int hp = find_key(hp_key);
+        expect(hp >= 0 && ui::prefs::enemy_hp_display() == 2, "fresh enemy HP preference is Hidden across all six games");
+        if (hp >= 0) {
+            focus(hp);
+            expect(ui::mod_menu::format_current_item().find(L"Hidden") != std::wstring::npos,
+                   "the Battle menu announces the fresh Hidden default");
+            for (int mode = 0; mode <= 2; ++mode) {
+                settings::set_int(hp_key, mode);
+                expect(ui::prefs::enemy_hp_display() == mode, "saved enemy HP preference takes precedence");
+                const wchar_t* labels[] = {L"Numbers", L"Percentage", L"Hidden"};
+                expect(ui::mod_menu::format_current_item().find(labels[mode]) != std::wstring::npos,
+                       "the Battle menu announces the saved enemy HP mode");
+            }
+        }
         const auto& npc=sound::custom::keys(sound::cues::Id::NPC);
         focus(find_key(npc.repeat));ui::mod_menu::adjust_current_item(1);
         expect(fixture::values[npc.repeat]==200,"first custom timing adjustment starts at200ms");
@@ -559,6 +613,7 @@ int main()
         expect(find_key(wall.repeat)>=0&&ui::mod_menu::st().items[ui::mod_menu::st().index].key==wall.loop,"wall loop toggle rebuilds timing row and retains focus");
         focus(find_key(sound::custom::enabled_key));ui::mod_menu::toggle_current_item();
         expect(find_name(L"Custom sound settings")<0&&ui::mod_menu::st().items[ui::mod_menu::st().index].key==sound::custom::enabled_key,"global off hides custom submenu without stale selection");
+        check_exp_menu(false);
         ui::mod_menu::toggle_current_item();expect(find_name(L"Custom sound settings")>=0,"global on restores custom submenu");
     }
     {

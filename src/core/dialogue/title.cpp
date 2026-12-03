@@ -10,6 +10,7 @@
 #include "refs.h"
 #include "say.h"
 #include "text.h"
+#include "ui_util.h"
 #include "unity.h"
 #include "displayed_ui.h"
 #include "dialogue/dialogue.h"
@@ -24,14 +25,32 @@ ref::Class kTitleWindow{"Last.UI.KeyInput", "TitleWindowController"};
 ref::Class kTitleWindowView{"Last.UI.KeyInput", "TitleWindowView"};
 ref::Class kTitleCommand{"Last.UI.KeyInput", "TitleMenuCommandController"};
 ref::Class kTouchTitleCommand{"Last.UI.Touch", "TitleMenuCommandController"};
+ref::Class kCinematicTitleWindow{"Last.UI.KeyInput", "TitleWindowController", game::kFF5 | game::kFF6};
+ref::Class kTitleMenuView{"Last.UI.KeyInput", "TitleMenuCommandView", game::kFF5 | game::kFF6};
+ref::Class kTitleRow{"Last.UI.KeyInput", "TitleCommandContentView", game::kFF5 | game::kFF6};
+ref::Class kTitleFade{"System.Fade", "FadeManager", game::kFF5 | game::kFF6};
+ref::Class kSplashStep{"Last.UI", "SplashController.<PlaySplash>d__31", game::kFF5 | game::kFF6};
+ref::Class kSplashLogo{"Last.UI", "SplashLogoView", game::kFF5 | game::kFF6};
 
 ref::Field fTitleCommandController{kTitleWindow, "commandController"};
 ref::Field fTitleView{kTitleWindow, "view"};
 ref::Field fTitleStartText{kTitleWindowView, "startText"};
+ref::Field fTitleLogo{kTitleWindowView, "logoImage"};
+ref::Field fTitleMenu{kTitleWindowView, "menuParent"};
+ref::Field fTitleKeyReleased{kCinematicTitleWindow, "keyReleased"};
+ref::Field fTitleCommandView{kTitleCommand, "view"};
+ref::Field fTitleMainMenu{kTitleMenuView, "mainMenuParent"};
+ref::Field fTitleRowText{kTitleRow, "nameText"};
 ref::Field fTitleCursor{kTitleCommand, "selectCursor"};
 ref::Field fTitleActiveContents{kTitleCommand, "activeContents"};
+ref::Field fSplashState{kSplashStep, "<>1__state"};
+ref::Field fSplashPresentation{kSplashStep, "splashLogoView"};
+ref::Field fSplashText{kSplashLogo, "splashText"};
 
 ref::Method mInitSelect{kTitleWindow, "InitSelect", 0};
+ref::Method mUpdateSelect{kCinematicTitleWindow, "UpdateSelect", 0};
+ref::Method mTitleFadeFinished{kTitleFade, "IsFadeFinish", 0};
+ref::Method mSplashStep{kSplashStep, "MoveNext", 0};
 ref::Method mInitializeOption{kTitleWindow, "InitializeOption", 0};
 ref::Method mInitializeExtra{kTitleWindow, "InitializeExtra", 0};
 ref::Method mSetEnableMainMenu{kTitleCommand, "SetEnableMainMenu", 1};
@@ -42,6 +61,26 @@ ref::Method mUpdateNone{kTitleWindow, "UpdateNone", 0};
 ref::Method mUpdateShortcut{kTitleWindow, "UpdateShortcutCommand", 0};
 
 void dismiss_press_prompt();
+void* g_pending_main_focus = nullptr; // Compared and read only on native title callbacks.
+void* g_pending_main_command = nullptr; // Identity only. Never dereferenced.
+bool g_title_brand_pending = false;
+
+void cancel_main_focus()
+{
+    g_pending_main_focus = nullptr;
+    g_pending_main_command = nullptr;
+}
+
+void prepend_title_brand(void* view, std::wstring& line)
+{
+    if (!g_title_brand_pending) return;
+    void* sprite = displayed::image_sprite(ref::rd<void*>(view, fTitleLogo));
+    if (!sprite) return;
+    const auto name = unity::name(sprite);
+    if (name != L"TitleLogoImage" && name != L"TitleLogoImage_EN" && name != L"TitleLogoImage_ZH-CH") return;
+    g_title_brand_pending = false;
+    line = (game::is(game::Id::FF5) ? L"Final Fantasy V. " : L"Final Fantasy VI. ") + line;
+}
 
 // --- TitleMenuReader ------------------------------------------------------------------------
 
@@ -66,6 +105,7 @@ void announce_focus(void* inst, const char* source)
 
 using Void_t = void (*)(void* self, const void* mi);
 Void_t o_InitSelect;
+Void_t o_UpdateSelect;
 Void_t o_InitializeOption;
 Void_t o_InitializeExtra;
 
@@ -77,19 +117,62 @@ void d_InitSelect(void* self, const void* mi)
     hooks::guarded("Title.InitSelect", [&] {
         if (!kTitleWindow.is(self)) return;
         dismiss_press_prompt();
-        announce_focus(self, "InitSelect");
+        if (game::flags().title_idle_cinematic) {
+            g_pending_main_focus = self;
+            g_pending_main_command = ref::rd<void*>(self, fTitleCommandController);
+        } else {
+            announce_focus(self, "InitSelect");
+        }
     });
     timing::mark("Title select ready");
 }
 
+void d_UpdateSelect(void* self, const void* mi)
+{
+    { timing::Scope native("Title UpdateSelect", timing::Kind::Original);
+      o_UpdateSelect(self, mi); }
+    if (!self || g_pending_main_focus != self) return;
+    hooks::guarded("Title.UpdateSelect", [=] {
+        // The skip input is owned by the cinematic/press screen. Native title input
+        // waits for release and its command handler independently waits for this fade.
+        if (!ref::rd<bool>(self, fTitleKeyReleased) || !unity::active_in_hierarchy(self)) return;
+        void* view = ref::rd<void*>(self, fTitleView);
+        if (!unity::active_in_hierarchy(ref::rd<void*>(view, fTitleMenu))) return;
+        void* cmd = ref::rd<void*>(self, fTitleCommandController);
+        void* command_view = ref::rd<void*>(cmd, fTitleCommandView);
+        if (!unity::active_in_hierarchy(ref::rd<void*>(command_view, fTitleMainMenu))) return;
+        void* fade = ref::instance(kTitleFade);
+        if (!fade || !ref::call<bool>(mTitleFadeFinished, fade)) return;
+
+        void* cursor = ref::rd<void*>(cmd, fTitleCursor);
+        if (!cursor) return;
+        void* list = ref::rd<void*>(cmd, fTitleActiveContents);
+        const int count = unity::list_count(list);
+        const int index = ui::cursor_index(cursor);
+        if (index < 0 || index >= count) return;
+        void* row = unity::list_at(list, index);
+        auto line = displayed::text(ref::rd<void*>(row, fTitleRowText));
+        if (text::is_blank(line)) return;
+        cancel_main_focus();
+        field::cache::register_object(kTitleWindow, self);
+        field::cache::register_object(kTitleCommand, cmd);
+        auto focus = ui::menu_position(line, index, count);
+        prepend_title_brand(view, focus);
+        LOGF("[Title] Announcing initial title-menu focus after native input readiness");
+        ffpr::say(focus, true);
+    });
+}
+
 void d_InitializeOption(void* self, const void* mi)
 {
+    if (g_pending_main_focus == self) cancel_main_focus();
     o_InitializeOption(self, mi);
     hooks::guarded("Title.InitializeOption", [&] { announce_focus(self, "InitializeOption"); });
 }
 
 void d_InitializeExtra(void* self, const void* mi)
 {
+    if (g_pending_main_focus == self) cancel_main_focus();
     o_InitializeExtra(self, mi);
     hooks::guarded("Title.InitializeExtra", [&] { announce_focus(self, "InitializeExtra"); });
 }
@@ -129,11 +212,13 @@ void speak_press_prompt_if_shown(void* ctrl)
     // requested by the user, only for games with native idle intro playback.
     if (game::flags().title_idle_cinematic)
         raw += L". " + T(L"Wait to watch the intro cinematic.");
+    prepend_title_brand(view, raw);
     ffpr::say(raw, true);
 }
 
 void arm_for_controller(void* ctrl)
 {
+    cancel_main_focus();
     if (ctrl && kTitleWindow.is(ctrl)) {
         field::cache::register_object(kTitleWindow, ctrl);
         if (void* cmd = ref::rd<void*>(ctrl, fTitleCommandController)) field::cache::register_object(kTitleCommand, cmd);
@@ -202,7 +287,10 @@ SetEnable_t o_TouchSetEnableMainMenu;
 void d_SetEnableMainMenu(void* self, bool is_enable, const void* mi)
 {
     o_SetEnableMainMenu(self, is_enable, mi);
-    hooks::guarded("Title.SetEnableMainMenu", [&] { set_enable_main_menu_postfix(is_enable); });
+    hooks::guarded("Title.SetEnableMainMenu", [&] {
+        if (!is_enable && self && self == g_pending_main_command) cancel_main_focus();
+        set_enable_main_menu_postfix(is_enable);
+    });
 }
 
 void d_TouchSetEnableMainMenu(void* self, bool is_enable, const void* mi)
@@ -211,10 +299,39 @@ void d_TouchSetEnableMainMenu(void* self, bool is_enable, const void* mi)
     hooks::guarded("Title.TouchSetEnableMainMenu", [&] { set_enable_main_menu_postfix(is_enable); });
 }
 
+using SplashStep_t = bool (*)(void* self, const void* mi);
+SplashStep_t o_SplashStep;
+void* g_pending_splash = nullptr; // The active native presentation iterator, identity only.
+
+bool d_SplashStep(void* self, const void* mi)
+{
+    if (self && fSplashState.get() >= 0 && ref::rd<int>(self, fSplashState) == 0) g_pending_splash = self;
+    const bool playing = o_SplashStep(self, mi);
+    if (!self || self != g_pending_splash) return playing;
+    if (!playing) {
+        g_pending_splash = nullptr;
+        return false;
+    }
+    hooks::guarded("Title.SplashStep", [=] {
+        // SplashController calls this iterator for one presentation at a time.
+        // Its first step can yield before alpha becomes positive.
+        void* presentation = ref::rd<void*>(self, fSplashPresentation);
+        auto line = displayed::text(ref::rd<void*>(presentation, fSplashText));
+        if (text::is_blank(line)) return;
+        g_pending_splash = nullptr;
+        ffpr::say(line, false);
+    });
+    return playing;
+}
+
 int install()
 {
     int n = 0;
     if (hooks::attach(mInitSelect, &d_InitSelect, &o_InitSelect)) ++n;
+    if (game::flags().title_idle_cinematic) {
+        if (hooks::attach(mUpdateSelect, &d_UpdateSelect, &o_UpdateSelect)) ++n;
+        if (hooks::attach(mSplashStep, &d_SplashStep, &o_SplashStep)) ++n;
+    }
     if (hooks::attach(mInitializeOption, &d_InitializeOption, &o_InitializeOption)) ++n;
     if (hooks::attach(mInitializeExtra, &d_InitializeExtra, &o_InitializeExtra)) ++n;
     if (hooks::attach(mSetEnableMainMenu, &d_SetEnableMainMenu, &o_SetEnableMainMenu)) ++n;
@@ -243,6 +360,7 @@ core::Install s_install{"TitleScreen", &install, 100};
 void arm_press_prompt()
 {
     // One scene-entry recovery lookup; the native activation event owns readiness.
+    g_title_brand_pending = game::flags().title_idle_cinematic;
     arm_for_controller(field::cache::get(kTitleWindow));
 }
 
