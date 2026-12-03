@@ -8,7 +8,7 @@ is retained externally in `tools/dialogue_sprite_audit_20261203`.
 
 | Game | Authorized scope and current milestone |
 | --- | --- |
-| I | Active. The opening through Bikke and both Cornelia clues pass offline. Next is the voyage from Pravoka to Marsh Cave. |
+| I | Active. The opening, both Cornelia clues, and the departure from Pravoka after Bikke pass offline. Next is the voyage to Marsh Cave. |
 | II | Queued after I. |
 | III | Queued after II. |
 | IV | Queued after III. |
@@ -44,9 +44,11 @@ exact step goal. World contacts use the shared movement layer while native
 indoor contacts retain their own layer.
 
 The corrected replay walks from the post-construction castle arrival,
-through the south exit, and onto the bridge event at (145,145). All 19
-production legs pass through Bikke, with zero unresolved contacts and zero
-native calls from the replay worker. Baseline, corrected results, and the
-resource receipt are retained in `build_check/ff1-storyline-opening-20261203`.
+through the south exit, and onto the bridge event at (145,145). Following
+Bikke's ship award, the next objective walks to the actual Pravoka exit
+and returns to the Overworld at (203,143). All 20 production legs pass,
+with zero unresolved contacts and zero native calls from the replay worker.
+Baseline, corrected results, and resource receipts are retained in
+`build_check/ff1-storyline-opening-20261203`.
 The FF1 directory is absent from the configured Steam library, so FF1
 installation is pending. The offline campaign audit can continue.
