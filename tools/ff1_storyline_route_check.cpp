@@ -15,6 +15,11 @@ struct Arrival {
     Cell cell;
 };
 
+struct RouteArrival {
+    Arrival party;
+    std::optional<Cell> ship;
+};
+
 struct Chapter {
     ObjectiveId objective;
     Arrival origin;
@@ -31,6 +36,11 @@ map_state::Flags scene_state(const Ff1Receipts& receipts, const baked::Submap& r
     flags.local.fill(0);
     std::copy(receipts.begin(), receipts.end(), flags.scenario.begin());
     flags.treasure[244] = receipts[5]; // Sarah's gift opens the castle departure scene.
+    flags.treasure[501] = receipts[10];
+    flags.treasure[246] = receipts[11];
+    flags.treasure[247] = receipts[12];
+    flags.treasure[248] = receipts[13];
+    flags.treasure[505] = receipts[14];
     flags.current_map_id = room.first_map_id;
     const auto* map = fixture::records.get(baked::str(room.name));
     const auto* area = map ? map->get(L"area_id") : nullptr;
@@ -48,8 +58,10 @@ bool reaches_contact(const Planned& leg, const Objective& objective, int map)
            actor->object_type == static_cast<int>(objective.object_type);
 }
 
-std::optional<Arrival> replay(const Ff1Receipts& receipts, Arrival origin, const Objective& objective)
+std::optional<RouteArrival> replay(const Ff1Receipts& receipts, Arrival origin, const Objective& objective,
+                                   std::optional<Cell> ship = {}, bool must_board = false)
 {
+    bool boarded = false;
     std::set<std::tuple<int, int, int, int>> visited;
     for (int count = 0; count < 32; ++count) {
         if (!visited.emplace(origin.map, origin.cell.layer, origin.cell.x, origin.cell.y).second) return {};
@@ -59,7 +71,8 @@ std::optional<Arrival> replay(const Ff1Receipts& receipts, Arrival origin, const
         state.current_map_id = origin.map;
         Planned leg;
         for (const auto& target : contacts(objective, origin.map)) {
-            leg = exdeath_routes::route(origin.map, origin.cell, state, target.goal, target.kind);
+            leg = exdeath_routes::route(origin.map, origin.cell, state, target.goal, target.kind,
+                                        false, 1, {}, {}, {}, ship);
             if (leg.path.success) break;
         }
         const auto& path = leg.path;
@@ -67,14 +80,23 @@ std::optional<Arrival> replay(const Ff1Receipts& receipts, Arrival origin, const
                     origin.map, origin.cell.layer, origin.cell.x, origin.cell.y, path.next_map_id,
                     path.step_count, path.reason.c_str(), path.error.c_str());
         if (!path.success || path.npc_approach || path.required_trap || path.walk_phases.empty()) return {};
+        if (ship && origin.map == 1) for (const auto& phase : path.walk_phases) {
+            if (phase.cells.empty() || phase.movement_transportation_id != 4) continue;
+            const bool walks_on = phase.vehicle_before == route_progress::VehicleAction::WalkOn && phase.cells.size() > 1;
+            const auto& aboard = phase.cells[walks_on ? 1 : 0];
+            if (!boarded && aboard != *ship) return {};
+            boarded = true;
+            ship = phase.cells.back();
+            std::printf("  ship crosses from %d,%d to %d,%d\n", aboard.x, aboard.y, ship->x, ship->y);
+        }
         if (!path.next_map_id) {
             const auto& end = path.walk_phases.back().cells;
             if (!end.empty())
                 std::printf("  endpoint L%d,%d,%d for map %d actor %d at L%d,%d,%d\n",
                             end.back().layer, end.back().x, end.back().y, leg.goal.map_id, leg.goal.entity_id,
                             leg.goal.cell.layer, leg.goal.cell.x, leg.goal.cell.y);
-            if (!reaches_contact(leg, objective, origin.map)) return {};
-            return Arrival{origin.map, end.back()};
+            if (!reaches_contact(leg, objective, origin.map) || (must_board && !boarded)) return {};
+            return RouteArrival{{origin.map, end.back()}, ship};
         }
         const auto& transition = leg.pending.incoming_transition;
         if (!transition || transition->random_transfer || transition->destination != path.next_map_id) return {};
@@ -117,6 +139,34 @@ std::optional<Arrival> leave_pravoka(const Ff1Receipts& receipts, Arrival after_
     return Arrival{world->first_map_id, {1,landing->tx,landing->ty}};
 }
 
+void audit_to_canal(Ff1Receipts receipts, RouteArrival after_crown)
+{
+    // The chest victory continuation opens the chest and grants the Crown
+    // while the party stays on the verified interaction side.
+    receipts[10] = 1;
+    RouteArrival current = after_crown;
+    const std::array steps{
+        std::pair{ObjectiveId::BringCrown, 11}, std::pair{ObjectiveId::MeetMatoya, 8},
+        std::pair{ObjectiveId::ReturnEye, 12}, std::pair{ObjectiveId::WakePrince, 13},
+        std::pair{ObjectiveId::GetPowder, 14}, std::pair{ObjectiveId::OpenCanal, 15},
+    };
+    for (const auto& [expected, completion] : steps) {
+        const auto stage = ff1_stage(receipts, current.party.map);
+        const bool matches = stage.objective && stage.objective->id == expected;
+        exdeath_routes::check(matches, "the preceding native receipt selects the next objective through the canal");
+        if (!matches) return;
+        if (stage.advice)
+            exdeath_routes::check(replay(receipts, current.party, *stage.advice, current.ship).has_value(),
+                                  "the optional clue is reachable from the preceding quest's end");
+        const auto arrival = replay(receipts, current.party, *stage.objective, current.ship);
+        exdeath_routes::check(arrival.has_value(), "the quest reaches the native contact through the intervening maps");
+        if (!arrival) return;
+        current = *arrival;
+        receipts[completion] = 1;
+        if (completion == 11) current.party = {33, {0,25,15}}; // Astos victory sets the party here.
+    }
+}
+
 void audit_opening()
 {
     // Final player placements after the opening, audience, rescue return,
@@ -143,7 +193,7 @@ void audit_opening()
                                   "the optional Cornelia clue is reachable before the objective");
         const auto endpoint = replay(receipts, chapter.origin, *stage.objective);
         exdeath_routes::check(endpoint.has_value(), "the FF1 chapter reaches its native interaction or walk trigger");
-        if (chapter.objective == ObjectiveId::GetShip) after_bikke = endpoint;
+        if (chapter.objective == ObjectiveId::GetShip && endpoint) after_bikke = endpoint->party;
         receipts[chapter.completion] = 1;
         if (chapter.completion == 2) receipts[3] = 1; // Garland's return completes in the throne room.
         if (chapter.completion == 6) receipts[4] = 1; // The bridge is present on the following route.
@@ -152,6 +202,16 @@ void audit_opening()
         const auto world = leave_pravoka(receipts, *after_bikke);
         exdeath_routes::check(world && world->map == 1 && world->cell == Cell{1,203,143},
                               "the ship award links to the real Overworld departure from Pravoka");
+        if (world) {
+            const auto stage = ff1_stage(receipts, world->map);
+            // The native ship-award call places model 4 at (203,146).
+            const Cell ship{1,203,146};
+            const bool crown_selected = stage.objective && stage.objective->id == ObjectiveId::FindCrown;
+            const auto crown = crown_selected ? replay(receipts, *world, *stage.objective, ship, true) : std::nullopt;
+            exdeath_routes::check(crown.has_value(),
+                                  "the party boards Bikke's ship and reaches the Crown chest in Marsh Cave");
+            if (crown) audit_to_canal(receipts, *crown);
+        }
     }
 }
 
@@ -172,7 +232,7 @@ int main()
     std::thread worker(audit_opening);
     worker.join();
     const int failures = exdeath_routes::failures;
-    std::printf("FFI opening: %d checks, %d production legs, %d unresolved, %d worker-native calls\n",
+    std::printf("FFI opening through the canal: %d checks, %d production legs, %d unresolved, %d worker-native calls\n",
                 exdeath_routes::assertions, exdeath_routes::legs, failures, fixture::wrong_owner.load());
     return failures || fixture::wrong_owner ? 3 : 0;
 }

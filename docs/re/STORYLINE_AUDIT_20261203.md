@@ -8,7 +8,7 @@ is retained externally in `tools/dialogue_sprite_audit_20261203`.
 
 | Game | Authorized scope and current milestone |
 | --- | --- |
-| I | Active. The opening, both Cornelia clues, and the departure from Pravoka after Bikke pass offline. Next is the voyage to Marsh Cave. |
+| I | Active. The opening through Nerrick's canal objective passes offline, including the actual voyage to Marsh Cave and the available clues. Next is the Cavern of Earth. |
 | II | Queued after I. |
 | III | Queued after II. |
 | IV | Queued after III. |
@@ -46,9 +46,15 @@ indoor contacts retain their own layer.
 The corrected replay walks from the post-construction castle arrival,
 through the south exit, and onto the bridge event at (145,145). Following
 Bikke's ship award, the next objective walks to the actual Pravoka exit
-and returns to the Overworld at (203,143). All 20 production legs pass,
-with zero unresolved contacts and zero native calls from the replay worker.
-Baseline, corrected results, and resource receipts are retained in
-`build_check/ff1-storyline-opening-20261203`.
+and returns to the Overworld at (203,143). Native ship acquisition places
+model 4 at (203,146). The replay boards there, sails to (134,204), then
+walks the three Marsh Cave floors to the Crown chest. It carries the actual
+parked ship position through the Western Keep, Matoya, the elven prince,
+the Cornelia powder chest, and Nerrick. All 56 production legs pass, with
+zero unresolved contacts and zero native calls from the replay worker.
+Replay and resource receipts are retained in
+`build_check/ff1-storyline-opening-20261203`. The ship-award input identity
+and bounded analysis are retained outside Git in
+`tools/ff1_storyline_audit_20261203`.
 The FF1 directory is absent from the configured Steam library, so FF1
 installation is pending. The offline campaign audit can continue.
