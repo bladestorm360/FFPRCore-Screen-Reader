@@ -70,6 +70,15 @@ int main(int argc, char** argv)
             std::tuple{112, 66, L"老人（紫）第三世界", L"老人（紫）"},
             std::tuple{112, 67, L"老人（紫）第三世界", L"老人（紫）"},
         };
+        const std::array quelb_residents{
+            std::tuple{161, 59, L"ツース", L"Werewolf"},
+            std::tuple{161, 69, L"ツース", L"Werewolf"},
+            std::tuple{161, 102, L"sc_e_0237:ツース", L"Werewolf"},
+            std::tuple{165, 12, L"ツース", L"Werewolf"},
+            std::tuple{164, 10, L"ツース", L"Cook"},
+            std::tuple{164, 15, L"ツースイベント後", L"Cook"},
+            std::tuple{162, 8, L"ツース", L"Magic Shop"},
+        };
         for (const auto* locale : {L"en", L"ja", L"fr", L"it", L"de", L"es", L"ko", L"zht", L"zhc", L"ru", L"th", L"pt"}) {
             fixture::language = locale;
             const auto* expected = entry ? entry->get(locale) : nullptr;
@@ -101,6 +110,20 @@ int main(int argc, char** argv)
                 if (!expected_name || current.base != expected_name->s || projected.base != current.base ||
                     current.ordinal >= 0 || projected.ordinal >= 0) {
                     std::puts("FAIL FFV NPC world variants use the visible base name");
+                    return 1;
+                }
+            }
+            for (const auto& [map, id, native_name, english] : quelb_residents) {
+                const auto map_key = L"@map/" + std::to_wstring(map) + L"/" + native_name;
+                const auto actor_key = L"@actor/" + std::to_wstring(map) + L"/" + std::to_wstring(id) + L"/" + native_name;
+                const auto* translations = fixture::dictionary.get(actor_key);
+                if (!translations) translations = fixture::dictionary.get(map_key);
+                const auto* expected_label = translations ? translations->get(locale) : nullptr;
+                const auto current = field::npc_display_label(field::translate_entity_name_for_actor(native_name, map, id));
+                const auto projected = field::npc_display_label_snapshot(field::translate_entity_name_snapshot(native_name, map, id));
+                if (!expected_label || expected_label->s.empty() || current.base != expected_label->s ||
+                    projected.base != current.base || (fixture::language == L"en" && current.base != english)) {
+                    std::puts("FAIL Quelb resident or service role in live and remote lookup");
                     return 1;
                 }
             }

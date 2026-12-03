@@ -11,6 +11,7 @@ constexpr int kLibraryFirstPuzzleRoom = 275;
 constexpr int kLibraryLastRoom = 283;
 constexpr int kRonkaCannonRevealed = 256 + 16;
 constexpr int kMoogleLeftHouse = 256 + 36;
+constexpr int kDrakenvalePassageOpened = 256 + 101;
 constexpr bool ff5_library_objective(Id id) { return id >= ff5_id(48) && id <= ff5_id(50); }
 
 int ff5_catapult_approach(Id id, int map)
@@ -234,6 +235,12 @@ Stage ff5_stage(const Ff5Receipts& scenario)
         if (!scenario[step.receipt]) return {};
         if (scenario[step.receipt] == 1) continue;
         if (step.receipt == 72 && scenario[kRonkaCannonRevealed] != 1) return {};
+        if (step.receipt == 100 && scenario[kDrakenvalePassageOpened] != 1) {
+            // The cave switch opens the cliff passage. Its cutscene owns the
+            // return to the cave and only then records that the way is open.
+            if (!scenario[kDrakenvalePassageOpened]) return {};
+            return {ff5_contact(100, L"Open the passage in Drakenvale", 338, 6, Type::Entity).target};
+        }
         if (step.receipt == 95) {
             // The moogle is staged off-map until the party steps outside its house.
             // After the appearance scene, its scripted doorway placement takes over.

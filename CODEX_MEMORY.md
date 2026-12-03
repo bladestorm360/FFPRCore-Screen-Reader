@@ -1,5 +1,12 @@
 # Native FFPR durable memory
 
+**December 3 FFV Quelb and Drakenvale.** Storyline leads through the north
+gate and the valley entrance, then tracks the native cave switch before
+guiding to the dragon grass. Quelb's entry is a Map Exit. Its residents,
+shops and inn have role labels, and the meal narration follows the four
+exact native pages. [Routing and entrance evidence](docs/MAP_LABELS.md#december-3-quelb-and-drakenvale)
+and [meal cues](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-3-quelb-inn-meal).
+
 **December 2 six-game NPC dialogue appearance audit.** Added 399 verified
 page links, with matching visible uniforms for 44 generic-cast pages.
 The catalog check covered all 12 languages. Further native ownership

@@ -378,8 +378,8 @@
     "script_id": 1126,
     "script_name": "sc_world2_to_30221_30441",
     "script_sha256": "86cd030afa9d70b1669594faaefce24db023ac3b273f413d2497eb4f692fbc38",
-    "label": "Map entrance",
-    "reason": "complete travel-only body and continuation grammar; no dialogue, actor staging or encounter",
+    "label": "@name:エクスデス城",
+    "reason": "verified Castle Exdeath entrance; the saved story flag selects its native interior",
     "continuations": []
   },
   {

@@ -82,3 +82,14 @@ build_check/shop_npc_audit_20261102/completion.json.
 FF1 canonical/smoke/security/guarded installation Closed21:57UTC in
 DLLb62ed342de0f6896; [exact delivery](SUNKEN_SHRINE_LOOP_20261102.md).
 Other-game installation and natural confirmation remain separate.
+
+## December 3 Quelb
+
+The original review treated the repeated internal tag as a personal name.
+Quelb's English and Japanese dialogue at `N024_C00_161_02_02` identifies Tsuze
+as the speaker's younger brother. The exact outdoor residents and ritual
+participants share the generic werewolf appearance. The nine typed shops
+and the innkeeper now use their product or service roles. The same cook's
+two states are covered on map 164. The actor author verifies those shop
+and inn identities against the pinned inputs and reports 223 corrections
+across the original 485 service records. All new labels cover 12 languages.

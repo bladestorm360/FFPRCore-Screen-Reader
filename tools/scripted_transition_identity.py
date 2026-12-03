@@ -61,6 +61,26 @@ def _sha(value):
     return hashlib.sha256(json.dumps(value,sort_keys=True,ensure_ascii=False,
                                     separators=(',',':')).encode()).hexdigest()
 
+def quelb_entrances(game, obj, script):
+    if game != 'ff5':
+        return ()
+    source = {
+        ('Map_10020', 62): (17, 1120, 'sc_world2_to_20180',
+            '6ac382ddb72733bc055588d7d061984e6ac868e3d2fd4b58cef19193e81e3e9f'),
+        ('Map_10040', 183): (91, 1232, 'sc_world3_to_20180',
+            'a627f9ce6b50b7877afaf10dbbb070599e5657094dd8165df75d6a9b2f83dee9'),
+    }.get((obj['submap'], obj['id']))
+    if source is None:
+        return ()
+    entity, script_id, name, digest = source
+    prop = obj['props']
+    assert (obj['type'], obj['group'], prop['entity_id'], prop['script_id'], prop['action_id']) == (
+        2, 'entity_default', entity, script_id, 2)
+    assert script['name'] == name and _sha(script) == digest
+    # Entering from the north faces South and arrives inside the north gate.
+    # Other directions use the south entrance, including its first-visit scene.
+    return ((161, 1, 14), (161, 6, 1))
+
 def karnak_pub_destination(obj, script_name, scripts):
     variants = {44: 'entity_default', 31: 'ev_e_0052'}
     if obj['submap'] != 'Map_20061_5' or obj['id'] not in variants:

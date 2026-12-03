@@ -3525,8 +3525,8 @@
     "id": 72,
     "raw": "15:エクスデス城",
     "type": 2,
-    "label": "Map entrance",
-    "reason": "complete travel-only body and continuation grammar; no dialogue, actor staging or encounter",
+    "label": "@name:エクスデス城",
+    "reason": "verified Castle Exdeath entrance; the saved story flag selects its native interior",
     "trap_hint": false,
     "identity_evidence": {
       "editor_gid": 998,

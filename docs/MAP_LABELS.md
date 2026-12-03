@@ -431,6 +431,24 @@ the inn" is said in Leo's room, the inn itself is titled; South Figaro's "mansio
 "1F" and "2F" by the game.
 
 
+## December 3 Quelb and Drakenvale
+
+The World 2 and merged world approach to Quelb enters the same town. Facing
+south on entry selects its north-gate arrival, while other approaches use
+its south entrance. The map bake keeps both native arrivals and their
+approach masks, and the Map Exits category identifies the physical entry
+as Quelb. The initial approach still runs the game's first-visit scene.
+The nearby generic entrance in the report belongs to Castle Exdeath. Its
+localized name identifies the castle while the native story state selects
+which of its two interiors opens.
+
+After Kelger's scene, Storyline takes the north gate to the World 2 side
+linked to Drakenvale. It guides to the valley's entrance before selecting
+its cave switch. The switch's scripted return records ScenarioFlag2 101
+after the cliff passage opens. Storyline then resumes the dragon grass
+objective. This keeps the existing repeat check for physical falls and
+does not issue native inputs or write game state.
+
 ## October24 explicit NPC story-name masking
 
 The user narrows the pathfinding-identification exception for reviewed identities

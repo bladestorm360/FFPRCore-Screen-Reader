@@ -158,6 +158,18 @@ different actor or an undrawn sprite. The focused checks, 47-export smoke
 test and exact 22-file scan passed. The local report is
 `build_check/ff5-quelb-flashback-20261202/`.
 
+## December 3 Quelb inn meal
+
+The meal event on map 164 uses four native pages under `sc_e_0236`. The
+serving cue follows the werewolf cook's departure and return. The recovery
+notice follows the player's eating poses and two blue flashes. The dessert
+and reward pages follow the player's hop away from the table and step back
+toward it. The descriptions are queued with those pages in all 12 languages.
+They use the active script and exact message identity. The first also
+requires the visible cook's costume. The native rest and shop actions share
+the room but have their own scripts and receive no meal cues. The same
+visual descriptions setting and native dialogue guards apply.
+
 ## Six-game NPC dialogue appearance audit
 
 The audit compared the 12,436 extracted scripted field pages and 2,471

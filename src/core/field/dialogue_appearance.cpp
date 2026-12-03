@@ -438,6 +438,11 @@ constexpr StagedCue staged_cues[] = {
     {game::Id::FF5, 298, L"sc_e_0066", L"E0066_00_298_a_05", L"Cid celebrates cue", 5, L"mo_ff5_n016_c00", L"handsup_00"},
     {game::Id::FF5, 306, L"sc_e_0075_2", L"E0075_00_306_a_08", L"Krile reunion cue", 21, L"mo_ff5_p005_c00", L"handsup_00"},
     {game::Id::FF5, 582, L"sc_e_0100_2", L"E0100_02_580_a_01", L"Exdeath fallen armor cue", 28, L"mo_ff5_n001_c00", L"down_00"},
+    // Each meal page follows a completed track in the same native inn event.
+    {game::Id::FF5, 164, L"sc_e_0236", L"E0236_00_164_a_01", L"Quelb meal served cue", 10, L"mo_ff5_n024_c00"},
+    {game::Id::FF5, 164, L"sc_e_0236", L"E0236_00_164_a_02", L"Quelb meal eaten cue"},
+    {game::Id::FF5, 164, L"sc_e_0236", L"E0236_00_164_a_03", L"Quelb meal recovery cue"},
+    {game::Id::FF5, 164, L"sc_e_0236", L"E0236_00_164_a_04", L"Quelb meal dessert cue"},
     {game::Id::FF6, 378, L"sc_e_0246", L"E0246_00_378_a_01", L"Gau bends forward cue", 15, L"mo_ff6_p012", L"dying_00"},
     {game::Id::FF6, 425, L"sc_e_0546", L"E0546_00_425_a_03", L"Locke statue cue", 205, L"mo_ff6_p002", L"dying_00"},
     {game::Id::FF6, 545, L"sc_e_1023", L"E1023_00_542_a_01", L"Strago stoops cue", 16, L"mo_ff6_p008", L"dying_00"},

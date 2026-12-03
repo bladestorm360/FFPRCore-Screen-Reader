@@ -1812,6 +1812,76 @@ void verify_ff5_bal_roost()
 
 }
 
+void verify_ff5_drakenvale()
+{
+    Ff5Receipts receipts;
+    receipts.fill(0);
+    std::fill_n(receipts.begin(), 100, 1);
+    const auto stage = ff5_stage(receipts).objective;
+    check(stage && stage->map == 338 && stage->contacts[0] == 6, "Kelger's scene unlocks the Drakenvale passage objective");
+    if (!stage) return;
+    for (const auto [map, entity] : {std::pair{12, 17}, std::pair{19, 91}}) {
+        const auto& grid = baked::grids(*baked::submap_by_map_id(map));
+        const auto event = std::find_if(grid.objects.begin(), grid.objects.end(), [&](const auto& object) {
+            return object.type == baked::ObjType::Event && object.entity_id() == entity && object.contains(83, 147);
+        });
+        check(event != grid.objects.end(), "the native Quelb entrance is present on this world map");
+        if (event == grid.objects.end()) continue;
+        const auto name = baked::object_identifier(*event);
+        const auto* exit = baked::world_exit_at(grid, entity, name, 83, 147);
+        check(exit && exit->a == 161, "the physical Quelb entrance is classified as a map exit");
+        for (const auto [point, mask] : {std::pair{1, 14}, std::pair{6, 1}}) {
+            const auto count = std::count_if(grid.objects.begin(), grid.objects.end(), [&](const auto& arc) {
+                return baked::world_exit(arc) && arc.entity_id() == entity && arc.a == 161 && arc.b == point &&
+                    ((arc.d >> 8) & 15) == mask;
+            });
+            check(count == 1, "each approach retains exactly its native Quelb arrival");
+        }
+    }
+    auto flags = progress_at({}, 12);
+    std::copy(receipts.begin(), receipts.end(), flags.scenario.begin());
+    constexpr struct { int map, area; baked_route::Cell start; int target, entity, next; } legs[] = {
+        {166, 49, {1,12,10}, 161, 97, 165},
+        {161, 49, {1,36,31}, 161, 97, 0},
+        {12, 1, {1,83,146}, 12, 41, 0},
+        {330, 50, {1,11,38}, 338, 6, 332},
+        {338, 50, {1,4,6}, 338, 6, 339},
+        {339, 50, {1,7,8}, 338, 6, 338},
+        {338, 50, {1,11,3}, 338, 6, 0},
+    };
+    for (const auto& leg : legs) {
+        flags.current_map_id = leg.map;
+        flags.current_area_id = leg.area;
+        const auto targets = contacts(*stage, leg.map);
+        const bool exact = !targets.empty() && targets.front().goal.map_id == leg.target &&
+            targets.front().goal.entity_id == leg.entity;
+        check(exact, "Drakenvale uses the native exit, world entrance and dungeon objective in order");
+        if (!exact) continue;
+        const auto& target = targets.front();
+        const auto plan = exdeath_routes::route(leg.map, leg.start, flags, target.goal, target.kind);
+        check(plan.path.success && !plan.path.trap_repeat_blocked && plan.path.next_map_id == leg.next,
+              "the native Drakenvale leg reaches the next verified contact");
+        std::printf("FFV Drakenvale: %d -> %d, next %d, %d steps, %ls / %ls\n", leg.map, leg.target,
+                    plan.path.next_map_id, plan.path.step_count, plan.path.error.c_str(), plan.path.reason.c_str());
+    }
+    receipts[357] = 1;
+    flags.scenario[357] = 1;
+    const auto opened = ff5_stage(receipts).objective;
+    check(opened && opened->map == 342 && opened->contacts[0] == 1,
+          "the native passage receipt advances to the dragon grass");
+    if (!opened) return;
+    const auto targets = contacts(*opened, 338);
+    check(targets.size() == 1 && targets.front().goal.map_id == 342,
+          "inside the open passage, Storyline keeps the final encounter");
+    if (targets.empty()) return;
+    const auto& target = targets.front();
+    const auto plan = exdeath_routes::route(338, {1,11,6}, flags, target.goal, target.kind);
+    check(plan.path.success && !plan.path.trap_repeat_blocked && plan.path.next_map_id == 337,
+          "after the switch animation, the route leads back out toward the open cliff passage");
+    std::printf("FFV Drakenvale open: next %d, %d steps, %ls / %ls\n", plan.path.next_map_id,
+                plan.path.step_count, plan.path.error.c_str(), plan.path.reason.c_str());
+}
+
 int verify_ff5()
 {
     verify_ff5_karnak_resume();
@@ -1823,6 +1893,7 @@ int verify_ff5()
     verify_ff5_moogle_pit();
     verify_ff5_moogle_house();
     verify_ff5_bal_roost();
+    verify_ff5_drakenvale();
     Ff5Receipts fleet;
     fleet.fill(1);
     fleet[105] = fleet[107] = fleet[125] = fleet[153] = fleet[161] = 0;

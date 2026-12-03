@@ -268,6 +268,22 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
         next.contacts = {11, 12, -1};
         next.object_type = Type::Warp;
     }
+    if (next.id == ff5_id(100)) {
+        // The north gate leaves Quelb on the Drakenvale side of the ridge.
+        // Resolve the world entrance before considering the valley's internal falls.
+        if (origin_map >= 161 && origin_map <= 166) {
+            next.map = 161;
+            next.contacts = {97, 88, 98};
+            next.kind = Kind::Transition;
+            next.object_type = Type::Warp;
+        } else if (origin_map == 12) {
+            next.map = 12;
+            next.contacts = {41, -1, -1};
+            next.kind = Kind::Transition;
+            next.object_type = Type::GotoMap;
+        }
+        if (origin_map == 338 && next.map == 338) next.instruction = L"Examine the switch";
+    }
     // The fortress airship uses a scripted dismount at the door. Route to
     // that step contact first. Once inside, normal foot routing takes over.
     if ((next.id == ff5_id(73) || next.id == ff5_id(74)) && origin_map == 299) {
