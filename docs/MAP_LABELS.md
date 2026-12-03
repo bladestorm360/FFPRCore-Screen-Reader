@@ -369,6 +369,18 @@ town and castle main maps, cutscene maps and these:
 
 ## FF5
 
+### Castle Surgate gate and library barrel
+
+The exterior door-opening NPC uses the ordinary Soldier label in all
+twelve languages. The two step-on gate events use Gate, with their
+original walk triggers and native actions.
+
+The library’s opened-barrel actor is staged outside the room. The first
+inspection replaces the original barrel with that actor at Ground 31,4.
+Local browsing uses its real position, and remote browsing uses the
+opening receipt and verified placement. The original barrel remains
+available before the inspection.
+
 | id | sub-map | label | evidence |
 |---|---|---|---|
 | 49 | Map_20031_1 Walse | House | generic man, Silver Specs |

@@ -1,6 +1,7 @@
 // Screen-owned hint bars and standalone hint widgets. Native callbacks copy
 // only serialized KeyIconView texts; no descendant scan or content deduplication.
 #include "system.h"
+#include "../core.h"
 #include "../displayed_ui.h"
 #include "../unity.h"
 #include "../worker_job.h"
@@ -26,8 +27,14 @@ ref::Class kControlsManager{"Last.Management","KeyHelpIconManager"};
 ref::Field fManagerIcons{kControlsManager,"iconControllers"},fManagerBars{kControlsManager,"helpControllers"};
 struct CapturedControls {std::wstring locale;std::vector<std::vector<std::wstring>> rows;};
 bool current_bar(void* controller) {
-    if(!controller)return true; // explicit missing bar reports No controls displayed
     return unity::alive(controller)&&displayed::container_visible(displayed::field(controller,"view"));
+}
+bool controls_available(bool explicit_owner) {
+    if (queries::is("GameStatePatches.IsInputTransitionBlocked")) return false;
+    // A spoken field message has no generic footer. The native registry can
+    // still hold battle widgets on a separately rooted canvas during one.
+    return explicit_owner || !queries::is("MessageWindowPatches.IsInDialogue") ||
+           queries::is("BattleStateHelper.IsInBattle") || queries::is("MessageChoice.IsOpen");
 }
 }
 void cancel_controls_reading() {
@@ -74,10 +81,11 @@ void copy_widget(void* content,CapturedControls& copied) {
 }
 void capture_controls(std::vector<Candidate> candidates,bool explicit_owner) {
     cancel_controls_reading();const auto generation=g_controls_generation;
-    if(explicit_owner&&!candidates.empty()&&!current_bar(candidates.front().controller)){ffpr::say(T(L"No controls displayed"),true);return;}
+    if (!controls_available(explicit_owner) ||
+        (explicit_owner && !candidates.empty() && !current_bar(candidates.front().controller))) return;
     auto copied=std::make_shared<CapturedControls>();copied->locale=modtext::lang();
     frame::every_frame([candidates=std::move(candidates),explicit_owner,generation,copied,next=0,owner_index=size_t{0}]() mutable {
-        if(generation!=g_controls_generation)return false;
+        if(generation!=g_controls_generation || !controls_available(explicit_owner))return false;
         field::CaptureBudget budget;int rows=0,checked=0;
         while(owner_index<candidates.size()&&checked++<32&&budget.available()) {
           const auto candidate=candidates[owner_index];void* controller=candidate.controller;
@@ -108,13 +116,14 @@ void capture_controls(std::vector<Candidate> candidates,bool explicit_owner) {
           ++owner_index;next=0;
         }
         if(owner_index<candidates.size())return true;
+        if(copied->rows.empty())return false;
         void* chosen=selected_owner;
         worker_job::start(g_controls_work,std::move(*copied),[](CapturedControls& input){
             modtext::LocaleScope locale(input.locale);std::vector<std::wstring> entries;
             for(const auto& parts:input.rows)entries.push_back(text::join(parts,L": "));
-            return entries.empty()?T(L"No controls displayed"):text::join(entries,L", ");
-        },[chosen,generation](std::wstring result){
-            if(generation==g_controls_generation&&current_bar(chosen))ffpr::say(result,true);
+            return text::join(entries,L", ");
+        },[chosen,generation,explicit_owner](std::wstring result){
+            if(generation==g_controls_generation&&controls_available(explicit_owner)&&current_bar(chosen))ffpr::say(result,true);
         });
         return false;
     },"KeyHelp.OwnedCapture",INT_MAX);
@@ -127,6 +136,7 @@ void retire_controls_icon(void* controller){retire(icon_owners,controller);}
 void announce_controls_for(void* controller){capture_controls({{controller,false}},true);}
 void announce_current_controls() {
     cancel_controls_reading();const auto generation=g_controls_generation;
+    if (!controls_available(false)) return;
     std::vector<Owner> ordered;
     for(const auto& owner:owners)if(owner.controller)ordered.push_back(owner);
     std::sort(ordered.begin(),ordered.end(),[](const Owner& a,const Owner& b){return a.publication>b.publication;});
@@ -138,7 +148,7 @@ void announce_current_controls() {
     // our hooks attached. This is a bounded on-request read of their owner,
     // never a scene search. All pointers stay on this native-owner coroutine.
     frame::every_frame([copied,generation] {
-        if(generation!=g_controls_generation)return false;
+        if(generation!=g_controls_generation || !controls_available(false))return false;
         void* manager=ref::instance(kControlsManager);
         if(manager&&!unity::alive(manager))manager=nullptr;
         field::CaptureBudget budget;int checked=0;

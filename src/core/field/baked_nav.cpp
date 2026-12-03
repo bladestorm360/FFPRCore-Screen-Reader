@@ -1227,6 +1227,10 @@ bool mounted_foot_target(const baked_route::Request& req, const Cell& target, Ta
     // on foot. A flight to its coordinates cannot complete the destination.
     if(game::is(game::Id::FF5) && req.submap->first_map_id==1 &&
        target==Cell{1,146,115} && (kind==TargetKind::Infer || kind==TargetKind::Transition))return true;
+    // Ghido's Island starts its sinking scene when the party steps onto
+    // the shore contact. The wind drake has to land on the nearby ground.
+    if (game::is(game::Id::FF5) && req.submap->first_map_id == 12 && req.transportation_id == 4 &&
+        target == Cell{1,112,101} && (kind == TargetKind::Infer || kind == TargetKind::Transition)) return true;
     if(baked_route::native_ground_entry(req.vehicle_type))return false;
     // An explicitly selected parked Ship needs its real boarding shore. Merely
     // hovering over its water tile cannot complete a pickup from the Airship.

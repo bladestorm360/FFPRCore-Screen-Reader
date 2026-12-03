@@ -6034,18 +6034,18 @@
     "zht": "飛龍"
   },
   "sc_e_0381:兵士がドアを開けてくれる": {
-    "de": "Ein Soldat öffnet euch die Tür",
-    "en": "A Soldier Opens the Door for You",
-    "es": "Un soldado os abre la puerta",
-    "fr": "Un soldat vous ouvre la porte",
-    "it": "Un soldato ti apre la porta",
-    "ja": "sc_e_0381:兵士がドアを開けてくれる",
-    "ko": "병사가 문을 열어준다",
-    "pt": "Um soldado abre a porta para vocês",
-    "ru": "Солдат открывает вам дверь",
-    "th": "ทหารเปิดประตูให้",
-    "zhc": "士兵为你开门",
-    "zht": "士兵為你開門"
+    "de": "Soldat",
+    "en": "Soldier",
+    "es": "Soldado",
+    "fr": "Soldat",
+    "it": "Soldato",
+    "ja": "兵士",
+    "ko": "병사",
+    "pt": "Soldado",
+    "ru": "Солдат",
+    "th": "ทหาร",
+    "zhc": "士兵",
+    "zht": "士兵"
   },
   "sc_e_0382_1:「禁断の書」格納": {
     "de": "Das „Verbotene Buch“ verstauen",

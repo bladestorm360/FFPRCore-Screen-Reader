@@ -135,6 +135,7 @@ int main()
     native_cue_anim = fixture::cue_anim;
     native_shake = fixture::shake;
     native_fade_in = fixture::shake;
+    native_flash = fixture::shake;
     int failures = 0;
     auto expect = [&](bool passed, const char* why) {
         if (!passed) { ++failures; std::printf("FAIL %s\n", why); }
@@ -780,6 +781,55 @@ int main()
         expect(spoken_cues.size() == before + 1, "the moat spin speaks once");
     }
     displayed_art.clear();
+
+    int wind_drake_cues = 0;
+    for (const auto& cue : cues) {
+        if (cue.script != L"sc_e_0104_1" && !cue.script.starts_with(L"sc_e_0105_")) continue;
+        ++wind_drake_cues;
+        ++generation;
+        map_id = cue.map;
+        scene = cue.script;
+        puppet.id = cue.actor;
+        puppet.core = cue.trigger == CueTrigger::Flash || cue.trigger == CueTrigger::Shake ||
+                      cue.trigger == CueTrigger::FadeIn ? 0 : 1;
+        displayed_art = cue.art;
+        displayed_pose = cue.pose;
+        const auto invoke = [&] {
+            first = true;
+            switch (cue.trigger) {
+            case CueTrigger::Flash: return flash(&puppet, nullptr);
+            case CueTrigger::Shake: return ffpr::dialogue::shake(&puppet, nullptr);
+            case CueTrigger::FadeIn: return fade_in(&puppet, nullptr);
+            case CueTrigger::Move: return motion<CueTrigger::Move, native_move>(&puppet, nullptr);
+            case CueTrigger::CueAnim: return ffpr::dialogue::cue_anim(&puppet, nullptr);
+            default: return play_anim(&puppet, nullptr);
+            }
+        };
+        const auto before = spoken_cues.size();
+        puppet.pc = cue.instruction + 1000;
+        invoke();
+        tick();
+        expect(spoken_cues.size() == before, "an unrelated instruction does not speak a wind drake or Ghido cue");
+        puppet.pc = cue.instruction;
+        drawn = true;
+        effect.position = {};
+        if (cue.trigger == CueTrigger::Flash) {
+            fade_covers = true;
+            expect(invoke() == 6 && spoken_cues.size() == before, "a covered flash stays quiet and forwards native execution");
+            fade_covers = false;
+        }
+        invoke();
+        if (cue.trigger == CueTrigger::Move) effect.position.x = 1;
+        tick();
+        expect(spoken_cues.size() == before + 1 && spoken_cues.back() == cue.text,
+               "an exact wind drake or Ghido scene command speaks at its visual onset without a dialogue page");
+        invoke();
+        tick();
+        expect(spoken_cues.size() == before + 1, "a repeated animation clock speaks the scene cue once");
+    }
+    expect(wind_drake_cues == 26, "feeding and the island sequence include all reviewed animation starts");
+    displayed_art.clear();
+    displayed_pose.clear();
 
     const auto before_aborted = spoken_cues.size();
     ++generation;

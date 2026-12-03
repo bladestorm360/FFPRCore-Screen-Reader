@@ -207,6 +207,9 @@ bool Resolver::sunk_walse_tower_entrance(int source_map, int entity, int destina
 
 bool Resolver::active(const baked::Submap& sm, const baked::Object& object, bool obstacle)
 {
+    if (baked::game_number() == 5 && sm.first_map_id == 160 && object.type == baked::ObjType::Entity &&
+        object.entity_id() == 67 && baked::str(object.name) == L"sc_e_0362：開封後" && scenario_value(432) != 1)
+        return false; // The initializer can only place the opened barrel after its native receipt.
     if (object.type == baked::ObjType::GotoMap &&
         sunk_walse_tower_entrance(sm.first_map_id, object.entity_id(), object.a)) return false;
     // Both pads turn into native pushback contacts at this story milestone.

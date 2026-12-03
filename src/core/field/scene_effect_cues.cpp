@@ -26,6 +26,8 @@ ref::Method mMoveBirdView{kFlightPuppet, "MoveBirdView", 1};
 ref::Class kFader{"Last.Interpreter.Instructions", "External.Fader", game::kFF4 | game::kFF5};
 ref::Method mColorFade{kFader, "ColorFade", 1};
 ref::Method mFadeIn{kFader, "FadeIn", 1};
+ref::Class kFf5Fader{"Last.Interpreter.Instructions", "External.Fader", game::kFF5};
+ref::Method mFlash{kFf5Fader, "Flash", 1};
 ref::Class kFf5Misc{"Last.Interpreter.Instructions", "External.Misc", game::kFF5};
 ref::Method mShake{kFf5Misc, "Shake", 1};
 ref::Class kCore{"Last.Interpreter", "Core"}, kPuppetCore{"Last.Interpreter", "PuppetCore"};
@@ -43,7 +45,7 @@ ref::Method mParticleCount{kParticle, "get_particleCount", 0};
 ref::Class kTileAnim{"Last.Entity.Field", "FieldTileAnimRegionEntity", game::kFF5};
 ref::Method mTileAnimFrame{kTileAnim, "GetElapsedFrame", 0};
 
-enum class CueTrigger { PlayAnim, Show, MoveBirdView, ColorFade, SetPos, Move, CueAnim, Shake, FadeIn };
+enum class CueTrigger { PlayAnim, Show, MoveBirdView, ColorFade, SetPos, Move, CueAnim, Shake, FadeIn, Flash };
 enum class CueEvidence { Draw, TileFrame, NativeStart, PlayerDraw };
 struct Cue {
     game::Id title;
@@ -352,6 +354,35 @@ constexpr std::array cues{
     Cue{game::Id::FF5, 167, 0, 2, L"sc_e_0515", L"Bal moat shakes cue", CueTrigger::Shake},
     Cue{game::Id::FF5, 167, -1001, 26, L"sc_e_0515", L"Bal moat enters passage cue", CueTrigger::PlayAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw},
     Cue{game::Id::FF5, 167, -1001, 44, L"sc_e_0515", L"Bal moat emerges cue", CueTrigger::PlayAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    // The feeding scene stays on the terrace until the drake leaves.
+    // Use the separate motion and flash starts instead of the next spoken page.
+    Cue{game::Id::FF5, 167, -1, 183, L"sc_e_0104_1", L"Bal drake party gathers cue", CueTrigger::Move, L"mo_ff5_p001_c00"},
+    Cue{game::Id::FF5, 167, 181, 221, L"sc_e_0104_1", L"Bal drake shakes head cue", CueTrigger::PlayAnim, L"mo_ff5_n042_c00"},
+    Cue{game::Id::FF5, 167, -2, 271, L"sc_e_0104_1", L"Bal drake Lenna tastes grass cue", CueTrigger::CueAnim, L"mo_ff5_p002_c00"},
+    Cue{game::Id::FF5, 167, 181, 280, L"sc_e_0104_1", L"Bal drake eats cue", CueTrigger::CueAnim, L"mo_ff5_n042_c00"},
+    Cue{game::Id::FF5, 167, 0, 33, L"sc_e_0104_1", L"Bal drake blue flash cue", CueTrigger::Flash},
+    Cue{game::Id::FF5, 167, 181, 295, L"sc_e_0104_1", L"Bal drake revives cue", CueTrigger::PlayAnim, L"mo_ff5_n042_c00"},
+    Cue{game::Id::FF5, 167, -2, 315, L"sc_e_0104_1", L"Bal drake Lenna falls cue", CueTrigger::CueAnim, L"mo_ff5_p002_c00"},
+    Cue{game::Id::FF5, 167, 179, 362, L"sc_e_0104_1", L"Bal drake Krile arrives cue", CueTrigger::Move, L"mo_ff5_p005_c00"},
+    Cue{game::Id::FF5, 167, 179, 395, L"sc_e_0104_1", L"Bal drake Krile remedy cue", CueTrigger::CueAnim, L"mo_ff5_p005_c00"},
+    Cue{game::Id::FF5, 167, 267, 412, L"sc_e_0104_1", L"Bal drake healing light cue"},
+    Cue{game::Id::FF5, 167, -2, 434, L"sc_e_0104_1", L"Bal drake Lenna recovers cue", CueTrigger::CueAnim, L"mo_ff5_p002_c00"},
+    Cue{game::Id::FF5, 167, 179, 513, L"sc_e_0104_1", L"Bal drake Krile falls cue", CueTrigger::CueAnim, L"mo_ff5_p005_c00"},
+    Cue{game::Id::FF5, 167, 179, 520, L"sc_e_0104_1", L"Bal drake Krile lifts head cue", CueTrigger::CueAnim, L"mo_ff5_p005_c00"},
+    Cue{game::Id::FF5, 167, -1, 631, L"sc_e_0104_1", L"Bal drake Bartz boards cue", CueTrigger::Move, L"mo_ff5_p001_c00"},
+    Cue{game::Id::FF5, 167, 180, 703, L"sc_e_0104_1", L"Bal drake takes off cue", CueTrigger::PlayAnim, L"mo_ff5_n042_c00"},
+    Cue{game::Id::FF5, 167, 179, 720, L"sc_e_0104_1", L"Bal drake Krile waves cue", CueTrigger::PlayAnim, L"mo_ff5_p005_c00"},
+    // Ghido's island uses separate exterior, world, castle and ocean scenes.
+    Cue{game::Id::FF5, 368, 0, 4, L"sc_e_0105_1", L"Ghido island arrival cue", CueTrigger::FadeIn},
+    Cue{game::Id::FF5, 368, 0, 19, L"sc_e_0105_1", L"Ghido island first tremor cue", CueTrigger::Shake},
+    Cue{game::Id::FF5, 368, 0, 26, L"sc_e_0105_1", L"Ghido island stronger tremor cue", CueTrigger::Shake},
+    Cue{game::Id::FF5, 368, -4, 204, L"sc_e_0105_1", L"Ghido island party runs cue", CueTrigger::Move, L"mo_ff5_p004_c00"},
+    Cue{game::Id::FF5, 12, 0, 5, L"sc_e_0105_2", L"Ghido island breaks apart cue", CueTrigger::FadeIn},
+    Cue{game::Id::FF5, 12, 0, 12, L"sc_e_0105_2", L"Ghido island sinks cue", CueTrigger::FadeIn},
+    Cue{game::Id::FF5, 406, 0, 5, L"sc_e_0105_3", L"Ghido island Exdeath reveal cue", CueTrigger::FadeIn},
+    Cue{game::Id::FF5, 579, 0, 4, L"sc_e_0105_4", L"Ghido island sea reveal cue", CueTrigger::FadeIn},
+    Cue{game::Id::FF5, 579, 9, 46, L"sc_e_0105_4", L"Ghido island water bursts cue"},
+    Cue{game::Id::FF5, 579, 7, 74, L"sc_e_0105_4", L"Ghido island drake escapes cue", CueTrigger::Move, L"mo_ff5_n042_c00"},
     Cue{game::Id::FF5, 19, 809, 29, L"sc_e_0137_2", L"Merged world water cue"},
     Cue{game::Id::FF5, 19, 400, 55, L"sc_e_0137_4", L"Merged world Bahamut cue", CueTrigger::Show, L"mo_ff5_n045_c00"},
     Cue{game::Id::FF5, 19, 800, 38, L"sc_e_0138_1", L"Void sphere cue"},
@@ -385,7 +416,7 @@ using SceneCommand = int (*)(void*, const void*);
 SceneCommand native_play = nullptr, native_show = nullptr, native_move_bird_view = nullptr, native_color_fade = nullptr;
 SceneCommand native_set_pos = nullptr, native_move = nullptr, native_cue_anim = nullptr;
 SceneCommand native_shake = nullptr;
-SceneCommand native_fade_in = nullptr;
+SceneCommand native_fade_in = nullptr, native_flash = nullptr;
 uint64_t last_generation = 0;
 std::array<bool, cues.size()> queued{};
 
@@ -465,7 +496,7 @@ void schedule_scene_cue(size_t index, int core_index, uint64_t generation, unity
 size_t current_cue(void* core, CueTrigger trigger, int& core_index, uint64_t& generation)
 {
     const bool main_command = trigger == CueTrigger::ColorFade || trigger == CueTrigger::Shake ||
-        trigger == CueTrigger::FadeIn;
+        trigger == CueTrigger::FadeIn || trigger == CueTrigger::Flash;
     core_index = ref::rd<int>(core, fCoreId);
     if (main_command ? core_index != 0 : core_index < 1 || core_index > 32) return cues.size();
     const int actor = main_command ? 0 : ref::rd<int>(core, fActorId);
@@ -634,6 +665,26 @@ int shake(void* core, const void* method)
     return result;
 }
 
+int flash(void* core, const void* method)
+{
+    size_t index = cues.size();
+    int core_index = 0;
+    uint64_t generation = 0;
+    if (frame::on_main_thread()) hooks::guarded("SceneEffects.FlashBefore", [&] {
+        index = current_cue(core, CueTrigger::Flash, core_index, generation);
+        if (index != cues.size() && fieldnav::map_transition::is_screen_fading()) index = cues.size();
+    });
+    // The command itself starts the colored overlay. Check for a covering
+    // transition before it runs, then preserve the native return unchanged.
+    const int result = native_flash(core, method);
+    if (index != cues.size()) hooks::guarded("SceneEffects.FlashAfter", [&] {
+        if (system::field_event_generation() != generation) return;
+        queued[index] = true;
+        say(T(cues[index].text), false);
+    });
+    return result;
+}
+
 template <CueTrigger trigger, SceneCommand& native>
 int motion(void* core, const void* method)
 {
@@ -711,6 +762,7 @@ int install_effect_cues()
         if (hooks::attach(mMove, &motion<CueTrigger::Move, native_move>, &native_move)) ++count;
         if (hooks::attach(mCueAnim, &cue_anim, &native_cue_anim)) ++count;
         if (hooks::attach(mShake, &shake, &native_shake)) ++count;
+        if (hooks::attach(mFlash, &flash, &native_flash)) ++count;
     }
     return count;
 }

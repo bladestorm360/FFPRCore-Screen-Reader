@@ -9,7 +9,9 @@ through the castle to Krile's scene. The route test passed all five legs.
 
 The audit covers the remaining FFV Storyline objectives beginning in
 Krile's room. Earlier-game objectives and the other five games are outside
-this pass. Animation narration has a separate open request.
+this pass. The reported wind drake, Ghido and Surgate description fixes
+take priority while this audit is active. Audit missing sprite descriptions
+after the Storyline routes are complete.
 
 | Order | Coverage | Status |
 | --- | --- | --- |
@@ -35,8 +37,10 @@ and the interaction or transition that writes each one.
 ## Galuf's World route changes
 
 - After Krile, the north tower exit and the drake on the patio lead to the
-  same flight scene. Ghido's Island and the Barrier Tower use the World 2
-  terrain changes recorded in the game's map foot rules. The fleet requires
+  same flight scene. Storyline routes the wind drake to a legal landing
+  near Ghido's Island and ends with a walking step onto the scene contact.
+  Ghido's Island and the Barrier Tower use the World 2 terrain changes
+  recorded in the game's map foot rules. The fleet requires
   a native landing with the wind drake. The deck approach reaches the room
   exit before Storyline requests Xezat's current position.
 - After destroying the barrier generator, re-enter the activated escape

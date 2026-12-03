@@ -324,6 +324,26 @@ int main() {
         fixture::talk.id=-1;
         fixture::manual_object=false;
     }
+    {
+        fixture::selected_game = game::Id::FF5;
+        fixture::map = 160;
+        fixture::manual_object = true;
+        fixture::captured_object_type = 5;
+        fixture::talk.id = 67;
+        fixture::talk.name = L"sc_e_0362：開封後";
+        Context staged;
+        staged.fe = &fixture::object;
+        fixture::capture_cells = false;
+        expect(interactive_detector(staged).result == Result::Skip, "Surgate's staged opened barrel is not listed outside the floor");
+        fixture::capture_cells = true;
+        expect(interactive_detector(staged).result == Result::Detected, "the same barrel remains interactable at its native opened position");
+        fixture::capture_cells = false;
+        fixture::manual_object = false;
+        fixture::selected_game = game::Id::FF2;
+        fixture::map = 1;
+        fixture::talk.id = -1;
+        fixture::captured_object_type = 0;
+    }
     RemoteInput remote;RemoteRow row;row.object.type=baked::ObjType::NPC;row.object.map_id=180;row.object.raw_name=L"飛竜";row.object.scripted=true;row.name=L"Wyvern";row.floor=L"Castle Deist: Wyvern's Room";remote.rows.push_back(row);
     auto built=build_remote(remote);expect(built.size()==1&&built[0]->kind==Kind::NPC&&built[0]->name==L"Wyvern","scripted Wyvern remains an NPC target across floors");
     {
