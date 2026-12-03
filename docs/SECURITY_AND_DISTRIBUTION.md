@@ -1,5 +1,21 @@
 # Build and distribution security
 
+## December 3 FFV Dragon Grass and return to Bal
+
+The installed FFV DLL was built from `1377203` and has SHA-256
+`c3ece19a3bd801f5f4819f2480d6baa753a5b797a2bb3e5641b7309b5eaf709b`.
+The focused build verified 79 embedded resources and 9,424 native names.
+Scene timing and all six Storyline fixtures passed. The isolated host
+resolved all 47 exports.
+
+Defender definitions `1.463.584.0` reported no threats on 22 exact files,
+with unchanged hashes and no matching detection events. Windows denied
+the exclusion query. The installed hashes matched the scanned files.
+The installer preserved 13 protected file states, including FFV settings
+and saves. The previous verified build was `48d2913`. Build,
+check, scan and install receipts are in `build_check/dragon-grass-20261203`.
+Gameplay confirmation remains pending.
+
 ## November 28 FFV Karnak town
 
 The installed 22,166,528-byte FFV DLL has SHA-256

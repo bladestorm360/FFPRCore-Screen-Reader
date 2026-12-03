@@ -499,6 +499,10 @@ the native arrival inside the north gate. In Quelb, Storyline uses the
 south gate. Once south of Quelb it leads directly to Bal's entrance and
 then the native return event.
 
+The route fixture starts at the reported summit position and verifies the
+37-step first leg, the cave descent, both sides of Quelb, and Bal's return
+event. [Local build and installation record](SECURITY_AND_DISTRIBUTION.md#december-3-ffv-dragon-grass-and-return-to-bal).
+
 ## October24 explicit NPC story-name masking
 
 The user narrows the pathfinding-identification exception for reviewed identities
