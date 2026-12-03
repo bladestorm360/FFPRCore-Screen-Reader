@@ -4547,6 +4547,7 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
         if (goal.entity_id >= 0 && goal.transportation_id<=0) {
             auto state = planning_state();
             bool active = false,matched=false,all_consumed=true, npc_identity=false;
+            const bool surgate_barrel = game::is(game::Id::FF5) && goal.map_id == 160 && goal.entity_id == 67;
             for (const auto& object : baked::grids(*there).objects)
                 if ((object.type == baked::ObjType::NPC || object.type == baked::ObjType::ShopNPC) &&
                     object.entity_id() == goal.entity_id &&
@@ -4561,8 +4562,11 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
                 // transfer. It still needs the exact active source group.
                 if (object.type != baked::ObjType::TelepoPoint && object.type != baked::ObjType::PointIn &&
                     (object.type != baked::ObjType::Warp || (goal.storyline && !goal.raw_name.empty())) &&
-                    object.entity_id() == goal.entity_id && object.contains(goal.cell.x, goal.cell.y) &&
-                    (goal.raw_name.empty()||baked::object_identifier(object)==goal.raw_name)) {
+                    object.entity_id() == goal.entity_id &&
+                    (goal.raw_name.empty()||baked::object_identifier(object)==goal.raw_name) &&
+                    (object.contains(goal.cell.x, goal.cell.y) ||
+                     (surgate_barrel && object.type == baked::ObjType::Entity &&
+                      state.effective(*there,object).contains(goal.cell.x,goal.cell.y)))) {
                     matched=true;
                     const bool used=state.consumed(*there,object);
                     all_consumed &= used;
