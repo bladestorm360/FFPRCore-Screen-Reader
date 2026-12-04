@@ -264,13 +264,20 @@ first controllable sea-floor position and the linked submarine sequence.
 ### Post–Barrier Tower prerequisite correction
 
 The December 4 FFV log shows control restored on map 353 at `(10,15)`.
-The direct NPC route reached Galuf's north approach at `(10,19)`. The
+The direct NPC route planned to Galuf's baked position at `(10,19)`.
+Its final walking tile is `(10,18)`, facing him from the north. The
 Storyline target returned “Destination is no longer available” because it
 selected the escape trigger before the conversation that enables it.
 `sc_e_0115_11` commits receipt 115 and loads the sea-floor Galuf NPC,
 entity 8 at `(10,20)`. His script `sc_e_0115_12` enables the escape event
 group and sets ScenarioFlag2 138. Step event 16 on the row at `(10,16)`
-then starts `sc_e_0116`. The final continuation restores the party aboard
+then starts `sc_e_0116`. The event's baked walking tile is `(10,15)`.
+The final continuation restores the party aboard
 the submarine on map 18 at `(169,165)` and commits receipt 116. The old
 offline route fixture started with the conversation flag already set.
-The new fixture exercises both sides of that gate from their real approaches.
+The focused replay reproduced the inactive old target, walked three steps
+to Galuf's interaction and three steps from that position to the enabled
+escape trigger. The follow-on replay started at the native submarine
+landing and verified the next destination. Ten production route checks
+passed with zero unresolved contacts and zero owner-only calls on the
+route worker. These checks ran offline against the FFV delivery map data.

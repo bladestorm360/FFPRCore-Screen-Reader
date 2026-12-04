@@ -265,11 +265,12 @@ bool walk_story(const Journey& journey)
                 if (end != contact || interaction != (cleared ? 34 : 27)) return false;
             }
             if (journey.receipt == 116 && origin.map == 353) {
-                // At the native return from the roof, the player must face
-                // Galuf at (10,20). His talk script enables the escape row.
+                // Baked walking cells are one row above these authored object
+                // coordinates. The final approach faces Galuf from the north.
                 if (receipts[kBarrierGalufSpokenTo] != 1)
-                    return result.goal.entity_id == 8 && interaction == 8 && end == baked_route::Cell{1,10,19};
-                return result.goal.entity_id == 16 && end == baked_route::Cell{1,10,16} && path.step_count > 0;
+                    return result.goal.entity_id == 8 && interaction == 8 && target == baked_route::Cell{1,10,19} &&
+                           end == baked_route::Cell{1,10,18};
+                return result.goal.entity_id == 16 && end == baked_route::Cell{1,10,15} && path.step_count > 0;
             }
             if (journey.receipt == 143 && context.recover_shrine_airship && !last.manual_after) return false;
             if (journey.receipt == 143 && origin.map == 430 && stage.objective->object_type == baked::ObjType::Entity) {
@@ -625,7 +626,7 @@ void audit_following_bal(int receipt)
         {114, {354, {1,15,9}}},                  // transfer of the Whisperweed
         {115, {362, {1,16,30}}},                 // return after defeating the tower guardian
         {116, {353, {1,10,15}}},                 // first controllable position after the roof escape
-        {116, {353, {1,10,19}}, {}, {kBarrierGalufSpokenTo}}, // Galuf's talk enables the escape step
+        {116, {353, {1,10,18}}, {}, {kBarrierGalufSpokenTo}}, // Galuf's talk enables the escape step
         {117, {18, {1,169,165}, 8}},             // escape aboard the submarine
         {117, {618, {1,7,9}}},                    // cave mouth after the submarine passage
         {117, {373, {0,18,5}}, {}, {294}},        // after the stone and flooded passage guide
