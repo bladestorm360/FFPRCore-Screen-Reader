@@ -29,6 +29,12 @@ six-game Storyline audit is complete.
 [summon and battle sprite](docs/re/VISUAL_DESCRIPTIONS_20261119.md#gilgamesh-summons-enkidu),
 and [victory scene](docs/re/VISUAL_DESCRIPTIONS_20261119.md#after-gilgameshs-defeat).
 
+**Queued December 4 FFV Barrier Tower tunnel.** Describe the retreat,
+Xezat's detonation, the blast cutaway and the opened passage on the Sea
+Floor. Hold with the scene descriptions until the Storyline audit is
+complete.
+[Demolition scene evidence](docs/re/VISUAL_DESCRIPTIONS_20261119.md#barrier-tower-tunnel-opening).
+
 **Queued December 4 navigation readouts.** During the Storyline audit,
 correct false warp prompts for ordinary exits and scripted interactions.
 The FFV fleet provides three walking transitions and a manual hatch

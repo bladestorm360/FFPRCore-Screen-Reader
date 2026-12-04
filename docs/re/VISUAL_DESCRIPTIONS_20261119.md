@@ -85,6 +85,29 @@ Review the rest of the deck scene through the return of player control
 for remaining visible actions. Verify the drawn poses and attach each
 cue to the action’s start.
 
+### Barrier Tower tunnel opening
+
+The owner reported the missing demolition narration on the Sea Floor.
+The December 4 log, session `98474187` part 2, records Xezat's warning
+at 101479.265, the two scripted map changes at 101483.578 and
+101489.187, and Xezat calling the party through at 101492.093.
+The Sea Floor conversation is contact 10 on map 353.
+
+The initial scene `Map_30331_1/sc_e_0112` moves the party back after
+message `E0112_00_353_a_01`. Xezat moves and takes the raised-hand
+pose at 48–50. The cut to map 354 runs `Map_30331_2/sc_e_0112_1`.
+The blast begins with a shake at 6, starts the effect tracks at 7, and
+flashes twice at 9–10. The scene returns to the Sea Floor in
+`sc_e_0112_2`, where Xezat calls the party onward and moves into
+the passage before the scene gives back control.
+
+Queue individual onset cues for the party backing away, Xezat’s
+detonation action, the blast, and the opened passage and movement
+into it. Verify the rendered effects and the tunnel's opened appearance
+at the return from the cutaway. Keep the cues aligned with the scene
+across the two scripted transfers. This is held with the other scene
+descriptions until the Storyline audit is complete.
+
 ## December 2 FFV warp and Galuf’s flight
 
 The native warp chain `sc_e_0084_1` through `sc_e_0084_4` begins

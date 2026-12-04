@@ -253,5 +253,6 @@ navigation and Storyline audit resumes.
 Once the Storyline audit is complete, resume the held scene descriptions
 and the missing speaker sprite descriptions across all six games. The
 scene queue includes the fleet attack, the post-battle deck actions
-and Gilgamesh’s actions in the victory scene. Tie each action's
-narration to its verified animation start.
+and Gilgamesh’s actions in the victory scene. It continues to
+[Xezat opening the Barrier Tower tunnel](VISUAL_DESCRIPTIONS_20261119.md#barrier-tower-tunnel-opening).
+Tie each action's narration to its verified animation start.
