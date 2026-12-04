@@ -23,15 +23,14 @@ Shell, Haste, Slow and Stop, and distinct particle presentations for
 conditions such as Confusion, Sleep and Poison. Native direct character
 effects also supply the red Berserk tint, the violet Poison and olive
 Zombie palettes in FFVI, Blink copies, Doom digits, Float displacement,
-Freeze and transparent or hollow bodies. An attached effect alone is
-insufficient. Automatic speech requires active visible rendering for the
+Freeze and transparent or hollow bodies. Automatic speech requires active visible rendering for the
 enemy, or a live body reaction that targets the exact drawn mesh.
 
 | Work and acceptance | State |
 | --- | --- |
-| Confirm effect creation, native identity, renderer and reaction ownership across the six adapters. Announce the exact visible Reflect application and replay shared particle effects, reused effects and hidden owners. | Implemented, offline verification pending |
-| Verify direct material, pose and other visible condition cues that do not use the status effect controller. Keep the existing form and defeat feedback paths. | Implemented, offline verification pending |
-| Pass normal battle entry, application, stale-callback and settings regressions, check bounded work, then build, smoke-test and verify the local payload. | Pending |
+| Confirm effect creation, native identity, renderer and reaction ownership across the six adapters. Announce the exact visible Reflect application and replay shared particle effects, reused effects and hidden owners. | Offline checks passed |
+| Verify direct material, pose and other visible condition cues that use their own renderer or material. Keep the existing form and defeat feedback paths. | Offline checks passed |
+| Pass normal battle entry, application, stale-callback and settings regressions, check bounded work, then build, smoke-test and verify the local payload. | FFV verified and installed. FFVI in local verification. |
 
 Use the existing enemy status setting and preserve saved choices.
 Keep worker input to owned text and logical identities. Delay or cancel

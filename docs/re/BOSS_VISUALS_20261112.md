@@ -15,12 +15,14 @@ status effects in all the existing party readers. It is omitted until
 Atomos selects that player and after revival, withdrawal or battle exit.
 100 percent means the body has crossed the game's strict boundary.
 
-The readout is independent of automatic animation descriptions. At most
+The readout is available with automatic animation descriptions off. At most
 four start positions are retained for the current battle. Native objects
 are read by their battle owner and no observation runs on a worker. The
 two focused checks cover the progression, the native boundary, the
 visibility and lifecycle gates, the status-line order and all 12 locales.
-Implementation awaits the local build and verification.
+Both checks passed offline, and the verified build is installed in FFV.
+Gameplay confirmation is pending.
+[Installation evidence](../SECURITY_AND_DISTRIBUTION.md#december-4-ffv-barrier-tower-and-battle-feedback).
 [Queued victory scene coverage](VISUAL_DESCRIPTIONS_20261119.md#barrier-tower-antenna-scenes).
 
 ## December 2 FFV Archeoaevis defense shifts

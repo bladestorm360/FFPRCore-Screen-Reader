@@ -1,5 +1,28 @@
 # Build and distribution security
 
+## December 4 FFV Barrier Tower and battle feedback
+
+The FFV delivery adds the Galuf conversation prerequisite, visible enemy
+condition announcements and Atomos pull distance to its installed
+`b3b13bf` baseline. The source revision is
+`9b9df41499d8051160e9383741b5110cd7a6b25a` and the installed DLL SHA-256 is
+`d92731048bbcf78c62d4f5a65e89c1000d3eb623cba1ae0e00d2408dbd7bd64b`.
+
+The production planner replayed the sea-floor interaction, the enabled
+escape event and the next route from the submarine. Ten legs completed
+with zero unresolved contacts and zero owner-only worker calls. All five
+focused battle checks, 9,489 native-name checks and the 47-export isolated
+smoke test passed. The embedded-input check caught one stale resource in
+the incremental build. Rebuilding that generated resource brought all 79
+embedded files into byte-for-byte agreement with the verified inputs.
+
+Defender definitions `1.463.601.0` reported no threats or detection events
+in the exact 22-file payload. The exclusion query returned access denied.
+The guarded installer matched all installed hashes and preserved 13 file
+states, including settings and saves. Evidence and the recovery baseline
+are recorded in `build_check/ff5-barrier-galuf-20261204`. Gameplay confirmation
+is pending.
+
 ## December 4 FFV Surgate opt-in requirement
 
 The FFV-only update applies the Surgate spoiler readout from `7ac09c1`
