@@ -631,6 +631,13 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
         next.kind = TargetKind::Transition;
         next.object_type = baked::ObjType::GotoMap;
     }
+    const bool ff1_tower_approach = objective.id == Id::Tiamat && origin_map > 0 && origin_map != 112;
+    const bool ff1_tower_inside = ff1_tower_approach && origin_map >= 105 && origin_map < 112;
+    if (ff1_tower_approach) {
+        // Replan at each real PointIn. Projecting the entire climb from the
+        // world can lose the native tower encounter and subsequent warps.
+        next.map = ff1_tower_inside ? origin_map + 1 : 105;
+    }
     // The Giant's scripted Moon trip is reversible. Preserve the finale's
     // saved receipt and temporarily route to the surface cabin's crystal.
     const int ff4_receipt = static_cast<int>(objective.id) - static_cast<int>(Id::Ff4Scenario);
@@ -644,7 +651,7 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
     const auto* map = baked::submap_by_map_id(next.map);
     if (!map) return targets;
     const auto& objects = baked::grids(*map).objects;
-    if (library_approach || bal_roost_approach) {
+    if (library_approach || bal_roost_approach || ff1_tower_approach) {
         const int arrival_point = bal_roost_approach ? 7 : 1;
         const baked::Object* entry = nullptr;
         for (const auto& object : objects) {
@@ -661,7 +668,7 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
         baked_nav::MapGoal goal;
         goal.map_id = next.map;
         goal.cell = *next.authored_spawn;
-        goal.allow_world_transit = true;
+        goal.allow_world_transit = !ff1_tower_inside;
         goal.storyline = true;
         if (next.transportation_id > 0) {
             // Bind to the observed craft on its owning map. From an interior,

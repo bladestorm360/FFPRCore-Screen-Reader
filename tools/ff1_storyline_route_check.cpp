@@ -27,6 +27,25 @@ struct Chapter {
     int completion;
 };
 
+struct ScriptedArrival {
+    int actor;
+    int point;
+    Arrival landing;
+    Cell ready;
+    bool interact = true;
+};
+
+std::optional<ScriptedArrival> scripted_arrival(ObjectiveId objective, int map)
+{
+    if (objective == ObjectiveId::BoardSubmarine && map == 52)
+        return ScriptedArrival{64, 101, {98,{2,30,59}}, {2,30,59}};
+    if (objective == ObjectiveId::EnterPast && map == 72)
+        return ScriptedArrival{39, 1, {113,{0,38,28}}, {0,38,27}};
+    if (objective == ObjectiveId::ReturnToPast && map == 72)
+        return ScriptedArrival{64, 1, {113,{0,38,28}}, {0,38,28}, false};
+    return {};
+}
+
 map_state::Flags scene_state(const Ff1Receipts& receipts, const baked::Submap& room)
 {
     map_state::Flags flags;
@@ -45,6 +64,9 @@ map_state::Flags scene_state(const Ff1Receipts& receipts, const baked::Submap& r
     flags.treasure[508] = receipts[17];
     flags.treasure[253] = receipts[19];
     flags.treasure[254] = receipts[24];
+    flags.treasure[513] = receipts[26]; // Warp Cube award.
+    flags.treasure[507] = receipts[31];
+    flags.treasure[511] = receipts[33]; // Chime award.
     flags.current_map_id = room.first_map_id;
     const auto* map = fixture::records.get(baked::str(room.name));
     const auto* area = map ? map->get(L"area_id") : nullptr;
@@ -73,14 +95,14 @@ std::optional<RouteArrival> replay(const Ff1Receipts& receipts, Arrival origin, 
     const bool ice_trip = levistone || ice_departure;
     const bool island_departure = ice_departure && origin.map == 91 && origin.cell == Cell{0,19,16};
     const bool north_departure = ice_departure && origin.map == 88 && origin.cell == Cell{2,12,7};
-    bool ice_encounter_cleared = false;
+    int cleared_encounter_map = 0;
     int drops = 0;
     baked_nav::Pending pending;
     const std::array canoe{baked::transport(2)->group};
     const std::span<const int> automatic = receipts[22] == 1 ? std::span<const int>{canoe} : std::span<const int>{};
     std::set<std::tuple<int, int, int, int, bool>> visited;
     for (int count = 0; count < 32; ++count) {
-        const bool callback_seen = origin.map == 92 && ice_encounter_cleared;
+        const bool callback_seen = origin.map == cleared_encounter_map;
         if (!visited.emplace(origin.map, origin.cell.layer, origin.cell.x, origin.cell.y, callback_seen).second) return {};
         const auto* room = baked::submap_by_map_id(origin.map);
         if (!room) return {};
@@ -101,13 +123,27 @@ std::optional<RouteArrival> replay(const Ff1Receipts& receipts, Arrival origin, 
                     path.step_count, path.reason.c_str(), path.error.c_str());
         if (!path.success || (path.required_trap && !ice_trip) || path.walk_phases.empty()) return {};
         if (path.npc_approach) {
-            // The B3 encounter pauses the route at the native arrival. Its
-            // victory callback hides actor 26 and sets this floor's local flag.
+            const bool ice_encounter = ice_trip && origin.map == 92;
+            std::optional<Cell> blocker;
+            if (ice_encounter) blocker = Cell{0,21,7};
+            if (objective.id == ObjectiveId::WarpCube && origin.map == 104) blocker = Cell{0,24,57};
+            if (objective.id == ObjectiveId::Tiamat && origin.map == 107) blocker = Cell{0,17,18};
+            if (objective.id == ObjectiveId::LuteSlab && origin.map == 115) blocker = Cell{0,38,32};
             const auto& last = path.walk_phases.back();
-            if (!ice_trip || origin.map != 92 || ice_encounter_cleared || origin.cell != Cell{0,21,6} ||
-                !last.manual_after || last.cells.empty() || last.cells.back() != origin.cell) return {};
-            std::printf("  native B3 encounter at %d,%d, then the passage clears\n", origin.cell.x, origin.cell.y);
-            ice_encounter_cleared = true;
+            if (!blocker || callback_seen || !last.manual_after ||
+                last.cells.empty() || last.arrival_direction < 0 || last.arrival_direction > 3) return {};
+            const auto at = last.cells.back();
+            constexpr std::array offsets{Cell{0,0,-1}, Cell{0,1,0}, Cell{0,0,1}, Cell{0,-1,0}};
+            const auto direction = offsets[static_cast<size_t>(last.arrival_direction)];
+            const Cell actor{at.layer,at.x + direction.x,at.y + direction.y};
+            if (actor != *blocker) return {};
+            if (ice_encounter && (origin.cell != Cell{0,21,6} || at != origin.cell)) return {};
+            // Battles 123, 827, 239 and 197 hide their doorway guards and
+            // set map-local flag 0 in their respective victory callbacks.
+            std::printf("  native encounter on map %d at %d,%d, then the passage clears\n",
+                        origin.map, actor.x, actor.y);
+            cleared_encounter_map = origin.map;
+            origin.cell = at;
             pending = leg.pending;
             continue;
         }
@@ -127,13 +163,37 @@ std::optional<RouteArrival> replay(const Ff1Receipts& receipts, Arrival origin, 
             std::printf("  ship crosses from %d,%d to %d,%d\n", aboard.x, aboard.y, ship->x, ship->y);
         }
         if (!path.next_map_id) {
-            const auto& end = path.walk_phases.back().cells;
+            const auto& phase = path.walk_phases.back();
+            const auto& end = phase.cells;
             if (!end.empty())
                 std::printf("  endpoint L%d,%d,%d for map %d actor %d at L%d,%d,%d\n",
                             end.back().layer, end.back().x, end.back().y, leg.goal.map_id, leg.goal.entity_id,
                             leg.goal.cell.layer, leg.goal.cell.x, leg.goal.cell.y);
+            if (const auto scripted = scripted_arrival(objective.id, origin.map)) {
+                const auto& actor = phase.arrival_interaction;
+                const auto& objects = baked::grids(*room).objects;
+                const auto transfer = std::find_if(objects.begin(), objects.end(), [&](const auto& object) {
+                    return object.type == baked::ObjType::Warp && object.entity_id() == scripted->actor &&
+                           object.a == scripted->landing.map && object.b == scripted->point &&
+                           ((object.d & 255) != 1) == scripted->interact &&
+                           object.contains(leg.goal.cell.x, leg.goal.cell.y);
+                });
+                if (end.empty() || transfer == objects.end()) return {};
+                if (scripted->interact) {
+                    if (!actor || actor->entity_id != scripted->actor || actor->cell != leg.goal.cell ||
+                        actor->object_type != static_cast<int>(baked::ObjType::AnimEntity)) return {};
+                } else if (end.size() < 2 || end.back() != leg.goal.cell) return {};
+                map_state::Resolver resolver(state, fixture::records);
+                const auto* destination = baked::submap_by_map_id(transfer->a);
+                const auto* arrival = destination ? baked_nav::point_in(*destination, transfer->b, resolver) : nullptr;
+                if (!resolver.active(*room, *transfer) || !arrival ||
+                    Cell{arrival->layer,arrival->tx,arrival->ty} != scripted->landing.cell) return {};
+                std::printf("  contact %d enters %d/L%d,%d,%d\n", scripted->actor, scripted->landing.map,
+                            scripted->ready.layer, scripted->ready.x, scripted->ready.y);
+                return RouteArrival{{scripted->landing.map, scripted->ready}, ship, airship};
+            }
             if (!reaches_contact(leg, objective, origin.map) || (must_board && !boarded) ||
-                (levistone && (drops != 2 || !ice_encounter_cleared || path.required_trap))) return {};
+                (levistone && (drops != 2 || cleared_encounter_map != 92 || path.required_trap))) return {};
             return RouteArrival{{origin.map, end.back()}, ship, airship};
         }
         const bool drop = leg.pending.incoming_trap.has_value();
@@ -153,6 +213,18 @@ std::optional<RouteArrival> replay(const Ff1Receipts& receipts, Arrival origin, 
                 (island_departure && (drops != 1 || transition->entity_id != 19)) ||
                 (north_departure && (drops != 0 || transition->entity_id != 13))) return {};
         }
+        if (objective.id == ObjectiveId::Tiamat) {
+            constexpr std::array upward_contacts{12, 14, 19, 51, 60, 60, 10};
+            if (origin.map == 1 && (transition->entity_id != 75 || transition->destination != 105)) return {};
+            if (origin.map >= 105 && origin.map < 112 &&
+                (transition->entity_id != upward_contacts[static_cast<size_t>(origin.map - 105)] ||
+                 transition->destination != origin.map + 1 || transition->arrival != leg.goal.cell)) return {};
+        }
+        if (objective.id == ObjectiveId::ReturnToPast && origin.map == 72) {
+            if (transition->entity_id != 64 || transition->destination != 113 ||
+                transition->arrival != Cell{0,38,28} || cells.size() < 2) return {};
+            return RouteArrival{{113, {0,38,28}}, ship, airship};
+        }
         std::printf("  exit %d, arrival L%d,%d,%d\n", transition->entity_id,
                     transition->arrival.layer, transition->arrival.x, transition->arrival.y);
         pending = leg.pending;
@@ -160,7 +232,11 @@ std::optional<RouteArrival> replay(const Ff1Receipts& receipts, Arrival origin, 
         baked_nav::note_trap_start(origin.map, transition->entry);
         baked_nav::record_map_arrival(transition->destination, transition->arrival);
         baked_nav::g_pending = nullptr;
-        origin = {transition->destination, transition->arrival};
+        if (origin.map == 98 && transition->destination == 52) {
+            if (transition->entity_id != 19 || transition->arrival != Cell{1,55,37} ||
+                !path.walk_phases.back().manual_after) return {};
+            origin = {52, {1,55,37}};
+        } else origin = {transition->destination, transition->arrival};
     }
     return {};
 }
@@ -195,7 +271,7 @@ std::optional<Arrival> leave_pravoka(const Ff1Receipts& receipts, Arrival after_
     return Arrival{world->first_map_id, {1,landing->tx,landing->ty}};
 }
 
-void audit_to_onrac(Ff1Receipts receipts, RouteArrival after_crown)
+void audit_campaign(Ff1Receipts receipts, RouteArrival after_crown)
 {
     // The chest victory continuation opens the chest and grants the Crown
     // while the party stays on the verified interaction side.
@@ -212,11 +288,18 @@ void audit_to_onrac(Ff1Receipts receipts, RouteArrival after_crown)
         std::pair{ObjectiveId::Levistone, 24}, std::pair{ObjectiveId::Airship, 25},
         std::pair{ObjectiveId::BuyFairy, 27}, std::pair{ObjectiveId::ReleaseFairy, 28},
         std::pair{ObjectiveId::Oxyale, 29}, std::pair{ObjectiveId::MeetMermaid, 30},
+        std::pair{ObjectiveId::RosettaStone, 31}, std::pair{ObjectiveId::Kraken, 34},
+        std::pair{ObjectiveId::LearnLufenian, 32}, std::pair{ObjectiveId::Chime, 33},
+        std::pair{ObjectiveId::WarpCube, 26}, std::pair{ObjectiveId::Tiamat, 35},
+        std::pair{ObjectiveId::EnterPast, 36}, std::pair{ObjectiveId::LuteSlab, 37},
+        std::pair{ObjectiveId::PastLich, 38}, std::pair{ObjectiveId::PastMarilith, 39},
+        std::pair{ObjectiveId::PastKraken, 40}, std::pair{ObjectiveId::PastTiamat, 41},
+        std::pair{ObjectiveId::Chaos, 42},
     };
     for (const auto& [expected, completion] : steps) {
         const auto stage = ff1_stage(receipts, current.party.map);
         const bool matches = stage.objective && stage.objective->id == expected;
-        exdeath_routes::check(matches, "the preceding native receipt selects the next objective through Onrac");
+        exdeath_routes::check(matches, "the preceding native receipt selects the next campaign objective");
         if (!matches) return;
         if (stage.advice)
             exdeath_routes::check(replay(receipts, current.party, *stage.advice, current.ship, false, current.airship).has_value(),
@@ -243,7 +326,39 @@ void audit_to_onrac(Ff1Receipts receipts, RouteArrival after_crown)
             current.airship = Cell{1,212,230}; // The native award parks the craft north of the party.
         }
         if (completion == 28) current.party.cell.x = 61; // The release scene walks the party west.
+        if (completion == 30) {
+            ++current.party.cell.x; // The woman vanishes as the party walks east.
+            const auto entry = ff1_stage(receipts, current.party.map);
+            const bool selects_barrel = entry.objective && entry.objective->id == ObjectiveId::BoardSubmarine;
+            const auto shrine_arrival = selects_barrel ?
+                replay(receipts, current.party, *entry.objective, current.ship, false, current.airship) : std::nullopt;
+            exdeath_routes::check(shrine_arrival && shrine_arrival->party.map == 98 && shrine_arrival->party.cell == Cell{2,30,59},
+                                  "Onrac's actual barrel takes the party into the Sunken Shrine");
+            if (!shrine_arrival) return;
+            current = *shrine_arrival;
+        }
+        if (completion == 34) current.party = {96, {0,20,12}}; // The crystal scene restores this position.
+        if (completion == 31 || completion == 36) {
+            // Re-enter from the actual repeatable exit landing, without
+            // advancing the main replay's party or its parked vehicles.
+            const Arrival outside = completion == 31 ? Arrival{52,{1,55,37}} : Arrival{72,{0,38,28}};
+            const auto entry = ff1_stage(receipts, outside.map);
+            const auto repeated = entry.objective ?
+                replay(receipts, outside, *entry.objective, current.ship, false, current.airship) : std::nullopt;
+            const int expected_map = completion == 31 ? 98 : 113;
+            exdeath_routes::check(repeated && repeated->party.map == expected_map,
+                                  "Storyline uses the repeatable native reentry after leaving the area");
+        }
+        if (completion == 32) {
+            ++current.party.cell.x;
+            current.party.cell.y += 2; // The final Unne scene moves the party east, then south.
+        }
+        if (completion == 35) current.party = {112, {1,16,13}};
+        if (completion == 37) current.party = {115, {0,38,26}};
     }
+    const auto final_stage = ff1_stage(receipts, current.party.map);
+    exdeath_routes::check(final_stage.complete && !final_stage.objective,
+                          "the native ending receipt completes Storyline");
 }
 
 void audit_opening()
@@ -289,7 +404,7 @@ void audit_opening()
             const auto crown = crown_selected ? replay(receipts, *world, *stage.objective, ship, true) : std::nullopt;
             exdeath_routes::check(crown.has_value(),
                                   "the party boards Bikke's ship and reaches the Crown chest in Marsh Cave");
-            if (crown) audit_to_onrac(receipts, *crown);
+            if (crown) audit_campaign(receipts, *crown);
         }
     }
 }
@@ -311,7 +426,7 @@ int main()
     std::thread worker(audit_opening);
     worker.join();
     const int failures = exdeath_routes::failures;
-    std::printf("FFI opening through Onrac: %d checks, %d production legs, %d unresolved, %d worker-native calls\n",
+    std::printf("FFI campaign: %d checks, %d production legs, %d unresolved, %d worker-native calls\n",
                 exdeath_routes::assertions, exdeath_routes::legs, failures, fixture::wrong_owner.load());
     return failures || fixture::wrong_owner ? 3 : 0;
 }

@@ -14,7 +14,7 @@ work resumes.
 
 | Game | Authorized scope and current milestone |
 | --- | --- |
-| I | Active. The opening through the submarine conversation at Onrac passes offline. The replay verifies the Fire Crystal, Levistone, both Ice Cave exits, the airship, and the faerie quest. Next is the actual submarine transfer. |
+| I | Main campaign verified offline from the opening through Chaos. Local installation awaits the FF1 game directory. |
 | II | Queued after I. |
 | III | Queued after II. |
 | IV | Queued after III. |
@@ -100,3 +100,36 @@ cumulative check passed 144 production legs with zero unresolved
 contacts or worker-native calls. Reports are in
 `build_check/ff1-storyline-opening-20261203`. FF1 installation
 remains pending because the game directory is absent.
+
+The existing Ice Cave regression also passed 30 episodes with 100
+transitions, 50 deliberate drops and zero failures.
+
+## Final Fantasy I from Onrac to the Warp Cube
+
+The replay faces the real Onrac barrel and checks its native transfer
+to Sunken Shrine point 101. From there it reaches the Rosetta Stone and
+Kraken through the connected floors. The crystal-room portal returns
+the party to the world, and the replay reaches the Onrac scholar and
+Dr. Unne from that arrival. It then reaches Lufenia's Chime contact,
+the Mirage Tower clue, and the Waterfall Cave encounter. The latter's
+victory clears its actor and allows the native Warp Cube award.
+
+## Final Fantasy I from the Warp Cube to the ending
+
+The original Tiamat route left the Waterfall Cave but repeated a trap
+from the world arrival. A second replay started inside the Mirage
+Tower and routed back out. Each native transfer could be reached from
+its own floor, including the encounter at the Cube portal. Storyline
+now uses the entrance and each next native arrival as its route target,
+replanning once the new floor and its actors are observable. The replay
+boards the parked airship after the Waterfall Cave, lands at Mirage
+Tower, verifies all seven native stairs and warps, and reaches Tiamat
+after the required tower encounter.
+
+The finale replay verifies the Black Crystal interaction, the repeatable
+portal on reentry, the guard before the Lute slab, the four fiends, and
+Chaos. It also checks the repeatable Onrac barrel after the Rosetta Stone
+award. The ending receipt completes Storyline. The campaign check
+passes 101 assertions and 209 production legs with zero unresolved
+contacts or worker-native calls. Baseline and passing reports are in
+`build_check/ff1-storyline-opening-20261203`. No game was launched.

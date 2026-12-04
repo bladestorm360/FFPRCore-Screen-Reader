@@ -1,9 +1,12 @@
 # Native FFPR durable memory
 
 **December 3 six-game Storyline audit.** The remaining FFV routes are
-complete offline and installed. The owner confirmed that the Storyline
-audit across all six titles comes before the all-six speaker description
-audit. FFI is the next active game. [Overall audit ledger](docs/re/STORYLINE_AUDIT_20261203.md).
+complete offline and installed, including the separate fleet gangway fix.
+FFI's main campaign passed 209 production route legs through Chaos.
+FFI installation awaits the game directory. FFII is next in the audit.
+The owner put the all-six speaker description audit after Storyline.
+[Overall audit ledger](docs/re/STORYLINE_AUDIT_20261203.md) and
+[fleet installation](docs/SECURITY_AND_DISTRIBUTION.md#december-3-ffv-fleet-gangway-storyline).
 
 **December 3 FFV Storyline through the ending.** The merged world and
 Rift update is offline verified and installed. The replay checked 180

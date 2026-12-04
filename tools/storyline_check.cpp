@@ -809,17 +809,17 @@ void verify_ff5_karnak_resume()
         map = receipt->destination;
     }
     check(map == 275 && at == approach.front().goal.cell &&
-          ff5_library_guide(after_escape->id, map) && !ff5_library_guide(after_escape->id, 272),
+          ff5_local_guide(after_escape->id, map) && !ff5_local_guide(after_escape->id, 272),
           "On the native B1 arrival Storyline switches to the existing shelf guidance");
     for (const int completed : {48, 49}) {
         karnak[completed] = 1;
         const auto next = ff5_stage(karnak).objective;
-        check(next && ff5_library_guide(next->id, 281) && !ff5_library_guide(next->id, 1),
+        check(next && ff5_local_guide(next->id, 281) && !ff5_local_guide(next->id, 1),
               "Byblos and Mid use Library guidance only after entering the puzzle floors");
     }
     karnak[50] = 1;
     const auto cid = ff5_stage(karnak).objective;
-    check(cid && cid->map == 92 && !ff5_library_guide(cid->id, 281),
+    check(cid && cid->map == 92 && !ff5_local_guide(cid->id, 281),
           "After Mid, Storyline returns to its ordinary route to Cid");
 }
 
