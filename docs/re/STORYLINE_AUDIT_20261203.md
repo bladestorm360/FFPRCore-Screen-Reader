@@ -6,6 +6,12 @@ description work until the Storyline audit for all six games is complete.
 The speaker audit then covers all six titles. Its current read-only census
 is retained externally in `tools/dialogue_sprite_audit_20261203`.
 
+The held descriptions also include the reported FFV attack on Xezat's
+fleet. The owner log identifies the upper-deck attack scene on map 347
+between log times 41376 and 41433. The native scene producer is
+`sc_e_0109`. Review its individual animation starts when description
+work resumes.
+
 | Game | Authorized scope and current milestone |
 | --- | --- |
 | I | Active. The opening through the Canoe award passes offline, including the voyages, the available clues, the Earth Crystal, and the route from Lich to Crescent Lake. Next are the Fire Crystal and the airship. |

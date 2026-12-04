@@ -27,6 +27,20 @@
     "th": "เปลวไฟขวางทาง",
     "pt": "Passagem bloqueada pelas chamas"
   },
+  "Clear the way across the deck": {
+    "en": "Clear the way across the deck",
+    "ja": "甲板の通り道を確保する",
+    "fr": "Dégagez le passage sur le pont",
+    "it": "Libera il passaggio sul ponte",
+    "de": "Mach den Weg über das Deck frei",
+    "es": "Despeja el paso por la cubierta",
+    "ko": "갑판의 통로 확보하기",
+    "zhc": "清出甲板通道",
+    "zht": "清出甲板通道",
+    "ru": "Расчистите проход по палубе",
+    "th": "เปิดทางบนดาดฟ้าเรือ",
+    "pt": "Libere a passagem pelo convés"
+  },
   "Approach the Tycoon meteorite": {
     "en": "Approach the Tycoon meteorite",
     "ja": "タイクーンの隕石に近づく",

@@ -44,6 +44,13 @@ and the interaction or transition that writes each one.
   recorded in the game's map foot rules. The fleet requires
   a native landing with the wind drake. The deck approach reaches the room
   exit before Storyline requests Xezat's current position.
+- The deck attack scene puts an enemy at Ground (17,38), the only tile of
+  the gangway that leads to the next encounter. The original replay used
+  the correct party arrival at (17,29) and the actor's off-screen prefab
+  position. The corrected replay applies the scene placements. Storyline
+  routes to the gangway encounter until its victory continuation records
+  ScenarioFlag2 35. The other deck enemies can remain active. Returning
+  from below deck uses the native stairs before following an active actor.
 - After destroying the barrier generator, re-enter the activated escape
   contact from an adjacent tile. Ghido's cave uses the existing stone and
   flooded-passage guide. On the way back from Ghido, the cave entrance

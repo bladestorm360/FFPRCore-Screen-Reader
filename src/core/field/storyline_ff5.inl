@@ -12,6 +12,7 @@ constexpr int kLibraryLastRoom = 283;
 constexpr int kRonkaCannonRevealed = 256 + 16;
 constexpr int kMoogleLeftHouse = 256 + 36;
 constexpr int kDrakenvalePassageOpened = 256 + 101;
+constexpr int kFleetDeckEnemyDefeated = 256 + 35;
 constexpr int kForestFirstTreeOpened = 256 + 181;
 constexpr int kForestSecondTreeOpened = 256 + 182;
 constexpr int kForestMoogleArrived = 256 + 83;
@@ -259,6 +260,12 @@ Stage ff5_stage(const Ff5Receipts& scenario, int origin_map)
                 target.authored_spawn = baked_route::Cell{0,34,15};
             }
             return {target};
+        }
+        if (step.receipt == 109 && scenario[kFleetDeckEnemyDefeated] != 1) {
+            // The first encounter occupies the deck's single-tile gangway.
+            // Its native victory continuation clears it before the next fight.
+            if (!scenario[kFleetDeckEnemyDefeated]) return {};
+            return {ff5_contact(109, L"Clear the way across the deck", 347, 27).target};
         }
         if (step.receipt == 119) {
             // These are ordinary interactions. Their native receipts open

@@ -28,9 +28,28 @@ struct Journey {
 
 using baked_nav::GuideTarget;
 using baked_nav::Planned;
+constexpr int kFleetEncounterWon = 256 + 35;
+
+std::optional<baked_route::Cell> fleet_deck_pose(int actor, bool after_encounter)
+{
+    using baked_route::Cell;
+    // Positions written by the attack scene and by the gangway battle's
+    // victory continuation. These actors have off-map prefab homes.
+    const std::array poses{
+        std::pair{3, after_encounter ? Cell{1,15,25} : Cell{1,15,24}},
+        std::pair{4, after_encounter ? Cell{1,19,25} : Cell{1,18,32}},
+        std::pair{27, Cell{1,17,38}},
+        std::pair{28, after_encounter ? Cell{1,16,35} : Cell{1,15,23}},
+        std::pair{29, after_encounter ? Cell{1,17,33} : Cell{1,18,35}},
+        std::pair{30, after_encounter ? Cell{1,18,35} : Cell{1,16,33}},
+        std::pair{43, Cell{1,24,29}},
+    };
+    for (const auto& [id, cell] : poses) if (id == actor) return cell;
+    return {};
+}
 
 Planned follow_leg(const Journey& journey, Arrival origin, const Ff5Receipts& receipts,
-                   std::vector<GuideTarget> targets)
+                   std::vector<GuideTarget> targets, std::optional<baked_route::Cell> fleet_patrol = {})
 {
     const auto* room = baked::submap_by_map_id(origin.map);
     auto flags = exdeath_routes::flags(origin.map, 0, 0);
@@ -80,6 +99,14 @@ Planned follow_leg(const Journey& journey, Arrival origin, const Ff5Receipts& re
             // The deck initializer's native staging moves Xezat out of his
             // permanent off-map position before the controls return.
             obstacle.cell = {1,17,32};
+        }
+        if (journey.receipt == 109 && origin.map == 347 && actor.type == baked::ObjType::NPC) {
+            const int id = actor.entity_id();
+            const bool cleared = receipts[kFleetEncounterWon] == 1;
+            if (id == 1 || (cleared && (id == 27 || id == 31 || id == 43))) continue;
+            if ((id >= 28 && id <= 30) && receipts[256 + 32 + id - 28] == 1) continue;
+            if (const auto pose = fleet_deck_pose(id, cleared)) obstacle.cell = *pose;
+            if (id == 30 && fleet_patrol) obstacle.cell = *fleet_patrol;
         }
         obstacle.npc = actor.type == baked::ObjType::NPC || actor.type == baked::ObjType::ShopNPC;
         obstacle.chest = actor.type == baked::ObjType::TreasureBox;
@@ -172,6 +199,7 @@ bool walk_story(const Journey& journey)
         return false;
     if (journey.companion_guide) return ff5_local_guide(start_stage.objective->id, journey.start.map);
     Arrival origin = journey.start;
+    std::optional<baked_route::Cell> fleet_patrol;
     std::set<std::tuple<int, int, int, int, int>> seen;
     for (int leg = 0; leg < 48; ++leg) {
         if (!seen.emplace(origin.map, origin.cell.layer, origin.cell.x, origin.cell.y, origin.vehicle).second) return false;
@@ -187,11 +215,32 @@ bool walk_story(const Journey& journey)
         if (targets.empty()) return false;
         std::printf("Trying receipt %d from map %d L%d,%d,%d, vehicle %d\n", journey.receipt,
                     origin.map, origin.cell.layer, origin.cell.x, origin.cell.y, origin.vehicle);
-        const auto result = follow_leg(journey, origin, receipts, std::move(targets));
+        const auto result = follow_leg(journey, origin, receipts, std::move(targets), fleet_patrol);
         const auto& path = result.path;
         std::printf("%3d %d/L%d,%d,%d (vehicle %d) -> %d in %d steps | %ls %ls\n", journey.receipt,
                     origin.map, origin.cell.layer, origin.cell.x, origin.cell.y, origin.vehicle,
                     path.next_map_id, path.step_count, path.reason.c_str(), path.error.c_str());
+        if (journey.receipt == 109 && origin.map == 347 && path.success && path.npc_approach &&
+            !fleet_patrol && !path.walk_phases.empty() && path.walk_phases.back().wait_for_npc &&
+            !path.walk_phases.back().cells.empty()) {
+            // At the scene's initial poses the two wandering enemies occupy
+            // both lanes. Exercise the wait prefix, then a legal one-tile
+            // movement by the left patrol before requesting the next leg.
+            const auto wait_at = path.walk_phases.back().cells.back();
+            constexpr baked_route::Cell left_patrol{1,16,33};
+            if (wait_at.layer != left_patrol.layer || std::abs(wait_at.x - left_patrol.x) +
+                std::abs(wait_at.y - left_patrol.y) != 1) return false;
+            const auto step = wait_at == baked_route::Cell{1,17,33} ? baked_route::Cell{1,16,32} : baked_route::Cell{1,17,33};
+            baked_route::Request movement;
+            movement.submap = baked::submap_by_map_id(347);
+            if (!baked::walkable(baked::grids(*movement.submap), step.layer, step.x, step.y, false) ||
+                !baked_route::direction_allowed(movement, left_patrol, step)) return false;
+            std::printf("    wait at %d,%d, deck patrol steps to %d,%d\n", wait_at.x, wait_at.y, step.x, step.y);
+            origin.cell = wait_at;
+            fleet_patrol = step;
+            seen.clear();
+            continue;
+        }
         if (!path.success || !path.reason.empty() || path.walk_phases.empty()) {
             if (!path.walk_phases.empty() && path.walk_phases.back().arrival_interaction)
                 std::printf("    native interaction %d before final contact\n", path.walk_phases.back().arrival_interaction->entity_id);
@@ -209,6 +258,11 @@ bool walk_story(const Journey& journey)
             if (journey.receipt == 104 && origin.vehicle == 4 &&
                 (path.walk_phases.size() != 2 || last.movement_transportation_id != 0 ||
                  last.vehicle_before != route_progress::VehicleAction::ConfirmLand || last.cells.size() < 2)) return false;
+            if (journey.receipt == 109 && origin.map == 347) {
+                const bool cleared = receipts[kFleetEncounterWon] == 1;
+                const auto contact = cleared ? baked_route::Cell{1,17,43} : baked_route::Cell{1,17,37};
+                if (end != contact || interaction != (cleared ? 34 : 27)) return false;
+            }
             if (journey.receipt == 116 && end == origin.cell && path.step_count == 0) return false;
             if (journey.receipt == 143 && context.recover_shrine_airship && !last.manual_after) return false;
             if (journey.receipt == 143 && origin.map == 430 && stage.objective->object_type == baked::ObjType::Entity) {
@@ -483,6 +537,20 @@ void audit_surgate_contacts()
 void audit_following_bal(int receipt)
 {
     if (receipt == 0) audit_surgate_contacts();
+    if (receipt == 0 || receipt == 109) {
+        Ff5Receipts before_encounter;
+        before_encounter.fill(0);
+        std::fill_n(before_encounter.begin(), 109, 1);
+        const Journey attack{109, {347, {1,17,29}}};
+        baked_nav::MapGoal boss;
+        boss.map_id = 347;
+        boss.cell = {1,17,44};
+        boss.entity_id = 34;
+        boss.storyline = boss.examine = true;
+        const auto blocked = follow_leg(attack, attack.start, before_encounter, {{boss, TargetKind::Interact, {}}});
+        check((!blocked.path.success || blocked.path.npc_approach) && !blocked.path.next_map_id,
+              "the live gangway blocker prevents the former direct route to the next encounter");
+    }
     // Start after the listed native event/continuation. The router supplies
     // each intermediate arrival, including the exact layer and local exits.
     const Journey chapter[] = {
@@ -497,7 +565,10 @@ void audit_following_bal(int receipt)
         {107, {347, {1,17,28}}, {}, {}, 105},   // direct fleet landing, without visiting Surgate
         {108, {351, {1,10,9}}},                  // rest and alarm below deck
         {108, {347, {1,17,22}}},                 // deck arrival after leaving the stairs
-        {109, {347, {1,17,29}}},                 // Xezat's attack scene
+        {109, {351, {1,10,9}}},                  // return to the deck during the encounter sequence
+        {109, {347, {1,17,29}}},                 // native attack landing, gangway still blocked
+        {109, {347, {1,17,29}}, {}, {288,289,290}}, // optional deck encounters cleared first
+        {109, {347, {1,17,37}}, {}, {kFleetEncounterWon}}, // native gangway encounter cleared
         {110, {347, {1,18,26}}},                 // approach to the fleet submarine
         {112, {599, {1,7,8}}},                   // submarine journey to the Barrier Tower
         {113, {353, {1,12,16}}},                 // Xezat leaves the party at the tower

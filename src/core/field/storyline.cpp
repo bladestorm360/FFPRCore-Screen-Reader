@@ -310,9 +310,9 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
         next.kind = Kind::Transition;
         next.object_type = Type::GotoMap;
     }
-    if (next.id == ff5_id(108) && origin_map >= 348 && origin_map <= 352) {
-        // Xezat is placed on the deck during its initializer. Reach the
-        // native deck exit before asking for his live interaction stance.
+    if ((next.id == ff5_id(108) || next.id == ff5_id(109)) && origin_map >= 348 && origin_map <= 352) {
+        // Reach the native deck exit before asking for the live stance of
+        // the actor placed there by the fleet scenes.
         next.map = 349;
         next.contacts = {1, -1, -1};
         next.kind = Kind::Transition;
