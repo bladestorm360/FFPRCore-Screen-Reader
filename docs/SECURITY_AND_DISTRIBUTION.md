@@ -1,5 +1,30 @@
 # Build and distribution security
 
+## December 3 FFV fleet gangway Storyline
+
+The local FFV update uses the installed `4b68872` base and the fleet
+change from `ae5f5ec`, assembled as
+`8218e9b2cd303ab0d5e132fdf07c10a4f618451f`. The DLL SHA-256 is
+`58aa666560929ed3e387c6165c5048f6ab09b12e688cbc0d3b76af71e24e7d33`.
+Automatic review blocked the combined candidate because the barrel update
+was deferred. The verified fleet-only delta contains the encounter route,
+its regression replay, and one label translated into all 12 languages.
+
+The replay starts at the logged deck placement. It waits for the moving
+patrol, reaches the encounter that blocks the gangway, then reaches the
+onward encounter after victory clears the passage. The after-Bal and
+merged-world checks passed 121 and 180 production legs with zero
+unresolved contacts. The below-deck approach also passed. The entity
+scanner passed, 9,431 native names and 79 embedded resources were
+verified, and the isolated loader resolved all 47 exports.
+
+Defender definitions `1.463.592.0` reported no threats or detection
+events for the 22 staged files. The separate Defender exclusion query
+returned access denied. The installer verified all 22 installed hashes
+and preserved 13 protected file states, including saves and settings.
+Receipts are in `build_check/ff5-fleet-only-20261203`. Gameplay
+confirmation is pending.
+
 ## December 3 FFV Surgate lower library route
 
 FFV was updated locally from `4b6887296f64eb5ecaeb5b817e84a2a6f532c15f`.
