@@ -51,7 +51,9 @@ constexpr std::array kFf2Journey{
     ff2_contact(29, L"Defeat Red Soul", 150, 9),
     ff2_contact(30, L"Take Egil's Torch", 150, 6, Type::TreasureBox),
     ff2_contact(31, L"Use Egil's Torch to collect Sunfire", 149, 56, Type::Entity),
-    ff2_contact(32, L"Leave Kashuan Keep with the Sunfire", 149, 3, Type::GotoMap, Kind::Transition),
+    // Collecting Sunfire activates the pursuit across the doorway, in front
+    // of the ordinary exit. Its center contact starts the native scene.
+    ff2_contact(32, L"Leave Kashuan Keep with the Sunfire", 149, 48, Type::Warp, Kind::Transition),
     ff2_contact(33, L"Get past the Dreadnought guard", 164, 42),
     ff2_contact(100, L"Open the captive cell's iron bars", 169, 28, Type::AnimEntity, Kind::Interact, 34),
     ff2_contact(34, L"Rescue Hilda and Cid from the Dreadnought", 169, 17),

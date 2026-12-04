@@ -15,7 +15,7 @@ work resumes.
 | Game | Authorized scope and current milestone |
 | --- | --- |
 | I | Main campaign verified offline from the opening through Chaos. Local installation awaits the FF1 game directory. |
-| II | Active. The opening through the Mythril handover passes offline. The Dreadnought chapter is next. |
+| II | Active. The opening through the aftermath of the Dreadnought passes offline. Deist is next. |
 | III | Queued after II. |
 | IV | Queued after III. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
@@ -160,3 +160,18 @@ in order. All 52 route legs pass with zero unresolved contacts and
 zero worker-native calls. The baseline and passing reports are in
 `build_check/ff2-storyline-opening-20261203`. The FF2 game directory
 is absent, so local installation is pending.
+
+The next replay follows Tobul's handover through the Bafsk launch,
+the optional pass chest, and Hilda's alternate Altair room. It
+verifies each Learn and Ask contact at Poft and Altair, Josef's
+handoff, and the opened Snowcraft storeroom. The cumulative
+result is 97 production legs with zero unresolved contacts.
+
+After Sunfire, the active pursuit trigger spans the Kashuan departure
+doorway. Routing to the ordinary exit behind it failed from the actual
+scene position. Storyline now uses the central scripted trigger and the
+replay checks its unavailable states before Sunfire and after the
+pursuit. The route continues from the scene's real world placement to
+the guard, the captive cell bars, Hilda and Cid, the engine, and the king
+in Altair. The cumulative result is 155 production legs with zero
+unresolved contacts and zero worker-native calls.
