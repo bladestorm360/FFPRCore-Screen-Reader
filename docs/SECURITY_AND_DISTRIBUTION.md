@@ -1,5 +1,24 @@
 # Build and distribution security
 
+## December 4 FFVI enemy status update
+
+The FFVI delivery applies the shared visible enemy status changes to the
+previously installed `036f8ead` baseline. The source revision is
+`6d484e528a0c6234c5288aef8c5f7baaab580e34` and the installed DLL SHA-256 is
+`f51552dfac9b79f9866f6ccd226092dd43ec6a0c0f2286badfdc92e7fe84afbc`.
+
+The three battle checks passed, including the all-six native status cue
+fixtures. The baseline uses the project's existing worktree correction
+to locate the native-name reference files. All 9,480 name checks, 79
+embedded inputs and the 47-export isolated smoke test then passed.
+
+Defender definitions `1.463.601.0` reported no threats or detection events
+in the exact 22-file payload. The exclusion query returned access denied.
+Installed hashes matched all 22 files. The installer preserved 14 file
+states, including settings and saves. The exact receipts and recovery
+baseline are in `build_check/ff6-enemy-visual-status-20261204`. Gameplay
+confirmation is pending. FFV and FFVI were the available Steam installs.
+
 ## December 4 FFV Barrier Tower and battle feedback
 
 The FFV delivery adds the Galuf conversation prerequisite, visible enemy

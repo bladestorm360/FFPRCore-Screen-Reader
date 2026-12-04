@@ -7,6 +7,7 @@ The held post-Atomos narration runs from the roof through restored control.
 [Scene queue](docs/re/VISUAL_DESCRIPTIONS_20261119.md#barrier-tower-antenna-scenes).
 The Atomos distance readout uses the drawn body position and the native
 Wormhole threshold. [Party status evidence](docs/re/BOSS_VISUALS_20261112.md#december-4-ffv-atomos-party-status).
+[Verified FFV installation](docs/SECURITY_AND_DISTRIBUTION.md#december-4-ffv-barrier-tower-and-battle-feedback).
 
 **December 4 owner preference.** Preserve intended progression gates.
 The owner plays with Storyline spoilers off. Give verified unlock conditions
@@ -15,8 +16,9 @@ in chat and keep the default game readout neutral.
 
 **December 4 visible enemy statuses.** The owner approved announcements for
 enemy conditions signaled by the game through a tint, animation or other
-visible cue. FFV Reflect uses a distinct applied color reaction.
-[Active status checkpoint](docs/re/ENEMY_STATUS.md#december-4-visible-enemy-status-work).
+visible cue. FFV Reflect uses a distinct applied color reaction. The all-six
+offline checks passed and both local installs were verified.
+[Status evidence](docs/re/ENEMY_STATUS.md#december-4-visible-enemy-status-work).
 The FFV field Magic menu's 4 MP Cure display with the Gold Hairpin is a
 [known game display limitation](docs/re/MENU_DETAILS.md#ffv-gold-hairpin-and-the-field-magic-menu).
 
