@@ -71,16 +71,19 @@ about his hands at 100474.406. The original message key is
 `E0110_01_347_a_04`. The scene’s positions, poses and dialogue put
 Galuf hanging from the ship’s edge by the time he says it.
 
-Queue separate cues for Gilgamesh’s lunge and Galuf catching the edge,
-Gilgamesh’s fall into the water, Xezat rushing over, and the wind
-drake’s arrival and rescue. The initial lunge and grip are in the puppet
-tracks around 116–122, before Galuf’s hands line at 18. Gilgamesh’s
-fall and disappearance follow at 140–141. The later grip animation at
-161–163 follows that block of dialogue. The drake’s approach and Galuf’s
-recovery follow at 171–199. Review the rest of the deck scene through
-the return of player control for any remaining visible actions. Verify
-the drawn poses and attach each cue to the action’s start, including
-the grip cue before the line about Galuf’s hands.
+Review Gilgamesh’s visible actions from the return to the deck. Give
+his lunge toward Galuf, spin, and fall into the water their own cues
+at their respective starts. His field actor is 34, with the lunge at
+120–122, turn at 133, and fall and disappearance at 140–141. Check the
+opening pose after the fade in for any earlier movement.
+
+Give Galuf catching the edge its own cue. The initial grip is in the
+puppet track at 116–117, before Galuf’s hands line at 18. The later
+grip animation at 161–163 follows that block of dialogue. Narrate Xezat
+rushing over, then the drake’s approach and Galuf’s rescue at 171–199.
+Review the rest of the deck scene through the return of player control
+for remaining visible actions. Verify the drawn poses and attach each
+cue to the action’s start.
 
 ## December 2 FFV warp and Galuf’s flight
 

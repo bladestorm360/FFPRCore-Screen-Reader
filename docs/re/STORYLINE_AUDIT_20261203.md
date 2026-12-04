@@ -202,6 +202,35 @@ legs with zero unresolved contacts. The archived airship-award routine
 places the craft at (148,58) near Poft. The bounded source evidence is
 retained outside Git in `tools/ff2_storyline_audit_20261203`.
 
+## Queued false warp prompts
+
+Review the shared route readout during the navigation and Storyline audit.
+Describe the verified interaction at the end of the current leg. Name the
+destination for an ordinary walking exit. Say to examine the relevant
+event or object for an examine interaction. Reserve warp wording for
+actual warps and preserve the specific prompts for traps, currents and
+other special traversal. A scripted transfer can implement an ordinary
+doorway or an interaction. Its route-data type alone is insufficient to
+choose the spoken action.
+
+Start with FFV fleet session `98474187`, parts 1 and 2. The first three
+routes have confirmed map arrivals. The manual case reaches the hatch
+approach.
+
+| Route or contact | Log evidence to replay |
+| --- | --- |
+| Above Deck to Below Deck, map 347 actor 24 to 349 | “Step on the warp” at 100754.109, followed by the normal Below Deck arrival at 100756.875. |
+| Below Deck, map 349 actor 3 to 350 | “Step on the warp” at 100761.421, followed by the next room arrival at 100763.500. |
+| Below Deck, map 350 actor 10 to 352 | “Step on the warp” at 100767.984, followed by the arrival at 100770.656. |
+| Below Deck, map 352 at Ground 7,11 | “Examine the warp” at 100774.609 and 100853.843. The bake has two story-dependent examine links at the hatch. Verify the active event and label its interaction for each relevant state. |
+
+The cross-floor action selection in `src/core/field/baked_nav.cpp` uses
+warp wording for generic scripted links. Replay the fleet cases through
+the production planner and verify the resulting browse labels, directions
+and arrival instructions with their actual triggers and destinations.
+Include true step-on and examine warps as regressions. Review the shared
+classification on the other routes in the audit’s authorized scope.
+
 ## Pickup after the owner-requested pause
 
 The verified FFII replay is checkpointed at `f20c420`. It reaches Cid
@@ -218,8 +247,11 @@ remain outside that scope. FFV has the fleet fix and, as of December 4,
 the spoiler-free Surgate barrel change at `1efa6be`. The owner kept
 the rest of the audit and description queue paused.
 
-Once the Storyline audit is complete, resume the held scene descriptions,
-including the fleet attack and the individual post-battle deck actions,
-and the missing speaker sprite descriptions across all six games. Tie
-each action's narration to its verified animation start. The existing
-scene and speaker evidence stays in its recorded queue.
+Include the [false warp prompts](#queued-false-warp-prompts) when the
+navigation and Storyline audit resumes.
+
+Once the Storyline audit is complete, resume the held scene descriptions
+and the missing speaker sprite descriptions across all six games. The
+scene queue includes the fleet attack, the post-battle deck actions
+and Gilgamesh’s actions in the victory scene. Tie each action's
+narration to its verified animation start.
