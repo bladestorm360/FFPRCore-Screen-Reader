@@ -15,7 +15,7 @@ work resumes.
 | Game | Authorized scope and current milestone |
 | --- | --- |
 | I | Main campaign verified offline from the opening through Chaos. Local installation awaits the FF1 game directory. |
-| II | Queued after I. |
+| II | Active. The opening through the Mythril handover passes offline. The Dreadnought chapter is next. |
 | III | Queued after II. |
 | IV | Queued after III. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
@@ -133,3 +133,30 @@ award. The ending receipt completes Storyline. The campaign check
 passes 101 assertions and 209 production legs with zero unresolved
 contacts or worker-native calls. Baseline and passing reports are in
 `build_check/ff1-storyline-opening-20261203`. No game was launched.
+
+The existing regression suite passed for all six games after its FFV
+Library assertions were updated to call the current guide function.
+This was a test reference change. The independent FF1 tests in that
+suite passed 238 assertions and 61 physical legs.
+
+## Final Fantasy II opening
+
+The inspected GPS providers supply location and vehicle markers. No
+native active-objective list was identified in those providers or the
+matching field and save interfaces. Storyline reads the native saved
+receipts and learned words, including the separate Learn and Ask
+actions. The opening replay starts at the leader's final placement in
+the Altair recovery scene and follows both sides of the Fynn and Scott
+handoffs before testing the native Canoe state after Minwu joins. The
+existing contact check is supplemental to the cross-area replay.
+
+After the captive rescue, the original route matched a staging
+Sergeant on the lower layer. The native initializer enables the
+same-ID encounter in the ground-layer `ev_e_0014` group.
+Storyline now binds that variant. The replay verifies that it is
+unavailable before the rescue and after victory. From Paul's actual
+scene endpoint it reaches the Sergeant, the Mythril chest and Tobul
+in order. All 52 route legs pass with zero unresolved contacts and
+zero worker-native calls. The baseline and passing reports are in
+`build_check/ff2-storyline-opening-20261203`. The FF2 game directory
+is absent, so local installation is pending.

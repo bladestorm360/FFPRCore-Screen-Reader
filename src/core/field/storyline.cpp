@@ -679,12 +679,16 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
         targets.push_back({std::move(goal), Kind::Spot, std::wstring(next.instruction)});
         return targets;
     }
+    const bool semitt_sergeant = next.id == static_cast<Id>(static_cast<int>(Id::Ff2Scenario) + 12);
     const auto append_contacts = [&](int map_id,const baked::Submap& floor) {
         const auto& floor_objects = baked::grids(floor).objects;
         for (const int entity : next.contacts) {
             if (entity < 0) continue;
-            const auto match = std::find_if(floor_objects.begin(), floor_objects.end(), [entity, &next](const auto& object) {
-                return object.entity_id() == entity && object.type == next.object_type;
+            const auto match = std::find_if(floor_objects.begin(), floor_objects.end(), [entity, &next, semitt_sergeant](const auto& object) {
+                if (object.entity_id() != entity || object.type != next.object_type) return false;
+                // The post-rescue initializer loads this Sergeant. A staging
+                // copy has the same type, name and ID on the lower layer.
+                return !semitt_sergeant || baked::str(object.group) == L"ev_e_0014";
             });
             if (match == floor_objects.end()) continue;
             baked_nav::MapGoal goal;
