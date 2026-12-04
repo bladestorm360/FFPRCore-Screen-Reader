@@ -141,6 +141,26 @@ changes, delayed renderer visibility, rapid replacement and cancellation.
 Natural gameplay of the updated candidate is pending. The private scratch
 trace is `tools/map_descriptions_20261201/ff*-interaction-body.txt` in the
 parent workspace. The replay report is in `build_check/ff5-post-ronka-events-20261202`.
+
+### December 4 NPC interaction names
+
+The FFV log at `125697.562` records “Interact: Scene trigger” on arrival
+at the Castle of Bal innkeeper. The next native page offered a room.
+The actor's verified navigation label is `Innkeeper` (map 170, actor 18).
+The cue treated the script behind the conversation as an event label.
+
+NPC discovery and interaction speech share the live actor name lookup,
+including exact role labels, companions and the ordinary object-name
+fallback. The interaction cue keeps the descriptive name and leaves the
+pathfinder's numbering to its list. Explicit NPC name masks still apply.
+Scripted events use the existing spoiler setting and physical labels.
+The tree-house moogle uses its reviewed visible label when drawn and
+the generic NPC label otherwise.
+
+The all-six interaction fixture covers a scripted innkeeper name, a name
+mask, genuine event and object prompts, and queued speech when spoilers
+are turned off. The entity scanner fixture covers the discovery caller.
+
 # October24 passage-label refinement
 
 [Concealing-object evidence](HIDDEN_PASSAGES_20261024.md) now identifies Paul's

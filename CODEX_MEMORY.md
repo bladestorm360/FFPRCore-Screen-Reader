@@ -1,5 +1,9 @@
 # Native FFPR durable memory
 
+**December 4 interaction names.** NPC prompts use the pathfinder's actor
+name, including NPCs whose conversations run scripts. The scene-title
+spoiler setting applies to events. [Interaction evidence](docs/re/OBJECT_IDENTITIES.md#december-4-npc-interaction-names).
+
 **December 4 FFV Barrier Tower.** At the return to the sea floor, Storyline
 must reach Galuf before directing the player to the submarine scene.
 [Route and native gate](docs/re/STORYLINE_AUDIT_20261203.md#postbarrier-tower-prerequisite-correction).

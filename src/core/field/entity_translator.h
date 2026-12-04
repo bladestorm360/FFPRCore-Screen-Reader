@@ -17,6 +17,8 @@ std::wstring translate_entity_name_for_map(const std::wstring& raw, int map_id);
 /// Exact reviewed service actor; falls back to per-map/ordinary naming. Actor
 /// and raw identity are both required: different vendors can share one raw name.
 std::wstring translate_entity_name_for_actor(const std::wstring& raw, int map_id, int entity_id);
+/// Resolve the live actor name shared by discovery and nearby interaction speech.
+std::wstring npc_navigation_name(void* field_entity, const std::wstring* object_name = nullptr);
 /// Normalize a converted NPC label, then translate any descriptive remainder exposed by
 /// nested developer prefixes. Keep its source ordinal separately for stable group ordering.
 npc_names::Label npc_display_label(const std::wstring& converted_name);

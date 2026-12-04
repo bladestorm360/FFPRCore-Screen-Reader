@@ -170,8 +170,9 @@ std::wstring vehicle_name_from_property(const std::wstring&, const std::wstring&
 int vehicle_type_from_name(const std::wstring&) { fixture::native(); return 0; }
 bool treasure_opened(void*) { fixture::native(); return false; }
 std::wstring treasure_contents(void*) { fixture::native(); return {}; }
-std::wstring entity_name_from_property(void* p) { fixture::native(); return p==&fixture::npc?L"Wyvern":L""; }
-std::wstring clean_object_name(const std::wstring& name, const std::wstring&) { return name; }
+std::wstring npc_navigation_name(void* p, const std::wstring* object_name) {
+    fixture::native(); return p==&fixture::npc?L"Wyvern":object_name?*object_name:L"NPC";
+}
 std::wstring safe_event_label(void*, const std::wstring& name) { fixture::native();
     return fixture::real_event_labels?tested_safe_event_label(fixture::talk.name,name,fixture::map,fixture::talk.id,fixture::captured_object_type):name;
 }

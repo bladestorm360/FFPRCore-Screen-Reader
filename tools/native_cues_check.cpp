@@ -102,6 +102,7 @@ std::wstring vehicle_display_name(int,int,const std::wstring& message){fixture::
 void* entity_property(void* p){return displayed::field(p,"property");}
 int object_type_of(void* p){return p?ref::rd<int>(p,r::fPropObjectType):-1;}
 std::wstring entity_name_from_property(void* p){return p?static_cast<fixture::Node*>(p)->words:L"";}
+std::wstring npc_navigation_name(void* p,const std::wstring*) {return entity_name_from_property(p);}
 npc_names::Label npc_display_label(const std::wstring& name){return npc_names::parse(name);}
 int current_map_id_or_user_data(){fixture::native();return fixture::map_id;}
 namespace r {
@@ -287,13 +288,27 @@ int main(){
         auto& route_label=labels.obj[raw];
         route_label.type=json::Value::Type::String;
         route_label.s=L"Future scene title";
-        for(const auto type : {field::baked::ObjType::NPC, field::baked::ObjType::Event, field::baked::ObjType::RandomEvent, field::baked::ObjType::Entity}) {
-            object.kind=type==field::baked::ObjType::NPC?"NPC":"Object";
+        object.kind="NPC";
+        integer(property,"<ObjectType>k__BackingField",static_cast<int>(field::baked::ObjType::NPC));
+        integer(property,"<ActionId>k__BackingField",2);
+        integer(property,"<ScriptId>k__BackingField",100);
+        object.words=L"ev_e_0013: Innkeeper";
+        spoken.clear();reenter();flush();
+        expect(spoken==std::vector<std::wstring>{L"Interact: Innkeeper"},"scripted NPCs use their pathfinder name with spoilers off in all six games");
+        spoilers=true;spoken.clear();reenter();spoilers=false;flush();
+        expect(spoken==std::vector<std::wstring>{L"Interact: Innkeeper"},"an NPC name survives turning spoilers off while its cue is pending");
+        object.words=L"???";
+        spoken.clear();reenter();flush();
+        expect(spoken==std::vector<std::wstring>{L"Interact: ???"},"the actor's reviewed name mask is still spoken");
+
+        object.words=L"Future scene title";
+        for(const auto type : {field::baked::ObjType::Event, field::baked::ObjType::RandomEvent, field::baked::ObjType::Entity}) {
+            object.kind="Object";
             integer(property,"<ObjectType>k__BackingField",static_cast<int>(type));
             integer(property,"<ActionId>k__BackingField",2);
             integer(property,"<ScriptId>k__BackingField",100);
             spoken.clear();reenter();flush();
-            expect(spoken==std::vector<std::wstring>{L"Interact: Scene trigger"},"NPC and event script prompts keep titles hidden by default in all six games");
+            expect(spoken==std::vector<std::wstring>{L"Interact: Scene trigger"},"event script prompts keep titles hidden by default in all six games");
             spoilers=true;spoken.clear();reenter();flush();
             expect(spoken==std::vector<std::wstring>{L"Interact: Future scene title"},"the spoiler setting permits a named scene prompt");
             spoken.clear();reenter();spoilers=false;flush();
@@ -335,7 +350,7 @@ int main(){
     spoken.clear();reenter();flush();
     expect(spoken==std::vector<std::wstring>{L"Interact: Moogle by the tree-house door"},"the reported trigger describes the visible moogle rather than Krile's scene title");
     object.rendered=false;spoken.clear();reenter();flush();
-    expect(spoken==std::vector<std::wstring>{L"Interact: Scene trigger"},"an undrawn moogle cannot be used to describe the interaction");
+    expect(spoken==std::vector<std::wstring>{L"Interact: NPC"},"an undrawn moogle uses a neutral NPC name without exposing the scene title");
     object.rendered=true;integer(property,"<ObjectType>k__BackingField",0);
     integer(property,"<EntityId>k__BackingField",0);integer(property,"<ActionId>k__BackingField",0);
     integer(property,"<ScriptId>k__BackingField",0);raw=L"鉄格子";load(2);

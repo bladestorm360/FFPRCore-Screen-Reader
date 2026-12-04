@@ -69,28 +69,30 @@ Label object_label(void* object) {
     const bool npc = r::kFieldNonPlayer.is(object);
     auto* property = entity_property(object);
     const auto object_type = static_cast<baked::ObjType>(object_type_of(property));
+    const bool event = object_type == baked::ObjType::Event || object_type == baked::ObjType::RandomEvent;
+    if (npc && !event) {
+        // The tree-house actor's developer name describes a later scene.
+        // Use the reviewed visible identity for this one NPC.
+        if (game::is(game::Id::FF5) && ref::rd<int>(property, r::fPropEntityId) == 37 &&
+            current_map_id_or_user_data() == 136 && r::kPropertyEvent.is(property) &&
+            ref::rd<int>(property, r::fEventScriptId) == 379) {
+            if (ffpr::dialogue::drawn_field_actor_art(object) == L"mo_ff5_n119_c00")
+                return {T(L"Moogle by the tree-house door")};
+            return {T(L"NPC")};
+        }
+        // NPCs keep their pathfinder name even when talking starts a script.
+        auto name = npc_display_label(npc_navigation_name(object)).base;
+        return {name.empty() ? T(L"NPC") : std::move(name)};
+    }
     constexpr int run_script = 2;
     const bool scripted = r::kPropertyEvent.is(property) &&
         ref::rd<int>(property, r::fEventActionId) == run_script && ref::rd<int>(property, r::fEventScriptId) > 0;
-    if (scripted || object_type == baked::ObjType::Event || object_type == baked::ObjType::RandomEvent) {
+    if (scripted || event) {
         if (ui::prefs::storyline_spoilers_enabled()) {
             auto name = npc_display_label(entity_name_from_property(object)).base;
             if (!name.empty()) return {std::move(name), true};
         }
-        // This actor runs a scene whose title names a different character.
-        // The actual visible moogle and its doorway are what the player can check.
-        if (npc && scripted && game::is(game::Id::FF5) && ref::rd<int>(property, r::fEventScriptId) == 379 &&
-            ref::rd<int>(property, r::fPropEntityId) == 37 && current_map_id_or_user_data() == 136 &&
-            ffpr::dialogue::drawn_field_actor_art(object) == L"mo_ff5_n119_c00")
-            return {T(L"Moogle by the tree-house door")};
         return {scene_interaction_label(object)};
-    }
-    if(npc) {
-        // NPC labels use the same prefix parser/translation as pathfinding.
-        // Keep the descriptive base; script IDs and instance ordinals are not
-        // useful when the native marker identifies this exact nearby actor.
-        auto name=npc_display_label(entity_name_from_property(object)).base;
-        return {name.empty()?T(L"NPC"):std::move(name)};
     }
     return {safe_event_label(object,L"Interactive Object")};
 }

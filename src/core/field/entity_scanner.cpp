@@ -394,10 +394,7 @@ Detection npc_detector(Context& c)
         if (!scripted && !message) return skip();
     }
 
-    std::wstring name = party_entities::companion_name(c.fe);
-    if(name.empty())name=entity_name_from_property(c.fe);
-    if (name.empty() || name == L"NPC") name = clean_object_name(c.go_name, T(L"NPC"));
-    EntityPtr e = make(Kind::NPC, c, name);
+    EntityPtr e = make(Kind::NPC, c, npc_navigation_name(c.fe, &c.go_name));
     e->shop = contains(c.go_lower, L"shop") || contains(c.go_lower, L"merchant");
     return detected(e);
 }

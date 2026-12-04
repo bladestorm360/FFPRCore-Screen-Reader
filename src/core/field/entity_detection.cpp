@@ -11,6 +11,7 @@
 #include "field_api.h"
 #include "entity_translator.h"
 #include "map_names.h"
+#include "party_entities.h"
 #include "../hooks.h"
 #include "../il2cpp.h"
 #include "../log.h"
@@ -280,6 +281,15 @@ std::wstring entity_name_from_property(void* fe)
         return L"";
 
     return translate_entity_name_for_actor(name,current_map_id(),entity_id);
+}
+
+std::wstring npc_navigation_name(void* fe, const std::wstring* object_name)
+{
+    auto name = party_entities::companion_name(fe);
+    if (name.empty()) name = entity_name_from_property(fe);
+    if (name.empty() || name == L"NPC")
+        return clean_object_name(object_name ? *object_name : unity::name(unity::game_object(fe)), T(L"NPC"));
+    return name;
 }
 
 /// CleanObjectName: "(Clone)" removed, trimmed, numeric/underscore/too-short names replaced by
