@@ -4,6 +4,17 @@ Implemented, offline-verified and deployed/hash-verified in all six games.
 The user confirmed Verbose/Brief modes work on October 13. Other new follow-up cases remain pending.
 Sol owns implementation, native investigation and verification. No game was launched or probed.
 
+## FFV Gold Hairpin and the field Magic menu
+
+The December 4 screenshot shows Lenna’s field Magic menu displaying
+**MP Cost 4** for Cure with the Gold Hairpin equipped. The FFV log records
+the equipped Hairpin and the matching spoken cost. The unadjusted field
+value is a known game display limitation. The mod reports the displayed
+number. The owner’s battle screenshot displays Cure at **2 MP**, and the
+log reports that value at 116883.031 and 116963.031. The FFVI field
+ability reader likewise uses the rendered MP value. This check covers
+the menu display and speech.
+
 ## User screenshot evidence: FF2
 
 The replacement chooser selects Spear (quantity 1) for Leila's right hand, currently Dagger.

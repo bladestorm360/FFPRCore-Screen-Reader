@@ -1,5 +1,31 @@
 # Enemy defeat and confirmed status transformations
 
+## December 4 visible enemy status work
+
+The owner reopened enemy status announcements for all visibly communicated
+enemy conditions. The scope includes visible color changes, particles,
+poses, icons and replacement sprites. Native status calculation, damage and
+ordinary battle messages keep their existing owners. Use an exact name
+when the presentation identifies the condition. A shared visual can
+announce its visible effect without assigning a hidden identity.
+
+FFV Reflect is the first acceptance case. The live battle log records
+Dragon Defense against a Level Tricker. In the installed binary, the
+FFV Reflect condition starts a separate color reaction on the target's
+body using asset 351. Asset 64 has the ring and particles for a spell
+bounce. The existing transformation-only observer covers neither onset.
+
+| Work and acceptance | State |
+| --- | --- |
+| Confirm effect creation, native identity, renderer and reaction ownership across the six adapters. Announce the exact visible Reflect application and replay shared particle effects, reused effects and hidden owners. | In progress |
+| Verify direct material, pose and other visible condition cues that do not use the status effect controller. Keep the existing form and defeat feedback paths. | Pending |
+| Pass normal battle entry, application, stale-callback and settings regressions, check bounded work, then build, smoke-test and verify the local payload. | Pending |
+
+Use the existing enemy status setting and preserve saved choices.
+Keep worker input to owned text and logical identities. Delay or cancel
+observations with the native battle gates. This task does not resume the
+held Storyline or field-description work.
+
 November 6 KO correction. The FFIV game log at 66897.437 shows Gatlinger's
 final damage, then battle results at 66899.109 without an enemy KO line.
 Porom's KO in the same battle was spoken. The November 3 raw-status filter

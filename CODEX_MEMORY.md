@@ -5,6 +5,13 @@ The owner plays with Storyline spoilers off. Give verified unlock conditions
 in chat and keep the default game readout neutral.
 [Progression gates and spoilers](AGENTS.md#progression-gates-and-spoilers).
 
+**December 4 visible enemy statuses.** The owner approved announcements for
+enemy conditions signaled by the game through a tint, animation or other
+visible cue. FFV Reflect uses a distinct applied color reaction.
+[Active status checkpoint](docs/re/ENEMY_STATUS.md#december-4-visible-enemy-status-work).
+The FFV field Magic menu's 4 MP Cure display with the Gold Hairpin is a
+[known game display limitation](docs/re/MENU_DETAILS.md#ffv-gold-hairpin-and-the-field-magic-menu).
+
 **December 4 battle description scope.** Reserve animation narration for
 visual-only battle actions without clear game-side text. The native FFV
 Web message and the ensuing Slow readout already cover that attack.
@@ -34,6 +41,9 @@ Xezat's detonation, the blast cutaway and the opened passage on the Sea
 Floor. Hold with the scene descriptions until the Storyline audit is
 complete.
 [Demolition scene evidence](docs/re/VISUAL_DESCRIPTIONS_20261119.md#barrier-tower-tunnel-opening).
+The queued [antenna sequence](docs/re/VISUAL_DESCRIPTIONS_20261119.md#barrier-tower-antenna-scenes)
+continues through the roof, machinery cutaways and escape. The pictured
+dialogue page shows an unnamed voice and no separate speaker sprite.
 
 **Queued December 4 navigation readouts.** During the Storyline audit,
 correct false warp prompts for ordinary exits and scripted interactions.

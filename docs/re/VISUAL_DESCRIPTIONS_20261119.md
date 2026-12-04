@@ -108,6 +108,30 @@ at the return from the cutaway. Keep the cues aligned with the scene
 across the two scripted transfers. This is held with the other scene
 descriptions until the Storyline audit is complete.
 
+### Barrier Tower antenna scenes
+
+The owner reported missing descriptions during the activation and
+destruction of the antenna. Use the roof scene
+`Map_30370/sc_e_0115` on map 367, the linked cutaways, the guardian
+encounter and the return and escape scenes as the replay boundary.
+In the December 4 log (session `105797515`, part 10), the roof radio
+exchange starts at 117016.640 and the instruction to destroy the antenna
+is at 117031.281. The script alternates the roof and the machinery cutaway.
+Review the individual visible effects and character actions in
+`sc_e_0115_1` through the concluding continuation. The early particle
+and color changes occur before the battle. The post-battle shake and
+flash sequence starts in `sc_e_0115_3`, with further onsets during the
+intercut escape. Give each distinct action its own onset cue.
+
+The supplied screenshot is page `E0115_00_367_a_04`, command 15
+in `sc_e_0115_2`, logged at 117061.843 before the encounter. The
+native page has an empty speaker field and no nameplate. The shot
+shows the party and the antenna in a dark blue haze. No separate
+speaker sprite is visible. Treat this as an unnamed voice when
+reviewing the page and preserve the reveal timing. Review the
+surrounding visual action under the scene description, without
+binding the dialogue to one of the party sprites.
+
 ## December 2 FFV warp and Galuf’s flight
 
 The native warp chain `sc_e_0084_1` through `sc_e_0084_4` begins

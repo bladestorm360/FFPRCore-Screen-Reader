@@ -255,4 +255,6 @@ and the missing speaker sprite descriptions across all six games. The
 scene queue includes the fleet attack, the post-battle deck actions
 and Gilgamesh’s actions in the victory scene. It continues to
 [Xezat opening the Barrier Tower tunnel](VISUAL_DESCRIPTIONS_20261119.md#barrier-tower-tunnel-opening).
+The next group is the
+[Barrier Tower antenna sequence and unnamed voice](VISUAL_DESCRIPTIONS_20261119.md#barrier-tower-antenna-scenes).
 Tie each action's narration to its verified animation start.
