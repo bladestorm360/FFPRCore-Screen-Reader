@@ -42,9 +42,9 @@ against battle presentation before attaching the cues.
 
 Give Gilgamesh’s visible summoning action its own description at onset.
 Describe Enkidu’s visible entrance separately if it starts as a distinct
-action. Cover the gesture, motion, or effect the game actually presents,
-even if a native dialogue page follows later. This battle cue stays in
-the held scene-description queue.
+action. Check the native battle text and dialogue first. Cover the verified
+gesture, motion, or effect when its presentation is visual only. This
+battle cue stays in the held scene-description queue.
 
 The owner’s December 4 screenshot confirms Gilgamesh’s fleet battle
 sprite, `mn_ff5_139_c00`, to the right of the green, winged Enkidu. The
@@ -52,6 +52,15 @@ pose has a curved blue-white blade and a smaller pale, axe-like blade
 exposed behind his shoulders. At 99965.328 the installed reader uses
 the matching sprite description, including the polearm slung across
 his back and both visible blades.
+
+### Enkidu’s Web
+
+The sticky-web line comes from the game's FFV system message
+`MSG_SYSTEM_067`. Part 1 of log session `98474187` records the Web
+action at 100106.718, the native line at 100108.546, and Galuf's Slow
+application at 100110.562. Keep the existing native message and status
+speech. The owner reserves new battle descriptions for actions conveyed
+only visually, so Web is outside the held animation-description scope.
 
 ## December 2 FFV warp and Galuf’s flight
 

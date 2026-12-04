@@ -5,6 +5,12 @@ The owner plays with Storyline spoilers off. Give verified unlock conditions
 in chat and keep the default game readout neutral.
 [Progression gates and spoilers](AGENTS.md#progression-gates-and-spoilers).
 
+**December 4 battle description scope.** Reserve animation narration for
+visual-only battle actions without clear game-side text. The native FFV
+Web message and the ensuing Slow readout already cover that attack.
+[Owner guidance](AGENTS.md#battle-animation-descriptions) and
+[Web evidence](docs/re/VISUAL_DESCRIPTIONS_20261119.md#enkidus-web).
+
 **December 4 FFV Surgate barrel.** The installed barrel update uses the
 standard unreachable readout while blocked, with the Castle Exdeath
 requirement available when Storyline spoilers is on. Both modes passed on

@@ -19,6 +19,14 @@ In-game spoilers are allowed only through an explicit, enabled spoiler mode.
 For objectives the player can reach now, fix missing map data or mechanics
 and keep any reachable prerequisite directions spoiler-free by default.
 
+## Battle animation descriptions
+
+Owner update, December 4. Reserve additional battle animation narration for
+visible actions with no clear game-side text. Verify the native action and
+system messages and the existing status readout for the scene. Preserve
+that speech, including named status applications such as Slow. Bind each
+eligible description to the start of the visible action.
+
 ## Repository and engineering
 
 Hard rule reaffirmed by the user, October30: game source, recovered/decompiled
