@@ -503,15 +503,6 @@ void audit_surgate_contacts()
         const auto& story_browse = story_browse_plan.route;
         check(unreachable(story_route) && !story_browse.direct && !story_browse.via_map_id && story_browse.reason.empty(),
               "the elder-blocked barrel uses the standard unreachable readout across the castle floors");
-        const auto& story_path = story_route.path;
-        const auto route_note = published_reason(story_path.reason, story_path.storyline_spoiler_key, true);
-        const auto browse_note = published_reason(story_browse.reason, story_browse_plan.storyline_spoiler_key, true);
-        check(route_note == L"Defeat Exdeath in his castle" && browse_note == route_note,
-              "directions and browsing both reveal the verified early gate with spoilers on");
-        check(published_reason(story_path.reason, story_path.storyline_spoiler_key, false).empty() &&
-              published_reason(story_browse.reason, story_browse_plan.storyline_spoiler_key, false).empty(),
-              "turning spoilers off before publication hides the requirement from both outputs");
-        std::printf("Surgate story gate on room %d: directions %ls | browse %ls\n", map, route_note.c_str(), browse_note.c_str());
         after_elder.current_map_id = map;
         const auto shelf_route = exdeath_routes::route(map, cell, after_elder, barrel_goal, TargetKind::Interact);
         const auto shelf_browse_plan = browse_at(map, cell, after_elder);
@@ -521,18 +512,30 @@ void audit_surgate_contacts()
                     shelf_route.path.reason.c_str(), shelf_route.path.error.c_str());
         check(unreachable(shelf_route) && !shelf_browse.direct && !shelf_browse.via_map_id && shelf_browse.reason.empty(),
               "the book-blocked barrel uses the standard unreachable readout across the lower approach");
-        check(published_reason(shelf_route.path.reason, shelf_route.path.storyline_spoiler_key, true).empty() &&
-              published_reason(shelf_browse.reason, shelf_browse_plan.storyline_spoiler_key, true).empty(),
-              "the book passage stays neutral with spoilers on");
+        // Check preferences and reveal text at the same owner boundary used
+        // by directions and browsing after the planning worker returns.
+        frame::post([map, story_path = story_route.path, story_browse_plan,
+                     shelf_path = shelf_route.path, shelf_browse_plan, published_reason] {
+            const auto route_note = published_reason(story_path.reason, story_path.storyline_spoiler_key, true);
+            const auto browse_note = published_reason(story_browse_plan.route.reason, story_browse_plan.storyline_spoiler_key, true);
+            check(route_note == L"Defeat Exdeath in his castle" && browse_note == route_note,
+                  "directions and browsing both reveal the verified early gate with spoilers on");
+            check(published_reason(story_path.reason, story_path.storyline_spoiler_key, false).empty() &&
+                  published_reason(story_browse_plan.route.reason, story_browse_plan.storyline_spoiler_key, false).empty(),
+                  "turning spoilers off before publication hides the requirement from both outputs");
+            std::printf("Surgate story gate on room %d: directions %ls | browse %ls\n", map, route_note.c_str(), browse_note.c_str());
+            check(published_reason(shelf_path.reason, shelf_path.storyline_spoiler_key, true).empty() &&
+                  published_reason(shelf_browse_plan.route.reason, shelf_browse_plan.storyline_spoiler_key, true).empty(),
+                  "the book passage stays neutral with spoilers on");
+        });
     }
     early.current_map_id = 160;
     early.scenario[125].reset();
     const auto unknown_route = exdeath_routes::route(160, lower_arrival, early, barrel_goal, TargetKind::Interact);
     const auto unknown_browse = browse_at(160, lower_arrival, early);
     check(unreachable(unknown_route) && !unknown_browse.route.direct && !unknown_browse.route.via_map_id &&
-          published_reason(unknown_route.path.reason, unknown_route.path.storyline_spoiler_key, true).empty() &&
-          published_reason(unknown_browse.route.reason, unknown_browse.storyline_spoiler_key, true).empty(),
-          "unavailable progression state never reveals a requirement");
+          unknown_browse.route.reason.empty() && !unknown_route.path.storyline_spoiler_key &&
+          !unknown_browse.storyline_spoiler_key, "unavailable progression state never reveals a requirement");
 
     const auto replay = [&](const baked::Object& barrel, Cell target, map_state::Flags state) {
         int map = 160;
@@ -797,8 +800,12 @@ int main(int argc, char** argv)
     baked_nav::g_loaded = baked_nav::g_prepared = true;
     std::thread worker(merged || receipt >= 127 ? audit_merged : audit_following_bal, receipt);
     worker.join();
+    if (!merged && receipt == 0)
+        check(fixture::completed.size() == 6, "the six Surgate approaches reach owner-side readout checks");
+    for (auto& publish : fixture::completed) publish();
     std::printf("FFV %s: %d production route legs, %d unresolved contacts\n",
                 merged || receipt >= 127 ? "merged world" : "after Bal",
                 exdeath_routes::legs, exdeath_routes::failures);
+    std::printf("FFV route worker: %d owner-only calls\n", fixture::wrong_owner.load());
     return exdeath_routes::failures || fixture::wrong_owner ? 3 : 0;
 }
