@@ -6,6 +6,29 @@ original field-script reconciliation is preserved as historical evidence.
 The next major-scene narration audit is deferred until usage resets.
 [Audit scope and completion criteria](VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#next-audit-after-usage-resets).
 
+## December 4 FFV fleet post-battle animations
+
+Queued after the six-game Storyline audit. The owner reported missing
+descriptions in the field scenes after the interactable battles on Xezat’s
+Fleet, especially the fighting between other characters. This also
+extends the earlier report of missing cues during the fleet attack.
+
+The December 4 FFV gameplay log, session `98474187`, records three
+Gobbledygook battles that return to Above Deck (map 347). Their
+post-battle field events run at 98531.062–98531.812, 99489.500–99490.234,
+and 99537.062–99553.843. The third is followed later by the separate
+Gilgamesh scene at 99600.328. The log locates the scenes. Identifying the
+actors and exact visual actions requires the native continuations and the
+visible sprites.
+
+Replay each encounter return and inventory the actions in order, including
+individual attacks, movements, and reactions by the other people and
+monsters on deck. Give each distinct visible action its own concise cue
+at the verified animation start, including actions during stretches with
+no dialogue. Check the onset order for both short returns and the longer
+third sequence. Preserve the native dialogue and cover all twelve
+languages when the descriptions are implemented.
+
 ## December 2 FFV warp and Galuf’s flight
 
 The native warp chain `sc_e_0084_1` through `sc_e_0084_4` begins

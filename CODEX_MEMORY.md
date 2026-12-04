@@ -12,6 +12,12 @@ six approaches. Both barrel variants are reachable after the path clears.
 The Storyline audit and description queue remain paused.
 [Installation record](docs/SECURITY_AND_DISTRIBUTION.md#december-4-ffv-surgate-opt-in-requirement).
 
+**Queued December 4 FFV fleet.** Describe each visible field action after
+the interactable deck battles at its animation start, including fighting
+by other characters. Hold with the scene descriptions until the six-game
+Storyline audit is complete.
+[Post-battle evidence](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-4-ffv-fleet-post-battle-animations).
+
 **December 3 six-game Storyline audit.** The remaining FFV routes are
 complete offline and installed, including the separate fleet gangway fix.
 FFI's main campaign passed 209 production route legs through Chaos.

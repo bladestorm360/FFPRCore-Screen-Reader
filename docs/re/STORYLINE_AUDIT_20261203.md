@@ -10,7 +10,9 @@ The held descriptions also include the reported FFV attack on Xezat's
 fleet. The owner log identifies the upper-deck attack scene on map 347
 between log times 41376 and 41433. The native scene producer is
 `sc_e_0109`. Review its individual animation starts when description
-work resumes.
+work resumes. The December 4 report also covers the separate post-battle
+field actions after each interactable encounter on deck.
+[Post-battle description scope and log anchors](VISUAL_DESCRIPTIONS_20261119.md#december-4-ffv-fleet-post-battle-animations).
 
 | Game | Authorized scope and current milestone |
 | --- | --- |
@@ -214,7 +216,7 @@ the spoiler-free Surgate barrel change at `1efa6be`. The owner kept
 the rest of the audit and description queue paused.
 
 Once the Storyline audit is complete, resume the held scene descriptions,
-including the fleet attack, and the missing speaker sprite descriptions
-across all six games. Tie animation narration to the verified animation
-start. The existing scene and speaker evidence stays in its recorded
-queue.
+including the fleet attack and the individual post-battle deck actions,
+and the missing speaker sprite descriptions across all six games. Tie
+each action's narration to its verified animation start. The existing
+scene and speaker evidence stays in its recorded queue.
