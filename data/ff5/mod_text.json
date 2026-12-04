@@ -2225,6 +2225,20 @@
     "pt": "Destrua o gerador da barreira",
     "zhc": "摧毁屏障发生器"
   },
+  "Speak to Galuf on the sea floor": {
+    "en": "Speak to Galuf on the sea floor",
+    "ja": "海底でガラフに話しかける",
+    "fr": "Parler à Galuf sur le fond marin",
+    "it": "Parla con Galuf sul fondale marino",
+    "de": "Sprich mit Galuf am Meeresgrund",
+    "es": "Habla con Galuf en el fondo marino",
+    "ko": "해저에서 가라프와 대화하기",
+    "zht": "在海底和加拉夫交談",
+    "zhc": "在海底和加拉夫交谈",
+    "ru": "Поговорить с Галуфом на морском дне",
+    "th": "คุยกับกาลัฟที่ก้นทะเล",
+    "pt": "Fale com Galuf no fundo do mar"
+  },
   "Escape the Barrier Tower": {
     "en": "Escape the Barrier Tower",
     "ja": "バリアの塔から脱出する",

@@ -13,6 +13,7 @@ constexpr int kRonkaCannonRevealed = 256 + 16;
 constexpr int kMoogleLeftHouse = 256 + 36;
 constexpr int kDrakenvalePassageOpened = 256 + 101;
 constexpr int kFleetDeckEnemyDefeated = 256 + 35;
+constexpr int kBarrierTowerGalufSpokenTo = 256 + 138;
 constexpr int kForestFirstTreeOpened = 256 + 181;
 constexpr int kForestSecondTreeOpened = 256 + 182;
 constexpr int kForestMoogleArrived = 256 + 83;
@@ -266,6 +267,13 @@ Stage ff5_stage(const Ff5Receipts& scenario, int origin_map)
             // Its native victory continuation clears it before the next fight.
             if (!scenario[kFleetDeckEnemyDefeated]) return {};
             return {ff5_contact(109, L"Clear the way across the deck", 347, 27).target};
+        }
+        if (step.receipt == 116) {
+            if (!scenario[kBarrierTowerGalufSpokenTo]) return {};
+            // The roof escape leaves Galuf as an interactable NPC on the sea
+            // floor. Only his conversation enables the submarine step event.
+            if (scenario[kBarrierTowerGalufSpokenTo] == 0)
+                return {ff5_contact(116, L"Speak to Galuf on the sea floor", 353, 8).target};
         }
         if (step.receipt == 119) {
             // These are ordinary interactions. Their native receipts open

@@ -29,6 +29,7 @@ struct Journey {
 using baked_nav::GuideTarget;
 using baked_nav::Planned;
 constexpr int kFleetEncounterWon = 256 + 35;
+constexpr int kBarrierGalufSpokenTo = 256 + 138;
 
 std::optional<baked_route::Cell> fleet_deck_pose(int actor, bool after_encounter)
 {
@@ -263,7 +264,13 @@ bool walk_story(const Journey& journey)
                 const auto contact = cleared ? baked_route::Cell{1,17,43} : baked_route::Cell{1,17,37};
                 if (end != contact || interaction != (cleared ? 34 : 27)) return false;
             }
-            if (journey.receipt == 116 && end == origin.cell && path.step_count == 0) return false;
+            if (journey.receipt == 116 && origin.map == 353) {
+                // At the native return from the roof, the player must face
+                // Galuf at (10,20). His talk script enables the escape row.
+                if (receipts[kBarrierGalufSpokenTo] != 1)
+                    return result.goal.entity_id == 8 && interaction == 8 && end == baked_route::Cell{1,10,19};
+                return result.goal.entity_id == 16 && end == baked_route::Cell{1,10,16} && path.step_count > 0;
+            }
             if (journey.receipt == 143 && context.recover_shrine_airship && !last.manual_after) return false;
             if (journey.receipt == 143 && origin.map == 430 && stage.objective->object_type == baked::ObjType::Entity) {
                 const int lever = result.goal.entity_id == 14 ? 167 : result.goal.entity_id == 1 ? 168 : -1;
@@ -568,6 +575,18 @@ void audit_surgate_contacts()
 void audit_following_bal(int receipt)
 {
     if (receipt == 0) audit_surgate_contacts();
+    if (receipt == 0 || receipt == 116) {
+        Ff5Receipts before_talk;
+        before_talk.fill(0);
+        std::fill_n(before_talk.begin(), 116, 1);
+        const Journey escape{116, {353, {1,10,15}}};
+        auto previous = *ff5_stage(before_talk, 353).objective;
+        previous.contacts = {16, -1, -1};
+        previous.kind = TargetKind::Infer;
+        previous.object_type = baked::ObjType::Warp;
+        check(!follow_leg(escape, escape.start, before_talk, contacts(previous, 353)).path.success,
+              "the prior escape target reproduces the inactive destination before Galuf's conversation");
+    }
     if (receipt == 0 || receipt == 109) {
         Ff5Receipts before_encounter;
         before_encounter.fill(0);
@@ -605,7 +624,8 @@ void audit_following_bal(int receipt)
         {113, {353, {1,12,16}}},                 // Xezat leaves the party at the tower
         {114, {354, {1,15,9}}},                  // transfer of the Whisperweed
         {115, {362, {1,16,30}}},                 // return after defeating the tower guardian
-        {116, {353, {1,10,15}}, {}, {394}},       // return from the generator, escape is active
+        {116, {353, {1,10,15}}},                 // first controllable position after the roof escape
+        {116, {353, {1,10,19}}, {}, {kBarrierGalufSpokenTo}}, // Galuf's talk enables the escape step
         {117, {18, {1,169,165}, 8}},             // escape aboard the submarine
         {117, {618, {1,7,9}}},                    // cave mouth after the submarine passage
         {117, {373, {0,18,5}}, {}, {294}},        // after the stone and flooded passage guide

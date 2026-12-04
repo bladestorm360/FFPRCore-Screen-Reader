@@ -1,5 +1,11 @@
 # Native FFPR durable memory
 
+**December 4 FFV Barrier Tower.** At the return to the sea floor, Storyline
+must reach Galuf before directing the player to the submarine scene.
+[Route and native gate](docs/re/STORYLINE_AUDIT_20261203.md#postbarrier-tower-prerequisite-correction).
+The held post-Atomos narration runs from the roof through restored control.
+[Scene queue](docs/re/VISUAL_DESCRIPTIONS_20261119.md#barrier-tower-antenna-scenes).
+
 **December 4 owner preference.** Preserve intended progression gates.
 The owner plays with Storyline spoilers off. Give verified unlock conditions
 in chat and keep the default game readout neutral.

@@ -258,3 +258,19 @@ and Gilgamesh’s actions in the victory scene. It continues to
 The next group is the
 [Barrier Tower antenna sequence and unnamed voice](VISUAL_DESCRIPTIONS_20261119.md#barrier-tower-antenna-scenes).
 Tie each action's narration to its verified animation start.
+The post-Atomos description pass includes every continuation through the
+first controllable sea-floor position and the linked submarine sequence.
+
+### Post–Barrier Tower prerequisite correction
+
+The December 4 FFV log shows control restored on map 353 at `(10,15)`.
+The direct NPC route reached Galuf's north approach at `(10,19)`. The
+Storyline target returned “Destination is no longer available” because it
+selected the escape trigger before the conversation that enables it.
+`sc_e_0115_11` commits receipt 115 and loads the sea-floor Galuf NPC,
+entity 8 at `(10,20)`. His script `sc_e_0115_12` enables the escape event
+group and sets ScenarioFlag2 138. Step event 16 on the row at `(10,16)`
+then starts `sc_e_0116`. The final continuation restores the party aboard
+the submarine on map 18 at `(169,165)` and commits receipt 116. The old
+offline route fixture started with the conversation flag already set.
+The new fixture exercises both sides of that gate from their real approaches.

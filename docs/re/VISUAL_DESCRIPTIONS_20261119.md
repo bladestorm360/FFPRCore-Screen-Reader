@@ -132,6 +132,19 @@ reviewing the page and preserve the reveal timing. Review the
 surrounding visual action under the scene description, without
 binding the dialogue to one of the party sprites.
 
+After Atomos, the narration pass runs all the way to the first playable
+moment at Barrier Tower Sea Floor. The owner's log records Atomos's defeat
+at 117912.562, roof dialogue at 117939.421, and the live sea-floor roster at
+118175.781 on map 353. Follow `sc_e_0115_3` through `sc_e_0115_11` in script
+order. Review the antenna destruction, each machinery cutaway, the wind
+drake's arrival, the party's escape, Xezat's final cutaway, the flight and
+the landing and staging around Galuf. Verify every visual onset against
+its own script command and art. The narration must cover the silent parts
+between lines, including the final staging before movement returns.
+Keep the subsequent Galuf interaction (`sc_e_0115_12`) and triggered
+submarine sequence (`sc_e_0116` through `sc_e_0116_3`) in the same review
+queue through their separate return of control aboard the submarine.
+
 ## December 2 FFV warp and Galuf’s flight
 
 The native warp chain `sc_e_0084_1` through `sc_e_0084_4` begins
