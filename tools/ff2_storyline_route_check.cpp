@@ -40,8 +40,11 @@ map_state::Flags quest_state(const Ff2Receipts& receipts, const baked::Submap& r
     state.treasure[28] = receipts[57]; // The White Mask chest.
     state.treasure[509] = receipts[60]; // The Black Mask.
     state.treasure[123] = receipts[62]; // The crystal rod chest.
+    state.treasure[504] = receipts[72]; // The Ultima Tome.
+    state.treasure[505] = receipts[73]; // The mirror summons the wyvern.
     state.scenario[110] = receipts[32]; // The Kashuan exit also starts the Dreadnought pursuit.
     state.scenario[116] = receipts[44]; // The wyvern's exchange enables the Life Spring sequence.
+    state.scenario[120] = receipts[75]; // The Cyclone victory activates its aftermath.
     state.current_map_id = room.first_map_id;
     const auto* record = fixture::records.get(baked::str(room.name));
     const auto* area = record ? record->get(L"area_id") : nullptr;
@@ -98,8 +101,20 @@ std::optional<Arrival> replay(const Ff2Receipts& receipts, Arrival from, const O
                 if (end != result.goal.cell) return {};
                 return Arrival{from.map, end, from.ship, from.vehicle};
             }
-            if (!actor || actor->entity_id != result.goal.entity_id ||
-                actor->cell != result.goal.cell || actor->object_type != static_cast<int>(objective.object_type)) return {};
+            if (!actor || actor->entity_id != result.goal.entity_id || actor->cell != result.goal.cell) return {};
+            auto expected_type = objective.object_type;
+            if (expected_type == baked::ObjType::Warp) {
+                // Scripted travel has a physical actor and a baked edge.
+                const auto& grid = baked::grids(*room);
+                const auto edge = std::find_if(grid.objects.begin(), grid.objects.end(), [&](const auto& object) {
+                    return object.type == expected_type && object.entity_id() == actor->entity_id &&
+                           object.contains(actor->cell.x, actor->cell.y);
+                });
+                const auto* physical = edge == grid.objects.end() ? nullptr : baked_nav::manual_warp_actor(grid, *edge);
+                if (!physical) return {};
+                expected_type = physical->type;
+            }
+            if (actor->object_type != static_cast<int>(expected_type)) return {};
             return Arrival{from.map, end, from.ship, from.vehicle};
         }
         const auto& transfer = result.pending.incoming_transition;
@@ -107,15 +122,14 @@ std::optional<Arrival> replay(const Ff2Receipts& receipts, Arrival from, const O
             transfer->entry != phase.cells.back()) return {};
         std::printf("  exit %d, arrival L%d,%d,%d\n", transfer->entity_id,
                     transfer->arrival.layer, transfer->arrival.x, transfer->arrival.y);
-        if (objective.kind == TargetKind::Transition && from.map == objective.map &&
-            transfer->entity_id == result.goal.entity_id)
+        if (from.map == objective.map && transfer->entity_id == result.goal.entity_id)
             return Arrival{transfer->destination, transfer->arrival, from.ship};
         from = {transfer->destination, transfer->arrival, from.ship};
     }
     return {};
 }
 
-void audit_crystal_rod()
+void audit_cyclone()
 {
     using exdeath_routes::check;
     constexpr int receipt_base = static_cast<int>(ObjectiveId::Ff2Scenario);
@@ -135,7 +149,11 @@ void audit_crystal_rod()
                                   receipt_base + 48, receipt_base + 49, receipt_base + 50, receipt_base + 51,
                                   receipt_base + 52, keyword_base + 7, keyword_base + 13, keyword_base + 14,
                                   receipt_base + 56, receipt_base + 57, receipt_base + 58, receipt_base + 59,
-                                  receipt_base + 60, receipt_base + 61, receipt_base + 62};
+                                  receipt_base + 60, receipt_base + 61, receipt_base + 62,
+                                  receipt_base + 63, receipt_base + 64, receipt_base + 65, receipt_base + 66,
+                                  receipt_base + 67, receipt_base + 68, receipt_base + 69, receipt_base + 70,
+                                  receipt_base + 71, receipt_base + 72, keyword_base + 11, receipt_base + 73,
+                                  receipt_base + 74, receipt_base + 75, receipt_base + 76};
     Ff2Receipts receipts;
     receipts.fill(0);
     Ff2Keywords learned;
@@ -204,10 +222,22 @@ void audit_crystal_rod()
         if (receipt == 49) party.cell.y += 2;
         if (receipt == 52) party.cell = {0,24,12};
         if (receipt == 59) party.cell = {0,9,18};
+        if (receipt == 63) party = {228, {0,33,30}, party.ship};
+        if (receipt == 64) party.cell = {0,27,17};
+        if (receipt == 65) party.cell = {0,18,19};
+        if (receipt == 66) party = {1, {1,57,133}, Cell{1,57,133}, 4};
+        if (receipt == 67) party = {231, {0,22,30}, party.ship};
+        if (receipt >= 68 && receipt <= 70) party.cell = {0,7,15};
+        if (receipt == 71) party.cell = {0,20,16};
+        if (receipt == 72) party.cell = {0,19,18};
+        if (receipt == 73) party = {1, {1,71,76}, party.ship};
+        if (receipt == 74) party = {265, {0,9,19}, party.ship};
+        if (receipt == 75) party = {43, {0,26,12}, party.ship};
+        if (receipt == 76) party.cell = {0,15,13};
     }
     const auto next = ff2_stage(receipts, learned);
-    check(next.objective && static_cast<int>(next.objective->id) == receipt_base + 63,
-          "the crystal rod selects the native ship approach to Mysidian Tower");
+    check(next.objective && static_cast<int>(next.objective->id) == receipt_base + 77,
+          "Cid's airship award selects the native Palamecia landing");
 }
 
 std::string contents(const char* path)
@@ -224,10 +254,10 @@ int main()
         !json::parse(contents("data/ff2/mapstate.json"), fixture::records)) return 2;
     fixture::game_id = game::Id::FF2;
     baked_nav::g_loaded = baked_nav::g_prepared = true;
-    std::thread worker(audit_crystal_rod);
+    std::thread worker(audit_cyclone);
     worker.join();
     const int failures = exdeath_routes::failures;
-    std::printf("FFII opening through the crystal rod: %d checks, %d production legs, %d unresolved, %d worker-native calls\n",
+    std::printf("FFII opening through the Cyclone: %d checks, %d production legs, %d unresolved, %d worker-native calls\n",
                 exdeath_routes::assertions, exdeath_routes::legs, failures, fixture::wrong_owner.load());
     return failures || fixture::wrong_owner ? 3 : 0;
 }

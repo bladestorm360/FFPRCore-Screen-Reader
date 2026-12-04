@@ -15,7 +15,7 @@ work resumes.
 | Game | Authorized scope and current milestone |
 | --- | --- |
 | I | Main campaign verified offline from the opening through Chaos. Local installation awaits the FF1 game directory. |
-| II | Active. The opening through the crystal rod passes offline. Leviathan and Mysidian Tower follow. |
+| II | Active. The opening through the Cyclone and Cid's airship award passes offline. Palamecia and the ending follow. |
 | III | Queued after II. |
 | IV | Queued after III. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
@@ -187,3 +187,12 @@ camp, Fynn's recapture, and the native word exchanges that open the
 secret wall. It reaches both masks and continues through the
 doppelganger to the crystal rod. The cumulative check passes 260
 production legs with zero unresolved contacts or worker-native calls.
+
+The Leviathan replay sails from the retained ship location, verifies
+the Roundworm and escape actor, and continues from the native ship
+placement into Mysidian Tower. It reaches the three Gigas encounters,
+Minwu and Ultima, then the mirror, wyvern and first Emperor. It returns
+to Cid at Paul's house. The cumulative check passes 328 production
+legs with zero unresolved contacts. The archived airship-award routine
+places the craft at (148,58) near Poft. The bounded source evidence is
+retained outside Git in `tools/ff2_storyline_audit_20261203`.
