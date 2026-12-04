@@ -483,7 +483,13 @@ void audit_surgate_contacts()
                 snapshot.obstacles.push_back(std::move(observed));
             }
         }
-        return baked_nav::plan_browse_snapshot(snapshot).route;
+        return baked_nav::plan_browse_snapshot(snapshot);
+    };
+    const auto published_reason = [](std::wstring reason, const wchar_t* key, bool spoilers) {
+        fixture::storyline_spoilers = spoilers;
+        baked_nav::apply_storyline_spoiler(reason, key);
+        fixture::storyline_spoilers = false;
+        return reason;
     };
     auto after_elder = early;
     after_elder.scenario[125] = 1;
@@ -493,18 +499,40 @@ void audit_surgate_contacts()
     for (const auto& [map, cell] : approach_floors) {
         early.current_map_id = map;
         const auto story_route = exdeath_routes::route(map, cell, early, barrel_goal, TargetKind::Interact);
-        const auto story_browse = browse_at(map, cell, early);
+        const auto story_browse_plan = browse_at(map, cell, early);
+        const auto& story_browse = story_browse_plan.route;
         check(unreachable(story_route) && !story_browse.direct && !story_browse.via_map_id && story_browse.reason.empty(),
               "the elder-blocked barrel uses the standard unreachable readout across the castle floors");
+        const auto& story_path = story_route.path;
+        const auto route_note = published_reason(story_path.reason, story_path.storyline_spoiler_key, true);
+        const auto browse_note = published_reason(story_browse.reason, story_browse_plan.storyline_spoiler_key, true);
+        check(route_note == L"Defeat Exdeath in his castle" && browse_note == route_note,
+              "directions and browsing both reveal the verified early gate with spoilers on");
+        check(published_reason(story_path.reason, story_path.storyline_spoiler_key, false).empty() &&
+              published_reason(story_browse.reason, story_browse_plan.storyline_spoiler_key, false).empty(),
+              "turning spoilers off before publication hides the requirement from both outputs");
+        std::printf("Surgate story gate on room %d: directions %ls | browse %ls\n", map, route_note.c_str(), browse_note.c_str());
         after_elder.current_map_id = map;
         const auto shelf_route = exdeath_routes::route(map, cell, after_elder, barrel_goal, TargetKind::Interact);
-        const auto shelf_browse = browse_at(map, cell, after_elder);
+        const auto shelf_browse_plan = browse_at(map, cell, after_elder);
+        const auto& shelf_browse = shelf_browse_plan.route;
         std::printf("Surgate room %d with the book passage closed: next floor %d, browse via %d | %ls %ls\n",
                     map, shelf_route.path.next_map_id, shelf_browse.via_map_id,
                     shelf_route.path.reason.c_str(), shelf_route.path.error.c_str());
         check(unreachable(shelf_route) && !shelf_browse.direct && !shelf_browse.via_map_id && shelf_browse.reason.empty(),
               "the book-blocked barrel uses the standard unreachable readout across the lower approach");
+        check(published_reason(shelf_route.path.reason, shelf_route.path.storyline_spoiler_key, true).empty() &&
+              published_reason(shelf_browse.reason, shelf_browse_plan.storyline_spoiler_key, true).empty(),
+              "the book passage stays neutral with spoilers on");
     }
+    early.current_map_id = 160;
+    early.scenario[125].reset();
+    const auto unknown_route = exdeath_routes::route(160, lower_arrival, early, barrel_goal, TargetKind::Interact);
+    const auto unknown_browse = browse_at(160, lower_arrival, early);
+    check(unreachable(unknown_route) && !unknown_browse.route.direct && !unknown_browse.route.via_map_id &&
+          published_reason(unknown_route.path.reason, unknown_route.path.storyline_spoiler_key, true).empty() &&
+          published_reason(unknown_browse.route.reason, unknown_browse.storyline_spoiler_key, true).empty(),
+          "unavailable progression state never reveals a requirement");
 
     const auto replay = [&](const baked::Object& barrel, Cell target, map_state::Flags state) {
         int map = 160;

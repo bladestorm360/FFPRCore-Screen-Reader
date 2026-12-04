@@ -36,6 +36,13 @@ entry points. Off bypasses shortcut/review consumption and forwards originals.
 SDL still reaches the game; unhooking would lose the existing SDL/Unity bridge.
 Mod-owned modal ownership retains precedence. No native-thread wait is added.
 
+**December 4 FFV fleet report.** The log records BattleEnd at 93769.781,
+Field Player after the follow-up event at 93770.765, the map 347 scanner
+ready at 93770.828, and Control interception Off at 93773.218. The saved
+preference was Off after the session. F8 and field audio continued while
+game-context hotkeys were disabled. F9 restores them in the field. The log
+does not identify physical keys pressed before the toggle.
+
 ## Shift+I
 
 The generic cache could select Bestiary's top monster-page bar and read only2,3.

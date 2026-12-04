@@ -13,8 +13,9 @@ Owner update, December 4. When an objective is unavailable, verify the
 native progression state and the playable route. If the game intentionally
 keeps it unavailable at that point, preserve the gate and use a neutral
 unavailable or progression-gated readout. Briefly tell the owner in chat
-that it is gated and give the verified unlock condition there. In-game
-spoilers are allowed only through an explicit, enabled spoiler mode.
+that it is gated and give the verified unlock condition there. The owner
+plays with Storyline spoilers off and relies on that chat explanation.
+In-game spoilers are allowed only through an explicit, enabled spoiler mode.
 For objectives the player can reach now, fix missing map data or mechanics
 and keep any reachable prerequisite directions spoiler-free by default.
 

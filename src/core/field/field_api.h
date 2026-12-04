@@ -38,6 +38,7 @@ struct PathInfo {
     std::wstring error;
     std::wstring reason;          // spoken when there is no route and the router knows why:
                                   // "Requires Ship", "Story gated", "Blocked by an NPC"
+    const wchar_t* storyline_spoiler_key = nullptr; // static translation key, revealed at publication
     int step_count = 0;
     std::wstring description;
     std::vector<unity::Vec3> world_path;

@@ -61,6 +61,7 @@ std::vector<std::string> scheduled;
 std::mutex completion_lock;
 game::Id game_id = game::Id::FF2;
 int filter_mode=-1;bool legacy_filter=false;
+bool storyline_spoilers = false;
 void native() { if (GetCurrentThreadId() != native_owner) ++wrong_owner; else ++native_reads; }
 json::Value records,guide_recipes;
 }
@@ -162,7 +163,15 @@ namespace background { bool post(std::function<void()> work, Lane) { fixture::na
 namespace ffpr { void say(std::wstring_view, bool) { fixture::native(); } }
 namespace ffpr { void say_sequence(std::vector<std::wstring>, bool) { fixture::native(); } }
 namespace settings {
-bool get_bool(const char* key, bool value) { return std::string(key)==ui::prefs::kPathfindingFilter?fixture::legacy_filter:value; }
+bool get_bool(const char* key, bool value) {
+    const std::string_view name(key);
+    if (name == ui::prefs::kPathfindingFilter) return fixture::legacy_filter;
+    if (name == ui::prefs::kStorylineSpoilers) {
+        fixture::native();
+        return fixture::storyline_spoilers;
+    }
+    return value;
+}
 int get_int(const char* key,int value){return std::string(key)==ui::prefs::kPathfindingFilterMode?fixture::filter_mode:value;}
 }
 namespace ffpr::system { bool is_field_navigation_ready() { fixture::native(); return fixture::capture_ready; } }

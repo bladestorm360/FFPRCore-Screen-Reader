@@ -4544,11 +4544,15 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
         // The elder occupies the only approach until the native receipt is
         // set. Apply the same unavailable result before a route across floors
         // can offer a first leg toward that blocked interaction.
-        if (surgate_barrel && g_route_snapshot && g_route_snapshot->state.scenario_value(125) != 1) {
-            invalidate_active();
-            clear_pending();
-            out.error = L"No path found";
-            return true;
+        if (surgate_barrel && g_route_snapshot) {
+            const auto receipt = g_route_snapshot->state.scenario_value(125);
+            if (receipt != 1) {
+                invalidate_active();
+                clear_pending();
+                out.error = L"No path found";
+                if (receipt == 0) out.storyline_spoiler_key = L"Defeat Exdeath in his castle";
+                return true;
+            }
         }
         // The two cliff colliders block the only entrance to the treasure
         // cave until the switch's cutscene publishes ScenarioFlag2 101.
@@ -5668,8 +5672,16 @@ void cancel_browse_route() {
 }
 
 namespace {
+void apply_storyline_spoiler(std::wstring& reason, const wchar_t* key)
+{
+    // The owner checks the current setting just before publish. A plan that
+    // started with spoilers enabled cannot reveal a gate after they are off.
+    if (key && ui::prefs::storyline_spoilers_enabled()) reason = T(key);
+}
+
 struct BrowsePlanned {
     BrowseRoute route;
+    const wchar_t* storyline_spoiler_key = nullptr;
     double requested_at=0,capture_ms=0,native_ms=0,queue_ms=0,compute_ms=0;
     unsigned capture_slices=0,fixed_border_reads=0;
     int map_id = 0;
@@ -5723,6 +5735,7 @@ BrowsePlanned plan_browse_snapshot(RouteSnapshot& snapshot) {
     const bool random=std::any_of(path.walk_phases.begin(),path.walk_phases.end(),[](const auto&p){return p.random_transfer;});
     if (path.success && path.next_map_id != planned.map_id&&!random) result.route.via_map_id = path.next_map_id;
     result.route.reason = path.reason;
+    result.storyline_spoiler_key = path.storyline_spoiler_key;
     if(random&&path.success)result.route.reason=T(L"Random warp required");
     if(selected_trap && result.route.reason.empty())result.route.reason=T(L"Trap required");
     if (!result.route.direct && result.route.reason.empty() && path.success)
@@ -5842,6 +5855,7 @@ void request_browse_route(MapGoal goal, TargetKind kind, std::function<void(Brow
                 if(result.map_id==1&&game::is(game::Id::FF3))
                     LOGF("[BakedNav] browse ready map %d: capture %.3f ms (%u slices, native %.3f ms), queue %.3f ms, compute %.3f ms, total %.3f ms, fixed-border %u",
                          result.map_id,result.capture_ms,result.capture_slices,result.native_ms,result.queue_ms,result.compute_ms,(frame::now()-result.requested_at)*1000,result.fixed_border_reads);
+                apply_storyline_spoiler(result.route.reason, result.storyline_spoiler_key);
                 publish(std::move(result.route));
             }, background::Lane::Navigation);
         return false;
@@ -6562,6 +6576,7 @@ static void request_route_impl(MapGoal goal, TargetKind kind, std::wstring name,
                     // Same-floor routes already have their complete worker text.
                     // Do not add another queue/frame round trip to every request.
                     commit_plan(result);
+                    apply_storyline_spoiler(result.path.reason, result.path.storyline_spoiler_key);
                     publish(std::move(result.path));
                     return;
                 }

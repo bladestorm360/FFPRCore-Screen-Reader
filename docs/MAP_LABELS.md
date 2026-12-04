@@ -389,8 +389,12 @@ standard unreachable readout on the current floor and across floors while
 the approach is blocked. From the lower staircase, the library passage must
 also open before the route can reach the barrel's section. The east courtyard
 entrance provides a separate path into that section. Both barrel variants
-use the same interaction approach. The December 4 FFV installation
-includes the verified readout change.
+use the same interaction approach. With Storyline spoilers enabled,
+browsing and directions can give the verified Castle Exdeath requirement
+while the elder blocks the barrel. The production pathfinder still returns
+no route until the passage is reachable. The book passage and an unknown
+story state keep the neutral readout. Each readout checks the setting before
+announcing the result.
 
 | id | sub-map | label | evidence |
 |---|---|---|---|

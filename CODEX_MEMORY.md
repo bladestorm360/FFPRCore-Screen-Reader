@@ -1,8 +1,9 @@
 # Native FFPR durable memory
 
 **December 4 owner preference.** Preserve intended progression gates.
-Give verified unlock conditions in chat and keep the default game
-readout neutral. [Progression gates and spoilers](AGENTS.md#progression-gates-and-spoilers).
+The owner plays with Storyline spoilers off. Give verified unlock conditions
+in chat and keep the default game readout neutral.
+[Progression gates and spoilers](AGENTS.md#progression-gates-and-spoilers).
 
 **December 4 FFV Surgate barrel.** The standard unreachable readout
 passed on six approaches while blocked. Both barrel variants are
