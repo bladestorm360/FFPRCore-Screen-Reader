@@ -115,7 +115,7 @@ inline constexpr bool kVisualDescriptionsDefault = true; // preserve existing de
 // always retains all displayed messages. An explicitly saved Off still wins.
 inline constexpr bool kResultNotificationsOnceDefault = true;
 inline constexpr bool kInterruptCharacterTurnDefault = true;
-inline constexpr bool kEnemyStatusAnnouncementsDefault = false;
+inline constexpr bool kEnemyStatusAnnouncementsDefault = true;
 inline constexpr bool kEnemyCriticalStatusDefault = false;
 inline constexpr bool kStatusDamageDefault = true;
 inline constexpr bool kModWarningsDefault = true;

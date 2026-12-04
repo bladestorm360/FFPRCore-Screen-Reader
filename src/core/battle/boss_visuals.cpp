@@ -75,6 +75,8 @@ ref::Field fAtomosAct{kAtomosProvider, "battleActData"};
 ref::Class kBattleMotion{"Last.Battle", "BattleSpriteEntity", game::kFF5};
 ref::Method mUpdateEntity{kBattleMotion, "UpdateEntity", 0}, mGetMovePos{kBattleMotion, "GetMovePos", 1};
 ref::Field fAppliedMotion{kBattleMotion, "prevTotalMovePos"};
+ref::Class kPullUnit{"Last.Battle", "BattleUnitData", game::kFF5};
+ref::Field fPullWithdrawn{kPullUnit, "<IsWithdrawaled>k__BackingField"};
 ref::Class kPaintMesh{"Last.Battle", "EntityMeshRenderer", game::kFF6};
 ref::Method mSetFloat{kPaintMesh, "SetFloat", 2};
 ref::Class kPlugManager{"Last.Battle", "BattlePlugManager", game::kFF5 | game::kFF6};
@@ -106,6 +108,9 @@ struct AtomosPull {
     std::array<PullTarget, 4> pending;
 };
 AtomosPull atomos_pull;
+struct PullDistance { uintptr_t player = 0; uintptr_t entity = 0; float start_x = 0; };
+std::array<PullDistance, 4> pull_distances;
+constexpr float kWormholeX = -100.0f;
 
 void cancel_replacement_read()
 {
@@ -118,6 +123,7 @@ void close()
     ready = false;
     pending = 0;
     atomos_pull = {};
+    pull_distances = {};
     cancel_replacement_read();
 }
 
@@ -129,6 +135,7 @@ void open()
     neo_exdeath_described = false;
     presented_flowers = {};
     atomos_pull = {};
+    pull_distances = {};
     ready = true;
 }
 
@@ -164,10 +171,25 @@ float event_move_x(void* entity)
     return ref::call<unity::Vec3>(mGetMovePos, entity, kEventMoveOffset).x;
 }
 
+void remember_pull_start(void* player, void* entity)
+{
+    auto slot = std::find_if(pull_distances.begin(), pull_distances.end(), [player](const auto& pull) {
+        return pull.player == token(player);
+    });
+    if (slot != pull_distances.end() && slot->entity == token(entity)) return;
+    if (slot == pull_distances.end())
+        slot = std::find_if(pull_distances.begin(), pull_distances.end(), [](const auto& pull) { return !pull.player; });
+    if (slot == pull_distances.end()) return;
+    auto* transform = unity::transform(ref::rd<void*>(entity, fBody));
+    if (!transform) return;
+    const float x = unity::local_position(transform).x;
+    if (std::isfinite(x) && x > kWormholeX) *slot = {token(player), token(entity), x};
+}
+
 void d_atomos_move(void* provider, float progress, const void* mi)
 {
-    if (!observe() || !ui::prefs::visual_descriptions_enabled())
-        return o_atomos_move(provider, progress, mi);
+    if (!observe()) return o_atomos_move(provider, progress, mi);
+    const bool describe = ui::prefs::visual_descriptions_enabled();
 
     // This provider has already selected the eligible fallen targets. The
     // native call writes their event offsets. BattleSpriteEntity applies the
@@ -176,18 +198,23 @@ void d_atomos_move(void* provider, float progress, const void* mi)
     bool has_target = false;
     hooks::guarded("BossVisual.AtomosStage", [&] {
         auto* action = ref::rd<void*>(provider, fAtomosAct);
-        if (atomos_pull.action != token(action) || progress < atomos_pull.progress) {
+        const bool new_pull = atomos_pull.action != token(action) || progress < atomos_pull.progress;
+        if (new_pull) {
             atomos_pull = {};
             atomos_pull.action = token(action);
         }
         atomos_pull.progress = progress;
-        if (!action || atomos_pull.spoken) return;
+        const bool describe_onset = describe && !atomos_pull.spoken;
+        if (!action || (!new_pull && !describe_onset)) return;
         auto* targets = ref::rd<void*>(action, fTargets);
         const int count = unity::array_length(targets);
         if (count < 1 || count > static_cast<int>(before.size())) return;
         for (int index = 0; index < count; ++index) {
-            auto* entity = entity_of(unity::array_at(targets, index));
+            auto* player = unity::array_at(targets, index);
+            auto* entity = entity_of(player);
             if (!entity) continue;
+            if (new_pull && kBattlePlayerData.is(player)) remember_pull_start(player, entity);
+            if (!describe_onset) continue;
             before[index] = {token(entity), event_move_x(entity)};
             has_target = true;
         }
@@ -647,6 +674,28 @@ core::Install registration{"Battle.BossVisuals", &install, 117};
 bool revealed_painting_art(int asset)
 {
     return observe() && painting_asset != 0 && painting_asset == asset;
+}
+
+std::optional<int> atomos_pull_percent(void* player)
+{
+    if (!game::is(game::Id::FF5) || !observe() || !player) return {};
+    const auto slot = std::find_if(pull_distances.begin(), pull_distances.end(), [player](const auto& pull) {
+        return pull.player == token(player);
+    });
+    if (slot == pull_distances.end() || ref::rd<bool>(player, fPullWithdrawn)) return {};
+    auto* parameter = unit_parameter(player);
+    if (!parameter || param_current_hp(parameter) > 0) return {};
+    auto* entity = entity_of(player);
+    if (slot->entity != token(entity) || !visible_body(entity)) return {};
+    auto* transform = unity::transform(ref::rd<void*>(entity, fBody));
+    if (!transform) return {};
+    // The Wormhole script compares the drawn body's local X to -100. Its
+    // action timeline restarts with every pull and cannot measure distance.
+    const float x = unity::local_position(transform).x;
+    if (!std::isfinite(x)) return {};
+    if (x < kWormholeX) return 100;
+    if (x >= slot->start_x) return 0;
+    return std::min(99, static_cast<int>(100.f * (slot->start_x - x) / (slot->start_x - kWormholeX)));
 }
 
 } // namespace ffpr::battle::boss_visuals

@@ -727,5 +727,8 @@
       "native_target_type": 0
     }
   ],
-  "limits": "Asset metadata establishes candidates only. Runtime requires actual native enemy effect creation and visible renderer proof. Shared assets have no unique exact-name approval."
+  "limits": "Asset metadata establishes candidates only. Runtime requires actual native enemy effect creation and visible renderer proof. Shared assets have no unique exact-name approval.",
+  "native_application_effects": {
+    "1162": 413
+  }
 }

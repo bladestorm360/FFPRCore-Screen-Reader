@@ -1,5 +1,28 @@
 # Boss animation speech in FFIV, FFV and FFVI
 
+## December 4 FFV Atomos party status
+
+The current FFV log, session `105797515`, records repeated separate Atomos
+pulls and Wormhole at 117852.156. The individual animation progress value
+restarts on each pull. `Current.AtmosAct` at RVA `0xD7AAD0` compares the
+player body mesh's committed local X against `-100`, after applying any
+additional script movement. The installed `AtomosMove` provider at RVA
+`0x5F0620` supplies the eligible fallen players and their first visible
+drag position. Party status reports how far that player has moved from
+that position toward the Wormhole boundary. It reads the rendered body's
+current position at the time of review. The value is appended after the
+status effects in all the existing party readers. It is omitted until
+Atomos selects that player and after revival, withdrawal or battle exit.
+100 percent means the body has crossed the game's strict boundary.
+
+The readout is independent of automatic animation descriptions. At most
+four start positions are retained for the current battle. Native objects
+are read by their battle owner and no observation runs on a worker. The
+two focused checks cover the progression, the native boundary, the
+visibility and lifecycle gates, the status-line order and all 12 locales.
+Implementation awaits the local build and verification.
+[Queued victory scene coverage](VISUAL_DESCRIPTIONS_20261119.md#barrier-tower-antenna-scenes).
+
 ## December 2 FFV Archeoaevis defense shifts
 
 The player's FFV log records the guardian's opening fight without a phase

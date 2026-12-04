@@ -5,6 +5,8 @@ must reach Galuf before directing the player to the submarine scene.
 [Route and native gate](docs/re/STORYLINE_AUDIT_20261203.md#postbarrier-tower-prerequisite-correction).
 The held post-Atomos narration runs from the roof through restored control.
 [Scene queue](docs/re/VISUAL_DESCRIPTIONS_20261119.md#barrier-tower-antenna-scenes).
+The Atomos distance readout uses the drawn body position and the native
+Wormhole threshold. [Party status evidence](docs/re/BOSS_VISUALS_20261112.md#december-4-ffv-atomos-party-status).
 
 **December 4 owner preference.** Preserve intended progression gates.
 The owner plays with Storyline spoilers off. Give verified unlock conditions

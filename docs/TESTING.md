@@ -1206,10 +1206,12 @@ Current engineering evidence is in FIXES_2026_10_22.md. No code review is requir
 7. In Speech, turn Interrupt speech on character turn Off. At a new turn while
    speech is active, expect the turn to queue. Turn it On and expect interruption.
    Manual T should still interrupt; the opening roster should finish in either mode.
-8. Enemy status announcements defaults Off. Enable it and apply Toad to a
-   susceptible enemy in FFIV when available. Expect its name and status when
-   the new sprite is visible. Poison particles and ordinary boss sprite
-   changes produce no status cue. Enemy KO is spoken with either setting.
+8. Enemy status announcements defaults On when unset. Apply Dragon Defense
+   to a susceptible enemy in FFV and listen for the enemy name and Reflect
+   when the tint appears. Try an enemy with visible Poison particles, and
+   try Toad on a susceptible enemy in FFIV. Ordinary boss art changes and
+   hidden statuses produce no status cue. Turn the setting off and confirm
+   enemy KO still speaks.
 9. With HRTF active, bump a wall at the usual volume: expect a stronger bump, roughly
    twice the previous output. Other sounds and stereo mode should retain their prior
    levels. Check mute/user volume. Report distortion as well as insufficient volume.

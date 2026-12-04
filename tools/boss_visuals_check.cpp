@@ -20,12 +20,12 @@ int spoken = 0;
 std::wstring last;
 
 struct Monster { int id, asset; };
-struct Mesh { void* sprite; void* renderer; };
+struct Mesh { void* sprite; void* renderer; float x = 0; };
 struct Animator;
 struct State { Animator* animator; };
 struct Entity { Mesh* body; State* state; unity::Vec3 requested{}, applied{}; };
 struct Animator { Entity* entity; void* staged; };
-struct Unit { Entity* entity; Monster* master; int slot = 0; };
+struct Unit { Entity* entity; Monster* master; int slot = 0; int hp = 0; bool withdrawn = false; };
 struct Targets { int length; void* unit; void* other = nullptr; };
 struct Act { Targets* targets; Targets* abilities = nullptr; };
 struct PullProvider { Act* action; };
@@ -176,8 +176,8 @@ int array_length(void* array) { return array ? static_cast<fixture::Targets*>(ar
 void* array_at(void* array, int index) { return index == 0 ? static_cast<fixture::Targets*>(array)->unit : static_cast<fixture::Targets*>(array)->other; }
 int list_count(void* list) { return array_length(list); }
 void* list_at(void* list, int index) { return array_at(list, index); }
-void* transform(void*) { return nullptr; }
-Vec3 local_position(void*) { return {}; }
+void* transform(void* object) { return object == &fixture::mesh || object == &fixture::lord_mesh ? object : nullptr; }
+Vec3 local_position(void* transform) { return {static_cast<fixture::Mesh*>(transform)->x, 0, 0}; }
 }
 namespace displayed {
 bool container_visible(void* entity) { return entity == &fixture::entity && fixture::outgoing_active; }
@@ -188,7 +188,10 @@ bool renderer_visible(void* renderer) {
 }
 namespace ffpr::battle {
 ref::Class kBattleEnemyData{"Last.Battle", "BattleEnemyData"};
+ref::Class kBattlePlayerData{"Last.Battle", "BattlePlayerData"};
 void* unit_info(void* unit) { return unit; }
+void* unit_parameter(void* unit) { return unit; }
+int param_current_hp(void* unit) { return static_cast<fixture::Unit*>(unit)->hp; }
 void* function_unit(void*) { return nullptr; }
 }
 namespace modtext { std::wstring T(std::wstring_view key) { return std::wstring(key); } }
@@ -778,9 +781,11 @@ void check_atomos_pull(const json::Value& catalog)
 {
     using namespace fixture;
     check_key(catalog, L"BossVisual.AtomosPull");
+    check_key(catalog, L"BossVisual.AtomosPullPercent");
     title = Id::FF5;
     fAtomosAct.off_ = offsetof(PullProvider, action);
     fAppliedMotion.off_ = offsetof(Entity, applied);
+    fPullWithdrawn.off_ = offsetof(Unit, withdrawn);
     o_atomos_move = &request_pull;
     o_update_entity = &draw_pull;
     PullProvider pull{&act};
@@ -815,6 +820,34 @@ void check_atomos_pull(const json::Value& catalog)
     close();
     d_battle_entity_update(&entity, method_info);
     expect(spoken == begin + 2, "Teardown drops a staged pull");
+
+    visual_descriptions = false;
+    mesh.x = 100.f;
+    open();
+    expect(!atomos_pull_percent(&unit), "ordinary battle status has no Atomos progress");
+    d_atomos_move(&pull, 0.f, method_info);
+    expect(atomos_pull_percent(&unit) == 0 && !atomos_pull_percent(&lord_unit),
+           "only the selected character gains progress, independently of scene narration");
+    d_atomos_move(&pull, .8f, method_info);
+    expect(atomos_pull_percent(&unit) == 0, "the action clock and requested motion do not advance the percentage");
+    mesh.x = 0.f;
+    expect(atomos_pull_percent(&unit) == 50, "the committed native body position gives the halfway readout");
+    mesh.x = -100.f;
+    expect(atomos_pull_percent(&unit) == 99, "the native comparison is strict at the Wormhole boundary");
+    mesh.x = -100.1f;
+    expect(atomos_pull_percent(&unit) == 100, "crossing the native Wormhole boundary reads one hundred percent");
+    unit.withdrawn = true;
+    expect(!atomos_pull_percent(&unit), "Wormhole removes the withdrawn member's progress");
+    unit.withdrawn = false;
+    unit.hp = 1;
+    expect(!atomos_pull_percent(&unit), "revival removes drag progress");
+    unit.hp = 0;
+    fixture::renderer_visible = false;
+    expect(!atomos_pull_percent(&unit), "a hidden body cannot supply visible progress");
+    fixture::renderer_visible = true;
+    close();
+    expect(!atomos_pull_percent(&unit), "battle teardown cancels Atomos status");
+    visual_descriptions = true;
 }
 }
 

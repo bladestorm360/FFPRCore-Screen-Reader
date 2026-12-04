@@ -4,6 +4,7 @@
 // Native source, bounds and verification: docs/re/BATTLE_LIVE_STATUS_20261029.md.
 #include "party_status.h"
 #include "battle_util.h"
+#include "boss_visuals.h"
 #include "../displayed_ui.h"
 #include "../il2cpp.h"
 #include "../modtext.h"
@@ -82,6 +83,8 @@ std::vector<std::wstring> current_lines(void* player, void* view)
     };
     for (int i = 0; i < nc; ++i) add(unity::list_at(current, i));
     for (int i = 0; i < nf; ++i) add(function_condition(unity::list_at(functions, i)));
+    if (const auto percent = boss_visuals::atomos_pull_percent(player))
+        lines.push_back(TF(L"BossVisual.AtomosPullPercent", {std::to_wstring(*percent)}));
     return lines;
 }
 }

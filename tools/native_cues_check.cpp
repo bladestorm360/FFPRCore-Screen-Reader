@@ -14,7 +14,10 @@ bool worker=false,ready=true,battle=true,status_on=true,speech=true,spoilers=fal
 int wrong_owner=0,native_calls=0,map_id=0;
 std::map<int,Node*> vehicle_models;int model_count_override=-1,model_lookups=0;
 std::vector<std::function<void()>> jobs;
-json::Value labels,names;
+json::Value labels,names,visuals;
+List enemies;
+void* status_plug(const void*){return &enemies;}
+void* status_enemies(void*,const void*){return &enemies;}
 std::wstring locale=L"en";
 void native(){if(worker)++wrong_owner;}
 void integer(Node& n,const char* field,int v){*reinterpret_cast<int*>(reinterpret_cast<char*>(&n)+offset(field))=v;}
@@ -31,6 +34,17 @@ void play_front(void* icon,const void*) { ++native_calls; set(*static_cast<Node*
 void hide_icon(void* icon,const void*) { ++native_calls; leave_inline(*static_cast<Node*>(icon)); }
 void draw_icon(void* icon,bool enabled,const void*) { ++native_calls; integer(*static_cast<Node*>(icon), "rendererEnable", enabled); }
 void no_init(void*,void*,void*,const void*){++native_calls;}
+void play_effect(void* controller,void* effect,int asset,int type,const void*) {
+    ++native_calls;
+    auto* effects=static_cast<List*>(displayed::field(controller,"conditionEffectList"));
+    if(!effects||!effect||std::find(effects->begin(),effects->end(),effect)!=effects->end())return;
+    auto& entity=*static_cast<Node*>(effect);
+    integer(entity,"effectId",asset);integer(entity,"conditionType",type);
+    effects->push_back(effect);
+}
+void play_effect4(void* controller,void* effect,int asset,int type,bool,const void* mi) {
+    play_effect(controller,effect,asset,type,mi);
+}
 int requested_art=0;
 void* loaded_sprite=nullptr;
 void init_enemy(void*,void* entity,int32_t,const void* mi){
@@ -42,7 +56,7 @@ void from_condition(void* self,void* entity,int32_t,const void* mi){
 void set_sprite(void* entity,void* sprite,const void*){
     set(*static_cast<Node*>(displayed::field(entity,"characterSR")),"sprite",sprite);
 }
-void load(int n){for(auto [kind,file]:{std::pair{&labels,"eventlabels.json"},std::pair{&names,"translation.json"}}){
+void load(int n){for(auto [kind,file]:{std::pair{&labels,"eventlabels.json"},std::pair{&names,"translation.json"},std::pair{&visuals,"condition_visuals.json"}}){
     std::ifstream in("data/ff"+std::to_string(n)+"/"+file,std::ios::binary);
     const std::string raw{std::istreambuf_iterator<char>(in),{}};
     *kind=json::Value{}; // Match production's fresh per-game resource snapshot.
@@ -63,7 +77,10 @@ bool get_bool(const char* key,bool def){
     if(name=="VisualDescriptions")return fixture::visual_descriptions;
     return def;
 }}
-namespace data {const json::Value& game_json(const char* kind){return std::string(kind)=="translation"?fixture::names:fixture::labels;}}
+namespace data {const json::Value& game_json(const char* kind){
+    const std::string_view name(kind);
+    return name=="conditionvisuals"?fixture::visuals:name=="translation"?fixture::names:fixture::labels;
+}}
 namespace modtext {const std::wstring& lang(){return fixture::locale;}}
 namespace modtext {LocaleScope::LocaleScope(std::wstring){}LocaleScope::~LocaleScope(){}}
 namespace displayed {
@@ -107,10 +124,20 @@ void* dict_reference(void* p,int32_t id){fixture::native();++fixture::model_look
 namespace ffpr::battle {
 ref::Class kBattleEnemyData{"Last.Battle","BattleEnemyData"};
 bool in_battle(){return fixture::battle;}
+bool battle_presentation_ready(){return fixture::battle&&fixture::ready;}
 void* unit_info(void* unit){fixture::native();return displayed::field(unit,"info");}
+void* info_functions(void* info){fixture::native();return displayed::field(info,"functions");}
+void* function_condition(void* fn){fixture::native();return displayed::field(fn,"condition");}
 std::wstring enemy_name(void* p){fixture::native();return static_cast<fixture::Node*>(p)->words;}
-int condition_type(void* p){fixture::native();return *reinterpret_cast<int*>(reinterpret_cast<char*>(p)+fixture::offset("type"));}
+int condition_type(void* p){fixture::native();return p?*reinterpret_cast<int*>(reinterpret_cast<char*>(p)+fixture::offset("type")):0;}
 std::wstring condition_name(void* p){fixture::native();return static_cast<fixture::Node*>(p)->words;}
+std::wstring strip_icon(std::wstring_view s){return std::wstring(s);}
+bool status_effect_drawn(void* effect,void* body,int,int& work){
+    fixture::native();--work;return displayed::renderer_visible(effect)&&displayed::renderer_visible(body);
+}
+bool status_function_drawn(void* fn,void*,void* body,int,int& work){
+    fixture::native();--work;return displayed::renderer_visible(fn)&&displayed::renderer_visible(body);
+}
 }
 int main(){
     using namespace fixture;namespace interaction=field::interaction_cue;namespace status=ffpr::battle::enemy_status;
@@ -121,6 +148,7 @@ int main(){
     interaction::o_hide=&hide_icon;interaction::o_draw=&draw_icon;
     status::o_init=&no_init;
     status::o_from_condition=&from_condition;status::o_init_enemy=&init_enemy;status::o_set_sprite=&set_sprite;
+    status::o_play3=&play_effect;status::o_play4=&play_effect4;
     struct Form { int type,asset; const wchar_t* label; };
     for(int n=1;n<=6;++n){
         fixture::game=static_cast<game::Id>(n);load(n);
@@ -177,6 +205,59 @@ int main(){
             transform(changed);tick();status::retire();flush();
             expect(spoken.empty(),"battle transition cancels a parked form announcement");
         }
+        status::clear();
+    }
+    for(int n=1;n<=6;++n) {
+        fixture::game=static_cast<game::Id>(n);load(n);
+        const int poison_assets[]{0,87,51,40,51,43,69};
+        const int reflect_assets[]{0,0,0,53,165,351,1162};
+        Node unit,info,sprite,body,controller,condition,fn,effect,again,unrelated;
+        List effects,functions{&fn},other_effects;
+        unit.kind="Enemy";unit.words=L"Enemy";condition.words=L"Poison";
+        integer(condition,"type",10);fn.rendered=false;
+        set(unit,"info",&info);set(info,"<BattleSpriteEntity>k__BackingField",&sprite);
+        set(info,"functions",&functions);set(fn,"condition",&condition);
+        set(sprite,"characterSR",&body);set(sprite,"ConditionEffectEntityController",&controller);
+        set(controller,"conditionEffectList",&effects);set(unrelated,"conditionEffectList",&other_effects);
+        const auto play=[&](Node& owner,Node& cue,int asset,int type){
+            if(n==3)status::d_play3(&owner,&cue,asset,type,nullptr);
+            else status::d_play4(&owner,&cue,asset,type,false,nullptr);
+        };
+        const auto restart=[&]{status::clear();spoken.clear();jobs.clear();effects.clear();};
+        restart();status::d_init(&fn,&unit,&condition,nullptr);
+        play(unrelated,effect,poison_assets[n],10);tick();flush();
+        expect(spoken.empty(),"an effect on another controller cannot announce this enemy's status");
+        effect.rendered=false;play(controller,effect,poison_assets[n],10);tick();flush();
+        expect(spoken.empty(),"an attached effect must actually draw before speech");
+        effect.rendered=true;tick();flush();
+        expect(spoken==std::vector<std::wstring>{L"Enemy: Poison"},"all six Play adapters announce a visible identified condition");
+        fn.rendered=true;play(controller,effect,poison_assets[n],10);tick();flush();
+        expect(spoken.size()==1,"the same native visual application can have two witnesses");
+
+        restart();fn.rendered=false;
+        play_effect(&controller,&effect,poison_assets[n],10,nullptr);
+        enemies={&unit};status::opening_visuals();tick();tick();tick();flush();enemies.clear();
+        expect(spoken==std::vector<std::wstring>{L"Enemy: Poison"},"a drawn effect already present at battle opening is observed");
+
+        restart();status::d_init(&fn,&unit,&condition,nullptr);
+        if(reflect_assets[n]) {
+            play(controller,effect,reflect_assets[n],413);tick();flush();
+            expect(spoken==std::vector<std::wstring>{L"Enemy: Reflect"},"the game-specific Reflect presentation identifies the condition");
+            effects.clear();play(controller,again,reflect_assets[n],413);tick();flush();
+            expect(spoken.size()==2,"a new native presentation can announce a reapplication");
+        }
+        restart();status::d_init(&fn,&unit,&condition,nullptr);
+        play(controller,effect,poison_assets[n],9);tick();flush();
+        expect(spoken==std::vector<std::wstring>{L"Enemy: Status effect"},"asset and condition disagreement cannot expose a hidden identity");
+        restart();status::d_init(&fn,&unit,&condition,nullptr);
+        play(controller,effect,poison_assets[n],10);tick();
+        ready=false;flush();ready=true;
+        expect(spoken.empty(),"leaving ready battle cancels a parked effect announcement");
+        restart();status::d_init(&fn,&unit,&condition,nullptr);
+        play(controller,effect,poison_assets[n],10);tick();
+        Node next_unit=unit;next_unit.words=L"Replacement";
+        status::d_init(&fn,&next_unit,&condition,nullptr);flush();
+        expect(spoken.empty(),"replacing the unit on the same sprite retires its pending cue");
         status::clear();
     }
     expect(wrong_owner==0,"status worker never reads a native object");

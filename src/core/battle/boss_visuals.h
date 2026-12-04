@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include "../game.h"
 
 namespace ffpr::battle::boss_visuals {
@@ -8,6 +9,10 @@ namespace ffpr::battle::boss_visuals {
 // Manual appearance reads can reuse the native reveal. Before a confirmed
 // alpha write or outside the current battle there is no visible painting.
 bool revealed_painting_art(int asset);
+
+// Manual party status. Returns a percentage of the visible path toward
+// Wormhole after the native Atomos action has selected this party member.
+std::optional<int> atomos_pull_percent(void* player);
 
 // Identity of an audited visible form, derived from the encounter and its
 // authored transition. A null key leaves the normal game speech in charge.

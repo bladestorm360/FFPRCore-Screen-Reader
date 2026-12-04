@@ -32,6 +32,10 @@ void* synchronous_content=nullptr;
 void synchronous_data(void* controller,void* data,const void* mi){native_set_data(controller,data,mi);ffpr::bestiary::d_LibContentUpdate(synchronous_content,data,mi);}
 void native_update(void*,const void*){}
 void native_state(void*,int32_t,const void*){}
+#ifdef FFPR_NATIVE_CUES_FIXTURE
+void* status_plug(const void*);
+void* status_enemies(void*,const void*);
+#endif
 }
 namespace core {Install::Install(const char* n,int(*f)(),int o,uint8_t g):name(n),fn(f),order(o),games(g){}}
 namespace ref {
@@ -48,6 +52,12 @@ bool Class::is(void* p){
     return true;
 }
 void* Method::ptr(){
+#ifdef FFPR_NATIVE_CUES_FIXTURE
+    if(std::string_view(cls.name)=="BattlePlugManager") {
+        if(std::string_view(name)=="Instance")return reinterpret_cast<void*>(&fixture::status_plug);
+        if(std::string_view(name)=="GetEnemyUnits")return reinterpret_cast<void*>(&fixture::status_enemies);
+    }
+#endif
     if(std::string_view(name)=="get_IsRelease")return reinterpret_cast<void*>(&fixture::native_is_released);
     if(std::string_view(name)=="CreateMonsterAssetName")return reinterpret_cast<void*>(&fixture::native_asset_name);
     return nullptr;

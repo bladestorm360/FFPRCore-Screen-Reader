@@ -4605,6 +4605,20 @@
     "th": "อะตอมอสดึงสมาชิกปาร์ตี้ที่ล้มอยู่เข้าหาตัว",
     "pt": "Atomos puxa para si um membro caído do grupo."
   },
+  "BossVisual.AtomosPullPercent": {
+    "en": "Atomos pull {0}%",
+    "ja": "アトモスの引き寄せ {0}%",
+    "fr": "Aspiration d’Atomos {0} %",
+    "it": "Attrazione di Atomos {0}%",
+    "de": "Atomos zieht heran, {0} %",
+    "es": "Succión de Atomos {0} %",
+    "ko": "아토모스에게 끌려가는 중 {0}%",
+    "zht": "阿托莫斯牽引進度 {0}%",
+    "zhc": "阿托莫斯牵引进度 {0}%",
+    "ru": "Притягивание к Атомосу {0}%",
+    "th": "แรงดึงของอะตอมอสดำเนินไป {0}%",
+    "pt": "Progresso da sucção de Atomos {0}%"
+  },
   "Queen Karnak mist cue": {
     "en": "Black mist gathers around the queen in a red glow.",
     "ja": "赤い光の中、女王の周りに黒いもやが集まる。",

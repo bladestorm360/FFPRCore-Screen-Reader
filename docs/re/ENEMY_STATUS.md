@@ -1,4 +1,4 @@
-# Enemy defeat and confirmed status transformations
+# Enemy defeat and visible status announcements
 
 ## December 4 visible enemy status work
 
@@ -13,12 +13,24 @@ FFV Reflect is the first acceptance case. The live battle log records
 Dragon Defense against a Level Tricker. In the installed binary, the
 FFV Reflect condition starts a separate color reaction on the target's
 body using asset 351. Asset 64 has the ring and particles for a spell
-bounce. The existing transformation-only observer covers neither onset.
+bounce. FFVI also has a dedicated application effect, asset 1162, from
+its own Reflect loader. FFIII and FFIV use the native master effects for
+Reflect. The installed FFI and FFII master tables contain no Reflect
+condition. Each title uses the same visible-evidence policy.
+
+The installed body effects include tints for conditions such as Protect,
+Shell, Haste, Slow and Stop, and distinct particle presentations for
+conditions such as Confusion, Sleep and Poison. Native direct character
+effects also supply the red Berserk tint, the violet Poison and olive
+Zombie palettes in FFVI, Blink copies, Doom digits, Float displacement,
+Freeze and transparent or hollow bodies. An attached effect alone is
+insufficient. Automatic speech requires active visible rendering for the
+enemy, or a live body reaction that targets the exact drawn mesh.
 
 | Work and acceptance | State |
 | --- | --- |
-| Confirm effect creation, native identity, renderer and reaction ownership across the six adapters. Announce the exact visible Reflect application and replay shared particle effects, reused effects and hidden owners. | In progress |
-| Verify direct material, pose and other visible condition cues that do not use the status effect controller. Keep the existing form and defeat feedback paths. | Pending |
+| Confirm effect creation, native identity, renderer and reaction ownership across the six adapters. Announce the exact visible Reflect application and replay shared particle effects, reused effects and hidden owners. | Implemented, offline verification pending |
+| Verify direct material, pose and other visible condition cues that do not use the status effect controller. Keep the existing form and defeat feedback paths. | Implemented, offline verification pending |
 | Pass normal battle entry, application, stale-callback and settings regressions, check bounded work, then build, smoke-test and verify the local payload. | Pending |
 
 Use the existing enemy status setting and preserve saved choices.
@@ -110,10 +122,11 @@ their own dying pose. No generic enemy low-health pose is available as a visible
 Critical witness. Unique scripted boss changes remain separate. The prior
 hidden EnemyCriticalStatus preference is retired by the November 6 correction.
 
-## Optional transformation speech
+## Setting and lifecycle
 
-**Enemy status announcements** remains in Speech, default off. It controls
-confirmed transformations only. KO has its own ordinary battle producer.
+**Enemy status announcements** remains in Speech and defaults on when
+unset. Explicit saved choices take precedence. KO has its own ordinary
+battle producer.
 The hidden Critical menu option was removed. Its legacy saved value has
 no effect on speech. The revised setting help covers all 12 languages.
 
@@ -129,21 +142,24 @@ restoration or a new load retires a queued old transformation. The
 localized native status name is preferred, with the existing localized
 form label as fallback.
 
-The former particle and material observers were removed. The historical
-effect inventory in ffN_condition_visual_audit.json and condition_visuals.json
-documents the audited assets and uniqueness, independent of speech. The
-actual native rendering and gameplay behavior remain game-owned. This
-change leaves damage and recovery speech on their existing rendered-digit
-path.
+The effect observer uses the native condition effect creation call for
+matching battle owners. FFIII takes three native arguments and the
+other titles take four. A native flag in that call changes meaning by
+title, so the owner comes from the actual enemy unit and its controller.
+The effect inventory in `ffN_condition_visual_audit.json` and
+`condition_visuals.json` establishes when a visible effect has a unique
+condition name. Shared visuals get a localized description where one is
+available. Reveals and enemy transformations keep their own producers.
+Damage and recovery speech continue to read the visible digits.
 
-The sprite observer retains 64 enemy bindings, up to three labels per
-binding, 256 characters per copied name or label, and at most 64 pending
-publications. It uses one body renderer per accepted sprite change.
-Generation and appearance revision protect pending results. Only the
-owner continuation touches Unity handles. The worker joins owned names
-and labels. This change removes three hook registrations and adds no
-native hook or wait. Existing transition and battle lifecycle retirement
-are reused.
+The observer retains 64 enemy bindings, with up to three sprite form
+labels and 48 condition observations per binding. It copies up to 256
+characters per name or label and admits at most 64 pending cues. The
+native battle gates stop observations before transitions and retire
+pending results with the encounter generation. A second revision guard
+handles native object reuse. The owner inspects already attached effects
+and functions in bounded batches after battle opens, with 64 observation
+units across pending cues per frame. Workers join only copied text.
 
 The isolated production fixture tests all seven confirmed forms and all
 six adapters. Hidden, unchanged, mismatched and out-of-scope sprites,

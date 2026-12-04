@@ -171,8 +171,8 @@ void initialize()
                        L"On. A character's turn announcement interrupts current speech.",
                        L"Off. A character's turn announcement queues after current speech."));
     v.push_back(toggle(L"Enemy status announcements", p::kEnemyStatusAnnouncements, p::kEnemyStatusAnnouncementsDefault,
-                       L"On. Announce visible enemy transformations.",
-                       L"Off. Do not announce enemy transformations."));
+                       L"On. Announce visually displayed enemy conditions.",
+                       L"Off. Do not announce visually displayed enemy conditions."));
     v.push_back(enumeration(L"Stat delta detail", {L"Verbose", L"Brief"},
                             p::kStatDeltaMode, p::kStatDeltaModeDefault, p::kStatDeltaModeMax,
                             L"Stat delta detail help"));

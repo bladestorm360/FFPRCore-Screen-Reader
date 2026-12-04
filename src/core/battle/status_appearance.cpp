@@ -24,9 +24,10 @@ ref::Field fParticles{kEffectBase, "particleSystems"};
 ref::Class kParticle{"UnityEngine", "ParticleSystem"};
 ref::Method mPlaying{kParticle, "get_isPlaying", 0}, mParticleCount{kParticle, "get_particleCount", 0};
 ref::Class kEffectRenderer{"UnityEngine", "Renderer"};
+ref::Class kParticleRenderer{"UnityEngine", "ParticleSystemRenderer"};
 ref::Class kInspector{"Last.Battle.Effect", "EffectReactionInspector"};
 ref::Field fReaction{kInspector, "currentReaction"}, fReactionStarted{kInspector, "isStart"},
-           fReactionEnded{kInspector, "isEnd"};
+           fReactionEnded{kInspector, "isEnd"}, fReactionType{kInspector, "currentType"};
 ref::Class kReaction{"Last.Battle.Effect", "EffectReaction"};
 ref::Field fReactionTargets{kReaction, "entityMeshRenderers"};
 ref::Class kPaths{"System.Asset", "AssetBundlePathMatch"};
@@ -109,7 +110,7 @@ int property_id(const wchar_t* property)
     return ref::call_static<int>(mPropertyId, ref::new_str(property));
 }
 
-std::wstring skin_description(void* function, void* renderer)
+const wchar_t* skin_key(void* function, void* renderer)
 {
     if (!ref::rd<bool>(function, fSkinApplied) || ref::rd<void*>(function, fSkinRenderer) != renderer ||
         !displayed::renderer_visible(renderer)) return {};
@@ -119,12 +120,12 @@ std::wstring skin_description(void* function, void* renderer)
     // color directly, because a higher priority condition can recolor it.
     const auto color = ref::call<SkinColor>(mColorAt, material, property_id(L"_OverrideSkinColor1"));
     if (color.a <= 0) return {};
-    if (color.r >= 0.94f && color.g <= 0.32f && color.b <= 0.05f) return T(L"Status appearance skin red");
+    if (color.r >= 0.94f && color.g <= 0.32f && color.b <= 0.05f) return L"Status appearance skin red";
     if (game::is(game::Id::FF6)) {
         if (color.g >= 0.49f && color.g + 0.004f >= color.r && color.g > color.b + 0.10f)
-            return T(L"Status appearance skin olive");
+            return L"Status appearance skin olive";
         if (color.r >= 0.58f && color.r > color.g + 0.12f && color.b >= color.r - 0.02f)
-            return T(L"Status appearance skin violet");
+            return L"Status appearance skin violet";
     }
     return {};
 }
@@ -237,7 +238,7 @@ void add_function_appearances(void* entity, void* info, void* body, int& work, s
         auto* function = unity::list_at(functions, index);
         std::wstring detail;
         if (!skin && kSkin.is(function)) {
-            detail = skin_description(function, renderer);
+            if (const auto* key = skin_key(function, renderer)) detail = T(key);
             skin = !detail.empty();
         } else if (!blink && kBlink.is(function) && blink_is_drawn(function, work)) {
             blink = true;
@@ -268,6 +269,11 @@ bool rendered_reaction(void* effect, void* body, int& work)
     --work;
     auto* inspector = unity::get_component(effect, kInspector);
     if (!inspector || !ref::rd<bool>(inspector, fReactionStarted) || ref::rd<bool>(inspector, fReactionEnded)) return false;
+    if (fReactionType.get() < 0) return false;
+    const int kind = ref::rd<int>(inspector, fReactionType);
+    // Dedicated body reactions can draw without any renderer on the effect
+    // prefab. Camera, sound and resource actions do not qualify as a status.
+    if ((kind < 2 || kind > 11) && kind != 13 && kind != 25) return false;
     auto* reaction = ref::rd<void*>(inspector, fReaction);
     auto* targets = ref::rd<void*>(reaction, fReactionTargets);
     const int count = unity::array_length(targets);
@@ -283,7 +289,8 @@ bool status_is_drawn(void* effect, void* body, int id, int& work)
 {
     if (work <= 0 || !displayed::container_visible(effect)) return false;
     --work;
-    if (displayed::renderer_visible(unity::get_component(effect, kEffectRenderer))) return true;
+    auto* renderer = unity::get_component(effect, kEffectRenderer);
+    if (renderer && !kParticleRenderer.is(renderer) && displayed::renderer_visible(renderer)) return true;
     // FFVI's verified Silence prefab draws the little bubble on a child.
     if (game::is(game::Id::FF6) && id == 68 && work > 0) {
         --work;
@@ -348,6 +355,45 @@ std::wstring rendered_shield_art(void* sprite, std::wstring_view pose)
     constexpr const wchar_t* groups[]{L"wp_ff1_sh00_c00", L"wp_ff1_sh01_c00", L"wp_ff2_sh00_c00",
         L"wp_ff5_sh00_c00", L"wp_ff6_sh00_c00", L"wp_ff6_sh01_c00"};
     return match_loaded_sprite(sprite, pose, groups);
+}
+
+bool status_effect_drawn(void* effect, void* body, int asset, int& work)
+{
+    if (!body || work <= 0) return false;
+    --work;
+    return displayed::renderer_visible(ref::rd<void*>(body, fBodyMeshRenderer)) &&
+           status_is_drawn(effect, body, asset, work);
+}
+
+bool status_function_drawn(void* function, void* entity, void* body, int type, int& work)
+{
+    if (!function || !body || work <= 0) return false;
+    --work;
+    auto* renderer = ref::rd<void*>(body, fBodyMeshRenderer);
+    switch (type) {
+    case 10: case 34: case 204: case 206: case 410: {
+        const auto* key = kSkin.is(function) ? skin_key(function, renderer) : nullptr;
+        if (!key) return false;
+        const std::wstring_view drawn(key);
+        if (type == 206 || type == 410) return drawn == L"Status appearance skin red";
+        // FFVI's authored zombie palette is olive, and poison is violet.
+        if (type == 34) return drawn == L"Status appearance skin olive";
+        return drawn == L"Status appearance skin violet";
+    }
+    case 14: case 33:
+        return kBlink.is(function) && blink_is_drawn(function, work);
+    case 13: case 604:
+        if (kVanish.is(function)) return transparency_key(function, renderer, true) != nullptr;
+        return kTranslucent.is(function) && transparency_key(function, renderer, false);
+    case 404: case 609:
+        return displayed::renderer_visible(renderer) && !doom_description(doom_view(function), work).empty();
+    case 409:
+        return kFloat.is(function) && float_is_drawn(entity, renderer);
+    case 603:
+        return kFreeze.is(function) && freeze_is_drawn(renderer);
+    default:
+        return false;
+    }
 }
 
 std::wstring visible_status_appearance(void* entity, void* info)

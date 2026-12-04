@@ -16838,19 +16838,19 @@
     "th": "เปิด ประกาศการแปลงร่างของศัตรูที่เห็นบนหน้าจอ",
     "pt": "Ativado. Anuncia as transformações visíveis dos inimigos."
   },
-  "Off. Do not announce enemy transformations.": {
-    "en": "Off. Do not announce enemy transformations.",
-    "ja": "オフ。敵の変身を読み上げません。",
-    "fr": "Désactivé. N’annonce pas les transformations des ennemis.",
-    "it": "Disattivo. Non annuncia le trasformazioni dei nemici.",
-    "de": "Aus. Sagt Verwandlungen von Gegnern nicht an.",
-    "es": "Desactivado. No anuncia las transformaciones de los enemigos.",
-    "ko": "꺼짐. 적의 변신을 알리지 않습니다.",
-    "zht": "關閉。不播報敵人變身。",
-    "zhc": "关闭。不播报敌人变身。",
-    "ru": "Выключено. Не озвучивать превращения врагов.",
-    "th": "ปิด ไม่ประกาศการแปลงร่างของศัตรู",
-    "pt": "Desativado. Não anuncia as transformações dos inimigos."
+  "Off. Do not announce visually displayed enemy conditions.": {
+    "en": "Off. Do not announce visually displayed enemy conditions.",
+    "ja": "オフ。画面に表示された敵の状態を読み上げません。",
+    "fr": "Désactivé. N’annonce pas les états des ennemis affichés à l’écran.",
+    "it": "Disattivo. Non annuncia gli stati dei nemici mostrati sullo schermo.",
+    "de": "Aus. Sagt sichtbar dargestellte Gegnerzustände nicht an.",
+    "es": "Desactivado. No anuncia los estados enemigos mostrados en pantalla.",
+    "ko": "꺼짐. 화면에 표시된 적의 상태를 알리지 않습니다.",
+    "zht": "關閉。不播報畫面顯示的敵人狀態。",
+    "zhc": "关闭。不播报画面显示的敌人状态。",
+    "ru": "Выключено. Не объявлять показанные на экране состояния врагов.",
+    "th": "ปิด ไม่ประกาศสถานะศัตรูที่แสดงบนหน้าจอ",
+    "pt": "Desativado. Não anuncia os estados dos inimigos exibidos na tela."
   },
   "Interaction available: {0}": {
     "en": "Interaction available: {0}",

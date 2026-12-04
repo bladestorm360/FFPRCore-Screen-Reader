@@ -6,6 +6,9 @@ namespace ffpr::battle {
 // Manual appearance input on the ready battle owner. Reads the selected
 // body's attached presentation and returns owned localized prose.
 std::wstring visible_status_appearance(void* entity, void* unit_info);
+// Read bounded native presentation from the enemy status owner's ready frame.
+bool status_effect_drawn(void* effect, void* body, int asset, int& work);
+bool status_function_drawn(void* function, void* entity, void* body, int type, int& work);
 std::wstring visible_party_status_icons(void* player);
 std::wstring transformed_body_art(void* sprite, std::wstring_view base_art, std::wstring_view pose);
 bool rendered_ff5_old_sprite(void* sprite, std::wstring_view base_art, std::wstring_view sprite_name,

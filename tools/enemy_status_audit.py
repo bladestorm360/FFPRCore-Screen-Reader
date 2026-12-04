@@ -13,6 +13,9 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 DUMP = ROOT.parent / 'tools' / 'mapdump'
+# The installed Reflect loaders select a dedicated application effect. The
+# master row in each title describes the separate spell-bounce effect.
+PRESENTATION_OVERRIDES = {5: {351: 413}, 6: {1162: 413}}
 
 
 def build(number):
@@ -27,12 +30,17 @@ def build(number):
             assets[asset].add(kind)
         facts.append({'id': int(row['id']), 'type': kind, 'message_key': row['mes_id_name'],
                       'effect_asset': asset, 'native_target_type': int(row['target_type'])})
+    overrides = PRESENTATION_OVERRIDES.get(number, {})
+    for asset, kind in overrides.items():
+        assets[asset].add(kind)
     policy = {str(asset): {'unique': len(types) == 1, 'types': sorted(types)}
               for asset, types in sorted(assets.items())}
     report = {'game': number, 'source': str(path.relative_to(ROOT.parent)),
               'source_sha256': hashlib.sha256(raw).hexdigest(), 'conditions': facts,
               'critical': [row for row in facts if row['type'] == 4],
               'limits': 'Asset metadata establishes candidates only. Runtime requires actual native enemy effect creation and visible renderer proof. Shared assets have no unique exact-name approval.'}
+    if overrides:
+        report['native_application_effects'] = {str(asset): kind for asset, kind in overrides.items()}
     return policy, report
 
 

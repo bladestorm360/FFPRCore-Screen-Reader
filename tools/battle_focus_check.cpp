@@ -119,6 +119,7 @@ Method::Method(Class&c,const char*n,int a):cls(c),name(n),argc(a){}Field::Field(
 bool Class::is(void*p){
  if(!p)return false;
  const std::string_view check=name;
+ if(check=="ParticleSystemRenderer")return static_cast<fixture::Node*>(p)->type==check;
  if(check=="ChangeSkinColorConditionFunctionBase"||check=="BlinkConditionFunction"||
     check.starts_with("Doom")||check=="FreezeConditionFunction"||check=="LevitetoConditionFunction"||
     check=="VanishConditionFunction"||check=="TranslucentConditionFunction")
@@ -155,6 +156,11 @@ int32_t Field::get(){
  if(n=="ConditionEffectEntityController")return offsetof(fixture::Node,status);
  if(n=="conditionEffectList"||n=="particleSystems")return offsetof(fixture::Node,list);
  if(n=="effectId")return offsetof(fixture::Node,index);
+ if(n=="currentReaction")return offsetof(fixture::Node,data);
+ if(n=="currentType")return offsetof(fixture::Node,state);
+ if(n=="isStart")return offsetof(fixture::Node,machine);
+ if(n=="isEnd")return offsetof(fixture::Node,use);
+ if(n=="entityMeshRenderers")return offsetof(fixture::Node,list);
  if(n=="originalData"||n=="completeAssetDic")return offsetof(fixture::Node,data);
  if(n=="changedSkinColor")return offsetof(fixture::Node,machine);
  if(n=="effectRender")return offsetof(fixture::Node,view);
@@ -185,6 +191,7 @@ void*Method::ptr(){
   if(palette==2)return std::array<float,4>{40.0f/255,40.0f/255,200.0f/255,1};
   if(palette==3)return std::array<float,4>{1,1,1,0.5f};
   if(palette==4)return std::array<float,4>{1,1,1,0};
+  if(palette==5)return std::array<float,4>{168.0f/255,184.0f/255,112.0f/255,1};
   return std::array<float,4>{1,1,1,1};
  });
  if(std::string_view(name)=="GetFloatImpl")return reinterpret_cast<void*>(+[](void* p,int id,const void*){
@@ -195,6 +202,8 @@ void*Method::ptr(){
  });
  if(std::string_view(name)=="get_sharedMaterial")return reinterpret_cast<void*>(+[](void* p,const void*){return static_cast<fixture::Node*>(p)->use;});
  if(std::string_view(name)=="get_sprite")return reinterpret_cast<void*>(+[](void* p,const void*) { return static_cast<fixture::Node*>(p)->data; });
+ if(std::string_view(name)=="get_isPlaying")return reinterpret_cast<void*>(+[](void* p,const void*) { return static_cast<fixture::Node*>(p)->machine; });
+ if(std::string_view(name)=="get_particleCount")return reinterpret_cast<void*>(+[](void* p,const void*) { return static_cast<fixture::Node*>(p)->index; });
  if(std::string(name)=="IsPlayerSingleSideAll"||std::string(name)=="IsEnemySingleSideAll")return reinterpret_cast<void*>(&fixture::side_range);if(std::string(name)=="get_IsOpen")return reinterpret_cast<void*>(&fixture::is_open);if(std::string(name)=="get_PartyList")return reinterpret_cast<void*>(&fixture::party);if(std::string(name)=="get_Name")return reinterpret_cast<void*>(&fixture::managed_name);return std::string(name).find("MesId")!=std::string::npos?reinterpret_cast<void*>(&fixture::managed_name):nullptr;
 }
 il2cpp::Method*Method::get(){return nullptr;}
@@ -207,7 +216,15 @@ namespace hooks {bool attach_raw(ref::Method& method,void* detour,void** origina
   *original=reinterpret_cast<void*>(fixture::native_commit);fixture::commit_dispatch=reinterpret_cast<fixture::Commit>(detour);fixture::commit_hook=method.name;return true;
  }return false;
 }bool attach_addr(void*,const char*,void*,void**){return false;}void note_fault(const char*){std::abort();}}
-namespace unity {void*transform(void*p){return p;}void*parent(void*p){return p?static_cast<fixture::Node*>(p)->parent:nullptr;}void*get_component_in_parent(void*p,ref::Class&){return parent(p);}void*get_component(void*p,ref::Class&){return p;}void*get_component_in_children(void*p,ref::Class&,bool){return p;}void*find_descendant(void*,const wchar_t*,int){return nullptr;}int child_count(void*p){return p?static_cast<int>(static_cast<fixture::Node*>(p)->children.size()):0;}void*child(void*p,int i){return i>=0&&i<child_count(p)?static_cast<fixture::Node*>(p)->children[i]:nullptr;}Vec3 local_position(void*p){return {p?static_cast<float>(static_cast<fixture::Node*>(p)->index):0.0f,0,0};}std::wstring name(void*p){return p?static_cast<fixture::Node*>(p)->name:L"";}std::wstring ui_text(void*p){return name(p);}bool alive(void*p){return p&&static_cast<fixture::Node*>(p)->alive;}bool active_in_hierarchy(void*p){return alive(p)&&static_cast<fixture::Node*>(p)->visible;}int list_count(void*p){return p?static_cast<int>(static_cast<fixture::List*>(p)->size()):0;}void*list_at(void*p,int i){return p&&i>=0&&i<list_count(p)?(*static_cast<fixture::List*>(p))[i]:nullptr;}
+namespace unity {void*transform(void*p){return p;}void*parent(void*p){return p?static_cast<fixture::Node*>(p)->parent:nullptr;}void*get_component_in_parent(void*p,ref::Class&){return parent(p);}
+void* get_component(void* p,ref::Class& type) {
+ if(!p)return nullptr;
+ const auto& fields=static_cast<fixture::Node*>(p)->fields;
+ const auto component=fields.find(type.name);
+ if(component!=fields.end())return component->second;
+ return std::string_view(type.name)=="EffectReactionInspector"?nullptr:p;
+}
+void*get_component_in_children(void*p,ref::Class&,bool){return p;}void*find_descendant(void*,const wchar_t*,int){return nullptr;}int child_count(void*p){return p?static_cast<int>(static_cast<fixture::Node*>(p)->children.size()):0;}void*child(void*p,int i){return i>=0&&i<child_count(p)?static_cast<fixture::Node*>(p)->children[i]:nullptr;}Vec3 local_position(void*p){return {p?static_cast<float>(static_cast<fixture::Node*>(p)->index):0.0f,0,0};}std::wstring name(void*p){return p?static_cast<fixture::Node*>(p)->name:L"";}std::wstring ui_text(void*p){return name(p);}bool alive(void*p){return p&&static_cast<fixture::Node*>(p)->alive;}bool active_in_hierarchy(void*p){return alive(p)&&static_cast<fixture::Node*>(p)->visible;}int list_count(void*p){return p?static_cast<int>(static_cast<fixture::List*>(p)->size()):0;}void*list_at(void*p,int i){return p&&i>=0&&i<list_count(p)?(*static_cast<fixture::List*>(p))[i]:nullptr;}
 bool enumerate_bounded(void*p,std::vector<void*>&out,int bound){out.clear();if(!p||list_count(p)>bound)return false;out=*static_cast<fixture::List*>(p);return true;}}
 namespace unity {
 int array_length(void* list){return list_count(list);}
@@ -529,6 +546,26 @@ int main(){using namespace fixture;namespace b=ffpr::battle;int failures=0;auto 
   effect.visible=false;
   b::announce_acting_character_appearance();
   expect(spoken.back()==L"Character appearance bc_ff1_p007","an attached hidden overlay contributes no wording");
+  Node particles,particle_renderer,tint_effect,inspector,reaction,other_body;
+  List particle_systems{&particles},targets{&body};
+  particles.fields["Renderer"]=&particle_renderer;
+  particle_renderer.type="ParticleSystemRenderer";
+  particles.machine=true;
+  effect.visible=true;effect.fields["Renderer"]=&particle_renderer;effect.list=&particle_systems;
+  auto drawn=[&](Node& cue,int asset){int work=64;return b::status_effect_drawn(&cue,&body,asset,work);};
+  expect(!drawn(effect,83),"an enabled particle renderer with zero particles proves no visual cue");
+  particles.index=1;
+  expect(drawn(effect,83),"active drawn particles are a qualified condition cue");
+  particle_renderer.visible=false;
+  expect(!drawn(effect,83),"particles outside the visible renderer cannot count");
+  tint_effect.fields["Renderer"]=nullptr;
+  tint_effect.fields["EffectReactionInspector"]=&inspector;
+  inspector.data=&reaction;inspector.machine=true;inspector.state=13;reaction.list=&targets;
+  expect(drawn(tint_effect,351),"the active Reflect color reaction has a drawn target without a prefab renderer");
+  targets={&other_body};
+  expect(!drawn(tint_effect,351),"the color reaction must own the same body");
+  targets={&body};inspector.state=0;
+  expect(!drawn(tint_effect,351),"a camera reaction cannot verify an enemy status");
   entity.status=nullptr;
   fixture::game=game::Id::FF6;
   entity.state=20;
@@ -586,6 +623,15 @@ int main(){using namespace fixture;namespace b=ffpr::battle;int failures=0;auto 
   List functions{&tint};info.list=&functions;
   tint.type="ChangeSkinColorConditionFunctionBase";
   tint.machine=true;tint.view=&renderer;tint.use=&tint_material;tint_material.index=1;
+  int appearance_work=64;
+  expect(b::status_function_drawn(&tint,&entity,&body,10,appearance_work)&&
+         !b::status_function_drawn(&tint,&entity,&body,34,appearance_work),
+         "FFVI's drawn violet Poison tint does not also confirm Zombie");
+  tint_material.index=5;
+  expect(b::status_function_drawn(&tint,&entity,&body,34,appearance_work)&&
+         !b::status_function_drawn(&tint,&entity,&body,10,appearance_work),
+         "FFVI's drawn olive Zombie tint does not also confirm Poison");
+  tint_material.index=1;
   b::announce_acting_character_appearance();
   expect(spoken.back()==L"Character appearance mo_ff6_n050_c00 Status appearance skin violet","the visible body uses the active material palette");
   tint_material.index=0;

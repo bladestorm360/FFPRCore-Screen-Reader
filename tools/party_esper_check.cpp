@@ -94,13 +94,19 @@ std::wstring condition_name(void*p){
 }
 }
 namespace speech {void request_load(){}}
+namespace ffpr::battle::boss_visuals {
+std::optional<int> fixture_pull;
+std::optional<int> atomos_pull_percent(void*){return fixture_pull;}
+}
 namespace sound {void initialize(){}}
 namespace ffpr::ff6 {bool auto_detail(){return fixture::autodetail;}void set_ability_focus(void*,const std::wstring&,const std::wstring&){} }
 namespace ffpr {void say(std::wstring_view v,bool){fixture::spoken.emplace_back(v);}void say_parts(std::vector<std::wstring>v,bool){fixture::spoken.push_back(text::join(v,L". "));}void say_sequence(std::vector<std::wstring>v,bool b){say_parts(std::move(v),b);}}
 namespace modtext {std::wstring T(std::wstring_view v){
     if (fixture::game == game::Id::FF2 && v == L"Venom") return L"Poison";
     return std::wstring(v);
-}std::wstring TF(std::wstring_view v,std::initializer_list<std::wstring>a){return text::format(v,a);}}
+}std::wstring TF(std::wstring_view v,std::initializer_list<std::wstring>a){
+    return text::format(v==L"BossVisual.AtomosPullPercent"?L"Atomos pull {0}%":v,a);
+}}
 namespace ui {int state_tag(void*p,ref::Field&){fixture::native();return p?static_cast<fixture::Node*>(p)->command:-1;}std::wstring menu_position(const std::wstring&s,int,int){return s;}int cursor_index(void*p){return p?static_cast<fixture::Node*>(p)->id:-1;}}
 namespace actions {void define(const char*name,Fn fn){fixture::party_actions[name]=std::move(fn);}bool run(const char*){return false;}}
 namespace queries {void define(const char*,std::function<bool()>){} }
@@ -404,6 +410,15 @@ int main(){using namespace fixture;background::prepare();int failed=0;auto expec
   expect(ffpr::battle::party_status::current_lines(nullptr,&live_view).empty(),"missing ally data cannot borrow another ally's conditions");
   live_conditions={&reflect};live_view.active=false;spoken.clear();ffpr::battle::announce_slot(1);
   expect(spoken.empty()&&ffpr::battle::displayed_player(&live_copy).empty(),"hidden rows cannot expose current internal ally state");live_view.active=true;
+ }
+ {
+  fixture::game=game::Id::FF5;
+  live_conditions={&reflect};
+  ffpr::battle::boss_visuals::fixture_pull=50;
+  spoken.clear();ffpr::battle::announce_slot(1);
+  expect(!spoken.empty()&&spoken.back().ends_with(L"Reflect, Atomos pull 50%"),
+         "the party status announces Atomos progress after the conditions");
+  ffpr::battle::boss_visuals::fixture_pull.reset();
  }
  {
   struct StatusCase { game::Id title; int id, type; const wchar_t* native_name; const wchar_t* expected; };
