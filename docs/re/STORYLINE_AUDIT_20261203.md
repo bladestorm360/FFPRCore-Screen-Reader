@@ -209,9 +209,9 @@ route evidence is in `build_check/ff2-storyline-opening-20261203`.
 
 After FFII, continue with FFIII, FFIV and FFVI in that order. FFV's
 authorized audit starts at Castle Bal and the earlier destinations
-remain outside that scope. The fleet-only fix is installed. The
-spoiler-free Surgate barrel change at `1efa6be` is ready for its later
-FFV update and remains deferred.
+remain outside that scope. FFV has the fleet fix and, as of December 4,
+the spoiler-free Surgate barrel change at `1efa6be`. The owner kept
+the rest of the audit and description queue paused.
 
 Once the Storyline audit is complete, resume the held scene descriptions,
 including the fleet attack, and the missing speaker sprite descriptions

@@ -1,5 +1,28 @@
 # Build and distribution security
 
+## December 4 FFV Surgate barrel readout
+
+The local FFV update uses the installed fleet revision `8218e9b` and
+the barrel change from `1efa6be`, assembled as
+`fefd4e7a51be84373b56fabe99e740332c1730d8`. The DLL SHA-256 is
+`8d210fe0470c6bf16e6d36ceeb8b20f9a00b4b49cda6b691aa6746cda55d3764`.
+
+The replay verified the standard unreachable result for browsing and
+directions on six approaches while either native blocker is present.
+It reached the unopened and opened barrel through the connecting
+stairs after both blockers cleared. The after-Bal and merged-world
+checks passed 131 and 180 production legs with zero unresolved
+contacts. The entity scanner passed, 9,431 native names and 79
+embedded resources were verified, and the isolated loader resolved
+all 47 exports.
+
+Defender definitions `1.463.601.0` reported no threats or detection
+events for the 22 staged files. The separate exclusion query returned
+access denied. The installer verified all 22 installed hashes and
+preserved 13 protected states, including saves and settings.
+Receipts are in `build_check/ff5-surgate-barrel-20261204`. Gameplay
+confirmation is pending.
+
 ## December 3 FFV fleet gangway Storyline
 
 The local FFV update uses the installed `4b68872` base and the fleet

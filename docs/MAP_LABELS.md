@@ -389,8 +389,8 @@ standard unreachable readout on the current floor and across floors while
 the approach is blocked. From the lower staircase, the library passage must
 also open before the route can reach the barrel's section. The east courtyard
 entrance provides a separate path into that section. Both barrel variants
-use the same interaction approach. The readout change is queued for the next
-FFV deployment.
+use the same interaction approach. The December 4 FFV installation
+includes the verified readout change.
 
 | id | sub-map | label | evidence |
 |---|---|---|---|
