@@ -14,6 +14,8 @@ using baked_route::Cell;
 struct Arrival {
     int map;
     Cell cell;
+    std::optional<Cell> ship{};
+    int vehicle = 1;
 };
 
 map_state::Flags quest_state(const Ff2Receipts& receipts, const baked::Submap& room)
@@ -33,7 +35,13 @@ map_state::Flags quest_state(const Ff2Receipts& receipts, const baked::Submap& r
     state.treasure[234] = receipts[25]; // Goddess's Bell.
     state.treasure[65] = receipts[30]; // Egil's Torch chest.
     state.treasure[502] = receipts[31]; // Sunfire.
+    state.treasure[235] = receipts[43]; // The wyvern pendant.
+    state.treasure[503] = receipts[44]; // The wyvern egg.
+    state.treasure[28] = receipts[57]; // The White Mask chest.
+    state.treasure[509] = receipts[60]; // The Black Mask.
+    state.treasure[123] = receipts[62]; // The crystal rod chest.
     state.scenario[110] = receipts[32]; // The Kashuan exit also starts the Dreadnought pursuit.
+    state.scenario[116] = receipts[44]; // The wyvern's exchange enables the Life Spring sequence.
     state.current_map_id = room.first_map_id;
     const auto* record = fixture::records.get(baked::str(room.name));
     const auto* area = record ? record->get(L"area_id") : nullptr;
@@ -57,13 +65,27 @@ std::optional<Arrival> replay(const Ff2Receipts& receipts, Arrival from, const O
         if (targets.size() != 1) return {};
         const auto& target = targets.front();
         const auto state = quest_state(receipts, *room);
+        const bool followed_child = from.map == 176 && target.goal.map_id == 176 && target.goal.entity_id == 32 &&
+                                    receipts[41] == 1 && receipts[42] == 0;
+        const std::optional<Cell> observed = followed_child ? std::optional<Cell>{{0,16,14}} : std::nullopt;
         const auto result = exdeath_routes::route(from.map, from.cell, state, target.goal, target.kind,
-                                                  false, 1, {}, {}, {}, {}, 4, {}, observations);
+                                                  false, from.vehicle, {}, observed, {}, from.ship, 4, {}, observations);
         const auto& path = result.path;
         std::printf("%ls from %d/L%d,%d,%d -> %d, %d steps | %ls %ls\n", objective.label.data(),
                     from.map, from.cell.layer, from.cell.x, from.cell.y, path.next_map_id,
                     path.step_count, path.reason.c_str(), path.error.c_str());
         if (!path.success || path.npc_approach || path.required_trap || path.walk_phases.empty()) return {};
+        if (room->world) {
+            for (const auto& part : path.walk_phases) {
+                if (part.cells.empty()) continue;
+                if (part.movement_transportation_id == 4) {
+                    from.ship = part.cells.back();
+                    from.vehicle = 4;
+                    std::printf("  ship reaches %d,%d\n", from.ship->x, from.ship->y);
+                }
+                if (part.vehicle_before == route_progress::VehicleAction::WalkOff) from.vehicle = 1;
+            }
+        }
         const auto& phase = path.walk_phases.back();
         if (phase.cells.empty()) return {};
         if (!path.next_map_id) {
@@ -74,11 +96,11 @@ std::optional<Arrival> replay(const Ff2Receipts& receipts, Arrival from, const O
             if (from.map != objective.map) return {};
             if (objective.kind != TargetKind::Interact) {
                 if (end != result.goal.cell) return {};
-                return Arrival{from.map, end};
+                return Arrival{from.map, end, from.ship, from.vehicle};
             }
             if (!actor || actor->entity_id != result.goal.entity_id ||
                 actor->cell != result.goal.cell || actor->object_type != static_cast<int>(objective.object_type)) return {};
-            return Arrival{from.map, end};
+            return Arrival{from.map, end, from.ship, from.vehicle};
         }
         const auto& transfer = result.pending.incoming_transition;
         if (!transfer || transfer->destination != path.next_map_id || transfer->random_transfer ||
@@ -87,13 +109,13 @@ std::optional<Arrival> replay(const Ff2Receipts& receipts, Arrival from, const O
                     transfer->arrival.layer, transfer->arrival.x, transfer->arrival.y);
         if (objective.kind == TargetKind::Transition && from.map == objective.map &&
             transfer->entity_id == result.goal.entity_id)
-            return Arrival{transfer->destination, transfer->arrival};
-        from = {transfer->destination, transfer->arrival};
+            return Arrival{transfer->destination, transfer->arrival, from.ship};
+        from = {transfer->destination, transfer->arrival, from.ship};
     }
     return {};
 }
 
-void audit_dreadnought()
+void audit_crystal_rod()
 {
     using exdeath_routes::check;
     constexpr int receipt_base = static_cast<int>(ObjectiveId::Ff2Scenario);
@@ -107,7 +129,13 @@ void audit_dreadnought()
                                   receipt_base + 25, receipt_base + 26, receipt_base + 27, receipt_base + 28,
                                   receipt_base + 29, receipt_base + 30, receipt_base + 31, receipt_base + 32,
                                   receipt_base + 33, receipt_base + 100, receipt_base + 34, receipt_base + 35,
-                                  receipt_base + 36};
+                                  receipt_base + 36, keyword_base + 9, receipt_base + 39, receipt_base + 40,
+                                  receipt_base + 41, receipt_base + 42, keyword_base + 10, receipt_base + 43,
+                                  receipt_base + 44, receipt_base + 45, receipt_base + 46, receipt_base + 47,
+                                  receipt_base + 48, receipt_base + 49, receipt_base + 50, receipt_base + 51,
+                                  receipt_base + 52, keyword_base + 7, keyword_base + 13, keyword_base + 14,
+                                  receipt_base + 56, receipt_base + 57, receipt_base + 58, receipt_base + 59,
+                                  receipt_base + 60, receipt_base + 61, receipt_base + 62};
     Ff2Receipts receipts;
     receipts.fill(0);
     Ff2Keywords learned;
@@ -167,10 +195,19 @@ void audit_dreadnought()
         }
         if (receipt == 34) party = {169, {0,26,28}};
         if (receipt == 35) party = {1, {1,91,118}}; // The destruction scene returns outside Altair.
+        if (receipt == 36) party = {325, {0,34,15}}; // The king's scene returns to point 4.
+        if (receipt == 39) party = {112, {1,12,27}};
+        if (receipt == 40) party = {1, {1,126,129}, Cell{1,126,129}, 4};
+        if (receipt == 44) party.cell = {0,9,11};
+        if (receipt == 45) party.cell = {1,29,8};
+        if (receipt == 48) party = {192, {0,12,26}, party.ship};
+        if (receipt == 49) party.cell.y += 2;
+        if (receipt == 52) party.cell = {0,24,12};
+        if (receipt == 59) party.cell = {0,9,18};
     }
     const auto next = ff2_stage(receipts, learned);
-    check(next.objective && static_cast<int>(next.objective->id) == keyword_base + 9,
-          "the king's scene selects the Dragoons keyword");
+    check(next.objective && static_cast<int>(next.objective->id) == receipt_base + 63,
+          "the crystal rod selects the native ship approach to Mysidian Tower");
 }
 
 std::string contents(const char* path)
@@ -187,10 +224,10 @@ int main()
         !json::parse(contents("data/ff2/mapstate.json"), fixture::records)) return 2;
     fixture::game_id = game::Id::FF2;
     baked_nav::g_loaded = baked_nav::g_prepared = true;
-    std::thread worker(audit_dreadnought);
+    std::thread worker(audit_crystal_rod);
     worker.join();
     const int failures = exdeath_routes::failures;
-    std::printf("FFII opening through the Dreadnought: %d checks, %d production legs, %d unresolved, %d worker-native calls\n",
+    std::printf("FFII opening through the crystal rod: %d checks, %d production legs, %d unresolved, %d worker-native calls\n",
                 exdeath_routes::assertions, exdeath_routes::legs, failures, fixture::wrong_owner.load());
     return failures || fixture::wrong_owner ? 3 : 0;
 }

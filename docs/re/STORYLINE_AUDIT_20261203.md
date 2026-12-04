@@ -15,7 +15,7 @@ work resumes.
 | Game | Authorized scope and current milestone |
 | --- | --- |
 | I | Main campaign verified offline from the opening through Chaos. Local installation awaits the FF1 game directory. |
-| II | Active. The opening through the aftermath of the Dreadnought passes offline. Deist is next. |
+| II | Active. The opening through the crystal rod passes offline. Leviathan and Mysidian Tower follow. |
 | III | Queued after II. |
 | IV | Queued after III. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
@@ -175,3 +175,15 @@ pursuit. The route continues from the scene's real world placement to
 the guard, the captive cell bars, Hilda and Cid, the engine, and the king
 in Altair. The cumulative result is 155 production legs with zero
 unresolved contacts and zero worker-native calls.
+
+The Deist replay begins aboard Leila's ship at its native world
+placement, retains its location during land travel, and routes back
+aboard for the return to Altair. It follows the child's moved position
+at the castle, the wyvern exchange and the Life Spring. The cumulative
+check passes 201 production legs with zero unresolved contacts.
+
+The replay also follows the Coliseum arrival and rescue, the rebel
+camp, Fynn's recapture, and the native word exchanges that open the
+secret wall. It reaches both masks and continues through the
+doppelganger to the crystal rod. The cumulative check passes 260
+production legs with zero unresolved contacts or worker-native calls.
