@@ -15,7 +15,7 @@ work resumes.
 | Game | Authorized scope and current milestone |
 | --- | --- |
 | I | Main campaign verified offline from the opening through Chaos. Local installation awaits the FF1 game directory. |
-| II | Active. The opening through the Cyclone and Cid's airship award passes offline. Palamecia and the ending follow. |
+| II | Paused at the owner's request. The opening through the Cyclone and Cid's airship award passes offline. Resume at Palamecia. |
 | III | Queued after II. |
 | IV | Queued after III. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
@@ -196,3 +196,25 @@ to Cid at Paul's house. The cumulative check passes 328 production
 legs with zero unresolved contacts. The archived airship-award routine
 places the craft at (148,58) near Poft. The bounded source evidence is
 retained outside Git in `tools/ff2_storyline_audit_20261203`.
+
+## Pickup after the owner-requested pause
+
+The verified FFII replay is checkpointed at `f20c420`. It reaches Cid
+after the Cyclone and selects the Palamecia landing on receipt 76.
+Continue in `tools/ff2_storyline_route_check.cpp` from the actual airship
+award at world (148,58). Verify the landing, Palamecia pit, Leon's
+handoff, the Jade Passage and the approach to the final Emperor.
+Reconfirm parked vehicles after scripted relocation. The existing
+route evidence is in `build_check/ff2-storyline-opening-20261203`.
+
+After FFII, continue with FFIII, FFIV and FFVI in that order. FFV's
+authorized audit starts at Castle Bal and the earlier destinations
+remain outside that scope. The fleet-only fix is installed. The
+spoiler-free Surgate barrel change at `1efa6be` is ready for its later
+FFV update and remains deferred.
+
+Once the Storyline audit is complete, resume the held scene descriptions,
+including the fleet attack, and the missing speaker sprite descriptions
+across all six games. Tie animation narration to the verified animation
+start. The existing scene and speaker evidence stays in its recorded
+queue.

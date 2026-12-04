@@ -3,7 +3,9 @@
 **December 3 six-game Storyline audit.** The remaining FFV routes are
 complete offline and installed, including the separate fleet gangway fix.
 FFI's main campaign passed 209 production route legs through Chaos.
-FFI installation awaits the game directory. FFII is next in the audit.
+FFI installation awaits the game directory. The owner paused the audit
+after FFII's 328-leg replay through Cid's airship award. Resume with
+Palamecia, then continue the games in the order recorded in the ledger.
 The owner put the all-six speaker description audit after Storyline.
 [Overall audit ledger](docs/re/STORYLINE_AUDIT_20261203.md) and
 [fleet installation](docs/SECURITY_AND_DISTRIBUTION.md#december-3-ffv-fleet-gangway-storyline).
