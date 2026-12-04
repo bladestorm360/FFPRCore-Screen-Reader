@@ -7,6 +7,19 @@ when the game log supplies them. Open the current log's shared read/write/delete
 file handle before trusting a directory listing that reports zero length;
 inspect relevant rotated parts afterward. See ../../../AGENTS.md.
 
+## Progression gates and spoilers
+
+Owner update, December 4. When an objective is unavailable, verify the
+native progression state and the playable route. If the game intentionally
+keeps it unavailable at that point, preserve the gate and use a neutral
+unavailable or progression-gated readout. Briefly tell the owner in chat
+that it is gated and give the verified unlock condition there. In-game
+spoilers are allowed only through an explicit, enabled spoiler mode.
+For objectives the player can reach now, fix missing map data or mechanics
+and keep any reachable prerequisite directions spoiler-free by default.
+
+## Repository and engineering
+
 Hard rule reaffirmed by the user, October30: game source, recovered/decompiled
 implementations, disassembly and implementation snippets must never be written
 inside this or any other Git repository, even ignored paths, nor committed or
