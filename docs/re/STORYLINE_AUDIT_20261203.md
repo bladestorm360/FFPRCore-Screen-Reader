@@ -14,7 +14,8 @@ work resumes. The December 4 report also covers the separate post-battle
 field actions after each interactable encounter on deck.
 [Post-battle description scope and log anchors](VISUAL_DESCRIPTIONS_20261119.md#december-4-ffv-fleet-post-battle-animations).
 The same queue includes
-[Gilgamesh’s summon during the boss fight](VISUAL_DESCRIPTIONS_20261119.md#gilgamesh-summons-enkidu).
+[Gilgamesh’s summon during the boss fight](VISUAL_DESCRIPTIONS_20261119.md#gilgamesh-summons-enkidu)
+and [the victory scene with Galuf hanging from the ship](VISUAL_DESCRIPTIONS_20261119.md#after-gilgameshs-defeat).
 
 | Game | Authorized scope and current milestone |
 | --- | --- |

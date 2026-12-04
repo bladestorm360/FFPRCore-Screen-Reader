@@ -62,6 +62,26 @@ application at 100110.562. Keep the existing native message and status
 speech. The owner reserves new battle descriptions for actions conveyed
 only visually, so Web is outside the held animation-description scope.
 
+### After Gilgamesh’s defeat
+
+The fleet’s victory scene uses `Map_30320/sc_e_0110_1` on map 347.
+The December 4 log, session `98474187` part 1, ends the fight at
+100457.750, enters the field scene at 100458.000 and reads Galuf’s line
+about his hands at 100474.406. The original message key is
+`E0110_01_347_a_04`. The scene’s positions, poses and dialogue put
+Galuf hanging from the ship’s edge by the time he says it.
+
+Queue separate cues for Gilgamesh’s lunge and Galuf catching the edge,
+Gilgamesh’s fall into the water, Xezat rushing over, and the wind
+drake’s arrival and rescue. The initial lunge and grip are in the puppet
+tracks around 116–122, before Galuf’s hands line at 18. Gilgamesh’s
+fall and disappearance follow at 140–141. The later grip animation at
+161–163 follows that block of dialogue. The drake’s approach and Galuf’s
+recovery follow at 171–199. Review the rest of the deck scene through
+the return of player control for any remaining visible actions. Verify
+the drawn poses and attach each cue to the action’s start, including
+the grip cue before the line about Galuf’s hands.
+
 ## December 2 FFV warp and Galuf’s flight
 
 The native warp chain `sc_e_0084_1` through `sc_e_0084_4` begins
