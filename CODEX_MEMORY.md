@@ -14,9 +14,11 @@ The Storyline audit and description queue remain paused.
 
 **Queued December 4 FFV fleet.** Describe each visible field action after
 the interactable deck battles at its animation start, including fighting
-by other characters. Hold with the scene descriptions until the six-game
-Storyline audit is complete.
-[Post-battle evidence](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-4-ffv-fleet-post-battle-animations).
+by other characters. The fleet boss fight also needs Gilgamesh’s summoning
+action and Enkidu’s visible arrival. Hold with the scene descriptions until
+the six-game Storyline audit is complete.
+[Post-battle evidence](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-4-ffv-fleet-post-battle-animations)
+and [summon and battle sprite](docs/re/VISUAL_DESCRIPTIONS_20261119.md#gilgamesh-summons-enkidu).
 
 **December 3 six-game Storyline audit.** The remaining FFV routes are
 complete offline and installed, including the separate fleet gangway fix.

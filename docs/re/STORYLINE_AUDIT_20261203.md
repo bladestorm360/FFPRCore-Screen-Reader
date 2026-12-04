@@ -13,6 +13,8 @@ between log times 41376 and 41433. The native scene producer is
 work resumes. The December 4 report also covers the separate post-battle
 field actions after each interactable encounter on deck.
 [Post-battle description scope and log anchors](VISUAL_DESCRIPTIONS_20261119.md#december-4-ffv-fleet-post-battle-animations).
+The same queue includes
+[Gilgamesh’s summon during the boss fight](VISUAL_DESCRIPTIONS_20261119.md#gilgamesh-summons-enkidu).
 
 | Game | Authorized scope and current milestone |
 | --- | --- |

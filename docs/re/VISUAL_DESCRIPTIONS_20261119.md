@@ -29,6 +29,30 @@ no dialogue. Check the onset order for both short returns and the longer
 third sequence. Preserve the native dialogue and cover all twelve
 languages when the descriptions are implemented.
 
+### Gilgamesh summons Enkidu
+
+The owner also reported the missing animation description during the
+boss fight aboard the fleet. In log session `98474187`, part 1, earlier
+battle actions announce only Gilgamesh’s name at 99862.609, 99864.312,
+and 99865.031. Gilgamesh’s dialogue follows at 99865.656 and Enkidu
+speaks at 99869.000. The archived `sc_ai_325_Gilgamesh` sequence assigns
+the summon to ability 902, which adds Enkidu (enemy 326). The log
+identifies the sequence. Verify which action starts each visible movement
+against battle presentation before attaching the cues.
+
+Give Gilgamesh’s visible summoning action its own description at onset.
+Describe Enkidu’s visible entrance separately if it starts as a distinct
+action. Cover the gesture, motion, or effect the game actually presents,
+even if a native dialogue page follows later. This battle cue stays in
+the held scene-description queue.
+
+The owner’s December 4 screenshot confirms Gilgamesh’s fleet battle
+sprite, `mn_ff5_139_c00`, to the right of the green, winged Enkidu. The
+pose has a curved blue-white blade and a smaller pale, axe-like blade
+exposed behind his shoulders. At 99965.328 the installed reader uses
+the matching sprite description, including the polearm slung across
+his back and both visible blades.
+
 ## December 2 FFV warp and Galuf’s flight
 
 The native warp chain `sc_e_0084_1` through `sc_e_0084_4` begins
