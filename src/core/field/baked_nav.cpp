@@ -4735,13 +4735,24 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
         // retain it in Pending: a changed assignment must prove its route again.
         MapGoal across_goal=goal;
         if(!remote_npc_cells.empty())across_goal.cells=std::move(remote_npc_cells);
-        CrossLeg leg = find_across(map_handle, player, across_goal, true);
-        if (!leg.found && !leg.incomplete) leg = find_across(map_handle, player, across_goal, true, true);
+        // After the Levistone, let the native Ice Cave exits determine the
+        // first leg. The island requires a drop. B1's other component can
+        // leave straight away. The world leg needs the newly observed origin.
+        const bool ice_departure = goal.storyline && game::is(game::Id::FF1) && map_id >= 88 && map_id <= 92 &&
+            ((goal.map_id == 1 && goal.entity_id == 82) || (goal.map_id == 22 && goal.entity_id == 47)) &&
+            g_route_snapshot && g_route_snapshot->state.scenario_value(24) == 1 &&
+            g_route_snapshot->state.scenario_value(25) == 0;
+        const auto plan_across = [&](bool traps, bool npcs = true) {
+            return find_across(map_handle, player, across_goal, true, traps, npcs, !ice_departure,
+                               nullptr, nullptr, nullptr, ice_departure);
+        };
+        CrossLeg leg = plan_across(ice_departure);
+        if (!ice_departure && !leg.found && !leg.incomplete) leg = plan_across(true);
         if(!leg.found&&!leg.incomplete) {
             const auto live=live_blockers(*here,baked::grids(*here),{});
             if(!live.actors.empty()) {
-                auto proof=find_across(map_handle,player,across_goal,true,false,false);
-                if(!proof.found&&!proof.incomplete)proof=find_across(map_handle,player,across_goal,true,true,false);
+                auto proof = plan_across(ice_departure, false);
+                if(!ice_departure&&!proof.found&&!proof.incomplete)proof=plan_across(true, false);
                 Cell start;
                 if(proof.found&&player_cell(map_handle,player,start)) {
                     auto request=walk_request(*here,start);
@@ -4760,7 +4771,7 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
                 }
             }
         }
-        if (!leg.found && !leg.incomplete && !leg.trap_repeat_blocked && !leg.transition_repeat_blocked &&
+        if (!ice_departure && !leg.found && !leg.incomplete && !leg.trap_repeat_blocked && !leg.transition_repeat_blocked &&
             goal.storyline && !here->world) {
             const auto& records = data::game_json("mapstate");
             const auto area = [&](const baked::Submap& map) {

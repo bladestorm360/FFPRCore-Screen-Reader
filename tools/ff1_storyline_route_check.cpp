@@ -18,6 +18,7 @@ struct Arrival {
 struct RouteArrival {
     Arrival party;
     std::optional<Cell> ship;
+    std::optional<Cell> airship;
 };
 
 struct Chapter {
@@ -43,6 +44,7 @@ map_state::Flags scene_state(const Ff1Receipts& receipts, const baked::Submap& r
     flags.treasure[505] = receipts[14];
     flags.treasure[508] = receipts[17];
     flags.treasure[253] = receipts[19];
+    flags.treasure[254] = receipts[24];
     flags.current_map_id = room.first_map_id;
     const auto* map = fixture::records.get(baked::str(room.name));
     const auto* area = map ? map->get(L"area_id") : nullptr;
@@ -61,29 +63,62 @@ bool reaches_contact(const Planned& leg, const Objective& objective, int map)
 }
 
 std::optional<RouteArrival> replay(const Ff1Receipts& receipts, Arrival origin, const Objective& objective,
-                                   std::optional<Cell> ship = {}, bool must_board = false)
+                                   std::optional<Cell> ship = {}, bool must_board = false,
+                                   std::optional<Cell> airship = {})
 {
     bool boarded = false;
-    std::set<std::tuple<int, int, int, int>> visited;
+    const bool levistone = objective.id == ObjectiveId::Levistone;
+    const bool ice_departure = (objective.id == ObjectiveId::Airship || objective.id == ObjectiveId::AirshipAdvice) &&
+                               origin.map >= 88 && origin.map <= 92;
+    const bool ice_trip = levistone || ice_departure;
+    const bool island_departure = ice_departure && origin.map == 91 && origin.cell == Cell{0,19,16};
+    const bool north_departure = ice_departure && origin.map == 88 && origin.cell == Cell{2,12,7};
+    bool ice_encounter_cleared = false;
+    int drops = 0;
+    baked_nav::Pending pending;
+    const std::array canoe{baked::transport(2)->group};
+    const std::span<const int> automatic = receipts[22] == 1 ? std::span<const int>{canoe} : std::span<const int>{};
+    std::set<std::tuple<int, int, int, int, bool>> visited;
     for (int count = 0; count < 32; ++count) {
-        if (!visited.emplace(origin.map, origin.cell.layer, origin.cell.x, origin.cell.y).second) return {};
+        const bool callback_seen = origin.map == 92 && ice_encounter_cleared;
+        if (!visited.emplace(origin.map, origin.cell.layer, origin.cell.x, origin.cell.y, callback_seen).second) return {};
         const auto* room = baked::submap_by_map_id(origin.map);
         if (!room) return {};
         auto state = scene_state(receipts, *room);
         state.current_map_id = origin.map;
+        if (callback_seen) state.local[0] = 1;
         Planned leg;
+        exdeath_routes::RouteObservations observations{automatic, &pending, {}};
+        if (airship) observations.additional_vehicle = exdeath_routes::ParkedVehicle{3, 1, *airship};
         for (const auto& target : contacts(objective, origin.map)) {
             leg = exdeath_routes::route(origin.map, origin.cell, state, target.goal, target.kind,
-                                        false, 1, {}, {}, {}, ship);
+                                        false, 1, {}, {}, {}, ship, 4, {}, observations);
             if (leg.path.success) break;
         }
         const auto& path = leg.path;
         std::printf("%ls from %d/L%d,%d,%d -> %d in %d steps | %ls %ls\n", objective.label.data(),
                     origin.map, origin.cell.layer, origin.cell.x, origin.cell.y, path.next_map_id,
                     path.step_count, path.reason.c_str(), path.error.c_str());
-        if (!path.success || path.npc_approach || path.required_trap || path.walk_phases.empty()) return {};
-        if (ship && origin.map == 1) for (const auto& phase : path.walk_phases) {
-            if (phase.cells.empty() || phase.movement_transportation_id != 4) continue;
+        if (!path.success || (path.required_trap && !ice_trip) || path.walk_phases.empty()) return {};
+        if (path.npc_approach) {
+            // The B3 encounter pauses the route at the native arrival. Its
+            // victory callback hides actor 26 and sets this floor's local flag.
+            const auto& last = path.walk_phases.back();
+            if (!ice_trip || origin.map != 92 || ice_encounter_cleared || origin.cell != Cell{0,21,6} ||
+                !last.manual_after || last.cells.empty() || last.cells.back() != origin.cell) return {};
+            std::printf("  native B3 encounter at %d,%d, then the passage clears\n", origin.cell.x, origin.cell.y);
+            ice_encounter_cleared = true;
+            pending = leg.pending;
+            continue;
+        }
+        if (origin.map == 1) for (const auto& phase : path.walk_phases) {
+            if (phase.cells.empty()) continue;
+            if (airship && phase.movement_transportation_id == 3) {
+                airship = phase.cells.back();
+                std::printf("  airship crosses from %d,%d to %d,%d\n",
+                            phase.cells.front().x, phase.cells.front().y, airship->x, airship->y);
+            }
+            if (!ship || phase.movement_transportation_id != 4) continue;
             const bool walks_on = phase.vehicle_before == route_progress::VehicleAction::WalkOn && phase.cells.size() > 1;
             const auto& aboard = phase.cells[walks_on ? 1 : 0];
             if (!boarded && aboard != *ship) return {};
@@ -97,15 +132,34 @@ std::optional<RouteArrival> replay(const Ff1Receipts& receipts, Arrival origin, 
                 std::printf("  endpoint L%d,%d,%d for map %d actor %d at L%d,%d,%d\n",
                             end.back().layer, end.back().x, end.back().y, leg.goal.map_id, leg.goal.entity_id,
                             leg.goal.cell.layer, leg.goal.cell.x, leg.goal.cell.y);
-            if (!reaches_contact(leg, objective, origin.map) || (must_board && !boarded)) return {};
-            return RouteArrival{{origin.map, end.back()}, ship};
+            if (!reaches_contact(leg, objective, origin.map) || (must_board && !boarded) ||
+                (levistone && (drops != 2 || !ice_encounter_cleared || path.required_trap))) return {};
+            return RouteArrival{{origin.map, end.back()}, ship, airship};
         }
-        const auto& transition = leg.pending.incoming_transition;
+        const bool drop = leg.pending.incoming_trap.has_value();
+        const auto& transition = drop ? leg.pending.incoming_trap : leg.pending.incoming_transition;
         if (!transition || transition->random_transfer || transition->destination != path.next_map_id) return {};
         const auto& cells = path.walk_phases.back().cells;
         if (cells.empty() || cells.back() != transition->entry) return {};
+        if (drop) {
+            const bool to_b3 = origin.map == 91 && transition->destination == 92 && transition->arrival == Cell{0,21,6};
+            const bool to_island = origin.map == 88 && transition->entity_id == 38 && transition->destination == 91 &&
+                                   transition->arrival == Cell{0,20,17};
+            if (!ice_trip || !path.required_trap || (!to_b3 && !to_island)) return {};
+            ++drops;
+        }
+        if (ice_departure && origin.map == 88 && transition->destination == 1) {
+            if (transition->arrival != Cell{1,192,177} ||
+                (island_departure && (drops != 1 || transition->entity_id != 19)) ||
+                (north_departure && (drops != 0 || transition->entity_id != 13))) return {};
+        }
         std::printf("  exit %d, arrival L%d,%d,%d\n", transition->entity_id,
                     transition->arrival.layer, transition->arrival.x, transition->arrival.y);
+        pending = leg.pending;
+        baked_nav::g_pending = &pending;
+        baked_nav::note_trap_start(origin.map, transition->entry);
+        baked_nav::record_map_arrival(transition->destination, transition->arrival);
+        baked_nav::g_pending = nullptr;
         origin = {transition->destination, transition->arrival};
     }
     return {};
@@ -141,7 +195,7 @@ std::optional<Arrival> leave_pravoka(const Ff1Receipts& receipts, Arrival after_
     return Arrival{world->first_map_id, {1,landing->tx,landing->ty}};
 }
 
-void audit_to_canoe(Ff1Receipts receipts, RouteArrival after_crown)
+void audit_to_onrac(Ff1Receipts receipts, RouteArrival after_crown)
 {
     // The chest victory continuation opens the chest and grants the Crown
     // while the party stays on the verified interaction side.
@@ -154,17 +208,20 @@ void audit_to_canoe(Ff1Receipts receipts, RouteArrival after_crown)
         std::pair{ObjectiveId::Vampire, 16}, std::pair{ObjectiveId::StarRuby, 17},
         std::pair{ObjectiveId::GiveRuby, 18}, std::pair{ObjectiveId::EarthRod, 19},
         std::pair{ObjectiveId::EarthSlab, 20}, std::pair{ObjectiveId::Lich, 21},
-        std::pair{ObjectiveId::Canoe, 22},
+        std::pair{ObjectiveId::Canoe, 22}, std::pair{ObjectiveId::Marilith, 23},
+        std::pair{ObjectiveId::Levistone, 24}, std::pair{ObjectiveId::Airship, 25},
+        std::pair{ObjectiveId::BuyFairy, 27}, std::pair{ObjectiveId::ReleaseFairy, 28},
+        std::pair{ObjectiveId::Oxyale, 29}, std::pair{ObjectiveId::MeetMermaid, 30},
     };
     for (const auto& [expected, completion] : steps) {
         const auto stage = ff1_stage(receipts, current.party.map);
         const bool matches = stage.objective && stage.objective->id == expected;
-        exdeath_routes::check(matches, "the preceding native receipt selects the next objective through the canoe award");
+        exdeath_routes::check(matches, "the preceding native receipt selects the next objective through Onrac");
         if (!matches) return;
         if (stage.advice)
-            exdeath_routes::check(replay(receipts, current.party, *stage.advice, current.ship).has_value(),
+            exdeath_routes::check(replay(receipts, current.party, *stage.advice, current.ship, false, current.airship).has_value(),
                                   "the optional clue is reachable from the preceding quest's end");
-        const auto arrival = replay(receipts, current.party, *stage.objective, current.ship);
+        const auto arrival = replay(receipts, current.party, *stage.objective, current.ship, false, current.airship);
         exdeath_routes::check(arrival.has_value(), "the quest reaches the native contact through the intervening maps");
         if (!arrival) return;
         current = *arrival;
@@ -173,6 +230,19 @@ void audit_to_canoe(Ff1Receipts receipts, RouteArrival after_crown)
         if (completion == 15) current.party = {21, {2,25,53}}; // The canal scene returns the party to the cave.
         if (completion == 18) ++current.party.cell.x; // The successful handover backs the party one tile east.
         if (completion == 21) current.party = {80, {0,13,29}}; // The restored crystal scene walks one tile north.
+        if (completion == 23) current.party = {87, {0,12,57}}; // The Fire Crystal ceremony ends here.
+        if (completion == 24) {
+            current.party = {91, {0,19,16}}; // The Levistone scene restores this footing.
+            const auto next = ff1_stage(receipts, current.party.map);
+            if (next.objective)
+                exdeath_routes::check(replay(receipts, {88, {2,12,7}}, *next.objective, current.ship).has_value(),
+                                      "the northern B1 component reaches its own native door without a pit detour");
+        }
+        if (completion == 25) {
+            current.party = {1, {1,212,234}};
+            current.airship = Cell{1,212,230}; // The native award parks the craft north of the party.
+        }
+        if (completion == 28) current.party.cell.x = 61; // The release scene walks the party west.
     }
 }
 
@@ -219,7 +289,7 @@ void audit_opening()
             const auto crown = crown_selected ? replay(receipts, *world, *stage.objective, ship, true) : std::nullopt;
             exdeath_routes::check(crown.has_value(),
                                   "the party boards Bikke's ship and reaches the Crown chest in Marsh Cave");
-            if (crown) audit_to_canoe(receipts, *crown);
+            if (crown) audit_to_onrac(receipts, *crown);
         }
     }
 }
@@ -241,7 +311,7 @@ int main()
     std::thread worker(audit_opening);
     worker.join();
     const int failures = exdeath_routes::failures;
-    std::printf("FFI opening through the canoe award: %d checks, %d production legs, %d unresolved, %d worker-native calls\n",
+    std::printf("FFI opening through Onrac: %d checks, %d production legs, %d unresolved, %d worker-native calls\n",
                 exdeath_routes::assertions, exdeath_routes::legs, failures, fixture::wrong_owner.load());
     return failures || fixture::wrong_owner ? 3 : 0;
 }

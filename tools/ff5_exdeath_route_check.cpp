@@ -31,11 +31,23 @@ map_state::Flags flags(int map, int layout, int bridge) {
     return state;
 }
 
+struct ParkedVehicle {
+    int id;
+    int map;
+    Cell cell;
+};
+
+struct RouteObservations {
+    std::span<const int> auto_groups;
+    const Pending* pending = nullptr;
+    std::optional<ParkedVehicle> additional_vehicle;
+};
+
 Planned route(int map, Cell start, const map_state::Flags& state,
               MapGoal goal, TargetKind kind, bool spinning = false, int vehicle = 1,
               std::shared_ptr<const ActiveRoute> previous = {}, std::optional<Cell> observed_goal = {},
               std::optional<Cell> parked_goal = {}, std::optional<Cell> parked_on_world1 = {}, int parked_id = 4,
-              std::span<const int> hidden_actor_ids = {}) {
+              std::span<const int> hidden_actor_ids = {}, const RouteObservations& observations = {}) {
     ++legs;
     RouteSnapshot snapshot(map_state::Resolver(state, fixture::records));
     snapshot.map_id = map;
@@ -43,6 +55,8 @@ Planned route(int map, Cell start, const map_state::Flags& state,
     snapshot.layer = start.layer;
     snapshot.position = world_of_cell(*snapshot.submap, start);
     snapshot.vehicle = {true, vehicle, baked::transport(vehicle)->type, {}};
+    snapshot.auto_groups.assign(observations.auto_groups.begin(), observations.auto_groups.end());
+    if (observations.pending) snapshot.pending = *observations.pending;
     snapshot.vehicle_shortcuts = goal.storyline;
     snapshot.locale = L"en";
     snapshot.kind = kind;
@@ -51,15 +65,18 @@ Planned route(int map, Cell start, const map_state::Flags& state,
         const auto* model = baked::transport(snapshot.goal.transportation_id);
         snapshot.vehicles.push_back({nullptr, model->type, model->id, {}, world_of_cell(*snapshot.submap, *parked_goal)});
     }
-    if (parked_on_world1) {
+    const auto park = [&](const ParkedVehicle& parked) {
         snapshot.vehicle_shortcuts = true;
-        if (map == 1) {
-            const auto* model = baked::transport(parked_id);
-            snapshot.vehicles.push_back({nullptr, model->type, model->id, {}, world_of_cell(*snapshot.submap, *parked_on_world1)});
+        if (map == parked.map) {
+            const auto* model = baked::transport(parked.id);
+            snapshot.vehicles.push_back({nullptr, model->type, model->id, {}, world_of_cell(*snapshot.submap, parked.cell)});
         } else {
-            snapshot.saved_vehicles.push_back({parked_id, 1, {static_cast<float>(parked_on_world1->x), static_cast<float>(parked_on_world1->y), 0}});
+            snapshot.saved_vehicles.push_back({parked.id, parked.map,
+                {static_cast<float>(parked.cell.x), static_cast<float>(parked.cell.y), 0}});
         }
-    }
+    };
+    if (parked_on_world1) park({parked_id, 1, *parked_on_world1});
+    if (observations.additional_vehicle) park(*observations.additional_vehicle);
     snapshot.previous_active = std::move(previous);
     for (const auto& original : baked::grids(*snapshot.submap).objects) {
         if (original.type == baked::ObjType::PointIn || original.type == baked::ObjType::GotoMap ||
