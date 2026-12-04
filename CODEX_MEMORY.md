@@ -5,11 +5,12 @@ The owner plays with Storyline spoilers off. Give verified unlock conditions
 in chat and keep the default game readout neutral.
 [Progression gates and spoilers](AGENTS.md#progression-gates-and-spoilers).
 
-**December 4 FFV Surgate barrel.** The standard unreachable readout
-passed on six approaches while blocked. Both barrel variants are
-reachable after the path clears. The barrel-only update is installed.
+**December 4 FFV Surgate barrel.** The installed barrel update uses the
+standard unreachable readout while blocked, with the Castle Exdeath
+requirement available when Storyline spoilers is on. Both modes passed on
+six approaches. Both barrel variants are reachable after the path clears.
 The Storyline audit and description queue remain paused.
-[Installation record](docs/SECURITY_AND_DISTRIBUTION.md#december-4-ffv-surgate-barrel-readout).
+[Installation record](docs/SECURITY_AND_DISTRIBUTION.md#december-4-ffv-surgate-opt-in-requirement).
 
 **December 3 six-game Storyline audit.** The remaining FFV routes are
 complete offline and installed, including the separate fleet gangway fix.

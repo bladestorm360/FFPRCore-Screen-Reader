@@ -1,5 +1,29 @@
 # Build and distribution security
 
+## December 4 FFV Surgate opt-in requirement
+
+The FFV-only update applies the Surgate spoiler readout from `7ac09c1`
+and its replay correction from `7218dcc` to `fefd4e7`. The installed
+revision is `b3b13bf99293973e936a56e58bc91265c5e92da8` and the DLL
+SHA-256 is `9f6bd71ec5a98c656f9b8c841115611d2f80715110d493783200540e0fa8a99d`.
+
+Browsing and directions passed in both modes from all six approaches.
+With Storyline spoilers on, the early Castle Exdeath requirement uses
+the existing key in twelve languages. With spoilers off at publication,
+the readout is neutral. Unverified story state and the closed lower
+library passage also stay neutral. Both barrel variants remain reachable
+when their approaches open. The after-Bal and merged-world checks passed
+132 and 180 production legs with no unresolved contacts or owner-only
+calls on the worker. The entity scanner passed. The checks verified
+9,431 native names, 79 embedded resources and all 47 DLL exports.
+
+Defender definitions `1.463.601.0` found no threats or detection events
+in the exact 22-file payload. The separate exclusion query returned
+access denied. Independent verification matched all installed hashes and
+the prior DLL's recovery hash. The installer preserved 13 protected file
+states, including settings and saves. The receipts are in
+`build_check/ff5-surgate-spoilers-20261204`. Gameplay confirmation is pending.
+
 ## December 4 FFV Surgate barrel readout
 
 The local FFV update uses the installed fleet revision `8218e9b` and
