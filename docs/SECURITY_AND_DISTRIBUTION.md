@@ -1,5 +1,27 @@
 # Build and distribution security
 
+## December 4 NPC interaction names
+
+The [NPC naming correction](re/OBJECT_IDENTITIES.md#december-4-npc-interaction-names)
+was installed on both available Steam titles from their verified baselines.
+
+| Game | Recovery revision | Installed revision | Installed DLL SHA-256 |
+| --- | --- | --- | --- |
+| FFV | `9b9df41` | `e84ba0b088e62520eb80c872d6b2fbf32382cbac` | `551d8321f404b232c8d7d2da82908b59fc2b5d1d0fd4a0a478375c71092425a7` |
+| FFVI | `6d484e5` | `030ce0c7737d50650a4343fc10d6aeeb8eaf534c` | `6b44da06ea2cbb6a09855347028b99bfb3bd58f24ab124a0001c89e7ebf166b4` |
+
+Both builds passed the interaction and scanner checks, all 79 embedded
+resource comparisons and the 47-export isolated smoke check. The older
+FFVI scanner fixture needed the existing worktree reference path before
+its world-event assertions could run. The exact 22 files for each title
+were scanned with Defender definitions `1.463.601.0` with zero threats or
+detection events. The separate exclusion query returned access denied.
+The installed hashes matched, and the installer preserved 13 protected
+file states for FFV and 14 for FFVI, including saves and settings.
+Receipts are in `build_check/npc-interaction-names-20261204` and
+`build_check/ff6-npc-interaction-names-20261204`. Gameplay confirmation is
+pending.
+
 ## December 4 FFVI enemy status update
 
 The FFVI delivery applies the shared visible enemy status changes to the

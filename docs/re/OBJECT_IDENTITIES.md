@@ -160,6 +160,8 @@ the generic NPC label otherwise.
 The all-six interaction fixture covers a scripted innkeeper name, a name
 mask, genuine event and object prompts, and queued speech when spoilers
 are turned off. The entity scanner fixture covers the discovery caller.
+Both fixtures passed on both delivery builds.
+[Verified FFV and FFVI installations](../SECURITY_AND_DISTRIBUTION.md#december-4-npc-interaction-names).
 
 # October24 passage-label refinement
 
