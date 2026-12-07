@@ -2194,5 +2194,31 @@
     "ordinary_travel": true,
     "interaction_travel": true,
     "evidence": "docs/re/FF5_LATE_STORYLINE_20261203.md#rift-chain-crossings"
+  },
+  {
+    "submap": "Map_30381_7",
+    "entity_id": 5,
+    "object_id": 5,
+    "destination_map": 374,
+    "original_point": 1,
+    "continuation": "sc_e_0258_1",
+    "continuation_sha256": "105438fdd2f160d3025875685e11e445c9cf7c740124d6a290693bb857df7b9b",
+    "departure_sha256": "d19b11806d6fa19f9cf6c6da8cd51a1ffecfc383aea5c94e4af7819f057c7f23",
+    "arrival_cell": [8, 12, 1],
+    "arrival_baked_cell": [8, 12, 1],
+    "evidence": "The return pool continuation ends after the swim on the wet side of B5. docs/re/STORYLINE_AUDIT_20261203.md"
+  },
+  {
+    "submap": "Map_30381_6",
+    "entity_id": 6,
+    "object_id": 8,
+    "same_map": true,
+    "destination_map": 374,
+    "original_point": 0,
+    "continuation": "sc_e_0257",
+    "continuation_sha256": "9b00ccc5fe3cb0c379ba51637413056f42c04e0ce93957ada0c33e7181d1283d",
+    "arrival_cell": [8, 6, 1],
+    "arrival_baked_cell": [8, 6, 1],
+    "evidence": "The native Passage moves the controlled player out of the water to the dry side of B5. docs/re/STORYLINE_AUDIT_20261203.md"
   }
 ]

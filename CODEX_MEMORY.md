@@ -16,10 +16,10 @@ climb, and first audience through the Guardian Branch and restored
 control. Time each description to its animation start.
 [Scene scope and native cues](docs/re/VISUAL_DESCRIPTIONS_20261119.md#queued-december-7-ffv-ghido-scene).
 
-**Queued December 7 post-Ghido Storyline return.** After the Guardian
-Branch, Storyline reaches the return pool and then fails from the wet
-side of B5. Replay the native shore crossing and continue to the
-submarine. [Work queue](docs/re/STORYLINE_AUDIT_20261203.md#queued-post-ghido-storyline-return).
+**December 7 post-Ghido Storyline return.** The B5 route starts at the
+actual wet-side landing and crosses the Passage to the B4 stairs.
+The production replay reaches the submarine return interaction.
+[Route evidence](docs/re/STORYLINE_AUDIT_20261203.md#post-ghido-storyline-return).
 
 **December 7 Galuf's World submarine return.** Storyline and the vehicle
 list route through Gil Cave to the actual boarding shore. The submerged

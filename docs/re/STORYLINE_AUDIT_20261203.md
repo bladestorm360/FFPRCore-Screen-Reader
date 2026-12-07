@@ -240,7 +240,7 @@ arrivals inside Quelb, Castle Bal, and Drakenvale, the Vehicle entry and
 directions, the cave crossing, boarding, and Dive. The receipt 118 regression
 passed 13 requests. Neither replay made owner-only calls from its worker.
 
-## Queued post-Ghido Storyline return
+## Post-Ghido Storyline return
 
 December 7 owner report. After the Guardian Branch scene, receipt 118
 leads from Ghido's chamber (map 375) to the return pool. The installed
@@ -251,17 +251,25 @@ arrival at (8,12), Storyline repeatedly reports “No path” to the
 submarine vestibule on map 618 at (7,10). See 370920.000, 370922.171
 and 370929.750.
 
-The log proves a three-step approach north to the B5 Passage at (8,9).
-Its native event 6 runs `sc_e_0257`, which climbs out of the water and
-advances the player to (8,6) on B5. Verify that same-floor crossing and
-the onward route. The existing receipt-118 checks stop at the return pool
-in map 375 and start their B5 case at (8,5), already past the crossing.
+The return pool's editor arrival points to the dry side of B5. The native
+continuation `sc_e_0258_1` instead restores control at (8,12), on the wet
+side. The routing data now uses that position and models the one-way B5
+Passage three steps north at (8,9). Native actor 6 runs `sc_e_0257`, which
+restores control on the dry side at (8,6). The bake pins the departure,
+swim, and Passage scripts to reviewed hashes. Their commands matched the
+installed cave bundle. The decoded data delta is confined to these two
+floors and preserves native objects, terrain, and all other route links.
 
-Replay receipt 118 continuously from the real post-scene position.
-Follow the pool choice to the wet-side arrival, reach the Passage, verify
-the native dry-side landing, then continue to the B4 stairs, the
-submarine vestibule and the existing route to Moore. Verify both sides
-of the Passage in their actual state and honor its native direction.
+The extended receipt-118 replay follows the pool prompt from the reported
+post-scene position, crosses the Passage, walks through the B4 stairs and
+remaining cave transfers, and reaches the submarine return interaction
+from (7,9) in the vestibule. The old data reproduced “No path” from the
+wet-side arrival. The corrected data passed 31 production route legs
+with zero unresolved contacts, including separate wet-side and dry-side
+starts and the existing Moore cases. The receipt-117 regression passed
+46 legs with zero unresolved contacts. These runs use the production
+pathfinder and model the verified native transitions offline. Gameplay
+confirmation is pending.
 
 ## Queued submarine autowalk handoffs
 

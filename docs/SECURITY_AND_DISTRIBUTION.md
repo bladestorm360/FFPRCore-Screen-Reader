@@ -1,5 +1,24 @@
 # Build and distribution security
 
+## December 7 FFV post-Ghido Storyline return
+
+The [return route fix](re/STORYLINE_AUDIT_20261203.md#post-ghido-storyline-return)
+is installed in Steam FFV. The isolated delivery revision is
+`82eac3a5f89e65c680914d7a45ce086d286093d7` with DLL SHA-256
+`7ea3f2cdbfe4435c580c51572467385c6a1cec228ceeaf1f0514592d562b28ae`.
+Recovery uses the previous installed source `d78bdce` and the focused build,
+smoke, scan, and FFV deployment sequence. The delivery adds only the B5 and
+chamber route data and its replay coverage to that source.
+
+The production replay reproduced the reported failure before the fix and
+passed 77 route legs across receipts 117 and 118 after it. The build verified
+79 embedded resources, and the isolated smoke test resolved all 47 exports.
+Defender definitions `1.463.649.0` reported zero threats or detection events
+across the exact 22 files. The separate exclusion query returned access denied.
+The guarded install matched all 22 installed hashes and preserved 13 protected
+file states, including settings and saves. Receipts are in
+`build_check/ff5-post-ghido-20261207`. Gameplay confirmation is pending.
+
 ## December 7 FFV submarine return
 
 The [submarine route fix](re/STORYLINE_AUDIT_20261203.md#galufs-world-submarine-return)

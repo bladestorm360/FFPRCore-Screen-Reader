@@ -279,6 +279,27 @@ bool walk_story(const Journey& journey)
                            end == baked_route::Cell{1,10,18};
                 return result.goal.entity_id == 16 && end == baked_route::Cell{1,10,15} && path.step_count > 0;
             }
+            if (journey.receipt == 118 && origin.map == 375) {
+                if (result.goal.entity_id != 5 || end != baked_route::Cell{1,12,33}) return false;
+                const auto& chamber = baked::grids(*baked::submap_by_map_id(375)).objects;
+                const auto pool = std::find_if(chamber.begin(), chamber.end(), [](const auto& object) {
+                    return object.type == baked::ObjType::Warp && object.entity_id() == 5;
+                });
+                if (pool == chamber.end() || pool->a != 374) return false;
+                const auto& b5 = baked::grids(*baked::submap_by_map_id(374)).objects;
+                const auto arrival = std::find_if(b5.begin(), b5.end(), [point = pool->b](const auto& object) {
+                    return object.type == baked::ObjType::PointIn && object.a == point;
+                });
+                if (arrival == b5.end() || baked_route::Cell{arrival->layer, arrival->tx, arrival->ty} !=
+                    baked_route::Cell{1,8,12}) return false;
+                // Accept the pool prompt and resume where the native swim leaves the party.
+                origin = {374, {1,8,12}};
+                continue;
+            }
+            if (journey.receipt == 118 && origin.map == 618) {
+                return result.goal.entity_id == 63 && interaction == 63 && target == baked_route::Cell{1,7,10} &&
+                       end == baked_route::Cell{1,7,9};
+            }
             if (journey.receipt == 143 && context.recover_shrine_airship && !last.manual_after) return false;
             if (journey.receipt == 143 && origin.map == 430 && stage.objective->object_type == baked::ObjType::Entity) {
                 const int lever = result.goal.entity_id == 14 ? 167 : result.goal.entity_id == 1 ? 168 : -1;
@@ -299,6 +320,12 @@ bool walk_story(const Journey& journey)
         }
         const auto& next = result.pending.incoming_transition ? result.pending.incoming_transition : result.pending.incoming_trap;
         if (!next || next->destination != path.next_map_id || next->random_transfer) return false;
+        if (journey.receipt == 118 && origin.map == 374 && origin.cell == baked_route::Cell{1,8,12}) {
+            const auto& last = path.walk_phases.back();
+            if (!result.pending.incoming_transition || path.required_trap || next->destination != 374 ||
+                next->entity_id != 6 || next->arrival != baked_route::Cell{1,8,6} || last.cells.empty() ||
+                last.cells.back() != baked_route::Cell{1,8,9}) return false;
+        }
         if (journey.receipt == 117 && result.goal.transportation_id == kFf5GalufSubmarine) {
             if (path.required_trap || !result.pending.incoming_transition) return false;
             if (origin.map == 161 && next->destination == kFf5GalufSurface &&
@@ -696,7 +723,8 @@ void audit_following_bal(int receipt)
         {117, {618, {1,7,9}}},                    // cave mouth after the submarine passage
         {117, {373, {0,18,5}}, {}, {294}},        // after the stone and flooded passage guide
         {118, {375, {1,13,16}}, Arrival{12, {1,173,159}, 4}, {294,997,998}}, // Ghido gives the Guardian Branch
-        {118, {374, {1,8,5}}, {}, {294,997,998}}, // return across the flooded passage
+        {118, {374, {1,8,12}}, {}, {294,997,998}}, // observed wet-side arrival after the return pool
+        {118, {374, {1,8,5}}, {}, {294,997,998}}, // already ashore near the B4 stairs
         {118, {618, {1,7,6}}, {}, {294,997,998}}, // return to the submarine
         {118, {18, {1,112,102}, 8}, {}, {294,997,998}}, // Ghido's scripted submarine exit
         {118, {12, kFf5MooreSurfacing, 8}, {}, {294,997,998}}, // same-position surface continuation
