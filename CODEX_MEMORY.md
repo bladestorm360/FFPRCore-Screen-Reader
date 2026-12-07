@@ -5,6 +5,12 @@ Autowalk for every puzzle guide that gives directions when Autowalk is
 enabled. Verify every directional step through the normal binding.
 [Acceptance criteria](docs/re/STORYLINE_AUDIT_20261203.md#first-in-the-work-queue--autowalk-for-every-directional-puzzle-guide).
 
+**Queued December 7 battle feedback.** FFV Metamorph changes form and
+reverts without a description. Enemy Sleep's effect uses Z-shaped particles
+across all six games. Verify enemy delivery at the visible onset.
+[Metamorph](docs/re/BOSS_VISUALS_20261112.md#queued-december-7-ffv-metamorph-transformations),
+[Sleep](docs/re/ENEMY_STATUS.md#queued-december-7-enemy-sleep-announcements).
+
 **December 7 Galuf's World submarine return.** Storyline and the vehicle
 list route through Gil Cave to the actual boarding shore. The submerged
 cave route resumes after Dive. [Route evidence](docs/re/STORYLINE_AUDIT_20261203.md#galufs-world-submarine-return).

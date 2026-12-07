@@ -1,5 +1,27 @@
 # Boss animation speech in FFIV, FFV and FFVI
 
+## Queued December 7 FFV Metamorph transformations
+
+In Ghido's Cave, the owner reported an undescribed Metamorph animation.
+The FFV game log (session `369710640`, part 0) speaks the enemy name alone
+at 370074.968 and 370166.546. Its existing sprite description covers the
+robed base form.
+
+The installed battle data gives four Metamorph variants (141 and
+472–474) the same base sprite, asset 130. Their AI selects a visible form
+change on the second turn through abilities 845–853 and restores the base
+form through 857–860. Both use the native deformation function (type 73,
+visual 101). The selected bodies include summon and enemy sprites. The
+current deformation descriptions omit all four Metamorph variants.
+[Pixel Remaster encounter reference](https://www.soloplayguide.com/games/final-fantasy-v-pixel-remaster/guide/41-ghido-s-cave).
+
+Describe the visible transformation when it starts and identify the new
+form when the game shows it. Describe the reversion at its own onset.
+Verify the visible timing, all four AI variants, repeated changes, and the
+return to the base sprite through the normal battle path. Use the actual
+displayed sprite to identify the form. Detailed animation timing remains
+unverified. Hold implementation with the queued description work.
+
 ## December 4 FFV Atomos party status
 
 The current FFV log, session `105797515`, records repeated separate Atomos

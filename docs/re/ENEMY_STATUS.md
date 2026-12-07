@@ -1,5 +1,23 @@
 # Enemy defeat and visible status announcements
 
+## Queued December 7 enemy Sleep announcements
+
+The owner reported that FFV leaves enemy Sleep unannounced. The installed
+Sleep effect (condition type 7, asset 42) contains two Z-shaped particle
+emitters. The installed bundle hash matches the reviewed FFV effect
+inventory in `tools/visual_audit_20261119/ff5-condition-art.json`. The five
+other Pixel Remasters have the same Z-shaped Sleep cue in their audited
+effects. FFV's current policy already maps asset 42 uniquely to Sleep.
+
+In the FFV log (session `369710640`, part 0), the Sleep lines at
+370068.984 and 370172.031 name Galuf. A successful visible application to
+an enemy and the point where the announcement was lost remain unverified
+from the log. Replay actual enemy Sleep in all six titles with the
+existing Enemy Status Announcements setting enabled. Verify that the
+announcement names the affected enemy when the visible cue begins.
+Cover a resisted application, a successful application followed by an
+immediate wake-up, and a later reapplication to the same enemy.
+
 ## December 4 visible enemy status work
 
 The owner reopened enemy status announcements for all visibly communicated
