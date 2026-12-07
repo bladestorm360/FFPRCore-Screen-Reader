@@ -1,5 +1,11 @@
 # Native FFPR durable memory
 
+**Queued December 7 route-loop recovery.** FFV Storyline fails outside
+Castle of Bal on the way to map 375. The shared navigator should recover
+from a cyclic branch or give the verified next prerequisite. Keep repeat
+protection internal and remove the instruction to find another route.
+[Work queue and logged replay case](docs/re/STORYLINE_AUDIT_20261203.md#queued-route-loop-recovery).
+
 **December 4 interaction names.** NPC prompts use the pathfinder's actor
 name, including NPCs whose conversations run scripts. The scene-title
 spoiler setting applies to events. [Interaction evidence](docs/re/OBJECT_IDENTITIES.md#december-4-npc-interaction-names).

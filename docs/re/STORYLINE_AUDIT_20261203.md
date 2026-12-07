@@ -202,6 +202,41 @@ legs with zero unresolved contacts. The archived airship-award routine
 places the craft at (148,58) near Poft. The bounded source evidence is
 retained outside Git in `tools/ff2_storyline_audit_20261203`.
 
+## Queued route-loop recovery
+
+December 7 owner report. With Storyline selected outside Castle of Bal,
+FFV twice announced “Trap route would repeat. Choose another route.” The
+game log places the party on world map 12 at layer 1, `(85,176)`, one
+step south of the castle entrance. Planning to map 375, `(13,23)`,
+failed at `366566.109` and `366567.265`. The existing Storyline replay for
+this objective starts aboard the submarine or inside the cave. Add the
+return from Bal as its own regression and capture the relevant story and
+vehicle state, including the submarine's parked location, for the replay.
+
+Use this report to fix route-loop recovery in the shared navigator. Find
+which crossing returns the planner to an equivalent state and verify the
+actual walk, vehicle transfer, or prerequisite that advances the route.
+Keep cycle detection as an internal safety guard. When it rejects one
+branch, continue searching for a usable route to the same destination.
+Account for changed game state when a return crossing is legitimate.
+If progression genuinely blocks the destination, explain the verified
+prerequisite and give directions to its next reachable interaction. Keep
+the existing spoiler policy for any unrevealed details.
+
+Remove the player-facing instruction to choose or find another route from
+both the trap and ordinary transition loop fallbacks in `baked_nav.cpp`,
+including their localized variants. A repeat flag belongs in diagnostics.
+For unresolved planner failures, report that the navigator could not plan
+the route. Reserve progression-gated readouts for evidence of a real gate.
+
+Before deployment, replay the Bal departure and all intermediate transfers
+through the production planner with the intended game data. Verify the
+destination or its next actionable prerequisite, preservation of required
+one-way traps, recovery when one candidate loops, and bounded termination
+when every branch cycles. Exercise both directions and browse readouts for
+Storyline and ordinary destinations through the shared code. Preserve the
+existing audit pause and keep this item queued for pickup.
+
 ## Queued false warp prompts
 
 Review the shared route readout during the navigation and Storyline audit.
@@ -247,8 +282,9 @@ remain outside that scope. FFV has the fleet fix and, as of December 4,
 the spoiler-free Surgate barrel change at `1efa6be`. The owner kept
 the rest of the audit and description queue paused.
 
-Include the [false warp prompts](#queued-false-warp-prompts) when the
-navigation and Storyline audit resumes.
+Include [route-loop recovery](#queued-route-loop-recovery) and the
+[false warp prompts](#queued-false-warp-prompts) when the navigation and
+Storyline audit resumes.
 
 Once the Storyline audit is complete, resume the held scene descriptions
 and the missing speaker sprite descriptions across all six games. The
