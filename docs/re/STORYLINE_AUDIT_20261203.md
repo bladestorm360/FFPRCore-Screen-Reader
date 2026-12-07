@@ -1,5 +1,21 @@
 # Storyline route audit across the six Pixel Remasters
 
+## First in the work queue — Autowalk for every directional puzzle guide
+
+December 7 owner priority. Across all six Pixel Remasters, every puzzle
+guide that gives directions must start Autowalk when the player presses
+**Shift+G** with Autowalk enabled. This applies to every directional step
+in each guide, including routes to prerequisites, interactions, and exits,
+and the next leg after a puzzle state change or map transition.
+
+Inventory every directional guide and exercise each of its routes through
+the normal **Shift+G** binding with Autowalk enabled. Verify actual movement
+to each required tile or interaction stance and continuation from the
+resulting state. A spoken route alone fails acceptance. The fix is complete
+when the full inventory passes.
+
+## Storyline audit scope and progress
+
 The remaining FFV routes were audited first at the owner's request. The
 rest of this pass proceeds in game order. The owner asked to hold speaker
 description work until the Storyline audit for all six games is complete.
