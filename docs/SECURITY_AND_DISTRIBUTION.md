@@ -1,5 +1,22 @@
 # Build and distribution security
 
+## December 7 FFV submarine return
+
+The [submarine route fix](re/STORYLINE_AUDIT_20261203.md#galufs-world-submarine-return)
+is installed in Steam FFV. The route source is `f459e8b` on the verified
+project remote. The isolated delivery applied it to the prior installed
+`e84ba0b` revision. The installed revision is
+`d78bdcea80d9aeca2582e728a793c4ccfe12cab8` and its DLL SHA-256 is
+`516f8854f7dacf86919592313c1b4e607ad23b8728e1f4b6a2b827f8e42b9bf4`.
+
+The offline replay passed 59 route requests. The saved-vehicle reader,
+79 embedded resource comparisons, and the 47-export smoke test passed.
+Defender definitions `1.463.649.0` reported zero threats or detection
+events across the exact 22 files. The separate exclusion query returned
+access denied. The guarded install matched all 22 hashes and preserved
+13 protected states, including settings and saves. Receipts are in
+`build_check/ff5-galuf-submarine-20261207`. Gameplay confirmation is pending.
+
 ## December 4 NPC interaction names
 
 The [NPC naming correction](re/OBJECT_IDENTITIES.md#december-4-npc-interaction-names)
