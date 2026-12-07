@@ -4,6 +4,11 @@
 list route through Gil Cave to the actual boarding shore. The submerged
 cave route resumes after Dive. [Route evidence](docs/re/STORYLINE_AUDIT_20261203.md#galufs-world-submarine-return).
 
+**Queued December 7 vehicle approach priority.** While aboard, plan
+surfacing and landing around the closest legal approach to the selected
+destination. Implementation is on hold.
+[Work queue](docs/re/STORYLINE_AUDIT_20261203.md#queued-destination-aware-surfacing-and-landing).
+
 **Queued December 7 route-loop recovery.** The shared navigator should recover
 from a cyclic branch or give the verified next prerequisite. Keep repeat
 protection internal and remove the instruction to find another route.

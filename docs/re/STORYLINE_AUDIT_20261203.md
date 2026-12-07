@@ -224,6 +224,29 @@ arrivals inside Quelb, Castle Bal, and Drakenvale, the Vehicle entry and
 directions, the cave crossing, boarding, and Dive. The receipt 118 regression
 passed 13 requests. Neither replay made owner-only calls from its worker.
 
+## Queued destination-aware surfacing and landing
+
+December 7 owner request. When the party is already aboard, plan toward
+the selected destination before choosing where to surface or land. In FFV,
+start with the submarine return toward Castle Bal or Quelb. For a submerged
+submarine, verify the route to a legal surfacing point, the surface voyage
+to a legal disembarkation shore, and the walk from that shore to the actual
+entrance. Surfacing happens at the chosen position. The player must reach
+it aboard the submarine and use the native command.
+
+Prefer the reachable landfall with the shortest valid final walk. Use
+vehicle travel to break ties. Apply the same priority to a legal landing
+when already flying. When starting on foot, use the actual parked vehicle
+and prove the boarding approach from its current position.
+
+Before delivery, replay from an underwater position where the first legal
+surfacing point leaves a longer walk, from an already surfaced submarine,
+and from an airborne approach. Verify the landing masks, the last walking
+leg, and the no-route result when the only candidate is on a disconnected
+shore. Include the reported walk to a parked submarine as a regression.
+Documentation only. Implementation and deployment are on hold at the
+owner's request.
+
 ## Queued route-loop recovery
 
 December 7 owner report. With Storyline selected outside Castle of Bal,
