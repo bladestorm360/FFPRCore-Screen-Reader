@@ -240,6 +240,29 @@ arrivals inside Quelb, Castle Bal, and Drakenvale, the Vehicle entry and
 directions, the cave crossing, boarding, and Dive. The receipt 118 regression
 passed 13 requests. Neither replay made owner-only calls from its worker.
 
+## Queued post-Ghido Storyline return
+
+December 7 owner report. After the Guardian Branch scene, receipt 118
+leads from Ghido's chamber (map 375) to the return pool. The installed
+FFV log (session `369710640`, parts 0–1) records restored control at
+370901.937, Storyline's route from (13,16) to the pool contact at
+(12,33), and the B5 arrival on map 374 at 370917.515. From the actual
+arrival at (8,12), Storyline repeatedly reports “No path” to the
+submarine vestibule on map 618 at (7,10). See 370920.000, 370922.171
+and 370929.750.
+
+The log proves a three-step approach north to the B5 Passage at (8,9).
+Its native event 6 runs `sc_e_0257`, which climbs out of the water and
+advances the player to (8,6) on B5. Verify that same-floor crossing and
+the onward route. The existing receipt-118 checks stop at the return pool
+in map 375 and start their B5 case at (8,5), already past the crossing.
+
+Replay receipt 118 continuously from the real post-scene position.
+Follow the pool choice to the wet-side arrival, reach the Passage, verify
+the native dry-side landing, then continue to the B4 stairs, the
+submarine vestibule and the existing route to Moore. Verify both sides
+of the Passage in their actual state and honor its native direction.
+
 ## Queued submarine autowalk handoffs
 
 December 7 owner report on the installed FFV submarine route (`d78bdce`).
