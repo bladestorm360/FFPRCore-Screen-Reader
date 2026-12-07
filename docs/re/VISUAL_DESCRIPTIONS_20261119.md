@@ -6,6 +6,45 @@ original field-script reconciliation is preserved as historical evidence.
 The next major-scene narration audit is deferred until usage resets.
 [Audit scope and completion criteria](VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#next-audit-after-usage-resets).
 
+## Queued December 7 FFV Ghido scene
+
+The owner reported missing descriptions for the pool jump and the full
+first meeting with Ghido. Cover the B5 pool encounter, the jump into the
+water, the swim and climb to shore, and the audience through receipt of
+the Guardian Branch and restored player control. This stays in the
+description queue after the six-game Storyline audit.
+
+The FFV gameplay log (session `369710640`, part 0) enters B5 at
+370676.593, opens the pool choice at 370678.921, and arrives in the
+chamber at 370691.625. It records the separate shore crossing completing
+at 370697.843 and the meeting beginning at 370698.578. The installed map
+and script exports identify the actions to review.
+
+1. **Pool and jump.** B5 (map 374), event 1, runs `sc_e_0256`. It stages
+   the turtle in the pool and shows Bartz's reaction. The Yes branch
+   starts the arm raise and leap into the pool in the actor track at
+   commands 109–113. Verify the pool effect, the movement into the
+   water and the fade separately. Declining the choice keeps the party
+   on B5 and must leave the jump cue silent.
+2. **Arrival and shore.** The native transfer to map 375 runs
+   `sc_e_0256_1`. The visible lead appears in the water, spins, raises
+   his arms and moves toward the bank before control returns in the
+   chamber. Separately, event 10 runs the climb onto dry ground in
+   `sc_e_0436`. Use the start of each visible action as its cue.
+   [Verified shore movement](SCRIPTED_SHORE_LANDING_20261029.md).
+3. **Ghido's audience.** Event 1 on map 375 runs `sc_e_0117`. Review all
+   31 calls to the actor and effect tracks in order. These include the
+   party gathering around Ghido, both pokes and Ghido's reactions, his
+   turn and leap that send party members backward, the party's gestures
+   and repositioning during the conversation, the sparkle and appearance
+   of the Guardian Branch, and the party reforming before control returns.
+   The native ending grants the branch and records ScenarioFlag1 117.
+
+The log locates the choice, transfers and dialogue. The native tracks
+identify the animation candidates. Verify what actually draws and time
+each description from its own animation onset, including actions between
+dialogue windows and after the last line.
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing

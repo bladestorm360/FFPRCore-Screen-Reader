@@ -11,6 +11,11 @@ across all six games. Verify enemy delivery at the visible onset.
 [Metamorph](docs/re/BOSS_VISUALS_20261112.md#queued-december-7-ffv-metamorph-transformations),
 [Sleep](docs/re/ENEMY_STATUS.md#queued-december-7-enemy-sleep-announcements).
 
+**Queued December 7 Ghido scene.** Cover the pool jump, swim, shore
+climb, and first audience through the Guardian Branch and restored
+control. Time each description to its animation start.
+[Scene scope and native cues](docs/re/VISUAL_DESCRIPTIONS_20261119.md#queued-december-7-ffv-ghido-scene).
+
 **December 7 Galuf's World submarine return.** Storyline and the vehicle
 list route through Gil Cave to the actual boarding shore. The submerged
 cave route resumes after Dive. [Route evidence](docs/re/STORYLINE_AUDIT_20261203.md#galufs-world-submarine-return).
