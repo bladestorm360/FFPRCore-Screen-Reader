@@ -696,6 +696,11 @@ std::optional<WhaleBoarding> lunar_whale_storyline(const MapGoal& goal, int map)
     return {};
 }
 
+bool ff5_galuf_submarine_goal(const MapGoal& goal) {
+    return game::is(game::Id::FF5) && goal.map_id == storyline::kFf5GalufSurface &&
+        goal.transportation_id == storyline::kFf5GalufSubmarine;
+}
+
 // Native owner only, shared by list descriptions and explicit direction jobs.
 // Workers receive identical owned names and never invoke game localization.
 void capture_vehicle_names(RouteSnapshot& snapshot) {
@@ -714,6 +719,12 @@ void capture_vehicle_names(RouteSnapshot& snapshot) {
         snapshot.saved_vehicles=field::saved_world_vehicles();
     if (const auto whale = lunar_whale_storyline(snapshot.goal, snapshot.map_id); whale && snapshot.map_id != whale->world)
         snapshot.saved_vehicles=field::saved_world_vehicles();
+    if (snapshot.map_id != storyline::kFf5GalufSurface &&
+        (ff5_galuf_submarine_goal(snapshot.goal) ||
+         std::any_of(snapshot.candidates.begin(), snapshot.candidates.end(), [](const GuideTarget& target) {
+             return ff5_galuf_submarine_goal(target.goal);
+         })))
+        snapshot.saved_vehicles = field::saved_world_vehicles();
     for (auto& vehicle : snapshot.vehicles) {
         vehicle.game = nullptr;
         snapshot.vehicle_names.emplace(vehicle.transportation_id,
@@ -5134,6 +5145,7 @@ struct Planned {
 #include "fire_ship_passages.inl"
 #include "jachol_return.inl"
 #include "library_passages.inl"
+#include "ff5_galuf_submarine.inl"
 void annotate_selected_interaction(const RouteSnapshot& snapshot, PathInfo& path)
 {
     const auto& goal = snapshot.goal;
@@ -5245,6 +5257,21 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
         });
         if(model!=snapshot.vehicles.end()) {vehicle_missing=false;snapshot.goal.cell=cell_of(*snapshot.submap,model->pos,1);}
     }
+    if (ff5_galuf_submarine_goal(snapshot.goal)) {
+        if (snapshot.map_id == storyline::kFf5GalufSurface && snapshot.goal.storyline &&
+            snapshot.vehicle.valid && snapshot.vehicle.id == storyline::kFf5GalufSubmarine) {
+            snapshot.goal.cell = cell_of(*snapshot.submap, snapshot.position, 1);
+            vehicle_missing = false;
+        } else if (snapshot.map_id != storyline::kFf5GalufSurface) {
+            const auto saved = std::find_if(snapshot.saved_vehicles.begin(), snapshot.saved_vehicles.end(), [](const auto& craft) {
+                return craft.id == storyline::kFf5GalufSubmarine && craft.map == storyline::kFf5GalufSurface;
+            });
+            if (saved != snapshot.saved_vehicles.end()) {
+                snapshot.goal.cell = {1, static_cast<int>(saved->cell.x), static_cast<int>(saved->cell.y)};
+                vehicle_missing = false;
+            }
+        }
+    }
     if (whale && snapshot.map_id != whale->world) {
         const auto* world = baked::submap_by_map_id(whale->world);
         for (const auto& saved : snapshot.saved_vehicles) {
@@ -5303,6 +5330,13 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     } else if (snapshot.map_id != 1 && jachol_return::prepare(snapshot, result.path)) {
         // A cave escape has a short, source-qualified route to its next action.
     } else if(vehicle_missing)result.path.reason=T(L"Destination is no longer available");
+    else if (ff5_galuf_submarine_goal(snapshot.goal)) {
+        if (!plan_ff5_galuf_submarine(snapshot, result.start, result.path)) {
+            invalidate_active();
+            clear_pending();
+            result.path.error = L"No path found";
+        }
+    }
     else if (snapshot.map_id != snapshot.goal.map_id && prepare_library_passage(snapshot, result.path)) {
         // The first physical leg has been proved in the current shelf layout.
     }

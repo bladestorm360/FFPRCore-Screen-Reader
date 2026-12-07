@@ -1,7 +1,10 @@
 # Native FFPR durable memory
 
-**Queued December 7 route-loop recovery.** FFV Storyline fails outside
-Castle of Bal on the way to map 375. The shared navigator should recover
+**December 7 Galuf's World submarine return.** Storyline and the vehicle
+list route through Gil Cave to the actual boarding shore. The submerged
+cave route resumes after Dive. [Route evidence](docs/re/STORYLINE_AUDIT_20261203.md#galufs-world-submarine-return).
+
+**Queued December 7 route-loop recovery.** The shared navigator should recover
 from a cyclic branch or give the verified next prerequisite. Keep repeat
 protection internal and remove the instruction to find another route.
 [Work queue and logged replay case](docs/re/STORYLINE_AUDIT_20261203.md#queued-route-loop-recovery).

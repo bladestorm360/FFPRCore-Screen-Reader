@@ -3,6 +3,7 @@
 // transform an unloaded object, serialize data or move a game pointer to work.
 #include "field_internal.h"
 #include "baked_map.h"
+#include "storyline.h"
 #include "../frame.h"
 #include "../system/system.h"
 #include <cmath>
@@ -39,13 +40,16 @@ std::vector<SavedWorldVehicle> saved_world_vehicles() {
         void* owned=unity::list_at(list,index);if(!owned||!kSavedOwned.is(owned))continue;
         void* saved=ref::rd<void*>(owned,fSavedData);if(!saved||!kSavedTransport.is(saved))continue;
         const int id=ref::rd<int32_t>(saved,fSavedId),map=ref::rd<int32_t>(saved,fSavedMap);
+        const bool galuf_submarine = wind_drake &&
+            id == storyline::kFf5GalufSubmarine && map == storyline::kFf5GalufSurface;
         // This extension is deliberately one reviewed craft/world, not a
         // general promise about every FFVI saved vehicle or cutscene.
         if(blackjack&&(id!=4||map!=1))continue;
-        if(wind_drake&&(id!=4||map!=1))continue;
+        if(wind_drake&&!galuf_submarine&&(id!=4||map!=1))continue;
         if(lunar_whale&&!((id==5&&map==1)||(id==11&&map==3)))continue;
         const auto* row=baked::transport(id);
-        if(!row||row->type<=1||row->type==4||row->type==5||id<=0||id>=32||map<1||map>4||!ref::call<bool>(mSavedEnabled,owned))continue;
+        if(!row||row->type<=1||row->type==4||row->type==5||id<=0||id>=32||
+           map<1||(!galuf_submarine&&map>4)||!ref::call<bool>(mSavedEnabled,owned))continue;
         const auto cell=ref::rd<unity::Vec3>(saved,fSavedCell);
         if(!std::isfinite(cell.x)||!std::isfinite(cell.y)||cell.x<0||cell.y<0||cell.x>=256||cell.y>=256)continue;
         result.push_back({id,map,cell});

@@ -202,16 +202,37 @@ legs with zero unresolved contacts. The archived airship-award routine
 places the craft at (148,58) near Poft. The bounded source evidence is
 retained outside Git in `tools/ff2_storyline_audit_20261203`.
 
+## Galuf's World submarine return
+
+December 7 priority fix. After the Barrier Tower escape, the surfaced
+submarine was parked at world map 12, (125,153). The player was on the
+western side of the river outside Castle Bal, Quelb, or Drakenvale. The
+navigator tried to reach Ghido as an ordinary dungeon route and considered
+unrelated trap branches. The vehicle planner tried to reach the submarine's
+water tile as a destination.
+
+The two Gil Cave entrances connect the banks on foot. From the north side
+of Quelb, the route first crosses town and leaves by its south exit. Board
+the submarine by walking north from (125,154). The Vehicle entry and
+Storyline use the live vehicle position outdoors and its enabled saved
+position from an interior. The player chooses Dive and Storyline picks up
+the existing seabed approach.
+
+The receipt 117 replay passed 46 production route requests with no
+unresolved contacts, including the reported exterior positions, the native
+arrivals inside Quelb, Castle Bal, and Drakenvale, the Vehicle entry and
+directions, the cave crossing, boarding, and Dive. The receipt 118 regression
+passed 13 requests. Neither replay made owner-only calls from its worker.
+
 ## Queued route-loop recovery
 
 December 7 owner report. With Storyline selected outside Castle of Bal,
 FFV twice announced “Trap route would repeat. Choose another route.” The
 game log places the party on world map 12 at layer 1, `(85,176)`, one
 step south of the castle entrance. Planning to map 375, `(13,23)`,
-failed at `366566.109` and `366567.265`. The existing Storyline replay for
-this objective starts aboard the submarine or inside the cave. Add the
-return from Bal as its own regression and capture the relevant story and
-vehicle state, including the submarine's parked location, for the replay.
+failed at `366566.109` and `366567.265`. The
+[focused submarine correction](#galufs-world-submarine-return) covers this
+route and retains the parked location as an offline regression.
 
 Use this report to fix route-loop recovery in the shared navigator. Find
 which crossing returns the planner to an equivalent state and verify the

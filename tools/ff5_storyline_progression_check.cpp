@@ -50,7 +50,8 @@ std::optional<baked_route::Cell> fleet_deck_pose(int actor, bool after_encounter
 }
 
 Planned follow_leg(const Journey& journey, Arrival origin, const Ff5Receipts& receipts,
-                   std::vector<GuideTarget> targets, std::optional<baked_route::Cell> fleet_patrol = {})
+                   std::vector<GuideTarget> targets, std::optional<baked_route::Cell> fleet_patrol = {},
+                   baked_nav::BrowseRoute* browse = nullptr)
 {
     const auto* room = baked::submap_by_map_id(origin.map);
     auto flags = exdeath_routes::flags(origin.map, 0, 0);
@@ -120,6 +121,12 @@ Planned follow_leg(const Journey& journey, Arrival origin, const Ff5Receipts& re
         snapshot.obstacles.push_back(std::move(obstacle));
     }
     ++exdeath_routes::legs;
+    if (browse) {
+        snapshot.goal = snapshot.candidates.front().goal;
+        snapshot.kind = snapshot.candidates.front().kind;
+        snapshot.candidates.clear();
+        *browse = baked_nav::plan_browse_snapshot(snapshot).route;
+    }
     auto result = baked_nav::plan_snapshot(snapshot);
     if (origin.map == 19 && journey.receipt == 141) {
         for (const auto& phase : result.path.walk_phases) {
@@ -292,6 +299,13 @@ bool walk_story(const Journey& journey)
         }
         const auto& next = result.pending.incoming_transition ? result.pending.incoming_transition : result.pending.incoming_trap;
         if (!next || next->destination != path.next_map_id || next->random_transfer) return false;
+        if (journey.receipt == 117 && result.goal.transportation_id == kFf5GalufSubmarine) {
+            if (path.required_trap || !result.pending.incoming_transition) return false;
+            if (origin.map == 161 && next->destination == kFf5GalufSurface &&
+                next->arrival != baked_route::Cell{1,83,148}) return false;
+            if (origin.map == 328 && (next->entity_id != 3 || next->arrival != baked_route::Cell{1,116,164}))
+                return false;
+        }
         if (journey.receipt == 143 && origin.map == 430 && (next->entity_id != 16 ||
             next->destination != 429 || next->arrival != baked_route::Cell{1,10,10})) return false;
         if (journey.receipt == 143 && origin.map == 19 && next->destination == 443) {
@@ -315,7 +329,16 @@ bool walk_story(const Journey& journey)
                    (journey.receipt == 148 && next->destination == 473 && next->arrival == baked_route::Cell{2,3,11}) ||
                    (journey.receipt == 143 && next->destination == 443 && next->arrival == baked_route::Cell{1,13,22});
         }
-        origin = {next->destination, next->arrival, floor->world ? origin.vehicle : 1};
+        int arrival_vehicle = floor->world ? origin.vehicle : 1;
+        if (journey.receipt == 117 && origin.map == kFf5GalufSurface && next->destination == kFf5GalufSeabed) {
+            const auto& last = path.walk_phases.back();
+            if (!last.manual_after || last.action_after != L"dive here" || last.cells.back() != next->arrival ||
+                last.transportation_id != kFf5GalufSubmarine) return false;
+            if (origin.vehicle == 1 && (last.vehicle_before != route_progress::VehicleAction::WalkOn ||
+                last.vehicle_direction != 0 || last.cells.front() != baked_route::Cell{1,125,154})) return false;
+            arrival_vehicle = kFf5GalufSubmarine;
+        }
+        origin = {next->destination, next->arrival, arrival_vehicle};
         if (floor->world) origin.cell.layer = 1;
     }
     return false;
@@ -573,9 +596,51 @@ void audit_surgate_contacts()
     check(replay(*opened, opened_cell, library_flags), "lower library arrival reaches the opened barrel across the needed rooms");
 }
 
+void audit_galuf_submarine_return()
+{
+    using baked_route::Cell;
+    constexpr Arrival boat{kFf5GalufSurface, {1,125,153}, kFf5GalufSubmarine};
+    Ff5Receipts receipts;
+    receipts.fill(0);
+    std::fill_n(receipts.begin(), 117, 1);
+    GuideTarget target;
+    target.kind = TargetKind::Spot;
+    target.goal.map_id = boat.map;
+    target.goal.cell = boat.cell;
+    target.goal.transportation_id = boat.vehicle;
+    const std::pair<Arrival, int> outside[] = {
+        {{12, {1,83,146}}, 161}, {{12, {1,85,176}}, 328}, {{12, {1,80,136}}, 161}
+    };
+    for (const auto& [origin, next_map] : outside) {
+        const Journey journey{117, origin, boat};
+        baked_nav::BrowseRoute browse;
+        const auto directions = follow_leg(journey, origin, receipts, {target}, {}, &browse);
+        const auto& crossing = directions.pending.incoming_transition;
+        const Cell arrival = next_map == 328 ? Cell{1,6,20} : Cell{1,30,8};
+        check(browse.via_map_id == next_map && browse.reason.empty() && directions.path.success &&
+              crossing && crossing->destination == next_map && crossing->arrival == arrival &&
+              !directions.path.required_trap, "submarine browse and directions use the reachable approach to Gil Cave");
+        check(walk_story(journey), "Galuf's World Storyline reaches Ghido's cave through Gil Cave and Dive");
+    }
+    constexpr Arrival east{12, {1,116,164}};
+    const Journey shore{117, east, boat};
+    baked_nav::BrowseRoute browse;
+    const auto boarding = follow_leg(shore, east, receipts, {target}, {}, &browse);
+    check(boarding.path.success && !boarding.path.next_map_id && browse.reason != L"Requires vehicle" &&
+          boarding.path.walk_phases.size() == 2 &&
+          boarding.path.walk_phases.back().vehicle_before == route_progress::VehicleAction::WalkOn &&
+          boarding.path.walk_phases.back().cells == std::vector<Cell>{{1,125,154}, boat.cell},
+          "the east shore route walks north onto the selected submarine");
+    check(walk_story({117, boat}), "the mounted surfaced submarine offers Dive from its current position");
+    check(walk_story({117, {161, {1,30,8}}, boat}), "Storyline leaves Quelb to reach the submarine");
+    check(walk_story({117, {167, {2,20,50}}, boat}), "Storyline leaves Castle Bal to reach the submarine");
+    check(walk_story({117, {330, {1,11,38}}, boat}), "Storyline leaves Drakenvale to reach the submarine");
+}
+
 void audit_following_bal(int receipt)
 {
     if (receipt == 0) audit_surgate_contacts();
+    if (receipt == 0 || receipt == 117) audit_galuf_submarine_return();
     if (receipt == 0 || receipt == 116) {
         Ff5Receipts before_talk;
         before_talk.fill(0);

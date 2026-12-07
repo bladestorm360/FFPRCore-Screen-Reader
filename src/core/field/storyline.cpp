@@ -318,7 +318,17 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
         next.kind = Kind::Transition;
         next.object_type = Type::Warp;
     }
-    if (next.id == ff5_id(117) && origin_map == 18) {
+    if (next.id == ff5_id(117) && (origin_map == kFf5GalufSurface ||
+        (origin_map >= 161 && origin_map <= 176) || (origin_map >= 328 && origin_map <= 342))) {
+        // Return to the actual parked craft before looking for the underwater
+        // cave. The planner binds the cell to the live or saved vehicle.
+        next.map = kFf5GalufSurface;
+        next.contacts = {-1, -1, -1};
+        next.kind = Kind::Spot;
+        next.authored_spawn = baked_route::Cell{1,0,0};
+        next.transportation_id = kFf5GalufSubmarine;
+    }
+    if (next.id == ff5_id(117) && origin_map == kFf5GalufSeabed) {
         // From the submarine, the cave's underwater entrance is the native
         // handoff. Once inside, the original objective continues to Ghido.
         next.map = 18;
@@ -673,7 +683,8 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
         if (next.transportation_id > 0) {
             // Bind to the observed craft on its owning map. From an interior,
             // the authored spawn identifies the onward world for the exit leg.
-            if (origin_map == next.map) goal.transportation_id = next.transportation_id;
+            if (origin_map == next.map || (next.map == kFf5GalufSurface && next.transportation_id == kFf5GalufSubmarine))
+                goal.transportation_id = next.transportation_id;
             else goal.cells = {goal.cell};
         }
         targets.push_back({std::move(goal), Kind::Spot, std::wstring(next.instruction)});

@@ -18,7 +18,7 @@ bool enabled(void* self,const void*){++enabled_calls;native();return static_cast
 namespace game {Id current(){return fixture::game;}}
 namespace frame {bool on_main_thread(){return fixture::owner;}}
 namespace ffpr::system {bool is_field_navigation_ready(){return fixture::ready;}}
-namespace field::baked {const TransportRow* transport(int id){static TransportRow row{9,6,10,3,0};row.type=fixture::transport_type;return id==9||id==4||id==11?&row:nullptr;}}
+namespace field::baked {const TransportRow* transport(int id){static TransportRow row{9,6,10,3,0};row.type=fixture::transport_type;return id==9||id==4||id==8||id==11?&row:nullptr;}}
 namespace ref {
 Class::Class(const char* n,const char* v,uint8_t mask,const char* a):ns(n),name(v),games(mask),assembly(a){}
 il2cpp::Class* Class::get(){fixture::native();return reinterpret_cast<il2cpp::Class*>(this);}
@@ -71,6 +71,10 @@ int main(){using field::saved_world_vehicles;int failures=0;
  fixture::game=game::Id::FF5;fixture::saved.id=4;fixture::saved.map=1;fixture::transport_type=7;
  actual=saved_world_vehicles();expect(actual.size()==1&&actual[0].id==4&&actual[0].map==1&&actual[0].cell.x==20,"FFV copies the Wind Drake's saved World 1 position");
  fixture::saved.map=2;expect(saved_world_vehicles().empty(),"FFV World 1 journey cannot reuse a Wind Drake from another world");
+ fixture::saved.id=8;fixture::saved.map=12;fixture::transport_type=6;fixture::saved.cell={125,153,0};
+ actual=saved_world_vehicles();expect(actual.size()==1&&actual[0].id==8&&actual[0].map==12&&
+     actual[0].cell.x==125&&actual[0].cell.y==153,"FFV copies the actual surfaced submarine for interior departures");
+ fixture::saved.map=18;expect(saved_world_vehicles().empty(),"the submerged submarine cannot become a surface vehicle");
  for(int number:{1,2}){fixture::game=static_cast<game::Id>(number);const int count=fixture::reads;expect(saved_world_vehicles().empty()&&fixture::reads==count,"other games abstain before native access");}
  std::printf("Saved vehicle reader: %d failures; no native allocation, clone, scene scan or retained game pointer\n",failures);return failures?1:0;
 }

@@ -65,6 +65,7 @@ Stage ff4_stage(const Ff4Receipts& scenario);
 using Ff5Receipts = std::array<std::optional<int>, 439>;
 // Paired seabed and surface tile on the navigable sea west of Moore.
 inline constexpr baked_route::Cell kFf5MooreSurfacing{1,26,116};
+inline constexpr int kFf5GalufSurface = 12, kFf5GalufSeabed = 18, kFf5GalufSubmarine = 8;
 inline constexpr baked_route::Cell kFf5TrenchDive{1,232,168};
 inline constexpr baked_route::Cell kFf5IstorySurfacing{1,57,66};
 inline constexpr auto kFf5RiftEntrance = static_cast<ObjectiveId>(static_cast<int>(ObjectiveId::Ff5Scenario) + 153);
