@@ -224,6 +224,35 @@ arrivals inside Quelb, Castle Bal, and Drakenvale, the Vehicle entry and
 directions, the cave crossing, boarding, and Dive. The receipt 118 regression
 passed 13 requests. Neither replay made owner-only calls from its worker.
 
+## Queued submarine autowalk handoffs
+
+December 7 owner report on the installed FFV submarine route (`d78bdce`).
+The earlier offline replay verified route geometry. This gameplay report
+covers dispatch and continuation at three native handoffs.
+
+1. **Walk-on boarding.** Autowalk did not board the surfaced submarine.
+   The log announced “board the Submarine North” at `369859.500` and
+   “On Submarine” at `369861.531`. Replay the final step from (125,154)
+   to (125,153) on map 12 and confirm that Autowalk itself produces the
+   mounted state before continuing.
+2. **Automatic Dive.** Autowalk announced “Autowalk stopped, dive here”
+   at `369863.750`. The installed route marks Dive as a manual boundary.
+   Verify the native Dive action and its safe automatic handoff, then
+   confirm that the party reaches map 18 aboard the same submarine.
+3. **Auto interact after entering Ghido's Cave.** Autowalk reached the
+   underwater entrance and the game loaded the submarine vestibule
+   (map 618). The mod announced “Interact: Scene trigger” at `369878.640`
+   and again at `369931.015`. The owner reports that Auto interact did
+   not activate the scene. Verify which contact produced that prompt and
+   exercise the actual forward Storyline handoff into map 369. Actor 63
+   in the vestibule sends the party back to the submarine. Confirm that
+   any automatic input is bound to the intended contact and that a
+   step-on entrance is crossed through movement.
+
+The installed game log records the arrivals and spoken prompts. Input
+delivery remains unverified. Keep the work queued until the owner resumes
+implementation.
+
 ## Queued destination-aware surfacing and landing
 
 December 7 owner request. When the party is already aboard, plan toward

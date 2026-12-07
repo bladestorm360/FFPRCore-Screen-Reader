@@ -4,6 +4,10 @@
 list route through Gil Cave to the actual boarding shore. The submerged
 cave route resumes after Dive. [Route evidence](docs/re/STORYLINE_AUDIT_20261203.md#galufs-world-submarine-return).
 
+**Queued December 7 submarine autowalk handoffs.** The owner reported
+failures at walk-on boarding, Dive, and Auto interact in Ghido's Cave.
+[Gameplay evidence and replay cases](docs/re/STORYLINE_AUDIT_20261203.md#queued-submarine-autowalk-handoffs).
+
 **Queued December 7 vehicle approach priority.** While aboard, plan
 surfacing and landing around the closest legal approach to the selected
 destination. Implementation is on hold.
