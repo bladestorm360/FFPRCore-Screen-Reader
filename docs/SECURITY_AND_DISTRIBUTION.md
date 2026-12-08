@@ -1,5 +1,24 @@
 # Build and distribution security
 
+## December 8 FFV Forest of Moore chests
+
+The [chest route fix](re/FF5_FOREST_OF_MOORE_20261105.md#december-8-chest-routes-through-the-trees)
+is installed in Steam FFV. Main source is `c52493e`. The delivery
+revision `8a9461b151ecc42e89222663b100825eee19eaf6` builds on the
+previous installation at `eb1c367`. The installed DLL SHA-256 is
+`6457db2c65a22633d9398c1282c94055167d4fbc93919aa199437f4992535cfc`.
+The previous revision and its receipts provide recovery.
+
+The focused build verified 79 embedded resources, passed 128 Forest
+of Moore route legs and the all-six Autowalk regressions, and resolved
+all 47 exports in the isolated loader. Defender definitions
+`1.463.660.0` found no threats in the exact 22 files and reported zero
+matching detection events. The separate exclusion query returned
+access denied. The installed hashes matched all 22 scanned files
+and the installer preserved 13 protected file states, including
+saves and settings. Receipts are in `build_check/ff5-moore-chests-20261208`.
+Gameplay confirmation is pending.
+
 ## December 8 FFV Moore submarine continuation
 
 The [Moore routing and Dive fixes](re/STORYLINE_AUDIT_20261203.md#december-8-ffv-moore-route-and-dive-continuation)

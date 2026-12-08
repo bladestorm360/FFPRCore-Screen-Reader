@@ -36,13 +36,17 @@ post-refuge pickup uses the same treasure flag. Chest routing treats
 the fire contact as impassable before the scene, so selecting a chest
 cannot step into the fire or change the reward. The route for the
 gated chest uses the standard story-gated label.
+Once the fire starts, the ordinary post-fire route can use the
+native rescue contact and its separate warning.
 
 The production fixture `ff5_forest_route_check` covers the entrance,
 the logged first-tree return at (35,30), the logged second-tree position
 at (53,26), the far-side landing, and the fire and post-refuge phases.
 It verifies native interaction approaches, the route through both
 passages, retained selections, and final facing. The Autowalk fixture
-covers retention when the player manually operates a tree.
+covers retention when the player manually operates a tree. The checks
+passed 409 assertions over 128 production route legs, plus the
+all-six Autowalk regressions.
 
 ## Fire and refuge arrivals
 
