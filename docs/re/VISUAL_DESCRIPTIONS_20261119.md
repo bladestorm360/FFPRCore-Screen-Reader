@@ -59,6 +59,21 @@ after the six-game Storyline audit.
 
 [Native fire scene and playable arrival](FF5_FOREST_OF_MOORE_20261105.md#fire-and-refuge-arrivals).
 
+## Queued December 8 FFV Guardian Tree boss scenes
+
+The owner reported missing visual descriptions in the Guardian Tree
+scenes before and after the boss fight. Replay the buildup through
+battle entry, then the victory sequence through the return of player
+control. Verify the visible character actions, effects and scene
+changes. Time each description to its animation start, including cues
+between dialogue windows and after the final line. Use the existing
+Visual descriptions setting. Keep this work after the six-game
+Storyline audit.
+
+The FFV log from session `463842218`, part 1, records the Guardian Tree
+dialogue around `465471.250`. Use it to locate the sequence and verify
+the animation cues against what the game displays.
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing

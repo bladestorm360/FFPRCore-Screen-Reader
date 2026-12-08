@@ -22,6 +22,12 @@ player control. Time each cue to its animation start. This follows
 the six-game Storyline audit.
 [Scene scope](docs/re/VISUAL_DESCRIPTIONS_20261119.md#queued-december-8-ffv-forest-of-moore-fire-scene).
 
+**Queued December 8 FFV Guardian Tree boss scenes.** Describe the
+animations before the battle and after victory through the return of
+player control. Time each cue to its animation start. This follows
+the six-game Storyline audit.
+[Scene scope](docs/re/VISUAL_DESCRIPTIONS_20261119.md#queued-december-8-ffv-guardian-tree-boss-scenes).
+
 **December 7–8 post-Ghido return.** The B5 Passage reaches the dry stairs.
 The route from B4 back to the submarine now accounts for the southwest
 passage resetting the stone. Follow the return guidance to place the
