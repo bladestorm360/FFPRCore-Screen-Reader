@@ -544,6 +544,24 @@ arrival through Krile's event. The bake comparison changes only the moat
 passage and its arrival. Existing map geometry, route links and Storyline
 objectives are preserved.
 
+### Castle Bal moat treasure
+
+The loose pickup is on the outer moat (map 167, actor 117). At
+`439937.046` the installed navigator listed it as not directly reachable
+from the courtyard. The route graph contained the return switch but had
+no crossing for the outward current.
+
+The native step event (actor 186, `sc_e_0233`) activates on the upper-layer
+pond tile (13,39) and finishes at (12,10) on the ground layer. The new
+ordinary travel link follows that current. It keeps the selected treasure
+through the same-map transition, then follows the moat to its examination
+tile. The pickup keeps its neutral label with spoilers off. Actor 185
+still takes Confirm for the separate return to the courtyard.
+
+Replay with `ff5_bal_return_check`. It covers the courtyard, the adjacent
+shop floor, the moat approach and return switch, and the earlier Storyline
+route through the switch to Krile.
+
 ## October24 explicit NPC story-name masking
 
 The user narrows the pathfinding-identification exception for reviewed identities

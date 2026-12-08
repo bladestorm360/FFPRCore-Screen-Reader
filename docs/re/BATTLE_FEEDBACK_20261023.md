@@ -1,5 +1,17 @@
 # Battle damage resources, Swap and condition feedback
 
+## Queued December 8 FFV Catch outcomes
+
+The player reports that a successful Beastmaster Catch gives no audible
+result. Whether failed attempts have a result announcement is unconfirmed.
+The installed FFV log records “Faris: Catch” at 440626.531, which announces
+the action. Check both outcomes against the native result presentation.
+
+Speak any native result text the game displays. If the outcome is visible
+only through animation or a sprite change, announce a short localized
+success or failure at that cue. Verify successful and failed attempts
+through the normal battle speech path, with one result per attempt.
+
 November3 [enemy Regen visibility correction](ENEMY_REGEN_VISIBILITY_20261103.md):
 raw condition Add/removal feedback is now party-only, except the independently
 approved enemy Critical opt-in. Actual visible enemy effects retain their own

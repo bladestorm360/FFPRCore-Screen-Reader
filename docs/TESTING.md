@@ -39,6 +39,11 @@ directions to the ordinary cave exit, then follow the route back to Bal.
 
 ## December 3 FFV Castle Bal moat
 
+From the courtyard, select the loose moat treasure and request directions.
+Expect the route to lead into the pond and say “Ride the current.” After
+the current carries the party out, request directions to the same treasure.
+Expect a route around the moat to the pickup.
+
 After the guard refuses Galuf and the party reaches the moat, request
 Storyline directions. Follow the directions to the north end of the moat
 and press Confirm when prompted to cross. Once the party is inside the

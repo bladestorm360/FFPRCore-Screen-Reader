@@ -2220,5 +2220,19 @@
     "arrival_cell": [8, 6, 1],
     "arrival_baked_cell": [8, 6, 1],
     "evidence": "The native Passage moves the controlled player out of the water to the dry side of B5. docs/re/STORYLINE_AUDIT_20261203.md"
+  },
+  {
+    "submap": "Map_20190",
+    "entity_id": 186,
+    "object_id": 186,
+    "destination_map": 167,
+    "original_point": 0,
+    "continuation": "sc_e_0233",
+    "continuation_sha256": "9ae521a2379a62ea1ac78b049373bead022f8ae79ba716b2612859005b420ea0",
+    "same_map": true,
+    "arrival_cell": [12, 10, 1],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "Stepping into the inner pond current carries the player to the ground layer of the outer moat. docs/MAP_LABELS.md#castle-bal-moat-treasure"
   }
 ]

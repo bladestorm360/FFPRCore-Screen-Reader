@@ -9,6 +9,98 @@ using namespace field;
 using namespace field::storyline;
 using exdeath_routes::check;
 
+void verify_moat_treasure()
+{
+    using baked_route::Cell;
+    using baked_nav::MapGoal;
+    constexpr Cell courtyard_entry{2,20,50}, pond{2,13,39}, moat{1,12,10};
+    constexpr Cell pickup{1,40,19}, approach{1,41,19}, bank{2,14,37};
+    const auto& castle = *baked::submap_by_map_id(167);
+    const auto& objects = baked::grids(castle).objects;
+    const auto treasure = std::find_if(objects.begin(), objects.end(), [](const auto& object) {
+        return object.type == baked::ObjType::TreasureBox && object.entity_id() == 117;
+    });
+    check(treasure != objects.end() && baked::pickup_treasure(*treasure) &&
+          Cell{treasure->layer,treasure->tx,treasure->ty} == pickup, "the listed treasure is the loose moat pickup");
+    if (treasure == objects.end()) return;
+    MapGoal goal;
+    goal.map_id = 167;
+    goal.cell = pickup;
+    goal.examine = true;
+    goal.entity_id = treasure->entity_id();
+    goal.raw_name = baked::object_identifier(*treasure);
+    goal.object_type = int(treasure->type);
+
+    auto state = exdeath_routes::flags(167, 0, 0);
+    state.current_area_id = 45;
+    for (const int receipt : {102, 118}) {
+        state.scenario.fill(0);
+        std::fill_n(state.scenario.begin(), receipt, 1);
+        state.current_map_id = 167;
+        for (const Cell start : {courtyard_entry, bank}) {
+            const auto outbound = exdeath_routes::route(167, start, state, goal, TargetKind::Interact);
+            const auto& path = outbound.path;
+            std::printf("Bal moat receipt %d, L%d (%d,%d): %ls %ls %ls\n", receipt, start.layer,
+                        start.x, start.y, path.error.c_str(), path.reason.c_str(), path.full_description.c_str());
+            check(path.success && path.next_map_id == 167 && !path.required_trap && !path.trap_repeat_blocked &&
+                  !path.walk_phases.empty(), "the courtyard route uses the same-map current");
+            if (!path.success || path.walk_phases.empty()) continue;
+            const auto& end = path.walk_phases.back();
+            const auto& crossing = outbound.pending.incoming_transition;
+            check(!end.cells.empty() && end.cells.back() == pond && !end.manual_after &&
+                  !end.arrival_interaction && end.action_after == L"Ride the current" &&
+                  crossing && crossing->entity_id == 186 && crossing->arrival == moat,
+                  "walk onto the native current, then resume at its ground-layer arrival");
+            if (!crossing) continue;
+
+            baked_nav::RouteSnapshot arrived(map_state::Resolver(state, fixture::records));
+            arrived.pending = outbound.pending;
+            {
+                baked_nav::SnapshotScope scope(arrived);
+                check(baked_nav::note_trap_start(167, pond), "the native script starts a same-map crossing");
+                baked_nav::record_map_arrival(167, moat);
+            }
+            check(arrived.pending.valid && !arrived.pending.incoming_transition &&
+                  arrived.pending.completed_transitions.size() == 1 && arrived.pending.goal.entity_id == 117,
+                  "the native arrival completes the crossing and retains the selected pickup");
+            const exdeath_routes::RouteObservations observations{{}, &arrived.pending, {}};
+            const auto outer = exdeath_routes::route(167, moat, state, arrived.pending.goal, arrived.pending.kind,
+                false, 1, {}, {}, {}, {}, 4, {}, observations);
+            check(outer.path.success && !outer.path.next_map_id && !outer.path.required_trap &&
+                  !outer.path.walk_phases.empty(), "the moat route reaches the pickup without returning to the pond");
+            if (!outer.path.success || outer.path.walk_phases.empty()) continue;
+            const auto& final = outer.path.walk_phases.back();
+            if (!final.cells.empty()) {
+                const auto& cell = final.cells.back();
+                std::printf("Bal moat pickup: L%d (%d,%d), direction %d\n",
+                            cell.layer, cell.x, cell.y, final.arrival_direction);
+            }
+            check(!final.cells.empty() && final.cells.back() == approach && final.arrival_direction == 3,
+                  "the pickup is examined from the open tile immediately east of it");
+        }
+    }
+
+    state.current_map_id = 168;
+    const auto shop = exdeath_routes::route(168, {1,13,16}, state, goal, TargetKind::Interact);
+    check(shop.path.success && shop.path.next_map_id == 167 && shop.pending.incoming_transition &&
+          shop.pending.incoming_transition->arrival == Cell{2,14,26},
+          "the adjacent shop floor routes through its ordinary courtyard exit");
+
+    state.current_map_id = 167;
+    state.treasure[49] = 1;
+    map_state::Resolver collected(state, fixture::records);
+    check(collected.treasure_opened(castle, *treasure) == true, "the native pickup flag marks the treasure collected");
+    MapGoal back;
+    back.map_id = 167;
+    back.cell = bank;
+    const auto inward = exdeath_routes::route(167, approach, state, back, TargetKind::GroundSpot);
+    check(inward.path.success && inward.path.next_map_id == 167 && !inward.path.walk_phases.empty() &&
+          inward.path.walk_phases.back().arrival_interaction &&
+          inward.path.walk_phases.back().arrival_interaction->entity_id == 185 &&
+          inward.pending.incoming_transition && inward.pending.incoming_transition->arrival == bank,
+          "after collecting the treasure the manual return switch reaches the inner bank");
+}
+
 void verify_moat_return()
 {
     Ff5Receipts receipts;
@@ -70,7 +162,10 @@ int main(int argc, char** argv)
         !json::parse(read("data/ff5/mapstate.json"), fixture::records)) return 2;
     fixture::game_id = game::Id::FF5;
     field::baked_nav::g_loaded = field::baked_nav::g_prepared = true;
-    std::thread worker(verify_moat_return);
+    std::thread worker([] {
+        verify_moat_treasure();
+        verify_moat_return();
+    });
     worker.join();
     std::printf("FFV Castle Bal: %d actual route legs, %d checks, %d failures\n",
                 exdeath_routes::legs, exdeath_routes::assertions, exdeath_routes::failures);

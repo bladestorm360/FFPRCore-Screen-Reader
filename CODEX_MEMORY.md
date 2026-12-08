@@ -41,6 +41,14 @@ the reachable `Book2`.
 `Frog`. The map art confirms the physical well at the interaction tile.
 [Logged case](docs/re/OBJECT_IDENTITIES.md#queued-december-8-ffv-quelb-well-label).
 
+**Queued December 8 FFV Catch outcomes.** Successful Catch lacks a spoken
+result. Check failed attempts too and speak the visible outcome for both.
+[Acceptance criteria](docs/re/BATTLE_FEEDBACK_20261023.md#queued-december-8-ffv-catch-outcomes).
+
+**December 8 Castle Bal moat treasure.** Route from the courtyard through
+the pond current, then follow the moat to the pickup. The return switch
+still leads back inside. [Route evidence](docs/MAP_LABELS.md#castle-bal-moat-treasure).
+
 **Queued December 7 submarine autowalk handoffs.** The owner reported
 failures at walk-on boarding, Dive, and Auto interact in Ghido's Cave.
 [Gameplay evidence and replay cases](docs/re/STORYLINE_AUDIT_20261203.md#queued-submarine-autowalk-handoffs).
