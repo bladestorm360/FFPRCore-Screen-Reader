@@ -45,6 +45,20 @@ identify the animation candidates. Verify what actually draws and time
 each description from its own animation onset, including actions between
 dialogue windows and after the last line.
 
+## Queued December 8 FFV Forest of Moore fire scene
+
+The owner reported missing visual descriptions during the fire scene.
+Replay the native `sc_e_0119` sequence from the fire trigger through
+the intervening cutscene and return of control in the burning forest.
+Verify the visible fire effects, character actions and scene changes.
+Give each distinct action or effect a concise description at its own
+animation start, including sequences between dialogue windows and
+after the last line. Use the existing Visual descriptions setting
+and cover all twelve languages when implemented. Keep this work
+after the six-game Storyline audit.
+
+[Native fire scene and playable arrival](FF5_FOREST_OF_MOORE_20261105.md#fire-and-refuge-arrivals).
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing
