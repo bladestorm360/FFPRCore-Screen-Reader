@@ -1,5 +1,24 @@
 # Build and distribution security
 
+## December 8 FFV submarine map links
+
+The [paired submarine routes](re/STORYLINE_AUDIT_20261203.md#december-8-ffv-submarine-map-links)
+are installed in Steam FFV. Main source is `65c0073`. The isolated
+delivery applies the fix to the prior installed `6ccb241`, at revision
+`2407010085317253c7f287d4a85217b94ce23a70`. The installed DLL SHA-256 is
+`83134eb83ce68ac68313edfa015f6f4c9d60823a778e226bf1925f3c04945568`.
+Recovery uses the source and receipts for `6ccb241`.
+
+The build passed the paired-world replay, six FFV underwater entrance
+checks, the FFIII world journey regression, and the 143 Storyline legs
+around Ghido. It verified 79 embedded resources and all 47 proxy exports.
+Defender definitions `1.463.660.0` reported no threats across the exact
+22 files, with zero matching detection events. The separate exclusion
+query returned access denied. The guarded install matched every payload
+file and preserved 13 protected file states, including saves and settings.
+Receipts are in `build_check/ff5-submarine-links-20261208`. Gameplay
+confirmation is pending.
+
 ## December 8 FFV stone chamber return
 
 The [Ghido route fix](re/STORYLINE_AUDIT_20261203.md#december-8-stone-chamber-return)
