@@ -561,6 +561,11 @@ still takes Confirm for the separate return to the courtyard.
 Replay with `ff5_bal_return_check`. It covers the courtyard, the adjacent
 shop floor, the moat approach and return switch, and the earlier Storyline
 route through the switch to Krile.
+The prior bake returned “No path found” from the logged courtyard entrance
+in both tested story states. The installed bake passed 15 route legs and
+41 checks. On arrival in the outer moat the replay retained the selected
+pickup, reached (41,19), and faced west. Comparing all 655 FFV submaps
+found only the new outward crossing and its arrival.
 
 ## October24 explicit NPC story-name masking
 

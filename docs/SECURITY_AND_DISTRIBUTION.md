@@ -1,5 +1,24 @@
 # Build and distribution security
 
+## December 8 FFV Castle Bal moat treasure
+
+The [moat treasure route](MAP_LABELS.md#castle-bal-moat-treasure) is
+installed in Steam FFV. Main source is `4a116a1`. The delivery applies that
+map change to the prior installed `2407010` at revision
+`bc1cd1416158c1fe749444947fc3016a52bb05da`. The installed DLL SHA-256 is
+`047ba3ab7b57cff1544ec38b7d78efb6a0ded32aa141075667b1585d338e0826`.
+Recovery uses the source and receipts for `2407010`.
+
+The focused build verified 79 embedded resources. Only the FFV map bake
+differs from the prior installation. The isolated loader resolved all 47
+proxy exports. Defender definitions `1.463.660.0` reported no threats
+across the exact 22 files and zero matching detection events. The
+separate exclusion query returned access denied. The guarded install
+matched all 22 hashes and preserved 13 protected file states, including
+saves and settings. Receipts are in
+`build_check/ff5-bal-moat-treasure-20261208`. Gameplay confirmation is
+pending.
+
 ## December 8 FFV submarine map links
 
 The [paired submarine routes](re/STORYLINE_AUDIT_20261203.md#december-8-ffv-submarine-map-links)

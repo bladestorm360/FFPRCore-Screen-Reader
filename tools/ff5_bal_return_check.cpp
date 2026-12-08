@@ -63,9 +63,7 @@ void verify_moat_treasure()
             check(arrived.pending.valid && !arrived.pending.incoming_transition &&
                   arrived.pending.completed_transitions.size() == 1 && arrived.pending.goal.entity_id == 117,
                   "the native arrival completes the crossing and retains the selected pickup");
-            const exdeath_routes::RouteObservations observations{{}, &arrived.pending, {}};
-            const auto outer = exdeath_routes::route(167, moat, state, arrived.pending.goal, arrived.pending.kind,
-                false, 1, {}, {}, {}, {}, 4, {}, observations);
+            const auto outer = exdeath_routes::route(167, moat, state, arrived.pending.goal, arrived.pending.kind);
             check(outer.path.success && !outer.path.next_map_id && !outer.path.required_trap &&
                   !outer.path.walk_phases.empty(), "the moat route reaches the pickup without returning to the pond");
             if (!outer.path.success || outer.path.walk_phases.empty()) continue;
