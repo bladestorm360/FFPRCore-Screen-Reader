@@ -8,6 +8,24 @@ and native interaction contracts. Gameplay activation and physical speech remain
 separate player checks.
 [Status and remaining gameplay checks](../FIXES_2026_10_22.md).
 
+## Queued December 8 FFV Quelb well label
+
+The Objects list calls the well in Quelb “Frog”. Installed log session
+`439123046`, part 0, records that label at `439654.765` and again at
+`439658.468`. The latter readout places the party one step north of
+the well. The route reaches the interaction stance at (21,36).
+
+Quelb map 161 (`Map_20180`), actor 86 at layer 1, (21,37), owns the
+interaction through `sc_e_0498`. The actor has asset ID 0. The visible
+well is part of the map art. Inspecting tile (21,37) in the retained
+render `../tools/map_descriptions_20261201/ff5-art/161.png` shows the
+stone opening and the bucket assembly above it. The current event
+label for this actor is `Frog`.
+
+For the later fix, give this exact object the localized label `Well`
+in browsing and arrival prompts. Preserve the existing interaction
+stance and confirm that examining the well starts its native scene.
+
 ## Queued December 8 FFV Surgate King's Chamber book
 
 The owner reports that `Book1` and `Book2` in the Objects list refer to

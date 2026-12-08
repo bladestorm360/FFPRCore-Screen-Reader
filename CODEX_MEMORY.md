@@ -37,6 +37,10 @@ reports a duplicate `Book1` with navigation data unavailable beside
 the reachable `Book2`.
 [Logged case](docs/re/OBJECT_IDENTITIES.md#queued-december-8-ffv-surgate-kings-chamber-book).
 
+**Queued December 8 Quelb well label.** The Objects list calls the well
+`Frog`. The map art confirms the physical well at the interaction tile.
+[Logged case](docs/re/OBJECT_IDENTITIES.md#queued-december-8-ffv-quelb-well-label).
+
 **Queued December 7 submarine autowalk handoffs.** The owner reported
 failures at walk-on boarding, Dive, and Auto interact in Ghido's Cave.
 [Gameplay evidence and replay cases](docs/re/STORYLINE_AUDIT_20261203.md#queued-submarine-autowalk-handoffs).
