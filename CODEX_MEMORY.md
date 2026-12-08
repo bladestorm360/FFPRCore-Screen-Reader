@@ -46,6 +46,11 @@ the reachable `Book2`.
 `Frog`. The map art confirms the physical well at the interaction tile.
 [Logged case](docs/re/OBJECT_IDENTITIES.md#queued-december-8-ffv-quelb-well-label).
 
+**Queued December 8 FFV Moore shop chests.** Remove the two placeholder
+chests from the local and cross-floor treasure lists. Verify the real town
+treasure remains reachable.
+[Exact entries](docs/re/OBJECT_IDENTITIES.md#queued-december-8-ffv-moore-item-shop-chest-entries).
+
 **Queued December 8 FFV Catch outcomes.** Successful Catch lacks a spoken
 result. Check failed attempts too and speak the visible outcome for both.
 [Acceptance criteria](docs/re/BATTLE_FEEDBACK_20261023.md#queued-december-8-ffv-catch-outcomes).

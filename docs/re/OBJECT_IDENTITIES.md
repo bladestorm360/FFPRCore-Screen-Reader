@@ -40,6 +40,23 @@ interaction. Expose one reachable entry for this book in the chamber.
 Replay the same starting position and check the chamber both locally
 and in the wider castle inventory.
 
+## Queued December 8 FFV Moore item shop chest entries
+
+Remove the two placeholder chests from the mod's treasure list in Moore
+Item Shop, map 150 (`Map_20161_3`). Match actor 5 at ground-layer (6,7)
+and actor 6 at ground-layer (9,7). Installed FFV log session `446497093`,
+part 0, lists both as opened and unreachable from town and from inside the
+shop. See `446663.859`, `446664.296`, `446821.953`, and `446823.531`.
+
+The reachable counter tiles serve the two shopkeepers. The shopkeepers
+occupy the only open tiles beside the chest records, and the floor has
+no hidden approach or unlock event. Both records reuse earlier treasure
+flags.
+
+Verify the two entries are absent when browsing inside the shop and from
+Moore's wider map. The real town treasure on map 147, actor 38, must
+remain discoverable and reachable.
+
 ## Gate and evidence rules
 
 The reported screenshot is FF2's green barred doorway. The user's interaction text
