@@ -3891,6 +3891,20 @@
     "th": "วางหินในหีบทางตะวันตกเฉียงใต้แล้วเลือกใช่",
     "pt": "Coloque a pedra no baú a sudoeste e escolha Sim."
   },
+  "Place the stone in the center chest and choose Yes.": {
+    "en": "Place the stone in the center chest and choose Yes.",
+    "ja": "中央の宝箱に石を入れ、「はい」を選んでください。",
+    "fr": "Placez la pierre dans le coffre du milieu et choisissez Oui.",
+    "it": "Metti la pietra nel forziere centrale e scegli Sì.",
+    "de": "Lege den Stein in die mittlere Truhe und wähle Ja.",
+    "es": "Pon la piedra en el cofre del centro y elige Sí.",
+    "ko": "가운데 상자에 돌을 넣고 예를 선택하세요.",
+    "zht": "將石頭放入中央的寶箱，並選擇「是」。",
+    "zhc": "将石头放入中央的宝箱，并选择“是”。",
+    "ru": "Положите камень в центральный сундук и выберите «Да».",
+    "th": "วางหินในหีบตรงกลางแล้วเลือกใช่",
+    "pt": "Coloque a pedra no baú central e escolha Sim."
+  },
   "Return to the chest room.": {
     "en": "Return to the chest room.",
     "ja": "宝箱の部屋に戻ってください。",

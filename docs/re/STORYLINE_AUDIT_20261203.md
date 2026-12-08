@@ -271,6 +271,34 @@ starts and the existing Moore cases. The receipt-117 regression passed
 pathfinder and model the verified native transitions offline. Gameplay
 confirmation is pending.
 
+### December 8 stone chamber return
+
+The owner reloaded a B4 quicksave. Installed log session `435410687`,
+part 0, shows the party at (6,22) on map 373. At `435541.796` the gated
+route proof found a route only with gates removed. Storyline said “No
+path to the next step” and browsing the submarine exit and beds said
+“Story gated”. The cave genuinely has a closed door, with a reachable
+stone operation that opens it.
+
+The southwest B2 passage (map 370 actor 29) enters the chest chamber at
+(11,6) and runs `sc_e_0252_9`. The native arrival puts the stone in the
+southwest chest and closes the center door. The December 7 replay
+carried the center-open state through this transfer and missed the reset.
+The new replay applies both verified B2 passage resets before planning
+from their destinations. It reproduces the B4 failure with the southwest
+layout as well as the later failure reached from the pool. The replay
+uses the logged quicksave position and the native puzzle script outcomes.
+
+For exits toward the submarine after Ghido, Storyline and target
+directions use the actual route to the stone chamber when the door
+blocks the ordinary route. Inside, they give directions to the chest
+holding the stone, then to the center chest once the party carries it.
+The player confirms the native choices. The planner reads the resulting
+state before routing through the opened center door. These steps also
+apply to the browsing reachability readout. The approach runs on the
+existing route worker using copied state and performs no native work.
+The return uses the existing baked map geometry.
+
 ## Queued submarine autowalk handoffs
 
 December 7 owner report on the installed FFV submarine route (`d78bdce`).

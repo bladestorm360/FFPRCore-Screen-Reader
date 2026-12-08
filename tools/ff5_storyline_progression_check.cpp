@@ -208,6 +208,7 @@ bool walk_story(const Journey& journey)
     if (journey.companion_guide) return ff5_local_guide(start_stage.objective->id, journey.start.map);
     Arrival origin = journey.start;
     std::optional<baked_route::Cell> fleet_patrol;
+    bool changed_ghido_stone = false;
     std::set<std::tuple<int, int, int, int, int>> seen;
     for (int leg = 0; leg < 48; ++leg) {
         if (!seen.emplace(origin.map, origin.cell.layer, origin.cell.x, origin.cell.y, origin.vehicle).second) return false;
@@ -256,7 +257,8 @@ bool walk_story(const Journey& journey)
         }
         if (!path.next_map_id) {
             const auto& last = path.walk_phases.back();
-            if (result.goal.map_id != origin.map || last.cells.empty()) return false;
+            const bool stone_prerequisite = journey.receipt == 118 && origin.map == 371;
+            if (last.cells.empty() || (!stone_prerequisite && result.goal.map_id != origin.map)) return false;
             const auto end = last.cells.back();
             const auto target = result.goal.cell;
             const int interaction = last.arrival_interaction ? last.arrival_interaction->entity_id : -1;
@@ -296,6 +298,29 @@ bool walk_story(const Journey& journey)
                 origin = {374, {1,8,12}};
                 continue;
             }
+            if (stone_prerequisite) {
+                if (!last.manual_after || !last.arrival_interaction || last.arrival_direction < 0) return false;
+                const auto& chest = *last.arrival_interaction;
+                if (end.layer != chest.cell.layer || std::abs(end.x - chest.cell.x) +
+                    std::abs(end.y - chest.cell.y) != 1) return false;
+                if (receipts[179] == 1) {
+                    if (interaction != 28) return false;
+                    receipts[176] = receipts[179] = 0;
+                } else {
+                    constexpr std::array chest_ids{30, 29, 28, 31, 32};
+                    const auto occupied = std::find(chest_ids.begin(), chest_ids.end(), interaction);
+                    if (occupied == chest_ids.end() || interaction == 28) return false;
+                    const auto flag = 174 + std::distance(chest_ids.begin(), occupied);
+                    if (receipts[flag] != 1) return false;
+                    receipts[flag] = 0;
+                    receipts[179] = 1;
+                }
+                // The Yes branch changes the stone and door collision in place.
+                origin.cell = end;
+                changed_ghido_stone = true;
+                seen.clear();
+                continue;
+            }
             if (journey.receipt == 118 && origin.map == 618) {
                 return result.goal.entity_id == 63 && interaction == 63 && target == baked_route::Cell{1,7,10} &&
                        end == baked_route::Cell{1,7,9};
@@ -326,6 +351,14 @@ bool walk_story(const Journey& journey)
                 next->entity_id != 6 || next->arrival != baked_route::Cell{1,8,6} || last.cells.empty() ||
                 last.cells.back() != baked_route::Cell{1,8,9}) return false;
         }
+        if (journey.receipt == 118 && origin.map == 370 && next->destination == 371) {
+            // Both step-on return passages reset the stone before the next plan.
+            if (next->entity_id != 29 && next->entity_id != 30) return false;
+            std::fill_n(receipts.begin() + 174, 6, 0);
+            if (next->entity_id == 29) receipts[176] = receipts[177] = 1;
+        }
+        if (journey.receipt == 118 && origin.map == 371 && next->destination == 370 &&
+            changed_ghido_stone && (next->entity_id != 1 || next->arrival != baked_route::Cell{0,19,18})) return false;
         if (journey.receipt == 117 && result.goal.transportation_id == kFf5GalufSubmarine) {
             if (path.required_trap || !result.pending.incoming_transition) return false;
             if (origin.map == 161 && next->destination == kFf5GalufSurface &&
@@ -664,8 +697,59 @@ void audit_galuf_submarine_return()
     check(walk_story({117, {330, {1,11,38}}, boat}), "Storyline leaves Drakenvale to reach the submarine");
 }
 
+void audit_ghido_submarine_browse()
+{
+    Ff5Receipts receipts;
+    receipts.fill(0);
+    std::fill_n(receipts.begin(), 118, 1);
+    receipts[176] = receipts[177] = receipts[294] = 1;
+    const Journey journey{118, {373, {0,6,22}}};
+    for (const auto& target : {std::pair{618, baked_route::Cell{1,7,10}},
+                              std::pair{618, baked_route::Cell{1,9,12}},
+                              std::pair{619, baked_route::Cell{1,6,7}},
+                              std::pair{619, baked_route::Cell{1,6,10}},
+                              std::pair{619, baked_route::Cell{1,8,7}},
+                              std::pair{619, baked_route::Cell{1,8,10}}}) {
+        baked_nav::MapGoal goal;
+        goal.map_id = target.first;
+        goal.cell = target.second;
+        goal.examine = target.second != baked_route::Cell{1,9,12};
+        const auto kind = goal.examine ? TargetKind::Interact : TargetKind::Transition;
+        baked_nav::BrowseRoute browse;
+        const auto route = follow_leg(journey, journey.start, receipts, {{goal, kind, {}}}, {}, &browse);
+        check(browse.via_map_id == 372 && browse.reason.empty() && route.path.success &&
+              route.pending.goal.map_id == goal.map_id && route.pending.goal.cell == goal.cell,
+              "submarine browsing and directions preserve the destination across the stone prerequisite");
+        const Arrival stone_room{371, {0,11,6}};
+        const auto chest = follow_leg(journey, stone_room, receipts, {{goal, kind, {}}}, {}, &browse);
+        check(chest.path.success && !browse.direct && browse.reason.find(L"Take the stone") != std::wstring::npos,
+              "submarine browsing explains the reachable stone operation");
+        auto centered = receipts;
+        centered[176] = centered[177] = 0;
+        Arrival origin{371, {0,9,12}};
+        bool reached = false;
+        for (int leg = 0; leg < 6; ++leg) {
+            const auto approach = follow_leg(journey, origin, centered, {{goal, kind, {}}});
+            if (!approach.path.success || approach.path.walk_phases.empty()) break;
+            if (approach.path.next_map_id == 0) {
+                const auto& last = approach.path.walk_phases.back();
+                if (origin.map != goal.map_id || last.cells.empty()) break;
+                const auto end = last.cells.back();
+                reached = goal.examine ? end.layer == goal.cell.layer && last.arrival_direction >= 0 &&
+                    std::abs(end.x - goal.cell.x) + std::abs(end.y - goal.cell.y) == 1 : end == goal.cell;
+                break;
+            }
+            const auto& next = approach.pending.incoming_transition;
+            if (!next || (origin.map == 371 && (next->entity_id != 1 || next->destination != 370))) break;
+            origin = {next->destination, next->arrival};
+        }
+        check(reached, "centering the stone opens the route through the actual submarine contact");
+    }
+}
+
 void audit_following_bal(int receipt)
 {
+    if (receipt == 0 || receipt == 118) audit_ghido_submarine_browse();
     if (receipt == 0) audit_surgate_contacts();
     if (receipt == 0 || receipt == 117) audit_galuf_submarine_return();
     if (receipt == 0 || receipt == 116) {
@@ -725,6 +809,9 @@ void audit_following_bal(int receipt)
         {118, {375, {1,13,16}}, Arrival{12, {1,173,159}, 4}, {294,997,998}}, // Ghido gives the Guardian Branch
         {118, {374, {1,8,12}}, {}, {294,997,998}}, // observed wet-side arrival after the return pool
         {118, {374, {1,8,5}}, {}, {294,997,998}}, // already ashore near the B4 stairs
+        {118, {373, {0,6,22}}, {}, {176,177,294}}, // logged B4 quicksave position, southwest puzzle layout
+        {118, {371, {0,11,6}}, {}, {176,177,294}}, // the return entrance resets to southwest
+        {118, {371, {0,9,12}}, {}, {176,179,294}}, // holding the stone beside the center chest
         {118, {618, {1,7,6}}, {}, {294,997,998}}, // return to the submarine
         {118, {18, {1,112,102}, 8}, {}, {294,997,998}}, // Ghido's scripted submarine exit
         {118, {12, kFf5MooreSurfacing, 8}, {}, {294,997,998}}, // same-position surface continuation

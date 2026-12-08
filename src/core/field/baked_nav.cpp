@@ -5146,6 +5146,7 @@ struct Planned {
 #include "jachol_return.inl"
 #include "library_passages.inl"
 #include "ff5_galuf_submarine.inl"
+#include "ghido_return.inl"
 void annotate_selected_interaction(const RouteSnapshot& snapshot, PathInfo& path)
 {
     const auto& goal = snapshot.goal;
@@ -5362,6 +5363,7 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     prepare_pirate_cave_prefix(snapshot,result.path);
     prepare_ronka_switch_prefix(snapshot, result.path);
     prepare_fire_ship_prefix(snapshot, result.path);
+    prepare_ghido_return(snapshot, result.path);
     if(snapshot.map_id==1) jachol_return::prepare(snapshot, result.path);
     if (snapshot.map_id == snapshot.goal.map_id && (!result.path.success || result.path.event_on_route))
         prepare_library_passage(snapshot, result.path);

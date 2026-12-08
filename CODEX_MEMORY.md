@@ -16,9 +16,10 @@ climb, and first audience through the Guardian Branch and restored
 control. Time each description to its animation start.
 [Scene scope and native cues](docs/re/VISUAL_DESCRIPTIONS_20261119.md#queued-december-7-ffv-ghido-scene).
 
-**December 7 post-Ghido Storyline return.** The B5 route starts at the
-actual wet-side landing and crosses the Passage to the B4 stairs.
-The production replay reaches the submarine return interaction.
+**December 7–8 post-Ghido return.** The B5 Passage reaches the dry stairs.
+The route from B4 back to the submarine now accounts for the southwest
+passage resetting the stone. Follow the return guidance to place the
+stone in the center chest and open the way out.
 [Route evidence](docs/re/STORYLINE_AUDIT_20261203.md#post-ghido-storyline-return).
 
 **December 7 Galuf's World submarine return.** Storyline and the vehicle
