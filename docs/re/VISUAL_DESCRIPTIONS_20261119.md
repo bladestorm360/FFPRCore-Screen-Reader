@@ -84,8 +84,10 @@ the animation cues against what the game displays.
 ### Queued FFV aftermath of Galuf's fight with Exdeath
 
 Replay the field scene from the end of Galuf's fight with Exdeath
-through the return of player control. Track what happens to Galuf,
-Krile and the other party members throughout. Describe the missing
+through the brief return of player control. Then speak to Krile and
+follow the next scene all the way through the next return of control.
+Track what happens to Galuf, Krile and the other party members
+throughout both scenes. Describe the missing
 visible actions and effects at their animation starts, including
 actions between dialogue and after the last line. Keep this work
 after the six-game Storyline audit.
@@ -96,6 +98,9 @@ visible action during the replay. FFV log session `463842218`, part 1,
 records the end of the battle at `466017.312`, the return to Guardian
 Tree Interior at `466019.562`, and the existing cue for Galuf,
 the party gathering, and Krile's reaction at `466051.812`.
+The same log records the interaction with Krile at `466147.953`
+and the next scene's dialogue from `466157.375`. Verify the actions and
+effects around her and the party during this separate scene.
 
 ## December 4 FFV fleet post-battle animations
 
