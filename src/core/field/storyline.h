@@ -7,6 +7,10 @@
 #include <string_view>
 
 namespace field::storyline {
+// Native tree-opening receipts shared by Storyline and forest chest routing.
+inline constexpr int kForestFirstTreeOpened = 256 + 181;
+inline constexpr int kForestSecondTreeOpened = 256 + 182;
+
 // Persistent native receipts for the opening FF1 quests. The route origin is
 // unnecessary until planning movement to the selected objective's contacts.
 struct CorneliaProgress {

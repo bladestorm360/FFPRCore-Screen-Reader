@@ -328,14 +328,18 @@ void retry_obstacle(std::wstring instruction={})
     if(!instruction.empty())g_wait_instruction=std::move(instruction);
 }
 
-void finish_arrival(Result result, std::wstring instruction, bool faced)
+void finish_arrival(Result result, std::wstring instruction, bool faced, bool prerequisite = false)
 {
     // Dive and Surface stop movement for the native command. The paired
     // world arrival still needs the route's target and planned crossing.
     const auto pair = game::is(game::Id::FF5) ? field::ff5_submarine_pair(g_map) : field::SubmersibleMaps{};
     const bool depth_change = result == Result::Action && g_has_goal && g_keep_destination &&
         pair.surface && g_next_map == (g_map == pair.surface ? pair.seabed : pair.surface);
-    stop_walk(false, depth_change);
+    // A manually operated forest tree must keep the selected chest available
+    // for the next directions or Autowalk request.
+    const bool forest_tree = prerequisite && g_has_goal && g_keep_destination &&
+        game::is(game::Id::FF5) && (g_map == 377 || g_map == 379);
+    stop_walk(false, depth_change || forest_tree);
     if (result == Result::Action) ffpr::say(T(L"Autowalk stopped") + L", " + instruction);
     else ffpr::say(T(L"Arrived") + (faced || instruction.empty() ? L"" : L", " + instruction), false);
 }
@@ -343,18 +347,18 @@ void finish_arrival(Result result, std::wstring instruction, bool faced)
 void begin_interaction_arrival(const Step& step, void* player, const Cell& at)
 {
     g_interaction_approach.reset();
+    const auto& target = *step.interaction;
     const bool faced = step.face_direction >= 0 && field::face_player(player, step.face_direction);
     if (!faced || !ui::prefs::auto_interact_enabled() ||
         (!g_interact_hooked && !field::autowalk_uses_key_confirm(field::player_controller()))) {
-        finish_arrival(step.result, step.instruction, faced);
+        finish_arrival(step.result, step.instruction, faced, target.continue_route);
         return;
     }
-    const auto& target = *step.interaction;
     if (target.continue_route && g_last_prerequisite &&
         target.entity_id == g_last_prerequisite->target.entity_id &&
         target.object_type == g_last_prerequisite->target.object_type &&
         target.cell == g_last_prerequisite->target.cell && step.face_direction == g_last_prerequisite->direction) {
-        finish_arrival(step.result, step.instruction, true);
+        finish_arrival(step.result, step.instruction, true, target.continue_route);
         return;
     }
     const bool selected_here = !target.continue_route && g_has_goal &&
@@ -375,7 +379,7 @@ void check_interaction_arrival()
         ref::call<bool>(mIsMoving, player) || !field::baked_nav::player_cell(map, player, at) ||
         !(at == arrival.standing_cell)) { cancel(); return; }
     if (!ui::prefs::auto_interact_enabled() || frame::now() >= arrival.deadline) {
-        finish_arrival(arrival.result, arrival.instruction, true);
+        finish_arrival(arrival.result, arrival.instruction, true, arrival.target.continue_route);
         return;
     }
     auto* controller = field::player_controller();
@@ -412,7 +416,7 @@ void check_interaction_arrival()
     const bool dispatched = field::confirm_autowalk_interaction(map, controller, player, action.direction,
         action.target, action.identity, candidate);
     if (!dispatched && generation == g_walk_generation && context_ok())
-        finish_arrival(action.result, std::move(action.instruction), true);
+        finish_arrival(action.result, std::move(action.instruction), true, action.target.continue_route);
 }
 
 void d_search_interactions(void* observer, const void* mi)

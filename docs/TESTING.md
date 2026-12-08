@@ -1,5 +1,15 @@
 # Playability and natural-play confirmation records
 
+## December 8 FFV Forest of Moore chests
+
+Before the fire, select a chest beyond either closed tree. Directions
+lead to the next reachable tree or passage and keep that chest
+selected. With Auto interact off, examine the tree when Autowalk
+stops, then request directions again without cycling treasures. After
+the second passage, each of the four reachable far-side chests has a
+walk ending next to it. The gated chest says “Story gated.” A chest
+route never walks onto the fire scene before it starts.
+
 ## December 8 FFV submarine to Moore
 
 From the submarine, select Forest of Moore or Moore village. Follow the

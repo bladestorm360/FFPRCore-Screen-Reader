@@ -37,8 +37,9 @@ uses its active front entrance. Dive and Surface keep the selected
 destination when Autowalk stops for the native command.
 [Logged cases](docs/re/STORYLINE_AUDIT_20261203.md#december-8-ffv-moore-route-and-dive-continuation).
 
-**Queued December 8 FFV Forest of Moore chests.** Route each chest
-through the required tree interaction and preserve the selection.
+**December 8 FFV Forest of Moore chests.** Route the nine pre-fire
+pickups through the required tree passages and keep the selected chest.
+The northern pickup remains story-gated until the fire starts.
 [Chest route evidence](docs/re/FF5_FOREST_OF_MOORE_20261105.md#december-8-chest-routes-through-the-trees).
 
 **Queued December 8 Surgate King's Chamber book.** The Objects list

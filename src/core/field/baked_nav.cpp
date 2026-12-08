@@ -537,6 +537,8 @@ struct RouteSnapshot {
     bool auto_readout = false;
     bool vehicle_shortcuts = false;
     bool projected_origin = false; // worker-only future arrival; no live actor inventory exists there
+    bool protect_forest_chests = false; // private to a chest or its prerequisite route
+    bool forest_first_passage_closed = false;
     std::shared_ptr<std::atomic<uint64_t>> epoch;
     uint64_t generation = 0;
     std::function<bool()> cancelled;
@@ -2589,6 +2591,18 @@ static void protect_ronka_treasures(baked_route::Request& request, const MapGoal
         request.blocked.push_back(ronka_routes::kCrystalContact);
 }
 
+static void protect_forest_treasures(baked_route::Request& request)
+{
+    // The fire changes the available treasure. Even a speculative gate-free
+    // proof or a baked scene transfer must leave that decision to the player.
+    const int map = request.submap->first_map_id;
+    if (!g_route_snapshot) return;
+    if (g_route_snapshot->protect_forest_chests && (map == 377 || map == 381))
+        request.blocked.push_back({1,37,13});
+    if (g_route_snapshot->forest_first_passage_closed && map == 377)
+        request.blocked.push_back({1,33,33});
+}
+
 CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool with_gates, bool allow_traps, bool with_npcs, bool with_remote_npcs,
     const std::vector<const baked::Object*>* world_targets, std::vector<int>* distances,const baked_route::Reach* current_world_reach,
     bool to_world_departure)
@@ -2744,6 +2758,7 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
                 apply_origin(req);
             } else map_state::add_obstacles(state, *sm, req, with_gates, false, with_remote_npcs);
             protect_ronka_treasures(req, goal);
+            protect_forest_treasures(req);
             // Keep destinations behind a visible event available; warn on the actual leg.
             req.ignore_hazards = !strict;
             req.avoid_automatic = strict;
@@ -2880,6 +2895,10 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
                 }
             }
             for (const Edge& e : edges_of(g, sm == here ? planning_map_id() : sm->first_map_id)) {
+                // A player already on the contact can have flood distance
+                // zero even when entering it is blocked. Exclude the scene edge too.
+                if (g_route_snapshot && g_route_snapshot->protect_forest_chests && sm->first_map_id == 377 &&
+                    e.object->entity_id() == 41 && e.object->tx == 37 && e.object->ty == 13) continue;
                 if (e.dest_map_id == ronka_routes::kCrystalChamber &&
                     ronka_routes::crystal_floor(sm->first_map_id) && !crystal_contact && game::is(game::Id::FF5)) continue;
                 // From the entry ledge, the scripted fall reaches the lower
@@ -3006,6 +3025,7 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
             }
             apply_origin(req);
             protect_ronka_treasures(req, goal);
+            protect_forest_treasures(req);
             req.allow_trap_goal = std::any_of(gh.objects.begin(), gh.objects.end(), [&](const auto& object) {
                 return baked::is_trap(object) && object.contains(goal.cell.x, goal.cell.y);
             });
@@ -3058,6 +3078,7 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
                 req.goals.push_back(Cell{here->world ? start.layer : o.layer, x, y});
         apply_origin(req);
         protect_ronka_treasures(req, goal);
+        protect_forest_treasures(req);
         req.allow_trap_goal = out.trap_leg||baked::world_exit(o);
         baked_route::Route route = baked_route::find(req);
         if ((stair_chest && here->first_map_id == 20 && o.entity_id() == 3 && hop.via_dest == 17 &&
@@ -3503,6 +3524,7 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
         const Blockers live = live_blockers(*sm, g, req.goals);
         req.blocked = live.hard();
         protect_ronka_treasures(req, destination);
+        protect_forest_treasures(req);
         live.apply_transport(req);
         req.directional = live.directional;
         req.live_hazards = true;
@@ -5206,6 +5228,8 @@ void annotate_selected_interaction(const RouteSnapshot& snapshot, PathInfo& path
     }
 }
 
+#include "forest_chest_routes.inl"
+
 Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     const double compute_started = frame::now();
     snapshot.flight_to_landing.reset();
@@ -5370,7 +5394,8 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     else if (prepare_ronka_switch_prefix(snapshot, result.path, true)) {
         // Both confirmed doors are closed. Follow the reachable switch.
     }
-    else if (!plan_ff5_moore_entrance(snapshot, result.path) &&
+    else if (!plan_forest_chest(snapshot, result.path) &&
+             !plan_ff5_moore_entrance(snapshot, result.path) &&
              !route_to_goal(nullptr, nullptr, snapshot.goal, snapshot.kind, snapshot.name, result.path)) {
         result.path.reason = result.path.error = T(L"Navigation map data unavailable");
     }

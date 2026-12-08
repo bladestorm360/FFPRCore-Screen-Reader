@@ -1424,6 +1424,26 @@ int main(){
         expect(a::stop_requested() && fixture::cleaned == cleared + 1,
                "explicit cancellation still clears the submarine route");
     }
+    fixture::map_id = 377;
+    fixture::cell = {1,33,32};
+    fixture::vehicle = {true,1,1,L""};
+    fixture::auto_interact = false;
+    const field::baked_nav::MapGoal chest{381,{1,44,30},true,{},0,19};
+    a::Phase tree;
+    tree.cells = {fixture::cell};
+    tree.manual_after = true;
+    tree.arrival_direction = 0;
+    tree.action_after = L"Interact: Tree";
+    tree.field_action_script = L"sc_e_0260";
+    tree.arrival_interaction = field::route_progress::InteractionTarget{{1,33,31},60,5,true};
+    field::PathInfo forest;
+    forest.success = true;
+    forest.walk_phases = {tree};
+    a::start(forest,&chest,field::TargetKind::Interact);
+    const int cleared = fixture::cleaned;
+    a::d_InputAxis(nullptr,nullptr);
+    expect(!a::active() && fixture::cleaned == cleared && fixture::spoken.back() == L"Autowalk stopped, Interact: Tree",
+        "a manual Forest of Moore tree stop retains the chest destination");
     fixture::map_id = 1;
  }
  {

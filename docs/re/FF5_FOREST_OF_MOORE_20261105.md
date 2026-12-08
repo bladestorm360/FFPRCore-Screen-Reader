@@ -1,6 +1,6 @@
 # Forest of Moore routes
 
-## Queued December 8 chest routes through the trees
+## December 8 chest routes through the trees
 
 Installed FFV log session `446497093`, part 5, shows failed routes from
 (35,30) on map 377 to five chest rows at `452766.343` through
@@ -9,26 +9,40 @@ separate walkable section reached via the second passage. Maps 377 and
 381 contain matching chest records, with the two near chests reachable
 from the entrance and the farther chests reached via the map 381 arrival.
 
-The five logged chest records at (44,30), (36,53), (38,4), (52,9), and
-(55,54) have playable counterparts in map 381. The first tree is actor
-60 on map 377 and opens passage 378 when flag 437 is set. The second is
-actor 17 on map 379 and opens passage 380 when flag 438 is set. The far
-exit of passage 380 leads to map 381. The entrance scene uses actor 45
-on map 377 and sets flag 338.
+Session `459720656`, part 0, reproduced those failures with both trees
+open at (53,26) on map 379. The second passage exit was active at
+`460698.531`. The native walk entered passage 380 at `460707.125` and
+arrived on map 381 at (43,57) at `460721.093`. Storyline, selected
+separately, had identified the fire contact at (37,13).
 
-For the later fix, route each selected chest through the reachable
-prerequisite when its passage is closed. Preserve the selected chest
-through the native interaction and map changes. Once the path opens,
-lead to the actual chest approach. Chests on the player's side of a
-closed tree need ordinary directions. Preserve the native story gates
-for the last part of the forest.
+The first tree is actor 60 on map 377 and opens passage 378 with flag
+437. The second is actor 17 on map 379 and opens passage 380 with flag
+438. The far exit of passage 380 leads to map 381. The entrance scene
+uses actor 45 on map 377 and sets flag 338. Chest routing proves the
+reachable tree or entrance contact when the next passage is closed and
+keeps the original selection across the action and native map changes.
+The entrance scene records 118 before the first passage has spawned.
+Since an initializer can spawn that passage on reload, the current
+door observation takes precedence over inferring its state from 118.
+On either side of a closed tree, any chest already reachable from that
+side has a direct walk.
 
-Extend `ff5_forest_route_check` to cover all chest rows. Replay from the
-forest entrance before the first scene, from the logged (35,30) return
-with only the first tree open, and from the middle and far-side arrivals.
-Verify each required interaction, passage landing, and final facing in
-the production pathfinder. Check that both manual and automatic
-tree interactions retain the original chest selection.
+Two chests can be collected near the entrance, three in the middle, and
+four on the far side before the fire. Maps 377 and 381 share the same
+chest actors and treasure flags. Their eastern records at (44,30),
+(36,53), (52,9), and (55,54) use the actual map 381 approach. The fifth
+eastern record at (38,4) is behind the fire contact. Its alternate
+post-refuge pickup uses the same treasure flag. Chest routing treats
+the fire contact as impassable before the scene, so selecting a chest
+cannot step into the fire or change the reward. The route for the
+gated chest uses the standard story-gated label.
+
+The production fixture `ff5_forest_route_check` covers the entrance,
+the logged first-tree return at (35,30), the logged second-tree position
+at (53,26), the far-side landing, and the fire and post-refuge phases.
+It verifies native interaction approaches, the route through both
+passages, retained selections, and final facing. The Autowalk fixture
+covers retention when the player manually operates a tree.
 
 ## Fire and refuge arrivals
 
