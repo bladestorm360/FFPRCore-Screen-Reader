@@ -53,6 +53,11 @@ still leads back inside. [Route evidence](docs/MAP_LABELS.md#castle-bal-moat-tre
 failures at walk-on boarding, Dive, and Auto interact in Ghido's Cave.
 [Gameplay evidence and replay cases](docs/re/STORYLINE_AUDIT_20261203.md#queued-submarine-autowalk-handoffs).
 
+**Queued December 8 FFV cave submarine labels.** List the return boarding
+interaction as Submarine under Vehicles. Ghido's Cave is confirmed.
+The undersea cave to Catoblepas has a matching interaction to verify.
+[Logged case and acceptance criteria](docs/re/STORYLINE_AUDIT_20261203.md#queued-december-8-ffv-cave-submarine-labels).
+
 **Queued December 7 aircraft approach priority.** While flying, plan
 landing around the closest legal approach to the selected destination.
 [Work queue](docs/re/STORYLINE_AUDIT_20261203.md#queued-destination-aware-surfacing-and-landing).

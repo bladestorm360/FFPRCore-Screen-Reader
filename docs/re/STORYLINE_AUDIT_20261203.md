@@ -334,6 +334,27 @@ The installed game log records the arrivals and spoken prompts. Input
 delivery remains unverified. Keep the work queued until the owner resumes
 implementation.
 
+## Queued December 8 FFV cave submarine labels
+
+The return-to-submarine interaction in Ghido's Cave Submarine (map 618,
+actor 63 at (7,10)) appears as “Exit” under Objects. The installed FFV
+log (session `442250953`, part 0) shows that entry from the cave at
+`443211.171`. After the party reaches the vestibule, the log announces
+“Interact: Scene trigger” at `443221.140` and “On Submarine” at
+`443224.062`.
+
+The undersea cave that leads to Catoblepas has the matching return
+interaction on Cave Submarine (map 616, actor 63 at (7,10)). Check its
+spoken label and category in the vestibule and from the connected cave.
+The installed log confirms Ghido's case. It only shows the Catoblepas
+route's ordinary inbound map exit from the seabed.
+
+For both boarding contacts, use the localized label “Submarine” under
+Vehicles, including when found from a connected floor. Verify that
+directions still lead to the correct interaction and that using it
+returns the party aboard the submarine. Keep the actual map entrances
+and stairs in Map Exits.
+
 ## Queued destination-aware surfacing and landing
 
 December 7 owner request. When the party is already aboard, plan toward
