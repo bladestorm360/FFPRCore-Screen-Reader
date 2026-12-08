@@ -58,6 +58,11 @@ still leads back inside. [Route evidence](docs/MAP_LABELS.md#castle-bal-moat-tre
 failures at walk-on boarding, Dive, and Auto interact in Ghido's Cave.
 [Gameplay evidence and replay cases](docs/re/STORYLINE_AUDIT_20261203.md#queued-submarine-autowalk-handoffs).
 
+**Queued December 8 Auto interact at route handoffs.** Submit native
+vehicle and event commands during Autowalk when Auto interact is
+enabled. Confirm the result and continue to the selected destination.
+[Acceptance criteria](docs/re/STORYLINE_AUDIT_20261203.md#queued-december-8-auto-interact-at-route-handoffs).
+
 **Queued December 8 FFV cave submarine labels.** List the return boarding
 interaction as Submarine under Vehicles. Ghido's Cave is confirmed.
 The undersea cave to Catoblepas has a matching interaction to verify.

@@ -334,6 +334,25 @@ The installed game log records the arrivals and spoken prompts. Input
 delivery remains unverified. Keep the work queued until the owner resumes
 implementation.
 
+### Queued December 8 Auto interact at route handoffs
+
+When Autowalk and Auto interact are enabled, Autowalk should send the
+game's native command at the verified handoff on its route. Cover
+boarding, diving, surfacing, takeoff, landing, disembarking, and
+interacting with the selected event or a required prerequisite. Apply
+the same behavior to equivalent handoffs in the other games where those
+actions are available. Walk-on boarding and step-on events use movement
+onto the verified tile.
+
+Verify the actual target and native action at the approach. For a
+vehicle command, check the resulting travel mode. For an event, check
+that the intended event starts. Confirm the new map or state is ready,
+then continue to the same selected destination. Include the logged
+submarine cases above, Dive and Surface on both FFV world pairs, and the
+upgraded airship's takeoff. Replay these cases with Auto interact off
+as well, so the route still gives the instruction and waits for the
+player's command.
+
 ## Queued December 8 FFV cave submarine labels
 
 The return-to-submarine interaction in Ghido's Cave Submarine (map 618,
