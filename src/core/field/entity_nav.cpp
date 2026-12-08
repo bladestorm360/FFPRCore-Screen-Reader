@@ -18,6 +18,7 @@
 #include "field_internal.h"
 #include "ff5_flight.h"
 #include "ronka_routes.h"
+#include "forest_routes.h"
 #include "target_kind.h"
 #include "nautilus_surface.h"
 #include "world_landmarks.h"
@@ -410,8 +411,10 @@ void announce_ready_entity(bool walking, double requested_at, bool automatic = f
                 if(!selected->remote()&&!baked_nav::cell_at(field::map_handle(),selected->position(),cell))return;
                 const bool same_chest=game::is(game::Id::FF5)&&selected->kind==Kind::TreasureChest&&
                     walk_goal.object_type==static_cast<int>(baked::ObjType::TreasureBox)&&
-                    ronka_routes::other_copy(walk_goal.map_id)==map&&ronka_routes::chest_flag(map,selected->entity_id)&&
-                    selected->entity_id==walk_goal.entity_id&&cell.x==walk_goal.cell.x&&cell.y==walk_goal.cell.y;
+                    ((ronka_routes::other_copy(walk_goal.map_id)==map&&ronka_routes::chest_flag(map,selected->entity_id)&&
+                      selected->entity_id==walk_goal.entity_id) ||
+                     forest_routes::same_chest(walk_goal.map_id,walk_goal.entity_id,map,selected->entity_id)) &&
+                    cell.x==walk_goal.cell.x&&cell.y==walk_goal.cell.y;
                 if(!same_chest&&(map!=walk_goal.map_id||!(cell==walk_goal.cell)||selected->entity_id!=walk_goal.entity_id||
                    (!walk_goal.raw_name.empty()&&selected->audio_hint!=walk_goal.raw_name)))return;
             }

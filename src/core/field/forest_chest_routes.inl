@@ -1,5 +1,7 @@
 namespace forest_chests {
-constexpr int west = 377, middle = 379, east = 381, after_refuge = 383;
+using forest_routes::west;
+using forest_routes::east;
+constexpr int middle = 379, after_refuge = 383;
 constexpr int fire = 119, entrance_opened = 338;
 
 const baked::Object* object_at(int map, Cell cell, int id, baked::ObjType type)
@@ -49,8 +51,8 @@ bool plan_forest_chest(RouteSnapshot& snapshot, PathInfo& path)
     }
     // The entrance and far-side maps list the same chest actors. Their
     // walkable sections use different native entrances and landings.
-    const int map = selected.map_id == west || selected.map_id == east
-        ? (selected.entity_id < 16 ? west : east) : selected.map_id;
+    const int shared_floor = forest_routes::chest_floor(selected.map_id, selected.entity_id);
+    const int map = shared_floor ? shared_floor : selected.map_id;
     const auto* actual = object_at(map, selected.cell, selected.entity_id, baked::ObjType::TreasureBox);
     // The introduction records 118 without spawning the first passage. A
     // later map reload can spawn it via that same receipt. Use the native

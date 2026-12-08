@@ -26,6 +26,7 @@
 #include "ff5_flight.h"
 #include "ff5_submarine_pair.h"
 #include "ronka_routes.h"
+#include "forest_routes.h"
 #include "map_names.h"
 #include "map_state.h"
 #include "save_points.h"
@@ -5792,6 +5793,12 @@ BrowsePlanned plan_browse_snapshot(RouteSnapshot& snapshot) {
     result.goal = std::move(planned.goal); result.kind = planned.kind;
     const auto& path = planned.path;
     result.route.direct = path.success && !path.next_map_id && !path.required_trap && !path.event_on_route;
+    // An old remote chest row can resolve to its local native counterpart.
+    // Use the proved walk for that row, since remote labels omit bearings.
+    if (result.route.direct && game::is(game::Id::FF5) && planned.map_id != result.goal.map_id &&
+        result.goal.object_type == int(baked::ObjType::TreasureBox) &&
+        forest_routes::chest_floor(result.goal.map_id,result.goal.entity_id) == planned.map_id)
+        result.route.direct = false;
     SnapshotScope scope(snapshot);
     const auto live = live_blockers(*snapshot.submap, baked::grids(*snapshot.submap), {});
     const bool selected_trap = snapshot.goal.map_id == snapshot.map_id &&

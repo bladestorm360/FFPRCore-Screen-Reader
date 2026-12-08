@@ -1,5 +1,23 @@
 # Forest of Moore routes
 
+## December 8 chest list and directions
+
+On map 381 the live log listed 17 chest rows after both trees. Rows
+13 through 16 pointed to the far-side chest copies in map 377. At
+`462826.281` and `462846.468`, an unopened far-side duplicate
+spoke only its name, floor and type. Explicit navigation to that
+row reached an interaction stance at `462850.859`. The browse result
+correctly found a local walk to its counterpart, but the remote row
+formatter omits a bearing. The separate selection at `462869.343`
+returned the native pre-fire story gate.
+
+When both copies appear in the same inventory, Pathfinder uses the
+chest actor on the floor with the playable approach and keeps an
+existing selection on that actor. A surviving remote row whose route
+ends on the current floor speaks the proved walk. Local chests use
+the normal bearing and remote chests use the first passage. The
+northern pickup has the same pre-fire gate in both copies.
+
 ## December 8 chest routes through the trees
 
 Installed FFV log session `446497093`, part 5, shows failed routes from

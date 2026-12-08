@@ -160,6 +160,75 @@ void verify_treasure()
         replay_chest({383,0,cell},forest_start(383,{1,47,48},5),{},{});
 }
 
+void verify_chest_browsing()
+{
+    using namespace field::filter_worker;
+    for (const int current : {377,379,381}) {
+        FilterInput input;
+        input.current_map = current;
+        input.reachable_only = false;
+        input.continued_goal = input.continued_chest = input.selected_has = true;
+        input.selected_category = Category::Chests;
+        input.selected_map = input.continued_map = 377;
+        input.selected_entity_id = input.continued_entity_id = 17;
+        for (const int map : {377,379,381}) {
+            const auto* submap = baked::submap_by_map_id(map);
+            for (const auto& actor : baked::grids(*submap).objects) {
+                if (actor.type != baked::ObjType::TreasureBox) continue;
+                FilterRow row;
+                row.index = input.rows.size();
+                row.kind = Kind::TreasureChest;
+                row.category = Category::Chests;
+                row.remote_map = map == current ? 0 : map;
+                row.entity_id = actor.entity_id();
+                row.cell_x = actor.tx;
+                row.cell_y = actor.ty;
+                row.raw_name = baked::object_identifier(actor);
+                input.rows.push_back(std::move(row));
+            }
+        }
+        check(input.rows.size() == 17, "the native forest inventory reproduces the logged duplicate rows");
+        const auto filtered = build_categories(input);
+        const auto& chests = filtered.views[static_cast<size_t>(Category::Chests)];
+        check(chests.order.size() == 10, "the forest inventory lists each chest once before the fire");
+        for (const auto i : chests.order) {
+            const auto& row = input.rows[i];
+            const int map = row.remote_map ? row.remote_map : current;
+            const int canonical = field::forest_routes::chest_floor(map,row.entity_id);
+            check(!canonical || canonical == map, "the retained chest belongs to the floor with the playable approach");
+        }
+        const auto selected = [&](int index) {
+            return index >= 0 && input.rows[chests.order[index]].entity_id == 17 &&
+                (current == 381 ? input.rows[chests.order[index]].remote_map == 0 :
+                                  input.rows[chests.order[index]].remote_map == 381);
+        };
+        check(selected(chests.continued) && selected(chests.restored),
+            "a saved or continued selection follows the deduplicated chest");
+    }
+
+    const auto walk = forest_start(381,{1,43,57},3);
+    const auto browse = [&](Chest chest) {
+        RouteSnapshot snapshot(map_state::Resolver(walk.state, fixture::records));
+        snapshot.map_id = walk.map;
+        snapshot.submap = baked::submap_by_map_id(walk.map);
+        snapshot.position = world_of_cell(*snapshot.submap, walk.at);
+        snapshot.locale = L"en";
+        snapshot.kind = TargetKind::Interact;
+        snapshot.goal = chest_goal(chest);
+        return plan_browse_snapshot(snapshot).route;
+    };
+    const auto local = browse({381,17,{1,55,54}});
+    check(local.direct && !local.via_map_id, "the playable local chest can announce its bearing");
+    const auto old_row = browse({377,17,{1,55,54}});
+    check(!old_row.direct && !old_row.via_map_id && !old_row.reason.empty(),
+        "an old remote row speaks its proved local walk");
+    const auto remote = browse({379,5,{1,65,23}});
+    check(!remote.direct && remote.via_map_id == 380, "the middle-floor chest names the passage to take first");
+    const auto gated = browse(north_chest);
+    check(!gated.direct && !gated.via_map_id && gated.reason == L"Story gated",
+        "browsing keeps the true progression gate");
+}
+
 int verify() {
     auto state = exdeath_routes::flags(377,0,0);
     state.current_area_id = 79;
@@ -220,6 +289,7 @@ int verify() {
               "the native tree opening enables its original passage");
     }
     verify_treasure();
+    verify_chest_browsing();
     std::printf("Forest of Moore: %d assertions, %d route legs, %d failures\n",exdeath_routes::assertions,
                 exdeath_routes::legs,exdeath_routes::failures);
     return fixture::wrong_owner || exdeath_routes::failures ? 3 : 0;

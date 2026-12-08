@@ -3,6 +3,7 @@
 #include "navigation_labels.h"
 #include "save_points.h"
 #include "ronka_routes.h"
+#include "forest_routes.h"
 #include "../game.h"
 #include <algorithm>
 #include <cmath>
@@ -40,6 +41,9 @@ bool continued_row(const FilterRow& row, const FilterInput& input) {
     if (!input.continued_goal) return false;
     if (const int flag = ronka_chest(row,input); flag && input.continued_chest &&
         flag == ronka_routes::chest_flag(input.continued_map,input.continued_entity_id)) return true;
+    if (input.continued_chest && row.kind == Kind::TreasureChest && game::is(game::Id::FF5) &&
+        forest_routes::same_chest(row.remote_map ? row.remote_map : input.current_map, row.entity_id,
+            input.continued_map, input.continued_entity_id)) return true;
     return (row.remote_map ? row.remote_map : input.current_map) == input.continued_map &&
         (row.remote_map || row.cell_valid) && row.cell_x == input.continued_x && row.cell_y == input.continued_y &&
         (input.continued_entity_id < 0 || row.entity_id == input.continued_entity_id) &&
@@ -55,6 +59,9 @@ bool saved_selection_row(const FilterRow& row, const FilterInput& input) {
     }
     if (const int flag = ronka_chest(row,input); flag && input.selected_category == row.category &&
         flag == ronka_routes::chest_flag(input.selected_map,input.selected_entity_id)) return true;
+    if (input.selected_category == row.category && row.kind == Kind::TreasureChest && game::is(game::Id::FF5) &&
+        forest_routes::same_chest(row.remote_map ? row.remote_map : input.current_map, row.entity_id,
+            input.selected_map, input.selected_entity_id)) return true;
     if (input.selected_entity_id >= 0 && row.entity_id != input.selected_entity_id) return false;
     if (!input.selected_raw.empty() && row.raw_name != input.selected_raw) return false;
     if (input.selected_map > 0) {
@@ -233,6 +240,24 @@ static Categories categories_impl(FilterInput& input) {
             first->available = false;
             first = &row;
         } else row.available = false;
+    }
+    if (game::is(game::Id::FF5) && input.current_map >= forest_routes::west && input.current_map <= forest_routes::east) {
+        std::array<FilterRow*, forest_routes::last_shared_chest + 1> shared{};
+        for (auto& row : input.rows) {
+            check_cancelled(input);
+            if (!row.available || row.kind != Kind::TreasureChest) continue;
+            const int map = row.remote_map ? row.remote_map : input.current_map;
+            const int floor = forest_routes::chest_floor(map, row.entity_id);
+            if (!floor) continue;
+            auto*& first = shared[row.entity_id];
+            // Use the floor with the actual approach. Preserve a lone row
+            // when the chosen discovery filter excludes the other floor.
+            if (!first) first = &row;
+            else if (map == floor && (first->remote_map ? first->remote_map : input.current_map) != floor) {
+                first->available = false;
+                first = &row;
+            } else row.available = false;
+        }
     }
     if (input.state) for (auto& row:input.rows) {
         check_cancelled(input);
