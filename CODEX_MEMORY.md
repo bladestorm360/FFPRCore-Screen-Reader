@@ -24,8 +24,9 @@ the six-game Storyline audit.
 
 **Queued December 8 FFV Guardian Tree boss scenes.** Describe the
 animations before the battle and after victory through the return of
-player control. Time each cue to its animation start. This follows
-the six-game Storyline audit.
+player control. Prioritize Exdeath’s unsealing and what happens to
+each party member throughout the scene. Time each cue to its animation
+start. This follows the six-game Storyline audit.
 [Scene scope](docs/re/VISUAL_DESCRIPTIONS_20261119.md#queued-december-8-ffv-guardian-tree-boss-scenes).
 
 **December 7–8 post-Ghido return.** The B5 Passage reaches the dry stairs.

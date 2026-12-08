@@ -70,6 +70,13 @@ between dialogue windows and after the final line. Use the existing
 Visual descriptions setting. Keep this work after the six-game
 Storyline audit.
 
+Give special attention to the full sequence in which Exdeath is
+unsealed. Follow the visible changes to the seal and crystals, and
+track where each party member goes, what happens to them, and how
+they react. Continue tracking the party across cutaways and
+transitions until control returns. Describe each verified action at
+its own start.
+
 The FFV log from session `463842218`, part 1, records the Guardian Tree
 dialogue around `465471.250`. Use it to locate the sequence and verify
 the animation cues against what the game displays.
