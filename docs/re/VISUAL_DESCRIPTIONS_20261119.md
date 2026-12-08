@@ -105,6 +105,20 @@ effects around her and the party during this separate scene.
 Include the dialogue pages in these scenes in the
 [six-game speaker sprite audit](#queued-speaker-sprite-coverage).
 
+## Queued December 8 FFV Castle Exdeath scene with Krile and the werewolves
+
+Review the Castle Exdeath 3F scene from Krile's first movement through
+the cutaway to Kelger and the werewolves. Follow the return to Krile,
+the visible changes in the castle, and the party through restored
+control. Describe each distinct action and effect at its verified
+animation start, including actions between dialogue windows and after
+the last line. Keep this work after the six-game Storyline audit.
+
+FFV log session `467074750`, part 0, records Krile's scene by
+`467205.000`, Kelger's cutaway by `467220.515`, and the return to
+Krile by `467298.453`. Use the native `sc_e_0123` sequence and its
+continuations to locate the animations during replay.
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing

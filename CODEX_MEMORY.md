@@ -37,6 +37,12 @@ the remaining actions at their animation starts after the six-game
 Storyline audit.
 [Scene scope](docs/re/VISUAL_DESCRIPTIONS_20261119.md#queued-ffv-aftermath-of-galufs-fight-with-exdeath).
 
+**Queued December 8 FFV Castle Exdeath scene with Krile and the werewolves.**
+Describe the 3F scene, the cutaway to Kelger and the werewolves, and
+the return to Krile through restored control. Time each cue to its
+animation start after the six-game Storyline audit.
+[Scene scope](docs/re/VISUAL_DESCRIPTIONS_20261119.md#queued-december-8-ffv-castle-exdeath-scene-with-krile-and-the-werewolves).
+
 **December 7–8 post-Ghido return.** The B5 Passage reaches the dry stairs.
 The route from B4 back to the submarine now accounts for the southwest
 passage resetting the stone. Follow the return guidance to place the
