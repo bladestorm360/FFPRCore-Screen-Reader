@@ -1,5 +1,21 @@
 # Build and distribution security
 
+## December 8 FFV Forest of Moore chest browse
+
+The [chest browse fix](re/FF5_FOREST_OF_MOORE_20261105.md#december-8-chest-list-and-directions)
+is installed in Steam FFV. Main source is `e50e072`. Delivery revision
+`3c2faa5b25f628346ed24499860b3cb9d1163231` builds on `8a9461b`.
+The installed DLL SHA-256 is
+`da5bec80fc39d9187a10898b829b523a69308c2cc8675339ee9085de1b2310da`.
+The focused build verified 79 embedded resources and passed 456
+assertions. The isolated loader resolved all 47 proxy exports.
+Defender definitions `1.463.660.0` found no threats in the exact 22
+files and reported zero matching detection events. The separate
+exclusion query returned access denied. The installer verified all
+22 hashes and preserved 13 protected file states. Receipts are in
+`build_check/ff5-moore-chest-list-20261208`. The corrected browse
+readout still needs gameplay confirmation.
+
 ## December 8 FFV Forest of Moore chests
 
 The [chest route fix](re/FF5_FOREST_OF_MOORE_20261105.md#december-8-chest-routes-through-the-trees)

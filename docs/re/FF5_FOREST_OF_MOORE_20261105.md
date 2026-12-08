@@ -17,6 +17,9 @@ existing selection on that actor. A surviving remote row whose route
 ends on the current floor speaks the proved walk. Local chests use
 the normal bearing and remote chests use the first passage. The
 northern pickup has the same pre-fire gate in both copies.
+The forest fixture now covers the native 17-row inventory from all three
+forest sections, retained selection, local and remote readouts, and the
+gate. It passed 456 assertions and 128 explicit route legs.
 
 ## December 8 chest routes through the trees
 
