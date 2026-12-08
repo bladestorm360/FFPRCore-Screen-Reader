@@ -3,6 +3,7 @@
 #include <optional>
 #include <span>
 #include "../../core/field/baked_nav.h"
+#include "../../core/field/exdeath_floor.h"
 #include "../../core/json.h"
 
 // Owned Library observations and original offline decisions. No native pointer,
@@ -35,6 +36,7 @@ struct Plan {
  // operate them;only the actual native script-ready event changes the layout.
  bool observe_waypoint_arrival=true;
  int karnak_treasure_flag=-1; // Native receipt for the chosen timed chest.
+ std::optional<field::exdeath_floor::Passage> exdeath_timing;
 };
 Plan plan(const Snapshot& snapshot,const json::Value& puzzles);
 }

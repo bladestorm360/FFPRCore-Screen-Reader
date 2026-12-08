@@ -15,6 +15,13 @@ void scene(int map, field::baked_route::Cell position, int layout, int bridge, b
     if (spinning) for (auto& actor : owner::actors) {
         if (actor.property->id >= 26 && actor.property->id <= 33) actor.own_hidden = false;
     }
+    fixture::animation_playing = spinning;
+    if (spinning) {
+        owner::names.push_back(L"sc_e_0266:床が動くアニメ");
+        owner::properties.push_back({11,&owner::names.back()});
+        owner::actors.push_back({&owner::properties.back(),false,&fixture::animation_tiles});
+        fixture::controls.push_back(&owner::actors.back());
+    }
 }
 
 void step() {
@@ -51,12 +58,17 @@ int main() {
     ready = true;
     pulse();
     drain();
-    check(target(397,27) && fixture::native_control_reads == initial_reads + 1,
-          "one bounded actor observation distinguishes the actual moving floor from a reload");
-    respond();
+    check(spoken.back().find(L"timing tone") != std::wstring::npos && fixture::native_control_reads == initial_reads + 2,
+          "the moving floor uses one stop-contact observation and one animation lookup");
+    const auto tones = timing_tones;
+    fixture::animation_frame = 2;
+    pulse();
+    pulse();
+    check(timing_tones == tones + 1, "the same native cue frame sounds once");
     const auto reads_after_start = fixture::native_control_reads;
+    const auto phase_reads = fixture::animation_frame_reads;
     for (int i = 0; i < 200; ++i) actions::run("GameModule.PuzzleGuideMove");
-    check(fixture::native_control_reads == reads_after_start && tasks.empty(),
+    check(fixture::native_control_reads == reads_after_start && fixture::animation_frame_reads == phase_reads,
           "movement never polls the stop contact or advances the solution");
 
     ready = false;
@@ -66,7 +78,8 @@ int main() {
     actions::run("GameModule.FieldStateChanged");
     const auto during_battle = routes;
     for (int i = 0; i < 80; ++i) pulse();
-    check(routes == during_battle, "a stop receipt cannot publish during the encounter");
+    check(routes == during_battle && fixture::animation_frame_reads == phase_reads,
+          "a stop receipt and its tone cannot publish during the encounter");
     battle = false;
     ready = true;
     event(events::Kind::BattleEnd);
@@ -79,8 +92,9 @@ int main() {
     scene(397, {2,6,10}, 0, 0);
     const auto before_reload = routes;
     step();
-    check(routes == before_reload && spoken.back().find(L"South once") != std::wstring::npos,
-          "hidden stop on reload gives the exact rearming steps instead of a dead destination");
+    check(routes == before_reload+1 && target(397,-1) && targets.front().goal.cell==field::baked_route::Cell{2,6,11},
+          "hidden stop on reload walks one tile south before the north rearm step");
+    respond();
     scene(397, {2,6,9}, 5, 0);
     step();
     check(target(397,4), "a favorable stop uses the north stair without another timing request");

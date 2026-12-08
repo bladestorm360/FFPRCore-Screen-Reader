@@ -27,6 +27,7 @@
 #include "ff5_submarine_pair.h"
 #include "ronka_routes.h"
 #include "forest_routes.h"
+#include "exdeath_floor.h"
 #include "map_names.h"
 #include "map_state.h"
 #include "save_points.h"
@@ -5231,6 +5232,61 @@ void annotate_selected_interaction(const RouteSnapshot& snapshot, PathInfo& path
 
 #include "forest_chest_routes.inl"
 
+void prepare_exdeath_floor_chest(RouteSnapshot& snapshot, PathInfo& path)
+{
+    using namespace exdeath_floor;
+    if (!game::is(game::Id::FF5) || snapshot.map_id != map || (path.success && !path.event_on_route)) return;
+    const auto selected = snapshot.goal;
+    if (selected.map_id != map ||
+        snapshot.kind != TargetKind::Interact || selected.object_type != int(baked::ObjType::TreasureBox) ||
+        (selected.entity_id != 9 && selected.entity_id != 10) || planning_cancelled()) return;
+    if (selected.cell != (selected.entity_id == 9 ? Cell{2,3,5} : Cell{2,9,5})) return;
+    const auto& objects = baked::grids(*snapshot.submap).objects;
+    const auto control = std::find_if(objects.begin(),objects.end(),[](const auto& object) {
+        return object.type == baked::ObjType::Event && object.entity_id()==24 &&
+            Cell{object.layer,object.tx,object.ty} == center;
+    });
+    if (control == objects.end() || !snapshot.state.active(*snapshot.submap,*control)) return;
+
+    const auto note = T(L"Use the puzzle guide to time the next step.");
+    if (cell_of(*snapshot.submap,snapshot.position,snapshot.layer) == center) {
+        invalidate_active();
+        clear_pending();
+        path = {};
+        path.reason = note;
+        return;
+    }
+    MapGoal stop;
+    stop.map_id = map;
+    stop.cell = center;
+    stop.entity_id = control->entity_id();
+    stop.raw_name = baked::object_identifier(*control);
+    stop.avoid_other_events = true;
+    snapshot.goal = stop;
+    snapshot.kind = TargetKind::Infer;
+    PathInfo approach;
+    const bool found = route_to_goal(nullptr,nullptr,stop,snapshot.kind,{},approach);
+    snapshot.goal = selected;
+    snapshot.kind = TargetKind::Interact;
+    if (!found || !approach.success || approach.required_trap || approach.event_on_route ||
+        approach.next_map_id || approach.walk_phases.empty()) {
+        invalidate_active();
+        clear_pending();
+        path = {};
+        path.reason = note;
+        return;
+    }
+    auto& end = approach.walk_phases.back();
+    end.action_after = note;
+    end.manual_after = true;
+    fill_result(*snapshot.submap,approach.walk_phases,approach);
+    approach.reason = note;
+    set_active(map,selected.cell,map,approach.walk_phases,0);
+    snapshot.active.key_approach = true;
+    remember_destination(selected,snapshot.kind,snapshot.name);
+    path = std::move(approach);
+}
+
 Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     const double compute_started = frame::now();
     snapshot.flight_to_landing.reset();
@@ -5410,6 +5466,7 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
         phase.manual_after = true;
         fill_result(*snapshot.submap, snapshot.active.phases, result.path);
     }
+    prepare_exdeath_floor_chest(snapshot,result.path);
     prepare_manual_key_prefix(snapshot,result.path);
     prepare_troia_passage_prefix(snapshot,result.path);
     prepare_baron_gate_prefix(snapshot,result.path);

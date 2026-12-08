@@ -21,6 +21,7 @@
 #include "../../core/modtext.h"
 #include "../../core/say.h"
 #include "../../core/worker_job.h"
+#include "../../core/audio/sound.h"
 #include "../../core/field/map_state.h"
 #include "../../core/field/scene_events.h"
 #include "../../core/field/puzzle_policy.h"
@@ -48,6 +49,7 @@ int karnak_chest_receipt=-1, karnak_story_receipt=-1;
 constexpr int jachol_timed_map=284, pyramid_timed_map=424;
 constexpr wchar_t jachol_skull_name[]=L"sc_e_0226_3:壁が移動し、道ができる";
 constexpr char phase_watch_label[]="FF5.Library.TimedPhase";
+constexpr char exdeath_timing_label[]="FF5.Library.ExdeathTiming";
 TimedGuidePhase phase_clock;
 int timed_map=0;
 unsigned rule_types(int map){return mechanics::types(map)|mechanics::context_types(map,rule_id);}
@@ -95,6 +97,7 @@ void retire(){
 }
 void stop(bool announce) {
  guide_readout.cancel();
+ frame::cancel_label(exdeath_timing_label);
  stop_timed_phase();
  const bool was=active;active=pending=resume_readout=false;++context;work.cancel();retire();instruction.clear();rule_id.clear();
  if(follow_karnak&&autowalk::following_guide())autowalk::cancel();
@@ -122,9 +125,18 @@ CurrentSnapshot capture_current(){
    s.karnak_seconds=ffpr::ff5::karnak_seconds_remaining();
    s.karnak_route=karnak::Route(std::clamp(settings::get_int(karnak::preference,0),0,int(karnak::Route::AllChests)));
   }
-  if(s.map==397&&s.flags.area[0]==0&&s.player==field::baked_route::Cell{2,6,10}) {
-   const auto hidden=field::map_state::entity_hidden(397,27,L"床を止める");
-   if(hidden)s.exdeath_stop_visible=!*hidden;
+  if(s.map==field::exdeath_floor::map) {
+   const auto selected=field::selected();
+   if(selected.valid && selected.category==1 &&
+      (!selected.remote_map_id || selected.remote_map_id==s.map) &&
+      (selected.entity_id==9 || selected.entity_id==10)) {
+    const int flag=selected.entity_id==9 ? 155 : 156;
+    if(s.flags.treasure[flag]==0)s.exdeath_chest=selected.entity_id;
+   }
+   if(s.flags.area[0]==0&&s.player==field::exdeath_floor::center) {
+    const auto hidden=field::map_state::entity_hidden(s.map,27,L"床を止める");
+    if(hidden)s.exdeath_stop_visible=!*hidden;
+   }
   }
   return s;
  }
@@ -214,6 +226,29 @@ bool watch_karnak_cutoff(int seconds, double requested)
  return true;
 }
 
+void start_exdeath_timing(field::exdeath_floor::Passage passage, bool interrupt)
+{
+ const auto read=field::map_state::exdeath_floor_reader();
+ if(!read){ffpr::say(T(L"Story guidance is waiting for current game state."),interrupt);return;}
+ using field::exdeath_floor::Passage;
+ const auto destination=T(passage==Passage::West?L"West":passage==Passage::East?L"East":L"North");
+ instruction=TF(L"{0}. Wait on the moving floor. Step north once at the timing tone.",{destination});
+ ffpr::say(instruction,interrupt);
+ const int cue=field::exdeath_floor::cue_frame(passage);
+ // Keep native observation only while the guide is active on the center
+ // tile. The cue leaves the native movement and encounter decision intact.
+ frame::every_frame([read,cue,previous=-1]() mutable {
+  if(!active||!ready()||field::current_map_id()!=field::exdeath_floor::map)return false;
+  field::baked_route::Cell at;
+  if(!field::baked_nav::player_cell(field::map_handle(),field::player(),at)||at!=field::exdeath_floor::center)return false;
+  const auto phase=read();
+  if(!phase)return false;
+  if(*phase==cue && previous!=cue)sound::play_landing_ping(0,1);
+  previous=*phase;
+  return true;
+ },exdeath_timing_label,INT_MAX);
+}
+
 void refresh(bool explicit_request, bool resumed = false) {
  if(!enabled()){stop(false);if(explicit_request)ffpr::say(T(field::puzzle_policy::disabled_key(kind())),true);return;}
  if(!ready())return;
@@ -253,6 +288,12 @@ void refresh(bool explicit_request, bool resumed = false) {
    observe_waypoint_arrival=result.observe_waypoint_arrival;
    if(!phase_ready(result.floor_phase,result.phase_map)){retire();instruction=wait_note(result.phase_map);ffpr::say(instruction,explicit_request);return;}
    if(result.finished){stop(false);ffpr::say(T(L"Puzzle guide finished"),explicit_request);return;}
+   if(result.exdeath_timing) {
+    frame::cancel_label(exdeath_timing_label);
+    retire();
+    if(readout_token)start_exdeath_timing(*result.exdeath_timing,explicit_request);
+    return;
+   }
    if(result.targets.empty()){retire();instruction=result.note;if(!instruction.empty())ffpr::say(instruction,explicit_request);return;}
    retire();
    if(!readout_token) {
@@ -271,6 +312,16 @@ void refresh(bool explicit_request, bool resumed = false) {
      preview=(*targets)[size_t(path.guidance_index)].goal;instruction=(*targets)[size_t(path.guidance_index)].instruction;
     }
     if(path.success&&preview&&chest>=0&&cutoff_clock&&!watch_karnak_cutoff(*cutoff_clock,requested))return;
+    if(explicit_request&&source==field::exdeath_floor::map&&ui::prefs::autowalk_enabled()&&
+       path.success&&preview&&path.step_count>0&&!path.walk_phases.empty()) {
+     const auto& chosen=(*targets)[size_t(path.guidance_index)];
+     autowalk::start(path,&chosen.goal,chosen.kind,{},false);
+     if(autowalk::following_guide()) {
+      guide_readout.cancel();
+      if(!instruction.empty())ffpr::say(instruction,false);
+      return;
+     }
+    }
     if(follow_karnak&&ui::prefs::autowalk_enabled()&&path.success&&preview&&!path.walk_phases.empty()) {
      karnak_chest_receipt=chest;
      karnak_story_receipt=chest>=0 ? -1 : preview->entity_id==29 ? 245 : 47;
@@ -356,10 +407,10 @@ int install() {
  queries::define("GameModule.HasPuzzleGuide",[]{return supports(field::current_map_id());});
  queries::define("GameModule.PuzzleGuideActive",[]{return active;});
  queries::define("GameModule.PuzzleGuideDuringEvent",[]{return during_event();});
- events::on(events::Kind::MapChanging,[]{stop_timed_phase();if(active){finish_departed=finish_map&&finish_source==field::current_map_id();++context;work.interrupt();}});
+ events::on(events::Kind::MapChanging,[]{stop_timed_phase();frame::cancel_label(exdeath_timing_label);if(active){finish_departed=finish_map&&finish_source==field::current_map_id();++context;work.interrupt();}});
  for(auto event:{events::Kind::MapChanged,events::Kind::BattleEnd,events::Kind::DialogueClosed,events::Kind::MenuClosed})
   events::on(event,[]{invalidate();});
- events::on(events::Kind::BattleEntering,[]{stop_timed_phase();if(active){++context;work.interrupt();}});
+ events::on(events::Kind::BattleEntering,[]{stop_timed_phase();frame::cancel_label(exdeath_timing_label);if(active){++context;work.interrupt();}});
  events::on(events::Kind::TitleScreen,[]{stop(false);});
  events::on(events::Kind::SceneLoaded,[]{if(field::scene_name()==L"Title")stop(false);});
  return 0;

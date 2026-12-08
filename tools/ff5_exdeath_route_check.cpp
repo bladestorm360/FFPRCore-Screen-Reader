@@ -114,12 +114,13 @@ Planned route(int map, Cell start, const map_state::Flags& state,
 }
 
 ff5::library::Plan advice(int map, Cell player, const map_state::Flags& state,
-                         std::optional<bool> stop = {}, puzzle_policy::Policy policy = {true,true}) {
+                         std::optional<bool> stop = {}, puzzle_policy::Policy policy = {true,true}, int chest = -1) {
     ff5::mechanics::Snapshot snapshot;
     snapshot.map = map;
     snapshot.player = player;
     snapshot.flags = state;
     snapshot.exdeath_stop_visible = stop;
+    snapshot.exdeath_chest = chest;
     snapshot.locale = L"en";
     snapshot.policy = policy;
     return ff5::mechanics::plan(snapshot, fixture::guide_recipes);
@@ -144,11 +145,14 @@ void guided_leg(int map, Cell start, int layout, int bridge, int expected,
 }
 
 int verify() {
+    using namespace field::exdeath_floor;
     const Cell stops[] = {{2,5,9},{2,6,9},{2,7,9},{2,7,10},{2,7,11},{2,6,11},{2,5,11},{2,5,10}};
     guided_leg(397, {2,6,17}, 0, 0, 24, "south entry starts the moving floor at its actual center");
-    guided_leg(397, {2,6,10}, 0, 0, 27, "native visible stop contact is one cardinal step away", true);
+    const auto north_timing = advice(397,center,flags(397,0,0),true);
+    check(north_timing.targets.empty() && north_timing.exdeath_timing == Passage::North,
+          "a moving floor waits for a timed north dismount instead of routing off immediately");
     const auto reload = advice(397, {2,6,10}, flags(397,0,0), false);
-    check(reload.targets.empty() && reload.note.find(L"South once") != std::wstring::npos,
+    check(reload.targets.size() == 1 && reload.targets.front().goal.cell == Cell{2,6,11},
           "reload at the center restarts the scene before requesting a hidden stop");
     check(advice(397, {2,6,10}, flags(397,0,0)).unknown, "unknown stop visibility cannot assert a target");
     guided_leg(397, {2,6,3}, 0, 0, 4, "north entry is already beyond the puzzle");
@@ -163,6 +167,37 @@ int verify() {
     }
     guided_leg(397, {2,9,6}, 2, 0, 24, "east optional chest branch can retry the floor");
     guided_leg(397, {2,3,6}, 8, 0, 24, "west optional chest branch can retry the floor");
+    for (const int id : {9,10}) {
+        const auto wanted = destination(id);
+        const auto timing = advice(397,center,flags(397,0,0),true,{true,true},id);
+        check(timing.targets.empty() && timing.exdeath_timing == wanted, "the selected chest owns its timing cue");
+        const int layout = id == 9 ? 8 : 2;
+        const auto state = flags(397,layout,0);
+        const auto start = Cell{2,6,9};
+        const auto plan = advice(397,start,state,{}, {true,true},id);
+        check(!plan.targets.empty() && plan.targets.front().goal.entity_id == id,
+            "the correct stopped layout gives the selected chest priority");
+        if (!plan.targets.empty()) {
+            const auto& goal = plan.targets.front().goal;
+            const auto chest = route(397,start,state,goal,TargetKind::Interact);
+            check(chest.path.success && !chest.path.required_trap && !chest.path.event_on_route &&
+                !chest.path.walk_phases.empty() && chest.path.walk_phases.back().arrival_interaction &&
+                chest.path.walk_phases.back().arrival_interaction->entity_id == id,
+                "the selected chest route ends in its native interaction stance");
+            const auto locked = route(397,{2,6,17},flags(397,0,0),goal,TargetKind::Interact);
+            check(locked.path.success && !locked.path.event_on_route && !locked.path.walk_phases.empty() &&
+                locked.path.walk_phases.back().cells.back() == center && locked.pending.goal.entity_id == id,
+                "directions to the blocked chest approach the moving floor and keep the original chest");
+        }
+    }
+    // Native links for frames 0–8 advance through layouts 1–9, then reverse.
+    constexpr std::array layouts{1,2,3,4,5,6,7,8,9,8,7,6,5,4,3,2};
+    for (const auto passage : {Passage::North,Passage::West,Passage::East}) {
+        const auto cue = cue_frame(passage);
+        check(!matches(passage,layouts[cue]) &&
+            (matches(passage,layouts[cue+1]) || matches(passage,layouts[cue+2])),
+            "the tone leads a native frame in the requested alignment");
+    }
     for (int map : {398,399,400}) {
         const auto* room = baked::submap_by_map_id(map);
         const auto& objects = baked::grids(*room).objects;

@@ -20,20 +20,41 @@ TEXT = {
     'th': ('หยุดพื้น แล้วขอคำแนะนำอีกครั้งเมื่อพื้นหยุดหรือหลังการต่อสู้', 'เริ่มให้พื้นเคลื่อนอีกครั้ง แล้วขอคำแนะนำใหม่', 'ก้าวไปทางใต้หนึ่งก้าว แล้วไปทางเหนือหนึ่งก้าวเพื่อให้พื้นเคลื่อนอีกครั้ง', 'เหยียบช่องนี้เพื่อคืนสภาพสะพาน'),
 }
 
+TIMING = (
+    "{0}. Wait on the moving floor. Step north once at the timing tone.",
+    "Step North once to restart the floor.",
+    "Use the puzzle guide to time the next step.",
+)
+TIMING_TEXT = {
+    'en': TIMING,
+    'ja': ('{0}。動く床の上で待ち、合図の音が鳴ったら北へ一歩進んでください。', '北へ一歩進んで床を動かし直してください。', '次の一歩のタイミングはパズルガイドで確認してください。'),
+    'fr': ('{0}. Attendez sur le sol mobile. Au signal sonore, faites un pas vers le nord.', 'Faites un pas vers le nord pour relancer le sol.', 'Utilisez le guide des énigmes pour savoir quand faire le prochain pas.'),
+    'it': ('{0}. Aspetta sul pavimento mobile. Al segnale acustico, fai un passo verso nord.', 'Fai un passo verso nord per far ripartire il pavimento.', 'Usa la guida agli enigmi per capire quando fare il prossimo passo.'),
+    'de': ('{0}. Warte auf dem beweglichen Boden. Gehe beim Signalton einen Schritt nach Norden.', 'Gehe einen Schritt nach Norden, um den Boden wieder zu starten.', 'Nutze die Rätselhilfe für den richtigen Zeitpunkt des nächsten Schritts.'),
+    'es': ('{0}. Espera sobre el suelo móvil. Da un paso al norte cuando oigas la señal.', 'Da un paso al norte para volver a mover el suelo.', 'Usa la guía de puzles para saber cuándo dar el siguiente paso.'),
+    'ko': ('{0}. 움직이는 바닥 위에서 기다리세요. 신호음이 울리면 북쪽으로 한 걸음 이동하세요.', '북쪽으로 한 걸음 이동해 바닥을 다시 움직이세요.', '퍼즐 안내를 사용해 다음 걸음의 타이밍을 확인하세요.'),
+    'zht': ('{0}。在移動地板上等待。聽到提示音時向北走一步。', '向北走一步，重新啟動地板。', '使用謎題指南掌握踏出下一步的時機。'),
+    'zhc': ('{0}。在移动地板上等待。听到提示音时向北走一步。', '向北走一步，重新启动地板。', '使用谜题指南掌握迈出下一步的时机。'),
+    'ru': ('{0}. Подождите на движущемся полу. По звуковому сигналу сделайте шаг на север.', 'Сделайте шаг на север, чтобы снова запустить пол.', 'Используйте подсказку к головоломке, чтобы выбрать момент для следующего шага.'),
+    'pt': ('{0}. Aguarde no piso móvel. Ao ouvir o sinal, dê um passo para o norte.', 'Dê um passo para o norte para acionar o piso de novo.', 'Use o guia de quebra-cabeças para saber quando dar o próximo passo.'),
+    'th': ('{0} รออยู่บนพื้นที่กำลังเคลื่อน เมื่อได้ยินเสียงสัญญาณให้ก้าวไปทางเหนือหนึ่งก้าว', 'ก้าวไปทางเหนือหนึ่งก้าวเพื่อให้พื้นเคลื่อนอีกครั้ง', 'ใช้คู่มือปริศนาเพื่อจับจังหวะก้าวถัดไป'),
+}
+
 def main():
     check = '--check' in sys.argv
     path = ROOT / 'data/ff5/mod_text.json'
     data = json.loads(path.read_text(encoding='utf-8'))
-    for index, key in enumerate(KEYS):
-        expected = {language: lines[index] for language, lines in TEXT.items()}
-        if check:
-            assert data[key] == expected
-        else:
-            assert key not in data or data[key] == expected
-            data[key] = expected
+    for keys, text in ((KEYS,TEXT),(TIMING,TIMING_TEXT)):
+        for index, key in enumerate(keys):
+            expected = {language: lines[index] for language, lines in text.items()}
+            if check:
+                assert data[key] == expected
+            else:
+                assert key not in data or data[key] == expected
+                data[key] = expected
     if not check:
         path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    print('Castle Exdeath: four instructions in all 12 locales.')
+    print('Castle Exdeath: seven instructions in all 12 locales.')
 
 if __name__ == '__main__':
     main()

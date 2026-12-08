@@ -11,6 +11,8 @@ bool ready=true,menu=false,battle=false,busy=false,position_valid=true;
 bool nav_guidance=true,other_guidance=true;
 bool automatic_readout=true,full_readout=false;
 int route_legs=3;
+field::Target selected_entity;
+int timing_tones = 0;
 bool auto_walk=false,auto_interact=false,walk_active=false,mod_menu_open=false;
 int karnak_route=0;
 std::optional<int> karnak_time;
@@ -90,8 +92,12 @@ void start(const field::PathInfo&,const field::baked_nav::MapGoal* goal,field::T
 }
 namespace field {
 void* player(){fixture::native();return reinterpret_cast<void*>(1);}
+Target selected(){fixture::native();return owner::selected_entity;}
 std::wstring translate_entity_name_snapshot(const std::wstring& value){return value;}
 const std::wstring& scene_name(){static std::wstring scene=L"Field";return scene;}
+}
+namespace sound {
+void play_landing_ping(float,float,int){fixture::native();++owner::timing_tones;}
 }
 namespace field::baked_nav {
 unity::Vec3 world_of(void*,const baked_route::Cell& cell){return {float(cell.x),float(cell.y),0};}

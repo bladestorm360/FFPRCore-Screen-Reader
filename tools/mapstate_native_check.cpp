@@ -52,7 +52,13 @@ bool key_enabled(void*p,const void*){native();return static_cast<MiniMember*>(p)
 struct MiniParameter { void* conditions=nullptr; };
 struct MiniCondition { int type=0; };
 struct ControlProperty {int id=13;void* name=nullptr;} control_property;
-struct Control {ControlProperty* property=&control_property;bool own_hidden=false;} control;
+struct Control {ControlProperty* property=&control_property;bool own_hidden=false;void* tiles=nullptr;} control;
+Array<void*,1> animation_tiles;
+int animation_frame = 0;
+bool animation_playing = false;
+int animation_frame_reads = 0;
+bool region_playing(void*,const void*){native();return animation_playing;}
+int region_frame(void*,const void*){native();++animation_frame_reads;return animation_frame;}
 List controls{&control};
 struct Controller {uint8_t prefix[0x138]{};void* entities=&controls;} controller;
 std::wstring control_name=L"スイッチ";
@@ -83,6 +89,7 @@ int32_t Field::get() {
     if(std::strcmp(name,"entityList")==0)return offsetof(fixture::Controller,entities);
     if(std::strcmp(name,"entity_id")==0)return offsetof(fixture::ControlProperty,id);
     if(std::strcmp(name,"name")==0)return offsetof(fixture::ControlProperty,name);
+    if(std::strcmp(name,"animationUVDatas")==0)return offsetof(fixture::Control,tiles);
     if(std::strcmp(cls.name,"UserDataManager")==0){
         if(std::strcmp(name,"normalOwnedItems")==0)return fixture::missing_key_field?-1:offsetof(fixture::User,normal_items);
         if(std::strcmp(name,"<OwnedKeyWaordList>k__BackingField")==0)return fixture::missing_word_field?-1:offsetof(fixture::User,words);
@@ -107,6 +114,8 @@ int32_t Field::get() {
     return -1;
 }
 void* Method::ptr() { fixture::native();
+    if(std::strcmp(name,"GetElapsedFrame")==0)return reinterpret_cast<void*>(&fixture::region_frame);
+    if(std::strcmp(name,"get_IsPlaying")==0)return reinterpret_cast<void*>(&fixture::region_playing);
     if(std::strcmp(name,"get_characterStatusId")==0)return fixture::missing_locke_method?nullptr:reinterpret_cast<void*>(&fixture::locke_status);
     if(std::strcmp(name,"get_Count")==0)return fixture::missing_key_method?nullptr:reinterpret_cast<void*>(&fixture::key_count);
     if(std::strcmp(name,"get_ItemId")==0)return reinterpret_cast<void*>(&fixture::key_item_id);

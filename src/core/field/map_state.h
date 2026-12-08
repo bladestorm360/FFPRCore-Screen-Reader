@@ -3,6 +3,7 @@
 #include "baked_router.h"
 #include "../json.h"
 #include <array>
+#include <functional>
 #include <map>
 #include <optional>
 #include <set>
@@ -95,6 +96,9 @@ std::optional<int> area_value(int map_id, int index);
 // Explicit guide requests only: the reviewed FFV flagless control remains in
 // the native actor list after Hide. Missing/destroyed/over-budget is unknown.
 std::optional<bool> entity_hidden(int map_id, int entity_id, const std::wstring& raw_name);
+// Ready FFV field owner only. The returned reader is for the current
+// animation on map 397 and must be retired at a field transition.
+std::function<std::optional<int>()> exdeath_floor_reader();
 void observe_current(int map_id, std::wstring group);
 void reset_observed(); // map reload, including a reload of the same map ID
 

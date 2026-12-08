@@ -195,25 +195,54 @@ library::Plan exdeath(const Snapshot& snapshot, const json::Value& root) {
  const auto& player = snapshot.player;
  const wchar_t* step = nullptr;
  const wchar_t* alternative = nullptr;
- if (snapshot.map == 397) {
+ if (snapshot.map == field::exdeath_floor::map) {
+  using namespace field::exdeath_floor;
   const auto layout = snapshot.flags.area[0];
   if (!layout || *layout < 0 || *layout > 9 || player.layer != 2) return unknown();
+  const auto passage = destination(snapshot.exdeath_chest);
+  if (player == center && *layout == 0) {
+   if (!snapshot.exdeath_stop_visible) return unknown();
+   if (*snapshot.exdeath_stop_visible) {
+    out.puzzle_types = 1;
+    out.exdeath_timing = passage;
+    return out;
+   }
+  }
+  if (passage != Passage::North && matches(passage,*layout)) {
+   const auto* floor = field::baked::submap_by_map_id(map);
+   if (!floor) return unknown();
+   for (const auto& object : field::baked::grids(*floor).objects) {
+    if (object.type != field::baked::ObjType::TreasureBox || object.entity_id() != snapshot.exdeath_chest) continue;
+    field::baked_nav::GuideTarget chest;
+    chest.kind = field::TargetKind::Interact;
+    chest.goal.map_id = map;
+    chest.goal.cell = {object.layer,object.tx,object.ty};
+    chest.goal.entity_id = object.entity_id();
+    chest.goal.raw_name = field::baked::object_identifier(object);
+    chest.goal.object_type = int(object.type);
+    chest.goal.examine = chest.goal.avoid_other_events = true;
+    chest.instruction = TF(L"Interact: {0}",{T(L"Treasure Chest")});
+    out.targets.push_back(std::move(chest));
+    break;
+   }
+  }
   const bool north_corridor = player.x == 6 && player.y >= 2 && player.y <= 6;
-  if (north_corridor || (*layout >= 4 && *layout <= 6)) {
+  if (passage == Passage::North && (north_corridor || matches(passage,*layout))) {
    step = L"north";
-  } else if (player.y == 6 && player.x >= 5 && player.x <= 7) {
+  } else if (!matches(Passage::North,*layout) && player.y == 6 && player.x >= 5 && player.x <= 7) {
    // The initializer exposes the north return contact in these layouts.
    // It restores layout five before an onward strict route can cross it.
    step = L"north_reset";
-  } else if (player == field::baked_route::Cell{2,6,10}) {
-   if (*layout == 0 && !snapshot.exdeath_stop_visible) return unknown();
-   if (*layout == 0 && *snapshot.exdeath_stop_visible) {
-    step = L"stop";
-   } else {
-    out.puzzle_types = 1;
-    out.note = T(L"Step South once, then North once to restart the floor.");
-    return out;
-   }
+  } else if (player == center) {
+   field::baked_nav::GuideTarget rearm;
+   rearm.kind = field::TargetKind::GroundSpot;
+   rearm.goal.map_id = map;
+   rearm.goal.cell = {2,6,11};
+   rearm.goal.avoid_other_events = true;
+   rearm.instruction = T(L"Step North once to restart the floor.");
+   out.targets.push_back(std::move(rearm));
+   out.puzzle_types = 1;
+   return out;
   } else {
    // The native stopped layout is authoritative. Every unsuccessful layout
    // has a real return to the center, including after an encounter.

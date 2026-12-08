@@ -7082,5 +7082,47 @@
     "ru": "Открыть проход в Долине драконов",
     "th": "เปิดทางผ่านในหุบเขามังกร",
     "pt": "Abra a passagem no Vale dos Dragões"
+  },
+  "{0}. Wait on the moving floor. Step north once at the timing tone.": {
+    "en": "{0}. Wait on the moving floor. Step north once at the timing tone.",
+    "ja": "{0}。動く床の上で待ち、合図の音が鳴ったら北へ一歩進んでください。",
+    "fr": "{0}. Attendez sur le sol mobile. Au signal sonore, faites un pas vers le nord.",
+    "it": "{0}. Aspetta sul pavimento mobile. Al segnale acustico, fai un passo verso nord.",
+    "de": "{0}. Warte auf dem beweglichen Boden. Gehe beim Signalton einen Schritt nach Norden.",
+    "es": "{0}. Espera sobre el suelo móvil. Da un paso al norte cuando oigas la señal.",
+    "ko": "{0}. 움직이는 바닥 위에서 기다리세요. 신호음이 울리면 북쪽으로 한 걸음 이동하세요.",
+    "zht": "{0}。在移動地板上等待。聽到提示音時向北走一步。",
+    "zhc": "{0}。在移动地板上等待。听到提示音时向北走一步。",
+    "ru": "{0}. Подождите на движущемся полу. По звуковому сигналу сделайте шаг на север.",
+    "pt": "{0}. Aguarde no piso móvel. Ao ouvir o sinal, dê um passo para o norte.",
+    "th": "{0} รออยู่บนพื้นที่กำลังเคลื่อน เมื่อได้ยินเสียงสัญญาณให้ก้าวไปทางเหนือหนึ่งก้าว"
+  },
+  "Step North once to restart the floor.": {
+    "en": "Step North once to restart the floor.",
+    "ja": "北へ一歩進んで床を動かし直してください。",
+    "fr": "Faites un pas vers le nord pour relancer le sol.",
+    "it": "Fai un passo verso nord per far ripartire il pavimento.",
+    "de": "Gehe einen Schritt nach Norden, um den Boden wieder zu starten.",
+    "es": "Da un paso al norte para volver a mover el suelo.",
+    "ko": "북쪽으로 한 걸음 이동해 바닥을 다시 움직이세요.",
+    "zht": "向北走一步，重新啟動地板。",
+    "zhc": "向北走一步，重新启动地板。",
+    "ru": "Сделайте шаг на север, чтобы снова запустить пол.",
+    "pt": "Dê um passo para o norte para acionar o piso de novo.",
+    "th": "ก้าวไปทางเหนือหนึ่งก้าวเพื่อให้พื้นเคลื่อนอีกครั้ง"
+  },
+  "Use the puzzle guide to time the next step.": {
+    "en": "Use the puzzle guide to time the next step.",
+    "ja": "次の一歩のタイミングはパズルガイドで確認してください。",
+    "fr": "Utilisez le guide des énigmes pour savoir quand faire le prochain pas.",
+    "it": "Usa la guida agli enigmi per capire quando fare il prossimo passo.",
+    "de": "Nutze die Rätselhilfe für den richtigen Zeitpunkt des nächsten Schritts.",
+    "es": "Usa la guía de puzles para saber cuándo dar el siguiente paso.",
+    "ko": "퍼즐 안내를 사용해 다음 걸음의 타이밍을 확인하세요.",
+    "zht": "使用謎題指南掌握踏出下一步的時機。",
+    "zhc": "使用谜题指南掌握迈出下一步的时机。",
+    "ru": "Используйте подсказку к головоломке, чтобы выбрать момент для следующего шага.",
+    "pt": "Use o guia de quebra-cabeças para saber quando dar o próximo passo.",
+    "th": "ใช้คู่มือปริศนาเพื่อจับจังหวะก้าวถัดไป"
   }
 }

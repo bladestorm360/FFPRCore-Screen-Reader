@@ -5,6 +5,11 @@ Autowalk for every puzzle guide that gives directions when Autowalk is
 enabled. Verify every directional step through the normal binding.
 [Acceptance criteria](docs/re/STORYLINE_AUDIT_20261203.md#first-in-the-work-queue--autowalk-for-every-directional-puzzle-guide).
 
+**December 8 FFV Castle Exdeath moving floor.** Select either unopened
+7F chest before requesting Shift+G for its passage. The guide uses a
+timing tone for the north step off the moving center. See the
+[dismount and chest guidance](docs/re/FF5_EXDEATH_20261105.md#december-8-7f-dismount-and-chest-guidance).
+
 **Queued December 7 battle feedback.** FFV Metamorph changes form and
 reverts without a description. Enemy Sleep's effect uses Z-shaped particles
 across all six games. Verify enemy delivery at the visible onset.

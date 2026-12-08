@@ -15,6 +15,7 @@ struct Snapshot {
  // Read only at the moving floor's center. A reload can retain layout zero
  // without replaying the scene that made the stop contacts visible.
  std::optional<bool> exdeath_stop_visible;
+ int exdeath_chest = -1; // selected local chest, or the main route
  std::optional<int> karnak_seconds;
  karnak::Route karnak_route = karnak::Route::EquipmentThenElixirs;
 };

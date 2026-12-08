@@ -46,6 +46,10 @@ ref::Method mWordInstance{kWordUser,"Instance",0};
 ref::Field fWords{kWordUser,"<OwnedKeyWaordList>k__BackingField"};
 ref::Class kControlController{"Last.Map","FieldController",game::kFF5};
 ref::Method mGetFieldEntity{kControlController,"GetFieldEntity",1};
+ref::Class kExdeathRegion{"Last.Entity.Field","FieldTileAnimRegionEntity",game::kFF5};
+ref::Field fExdeathTiles{kExdeathRegion,"animationUVDatas"};
+ref::Method mExdeathPlaying{kExdeathRegion,"get_IsPlaying",0};
+ref::Method mExdeathFrame{kExdeathRegion,"GetElapsedFrame",0};
 ref::Class kMiniUser{"Last.Management","UserDataManager",game::kFF3};
 ref::Field fMiniCorps{kMiniUser,"<corpsList>k__BackingField"}, fMiniOwned{kMiniUser,"<OwnedCharacterList>k__BackingField"};
 ref::Class kMiniCorps{"Last.Data.User","Corps",game::kFF3};
@@ -366,6 +370,34 @@ std::optional<bool> entity_hidden(int map_id,int entity_id,const std::wstring& r
     void* parent=transform?unity::parent(transform):nullptr;
     if(parent&&!unity::active_in_hierarchy(parent))return {};
     return !unity::active_self(object);
+}
+std::function<std::optional<int>()> exdeath_floor_reader()
+{
+    if (!game::is(game::Id::FF5) || current_map_id() != 397 || !ffpr::system::is_field_navigation_ready() ||
+        !mGetFieldEntity || !mExdeathFrame || !mExdeathPlaying || fExdeathTiles.get()<0 ||
+        r::fEntityList.get()<0 || r::fPropEntityId.get()<0 || r::fPropName.get()<0) return {};
+    void* controller = map_handle();
+    if (!controller || !kControlController.is(controller)) return {};
+    void* list = ref::rd<void*>(controller,r::fEntityList);
+    const auto count = unity::list_count(list);
+    if (!list || count<1 || count>64) return {};
+    void* actor = ref::call<void*>(mGetFieldEntity,controller,11);
+    if (!live_entity(actor) || !kExdeathRegion.is(actor)) return {};
+    auto* property = entity_property(actor);
+    constexpr std::wstring_view name = L"sc_e_0266:床が動くアニメ";
+    if (!property || ref::rd<int>(property,r::fPropEntityId)!=11 ||
+        ref::rd_str_bounded(property,r::fPropName,name.size())!=name) return {};
+    auto* tiles = ref::rd<void*>(actor,fExdeathTiles);
+    const int tile_count = tiles ? unity::array_length(tiles) : 0;
+    if (tile_count<1 || tile_count>64 || !ref::call<bool>(mExdeathPlaying,actor)) return {};
+    // This is the same read-only getter the native stop action samples.
+    // No FieldEntity scans recur while the player waits for the tone.
+    return [controller,actor]() -> std::optional<int> {
+        if (!ffpr::system::is_field_navigation_ready() || current_map_id()!=397 || map_handle()!=controller ||
+            !ref::call<bool>(mExdeathPlaying,actor)) return {};
+        const int phase = ref::call<int>(mExdeathFrame,actor);
+        return phase>=0 && phase<=16 ? std::optional<int>(phase) : std::nullopt;
+    };
 }
 Flags snapshot()
 {
