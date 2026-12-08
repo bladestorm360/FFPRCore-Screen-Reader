@@ -1,5 +1,21 @@
 # Build and distribution security
 
+## December 8 FFV Castle Exdeath moving floor
+
+The [7F guide](re/FF5_EXDEATH_20261105.md#december-8-7f-dismount-and-chest-guidance)
+is installed in Steam FFV. Main source is `5020687`. Delivery revision
+`84054ecdfbc7d49bab39e6514794a2ce48e1805a` builds on `3c2faa5`.
+The installed DLL SHA-256 is
+`e576f19674a288ffe1038c9e23d5a176e33fac73c1a0d885f34d14beac35706d`.
+The build verified 79 resources, 112 physical route legs, and the
+209-case Exdeath owner replay. The isolated loader resolved all 47
+proxy exports. Defender definitions `1.463.660.0` found no threats in
+the staged 22 files and no matching detection events. The exclusion
+query returned access denied. The installer verified all 22 hashes
+and preserved 13 protected file states. Receipts are in
+`build_check/ff5-exdeath-moving-floor-20261208`. The tone's audible
+timing against manual native input needs gameplay confirmation.
+
 ## December 8 FFV Forest of Moore chest browse
 
 The [chest browse fix](re/FF5_FOREST_OF_MOORE_20261105.md#december-8-chest-list-and-directions)
