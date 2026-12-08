@@ -440,6 +440,16 @@ Both world pairs use this behavior. An explicit stop while walking still
 clears the route. The planner and Autowalk use the existing native
 transition gates and input owners.
 
+The installed build passed 38 production route requests. From the
+logged position, the forest route dives at (76,88), surfaces at
+(26,116), and walks to the active door. The village route uses the
+logged dive point (77,89) and reaches the village door after surfacing.
+The replay checks both arrivals against the production transition
+handlers and verifies each retained destination. The input fixture
+checks that Dive and Surface release movement and preserve the
+selection in both world pairs. No gameplay or game-frame timing was
+measured in these checks.
+
 ## Queued route-loop recovery
 
 December 7 owner report. With Storyline selected outside Castle of Bal,

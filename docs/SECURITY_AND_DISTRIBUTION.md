@@ -1,5 +1,24 @@
 # Build and distribution security
 
+## December 8 FFV Moore submarine continuation
+
+The [Moore routing and Dive fixes](re/STORYLINE_AUDIT_20261203.md#december-8-ffv-moore-route-and-dive-continuation)
+are installed in Steam FFV. Main source is `ffb011b`. The focused
+delivery revision `eb1c367ceea5f73918ae093bcc4a201591086389` builds
+on the previous installed revision `bc1cd14`. The installed DLL SHA-256 is
+`685fa84e1c9ff6004802937aff80b85132949d6d31c91f7ee7d13784bfad584c`.
+The previous source revision and receipts provide recovery.
+
+The build verified all 79 resources against the prior installation.
+The offline checks passed 38 route requests and the Autowalk input
+regressions. The isolated loader resolved all 47 proxy exports. Defender
+definitions `1.463.660.0` found no threats in the exact 22 files and
+reported zero matching detection events. The separate exclusion query
+returned access denied. Every installed file matched the scanned bytes,
+and all 13 protected file states matched. Receipts are in
+`build_check/ff5-moore-submarine-20261208`. Gameplay confirmation is
+pending.
+
 ## December 8 FFV Castle Bal moat treasure
 
 The [moat treasure route](MAP_LABELS.md#castle-bal-moat-treasure) is
