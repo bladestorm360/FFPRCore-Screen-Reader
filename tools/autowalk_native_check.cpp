@@ -1398,6 +1398,35 @@ int main(){
  fine_axis=a::d_InputAxis(nullptr,nullptr);expect(!fine_axis.x&&!fine_axis.y,"a native precision collision veto releases movement");a::cancel();
  fixture::edge_open=true;fixture::map_id=1;fixture::position={};
  {
+    fixture::game = game::Id::FF5;
+    fixture::cell = {1,77,89};
+    const field::baked_nav::MapGoal moore{12,{1,23,114},false,{},0,29};
+    for (const int map : {12,18,19,29}) {
+        fixture::map_id = map;
+        const auto pair = field::ff5_submarine_pair(map);
+        const bool diving = map == pair.surface;
+        fixture::vehicle = {true,diving ? pair.sailing : pair.submerged,6,L""};
+        a::Phase action;
+        action.cells = {fixture::cell};
+        action.manual_after = true;
+        action.action_after = diving ? L"dive here" : L"surface here";
+        field::PathInfo path;
+        path.success = path.wraps = true;
+        path.next_map_id = diving ? pair.seabed : pair.surface;
+        path.walk_phases = {action};
+        a::start(path,&moore,field::TargetKind::Transition);
+        const int cleared = fixture::cleaned;
+        const auto stopped = a::d_InputAxis(nullptr,nullptr);
+        expect(!stopped.x && !stopped.y && !a::active() && !a::virtual_input_active() &&
+               fixture::cleaned == cleared && fixture::spoken.back() == L"Autowalk stopped, " + action.action_after,
+               "the native depth-change prompt stops movement and preserves the selected route");
+        a::start(path,&moore,field::TargetKind::Transition);
+        expect(a::stop_requested() && fixture::cleaned == cleared + 1,
+               "explicit cancellation still clears the submarine route");
+    }
+    fixture::map_id = 1;
+ }
+ {
     fixture::game = game::Id::FF4;
     fixture::cell = {1,79,41};
     fixture::vehicle = {true,7,10,L""};

@@ -1,5 +1,13 @@
 # Playability and natural-play confirmation records
 
+## December 8 FFV submarine to Moore
+
+From the submarine, select Forest of Moore or Moore village. Follow the
+first leg to the indicated Dive or Surface point and use the game's
+command. Request directions again without cycling destinations. Expect
+the next leg to continue to the same destination. For the forest, follow
+the walk from the Moore basin to the active forest entrance.
+
 ## December 3 startup and Battle settings
 
 1. Cold-start FFV and FFVI. Expect each logo the game shows, followed by

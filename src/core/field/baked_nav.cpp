@@ -5370,7 +5370,8 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     else if (prepare_ronka_switch_prefix(snapshot, result.path, true)) {
         // Both confirmed doors are closed. Follow the reachable switch.
     }
-    else if (!route_to_goal(nullptr, nullptr, snapshot.goal, snapshot.kind, snapshot.name, result.path)) {
+    else if (!plan_ff5_moore_entrance(snapshot, result.path) &&
+             !route_to_goal(nullptr, nullptr, snapshot.goal, snapshot.kind, snapshot.name, result.path)) {
         result.path.reason = result.path.error = T(L"Navigation map data unavailable");
     }
     if (whale && !on_whale && snapshot.map_id == whale->world && result.path.success &&

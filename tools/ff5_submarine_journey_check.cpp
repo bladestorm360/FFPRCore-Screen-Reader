@@ -21,6 +21,7 @@ RouteSnapshot snapshot(Pose pose, int stage)
     map_state::Flags flags;
     flags.scenario.fill(0); flags.global.fill(0); flags.treasure.fill(0);
     std::fill_n(flags.scenario.begin(),stage,1);
+    if (stage >= 118) flags.scenario[997] = flags.scenario[998] = 1;
     flags.current_map_id=pose.map; flags.current_area_id=1;
     RouteSnapshot view(map_state::Resolver(flags,fixture::records));
     view.map_id=pose.map; view.submap=baked::submap_by_map_id(pose.map);
@@ -40,7 +41,8 @@ MapGoal exit_at(int map, Cell at)
     return goal;
 }
 
-bool replay(Pose pose, const MapGoal& goal, int stage, int expected_switches, const char* label)
+bool replay(Pose pose, const MapGoal& goal, int stage, int expected_switches, const char* label,
+            std::optional<Cell> entrance = {})
 {
     const int surface=pose.map==12||pose.map==18?12:19, seabed=surface==12?18:29;
     const int sailing=surface==12?8:18, submerged=surface==12?8:13;
@@ -62,7 +64,7 @@ bool replay(Pose pose, const MapGoal& goal, int stage, int expected_switches, co
             if(pose.map==19&&pose.model==18&&last.manual_after&&last.action_after==L"take off") {
                 pose.model=19;pose.at=last.cells.back();continue;
             }
-            return switches==expected_switches&&pose.map==goal.map_id&&last.cells.back()==goal.cell;
+            return switches==expected_switches&&pose.map==goal.map_id&&last.cells.back()==entrance.value_or(goal.cell);
         }
         auto next=plan.pending.incoming_transition;
         const int destination=pose.map==surface?seabed:surface;
@@ -85,14 +87,25 @@ bool replay(Pose pose, const MapGoal& goal, int stage, int expected_switches, co
         if(!next||next->destination!=destination||next->arrival!=next->entry||plan.path.next_map_id!=destination||
            last.cells.back()!=next->entry||!last.manual_after||
            last.action_after.find(pose.map==surface?L"dive here":L"surface here")==std::wstring::npos||
-           plan.pending.goal.map_id!=goal.map_id||plan.pending.goal.cell!=goal.cell)return false;
+           plan.pending.goal.map_id!=goal.map_id||plan.pending.goal.cell!=goal.cell||
+           plan.pending.goal.entity_id!=goal.entity_id||plan.pending.goal.raw_name!=goal.raw_name)return false;
         const auto& surface_grid=baked::grids(*baked::submap_by_map_id(surface));
         const auto& sea_grid=baked::grids(*baked::submap_by_map_id(seabed));
         if(baked::attribute(surface_grid,next->entry.x,next->entry.y)!=16||
            !baked::group_lands(baked::transport(submerged)->landing_group,baked::attribute(sea_grid,next->entry.x,next->entry.y)))return false;
-        pending=plan.pending;
-        auto receipt=*next; receipt.observed=true;
-        pending.incoming_transition.reset(); pending.completed_transitions.push_back(receipt);
+        view.pending=plan.pending;
+        {
+            SnapshotScope scope(view);
+            note_trap_start(pose.map,next->entry);
+            record_map_arrival(destination,next->arrival);
+        }
+        pending=view.pending;
+        // A new map changes the state signature and can retire earlier
+        // geometry receipts. The new arrival must have its own receipt.
+        if (!pending.valid||pending.incoming_transition||pending.completed_transitions.empty()||
+            pending.completed_transitions.back().destination!=destination||
+            pending.completed_transitions.back().arrival!=next->arrival)
+            return false;
         pose={destination,destination==surface?sailing:submerged,next->arrival};
         ++switches;
     }
@@ -107,6 +120,36 @@ int main()
     if(!baked::load(maps.data(),maps.size())||!json::parse(read("data/ff5/mapstate.json"),fixture::records))return 2;
     fixture::game_id=game::Id::FF5; g_loaded=g_prepared=true;
     std::thread worker([]{
+        const Pose surfaced_after_ghido{12,8,{1,112,102}};
+        const MapGoal inner_forest=exit_at(12,{1,56,121});
+        constexpr Cell forest_entrance{1,35,116};
+        auto forest_browse=snapshot(surfaced_after_ghido,118);
+        forest_browse.goal=inner_forest; forest_browse.kind=TargetKind::Transition;
+        const auto forest_preview=plan_browse_snapshot(forest_browse);
+        check(forest_preview.route.via_map_id==18&&forest_preview.route.reason.find(L"would repeat")==std::wstring::npos,
+              "browsing the logged Forest of Moore selection shows a usable first leg");
+        check(replay(surfaced_after_ghido,inner_forest,118,2,"Forest of Moore",forest_entrance),
+              "the selected forest marker dives, surfaces and walks into the active forest entrance");
+        check(replay(moore_seabed,inner_forest,118,1,"Submerged Forest of Moore",forest_entrance),
+              "an already submerged route surfaces into the Moore basin");
+        check(replay({12,1,{1,27,116}},inner_forest,118,0,"Forest of Moore on foot",forest_entrance),
+              "walking from the native landing reaches the real entrance");
+        check(replay(surfaced_after_ghido,exit_at(12,forest_entrance),118,2,"Forest front entrance"),
+              "the front entrance remains selectable on its own");
+        check(replay(surfaced_after_ghido,exit_at(12,{1,23,114}),118,2,"Moore village"),
+              "the logged Moore village choice survives Dive and Surface through its final door");
+        auto front=snapshot({377,1,{1,14,55}},118);
+        front.kind=TargetKind::Infer;
+        const auto& forest=baked::grids(*front.submap);
+        for (const auto& actor : forest.objects) {
+            if (actor.type!=baked::ObjType::Event||actor.entity_id()!=45) continue;
+            front.goal.map_id=377; front.goal.entity_id=45;
+            front.goal.cell={actor.layer,actor.tx,actor.ty};
+            front.goal.raw_name=baked::object_identifier(actor);
+            break;
+        }
+        check(front.goal.entity_id==45&&plan_snapshot(front).path.success,
+              "the native forest arrival reaches the first event");
         check(replay(moore,exit_at(12,{1,80,135}),118,2,"Moore to Drakenvale"),"logged Drakenvale request dives and surfaces");
         check(replay(moore,exit_at(12,{1,76,110}),118,2,"Moore to Surgate"),"logged Surgate request dives and surfaces");
         check(replay(moore_seabed,exit_at(12,{1,83,147}),118,1,"seabed to Quelb"),"surfacing connects to the Quelb entrance");

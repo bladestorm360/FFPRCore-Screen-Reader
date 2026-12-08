@@ -417,6 +417,29 @@ the original position and failure. The replay models subsequent native
 transfer and confirmation points. Game frame and audio latency are
 unmeasured.
 
+### December 8 FFV Moore route and Dive continuation
+
+Installed FFV log session `442250953`, part 1, reproduces two failures.
+On the surfaced submarine at (112,102), browsing the Forest of Moore
+marker at (56,121) reports a repeating trap at `443283.656`. Selecting
+Moore village produces “Autowalk stopped, dive here” at `443298.062`.
+The submarine arrives on the seabed at (77,89), but the directions key
+reports “No entity selected” at `443303.687` and `443304.359`.
+
+The active front entrance (surface map 12, actor 52, (35,116)) stands
+across the walking approach from the Moore basin to the inner forest
+marker (actor 201). When the branch is available after meeting Ghido,
+the route uses the real front entrance and retains the selected marker
+through the Dive and Surface legs. The native forest entrance supplies
+the original arrival into map 377. The route still honors the entrance's
+activation and the forest's own progression.
+
+At a planned FFV Dive or Surface boundary, Autowalk releases movement and
+keeps the destination and paired world crossing for native arrival.
+Both world pairs use this behavior. An explicit stop while walking still
+clears the route. The planner and Autowalk use the existing native
+transition gates and input owners.
+
 ## Queued route-loop recovery
 
 December 7 owner report. With Storyline selected outside Castle of Bal,

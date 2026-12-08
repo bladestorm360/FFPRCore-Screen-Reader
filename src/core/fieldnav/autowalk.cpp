@@ -13,6 +13,7 @@
 #include "../modtext.h"
 #include "../say.h"
 #include "../field/baked_map.h"
+#include "../field/ff5_submarine_pair.h"
 #include "../field/object_cache.h"
 #include "../field/scene_events.h"
 #include "../ui/preferences.h"
@@ -20,6 +21,8 @@
 #include <cmath>
 
 namespace ffpr::fieldnav::autowalk {
+static void stop_walk(bool announce, bool keep_pending);
+
 namespace {
 ref::Class kInputDevice{"", "InputDevice"};
 ref::Method mInputAxis{kInputDevice, "get_InputAxis", 0};
@@ -327,7 +330,12 @@ void retry_obstacle(std::wstring instruction={})
 
 void finish_arrival(Result result, std::wstring instruction, bool faced)
 {
-    cancel();
+    // Dive and Surface stop movement for the native command. The paired
+    // world arrival still needs the route's target and planned crossing.
+    const auto pair = game::is(game::Id::FF5) ? field::ff5_submarine_pair(g_map) : field::SubmersibleMaps{};
+    const bool depth_change = result == Result::Action && g_has_goal && g_keep_destination &&
+        pair.surface && g_next_map == (g_map == pair.surface ? pair.seabed : pair.surface);
+    stop_walk(false, depth_change);
     if (result == Result::Action) ffpr::say(T(L"Autowalk stopped") + L", " + instruction);
     else ffpr::say(T(L"Arrived") + (faced || instruction.empty() ? L"" : L", " + instruction), false);
 }
@@ -794,6 +802,11 @@ void field_action_returned(int map_id)
 }
 void cancel(bool announce)
 {
+    stop_walk(announce, false);
+}
+
+static void stop_walk(bool announce, bool keep_pending)
+{
     const bool was_active = active();
     g_battle_pause = BattlePause::None;
     if (g_planning) field::baked_nav::cancel_requests();
@@ -814,10 +827,10 @@ void cancel(bool announce)
     g_transition.clear();
     frame::cancel_label("Autowalk.");
     if (was_active) {
-        if (g_keep_destination) {
+        if (g_keep_destination && !keep_pending) {
             field::baked_nav::clear_pending();
             frame::cancel_label("BakedNav.ContinuePending");
-        } else if (g_goal) field::baked_nav::clear_preview_destination(*g_goal);
+        } else if (!g_keep_destination && g_goal) field::baked_nav::clear_preview_destination(*g_goal);
         if (announce) ffpr::say(T(L"Autowalk stopped"));
     }
 }

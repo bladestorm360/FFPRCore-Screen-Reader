@@ -32,6 +32,11 @@ browse the paired exits. The upgraded airship can take off between dive
 sites when the seabed areas are disconnected.
 [Native rules and route evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-8-ffv-submarine-map-links).
 
+**December 8 FFV Moore route and Dive continuation.** The forest route
+uses its active front entrance. Dive and Surface keep the selected
+destination when Autowalk stops for the native command.
+[Logged cases](docs/re/STORYLINE_AUDIT_20261203.md#december-8-ffv-moore-route-and-dive-continuation).
+
 **Queued December 8 Surgate King's Chamber book.** The Objects list
 reports a duplicate `Book1` with navigation data unavailable beside
 the reachable `Book2`.

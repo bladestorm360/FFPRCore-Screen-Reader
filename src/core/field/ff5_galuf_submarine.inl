@@ -105,3 +105,40 @@ bool plan_ff5_galuf_submarine(RouteSnapshot& snapshot, Cell start, PathInfo& pat
     const TrapVisit dive{kFf5GalufSurface, -300020, kFf5GalufSeabed, boat.x, boat.y, boat, boat};
     return publish(std::move(phases), kFf5GalufSeabed, dive);
 }
+
+bool plan_ff5_moore_entrance(RouteSnapshot& snapshot, PathInfo& path)
+{
+    constexpr Cell inner_exit{1,56,121};
+    if (!game::is(game::Id::FF5) || snapshot.kind != TargetKind::Transition ||
+        (snapshot.map_id != 12 && snapshot.map_id != 18) ||
+        snapshot.goal.map_id != 12 || snapshot.goal.entity_id != 201 || snapshot.goal.cell != inner_exit ||
+        snapshot.state.scenario_value(117) != 1 || snapshot.state.scenario_value(119) != 0) return false;
+
+    // The active forest entrance cuts the only approach from the Moore
+    // basin to the inner world marker. Lead into the forest at its front
+    // entrance while that native door is active, keeping the selected row.
+    const auto* world = baked::submap_by_map_id(12);
+    if (!world) return false;
+    const auto& objects = baked::grids(*world).objects;
+    const auto door = std::find_if(objects.begin(), objects.end(), [](const auto& object) {
+        return object.type == baked::ObjType::GotoMap && object.a == 377 && object.b == 1 &&
+            object.entity_id() == 52 && object.tx == 35 && object.ty == 116;
+    });
+    if (door == objects.end() || !snapshot.state.active(*world, *door)) return false;
+
+    const auto selected = snapshot.goal;
+    auto& approach = snapshot.goal;
+    approach.cell = {door->layer, door->tx, door->ty};
+    approach.cells.clear();
+    approach.entity_id = door->entity_id();
+    approach.raw_name = baked::object_identifier(*door);
+    if (snapshot.pending.valid && snapshot.pending.goal.map_id == selected.map_id &&
+        snapshot.pending.goal.cell == selected.cell && snapshot.pending.goal.entity_id == selected.entity_id &&
+        snapshot.pending.goal.raw_name == selected.raw_name)
+        snapshot.pending.goal = approach;
+    const bool planned = route_to_goal(nullptr, nullptr, approach, snapshot.kind, snapshot.name, path);
+    snapshot.goal = selected;
+    if (snapshot.pending.valid) snapshot.pending.goal = selected;
+    if (snapshot.active.valid) snapshot.active.target = selected.cell;
+    return planned;
+}
