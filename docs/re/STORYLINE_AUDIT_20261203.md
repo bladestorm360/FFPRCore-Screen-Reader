@@ -299,6 +299,12 @@ apply to the browsing reachability readout. The approach runs on the
 existing route worker using copied state and performs no native work.
 The return uses the existing baked map geometry.
 
+The focused replay passed 97 route legs for the return, including the
+B4 start, both chest approaches and all six submarine exit, rest-room
+and bed targets. The approach-to-Ghido regression passed 46 route legs.
+Both ran with zero unresolved contacts and zero owner-only worker calls.
+[Verified FFV installation](../SECURITY_AND_DISTRIBUTION.md#december-8-ffv-stone-chamber-return).
+
 ## Queued submarine autowalk handoffs
 
 December 7 owner report on the installed FFV submarine route (`d78bdce`).

@@ -1,5 +1,23 @@
 # Build and distribution security
 
+## December 8 FFV stone chamber return
+
+The [Ghido route fix](re/STORYLINE_AUDIT_20261203.md#december-8-stone-chamber-return)
+is installed in Steam FFV. Main source is `9bfc1bd`. The isolated build
+applies this fix to the previously installed `82eac3a` using delivery
+revision `6ccb241b666a7b2a4a267ed41bd73a2c332ee87f`. The installed DLL
+SHA-256 is `155c1ba95aad0e96c9dc435ba57fbe7f457af446af68c352b859d981d1528b18`.
+Recovery uses `82eac3a` and the focused build, smoke, scan and FFV deploy.
+
+The production replay passed 143 route legs across receipts 117 and 118.
+The build verified 79 embedded resources and the smoke test resolved
+all 47 exports. Defender definitions `1.463.660.0` reported zero threats
+or detection events across the exact 22 files. The separate exclusion
+query returned access denied. The guarded install matched all 22 hashes
+and preserved 13 protected file states, including saves and settings.
+Receipts are in `build_check/ff5-ghido-stone-return-20261208`. Gameplay
+confirmation is pending.
+
 ## December 7 FFV post-Ghido Storyline return
 
 The [return route fix](re/STORYLINE_AUDIT_20261203.md#post-ghido-storyline-return)
