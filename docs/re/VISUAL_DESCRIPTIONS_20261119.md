@@ -102,6 +102,9 @@ The same log records the interaction with Krile at `466147.953`
 and the next scene's dialogue from `466157.375`. Verify the actions and
 effects around her and the party during this separate scene.
 
+Include the dialogue pages in these scenes in the
+[six-game speaker sprite audit](#queued-speaker-sprite-coverage).
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing
@@ -516,6 +519,23 @@ Bestiary replays, smoke and Defender passed. The 22-file payload was installed
 and hash-verified for FFI–FFIV and FFVI. FFV was open during that installation.
 The installer preserved all 138 protected file states. Verification is under
 `build_check/ffpr-npc-dialogue-20261202/`.
+
+### Queued speaker sprite coverage
+
+After the six-game Storyline audit, continue the sprite description
+audit across all six games. The owner reported missing speaker sprite
+descriptions in the Guardian Tree sequence and had checked dialogue
+sporadically, so the extent of missing coverage is unknown. Include
+Exdeath's unsealing, the scenes around both fights, and the separate
+scene triggered by speaking to Krile.
+
+Exercise I on direct NPC conversations and scripted dialogue pages.
+Check which speaker is visibly present on each page, which sprite or
+costume is displayed, and whether I reads the matching description.
+Check speaker changes within the same conversation. Cover visually
+identifiable unnamed speakers without revealing their identities
+early. Record offscreen voices separately from pages with a visible
+sprite that needs a description or a corrected binding.
 
 ## December 2 FFV Underground Waterway rescue
 

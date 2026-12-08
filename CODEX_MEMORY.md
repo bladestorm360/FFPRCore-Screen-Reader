@@ -245,9 +245,11 @@ moogle and soldier pages. Interaction prompts respect Storyline spoilers
 and can identify a verified physical subject.
 [Scene and interaction evidence](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-2-kriles-wind-drake-and-castle-bal-departure).
 
-**Queued December 2.** Audit dialogue-owned NPC sprite descriptions across
-all six games, fix missing art and bind each verified speaker to the native
-page. Continue the gameplay-reported FFV prompts and Krile flight first.
+**Queued six-game NPC dialogue sprite audit.** After Storyline, verify
+the I command on direct NPC conversations and scripted dialogue.
+Include the FFV Guardian Tree sequence from Exdeath’s unsealing through
+the battle aftermath and the follow-up with Krile. The owner reported
+missing descriptions there and had only checked some earlier scenes.
 [NPC dialogue audit scope](docs/re/VISUAL_DESCRIPTIONS_20261119.md#six-game-npc-dialogue-appearance-audit).
 
 **December 2 FFV Moogle Village.** The village entrance narration follows the
