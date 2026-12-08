@@ -29,6 +29,13 @@ each party member throughout the scene. Time each cue to its animation
 start. This follows the six-game Storyline audit.
 [Scene scope](docs/re/VISUAL_DESCRIPTIONS_20261119.md#queued-december-8-ffv-guardian-tree-boss-scenes).
 
+**Queued December 8 FFV aftermath of Galuf’s fight with Exdeath.**
+Review the entire field scene after the battle through restored
+control. The owner confirmed the existing cue for Galuf played.
+Keep that coverage and describe the remaining visible actions at
+their animation starts after the six-game Storyline audit.
+[Scene scope](docs/re/VISUAL_DESCRIPTIONS_20261119.md#queued-ffv-aftermath-of-galufs-fight-with-exdeath).
+
 **December 7–8 post-Ghido return.** The B5 Passage reaches the dry stairs.
 The route from B4 back to the submarine now accounts for the southwest
 passage resetting the stone. Follow the return guidance to place the

@@ -81,6 +81,22 @@ The FFV log from session `463842218`, part 1, records the Guardian Tree
 dialogue around `465471.250`. Use it to locate the sequence and verify
 the animation cues against what the game displays.
 
+### Queued FFV aftermath of Galuf's fight with Exdeath
+
+Replay the field scene from the end of Galuf's fight with Exdeath
+through the return of player control. Track what happens to Galuf,
+Krile and the other party members throughout. Describe the missing
+visible actions and effects at their animation starts, including
+actions between dialogue and after the last line. Keep this work
+after the six-game Storyline audit.
+
+The owner confirmed that Galuf's animation was described. Preserve
+that coverage and verify the existing cue's timing against the
+visible action during the replay. FFV log session `463842218`, part 1,
+records the end of the battle at `466017.312`, the return to Guardian
+Tree Interior at `466019.562`, and the existing cue for Galuf,
+the party gathering, and Krile's reaction at `466051.812`.
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing
