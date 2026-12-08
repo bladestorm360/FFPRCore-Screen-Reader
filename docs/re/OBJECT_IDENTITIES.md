@@ -8,6 +8,20 @@ and native interaction contracts. Gameplay activation and physical speech remain
 separate player checks.
 [Status and remaining gameplay checks](../FIXES_2026_10_22.md).
 
+## Queued December 8 FFV Surgate King's Chamber book
+
+The owner reports that `Book1` and `Book2` in the Objects list refer to
+the same physical book in Surgate Castle King's Chamber (map 155).
+Installed log session `436955562`, part 1, announces `Book1` with
+“Navigation map data unavailable” at `438652.609` and `438654.656`.
+At `438656.500`, `Book2` is four steps north. Directions from (3,10)
+reach the interaction stance at (3,6), and Autowalk reaches the book.
+
+For the later fix, match the live actor and baked entry by identity and
+interaction. Expose one reachable entry for this book in the chamber.
+Replay the same starting position and check the chamber both locally
+and in the wider castle inventory.
+
 ## Gate and evidence rules
 
 The reported screenshot is FF2's green barred doorway. The user's interaction text

@@ -6,10 +6,12 @@
 // cancellation, story gates and transition history remain authoritative.
 NautilusJourney underwater_interior_journey(const MapGoal& goal,TargetKind kind) {
     NautilusJourney best;
-    if(!game::is(game::Id::FF3)||!g_route_snapshot||!g_route_snapshot->vehicle_shortcuts||
+    const bool ff5=game::is(game::Id::FF5);
+    if((!ff5&&!game::is(game::Id::FF3))||!g_route_snapshot||(!ff5&&!g_route_snapshot->vehicle_shortcuts)||
        goal.avoid_other_events||planning_cancelled())return best;
-    const auto* water=baked::submap_by_map_id(3);
-    const auto* surface=baked::submap_by_map_id(4);
+    const auto pair=ff5?ff5_submarine_pair(planning_map_id()):SubmersibleMaps{4,3,9,14};
+    const auto* water=baked::submap_by_map_id(pair.seabed);
+    const auto* surface=baked::submap_by_map_id(pair.surface);
     const auto* target=baked::submap_by_map_id(goal.map_id);
     if(!water||!surface||!target||target->world)return best;
     MapGoal indoor=goal;
@@ -19,18 +21,18 @@ NautilusJourney underwater_interior_journey(const MapGoal& goal,TargetKind kind)
     for(const auto& door:baked::grids(*water).objects)
         if(baked::world_exit(door)&&baked::submarine_entry(door))entries.push_back({water,&door});
     for(const auto& door:baked::grids(*surface).objects)
-        if(door.type==baked::ObjType::GotoMap&&((door.tx==128&&door.ty==184)||(door.tx==150&&door.ty==203)))
+        if(door.type==baked::ObjType::GotoMap&&(ff5||((door.tx==128&&door.ty==184)||(door.tx==150&&door.ty==203))))
             entries.push_back({surface,&door});
-    if(entries.size()>6)return {}; // a changed bake needs explicit qualification
+    if(entries.size()>(ff5?48u:6u))return {}; // bound by the reviewed doors on these two world maps
     for(const auto& entry:entries) {
         if(planning_cancelled())return {};
         const auto& door=*entry.second;const auto& world=*entry.first;
         // Current underwater interiors already have an ordinary riding leg.
         // Current Surface Manor likewise needs no manual world detour. Village
         // is the reviewed same-world case which really requires the tunnel.
-        if(planning_map_id()==world.first_map_id&&
+        if(!ff5&&planning_map_id()==world.first_map_id&&
            (world.first_map_id==3||Cell{1,door.tx,door.ty}!=nautilus_surface::village_cell))continue;
-        const int carrier=world.first_map_id==3?14:9;
+        const int carrier=world.first_map_id==pair.seabed?pair.submerged:(ff5?1:pair.sailing);
         auto& state=g_route_snapshot->state;
         if(!state.active(world,door)||state.consumed(world,door)||
            !(state.transportation_mask(world,door)&baked_route::transportation_bit(carrier)))continue;
@@ -41,7 +43,7 @@ NautilusJourney underwater_interior_journey(const MapGoal& goal,TargetKind kind)
             if(std::none_of(floors.begin(),floors.end(),[&](const Floor& floor){return floor.submap==target;}))continue;
         }
         const auto* arrival=point_in(*room,door.b,state);if(!arrival)continue;
-        if(world.first_map_id==planning_map_id()) {
+        if(!ff5&&world.first_map_id==planning_map_id()) {
             // The tunnel is needed only until the craft reaches Village's
             // actual landing pocket. After surfacing, prefer the ordinary
             // legal entry; a fresh forced dive would loop the final leg.
@@ -61,13 +63,13 @@ NautilusJourney underwater_interior_journey(const MapGoal& goal,TargetKind kind)
             // The ordinary graph carries the final Nautilus identity into
             // this native PointIn too. Preserve that selector contract;
             // do not invent a Player reset or an unloaded actor observation.
-            FutureWorldScope future(door.a,{arrival->layer,arrival->tx,arrival->ty},carrier);
+            FutureWorldScope future(door.a,{arrival->layer,arrival->tx,arrival->ty},ff5?1:carrier);
             after=find_across(nullptr,nullptr,indoor,true);
             if(!after.found&&!after.incomplete)after=find_across(nullptr,nullptr,indoor,true,true);
         }
         if(!after.found)continue;
         MapGoal entrance;entrance.map_id=world.first_map_id;entrance.cell={1,door.tx,door.ty};
-        auto journey=world_map_journey(entrance);
+        auto journey=ff5?ff5_submersible_world_journey(entrance,pair):world_map_journey(entrance);
         if(!journey.found)continue;
         journey.total+=1+after.steps_total;
         if(!best.found||journey.total<best.total)best=std::move(journey);

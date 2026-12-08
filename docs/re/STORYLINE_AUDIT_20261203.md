@@ -354,8 +354,47 @@ surfacing point leaves a longer walk, from an already surfaced submarine,
 and from an airborne approach. Verify the landing masks, the last walking
 leg, and the no-route result when the only candidate is on a disconnected
 shore. Include the reported walk to a parked submarine as a regression.
-Documentation only. Implementation and deployment are on hold at the
-owner's request.
+The December 8 request below activates FFV submarine routing. The
+aircraft landing work remains queued.
+
+### December 8 FFV submarine map links
+
+The owner prioritized the submarine portion. In installed log session
+`436955562`, part 0, the party returns from Ghido and surfaces at
+(26,116) on Galuf's World. From there, requests for Drakenvale and
+Surgate at `437561.093` and `437562.296` report “No path”. At
+`437583.406` the same vehicle dives back to the same position and the
+two native underwater entrances become available again.
+
+The existing FFIII paired-world search now also supports FFV worlds
+12/18 and 19/29. The Galuf pair uses craft 8 on both maps. The merged
+pair uses sailing airship 18 above water and submarine 13 below.
+Native `sc_submarine_up` establishes the surfaced merged craft and
+`sc_submarine_down` owns the return to submerged travel. The merged
+map has disconnected water areas. After the verified upgrade, the
+route can use native takeoff to model 19, fly to a valid dive point,
+land and dive. It publishes a usable leg at each transition and keeps
+the original destination for the next request.
+
+Legal depth changes require the deep-water surface tile, a legal
+submarine tile underneath, and the native surfacing terrain. Routes
+to land compare the valid final walks from reachable shores, using
+travel to break ties. The World map inventory includes unlocked exits
+on the paired map. The worker uses the existing copied state, route
+blockers, and real scripted entrances. Dive, Surface, and Take off are
+native confirmation points. The worker keeps native resource and input
+ownership on the existing paths.
+
+The production replay reproduced the logged failures on the installed
+baseline. The corrected replay reached Drakenvale, Surgate, and Quelb
+from the reported Moore surface and seabed positions, and exercised all
+six underwater entrances, a real parked-craft approach, the merged
+airship conversion, and the paired inventory rules. Twenty-six route
+requests passed in 245.670 ms combined, with 35.557 ms peak worker
+compute and zero owner-only calls. The installed gameplay log supplies
+the original position and failure. The replay models subsequent native
+transfer and confirmation points. Game frame and audio latency are
+unmeasured.
 
 ## Queued route-loop recovery
 

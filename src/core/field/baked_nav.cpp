@@ -24,6 +24,7 @@
 #include "baked_map.h"
 #include "field_internal.h"
 #include "ff5_flight.h"
+#include "ff5_submarine_pair.h"
 #include "ronka_routes.h"
 #include "map_names.h"
 #include "map_state.h"
@@ -1878,8 +1879,14 @@ bool boarding_route(const baked::Submap& sm, const baked::Grids& g, const baked_
                             if (distance < 0 || !baked_route::transport_layer_open(ride,g,group,w.x,w.y)) continue;
                             if (row->landing_group > 0 && !baked::group_lands(row->landing_group, attr)) continue;
                             if (!baked_route::direction_allowed(foot, w, here)) continue;
-                            const int cost = distance + 1 + land->distance(here);
-                            if (cost < best_landing) { best_landing = cost; ride.goals = {w}; land_start = here; }
+                            const int walking = land->distance(here);
+                            const int cost = distance + 1 + walking;
+                            const auto pair=game::is(game::Id::FF5)?ff5_submarine_pair(sm.first_map_id):SubmersibleMaps{};
+                            const bool prefer_shore=riding&&sm.first_map_id==pair.surface&&row->id==pair.sailing;
+                            if ((prefer_shore&&walking<best_walking)||
+                                ((!prefer_shore||walking==best_walking)&&cost<best_landing)) {
+                                best_walking=walking;best_landing=cost;ride.goals={w};land_start=here;
+                            }
                         }
                     } else {
                         if (std::find(occupied.begin(), occupied.end(), here) != occupied.end()) continue;
@@ -3859,7 +3866,9 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
                    game::is(game::Id::FF4)&&std::none_of(world_return->phases.begin(),world_return->phases.end(),
                        [](const auto& phase){return phase.transportation_id>0;})) {
             phases=std::move(world_return->phases);
-        } else if (sm->world && (!world_return || !world_return->found || world_return->on_this_map) &&
+        } else if (sm->world && (!world_return || !world_return->found || world_return->on_this_map ||
+                   (game::is(game::Id::FF5) && (map_id==12||map_id==19) &&
+                    req.transportation_id==ff5_submarine_pair(map_id).sailing)) &&
                    (!aerial || current_transport.valid || g_route_snapshot->vehicle_shortcuts)) {
             const bool village=game::is(game::Id::FF3)&&map_id==4&&kind==TargetKind::Transition&&
                 target==nautilus_surface::village_cell&&g_route_snapshot->goal.map_id==map_id&&
@@ -3881,6 +3890,8 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
                 through_events.ignore_hazards = true;
                 vehicle_journey_route(*sm, g, through_events, req.goals, phases,aerial);
             }
+            if(phases.empty()&&game::is(game::Id::FF5)&&!surface_marker&&!trench_dive&&
+               try_world_journey(g_route_snapshot->goal,kind,g_route_snapshot->name,out))return true;
         }
         if (phases.empty() && !magnetic_cavern && !aerial && !action_pad && !ship_goal && !surface_marker &&
             !g_route_snapshot->goal.transportation_id && !req.goals.empty()) {
@@ -4521,13 +4532,27 @@ bool try_world_journey(const MapGoal& goal,TargetKind kind,const std::wstring& n
     if(!g_route_snapshot)return false;
     const auto* here=g_route_snapshot->submap;const auto* there=baked::submap_by_map_id(goal.map_id);
     if(!here||!there||!here->world)return false;
-    if(there->world&&kind!=TargetKind::Transition)return false;
-    const auto journey=there->world?world_map_journey(goal):underwater_interior_journey(goal,kind);
+    const bool ff5=game::is(game::Id::FF5);
+    const auto pair=ff5?ff5_submarine_pair(planning_map_id()):SubmersibleMaps{};
+    if(ff5&&(!pair.surface||goal.transportation_id||goal.avoid_other_events))return false;
+    if(there->world&&kind!=TargetKind::Transition&&!ff5)return false;
+    auto target=goal;
+    if(ff5&&there->world&&target.cells.empty())target.cells=goals_for(*there,target.cell,kind).cells;
+    if(ff5&&there->world&&target.cells.empty())return false;
+    const auto journey=there->world?(ff5?ff5_submersible_world_journey(target,pair):world_map_journey(target)):
+        underwater_interior_journey(target,kind);
     if(!journey.found)return false;
     const int map_id=planning_map_id();out=PathInfo{};
     set_active(map_id,goal.cell,goal.map_id,journey.phases,journey.next_map);
     fill_result(*here,journey.phases,out);out.next_map_id=journey.next_map;
     remember_destination(goal,kind,name);
+    if(!journey.next_map) {
+        // Takeoff changes the current model at this tile. The next request
+        // receives the aircraft's actual state before issuing a flight leg.
+        g_route_snapshot->active.key_approach=true;
+        if(g_pending){g_pending->incoming_transition.reset();g_pending->incoming_trap.reset();}
+        return true;
+    }
     if(g_pending) {
         g_pending->incoming_trap.reset();
         g_pending->incoming_transition=TrapVisit{map_id,journey.entity,journey.next_map,journey.crossing.x,journey.crossing.y,
@@ -4669,7 +4694,7 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
         const auto world_route=[&]() {
             return try_world_journey(goal,kind,name,out);
         };
-        if(goal.map_id!=map_id&&world_route())return true;
+        if(goal.map_id!=map_id&&(!game::is(game::Id::FF5)||there->world)&&world_route())return true;
         if (kind == TargetKind::Interact && baron_stair_chest(goal)) goal.cells = {kBaronStair};
         else if (goal.cells.empty()) goal.cells = goals_for(*there, goal.cell, kind).cells;
         if (goal.cells.empty()) {
@@ -4804,6 +4829,7 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
             }
         }
         if (!leg.found) {
+            if(game::is(game::Id::FF5)&&!there->world&&world_route())return true;
             out.error = L"No path found";
             out.trap_repeat_blocked = leg.trap_repeat_blocked;
             out.transition_repeat_blocked = leg.transition_repeat_blocked;
@@ -6468,6 +6494,19 @@ std::vector<int> exit_distances(ExitSnapshot& capture, const std::vector<ExitTar
         }
         if(result[i]<0&&sm->world&&capture.with_vehicles&&req.vehicle_group==0&&ship_goal)
             result[i]=ship_distance(at,*ship_goal,TargetKind::Transition);
+    }
+    const auto submarine=game::is(game::Id::FF5)?ff5_submarine_pair(snapshot.map_id):SubmersibleMaps{};
+    if(submarine.surface&&capture.with_vehicles&&snapshot.vehicle.valid&&
+       (snapshot.vehicle.id==submarine.sailing||snapshot.vehicle.id==submarine.submerged)) {
+        for(size_t i=0;i<targets.size()&&!planning_cancelled();++i) {
+            if(result[i]>=0||targets[i].kind!=TargetKind::Transition)continue;
+            const int map=targets[i].map_id>0?targets[i].map_id:snapshot.map_id;
+            if(map!=submarine.surface&&map!=submarine.seabed)continue;
+            MapGoal goal;goal.map_id=map;
+            goal.cell=map==snapshot.map_id?cell_of(*sm,targets[i].position,snapshot.layer):targets[i].cell;
+            const auto journey=ff5_submersible_world_journey(goal,submarine);
+            if(journey.found)result[i]=journey.total;
+        }
     }
     if(game::is(game::Id::FF3)&&capture.with_vehicles&&sm->world&&
        (snapshot.map_id==3||snapshot.map_id==4)&&!planning_cancelled()) {

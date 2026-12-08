@@ -26,13 +26,23 @@ stone in the center chest and open the way out.
 list route through Gil Cave to the actual boarding shore. The submerged
 cave route resumes after Dive. [Route evidence](docs/re/STORYLINE_AUDIT_20261203.md#galufs-world-submarine-return).
 
+**December 8 FFV submarine map links.** Route directions connect the
+surface and underwater maps in both worlds. Use the World map filter to
+browse the paired exits. The upgraded airship can take off between dive
+sites when the seabed areas are disconnected.
+[Native rules and route evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-8-ffv-submarine-map-links).
+
+**Queued December 8 Surgate King's Chamber book.** The Objects list
+reports a duplicate `Book1` with navigation data unavailable beside
+the reachable `Book2`.
+[Logged case](docs/re/OBJECT_IDENTITIES.md#queued-december-8-ffv-surgate-kings-chamber-book).
+
 **Queued December 7 submarine autowalk handoffs.** The owner reported
 failures at walk-on boarding, Dive, and Auto interact in Ghido's Cave.
 [Gameplay evidence and replay cases](docs/re/STORYLINE_AUDIT_20261203.md#queued-submarine-autowalk-handoffs).
 
-**Queued December 7 vehicle approach priority.** While aboard, plan
-surfacing and landing around the closest legal approach to the selected
-destination. Implementation is on hold.
+**Queued December 7 aircraft approach priority.** While flying, plan
+landing around the closest legal approach to the selected destination.
 [Work queue](docs/re/STORYLINE_AUDIT_20261203.md#queued-destination-aware-surfacing-and-landing).
 
 **Queued December 7 route-loop recovery.** The shared navigator should recover

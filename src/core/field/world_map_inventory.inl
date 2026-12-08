@@ -24,6 +24,11 @@ std::vector<RemoteObject> world_objects_snapshot(int map_id,map_state::Resolver&
         const auto* world=worlds[index];const auto& grid=baked::grids(*world);
         for(const auto& edge:edges_of(grid,world->first_map_id))
             if(state.active(*world,*edge.object))add(baked::submap_by_map_id(edge.dest_map_id));
+        if(game::is(game::Id::FF5)) {
+            const auto pair=ff5_submarine_pair(world->first_map_id);
+            if(pair.seabed&&(world->first_map_id==pair.seabed||state.scenario_value(pair.surface==12?116:146)==1))
+                add(baked::submap_by_map_id(world->first_map_id==pair.seabed?pair.surface:pair.seabed));
+        }
         if(game::is(game::Id::FF3)) {
             if(world->first_map_id==3)add(baked::submap_by_map_id(4));
             if(world->first_map_id==4)add(baked::submap_by_map_id(3));
