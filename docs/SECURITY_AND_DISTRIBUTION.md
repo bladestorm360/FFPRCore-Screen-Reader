@@ -1,5 +1,19 @@
 # Build and distribution security
 
+## December 9 FFV Castle Exdeath earlier cue
+
+The [cue lead adjustment](re/FF5_EXDEATH_20261105.md#december-9-7f-cue-lead-adjustment)
+is installed in Steam FFV. Main source is `b592cb9` and the FFV delivery
+revision is `693637e74af43888f9bc27e7175f257792ef8272`. The installed DLL
+SHA-256 is `d00724d6535900246360f9d3d1b8752d10e37f41605731e6b0d67c6d059919f8`.
+The build verified 79 resources. The route replay passed 247 assertions
+over 118 physical legs, and the native guide passed 218 cases. The isolated
+loader resolved all 47 exports. Defender definitions `1.465.16.0` found
+no threats in the 22 payload files. All 22 installed hashes matched and
+13 protected file states were preserved. Receipts are in
+`build_check/ff5-exdeath-cue-lead-20261209`. The revised cue awaits
+gameplay confirmation.
+
 ## December 9 FFV Castle Exdeath spoken timing
 
 The [7F timing fix](re/FF5_EXDEATH_20261105.md#december-9-7f-spoken-direction-and-timing-switch)
