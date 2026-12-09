@@ -1,5 +1,21 @@
 # Build and distribution security
 
+## December 9 FFV Castle Exdeath directional cues and Autowalk
+
+The [directional cue and Autowalk fix](re/FF5_EXDEATH_20261105.md#december-9-7f-directional-cues-and-autowalk)
+is installed in Steam FFV. Main source is `8234ecf`, and FFV delivery
+revision `d0336e0f440f335ee4f7d3eee99a41b28891f84d` includes the test
+harness link fix. The installed DLL SHA-256 is
+`3a556b640db4ffd89867b41be3161f1ab989fdce1ef528e91d0d4c2d5b4c51e8`.
+The build verified 79 resources. The route replay passed 259 assertions
+over 121 physical legs. The native guide passed 248 cases, and the
+Autowalk input and navigation speech checks passed. The isolated loader
+resolved all 47 exports. Defender definitions `1.465.16.0` found no
+threats in the 22 payload files. All 22 installed hashes matched and 13
+protected file states were preserved. Receipts are in
+`build_check/ff5-exdeath-directions-auto-20261209`. Audible timing and
+the native gameplay handoff await confirmation.
+
 ## December 9 FFV Castle Exdeath earlier cue
 
 The [cue lead adjustment](re/FF5_EXDEATH_20261105.md#december-9-7f-cue-lead-adjustment)

@@ -151,6 +151,7 @@ void* read_static_ptr(Class* type, const char* field_name)
 }
 }
 namespace unity {
+bool alive(void* p){fixture::native();return p&&!fixture::dead_control;}
 int dict_count(void*p){fixture::native();if(!p)return 0;const auto& d=*static_cast<fixture::KeyDictionary*>(p);return d.size_override>=0?d.size_override:static_cast<int>(d.values.size());}
 void* dict_reference(void*p,int key){fixture::native();++fixture::key_lookups;fixture::key_lookup_id=key;if(!p)return nullptr;const auto& d=*static_cast<fixture::KeyDictionary*>(p);const auto it=d.values.find(key);return it==d.values.end()?nullptr:it->second;}
 void* game_object(void*p){fixture::native();return p;}
