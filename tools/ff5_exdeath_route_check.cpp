@@ -287,9 +287,13 @@ int verify() {
           "Navigation toggle disables these routes independently");
     check(!advice(397, {2,6,17}, flags(397,0,0), {}, {true,false}).targets.empty(),
           "Other toggle preserves the navigation solution");
-    auto wrong = flags(397,0,0);
+    auto wrong = flags(397,5,0);
     wrong.current_area_id = 39;
-    check(advice(397, {2,6,17}, wrong).unknown, "area-local state cannot leak between maps or areas");
+    const auto foreign = advice(397,{2,6,17},wrong);
+    check(foreign.targets.size()==2 && foreign.targets.back().goal.entity_id==24,
+        "a favorable layout value from another area still requires a live route proof");
+    wrong.current_map_id = 401;
+    check(advice(401,{1,14,9},wrong).unknown, "the bridge still requires its own area state");
     std::printf("Exdeath production: %d assertions, %d physical legs, %d failures\n", assertions, legs, failures);
     return failures || fixture::wrong_owner ? 3 : 0;
 }
