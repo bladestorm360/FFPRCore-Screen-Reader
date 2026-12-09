@@ -1,5 +1,21 @@
 # Build and distribution security
 
+## December 9 FFV Castle Exdeath spoken timing
+
+The [7F timing fix](re/FF5_EXDEATH_20261105.md#december-9-7f-spoken-direction-and-timing-switch)
+is installed in Steam FFV. Implementation checkpoint `21a11f4` and
+the updated test harness were built in the FFV delivery checkout at
+`c8abc3afe2b7540ab2f3057d12d344c8addde662`. The installed DLL SHA-256 is
+`3c4c442751eafe74fc20d24cd1e304417f6d9ddb916744b22b9ae92f2ad8db55`.
+The build verified 79 resources. The route replay passed 246 assertions
+over 118 physical legs. The native guide passed 218 cases, and the
+navigation and sound checks passed. The isolated loader resolved all 47
+exports. Defender definitions `1.465.16.0` found no threats in the 22
+payload files. All 22 installed hashes matched and 13 protected file
+states were preserved. Receipts are in
+`build_check/ff5-exdeath-timing-audio-20261209`. Actual screen reader
+latency and the timed manual step await gameplay confirmation.
+
 ## December 9 FFV Castle Exdeath quicksave guidance
 
 The [7F reload fix](re/FF5_EXDEATH_20261105.md#december-9-7f-quicksave-guidance-recovery)

@@ -105,7 +105,7 @@ namespace settings { bool get_bool(const char* key, bool def) {
 }
 int get_int(const char*, int fallback) { return fallback; }
 }
-namespace ffpr::fieldnav::autowalk { bool active() { return false; } bool stop_requested() { return false; } void request(field::baked_nav::MapGoal, field::TargetKind, std::wstring, bool) { ++fixture::walk_requests; } }
+namespace ffpr::fieldnav::autowalk { bool active() { return false; } bool stop_requested() { return false; } void cancel(bool) {} void request(field::baked_nav::MapGoal, field::TargetKind, std::wstring, bool) { ++fixture::walk_requests; } }
 namespace ffpr::fieldnav::audio_loops { void restart_beacon() { ++fixture::beacon_requests; } }
 namespace ffpr::system {
 bool is_field_navigation_ready() { return fixture::field_ready && !fixture::battle; }
@@ -119,6 +119,7 @@ void clear(ref::Class&) {}
 namespace field {
 int current_map_id() { return fixture::map_id; }
 VehicleState current_vehicle() { return fixture::vehicle; }
+std::vector<field::SavedWorldVehicle> saved_world_vehicles() { return {}; }
 void* map_handle() {return reinterpret_cast<void*>(1);}
 void* player() { return fixture::controller.player; }
 int object_type_of(void*) { return int(baked::ObjType::TreasureBox); }
@@ -147,6 +148,8 @@ const Grids& grids(const Submap&) { static const Grids room; return room; }
 std::wstring object_identifier(const Object&) { return {}; }
 }
 namespace field::map_state {
+std::optional<int> area_value(int, int) { return {}; }
+std::optional<bool> entity_hidden(int, int, const std::wstring&) { return {}; }
 void read_scenario_flags(std::span<std::optional<int>> flags) { std::fill(flags.begin(),flags.end(),std::nullopt); }
 void read_keyword_flags(int, std::span<std::optional<bool>> flags) { std::fill(flags.begin(),flags.end(),std::nullopt); }
 std::optional<bool> has_dried_meat() { return {}; }
