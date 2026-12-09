@@ -1,5 +1,20 @@
 # Build and distribution security
 
+## December 9 FFV Castle Exdeath quicksave guidance
+
+The [7F reload fix](re/FF5_EXDEATH_20261105.md#december-9-7f-quicksave-guidance-recovery)
+is installed in Steam FFV. Main source is `7f8c8c6` with verification
+at `b8fc611`. Delivery revision `f0d8f16c36f49d29a158c6488c91dc78d97f74ff`
+builds on `84054ec`. The installed DLL SHA-256 is
+`7a2162d2e32805dcc59fda09355cc3c0329d50294782cc23ca1fcd016d98bb6f`.
+The build verified 79 embedded resources, 118 physical route legs,
+and 211 guide-owner checks. The isolated loader resolved all 47
+exports. Defender definitions `1.465.8.0` found no threats in the
+22 files. The installer verified all 22 hashes and preserved 13
+protected file states. Receipts are in
+`build_check/ff5-exdeath-guide-reload-20261209`. Reload guidance
+has passed offline verification and awaits gameplay confirmation.
+
 ## December 8 FFV Castle Exdeath moving floor
 
 The [7F guide](re/FF5_EXDEATH_20261105.md#december-8-7f-dismount-and-chest-guidance)
