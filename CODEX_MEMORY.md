@@ -12,6 +12,8 @@ The associated tone has a dedicated switch in Navigation Audio. See
 and the
 [dismount and chest guidance](docs/re/FF5_EXDEATH_20261105.md#december-8-7f-dismount-and-chest-guidance).
 The December 9 follow-up uses [live route proofs after quicksave reload](docs/re/FF5_EXDEATH_20261105.md#december-9-7f-quicksave-guidance-recovery).
+The [cue lead adjustment](docs/re/FF5_EXDEATH_20261105.md#december-9-7f-cue-lead-adjustment)
+moves both outputs one moving-floor frame earlier after the west chest encounter report.
 
 **Queued December 7 battle feedback.** FFV Metamorph changes form and
 reverts without a description. Enemy Sleep's effect uses Z-shaped particles

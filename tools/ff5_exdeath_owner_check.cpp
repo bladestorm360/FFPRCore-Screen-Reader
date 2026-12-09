@@ -62,14 +62,14 @@ int main() {
           "the moving floor uses one stop-contact observation and one animation lookup");
     const auto tones = timing_tones;
     const auto initial_speech = spoken.size();
-    fixture::animation_frame = 2;
+    fixture::animation_frame = 1;
     pulse();
     check(timing_tones == tones && spoken.size() == initial_speech,
           "the first cycle gives the instruction time to speak");
     phase_test_time += 2.4;
-    fixture::animation_frame = 1;
+    fixture::animation_frame = 0;
     pulse();
-    fixture::animation_frame = 2;
+    fixture::animation_frame = 1;
     pulse();
     pulse();
     check(timing_tones == tones + 1 && spoken.size() == initial_speech + 1 && spoken.back() == L"Up",
@@ -87,7 +87,7 @@ int main() {
     pulse();
     check(spoken.back() == L"West. Wait for Up, then move up once." && spoken.size() == west_speech,
           "the west chest waits for its own layout frame");
-    fixture::animation_frame = 5;
+    fixture::animation_frame = 4;
     pulse();
     check(timing_tones == tones + 1 && spoken.size() == west_speech + 1 && spoken.back() == L"Up",
           "switching off the tone still gives the spoken west cue");
@@ -99,7 +99,7 @@ int main() {
     pulse();
     check(spoken.back() == L"East. Wait for Up, then move up once." && spoken.size() == east_speech,
           "the east chest waits through the west frame");
-    fixture::animation_frame = 13;
+    fixture::animation_frame = 12;
     pulse();
     check(timing_tones == tones + 2 && spoken.size() == east_speech + 1 && spoken.back() == L"Up",
           "the east chest speaks and sounds at the east layout frame");

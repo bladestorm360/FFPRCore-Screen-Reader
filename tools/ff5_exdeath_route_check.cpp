@@ -242,9 +242,14 @@ int verify() {
     for (const auto passage : {Passage::North,Passage::West,Passage::East}) {
         const auto cue = cue_frame(passage);
         check(!matches(passage,layouts[cue]) &&
-            (matches(passage,layouts[cue+1]) || matches(passage,layouts[cue+2])),
-            "the tone leads a native frame in the requested alignment");
+            matches(passage,layouts[cue+3]),
+            "the cue leads the requested alignment by three native frames");
     }
+    constexpr int west_attempt_frames = 16 + 3;
+    constexpr int former_west_cue = 5;
+    const auto sample_west = [&](int cue) { return layouts[(cue + west_attempt_frames) % layouts.size()]; };
+    check(sample_west(former_west_cue) == 9 && matches(Passage::West,sample_west(cue_frame(Passage::West))),
+        "the observed late-cycle west attempt reaches the chest instead of the neighboring encounter");
     for (int map : {398,399,400}) {
         const auto* room = baked::submap_by_map_id(map);
         const auto& objects = baked::grids(*room).objects;

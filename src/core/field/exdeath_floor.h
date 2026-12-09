@@ -22,10 +22,14 @@ constexpr bool matches(Passage passage, int layout)
     if (passage == Passage::East) return layout == 2;
     return layout >= 4 && layout <= 6;
 }
-// The native sampler runs on the adjacent stop tile. Cue on the approach
-// to the desired window so the player has time to start that single step.
+// The stop contact samples the rotating floor after the player's single step.
+// The native playback scale gives the nominal 50 ms asset frames a period of
+// 20 ms. The previous two-frame offset landed one frame after the west window
+// when the step crossed the next rotation in the recorded gameplay attempt.
 constexpr int cue_frame(Passage passage)
 {
-    return passage == Passage::West ? 5 : passage == Passage::East ? 13 : 2;
+    constexpr int lead_frames = 3;
+    const int alignment = passage == Passage::West ? 7 : passage == Passage::East ? 15 : 4;
+    return alignment - lead_frames;
 }
 }
