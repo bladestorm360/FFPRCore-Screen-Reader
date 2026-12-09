@@ -58,13 +58,52 @@ int main() {
     ready = true;
     pulse();
     drain();
-    check(spoken.back().find(L"timing tone") != std::wstring::npos && fixture::native_control_reads == initial_reads + 2,
+    check(spoken.back() == L"North. Wait for Up, then move up once." && fixture::native_control_reads == initial_reads + 2,
           "the moving floor uses one stop-contact observation and one animation lookup");
     const auto tones = timing_tones;
+    const auto initial_speech = spoken.size();
+    fixture::animation_frame = 2;
+    pulse();
+    check(timing_tones == tones && spoken.size() == initial_speech,
+          "the first cycle gives the instruction time to speak");
+    phase_test_time += 2.4;
+    fixture::animation_frame = 1;
+    pulse();
     fixture::animation_frame = 2;
     pulse();
     pulse();
-    check(timing_tones == tones + 1, "the same native cue frame sounds once");
+    check(timing_tones == tones + 1 && spoken.size() == initial_speech + 1 && spoken.back() == L"Up",
+          "north speaks and sounds once at the matching native frame");
+
+    timing_audio = false;
+    selected_entity = {};
+    selected_entity.valid = true;
+    selected_entity.category = 1;
+    selected_entity.entity_id = 9;
+    step();
+    const auto west_speech = spoken.size();
+    phase_test_time += 2.4;
+    fixture::animation_frame = 2;
+    pulse();
+    check(spoken.back() == L"West. Wait for Up, then move up once." && spoken.size() == west_speech,
+          "the west chest waits for its own layout frame");
+    fixture::animation_frame = 5;
+    pulse();
+    check(timing_tones == tones + 1 && spoken.size() == west_speech + 1 && spoken.back() == L"Up",
+          "switching off the tone still gives the spoken west cue");
+    timing_audio = true;
+    selected_entity.entity_id = 10;
+    step();
+    const auto east_speech = spoken.size();
+    phase_test_time += 2.4;
+    pulse();
+    check(spoken.back() == L"East. Wait for Up, then move up once." && spoken.size() == east_speech,
+          "the east chest waits through the west frame");
+    fixture::animation_frame = 13;
+    pulse();
+    check(timing_tones == tones + 2 && spoken.size() == east_speech + 1 && spoken.back() == L"Up",
+          "the east chest speaks and sounds at the east layout frame");
+    selected_entity = {};
     const auto reads_after_start = fixture::native_control_reads;
     const auto phase_reads = fixture::animation_frame_reads;
     for (int i = 0; i < 200; ++i) actions::run("GameModule.PuzzleGuideMove");

@@ -10,6 +10,7 @@
 #include "../settings.h"
 #include "../modtext.h"
 #include "../say.h"
+#include "../ui/preferences.h"
 #include "../input/physical_gamepad.h"
 #include "../input/input.h"
 #include "../field/field_api.h"
@@ -158,6 +159,11 @@ void play_landing_ping(float pan,float volume_scale,int frequency) {
     const bool south=frequency==440;
     runtime::play(cues::Id::Landing,pan,(south?-1.f:1.f)*std::sqrt(std::max(0.f,1-pan*pan)),
         volume(Volume::LandingPing)/50.f,frequency>0?frequency/660.f:1.f,std::clamp(volume_scale,0.f,1.f));
+}
+bool play_puzzle_timing_cue() {
+    if (!ui::prefs::puzzle_timing_cues_enabled() || !enabled() || !ensure_open()) return false;
+    runtime::play(cues::Id::Landing);
+    return true;
 }
 void preview(cues::Id cue) { configure(); ensure_open(); runtime::preview(cue); }
 }

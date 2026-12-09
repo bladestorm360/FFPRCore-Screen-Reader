@@ -13,6 +13,7 @@ bool automatic_readout=true,full_readout=false;
 int route_legs=3;
 field::Target selected_entity;
 int timing_tones = 0;
+bool timing_audio = true;
 bool auto_walk=false,auto_interact=false,walk_active=false,mod_menu_open=false;
 int karnak_route=0;
 std::optional<int> karnak_time;
@@ -97,8 +98,9 @@ std::wstring translate_entity_name_snapshot(const std::wstring& value){return va
 const std::wstring& scene_name(){static std::wstring scene=L"Field";return scene;}
 }
 namespace sound {
-void play_landing_ping(float,float,int){fixture::native();++owner::timing_tones;}
+bool play_puzzle_timing_cue(){fixture::native();if(!owner::timing_audio)return false;++owner::timing_tones;return true;}
 }
+namespace log_ { void write(const char*,...) {} }
 namespace field::baked_nav {
 unity::Vec3 world_of(void*,const baked_route::Cell& cell){return {float(cell.x),float(cell.y),0};}
 bool prepared(){return true;}

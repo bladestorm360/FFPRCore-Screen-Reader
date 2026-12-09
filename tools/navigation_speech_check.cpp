@@ -26,6 +26,9 @@ unity::Vec3 player_position;
 field::baked::Submap world{};
 field::VehicleState vehicle;
 bool soundscape=true,beacons=false,combined=false;int beacon_requests=0;
+bool autowalk=false;
+int puzzle_requests=0, walk_requests=0;
+field::baked_route::Cell player_cell{1,0,0};
 int scans = 0, cache_reads = 0;
 int refreshes=0,scan_cancels=0,invalidations=0,view_invalidations=0,map_id=1;
 actions::Fn main_menu_opening;
@@ -78,7 +81,7 @@ std::wstring TF(std::wstring_view value, std::initializer_list<std::wstring> arg
     return result;
 }
 }
-namespace actions { bool defined(const char*) { return false; } bool run(const char* name) { if(std::strcmp(name,"Mod.RestartEntityBeacon")==0)++fixture::beacon_requests;return true; } void define(const char* name, Fn fn) {if(std::strcmp(name,"EntityScanner.MainMenuOpening")==0)fixture::main_menu_opening=std::move(fn);} }
+namespace actions { bool defined(const char*) { return false; } bool run(const char* name) { if(std::strcmp(name,"Mod.RestartEntityBeacon")==0)++fixture::beacon_requests;if(std::strcmp(name,"GameModule.PuzzleGuide")==0)++fixture::puzzle_requests;return true; } void define(const char* name, Fn fn) {if(std::strcmp(name,"EntityScanner.MainMenuOpening")==0)fixture::main_menu_opening=std::move(fn);} }
 namespace queries {
 bool is(const char* name) {
     if (std::strcmp(name, "GameStatePatches.IsInputTransitionBlocked") == 0) return fixture::transition;
@@ -97,11 +100,12 @@ namespace settings { bool get_bool(const char* key, bool def) {
     if(std::strcmp(key,"Soundscape")==0)return fixture::soundscape;
     if(std::strcmp(key,"AudioBeacons")==0)return fixture::beacons;
     if(std::strcmp(key,"BeaconWithDirections")==0)return fixture::combined;
+    if(std::strcmp(key,ui::prefs::kAutowalk)==0)return fixture::autowalk;
     return def;
 }
 int get_int(const char*, int fallback) { return fallback; }
 }
-namespace ffpr::fieldnav::autowalk { bool active() { return false; } bool stop_requested() { return false; } void request(field::baked_nav::MapGoal, field::TargetKind, std::wstring, bool) {} }
+namespace ffpr::fieldnav::autowalk { bool active() { return false; } bool stop_requested() { return false; } void request(field::baked_nav::MapGoal, field::TargetKind, std::wstring, bool) { ++fixture::walk_requests; } }
 namespace ffpr::fieldnav::audio_loops { void restart_beacon() { ++fixture::beacon_requests; } }
 namespace ffpr::system {
 bool is_field_navigation_ready() { return fixture::field_ready && !fixture::battle; }
@@ -120,6 +124,7 @@ void* player() { return fixture::controller.player; }
 int object_type_of(void*) { return int(baked::ObjType::TreasureBox); }
 std::wstring current_map_name() { return L"Map"; }
 bool Entity::is_alive() const { return true; }
+bool Entity::is_opened() const { return opened; }
 bool Entity::hovercraft_is_carried() const { return false; }
 Category Entity::category() const { return Category::Chests; }
 unity::Vec3 Entity::position() const { return pos; }
@@ -178,7 +183,7 @@ void request_browse_route(MapGoal goal, TargetKind, std::function<void(BrowseRou
     else publish(fixture::browse_path);
 }
 bool cell_at(void*, unity::Vec3, baked_route::Cell&) { return true; }
-bool player_cell(void*, void*, baked_route::Cell& at) { at = {1,0,0}; return true; }
+bool player_cell(void*, void*, baked_route::Cell& at) { at = fixture::player_cell; return true; }
 unity::Vec3 world_of(void*, const baked_route::Cell& at) { return {16.f*at.x,-16.f*at.y,0}; }
 void request_route(MapGoal goal, TargetKind kind, std::wstring name, std::function<void(PathInfo)> publish, bool) { fixture::requested_goal=goal;fixture::requested_kind=kind;fixture::requested_name=std::move(name);fixture::route = std::move(publish); }
 }
@@ -436,6 +441,31 @@ int main() {
         expect(fixture::invalidations==routes+1&&fixture::view_invalidations==views+1&&fixture::scans==scans,
             "menu action leaves the other worlds and five games unchanged");
     }
-    std::printf("Navigation speech: ordered category/focus, stale-event rejection, FIFO browse, route-aware distance/floors and concurrent soundscape/beacon/directions: %d failures\n", failures);
+    fixture::game_id=game::Id::FF5;
+    fixture::map_id=397;
+    fixture::beacons=false;
+    fixture::route={};
+    field::g_current_category=fixture::category=field::Category::Chests;
+    fixture::entity=std::make_shared<field::Entity>();
+    fixture::entity->kind=field::Kind::TreasureChest;
+    fixture::entity->entity_id=9;
+    fixture::entity->remote_map_id=397;
+    fixture::entity->cell_layer=2;
+    fixture::entity->cell_x=3;
+    fixture::entity->cell_y=5;
+    fixture::player_cell={2,5,10};
+    field::navigate_to_entity();fixture::finish();
+    expect(fixture::route && fixture::puzzle_requests==0,"ordinary directions still route to the moving center");
+    fixture::route={};
+    fixture::player_cell={2,6,10};
+    field::navigate_to_entity();fixture::finish();
+    expect(!fixture::route && fixture::puzzle_requests==1,"ordinary chest directions arm the timing guide from the center");
+    fixture::autowalk=true;
+    field::navigate_to_entity();fixture::finish();
+    expect(fixture::walk_requests==0 && fixture::puzzle_requests==2,"Autowalk hands the timed step to the same guide");
+    fixture::entity->opened=true;
+    field::navigate_to_entity();fixture::finish();
+    expect(fixture::walk_requests==1 && fixture::puzzle_requests==2,"an opened chest keeps its normal directions path");
+    std::printf("Navigation speech: category/focus, route-aware floors, beacon and Castle Exdeath handoff: %d failures\n", failures);
     return failures ? 1 : 0;
 }

@@ -89,6 +89,7 @@ inline constexpr const char* kAnnounceResultStatChanges = "AnnounceResultStatCha
 inline constexpr const char* kStatDeltaMode = "StatDeltaMode";             // Stat delta detail: 0 Verbose, 1 Brief
 // FF5's entries (FF5 PreferencesManager), kept by their MelonPreferences names.
 inline constexpr const char* kLandingPings = "LandingPings";                // Landing Pings
+inline constexpr const char* kPuzzleTimingCues = "PuzzleTimingCues";
 inline constexpr const char* kLandingPingVolume = "LandingPingVolume";      // Landing Ping Volume (0-100)
 inline constexpr const char* kEnemyLetters = "EnemyLetters";                // Enemy Letters (FF5 only)
 
@@ -135,6 +136,7 @@ inline constexpr int kMultiHitDamageDefault = 1;
 inline constexpr bool kAnnounceResultStatChangesDefault = true;
 inline constexpr int kStatDeltaModeDefault = 0;
 inline constexpr bool kLandingPingsDefault = false;
+inline constexpr bool kPuzzleTimingCuesDefault = true;
 inline constexpr int kLandingPingVolumeDefault = 50;
 inline constexpr bool kEnemyLettersDefault = false;
 
@@ -199,6 +201,7 @@ inline bool announce_on_beacon_restart_enabled() { return settings::get_bool(kAn
 inline bool menu_position_announcements_enabled() { return settings::get_bool(kMenuPositionAnnouncements, kMenuPositionAnnouncementsDefault); }
 inline bool exp_counter_enabled() { return settings::get_bool(kExpCounter, kExpCounterDefault); }
 inline bool landing_pings_enabled() { return settings::get_bool(kLandingPings, kLandingPingsDefault); }
+inline bool puzzle_timing_cues_enabled() { return settings::get_bool(kPuzzleTimingCues, kPuzzleTimingCuesDefault); }
 inline bool enemy_letters_enabled() { return settings::get_bool(kEnemyLetters, kEnemyLettersDefault); }
 inline bool announce_result_stat_changes_enabled() { return settings::get_bool(kAnnounceResultStatChanges, kAnnounceResultStatChangesDefault); }
 

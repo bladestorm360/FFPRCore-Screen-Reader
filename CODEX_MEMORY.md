@@ -5,9 +5,11 @@ Autowalk for every puzzle guide that gives directions when Autowalk is
 enabled. Verify every directional step through the normal binding.
 [Acceptance criteria](docs/re/STORYLINE_AUDIT_20261203.md#first-in-the-work-queue--autowalk-for-every-directional-puzzle-guide).
 
-**December 8 FFV Castle Exdeath moving floor.** Select either unopened
-7F chest before requesting Shift+G for its passage. The guide uses a
-timing tone for the north step off the moving center. See the
+**December 9 FFV Castle Exdeath moving floor.** On the moving tile, use
+chest directions or Shift+G and step up once when the guide says “Up”.
+The associated tone has a dedicated switch in Navigation Audio. See
+[the spoken direction and timing switch](docs/re/FF5_EXDEATH_20261105.md#december-9-7f-spoken-direction-and-timing-switch)
+and the
 [dismount and chest guidance](docs/re/FF5_EXDEATH_20261105.md#december-8-7f-dismount-and-chest-guidance).
 The December 9 follow-up uses [live route proofs after quicksave reload](docs/re/FF5_EXDEATH_20261105.md#december-9-7f-quicksave-guidance-recovery).
 

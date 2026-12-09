@@ -111,6 +111,7 @@ Common commands in both layouts:
 - Objects contains things examined or used, such as statues, fountains and gravestones. Events contains automatic walk-on triggers; classification follows each object's actual activation.
 - Native name entry speaks letters crossed with arrows and letters erased with Backspace. Boss targets distinguish verified heads/shells, Chadarnook forms and FF5 Neo Exdeath body areas.
 - Ctrl+G: stop the puzzle guide.
+- FFV, Castle Exdeath 7F: request directions or press Shift+G on the moving tile. Step up once when the guide says “Up”. Puzzle Timing Cues in Navigation Audio controls the accompanying tone.
 - G: announce gil.
 - M outside battle: announce the current map.
 - V: announce walking or the current vehicle.

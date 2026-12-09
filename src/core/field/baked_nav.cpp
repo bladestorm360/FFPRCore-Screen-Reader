@@ -5241,8 +5241,7 @@ void prepare_exdeath_floor_chest(RouteSnapshot& snapshot, PathInfo& path)
     const auto selected = snapshot.goal;
     if (selected.map_id != map ||
         snapshot.kind != TargetKind::Interact || selected.object_type != int(baked::ObjType::TreasureBox) ||
-        (selected.entity_id != 9 && selected.entity_id != 10) || planning_cancelled()) return;
-    if (selected.cell != (selected.entity_id == 9 ? Cell{2,3,5} : Cell{2,9,5})) return;
+        !is_chest(selected.entity_id, selected.cell) || planning_cancelled()) return;
     const auto& objects = baked::grids(*snapshot.submap).objects;
     const auto control = std::find_if(objects.begin(),objects.end(),[](const auto& object) {
         return object.type == baked::ObjType::Event && object.entity_id()==24 &&
@@ -5250,7 +5249,7 @@ void prepare_exdeath_floor_chest(RouteSnapshot& snapshot, PathInfo& path)
     });
     if (control == objects.end() || !snapshot.state.active(*snapshot.submap,*control)) return;
 
-    const auto note = T(L"Use the puzzle guide to time the next step.");
+    const auto note = T(L"Request directions again on the moving floor to hear when to step up.");
     if (cell_of(*snapshot.submap,snapshot.position,snapshot.layer) == center) {
         invalidate_active();
         clear_pending();

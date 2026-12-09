@@ -18,6 +18,7 @@
 #include "../../core/core.h"
 #include "../../core/frame.h"
 #include "../../core/hooks.h"
+#include "../../core/log.h"
 #include "../../core/modtext.h"
 #include "../../core/say.h"
 #include "../../core/worker_job.h"
@@ -230,21 +231,35 @@ bool watch_karnak_cutoff(int seconds, double requested)
 void start_exdeath_timing(field::exdeath_floor::Passage passage, bool interrupt)
 {
  const auto read=field::map_state::exdeath_floor_reader();
- if(!read){ffpr::say(T(L"Timing tone unavailable. One step north stops the moving floor."),interrupt);return;}
+ if(!read){
+  LOGF("[ExdeathTiming] animation reader unavailable");
+  instruction=T(L"Timing unavailable. Step up once to stop the moving floor.");
+  ffpr::say(instruction,interrupt);
+  return;
+ }
  using field::exdeath_floor::Passage;
  const auto destination=T(passage==Passage::West?L"West":passage==Passage::East?L"East":L"North");
- instruction=TF(L"{0}. Wait on the moving floor. Step north once at the timing tone.",{destination});
+ instruction=TF(L"{0}. Wait for Up, then move up once.",{destination});
  ffpr::say(instruction,interrupt);
  const int cue=field::exdeath_floor::cue_frame(passage);
+ LOGF("[ExdeathTiming] armed on 7F at cue frame %d",cue);
  // Keep native observation only while the guide is active on the center
- // tile. The cue leaves the native movement and encounter decision intact.
- frame::every_frame([read,cue,previous=-1]() mutable {
+ // tile. Space calls across full cycles so speech has time to finish.
+ frame::every_frame([read,cue,up=T(L"Up"),previous=-1,next=frame::now()+2.,first=true]() mutable {
   if(!active||!ready()||field::current_map_id()!=field::exdeath_floor::map)return false;
   field::baked_route::Cell at;
   if(!field::baked_nav::player_cell(field::map_handle(),field::player(),at)||at!=field::exdeath_floor::center)return false;
   const auto phase=read();
   if(!phase)return false;
-  if(*phase==cue && previous!=cue)sound::play_landing_ping(0,1);
+  if(*phase==cue && previous!=cue) {
+   const double now=frame::now();
+   if(now>=next){
+    next=now+1.5;
+    const bool tone=sound::play_puzzle_timing_cue();
+    ffpr::say(up,true);
+    if(first){LOGF("[ExdeathTiming] first direction issued, tone queued=%d",int(tone));first=false;}
+   }
+  }
   previous=*phase;
   return true;
  },exdeath_timing_label,INT_MAX);
@@ -290,9 +305,11 @@ void refresh(bool explicit_request, bool resumed = false) {
    if(!phase_ready(result.floor_phase,result.phase_map)){retire();instruction=wait_note(result.phase_map);ffpr::say(instruction,explicit_request);return;}
    if(result.finished){stop(false);ffpr::say(T(L"Puzzle guide finished"),explicit_request);return;}
    if(result.exdeath_timing) {
-    frame::cancel_label(exdeath_timing_label);
     retire();
-    if(readout_token)start_exdeath_timing(*result.exdeath_timing,explicit_request);
+    if(readout_token){
+     frame::cancel_label(exdeath_timing_label);
+     start_exdeath_timing(*result.exdeath_timing,explicit_request);
+    }
     return;
    }
    if(result.targets.empty()){retire();instruction=result.note;if(!instruction.empty())ffpr::say(instruction,explicit_request);return;}

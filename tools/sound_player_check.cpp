@@ -108,7 +108,13 @@ int main(){
     const auto plays=fixture::plays;sound::play_footstep();sound::play_wall_bump();sound::play_beacon(0,16,1);
     sound::play_exp_counter();sound::play_landing_ping(0,1,660);sound::play_wall_tones_looped({sound::Direction::North});
     expect(fixture::plays==plays&&!fixture::counter&&!fixture::walls,"navigation master gates every old sound path");
+    expect(!sound::play_puzzle_timing_cue() && fixture::plays==plays,"navigation master mutes the timing tone");
     fixture::settings["NavigationAudio"]=1;sound::preview(sound::cues::Id::NPC);
+    fixture::settings["LandingPings"]=0;
+    sound::set_volume(sound::Volume::LandingPing,0);
+    expect(sound::play_puzzle_timing_cue() && fixture::plays==plays+1,"the timing tone works independently of landing pings");
+    fixture::settings[ui::prefs::kPuzzleTimingCues]=0;
+    expect(!sound::play_puzzle_timing_cue() && fixture::plays==plays+1,"the dedicated switch mutes only the timing tone");
     expect(fixture::previews==1,"preview uses central cue path");
     sound::field_active=true;sound::capture=std::make_unique<sound::scape::Snapshot>();
     auto* retained=sound::capture.get();

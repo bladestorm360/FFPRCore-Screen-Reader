@@ -16,6 +16,7 @@
 #include "baked_nav.h"
 #include "field_api.h"
 #include "field_internal.h"
+#include "exdeath_floor.h"
 #include "ff5_flight.h"
 #include "ronka_routes.h"
 #include "forest_routes.h"
@@ -389,6 +390,17 @@ void announce_ready_entity(bool walking, double requested_at, bool automatic = f
         if(e->raw_name_known&&e->audio_hint.size()<256)walk_goal.raw_name=e->audio_hint;
         const auto floor=e->remote()?e->floor_name:current_map_name();
         name=e->display_name()+(floor.empty()?std::wstring():L" ("+floor+L")");
+    }
+    // The center ends the static path. Let the live floor guide own the
+    // selected chest's next step, including when Autowalk is enabled.
+    if (!automatic && e && e->kind == Kind::TreasureChest && game::is(game::Id::FF5) &&
+        current_map_id() == exdeath_floor::map && walk_goal.map_id == exdeath_floor::map &&
+        exdeath_floor::is_chest(walk_goal.entity_id, walk_goal.cell)) {
+        baked_route::Cell at;
+        if (baked_nav::player_cell(map_handle(), player(), at) && at == exdeath_floor::center && !e->is_opened()) {
+            readout::cancel();
+            if (actions::run("GameModule.PuzzleGuide")) return;
+        }
     }
     if (walking) {
         readout::cancel();

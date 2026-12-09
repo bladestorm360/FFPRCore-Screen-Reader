@@ -35,6 +35,7 @@ void stop_exp_counter();
 /// Vehicle landing ping (FF1 ToneGenerator.GenerateLandingPing), panned. `frequency` 0 = the
 /// default tone; FF5 gave each direction its own (sound::constants::LandingPingFrequencies).
 void play_landing_ping(float pan, float volume_scale, int frequency = 0);
+bool play_puzzle_timing_cue();
 
 /// Settings preview through the same cue bank and spatial renderer.
 void preview(cues::Id cue);

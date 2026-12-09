@@ -27,6 +27,12 @@ system messages and the existing status readout for the scene. Preserve
 that speech, including named status applications such as Slow. Bind each
 eligible description to the start of the visible action.
 
+## Audio feature accessibility
+
+Every new audio feature needs its own persistent toggle and a spoken
+equivalent that conveys the same information with that sound off. For timed
+movement, speak the direction at the cue. Verify both outputs independently.
+
 ## Repository and engineering
 
 Hard rule reaffirmed by the user, October30: game source, recovered/decompiled

@@ -6,6 +6,12 @@ inline constexpr int map = 397;
 inline constexpr baked_route::Cell center{2,6,10};
 enum class Passage { North, West, East };
 
+inline bool is_chest(int entity, baked_route::Cell cell)
+{
+    return (entity == 9 && cell == baked_route::Cell{2,3,5}) ||
+           (entity == 10 && cell == baked_route::Cell{2,9,5});
+}
+
 constexpr Passage destination(int chest)
 {
     return chest == 9 ? Passage::West : chest == 10 ? Passage::East : Passage::North;

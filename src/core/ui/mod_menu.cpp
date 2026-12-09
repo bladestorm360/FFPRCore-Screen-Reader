@@ -372,6 +372,11 @@ void initialize()
     v.push_back(toggle(L"Beacon with directions", p::kBeaconWithDirections, p::kBeaconWithDirectionsDefault,
                        L"On. Enables Beacon Navigation. A navigation request both restarts the beacon and reads directions. During autowalk, Speak autowalk path controls route speech.",
                        L"Off. Beacon Navigation restarts the beacon without directions."));
+    if (game::is(game::Id::FF5)) {
+        v.push_back(toggle(L"Puzzle Timing Cues", p::kPuzzleTimingCues, p::kPuzzleTimingCuesDefault,
+                           L"Play a tone with the spoken direction for timed puzzle steps.",
+                           L"Play a tone with the spoken direction for timed puzzle steps."));
+    }
     if (landing_pings) {
         v.push_back(toggle(L"Landing Pings", p::kLandingPings, p::kLandingPingsDefault,
                            L"While riding a vehicle, pings the directions in which you can land or get off.",
