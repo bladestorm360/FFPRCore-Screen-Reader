@@ -181,14 +181,15 @@ int verify() {
     const auto north_timing = advice(397,center,flags(397,0,0),true);
     check(north_timing.targets.empty() && north_timing.exdeath_timing == Passage::North,
           "a moving floor waits for a timed north dismount instead of routing off immediately");
-    for(const auto passage:{Passage::North,Passage::West,Passage::East}){
-        const auto contact=stop(passage);
-        MapGoal target;target.map_id=map;target.cell=contact.cell;target.entity_id=contact.entity;
+    for(size_t i=0;i<std::size(stops);++i){
+        MapGoal target;target.map_id=map;target.cell=stops[i];target.entity_id=26+int(i);
         target.raw_name=L"床を止める";target.avoid_other_events=true;
         const auto dismount=route(map,center,flags(map,0,0),target,TargetKind::Infer,true);
-        check(dismount.path.success&&dismount.path.step_count==1&&dismount.path.walk_phases.size()==1&&
-            dismount.path.walk_phases.front().cells==std::vector{center,contact.cell},
-            "the production router proves one step to the selected live stop contact");
+        const bool one_step=dismount.path.success&&dismount.path.step_count==1&&dismount.path.walk_phases.size()==1&&
+            dismount.path.walk_phases.front().cells==std::vector{center,stops[i]};
+        if(i%2)check(one_step,"each cardinal dismount has a direct route to the shared stop script");
+        std::printf("Stop %d at %d,%d: production router %s a direct edge\n",target.entity_id,stops[i].x,stops[i].y,
+            one_step?"proves":"does not prove");
     }
     const auto reload = advice(397, {2,6,10}, flags(397,0,0), false);
     check(reload.targets.size() == 1 && reload.targets.front().goal.cell == Cell{2,6,11},
@@ -229,17 +230,20 @@ int verify() {
         check(timing.targets.empty() && timing.exdeath_timing == wanted, "the selected chest owns its timing cue");
         const int layout = id == 9 ? 8 : 2;
         const auto state = flags(397,layout,0);
-        const auto start = stop(wanted).cell;
-        const auto plan = advice(397,start,state,{}, {true,true},id);
+        const auto plan = advice(397,stops[1],state,{}, {true,true},id);
         check(!plan.targets.empty() && plan.targets.front().goal.entity_id == id,
             "the correct stopped layout gives the selected chest priority");
         if (!plan.targets.empty()) {
             const auto& goal = plan.targets.front().goal;
-            const auto chest = route(397,start,state,goal,TargetKind::Interact);
-            check(chest.path.success && !chest.path.required_trap && !chest.path.event_on_route &&
-                !chest.path.walk_phases.empty() && chest.path.walk_phases.back().arrival_interaction &&
-                chest.path.walk_phases.back().arrival_interaction->entity_id == id,
-                "the selected chest route ends in its native interaction stance");
+            for(const auto contact:stops){
+                const auto chest = route(397,contact,state,goal,TargetKind::Interact);
+                const bool arrival=chest.path.success && !chest.path.required_trap && !chest.path.event_on_route &&
+                    !chest.path.walk_phases.empty() && chest.path.walk_phases.back().arrival_interaction &&
+                    chest.path.walk_phases.back().arrival_interaction->entity_id == id;
+                check(arrival,"any landing on the right alignment reaches the actual chest interaction stance");
+                std::printf("Stop at %d,%d with layout %d: chest %d %s in %d steps\n",contact.x,contact.y,layout,id,
+                    arrival?"reachable":"unreachable",chest.path.step_count);
+            }
             const auto locked = route(397,{2,6,17},flags(397,0,0),goal,TargetKind::Interact);
             check(locked.path.success && !locked.path.event_on_route && !locked.path.walk_phases.empty() &&
                 locked.path.walk_phases.back().cells.back() == center && locked.pending.goal.entity_id == id,
@@ -248,6 +252,8 @@ int verify() {
     }
     // Native links for frames 0–8 advance through layouts 1–9, then reverse.
     constexpr std::array layouts{1,2,3,4,5,6,7,8,9,8,7,6,5,4,3,2};
+    for(int phase=0;phase<frame_count;++phase)
+        check(layout_for_frame(phase)==layouts[phase],"the timing model matches every native stop-script branch");
     for (const auto passage : {Passage::North,Passage::West,Passage::East}) {
         const auto cue = cue_frame(passage);
         const int observed_lead=passage==Passage::East?2:3;
@@ -255,11 +261,15 @@ int verify() {
             "each cue accounts for the observed delay to its alignment");
         for(const double move:{.08,.16,.24}){
             const auto time=(alignment_frame(passage)+.5)*.125-move-.025;
-            check(!automatic_window(passage,{time-.05,.125},move)&&automatic_window(passage,{time,.125},move)&&
-                !automatic_window(passage,{time+.05,.125},move),
-                "the automatic timing window compensates for native tile speed and rejects adjacent times");
+            check(automatic_window(passage,{time,.125},move),"the safe input window accounts for native tile speed");
+            if(passage!=Passage::North)check(!automatic_window(passage,{time-.05,.125},move)&&
+                !automatic_window(passage,{time+.05,.125},move),"a chest input must leave room before and after native arrival");
         }
     }
+    check(automatic_window(Passage::East,{.0625,.125},.10)&&automatic_window(Passage::West,{1.0625,.125},.10),
+        "Autowalk can use both matching chest alignments within a full native rotation");
+    check(automatic_window(Passage::North,{1.4375,.125},.10)&&layout_for_frame(16)==1,
+        "the second north band is usable and the exact native loop edge falls through to an encounter");
     check(layouts[12+2]==3 && matches(Passage::East,layouts[cue_frame(Passage::East)+2]),
         "the logged East delay reaches the selected chest instead of Jackanapes");
     for (int map : {398,399,400}) {

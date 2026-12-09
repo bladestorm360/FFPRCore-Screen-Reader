@@ -111,7 +111,7 @@ Common commands in both layouts:
 - Objects contains things examined or used, such as statues, fountains and gravestones. Events contains automatic walk-on triggers; classification follows each object's actual activation.
 - Native name entry speaks letters crossed with arrows and letters erased with Backspace. Boss targets distinguish verified heads/shells, Chadarnook forms and FF5 Neo Exdeath body areas.
 - Ctrl+G: stop the puzzle guide.
-- FFV, Castle Exdeath 7F. Use chest directions or Shift+G. With Autowalk on, the guide approaches the moving tile, times the step, and continues after checking the alignment. With Autowalk off, request guidance on the moving tile and take one step on the cue. The direction is Left for the west chest, Right for the east chest, or Up for the north passage. Puzzle Timing Cues in Navigation Audio controls the accompanying tone.
+- FFV, Castle Exdeath 7F. Use chest directions or Shift+G. With Autowalk on, the guide approaches the moving tile, times the step, and continues after checking the alignment. With Autowalk off, request guidance on the moving tile and take the single step the guide calls on the cue. Up normally works for either chest and the north passage. Puzzle Timing Cues in Navigation Audio controls the accompanying tone.
 - G: announce gil.
 - M outside battle: announce the current map.
 - V: announce walking or the current vehicle.

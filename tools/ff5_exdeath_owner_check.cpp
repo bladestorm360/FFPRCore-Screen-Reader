@@ -86,11 +86,11 @@ int main() {
     phase_test_time += 2.4;
     fixture::animation_frame = 2;
     pulse();
-    check(spoken.back() == L"West. On cue, move one step Left." && spoken.size() == west_speech,
-          "the west chest waits for its own layout frame");
+    check(spoken.back() == L"West. On cue, move one step Up." && spoken.size() == west_speech,
+          "the west chest uses the verified north contact with its own timing");
     fixture::animation_frame = 4;
     pulse();
-    check(timing_tones == tones + 1 && spoken.size() == west_speech + 1 && spoken.back() == L"Left",
+    check(timing_tones == tones + 1 && spoken.size() == west_speech + 1 && spoken.back() == L"Up",
           "switching off the tone still gives the spoken west cue");
     timing_audio = true;
     selected_entity.entity_id = 10;
@@ -98,15 +98,19 @@ int main() {
     const auto east_speech = spoken.size();
     phase_test_time += 2.4;
     pulse();
-    check(spoken.back() == L"East. On cue, move one step Right." && spoken.size() == east_speech,
+    check(spoken.back() == L"East. On cue, move one step Up." && spoken.size() == east_speech,
           "the east chest waits through the west frame");
     fixture::animation_frame = 12;
     pulse();
     check(spoken.size()==east_speech,"the former east cue frame stays silent");
     fixture::animation_frame = 13;
     pulse();
-    check(timing_tones == tones + 2 && spoken.size() == east_speech + 1 && spoken.back() == L"Right",
+    check(timing_tones == tones + 2 && spoken.size() == east_speech + 1 && spoken.back() == L"Up",
           "the east chest speaks and sounds at the east layout frame");
+    blocked_stop=field::baked_route::Cell{2,6,9};
+    step();
+    check(spoken.back()==L"East. On cue, move one step Right.","an obstructed contact changes the step, not the timing window");
+    blocked_stop.reset();
     selected_entity = {};
     const auto reads_after_start = fixture::native_control_reads;
     const auto phase_reads = fixture::animation_frame_reads;
@@ -155,7 +159,8 @@ int main() {
     using field::exdeath_floor::Passage;
     using field::exdeath_floor::center;
     for(const auto passage:{Passage::North,Passage::West,Passage::East}){
-        const auto contact=field::exdeath_floor::stop(passage);
+        const int contact_index=passage==Passage::East?1:0;
+        const auto contact=field::exdeath_floor::cardinal_stops[contact_index];
         const int chest=passage==Passage::West?9:passage==Passage::East?10:-1;
         const int layout=passage==Passage::West?8:passage==Passage::East?2:5;
         const int goal=chest<0?4:chest;
@@ -181,10 +186,10 @@ int main() {
             scene(397,center,0,0,true);
             step();
         }
-        check(target(397,contact.entity)&&targets.front().goal.cell==contact.cell,
-              "the autowalk request ends on this passage's authored stop contact");
+        check(targets.size()==4&&targets.front().goal.entity_id==27&&targets[contact_index].goal.cell==contact.cell,
+              "each alignment offers the same four cardinal contacts and prefers North");
         field::PathInfo step_path;
-        step_path.success=true;step_path.step_count=1;step_path.walk_phases.emplace_back();
+        step_path.success=true;step_path.step_count=1;step_path.guidance_index=contact_index;step_path.walk_phases.emplace_back();
         step_path.walk_phases.front().cells={center,contact.cell};
         auto deliver=std::exchange(publish,{});
         if(!deliver)return 4;
@@ -196,6 +201,7 @@ int main() {
         check(timed_window(.08)==true,"the actual animation clock opens the safe input window");
         timed_sent();
         scene(397,contact.cell,layout,0);
+        fixture::local.values[0]=field::exdeath_floor::alignment_frame(passage);
         if(passage==Passage::East)fixture::storage.map_id=0;
         actions::run("GameModule.FieldStateChanged");pulse();drain();
         check(!targets.empty()&&targets.front().goal.map_id==397&&targets.front().goal.entity_id==goal,

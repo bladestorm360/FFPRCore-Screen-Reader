@@ -6,10 +6,10 @@ enabled. Verify every directional step through the normal binding.
 [Acceptance criteria](docs/re/STORYLINE_AUDIT_20261203.md#first-in-the-work-queue--autowalk-for-every-directional-puzzle-guide).
 
 **December 9 FFV Castle Exdeath moving floor.** On 7F, use chest
-directions or Shift+G. The manual cue is Left for the west chest, Right
-for the east chest, or Up for the north passage. Autowalk can time the
-step and continue after checking the native alignment. See
-[the directional cues and Autowalk](docs/re/FF5_EXDEATH_20261105.md#december-9-7f-directional-cues-and-autowalk).
+directions or Shift+G. The timed alignment selects the passage. The
+guide prefers the north dismount for all three objectives, with other
+cardinal contacts available. Autowalk checks the native stop result
+before continuing. See the [contact and script audit](docs/re/FF5_EXDEATH_20261105.md#december-9-7f-contact-and-script-audit).
 The associated tone has a dedicated switch in Navigation Audio. See
 [the spoken direction and timing switch](docs/re/FF5_EXDEATH_20261105.md#december-9-7f-spoken-direction-and-timing-switch)
 and the
