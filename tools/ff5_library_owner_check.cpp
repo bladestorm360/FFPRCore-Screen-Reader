@@ -14,6 +14,8 @@ int route_legs=3;
 field::Target selected_entity;
 int timing_tones = 0;
 bool timing_audio = true;
+std::function<std::optional<bool>(double)> timed_window;
+std::function<void()> timed_sent;
 bool auto_walk=false,auto_interact=false,walk_active=false,mod_menu_open=false;
 int karnak_route=0;
 std::optional<int> karnak_time;
@@ -89,6 +91,11 @@ void start(const field::PathInfo&,const field::baked_nav::MapGoal* goal,field::T
     owner::check(goal && !keep,"a guided walk has its own target and does not replace the selected destination");
     if (goal) owner::walking_goal=*goal;
     owner::walk_active=goal!=nullptr;
+}
+bool start_timed_step(const field::PathInfo& path,std::function<std::optional<bool>(double)> window,std::function<void()> sent) {
+    fixture::native();
+    owner::timed_window=std::move(window);owner::timed_sent=std::move(sent);
+    return owner::walk_active=path.success&&path.step_count==1;
 }
 }
 namespace field {

@@ -181,6 +181,15 @@ int verify() {
     const auto north_timing = advice(397,center,flags(397,0,0),true);
     check(north_timing.targets.empty() && north_timing.exdeath_timing == Passage::North,
           "a moving floor waits for a timed north dismount instead of routing off immediately");
+    for(const auto passage:{Passage::North,Passage::West,Passage::East}){
+        const auto contact=stop(passage);
+        MapGoal target;target.map_id=map;target.cell=contact.cell;target.entity_id=contact.entity;
+        target.raw_name=L"床を止める";target.avoid_other_events=true;
+        const auto dismount=route(map,center,flags(map,0,0),target,TargetKind::Infer,true);
+        check(dismount.path.success&&dismount.path.step_count==1&&dismount.path.walk_phases.size()==1&&
+            dismount.path.walk_phases.front().cells==std::vector{center,contact.cell},
+            "the production router proves one step to the selected live stop contact");
+    }
     const auto reload = advice(397, {2,6,10}, flags(397,0,0), false);
     check(reload.targets.size() == 1 && reload.targets.front().goal.cell == Cell{2,6,11},
           "reload at the center restarts the scene before requesting a hidden stop");
@@ -220,7 +229,7 @@ int verify() {
         check(timing.targets.empty() && timing.exdeath_timing == wanted, "the selected chest owns its timing cue");
         const int layout = id == 9 ? 8 : 2;
         const auto state = flags(397,layout,0);
-        const auto start = Cell{2,6,9};
+        const auto start = stop(wanted).cell;
         const auto plan = advice(397,start,state,{}, {true,true},id);
         check(!plan.targets.empty() && plan.targets.front().goal.entity_id == id,
             "the correct stopped layout gives the selected chest priority");
@@ -241,15 +250,18 @@ int verify() {
     constexpr std::array layouts{1,2,3,4,5,6,7,8,9,8,7,6,5,4,3,2};
     for (const auto passage : {Passage::North,Passage::West,Passage::East}) {
         const auto cue = cue_frame(passage);
-        check(!matches(passage,layouts[cue]) &&
-            matches(passage,layouts[cue+3]),
-            "the cue leads the requested alignment by three native frames");
+        const int observed_lead=passage==Passage::East?2:3;
+        check(!matches(passage,layouts[cue]) && matches(passage,layouts[cue+observed_lead]),
+            "each cue accounts for the observed delay to its alignment");
+        for(const double move:{.08,.16,.24}){
+            const auto time=(alignment_frame(passage)+.5)*.125-move-.025;
+            check(!automatic_window(passage,{time-.05,.125},move)&&automatic_window(passage,{time,.125},move)&&
+                !automatic_window(passage,{time+.05,.125},move),
+                "the automatic timing window compensates for native tile speed and rejects adjacent times");
+        }
     }
-    constexpr int west_attempt_frames = 16 + 3;
-    constexpr int former_west_cue = 5;
-    const auto sample_west = [&](int cue) { return layouts[(cue + west_attempt_frames) % layouts.size()]; };
-    check(sample_west(former_west_cue) == 9 && matches(Passage::West,sample_west(cue_frame(Passage::West))),
-        "the observed late-cycle west attempt reaches the chest instead of the neighboring encounter");
+    check(layouts[12+2]==3 && matches(Passage::East,layouts[cue_frame(Passage::East)+2]),
+        "the logged East delay reaches the selected chest instead of Jackanapes");
     for (int map : {398,399,400}) {
         const auto* room = baked::submap_by_map_id(map);
         const auto& objects = baked::grids(*room).objects;

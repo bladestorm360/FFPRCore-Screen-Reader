@@ -397,7 +397,8 @@ void announce_ready_entity(bool walking, double requested_at, bool automatic = f
         current_map_id() == exdeath_floor::map && walk_goal.map_id == exdeath_floor::map &&
         exdeath_floor::is_chest(walk_goal.entity_id, walk_goal.cell)) {
         baked_route::Cell at;
-        if (baked_nav::player_cell(map_handle(), player(), at) && at == exdeath_floor::center && !e->is_opened()) {
+        if (!e->is_opened() && (walking ||
+            (baked_nav::player_cell(map_handle(), player(), at) && at == exdeath_floor::center))) {
             readout::cancel();
             if (actions::run("GameModule.PuzzleGuide")) return;
         }

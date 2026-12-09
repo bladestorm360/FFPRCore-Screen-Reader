@@ -464,8 +464,9 @@ int main() {
     field::navigate_to_entity();fixture::finish();
     expect(!fixture::route && fixture::puzzle_requests==1,"ordinary chest directions arm the timing guide from the center");
     fixture::autowalk=true;
+    fixture::player_cell={2,6,14};
     field::navigate_to_entity();fixture::finish();
-    expect(fixture::walk_requests==0 && fixture::puzzle_requests==2,"Autowalk hands the timed step to the same guide");
+    expect(fixture::walk_requests==0 && fixture::puzzle_requests==2,"Autowalk gives a chest's approach and timed step to the guide");
     fixture::entity->opened=true;
     field::navigate_to_entity();fixture::finish();
     expect(fixture::walk_requests==1 && fixture::puzzle_requests==2,"an opened chest keeps its normal directions path");

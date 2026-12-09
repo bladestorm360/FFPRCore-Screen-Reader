@@ -5249,7 +5249,7 @@ void prepare_exdeath_floor_chest(RouteSnapshot& snapshot, PathInfo& path)
     });
     if (control == objects.end() || !snapshot.state.active(*snapshot.submap,*control)) return;
 
-    const auto note = T(L"Request directions again on the moving floor to hear when to step up.");
+    const auto note = T(L"Request directions again on the moving floor for the timed step.");
     if (cell_of(*snapshot.submap,snapshot.position,snapshot.layer) == center) {
         invalidate_active();
         clear_pending();

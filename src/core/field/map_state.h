@@ -9,6 +9,8 @@
 #include <set>
 #include <span>
 
+namespace field::exdeath_floor { struct Clock; }
+
 namespace field::map_state {
 inline constexpr std::array ff4_door_key_contents{68, 74, 75};
 
@@ -99,6 +101,8 @@ std::optional<bool> entity_hidden(int map_id, int entity_id, const std::wstring&
 // Ready FFV field owner only. The returned reader is for the current
 // animation on map 397 and must be retired at a field transition.
 std::function<std::optional<int>()> exdeath_floor_reader();
+/// The same native animation's fractional clock, for scheduling a verified step.
+std::function<bool(exdeath_floor::Clock&)> exdeath_floor_clock();
 void observe_current(int map_id, std::wstring group);
 void reset_observed(); // map reload, including a reload of the same map ID
 

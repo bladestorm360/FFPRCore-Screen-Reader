@@ -61,6 +61,7 @@ void open_trigger(void*, int32_t, void*, int32_t, const void*) { start_native_do
 bool run_script(void*, void*, void*, const void*) { return door_changes_state; }
 void step() { ++tick; seconds+=.016; }
 bool moving(void* o,const void*) { return static_cast<Node*>(o)->moving; }
+float tile_duration(void*,const void*) { return .08f; }
 bool moving_to_destination(void* o,const void*) { return static_cast<Node*>(o)->moving_to_destination; }
 void look_at(void* self, unity::Vec2 heading, bool, const void*) {
     static_cast<Node*>(self)->heading = heading;
@@ -144,6 +145,7 @@ int32_t Field::get(){std::string n=name;if(n=="fieldPlayer"||n=="fieldPlayerEnti
  if(n=="isOpen")return offsetof(fixture::Interactive,opened);
  return -1;}
 void* Method::ptr(){std::string n=name;if(n=="get_IsMoving")return reinterpret_cast<void*>(&fixture::moving);if(n=="GetZAxisRotateBirdCamera")return reinterpret_cast<void*>(&fixture::angle);if(n=="OnTouchPadCallback")return reinterpret_cast<void*>(&fixture::touch);if(n=="OnKey")return reinterpret_cast<void*>(&fixture::on_key);if(n=="OnKeyUp")return reinterpret_cast<void*>(&fixture::on_key_up);
+ if(n=="GetMoveSpeed")return reinterpret_cast<void*>(&fixture::tile_duration);
  if(n=="LookAt"&&fixture::face_available)return reinterpret_cast<void*>(&fixture::look_at);
  if(n=="OnKeyDown")return reinterpret_cast<void*>(&fixture::confirm_key);
  if(n=="get_IsMovingDestPosition")return reinterpret_cast<void*>(&fixture::moving_to_destination);
@@ -1272,11 +1274,42 @@ template<class Expect> void check_ff5_vehicle_handoffs(Expect expect)
     fixture::vehicle = foot;
 }
 
+template<class Expect> void check_ff5_timed_step(Expect expect)
+{
+    namespace walk=ffpr::fieldnav::autowalk;
+    fixture::game=game::Id::FF5;fixture::map_id=397;fixture::ready=true;
+    fixture::cell={2,6,10};fixture::player={};fixture::native={};
+    field::PathInfo path;
+    path.success=true;path.step_count=1;path.map_width=path.map_height=20;
+    path.walk_phases.emplace_back();path.walk_phases.front().cells={{2,6,10},{2,7,10}};
+    bool window=false;int sends=0,checks=0;
+    const auto start=[&]{return walk::start_timed_step(path,[&](double duration)->std::optional<bool>{
+        ++checks;expect(std::abs(duration-.08)<.001,"the timing gate reads the native tile duration");return window;
+    },[&]{++sends;});};
+    expect(start(),"a timed FFV edge starts using the normal input owner");
+    expect(walk::d_InputAxis(nullptr,nullptr).x==0&&sends==0&&checks==1,"a closed window publishes no movement");
+    fixture::step();window=true;
+    expect(walk::d_InputAxis(nullptr,nullptr).x==1&&sends==1,"the matching window publishes Right once");
+    expect(walk::d_InputAxis(nullptr,nullptr).x==1&&sends==1,"native consumers share the same offered input frame");
+    fixture::step();
+    expect(walk::d_InputAxis(nullptr,nullptr).x==0&&sends==1,"a missed or consumed step cannot be offered late");
+    fixture::cell={2,7,10};walk::d_InputAxis(nullptr,nullptr);
+    expect(!walk::active(),"the adjacent contact ends the standalone step");
+    fixture::cell={2,6,10};expect(start(),"a fresh request can own a new timing window");
+    fixture::manual=true;walk::input_updated();fixture::manual=false;
+    expect(!walk::active()&&walk::d_InputAxis(nullptr,nullptr).x==0&&sends==1,"manual input cancels an armed step");
+    expect(start(),"another timing window can be armed before a native transition");
+    fixture::ready=false;
+    expect(walk::d_InputAxis(nullptr,nullptr).x==0&&sends==1,"the transition cannot dispatch the waiting timed step");
+    walk::cancel();fixture::ready=true;fixture::game=game::Id::FF1;fixture::map_id=1;fixture::cell={1,1,1};
+}
+
 int main(){
  namespace a=ffpr::fieldnav::autowalk;int failures=0;auto expect=[&](bool b,const char*s){if(!b){++failures;std::printf("FAIL %s\n",s);}};
  a::install();
  fixture::controller.player=&fixture::player;fixture::map.controller=&fixture::field_controller;a::g_hooked=true;a::o_InputAxis=&fixture::native_axis;a::o_airship_update=&fixture::flight;
  input::o_GetKeyDown=input::o_GetKey=input::o_GetKeyUp=&fixture::native_key;input::o_listener_down=&fixture::listener;
+ check_ff5_timed_step(expect);
  check_ff5_vehicle_handoffs(expect);
  field::PathInfo p;p.success=true;p.map_width=p.map_height=8;
  a::Phase walk;walk.cells={{1,1,1}};a::Phase fly;fly.cells={{1,2,1},{1,3,1},{1,4,1}};fly.action_before=L"board";fly.vehicle_before=a::VehicleAction::ConfirmBoard;fly.transportation_id=3;fly.vehicle_direction=1;fly.action_cell=a::Cell{1,1,1};

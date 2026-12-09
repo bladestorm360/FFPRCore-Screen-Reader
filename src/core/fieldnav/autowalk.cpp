@@ -70,6 +70,8 @@ Profile* profile(void* c) {
 }
 ref::Class kEntity{"Last.Entity.Field", "FieldEntity"};
 ref::Method mIsMoving{kEntity, "get_IsMoving", 0};
+ref::Class kTimedPlayer{"Last.Entity.Field", "FieldPlayer", game::kFF5};
+ref::Method mTimedTileDuration{kTimedPlayer, "GetMoveSpeed", 0};
 ref::Class kInteractionObserver{"Last.Map", "InteractiveTargetObserver"};
 ref::Method mSearchInteractions{kInteractionObserver, "SearchInteractiveArea", 0};
 ref::Class kEventProcedure{"Last.Map", "EventProcedure"};
@@ -150,6 +152,13 @@ std::optional<FieldActionWait> g_field_action_wait;
 constexpr double kShelfStartSeconds = 3.;
 struct StepContact { std::wstring_view script; double deadline; };
 std::optional<StepContact> g_step_contact;
+struct TimedStep {
+    std::function<std::optional<bool>(double)> window;
+    std::function<void()> sent;
+    double deadline;
+    std::optional<uint64_t> offered_frame;
+};
+std::optional<TimedStep> g_timed_step;
 struct ConfirmedPrerequisite {
     field::route_progress::InteractionTarget target;
     int direction;
@@ -531,6 +540,21 @@ unity::Vec2 axis(unity::Vec2 native)
     }
     const Step step = g_route->next(at,precise_position);
     if (step.result == Result::Move) {
+        if (g_timed_step) {
+            const auto now=frame::now();
+            if (now>=g_timed_step->deadline) { cancel(true); return {}; }
+            if (g_timed_step->offered_frame) {
+                // More than one native query can read the same input frame.
+                // Never send the step again in a later frame after a veto.
+                if (*g_timed_step->offered_frame!=frame::count()) return {};
+            } else {
+                const auto seconds=ref::call<float>(mTimedTileDuration,pl);
+                const auto open=seconds>=.04 && seconds<=.5 ? g_timed_step->window(seconds) : std::nullopt;
+                if (!open) { cancel(true); return {}; }
+                g_progress_at=now;
+                if (!*open) return {};
+            }
+        }
         if (frame::now() - g_progress_at > 2.0) {
             // An actor can enter after walk_edge's check but before native
             // movement accepts the axis. A stalled tile needs the same fresh
@@ -545,6 +569,11 @@ unity::Vec2 axis(unity::Vec2 native)
             if(g_has_goal)retry_obstacle();
             else {cancel();ffpr::say(T(L"Autowalk blocked"));}
             return {};
+        }
+        if (g_timed_step && !g_timed_step->offered_frame) {
+            g_timed_step->offered_frame=frame::count();
+            g_timed_step->deadline=frame::now()+1.;
+            if (g_timed_step->sent) g_timed_step->sent();
         }
         g_exit_approach = step.goal_edge && !step.manual_endpoint && g_next_map > 0;
         if (!step.field_action_script.empty() && !g_step_contact && g_has_goal)
@@ -716,6 +745,7 @@ int install()
         g_interaction_approach.reset();
         g_field_action_wait.reset();
         g_step_contact.reset();
+        g_timed_step.reset();
         g_last_prerequisite.reset();
         g_door_script_frame.reset();
     });
@@ -731,6 +761,7 @@ int install()
         g_interaction_approach.reset();
         g_field_action_wait.reset();
         g_step_contact.reset();
+        g_timed_step.reset();
         g_last_prerequisite.reset();
         g_door_script_frame.reset();
     });
@@ -812,6 +843,7 @@ void cancel(bool announce)
 static void stop_walk(bool announce, bool keep_pending)
 {
     const bool was_active = active();
+    const bool notify_guide = was_active && !g_keep_destination && announce;
     g_battle_pause = BattlePause::None;
     if (g_planning) field::baked_nav::cancel_requests();
     g_planning = false;
@@ -824,6 +856,7 @@ static void stop_walk(bool announce, bool keep_pending)
     g_interaction_approach.reset();
     g_field_action_wait.reset();
     g_step_contact.reset();
+    g_timed_step.reset();
     g_last_prerequisite.reset();
     g_door_script_frame.reset();
     clear_vehicle_handoff();
@@ -837,6 +870,8 @@ static void stop_walk(bool announce, bool keep_pending)
         } else if (!g_keep_destination && g_goal) field::baked_nav::clear_preview_destination(*g_goal);
         if (announce) ffpr::say(T(L"Autowalk stopped"));
     }
+    if (notify_guide && actions::defined("GameModule.GuidedWalkCancelled"))
+        actions::run("GameModule.GuidedWalkCancelled");
 }
 bool stop_requested()
 {
@@ -915,6 +950,17 @@ void start(const field::PathInfo& path, const field::baked_nav::MapGoal* goal, f
     ffpr::say(T(L"Autowalk started"));
     if (!path.warning.empty() && ui::prefs::mod_warnings_enabled()) ffpr::say(path.warning, false);
     begin(path);
+}
+bool start_timed_step(const field::PathInfo& path, std::function<std::optional<bool>(double)> window,
+                      std::function<void()> sent)
+{
+    if(!window || !game::is(game::Id::FF5) || !context_ok() || !ui::prefs::autowalk_enabled() ||
+       field::current_map_id()!=397 || !mTimedTileDuration.ptr() || path.step_count!=1 ||
+       path.walk_phases.size()!=1 || path.walk_phases.front().cells.size()!=2 || path.next_map_id)return false;
+    start(path,nullptr,field::TargetKind::Spot,{},false);
+    if(!g_active)return false;
+    g_timed_step=TimedStep{std::move(window),std::move(sent),frame::now()+8.,{}};
+    return true;
 }
 void input_updated()
 {

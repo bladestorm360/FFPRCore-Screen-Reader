@@ -17,6 +17,7 @@ void scene(int map, field::baked_route::Cell position, int layout, int bridge, b
     }
     fixture::animation_playing = spinning;
     if (spinning) {
+        fixture::animation_tiles.values[0]=&fixture::animation_tile;
         owner::names.push_back(L"sc_e_0266:床が動くアニメ");
         owner::properties.push_back({11,&owner::names.back()});
         owner::actors.push_back({&owner::properties.back(),false,&fixture::animation_tiles});
@@ -58,7 +59,7 @@ int main() {
     ready = true;
     pulse();
     drain();
-    check(spoken.back() == L"North. Wait for Up, then move up once." && fixture::native_control_reads == initial_reads + 2,
+    check(spoken.back() == L"North. On cue, move one step Up." && fixture::native_control_reads == initial_reads + 2,
           "the moving floor uses one stop-contact observation and one animation lookup");
     const auto tones = timing_tones;
     const auto initial_speech = spoken.size();
@@ -85,11 +86,11 @@ int main() {
     phase_test_time += 2.4;
     fixture::animation_frame = 2;
     pulse();
-    check(spoken.back() == L"West. Wait for Up, then move up once." && spoken.size() == west_speech,
+    check(spoken.back() == L"West. On cue, move one step Left." && spoken.size() == west_speech,
           "the west chest waits for its own layout frame");
     fixture::animation_frame = 4;
     pulse();
-    check(timing_tones == tones + 1 && spoken.size() == west_speech + 1 && spoken.back() == L"Up",
+    check(timing_tones == tones + 1 && spoken.size() == west_speech + 1 && spoken.back() == L"Left",
           "switching off the tone still gives the spoken west cue");
     timing_audio = true;
     selected_entity.entity_id = 10;
@@ -97,11 +98,14 @@ int main() {
     const auto east_speech = spoken.size();
     phase_test_time += 2.4;
     pulse();
-    check(spoken.back() == L"East. Wait for Up, then move up once." && spoken.size() == east_speech,
+    check(spoken.back() == L"East. On cue, move one step Right." && spoken.size() == east_speech,
           "the east chest waits through the west frame");
     fixture::animation_frame = 12;
     pulse();
-    check(timing_tones == tones + 2 && spoken.size() == east_speech + 1 && spoken.back() == L"Up",
+    check(spoken.size()==east_speech,"the former east cue frame stays silent");
+    fixture::animation_frame = 13;
+    pulse();
+    check(timing_tones == tones + 2 && spoken.size() == east_speech + 1 && spoken.back() == L"Right",
           "the east chest speaks and sounds at the east layout frame");
     selected_entity = {};
     const auto reads_after_start = fixture::native_control_reads;
@@ -146,6 +150,65 @@ int main() {
     check(targets.size()==2 && targets.front().goal.entity_id==4 && targets.back().goal.entity_id==24,
           "the ready 7F guide requests both safe candidates with no saved owner metadata");
     respond();
+
+    auto_walk=true;
+    using field::exdeath_floor::Passage;
+    using field::exdeath_floor::center;
+    for(const auto passage:{Passage::North,Passage::West,Passage::East}){
+        const auto contact=field::exdeath_floor::stop(passage);
+        const int chest=passage==Passage::West?9:passage==Passage::East?10:-1;
+        const int layout=passage==Passage::West?8:passage==Passage::East?2:5;
+        const int goal=chest<0?4:chest;
+        selected_entity={};selected_entity.valid=true;selected_entity.category=1;selected_entity.entity_id=chest;
+        if(passage==Passage::East){
+            scene(397,{2,6,17},0,0);
+            step();
+            check(target(397,24),"east chest Autowalk first requests the center platform");
+            if(!publish)return 7;
+            field::PathInfo approach;
+            approach.success=true;approach.step_count=7;approach.guidance_index=0;
+            approach.walk_phases.emplace_back();approach.walk_phases.front().cells={{2,6,17},center};
+            std::exchange(publish,{})(std::move(approach));
+            check(walk_active&&walking_goal&&walking_goal->entity_id==24,"Autowalk starts the platform approach");
+            ready=false;actions::run("GameModule.FieldStateChanged");
+            const auto before_center=routes;
+            pulse();drain();
+            check(routes==before_center,"Autowalk waits through the native platform start scene");
+            scene(397,center,0,0,true);
+            selected_entity={}; // scanner refresh may temporarily hide the retained chest
+            ready=true;walk_active=false;pulse();drain();
+        } else {
+            scene(397,center,0,0,true);
+            step();
+        }
+        check(target(397,contact.entity)&&targets.front().goal.cell==contact.cell,
+              "the autowalk request ends on this passage's authored stop contact");
+        field::PathInfo step_path;
+        step_path.success=true;step_path.step_count=1;step_path.walk_phases.emplace_back();
+        step_path.walk_phases.front().cells={center,contact.cell};
+        auto deliver=std::exchange(publish,{});
+        if(!deliver)return 4;
+        deliver(std::move(step_path));
+        if(!timed_window||!timed_sent)return 5;
+        fixture::animation_tile.elapsed=50.f;
+        check(timed_window(.08)==false,"the actual animation clock blocks an early input");
+        fixture::animation_tile.elapsed=float(((field::exdeath_floor::alignment_frame(passage)+.5)*.125-.105)*400);
+        check(timed_window(.08)==true,"the actual animation clock opens the safe input window");
+        timed_sent();
+        scene(397,contact.cell,layout,0);
+        if(passage==Passage::East)fixture::storage.map_id=0;
+        actions::run("GameModule.FieldStateChanged");pulse();drain();
+        check(!targets.empty()&&targets.front().goal.map_id==397&&targets.front().goal.entity_id==goal,
+              "the onward chest or stair is tried first, even with missing saved map metadata");
+        if(!publish)return 6;
+        field::PathInfo onward;
+        onward.success=true;onward.step_count=2;onward.guidance_index=0;
+        onward.walk_phases.emplace_back();onward.walk_phases.front().cells={contact.cell};
+        std::exchange(publish,{})(std::move(onward));
+        check(walking_goal&&walking_goal->entity_id==goal,"Autowalk continues past the moving tile to the actual destination");
+        walk_active=false;
+    }
+    auto_walk=false;selected_entity={};
 
     scene(401, {1,14,9}, 5, 0);
     step();

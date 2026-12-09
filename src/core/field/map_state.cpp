@@ -1,5 +1,6 @@
 // Native entity-group changes invalidate route plans, even without a map transition.
 #include "baked_nav.h"
+#include "exdeath_floor.h"
 #include "field_internal.h"
 #include "../core.h"
 #include "../frame.h"
@@ -50,6 +51,10 @@ ref::Class kExdeathRegion{"Last.Entity.Field","FieldTileAnimRegionEntity",game::
 ref::Field fExdeathTiles{kExdeathRegion,"animationUVDatas"};
 ref::Method mExdeathPlaying{kExdeathRegion,"get_IsPlaying",0};
 ref::Method mExdeathFrame{kExdeathRegion,"GetElapsedFrame",0};
+ref::Class kExdeathTile{"","MapTileUVData",game::kFF5};
+ref::Field fExdeathElapsed{kExdeathTile,"elapsedMilliSecond"};
+ref::Field fExdeathTimeScale{kExdeathTile,"timeScale"};
+ref::Field fExdeathDuration{kExdeathTile,"animPlaybackTotalMilliSecond"};
 ref::Class kMiniUser{"Last.Management","UserDataManager",game::kFF3};
 ref::Field fMiniCorps{kMiniUser,"<corpsList>k__BackingField"}, fMiniOwned{kMiniUser,"<OwnedCharacterList>k__BackingField"};
 ref::Class kMiniCorps{"Last.Data.User","Corps",game::kFF3};
@@ -371,7 +376,9 @@ std::optional<bool> entity_hidden(int map_id,int entity_id,const std::wstring& r
     if(parent&&!unity::active_in_hierarchy(parent))return {};
     return !unity::active_self(object);
 }
-std::function<std::optional<int>()> exdeath_floor_reader()
+namespace {
+struct ExdeathAnimation { void* controller; void* actor; void* tiles; };
+std::optional<ExdeathAnimation> exdeath_animation()
 {
     if (!game::is(game::Id::FF5) || current_map_id() != 397 || !ffpr::system::is_field_navigation_ready() ||
         !mGetFieldEntity || !mExdeathFrame || !mExdeathPlaying || fExdeathTiles.get()<0 ||
@@ -390,13 +397,42 @@ std::function<std::optional<int>()> exdeath_floor_reader()
     auto* tiles = ref::rd<void*>(actor,fExdeathTiles);
     const int tile_count = tiles ? unity::array_length(tiles) : 0;
     if (tile_count<1 || tile_count>64 || !ref::call<bool>(mExdeathPlaying,actor)) return {};
-    // This is the same read-only getter the native stop action samples.
-    // No FieldEntity scans recur while the player waits for the tone.
-    return [controller,actor]() -> std::optional<int> {
-        if (!ffpr::system::is_field_navigation_ready() || current_map_id()!=397 || map_handle()!=controller ||
-            !ref::call<bool>(mExdeathPlaying,actor)) return {};
-        const int phase = ref::call<int>(mExdeathFrame,actor);
+    return ExdeathAnimation{controller,actor,tiles};
+}
+bool exdeath_animation_ready(const ExdeathAnimation& source)
+{
+    return ffpr::system::is_field_navigation_ready() && current_map_id()==exdeath_floor::map &&
+        map_handle()==source.controller && unity::alive(source.actor) &&
+        ref::call<bool>(mExdeathPlaying,source.actor);
+}
+}
+
+std::function<std::optional<int>()> exdeath_floor_reader()
+{
+    const auto source=exdeath_animation();
+    if(!source)return {};
+    return [source=*source]() -> std::optional<int> {
+        if(!exdeath_animation_ready(source))return {};
+        const int phase=ref::call<int>(mExdeathFrame,source.actor);
         return phase>=0 && phase<=16 ? std::optional<int>(phase) : std::nullopt;
+    };
+}
+
+std::function<bool(exdeath_floor::Clock&)> exdeath_floor_clock()
+{
+    const auto source=exdeath_animation();
+    if(!source || fExdeathElapsed.get()<0 || fExdeathTimeScale.get()<0 || fExdeathDuration.get()<0)return {};
+    void* tile=unity::array_value<void*>(source->tiles,0);
+    if(!tile || !kExdeathTile.is(tile) || ref::rd<int>(tile,fExdeathDuration)!=800)return {};
+    return [source=*source,tile](exdeath_floor::Clock& clock) {
+        // GetElapsedFrame samples this first tile. The interpreter passes an
+        // inverse play rate and the native updater divides by that scale.
+        if(!exdeath_animation_ready(source) || ref::rd<void*>(source.actor,fExdeathTiles)!=source.tiles)return false;
+        const auto scale=ref::rd<float>(tile,fExdeathTimeScale);
+        const auto elapsed=ref::rd<float>(tile,fExdeathElapsed);
+        if(!(scale>=2.49f && scale<=2.51f && elapsed>=0 && elapsed<800))return false;
+        clock={elapsed*scale/1000.,50.*scale/1000.};
+        return true;
     };
 }
 Flags snapshot()

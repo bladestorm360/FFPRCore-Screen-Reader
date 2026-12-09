@@ -54,6 +54,7 @@ struct MiniCondition { int type=0; };
 struct ControlProperty {int id=13;void* name=nullptr;} control_property;
 struct Control {ControlProperty* property=&control_property;bool own_hidden=false;void* tiles=nullptr;} control;
 Array<void*,1> animation_tiles;
+struct AnimationTile { float elapsed=0,scale=2.5f; int duration=800; } animation_tile;
 int animation_frame = 0;
 bool animation_playing = false;
 int animation_frame_reads = 0;
@@ -90,6 +91,11 @@ int32_t Field::get() {
     if(std::strcmp(name,"entity_id")==0)return offsetof(fixture::ControlProperty,id);
     if(std::strcmp(name,"name")==0)return offsetof(fixture::ControlProperty,name);
     if(std::strcmp(name,"animationUVDatas")==0)return offsetof(fixture::Control,tiles);
+    if(std::strcmp(cls.name,"MapTileUVData")==0){
+        if(std::strcmp(name,"elapsedMilliSecond")==0)return offsetof(fixture::AnimationTile,elapsed);
+        if(std::strcmp(name,"timeScale")==0)return offsetof(fixture::AnimationTile,scale);
+        if(std::strcmp(name,"animPlaybackTotalMilliSecond")==0)return offsetof(fixture::AnimationTile,duration);
+    }
     if(std::strcmp(cls.name,"UserDataManager")==0){
         if(std::strcmp(name,"normalOwnedItems")==0)return fixture::missing_key_field?-1:offsetof(fixture::User,normal_items);
         if(std::strcmp(name,"<OwnedKeyWaordList>k__BackingField")==0)return fixture::missing_word_field?-1:offsetof(fixture::User,words);

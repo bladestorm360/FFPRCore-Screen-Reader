@@ -11,6 +11,10 @@ void request(field::baked_nav::MapGoal goal, field::TargetKind kind, std::wstrin
 void start(const field::PathInfo& path, const field::baked_nav::MapGoal* goal = nullptr,
            field::TargetKind kind = field::TargetKind::Spot, const std::wstring& name = L"",
            bool keep_destination = true);
+/// Schedule one proven FFV edge. The native input owner passes the current
+/// tile duration in seconds. An unknown window aborts without feeding input.
+bool start_timed_step(const field::PathInfo& path, std::function<std::optional<bool>(double)> window,
+                      std::function<void()> sent);
 void cancel(bool announce = false);
 /// Called after keyboard/SDL polling, before dispatch, even with no keyboard key pressed.
 void input_updated();
