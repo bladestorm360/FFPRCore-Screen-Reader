@@ -1,5 +1,22 @@
 # Build and distribution security
 
+## December 9 FFV Castle Exdeath contact and script audit
+
+The [contact and script correction](re/FF5_EXDEATH_20261105.md#december-9-7f-contact-and-script-audit)
+is installed in Steam FFV. Main source is `3dd6d38` and FFV delivery is
+`60f2d05ccbbfc0418e9193e3c38c4f63d140096a`. The installed DLL SHA-256 is
+`1ea1ff3995e234edbb49ebebbc8495757e3ab0e5a8e42d23554abed6a8af4fcd`.
+The native source proof matched the 43 field programs, five timing
+methods and four placement methods. The build verified 79 resources.
+The route replay passed 298 assertions over 140 physical legs, the
+guide owner passed 250 cases, and the Autowalk and navigation speech
+checks passed. The isolated loader resolved all 47 exports. Defender
+definitions `1.465.16.0` found no threats in the 22 payload files. All
+22 installed hashes matched and 13 protected file states were retained.
+Receipts and the contact replay are in
+`build_check/ff5-exdeath-contact-audit-20261209`. Audible timing and the
+Autowalk handoff still need gameplay confirmation.
+
 ## December 9 FFV Castle Exdeath directional cues and Autowalk
 
 The [directional cue and Autowalk fix](re/FF5_EXDEATH_20261105.md#december-9-7f-directional-cues-and-autowalk)
