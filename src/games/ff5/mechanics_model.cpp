@@ -190,25 +190,22 @@ library::Plan exdeath(const Snapshot& snapshot, const json::Value& root) {
   out.note = T(L"Navigation puzzle guidance is off");
   return out;
  }
- if (snapshot.flags.current_map_id != snapshot.map || snapshot.flags.current_area_id != 40) return unknown();
-
+ const bool area_owned = snapshot.flags.current_map_id == snapshot.map && snapshot.flags.current_area_id == 40;
  const auto& player = snapshot.player;
  const wchar_t* step = nullptr;
  const wchar_t* alternative = nullptr;
  if (snapshot.map == field::exdeath_floor::map) {
   using namespace field::exdeath_floor;
-  const auto layout = snapshot.flags.area[0];
-  if (!layout || *layout < 0 || *layout > 9 || player.layer != 2) return unknown();
+  auto layout = area_owned ? snapshot.flags.area[0] : std::nullopt;
+  if (layout && (*layout < 0 || *layout > 9)) layout.reset();
+  if (player.layer != 2) return unknown();
   const auto passage = destination(snapshot.exdeath_chest);
-  if (player == center && *layout == 0) {
-   if (!snapshot.exdeath_stop_visible) return unknown();
-   if (*snapshot.exdeath_stop_visible) {
-    out.puzzle_types = 1;
-    out.exdeath_timing = passage;
-    return out;
-   }
+  if (player == center && snapshot.exdeath_stop_visible == true) {
+   out.puzzle_types = 1;
+   out.exdeath_timing = passage;
+   return out;
   }
-  if (passage != Passage::North && matches(passage,*layout)) {
+  if (passage != Passage::North && (!layout || matches(passage,*layout))) {
    const auto* floor = field::baked::submap_by_map_id(map);
    if (!floor) return unknown();
    for (const auto& object : field::baked::grids(*floor).objects) {
@@ -227,9 +224,10 @@ library::Plan exdeath(const Snapshot& snapshot, const json::Value& root) {
    }
   }
   const bool north_corridor = player.x == 6 && player.y >= 2 && player.y <= 6;
-  if (passage == Passage::North && (north_corridor || matches(passage,*layout))) {
+  const bool north_open = layout && matches(Passage::North,*layout);
+  if (passage == Passage::North && (north_corridor || north_open)) {
    step = L"north";
-  } else if (!matches(Passage::North,*layout) && player.y == 6 && player.x >= 5 && player.x <= 7) {
+  } else if (!north_open && player.y == 6 && player.x >= 5 && player.x <= 7) {
    // The initializer exposes the north return contact in these layouts.
    // It restores layout five before an onward strict route can cross it.
    step = L"north_reset";
@@ -244,11 +242,18 @@ library::Plan exdeath(const Snapshot& snapshot, const json::Value& root) {
    out.puzzle_types = 1;
    return out;
   } else {
-   // The native stopped layout is authoritative. Every unsuccessful layout
-   // has a real return to the center, including after an encounter.
-   step = *layout == 0 ? L"start" : L"retry";
+   // On reload the interpreter's saved area state may be unavailable. Try
+   // the exit and then the center. The strict planner proves the actual
+   // walk against the loaded blockers and rejects other powered contacts.
+   if (!layout && passage == Passage::North) {
+    step = L"north";
+    alternative = L"retry";
+   } else {
+    step = layout == 0 ? L"start" : L"retry";
+   }
   }
  } else {
+  if (!area_owned) return unknown();
   const auto bridge = snapshot.flags.area[1];
   if (!bridge || (*bridge != 0 && *bridge != 1)) return unknown();
   const bool in_exit_corridor = snapshot.map == 401 && player.x == 18 && player.y >= 11;

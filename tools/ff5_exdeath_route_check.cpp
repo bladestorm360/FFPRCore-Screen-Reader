@@ -144,6 +144,36 @@ void guided_leg(int map, Cell start, int layout, int bridge, int expected,
                     layout, bridge, result.path.error.c_str(), result.path.reason.c_str());
 }
 
+Planned reloaded_floor(const map_state::Flags& stale, int layout,
+                       const std::vector<GuideTarget>& candidates)
+{
+    using field::exdeath_floor::map;
+    ++legs;
+    RouteSnapshot snapshot(map_state::Resolver(stale,fixture::records));
+    snapshot.map_id=map;
+    snapshot.submap=baked::submap_by_map_id(map);
+    snapshot.layer=2;
+    snapshot.position=world_of_cell(*snapshot.submap,{2,6,9});
+    snapshot.vehicle={true,1,1,{}};
+    snapshot.locale=L"en";
+    snapshot.candidates=candidates;
+    // A native reload still supplies visible blockers with no usable
+    // interpreter receipt. Feed those to the actual candidate planner.
+    map_state::Resolver visible(flags(map,layout,0),fixture::records);
+    for (const auto& object : baked::grids(*snapshot.submap).objects) {
+        if (!visible.active(*snapshot.submap,object)) continue;
+        NativeObstacle actor;
+        actor.type=int(object.type);
+        actor.id=object.entity_id();
+        actor.raw_name=baked::object_identifier(object);
+        actor.cell={object.layer,object.tx,object.ty};
+        actor.chest=object.type==baked::ObjType::TreasureBox;
+        actor.trigger=baked_route::step_event(object);
+        snapshot.obstacles.push_back(std::move(actor));
+    }
+    return plan_snapshot(snapshot);
+}
+
 int verify() {
     using namespace field::exdeath_floor;
     const Cell stops[] = {{2,5,9},{2,6,9},{2,7,9},{2,7,10},{2,7,11},{2,6,11},{2,5,11},{2,5,10}};
@@ -154,7 +184,24 @@ int verify() {
     const auto reload = advice(397, {2,6,10}, flags(397,0,0), false);
     check(reload.targets.size() == 1 && reload.targets.front().goal.cell == Cell{2,6,11},
           "reload at the center restarts the scene before requesting a hidden stop");
-    check(advice(397, {2,6,10}, flags(397,0,0)).unknown, "unknown stop visibility cannot assert a target");
+    const auto unknown_stop = advice(397,center,flags(397,0,0));
+    check(!unknown_stop.exdeath_timing && unknown_stop.targets.size()==1 &&
+        unknown_stop.targets.front().goal.cell==Cell{2,6,11},
+        "missing stop visibility offers only a route the strict planner must prove");
+    auto unowned = flags(397,0,0);
+    unowned.current_map_id = 0;
+    unowned.current_area_id = 0;
+    const auto resume = advice(397,{2,6,9},unowned);
+    check(!resume.unknown && resume.targets.size()==2 && resume.targets.front().goal.entity_id==4 &&
+        resume.targets.back().goal.entity_id==24, "quicksave reload tries the actual exit before a retry");
+    for (const int layout : {0,2,4,5,6,8}) {
+        const auto leg = reloaded_floor(unowned,layout,resume.targets);
+        check(leg.path.success && !leg.path.required_trap && !leg.path.event_on_route &&
+            leg.goal.entity_id==(layout>=4 && layout<=6 ? 4 : 24),
+            "the open layout supplies a playable North leg or a safe route back to the center");
+    }
+    check(advice(397,center,unowned,true).exdeath_timing==Passage::North,
+        "a confirmed spinning floor can still give the tone after metadata is lost");
     guided_leg(397, {2,6,3}, 0, 0, 4, "north entry is already beyond the puzzle");
     guided_leg(397, {2,5,6}, 2, 0, 25, "north corridor's west edge uses its actual native reset trigger");
     guided_leg(397, {2,7,6}, 8, 0, 25, "north corridor's east edge uses its actual native reset trigger");

@@ -239,10 +239,12 @@ Vec3 world_of_cell(const baked::Submap& sm, const Cell& c)
     return Vec3{(c.x - sm.width * 0.5f) * kTile + kTile * 0.5f, (sm.height * 0.5f - c.y) * kTile - kTile * 0.5f, 0};
 }
 
-int player_layer(void* player)
+int player_layer(void* player, const baked::Submap& map)
 {
     if (g_route_snapshot) return snapshot_layer();
     const int layer = game_object_layer(player) - 9;
+    // Both 7F entrances and its only walkable grid are on Upper.
+    if (map.first_map_id == exdeath_floor::map && game::is(game::Id::FF5)) return 2;
     return layer < 0 || layer > 2 ? 1 : layer;
 }
 
@@ -2184,7 +2186,7 @@ bool player_cell(void* map_handle, void* player, Cell& out)
     if (!sm || !player) return false;
     void* tr = unity::transform(player);
     if (!tr) return false;
-    out = cell_of(*sm, unity::local_position(tr), sm->world ? 1 : player_layer(player));
+    out = cell_of(*sm, unity::local_position(tr), sm->world ? 1 : player_layer(player,*sm));
     return true;
 }
 
@@ -3394,7 +3396,7 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
         req.cancelled = &planning_cancelled;
         req.submap = sm;
         req.transitions=current_transitions(*sm);
-        req.start = cell_of(*sm, from, sm->world ? 1 : (g_route_snapshot ? snapshot_layer() : (!player ? 1 : player_layer(player))));
+        req.start = cell_of(*sm, from, sm->world ? 1 : (g_route_snapshot ? snapshot_layer() : (!player ? 1 : player_layer(player,*sm))));
         const Cell target = cell_of(*sm, to, 1);
         auto goals = goals_for(*sm, target, kind);
         const auto& destination = g_route_snapshot->goal;
@@ -4180,7 +4182,7 @@ bool follow(void* map_handle, void* player, Vec3 target, TargetKind kind, Corner
         void* tr = unity::transform(player);
         if (!tr) return false;
         const Vec3 from = unity::local_position(tr);
-        const Cell at = cell_of(*sm, from, sm->world ? 1 : player_layer(player));
+        const Cell at = cell_of(*sm, from, sm->world ? 1 : player_layer(player,*sm));
         Cell target_cell = cell_of(*sm, target, 1);
         if(transportation_id>0&&g_published_route&&g_published_route->target_vehicle==transportation_id&&
            g_published_route->observed_target==target_cell)target_cell=g_published_route->target;
@@ -4207,7 +4209,7 @@ bool follow(void* map_handle, void* player, Vec3 target, TargetKind kind, Corner
 }
 
 bool walk_precision_edge(void* map_handle,void* player,const route_progress::PrecisionPoint& from,const route_progress::PrecisionPoint& to) {
-    const auto* map=current_submap(map_handle);if(!map||player_layer(player)!=from.layer||to.layer!=from.layer)return false;
+    const auto* map=current_submap(map_handle);if(!map||player_layer(player,*map)!=from.layer||to.layer!=from.layer)return false;
     const auto path=precision_passages::read(*map);if(!path||!precision_passages::segment(from,to,*path))return false;
     void* transform=unity::transform(player);if(!transform)return false;
     const auto current=unity::local_position(transform);const auto zero=world_of_cell(*map,{from.layer,0,0});
@@ -5043,7 +5045,7 @@ bool follow_goal(void* map_handle, void* player, const MapGoal& goal_in, TargetK
         void* tr = unity::transform(player);
         if (!tr) return false;
         const auto from=unity::local_position(tr);
-        const Cell at = cell_of(*sm, from, sm->world ? 1 : player_layer(player));
+        const Cell at = cell_of(*sm, from, sm->world ? 1 : player_layer(player,*sm));
         const auto state = cached_corner(sm, map_id, at, goal_in.cell, goal_in.map_id, out,from);
         if (state == CornerState::Pending) {out.pending=true;return false;}
         if (state == CornerState::Missing) {
@@ -5083,7 +5085,7 @@ baked_route::Request quick_movement(Vec3 from, void* map, void* player, bool wit
     baked_route::Request req;
     req.submap = current_submap(map);
     if (!req.submap) return req;
-    req.start = cell_of(*req.submap, from, req.submap->world ? 1 : player_layer(player));
+    req.start = cell_of(*req.submap, from, req.submap->world ? 1 : player_layer(player,*req.submap));
     req.ignore_hazards = true;
     world_mode(req);
     if (with_vehicles && req.submap->world && req.vehicle_group == 0)
@@ -5953,7 +5955,7 @@ void refresh_capture_origin(RouteSnapshot& snapshot) {
     const auto position=unity::local_position(transform);
     if(!std::isfinite(position.x)||!std::isfinite(position.y)||!std::isfinite(position.z))return;
     snapshot.position=position;
-    snapshot.layer=snapshot.submap->world?1:player_layer(player);
+    snapshot.layer=snapshot.submap->world?1:player_layer(player,*snapshot.submap);
 }
 void request_browse_route(MapGoal goal, TargetKind kind, std::function<void(BrowseRoute)> publish) {
     const double requested_at=frame::now();
@@ -5967,7 +5969,7 @@ void request_browse_route(MapGoal goal, TargetKind kind, std::function<void(Brow
     snapshot->requested_at = requested_at;
     snapshot->map_id = field::current_map_id(); snapshot->submap = submap;
     snapshot->position = unity::local_position(unity::transform(pl));
-    snapshot->layer = submap->world ? 1 : player_layer(pl);
+    snapshot->layer = submap->world ? 1 : player_layer(pl,*submap);
     snapshot->vehicle = field::current_vehicle(); snapshot->locale = modtext::lang();
     snapshot->goal = std::move(goal); snapshot->kind = kind;
     snapshot->epoch = g_browse_owner.epoch(); snapshot->generation = snapshot->epoch->load();
@@ -6039,7 +6041,7 @@ std::shared_ptr<ExitSnapshot> begin_exit_capture(bool with_vehicles, bool indoor
     if(with_vehicles&&game::is(game::Id::FF6)&&snapshot.map_id==119)snapshot.vehicle_shortcuts=true;
     if(with_vehicles&&game::is(game::Id::FF4)&&snapshot.map_id==1)snapshot.vehicle_shortcuts=true;
     snapshot.position = unity::local_position(unity::transform(pl));
-    snapshot.layer = sm->world ? 1 : player_layer(pl);
+    snapshot.layer = sm->world ? 1 : player_layer(pl,*sm);
     snapshot.vehicle = field::current_vehicle();
     snapshot.locale=modtext::lang();
     return capture;
@@ -6663,7 +6665,7 @@ static void request_route_impl(MapGoal goal, TargetKind kind, std::wstring name,
     snapshot->requested_at = requested_at;
     snapshot->map_id = field::current_map_id(); snapshot->submap = submap;
     snapshot->position = unity::local_position(unity::transform(pl));
-    snapshot->layer = submap->world ? 1 : player_layer(pl);
+    snapshot->layer = submap->world ? 1 : player_layer(pl,*submap);
     record_map_arrival(snapshot->map_id,cell_of(*submap,snapshot->position,snapshot->layer));
     snapshot->vehicle = field::current_vehicle();
     snapshot->locale = modtext::lang();

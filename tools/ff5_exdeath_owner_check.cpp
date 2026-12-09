@@ -100,6 +100,14 @@ int main() {
     check(target(397,4), "a favorable stop uses the north stair without another timing request");
     respond();
 
+    scene(397, {2,6,9}, 5, 0);
+    fixture::storage.map_id = 0;
+    fixture::user.area_id = 0;
+    step();
+    check(targets.size()==2 && targets.front().goal.entity_id==4 && targets.back().goal.entity_id==24,
+          "the ready 7F guide requests both safe candidates with no saved owner metadata");
+    respond();
+
     scene(401, {1,14,9}, 5, 0);
     step();
     check(target(401,14), "west arrival selects the actual collapse trigger");

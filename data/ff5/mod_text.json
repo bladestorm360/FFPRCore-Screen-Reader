@@ -7124,5 +7124,19 @@
     "ru": "Используйте подсказку к головоломке, чтобы выбрать момент для следующего шага.",
     "pt": "Use o guia de quebra-cabeças para saber quando dar o próximo passo.",
     "th": "ใช้คู่มือปริศนาเพื่อจับจังหวะก้าวถัดไป"
+  },
+  "Timing tone unavailable. One step north stops the moving floor.": {
+    "en": "Timing tone unavailable. One step north stops the moving floor.",
+    "ja": "合図の音を鳴らせません。北へ一歩進むと動く床が止まります。",
+    "fr": "Signal sonore indisponible. Un pas vers le nord arrête le sol mobile.",
+    "it": "Segnale acustico non disponibile. Un passo verso nord ferma il pavimento.",
+    "de": "Kein Signalton verfügbar. Ein Schritt nach Norden hält den Boden an.",
+    "es": "La señal sonora no está disponible. Un paso al norte detiene el suelo.",
+    "ko": "신호음을 재생할 수 없습니다. 북쪽으로 한 걸음 이동하면 바닥이 멈춥니다.",
+    "zht": "無法播放提示音。向北走一步即可停下移動地板。",
+    "zhc": "无法播放提示音。向北走一步即可停下移动地板。",
+    "ru": "Звуковой сигнал недоступен. Один шаг на север остановит движущийся пол.",
+    "pt": "Sinal sonoro indisponível. Dê um passo para o norte para parar o piso móvel.",
+    "th": "ไม่สามารถเล่นเสียงสัญญาณได้ ก้าวไปทางเหนือหนึ่งก้าวเพื่อหยุดพื้น"
   }
 }

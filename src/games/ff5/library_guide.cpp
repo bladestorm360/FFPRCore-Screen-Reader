@@ -133,9 +133,10 @@ CurrentSnapshot capture_current(){
     const int flag=selected.entity_id==9 ? 155 : 156;
     if(s.flags.treasure[flag]==0)s.exdeath_chest=selected.entity_id;
    }
-   if(s.flags.area[0]==0&&s.player==field::exdeath_floor::center) {
+   if(s.player==field::exdeath_floor::center) {
     const auto hidden=field::map_state::entity_hidden(s.map,27,L"床を止める");
     if(hidden)s.exdeath_stop_visible=!*hidden;
+    else if(field::map_state::exdeath_floor_reader())s.exdeath_stop_visible=true;
    }
   }
   return s;
@@ -229,7 +230,7 @@ bool watch_karnak_cutoff(int seconds, double requested)
 void start_exdeath_timing(field::exdeath_floor::Passage passage, bool interrupt)
 {
  const auto read=field::map_state::exdeath_floor_reader();
- if(!read){ffpr::say(T(L"Story guidance is waiting for current game state."),interrupt);return;}
+ if(!read){ffpr::say(T(L"Timing tone unavailable. One step north stops the moving floor."),interrupt);return;}
  using field::exdeath_floor::Passage;
  const auto destination=T(passage==Passage::West?L"West":passage==Passage::East?L"East":L"North");
  instruction=TF(L"{0}. Wait on the moving floor. Step north once at the timing tone.",{destination});

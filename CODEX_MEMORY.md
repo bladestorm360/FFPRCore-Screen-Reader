@@ -9,6 +9,7 @@ enabled. Verify every directional step through the normal binding.
 7F chest before requesting Shift+G for its passage. The guide uses a
 timing tone for the north step off the moving center. See the
 [dismount and chest guidance](docs/re/FF5_EXDEATH_20261105.md#december-8-7f-dismount-and-chest-guidance).
+The December 9 follow-up uses [live route proofs after quicksave reload](docs/re/FF5_EXDEATH_20261105.md#december-9-7f-quicksave-guidance-recovery).
 
 **Queued December 7 battle feedback.** FFV Metamorph changes form and
 reverts without a description. Enemy Sleep's effect uses Z-shaped particles

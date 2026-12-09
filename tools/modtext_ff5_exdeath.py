@@ -40,11 +40,28 @@ TIMING_TEXT = {
     'th': ('{0} รออยู่บนพื้นที่กำลังเคลื่อน เมื่อได้ยินเสียงสัญญาณให้ก้าวไปทางเหนือหนึ่งก้าว', 'ก้าวไปทางเหนือหนึ่งก้าวเพื่อให้พื้นเคลื่อนอีกครั้ง', 'ใช้คู่มือปริศนาเพื่อจับจังหวะก้าวถัดไป'),
 }
 
+UNAVAILABLE = "Timing tone unavailable. One step north stops the moving floor."
+UNAVAILABLE_TEXT = {
+    'en': UNAVAILABLE,
+    'ja': '合図の音を鳴らせません。北へ一歩進むと動く床が止まります。',
+    'fr': 'Signal sonore indisponible. Un pas vers le nord arrête le sol mobile.',
+    'it': 'Segnale acustico non disponibile. Un passo verso nord ferma il pavimento.',
+    'de': 'Kein Signalton verfügbar. Ein Schritt nach Norden hält den Boden an.',
+    'es': 'La señal sonora no está disponible. Un paso al norte detiene el suelo.',
+    'ko': '신호음을 재생할 수 없습니다. 북쪽으로 한 걸음 이동하면 바닥이 멈춥니다.',
+    'zht': '無法播放提示音。向北走一步即可停下移動地板。',
+    'zhc': '无法播放提示音。向北走一步即可停下移动地板。',
+    'ru': 'Звуковой сигнал недоступен. Один шаг на север остановит движущийся пол.',
+    'pt': 'Sinal sonoro indisponível. Dê um passo para o norte para parar o piso móvel.',
+    'th': 'ไม่สามารถเล่นเสียงสัญญาณได้ ก้าวไปทางเหนือหนึ่งก้าวเพื่อหยุดพื้น',
+}
+
 def main():
     check = '--check' in sys.argv
     path = ROOT / 'data/ff5/mod_text.json'
     data = json.loads(path.read_text(encoding='utf-8'))
-    for keys, text in ((KEYS,TEXT),(TIMING,TIMING_TEXT)):
+    unavailable = {lang: (value,) for lang, value in UNAVAILABLE_TEXT.items()}
+    for keys, text in ((KEYS, TEXT), (TIMING, TIMING_TEXT), ((UNAVAILABLE,), unavailable)):
         for index, key in enumerate(keys):
             expected = {language: lines[index] for language, lines in text.items()}
             if check:
@@ -54,7 +71,7 @@ def main():
                 data[key] = expected
     if not check:
         path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    print('Castle Exdeath: seven instructions in all 12 locales.')
+    print('Castle Exdeath: eight instructions in all 12 locales.')
 
 if __name__ == '__main__':
     main()
