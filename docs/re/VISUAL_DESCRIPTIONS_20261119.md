@@ -291,6 +291,24 @@ encounter introduction and aftermath. Cue each description at the start of
 its animation or effect. Keep the scene after the six-game Storyline audit
 and include this dialogue in the [speaker sprite audit](#queued-speaker-sprite-coverage).
 
+## Queued December 10 FFV airship recovery and the Void
+
+Review the first boarding of the ship on merged-world map 19 after
+Lenna rejoins. The owner log confirms walking from the tree's east-side
+return to the actual ship. The boarding prompt is at `609240.984`.
+Krile's warning at `609250.468` and Exdeath's invocation at `609273.718`
+locate the start of the later cutaways.
+
+Follow `sc_e_0139` through `sc_e_0139_17`. Review the party's boarding
+and the ship's recovery, Exdeath's visible actions as he summons the
+Void, the effects in each location the scene visits, and the party's
+reactions when the scene returns to them. Include any action after the
+last dialogue and finish at the first controllable flight, when the
+final continuation places vehicle 7 at (174,46) on map 19. Give each
+distinct animation or effect its own cue at onset. Keep the sequence
+after the six-game Storyline audit and include its dialogue in the
+[speaker sprite audit](#queued-speaker-sprite-coverage).
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing
