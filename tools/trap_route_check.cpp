@@ -200,6 +200,7 @@ int main() {
             snapshot.active={};
             auto repeat=plan_snapshot(snapshot);
             expect(!repeat.path.success && repeat.path.trap_repeat_blocked,"same-goal route cannot repeat the completed drop");
+            expect(repeat.path.reason == L"No safe route found", "trap loop diagnostics leave the route decision with the navigator");
             expect(repeat.pending.completed_traps.size()==1,"repeat failure preserves protection until a different goal is chosen");
             snapshot.pending=repeat.pending; snapshot.active={};
             repeat=plan_snapshot(snapshot);

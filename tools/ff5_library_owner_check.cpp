@@ -21,6 +21,7 @@ bool auto_walk=false,auto_interact=false,walk_active=false,mod_menu_open=false;
 int karnak_route=0;
 std::optional<int> karnak_time;
 std::optional<field::baked_nav::MapGoal> walking_goal;
+std::optional<field::baked_nav::MapGoal> pending_chest;
 double window_deadline=0.;
 double phase_test_time=1.;int interruptions=0;
 std::map<std::string,actions::Fn> actions;
@@ -122,6 +123,13 @@ unity::Vec3 world_of(void*,const baked_route::Cell& cell){return {float(cell.x),
 bool prepared(){return true;}
 void interrupt_requests(){++owner::interruptions;}
 bool player_cell(void*,void*,baked_route::Cell& cell){fixture::native();cell=owner::position;return owner::position_valid;}
+bool cell_at(void*,unity::Vec3 position,baked_route::Cell& cell){
+ fixture::native();cell={1,int(position.x),int(position.y)};return owner::position_valid;
+}
+bool pending_goal(MapGoal& goal,TargetKind& kind,std::wstring&){
+ fixture::native();if(!owner::pending_chest)return false;
+ goal=*owner::pending_chest;kind=TargetKind::Interact;return true;
+}
 void clear_preview_destination(const MapGoal& goal){++owner::clears;if(owner::beacon&&owner::same(goal,*owner::beacon))owner::beacon.reset();}
 void request_guidance(std::vector<GuideTarget> targets,std::function<void(PathInfo)> publish,const map_state::Flags*,const DefenseContext*){
  fixture::native();++owner::routes;owner::targets=std::move(targets);owner::publish=std::move(publish);}
@@ -390,6 +398,52 @@ int FFPR_LIBRARY_OWNER_MAIN(){
  full_readout=true;actions::run("GameModule.PuzzleGuide");drain();
  check(targets.front().goal.spoken_leg_limit==0,"Shift+G uses the same full route setting as the pathfinder");
  respond();actions::run("GameModule.StopPuzzleGuide");
+ // A single manual request owns the next actionable phase even when
+ // automatic directions are off. A battle invalidates that clock.
+ automatic_readout=false;auto_walk=false;nav_guidance=true;
+ flags({135,136});native_scene(424);position={1,12,16};
+ fixture::storage.map_id=424;fixture::user.area_id=65;
+ fixture::area.values[0]=0;phase_test_time=100.;
+ const auto phase_tick=[&](int phase){
+  fixture::area.values[0]=phase;phase_test_time+=.11;pulse();pulse();drain();
+ };
+ const int before_pyramid=routes;
+ actions::run("GameModule.PuzzleGuide");drain();
+ check(routes==before_pyramid&&!spoken.empty()&&spoken.back()==L"Wait for the floor to change.",
+       "one request starts observation without assuming the current phase is fresh");
+ phase_tick(1);
+ check(routes==before_pyramid+1,"a new Pyramid phase issues directions without another key press");
+ respond();
+ const int before_pyramid_battle=routes;
+ battle=true;event(events::Kind::BattleEntering);phase_tick(0);
+ check(routes==before_pyramid_battle,"Pyramid timing suspends without issuing a route in battle");
+ battle=false;event(events::Kind::BattleEnd);pulse();drain();
+ check(routes==before_pyramid_battle,"the first post-battle phase sample does not authorize movement");
+ phase_tick(1);
+ check(routes==before_pyramid_battle+1,"fresh timing resumes the requested Pyramid route after battle");
+ respond();actions::run("GameModule.StopPuzzleGuide");
+ fixture::treasure.values.fill(0);
+ selected_entity={};
+ selected_entity.valid=true;
+ selected_entity.entity_id=86;
+ selected_entity.position={15.f,13.f,0.f};
+ position={1,15,12};
+ actions::run("GameModule.PyramidChestDirections");drain();
+ check(!targets.empty()&&targets.front().goal.entity_id==86&&targets.front().kind==field::TargetKind::Interact,
+       "ordinary directions open the timed guide for the exact selected chest");
+ respond();
+ check(spoken.back()==L"Owned route. Open the chest.","the phase-invariant east stance retains the actual chest action");
+ actions::run("GameModule.PyramidChestSelectionChanged");
+ check(!actions.empty()&&!ff5::library::active,"browsing another entity cancels the timed chest request");
+ selected_entity={};auto_walk=true;position={1,12,16};
+ pending_chest.emplace();
+ pending_chest->map_id=424;pending_chest->cell={1,15,13};pending_chest->entity_id=86;
+ actions::run("GameModule.PyramidChestContinue");drain();
+ check(!targets.empty()&&targets.front().goal.cell==field::baked_route::Cell{1,13,15},
+       "the remote Autowalk handoff preserves the east chest before the scanner restores it");
+ respond();
+ actions::run("GameModule.StopPuzzleGuide");
+ pending_chest.reset();auto_walk=false;
  automatic_readout=true;full_readout=false;route_legs=3;
  check(fixture::wrong_owner==0,"no native read or speech on layout worker");
  std::printf("FFV native guide owner: %d cases/%d failures; bounded controls, no blocked-frame/movement scans, cancellation/repeat/preview/native completion verified\n",cases,fixture::failures);return fixture::failures?1:0;

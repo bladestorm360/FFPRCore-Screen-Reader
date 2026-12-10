@@ -8,9 +8,82 @@
 namespace ff5::pyramid {
 using namespace field::pyramid_routes;
 bool supported(int map){return in_pyramid(map);}
+
+namespace {
+library::Plan chest_plan(const Snapshot& s)
+{
+    using field::baked_route::Cell;
+    library::Plan out;
+    out.map = s.map;
+    out.supported = true;
+    auto chest = *s.chest;
+    const int receipt = timed_chest_receipt(chest.entity_id);
+    if (s.flags.treasure[receipt] == 1) {
+        out.finished = true;
+        return out;
+    }
+    if (!s.flags.treasure[receipt] || s.player.layer != 1) {
+        out.unknown = true;
+        out.note = T(L"Navigation data is loading");
+        return out;
+    }
+
+    const bool center = chest.entity_id == 88;
+    const bool west = center ? s.player.x <= 12 : chest.entity_id == 84;
+    const Cell west_hold{1,11,13}, east_hold{1,13,13};
+    const Cell hold = west ? west_hold : east_hold;
+    const Cell stance = center ? Cell{1,12,11} : Cell{1,chest.cell.x,12};
+    const bool on_hold = s.player == west_hold || s.player == east_hold;
+    const bool on_center_lane = s.player.x == 12 && s.player.y >= 11 && s.player.y <= 13;
+    // Lower arrivals reach a hold in phase 1. The side wings open in phase
+    // 0 and leave a stable standing tile beside each chest. The center
+    // opening and the crossing between holds are available in phase 1.
+    int phase = -1;
+    Cell waypoint = hold;
+    bool approach_chest = false;
+    if (s.player == stance && !center) {
+        approach_chest = true;
+    } else if (on_center_lane || on_hold) {
+        approach_chest = center || s.player == hold;
+        phase = center || !approach_chest ? 1 : 0;
+    } else if (s.player.y >= 14) {
+        const Cell lower{1,hold.x,15};
+        if (s.player.y >= 15 && s.player != lower) waypoint = lower;
+        else phase = 1;
+    } else {
+        const bool from_west = s.player.x < 12;
+        const Cell upper{1,from_west ? 10 : 14,10};
+        if (s.player.y <= 10 && s.player != upper) waypoint = upper;
+        else {
+            approach_chest = !center && from_west == west;
+            waypoint = from_west ? west_hold : east_hold;
+            phase = 0;
+        }
+    }
+    if (phase >= 0 && (!s.phase_fresh || s.flags.area[0] != phase)) {
+        out.note = T(L"Wait for the floor to change.");
+        return out;
+    }
+    if (!approach_chest) {
+        chest = {};
+        chest.map_id = timed_floor;
+        chest.cell = waypoint;
+    } else {
+        chest.examine = true;
+        chest.object_type = int(field::baked::ObjType::TreasureBox);
+    }
+    chest.avoid_other_events = true;
+    out.targets.push_back({std::move(chest), approach_chest ? field::TargetKind::Interact : field::TargetKind::Spot,
+        approach_chest ? T(L"Open the chest.") : std::wstring{}});
+    out.floor_phase = phase;
+    return out;
+}
+}
+
 library::Plan plan(const Snapshot& s,const json::Value& puzzles){
  modtext::LocaleScope locale(s.locale);library::Plan out;out.map=s.map;out.supported=supported(s.map);
  if(!out.supported||(s.cancelled&&s.cancelled()))return out;
+ if(s.map==timed_floor&&s.chest&&timed_chest(s.chest->map_id,s.chest->entity_id,s.chest->cell))return chest_plan(s);
  const auto* guide=puzzles.get(L"pyramid_guide");const auto* targets=guide?guide->get(L"targets"):nullptr;
  if(!targets||targets->obj.size()>48){out.unknown=true;return out;}
  const auto uncertain=[&](){out.unknown=true;out.targets.clear();out.floor_phase=-1;out.note=T(L"Story guidance is waiting for current game state.");};
@@ -82,7 +155,14 @@ library::Plan plan(const Snapshot& s,const json::Value& puzzles){
   // the same invariant holds in reverse before crossing to the west.
   if(s.player.y<=10&&s.player.x<=12){add(L"upper_exit_left");return out;}
   if(s.player.y<=10&&s.player.x>12&&(s.player.x!=14||s.player.y!=10)){add(L"safe_north_right");return out;}
-  const bool hold=s.player.y<=13&&(s.player.x==11||s.player.x==13);
+  // A battle can return the party halfway along the north-side crossing.
+  // Resume toward the safe ledge in that same phase, rather than sending
+  // the player back through cells that are pits in the opposite phase.
+  if(s.player.y<=12&&s.player.x!=12){
+   if(*phase!=0||!s.phase_fresh){out.note=T(L"Wait for the floor to change.");return out;}
+   add(left?L"safe_north_left":L"safe_hold_right");out.floor_phase=0;return out;
+  }
+  const bool hold=s.player.y==13&&(s.player.x==11||s.player.x==13);
   const bool right_north=s.player.x==14&&s.player.y==10;
   const int needed=(right_north||(hold&&left))?0:1;
   if(*phase!=needed||!s.phase_fresh){out.note=T(L"Wait for the floor to change.");return out;}

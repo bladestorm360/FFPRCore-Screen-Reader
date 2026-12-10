@@ -4,6 +4,7 @@ struct Action {
     int entity;
     const wchar_t* script;
     bool examine;
+    const wchar_t* raw_name = nullptr;
 };
 
 struct Transfer {
@@ -84,6 +85,7 @@ bool plan_action(RouteSnapshot& snapshot, PathInfo& path, const Action& action)
         if (object.type != type || object.entity_id() != action.entity ||
             Cell{object.layer,object.tx,object.ty} != action.cell) return false;
         const auto raw = baked::object_identifier(object);
+        if (action.raw_name) return raw == action.raw_name;
         const auto script_length = std::wstring_view(action.script).size();
         return raw.starts_with(action.script) && (raw.size() == script_length || raw[script_length] == L':');
     });
@@ -196,4 +198,60 @@ bool plan_pyramid_sixth_floor_chest(RouteSnapshot& snapshot, PathInfo& path)
         })) return false;
     return plan_transfer(snapshot, path, {fifth_floor, {1,29,20}, 9, true}) ||
         plan_transfer(snapshot, path, {fifth_floor, {1,31,15}, 8, true});
+}
+
+bool plan_pyramid_timed_floor(RouteSnapshot& snapshot, PathInfo& path)
+{
+    const auto& goal = snapshot.goal;
+    if (snapshot.kind != TargetKind::Interact || goal.avoid_other_events ||
+        !pyramid_routes::timed_chest(goal.map_id, goal.entity_id, goal.cell) ||
+        !game::is(game::Id::FF5)) return false;
+    using pyramid_routes::timed_floor;
+    using pyramid_passages::plan_transfer;
+    const auto at = cell_of(*snapshot.submap, snapshot.position, snapshot.layer);
+    if (snapshot.map_id == 423) {
+        // Use the real stair and its lower landing. The current phase of the
+        // next floor cannot prove or rule out access to a chest over time.
+        return plan_transfer(snapshot, path, {timed_floor, {1,12,16}, 73});
+    }
+    if (snapshot.map_id == 425) {
+        if (plan_transfer(snapshot, path, {timed_floor, {1,5,8}, 78})) return true;
+        return plan_transfer(snapshot, path, {timed_floor, {1,19,8}, 80});
+    }
+    if (snapshot.map_id != timed_floor) return false;
+    // The phase-aware guide owns movement on this floor. Browsing cannot
+    // substitute a fall for a timed crossing. A stable stance beside a
+    // side chest already has an ordinary, phase-independent interaction.
+    if (goal.entity_id != 88 && at == Cell{1,goal.cell.x,12}) return false;
+    invalidate_active();
+    path.reason = T(L"Wait for the floor to change.");
+    return true;
+}
+
+bool plan_pyramid_treasure_room_return(RouteSnapshot& snapshot, PathInfo& path)
+{
+    using namespace pyramid_passages;
+    const auto& goal = snapshot.goal;
+    if (!game::is(game::Id::FF5) || snapshot.kind != TargetKind::Interact ||
+        (snapshot.map_id != 422 && snapshot.map_id != 421)) return false;
+    const bool seventh_chest = goal.map_id == 423 && goal.object_type == int(baked::ObjType::TreasureBox);
+    if (!seventh_chest && !pyramid_routes::timed_chest(goal.map_id, goal.entity_id, goal.cell)) return false;
+    if (snapshot.map_id == 422)
+        return plan_transfer(snapshot, path, {421, {1,15,9}, 47});
+
+    // The side-room stair returns east of the quicksand, after entry to
+    // that room reset all three controls. The second switch is reachable
+    // from this side. In live play it leaves the third switch visible.
+    const auto at = cell_of(*snapshot.submap, snapshot.position, snapshot.layer);
+    const auto second = snapshot.state.scenario_value(391);
+    const auto third = snapshot.state.scenario_value(392);
+    if (at.layer != 1 || !second || !third) return false;
+    if (plan_transfer(snapshot, path, {423, {1,23,19}, 5})) return true;
+    if (*second == 0 && at.x >= 12 && at.y <= 12)
+        return plan_action(snapshot, path, {{1,13,6}, 11, L"sc_e_0520_1", true,
+                                            L"sc_e_0520:②の流砂が止まる"});
+    if (*second == 1 && *third == 0)
+        return plan_action(snapshot, path, {{1,6,11}, 12, L"sc_e_0520_2", true,
+                                            L"sc_e_0520:③の流砂が止まる"});
+    return false;
 }

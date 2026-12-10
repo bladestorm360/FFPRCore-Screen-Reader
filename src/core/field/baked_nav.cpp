@@ -3972,8 +3972,12 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
             } else if (!leg.incomplete && find_across(map_handle, player, around, false).found) {
                 reason = T(L"Story gated");
             }
-            if (!leg.found && leg.trap_repeat_blocked) reason = T(L"Trap route would repeat. Choose another route.");
-            if (!leg.found && leg.transition_repeat_blocked) reason = T(L"Route would repeat. Choose another route.");
+            if (!leg.found && (leg.trap_repeat_blocked || leg.transition_repeat_blocked)) {
+                LOGF("[BakedNav] loop guard map %d to %d (%d,%d): trap %d, transition %d",
+                    map_id, around.map_id, around.cell.x, around.cell.y,
+                    leg.trap_repeat_blocked, leg.transition_repeat_blocked);
+                reason = T(L"No safe route found");
+            }
             if (!leg.found && leg.incomplete) reason = T(L"No safe route found");
         }
         if(phases.empty()&&!sm->world)if(auto approach=party_approach(req,live,out.blocking_party)) {
@@ -4877,8 +4881,12 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
                std::any_of(baked::grids(*here).objects.begin(),baked::grids(*here).objects.end(),[&](const auto& object){
                    return object.type==baked::ObjType::Warp&&(object.d&baked::kConditionalSceneExit)&&object.a==goal.map_id;
                }))out.reason=T(L"Story gated");
-            if (leg.trap_repeat_blocked) out.reason = T(L"Trap route would repeat. Choose another route.");
-            if (leg.transition_repeat_blocked) out.reason = T(L"Route would repeat. Choose another route.");
+            if (leg.trap_repeat_blocked || leg.transition_repeat_blocked) {
+                LOGF("[BakedNav] loop guard map %d to %d (%d,%d): trap %d, transition %d",
+                    map_id, goal.map_id, goal.cell.x, goal.cell.y,
+                    leg.trap_repeat_blocked, leg.transition_repeat_blocked);
+                out.reason = T(L"No safe route found");
+            }
             if (leg.incomplete) out.reason = T(L"No safe route found");
             if ((leg.trap_repeat_blocked || leg.transition_repeat_blocked) && g_pending) {
                 g_pending->valid = false; g_pending->incoming_trap.reset(); g_pending->incoming_transition.reset();
@@ -5459,6 +5467,8 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     }
     else if (!plan_forest_chest(snapshot, result.path) &&
              !plan_pyramid_sixth_floor_chest(snapshot, result.path) &&
+             !plan_pyramid_timed_floor(snapshot, result.path) &&
+             !plan_pyramid_treasure_room_return(snapshot, result.path) &&
              !plan_ff5_moore_entrance(snapshot, result.path) &&
              !route_to_goal(nullptr, nullptr, snapshot.goal, snapshot.kind, snapshot.name, result.path)) {
         result.path.reason = result.path.error = T(L"Navigation map data unavailable");

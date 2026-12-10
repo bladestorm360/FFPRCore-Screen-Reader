@@ -15,6 +15,7 @@
 #include "../field/baked_map.h"
 #include "../field/ff5_submarine_pair.h"
 #include "../field/object_cache.h"
+#include "../field/pyramid_routes.h"
 #include "../field/scene_events.h"
 #include "../ui/preferences.h"
 #include "../log.h"
@@ -826,6 +827,14 @@ int install()
             // MapChanged means construction finished; native input/fading can still be
             // unavailable. An event-bound readiness wait replaces the old one-shot timer.
             if (!g_transition.can_resume(context_ok() && controller_ok(field::player()))) return true;
+            if (g_keep_destination && game::is(game::Id::FF5) &&
+                field::current_map_id() == field::pyramid_routes::timed_floor &&
+                field::pyramid_routes::timed_chest(g_goal->map_id,g_goal->entity_id,g_goal->cell) &&
+                actions::defined("GameModule.PyramidChestContinue")) {
+                stop_walk(false,true);
+                actions::run("GameModule.PyramidChestContinue");
+                return false;
+            }
             g_planning = true;
             field::baked_nav::request_route(*g_goal, g_kind, *g_name, [generation](field::PathInfo path) {
                 if (generation != g_walk_generation || !g_planning || !g_active || !context_ok()) return;

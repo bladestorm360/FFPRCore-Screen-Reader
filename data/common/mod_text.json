@@ -447,20 +447,6 @@
     "th": "กลุ่มศัตรู",
     "pt": "Formação inimiga"
   },
-  "Route would repeat. Choose another route.": {
-    "en": "Route would repeat. Choose another route.",
-    "ja": "ルートが繰り返されます。別のルートを選んでください。",
-    "fr": "L’itinéraire se répéterait. Choisissez-en un autre.",
-    "it": "Il percorso si ripeterebbe. Scegli un altro percorso.",
-    "de": "Die Route würde sich wiederholen. Wähle eine andere Route.",
-    "es": "La ruta se repetiría. Elige otra ruta.",
-    "ko": "경로가 반복됩니다. 다른 경로를 선택하세요.",
-    "zht": "路線將會重複。請選擇其他路線。",
-    "zhc": "路线将会重复。请选择其他路线。",
-    "ru": "Маршрут повторится. Выберите другой маршрут.",
-    "th": "เส้นทางนี้จะวนซ้ำ กรุณาเลือกเส้นทางอื่น",
-    "pt": "A rota se repetiria. Escolha outra rota."
-  },
   "Dragoon": {
     "en": "Dragoon",
     "ja": "竜騎士",
@@ -15955,20 +15941,6 @@
     "ru": "Нет пути без ловушки",
     "th": "ไม่มีเส้นทางที่ไม่ใช้กับดัก",
     "pt": "Não há rota sem armadilha"
-  },
-  "Trap route would repeat. Choose another route.": {
-    "en": "Trap route would repeat. Choose another route.",
-    "ja": "罠の経路が繰り返されます。別の経路を選んでください。",
-    "fr": "L’itinéraire avec piège se répéterait. Choisissez un autre itinéraire.",
-    "it": "Il percorso con trappola si ripeterebbe. Scegli un altro percorso.",
-    "de": "Der Fallenweg würde sich wiederholen. Wähle einen anderen Weg.",
-    "es": "La ruta con trampa se repetiría. Elige otra ruta.",
-    "ko": "함정 경로가 반복됩니다. 다른 경로를 선택하세요.",
-    "zht": "陷阱路線會重複。請選擇其他路線。",
-    "zhc": "陷阱路线会重复。请选择其他路线。",
-    "ru": "Маршрут с ловушкой повторится. Выберите другой путь.",
-    "th": "เส้นทางกับดักจะซ้ำ โปรดเลือกเส้นทางอื่น",
-    "pt": "A rota com armadilha se repetiria. Escolha outra rota."
   },
   "Reach {0} by the safe stairs. Avoid the trap on B3.": {
     "en": "Reach {0} by the safe stairs. Avoid the trap on B3.",

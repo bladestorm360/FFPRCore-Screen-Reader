@@ -17,6 +17,7 @@
 #include "field_api.h"
 #include "field_internal.h"
 #include "exdeath_floor.h"
+#include "pyramid_routes.h"
 #include "ff5_flight.h"
 #include "ronka_routes.h"
 #include "forest_routes.h"
@@ -391,6 +392,18 @@ void announce_ready_entity(bool walking, double requested_at, bool automatic = f
         const auto floor=e->remote()?e->floor_name:current_map_name();
         name=e->display_name()+(floor.empty()?std::wstring():L" ("+floor+L")");
     }
+    if ((!e || (e->kind == Kind::TreasureChest && !e->is_opened())) &&
+        game::is(game::Id::FF5) && current_map_id() == pyramid_routes::timed_floor &&
+        pyramid_routes::timed_chest(walk_goal.map_id, walk_goal.entity_id, walk_goal.cell)) {
+        const char* action = !e ?
+            (walking ? "GameModule.PyramidChestContinue" : "GameModule.PyramidChestContinueDirections") :
+            (walking ? "GameModule.PyramidChestWalk" : "GameModule.PyramidChestDirections");
+        if (actions::defined(action)) {
+            readout::cancel();
+            actions::run(action);
+            return;
+        }
+    }
     // The center ends the static path. Let the live floor guide own the
     // selected chest's next step, including when Autowalk is enabled.
     if (!automatic && e && e->kind == Kind::TreasureChest && game::is(game::Id::FF5) &&
@@ -505,6 +518,12 @@ void present_continued_readout(PathInfo path, const baked_nav::MapGoal& goal, Ta
 void request_continued_readout(const baked_nav::MapGoal& goal, TargetKind kind, const std::wstring& name)
 {
     if (!ensure_field_context()) return;
+    if (game::is(game::Id::FF5) && current_map_id() == pyramid_routes::timed_floor &&
+        pyramid_routes::timed_chest(goal.map_id, goal.entity_id, goal.cell) &&
+        actions::defined("GameModule.PyramidChestContinueDirections")) {
+        actions::run("GameModule.PyramidChestContinueDirections");
+        return;
+    }
     const auto token = readout::begin([goal, kind, name] { request_continued_readout(goal, kind, name); });
     auto next_goal = goal;
     next_goal.spoken_leg_limit = readout::leg_limit();
@@ -536,6 +555,8 @@ void cycle(bool next)
 {
     const double requested_at = frame::now();
     if (!ensure_field_context()) return;
+    if (game::is(game::Id::FF5) && current_map_id() == pyramid_routes::timed_floor)
+        actions::run("GameModule.PyramidChestSelectionChanged");
     readout::cancel();
     baked_nav::cancel_browse_route();
     if (!ffpr::fieldnav::autowalk::active()) baked_nav::cancel_requests();
@@ -582,6 +603,8 @@ Category adjacent_category(Category from, bool next)
 
 void announce_category_change(double requested_at)
 {
+    if (game::is(game::Id::FF5) && current_map_id() == pyramid_routes::timed_floor)
+        actions::run("GameModule.PyramidChestSelectionChanged");
     readout::cancel();
     const auto generation = ++g_category_generation;
     baked_nav::cancel_browse_route();

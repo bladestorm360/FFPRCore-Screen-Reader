@@ -57,6 +57,7 @@ int main() {
                     const auto rejected=plan_snapshot(input);
                     expect(!rejected.path.success&&rejected.path.transition_repeat_blocked&&!rejected.pending.valid&&
                         !rejected.pending.completed_transitions.empty(),"repeated directed crossings stop with bounded receipts retained");
+                    expect(rejected.path.reason == L"No safe route found", "ordinary loop diagnostics leave the route decision with the navigator");
                     auto changed=flags;changed.scenario[0]=1;
                     RouteSnapshot changed_input(map_state::Resolver(changed,fixture::records));
                     changed_input.submap=source;changed_input.map_id=input.map_id;changed_input.layer=input.layer;

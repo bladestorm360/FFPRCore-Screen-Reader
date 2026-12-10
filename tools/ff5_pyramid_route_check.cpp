@@ -35,6 +35,8 @@ struct SelectedRoute {
     BrowsePlanned browse;
 };
 
+void live_obstacles(RouteSnapshot& s, const map_state::Flags& f);
+
 SelectedRoute selected_route(map_state::Flags f, Cell at, const MapGoal& goal) {
     context(f);
     RouteSnapshot s(map_state::Resolver(f, fixture::records));
@@ -47,7 +49,7 @@ SelectedRoute selected_route(map_state::Flags f, Cell at, const MapGoal& goal) {
     s.locale = L"en";
     s.goal = goal;
     s.kind = goal.storyline ? TargetKind::Spot : TargetKind::Interact;
-    obstacles(s);
+    live_obstacles(s, f);
     SelectedRoute result;
     std::thread worker([&] {
         result.browse = plan_browse_snapshot(s);
@@ -231,6 +233,133 @@ void live_obstacles(RouteSnapshot& s,const map_state::Flags& f){
   }
  }
 }
+
+bool seventh_floor_return(const MapGoal& destination, Cell start)
+{
+    auto flags = floating_fixture::flags();
+    flags.scenario.fill(0);
+    flags.scenario[135] = flags.scenario[136] = flags.scenario[388] = 1;
+    flags.current_map_id = 422;
+    Cell at = start;
+    for (int leg = 0; leg < 8; ++leg) {
+        const auto r = selected_route(flags, at, destination);
+        const auto& path = r.plan.path;
+        if (!path.success || path.required_trap || path.event_on_route || path.walk_phases.empty()) return false;
+        const auto& end = path.walk_phases.back();
+        if (end.cells.empty()) return false;
+        at = end.cells.back();
+        if (path.next_map_id) {
+            const auto& crossing = r.plan.pending.incoming_transition;
+            if (!crossing || r.plan.pending.goal.entity_id != destination.entity_id) return false;
+            if (flags.current_map_id == 422 && (crossing->entity_id != 47 ||
+                crossing->destination != 421 || crossing->arrival != Cell{1,15,9})) return false;
+            if (flags.current_map_id == 421 && (crossing->entity_id != 5 ||
+                crossing->destination != 423 || crossing->arrival != Cell{1,23,19})) return false;
+            flags.current_map_id = crossing->destination;
+            at = crossing->arrival;
+            continue;
+        }
+        if (flags.current_map_id == 423)
+            return end.arrival_interaction && end.arrival_interaction->entity_id == destination.entity_id;
+        if (flags.current_map_id != 421 || !end.arrival_interaction ||
+            !end.arrival_interaction->continue_route || r.plan.pending.goal.entity_id != destination.entity_id)
+            return false;
+        const int actor = end.arrival_interaction->entity_id;
+        const int receipt = actor == 11 ? 391 : actor == 12 ? 392 : -1;
+        if (receipt < 0 || flags.scenario[receipt] != 0) return false;
+        flags.scenario[receipt] = 1;
+    }
+    return false;
+}
+
+bool eighth_floor_chest(const MapGoal& goal, map_state::Flags f, Cell at)
+{
+    for (int step = 0; step < 7; ++step) {
+        ff5::pyramid::Snapshot input;
+        input.map = f.current_map_id;
+        input.player = at;
+        input.flags = f;
+        input.chest = goal;
+        input.phase_fresh = true;
+        input.locale = L"en";
+        auto stage = ff5::pyramid::plan(input, fixture::guide_recipes);
+        if (stage.targets.empty() && stage.note == L"Wait for the floor to change.") {
+            f.area[0] = 1 - f.area[0].value();
+            input.flags = f;
+            stage = ff5::pyramid::plan(input, fixture::guide_recipes);
+        }
+        if (stage.targets.size() != 1) return false;
+        context(f);
+        RouteSnapshot s(map_state::Resolver(f, fixture::records));
+        s.map_id = f.current_map_id;
+        s.submap = baked::submap_by_map_id(s.map_id);
+        s.layer = at.layer;
+        s.position = world_of_cell(*s.submap, at);
+        s.vehicle = {true,1,baked::transport(1)->type,{}};
+        s.locale = L"en";
+        s.candidates = stage.targets;
+        live_obstacles(s,f);
+        Planned p;
+        std::thread worker([&]{p=plan_snapshot(s);});
+        worker.join();
+        std::printf("Pyramid timed chest %d from %d,%d phase %d to %d,%d: success%d next%d trap%d %s\n",
+            goal.entity_id,at.x,at.y,f.area[0].value(),p.goal.cell.x,p.goal.cell.y,p.path.success,
+            p.path.next_map_id,p.path.required_trap,text::to_utf8(p.path.reason).c_str());
+        if (!p.path.success || p.path.next_map_id || p.path.required_trap ||
+            p.path.event_on_route || p.path.walk_phases.empty()) return false;
+        const auto& end = p.path.walk_phases.back();
+        if (end.cells.empty()) return false;
+        at = end.cells.back();
+        if (end.arrival_interaction)
+            return end.arrival_interaction->entity_id == goal.entity_id;
+    }
+    return false;
+}
+
+void upper_treasure_routes()
+{
+    for (const Cell cell : {Cell{1,29,4},Cell{1,5,9},Cell{1,16,9},Cell{1,32,11}}) {
+        const auto goal = chest(423,cell);
+        for (const Cell origin : {Cell{2,5,8},Cell{2,13,8}})
+            check(seventh_floor_return(goal,origin), "the 6F treasure room returns to the chosen 7F chest");
+    }
+    auto flags = floating_fixture::flags();
+    flags.scenario.fill(0);
+    flags.scenario[135] = flags.scenario[136] = 1;
+    for (const Cell cell : {Cell{1,9,13},Cell{1,15,13},Cell{1,12,10}}) {
+        const auto goal = chest(424,cell);
+        for (int phase : {0,1}) {
+            flags.current_map_id = 423;
+            flags.area[0] = phase;
+            for (const Cell origin : {Cell{1,21,19},Cell{1,16,13}}) {
+                const auto exit = selected_route(flags,origin,goal);
+                const auto& crossing = exit.plan.pending.incoming_transition;
+                check(exit.plan.path.success && !exit.plan.path.required_trap && crossing &&
+                    crossing->entity_id == 73 && crossing->destination == 424 && crossing->arrival == Cell{1,12,16},
+                    "browsing and directions use the real 8F stair after a normal entry or native fall");
+            }
+            flags.current_map_id = 424;
+            const auto browse = selected_route(flags,{1,5,8},goal);
+            check(!browse.browse.route.via_map_id &&
+                browse.browse.route.reason == L"Wait for the floor to change.",
+                "browsing a timed chest from the west wing never tells the player to return to 7F");
+            for (const Cell origin : {Cell{1,12,16},Cell{1,5,8},Cell{1,19,8},Cell{1,9,12},Cell{1,15,12}})
+                check(eighth_floor_chest(goal,flags,origin),
+                    "the phase-aware 8F route reaches the selected chest without a fall");
+            flags.current_map_id = 425;
+            for (const auto& [origin,actor,arrival] : {
+                    std::tuple{Cell{1,5,11},78,Cell{1,5,8}},
+                    std::tuple{Cell{1,19,11},80,Cell{1,19,8}}}) {
+                const auto exit = selected_route(flags,origin,goal).plan;
+                const auto& crossing = exit.pending.incoming_transition;
+                check(exit.path.success && !exit.path.required_trap && crossing &&
+                    crossing->entity_id == actor && crossing->destination == 424 && crossing->arrival == arrival,
+                    "the sliding room returns through its matching 8F wing");
+            }
+        }
+    }
+}
+
 bool journey(map_state::Flags& f,Cell& at,int expected_map,int expected_id){
  const auto plan=advice(f,at);if(plan.unknown||plan.finished||plan.targets.empty())return false;
  for(int leg=0;leg<24;++leg){context(f);
@@ -286,9 +415,17 @@ int full_check(){auto f=floating_fixture::flags();f.scenario.fill(0);f.scenario[
   check(journey(state,here,424,-1)&&here==Cell{1,13,13},"phase0 reverses from eastern northern floor to its invariant hold");state.area[0]=1;check(journey(state,here,424,-1)&&here==Cell{1,11,13},"phase1 carries eastern recovery across the invariant holds");state.area[0]=0;check(journey(state,here,424,-1)&&here==Cell{1,10,10},"eastern recovery returns to the western northern safe floor");check(journey(state,here,425,-1)&&journey(state,here,426,3),"full wrong-entrance recovery reaches the tablet without any sliding event");
   arrive(state,here,425,3);check(journey(state,here,426,3),"central returned-room arrival also reaches the real tablet safely");
   state.current_map_id=424;here={1,12,16};state.area[0].reset();check(advice(state,here).unknown,"unknown timed-floor phase cannot publish a crossing");}
+ {auto state=floating_fixture::flags();state.scenario.fill(0);state.scenario[135]=state.scenario[136]=1;
+  state.current_map_id=424;state.area[0]=1;Cell here{1,10,12};
+  check(advice(state,here).targets.empty(),"a battle halfway across the west lane waits out the unsafe phase");
+  state.area[0]=0;
+  check(journey(state,here,424,-1)&&here==Cell{1,10,10},"a fresh west-lane phase resumes to stable ground after battle");
+  here={1,14,12};
+  check(journey(state,here,424,-1)&&here==Cell{1,13,13},"a fresh east-lane phase resumes toward the invariant hold");}
  {auto state=floating_fixture::flags();state.current_map_id=413;corridor_hidden={true,std::nullopt,false};const auto unknown=advice(state,{1,11,7});check(unknown.unknown&&unknown.targets.empty(),"partially unknown corridor observations cannot retain earlier target candidates");}
  fall_pocket_routes();
  sixth_floor_chest_routes();
+ upper_treasure_routes();
  check(fixture::wrong_owner==0,"all Pyramid policy and planner work uses owned state");std::printf("Pyramid:%d assertions/%d failures;full native phase timing remains a separate owner check\n",checks,errors);return errors||fixture::wrong_owner?1:0;
 }
 }

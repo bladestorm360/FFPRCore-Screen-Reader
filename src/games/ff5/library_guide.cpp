@@ -26,6 +26,7 @@
 #include "../../core/field/map_state.h"
 #include "../../core/field/scene_events.h"
 #include "../../core/field/puzzle_policy.h"
+#include "../../core/field/pyramid_routes.h"
 #include "../../core/fieldnav/autowalk.h"
 #include "../../core/fieldnav/route_readout.h"
 #include "../../core/ui/preferences.h"
@@ -47,6 +48,7 @@ bool observe_waypoint_arrival=true;
 bool follow_walk=false,windowed_walk=false;
 bool follow_karnak=false;
 bool karnak_replan=false;
+std::optional<field::baked_nav::MapGoal> pyramid_chest;
 std::optional<int> exdeath_auto_chest;
 std::optional<field::baked_route::Cell> exdeath_landing;
 std::optional<int> exdeath_manual_cue;
@@ -64,7 +66,7 @@ field::puzzle_policy::Kind kind() {
  return book::supported(field::current_map_id())||catapult::supported(field::current_map_id())?
   field::puzzle_policy::Kind::Other:field::puzzle_policy::Kind::Navigation;
 }
-bool enabled(){const field::puzzle_policy::Policy policy{ui::prefs::navigation_puzzle_guidance(),ui::prefs::other_puzzle_guidance()};return rule_types(field::current_map_id())==3?policy.any():policy.allows(kind());}
+bool enabled(){if(pyramid_chest&&field::current_map_id()==pyramid_timed_map)return true;const field::puzzle_policy::Policy policy{ui::prefs::navigation_puzzle_guidance(),ui::prefs::other_puzzle_guidance()};return rule_types(field::current_map_id())==3?policy.any():policy.allows(kind());}
 bool publication_enabled(unsigned types){return types?field::puzzle_policy::Policy{ui::prefs::navigation_puzzle_guidance(),ui::prefs::other_puzzle_guidance()}.allows_mask(types):enabled();}
 bool ready(){return !menu_state::any_active()&&!queries::is("ModMenu.IsOpen")&&!queries::is("GameStatePatches.IsInputTransitionBlocked")&&
  queries::is("GameStatePatches.IsFieldNavigationReady")&&!queries::is("BattleStateHelper.IsInBattle");}
@@ -110,6 +112,7 @@ void stop(bool announce) {
  follow_karnak=karnak_replan=false;karnak_chest_receipt=karnak_story_receipt=-1;
  if(exdeath_auto_chest&&autowalk::following_guide())autowalk::cancel();
  exdeath_auto_chest.reset();exdeath_landing.reset();exdeath_manual_cue.reset();
+ pyramid_chest.reset();
  finish_map=finish_source=0;finish_departed=false;finish_types=0;
  observe_waypoint_arrival=true;
  frame::cancel_label("FF5.Library.Ready");if(was&&announce)ffpr::say(T(L"Puzzle guide stopped"),true);
@@ -167,6 +170,7 @@ CurrentSnapshot capture_current(){
    if(s.corridor_hidden[0]==true){s.corridor_hidden[1]=field::map_state::entity_hidden(413,117,L"白い蛇A");s.corridor_hidden[2]=field::map_state::entity_hidden(413,118,L"白い蛇B");}}
   if(s.map==421&&s.flags.scenario[391]==1&&s.flags.scenario[392]==0)s.last_sand_switch_hidden=field::map_state::entity_hidden(421,12,L"sc_e_0520:③の流砂が止まる");
   if(s.map==pyramid_timed_map){
+   s.chest=pyramid_chest;
    const auto phase=s.flags.area[0];
    watch_timed_phase(s.map,phase==0||phase==1 ? phase : std::nullopt);
    s.phase_fresh=phase&&phase_clock.fresh(*phase,frame::now());
@@ -373,7 +377,7 @@ void refresh(bool explicit_request, bool resumed = false) {
  }
  const bool karnak_changed=std::exchange(karnak_replan,false);
  const auto resume=[] {refresh(false,true);};
- const auto readout_token=explicit_request||resumed||follow_walk||follow_karnak||exdeath_auto_chest||ui::prefs::auto_route_readout()?guide_readout.begin(resume):0;
+ const auto readout_token=explicit_request||resumed||follow_walk||follow_karnak||exdeath_auto_chest||pyramid_chest||ui::prefs::auto_route_readout()?guide_readout.begin(resume):0;
  active=true;const auto token=++context;work.cancel();const auto epoch=work.epoch();const auto generation=epoch->load();
  std::visit([epoch,generation](auto& s){s.cancelled=[epoch,generation]{return epoch->load()!=generation;};},snapshot);
  worker_job::start(work,std::move(snapshot),[](const CurrentSnapshot& s){return std::visit([](const auto& input){
@@ -395,7 +399,7 @@ void refresh(bool explicit_request, bool resumed = false) {
    }
    observe_waypoint_arrival=result.observe_waypoint_arrival;
    if(!phase_ready(result.floor_phase,result.phase_map)){retire();instruction=wait_note(result.phase_map);ffpr::say(instruction,explicit_request);return;}
-   if(result.finished){stop(false);ffpr::say(T(L"Puzzle guide finished"),explicit_request);return;}
+   if(result.finished){const bool opened_chest=pyramid_chest.has_value();stop(false);if(!opened_chest)ffpr::say(T(L"Puzzle guide finished"),explicit_request);return;}
    if(result.exdeath_timing) {
     retire();
     if(readout_token){
@@ -405,7 +409,11 @@ void refresh(bool explicit_request, bool resumed = false) {
     }
     return;
    }
-   if(result.targets.empty()){retire();instruction=result.note;if(!instruction.empty())ffpr::say(instruction,explicit_request);return;}
+   if(result.targets.empty()){
+    retire();instruction=result.note;
+    if(!instruction.empty())ffpr::say(instruction,explicit_request||result.map==pyramid_timed_map);
+    return;
+   }
    retire();
    if(!readout_token) {
     if(karnak_changed&&cutoff_clock&&*cutoff_clock<=karnak::exit_seconds)
@@ -471,8 +479,10 @@ void refresh(bool explicit_request, bool resumed = false) {
     auto line=path.success?path.description:(!path.reason.empty()?path.reason:T(L"No path to the next step"));
     if(path.success&&!path.guidance.empty()){if(!line.empty())line+=L". ";line+=path.guidance;}
     const speech::Timing timing{speech::Feature::Directions,requested,requested};
-    if(ui::prefs::mod_warnings_enabled()&&!path.warning.empty())ffpr::say_sequence({path.warning,std::move(line)},explicit_request,timing);
-    else ffpr::say(line,explicit_request,timing);
+    // A timed crossing can expire while unrelated speech is queued.
+    const bool immediate=explicit_request||(source==pyramid_timed_map&&phase>=0);
+    if(ui::prefs::mod_warnings_enabled()&&!path.warning.empty())ffpr::say_sequence({path.warning,std::move(line)},immediate,timing);
+    else ffpr::say(line,immediate,timing);
     readout::follow(path,readout_token,resume);
    });
   },background::Lane::Navigation);
@@ -493,6 +503,9 @@ void timed_phase_changed(int map) {
  field::baked_nav::interrupt_requests();
  retire();instruction=wait_note(map);
  actions::run("Autowalk.Cancel");
+ // Manual timing must produce a fresh cue even with automatic route
+ // readout disabled. A key repeat is unnecessary after the initial request.
+ if(map==pyramid_timed_map)resume_readout=true;
  invalidate();
 }
 void watch_timed_phase(int map,std::optional<int> initial)
@@ -533,6 +546,33 @@ void next() {
   refresh(true);
  }
 }
+void next_pyramid_chest(bool walking, bool continued)
+{
+ if(!ready()||field::current_map_id()!=pyramid_timed_map)return;
+ field::baked_nav::MapGoal goal;
+ if(continued){
+  field::TargetKind kind;
+  std::wstring name;
+  if(!field::baked_nav::pending_goal(goal,kind,name))return;
+ }else{
+  const auto selected=field::selected();
+  if(!selected.valid)return;
+  goal.map_id=selected.remote_map_id?selected.remote_map_id:pyramid_timed_map;
+  goal.cell={selected.cell_layer,selected.cell_x,selected.cell_y};
+  if(!selected.remote_map_id&&!field::baked_nav::cell_at(field::map_handle(),selected.position,goal.cell))return;
+  goal.entity_id=selected.entity_id;
+ }
+ if(!field::pyramid_routes::timed_chest(goal.map_id,goal.entity_id,goal.cell))return;
+ const bool same=pyramid_chest&&pyramid_chest->entity_id==goal.entity_id;
+ if(same&&autowalk::following_guide()){
+  if(!instruction.empty())ffpr::say(instruction,true);
+  return;
+ }
+ if(!same)stop(false);
+ pyramid_chest=std::move(goal);
+ follow_walk=walking&&ui::prefs::autowalk_enabled();
+ refresh(true);
+}
 void move() {
  // Only the policy's one-cell step-off waypoint needs movement observation.
  // Script controls advance on native ready events, never proximity alone.
@@ -542,12 +582,17 @@ void move() {
 int install() {
  actions::define("GameModule.PuzzleGuidePolicyChanged",[]{stop(false);});
  actions::define("GameModule.PuzzleGuide",[]{hooks::guarded("FF5.Library.Next",[]{next();});});
+ actions::define("GameModule.PyramidChestDirections",[]{next_pyramid_chest(false,false);});
+ actions::define("GameModule.PyramidChestWalk",[]{next_pyramid_chest(true,false);});
+ actions::define("GameModule.PyramidChestContinue",[]{next_pyramid_chest(true,true);});
+ actions::define("GameModule.PyramidChestContinueDirections",[]{next_pyramid_chest(false,true);});
+ actions::define("GameModule.PyramidChestSelectionChanged",[]{if(pyramid_chest)stop(false);});
  actions::define("GameModule.StopPuzzleGuide",[]{stop(true);});
  actions::define("GameModule.PuzzleGuideMove",[]{if(active)move();});
  actions::define("GameModule.GuidedWalkArrived",[]{if(follow_walk)move();});
  actions::define("GameModule.FieldStateChanged",[]{invalidate();});
  actions::define("GameModule.GuidedWalkReturnedAfterBattle",[]{if(follow_karnak)replan_karnak();else if(follow_walk)invalidate();});
- actions::define("GameModule.GuidedWalkCancelled",[]{if(exdeath_auto_chest)stop(false);else follow_walk=windowed_walk=false;});
+ actions::define("GameModule.GuidedWalkCancelled",[]{if(exdeath_auto_chest||pyramid_chest)stop(false);else follow_walk=windowed_walk=false;});
  actions::define("GameModule.AutowalkDisabled",[]{
   if(exdeath_auto_chest){exdeath_auto_chest.reset();exdeath_landing.reset();resume_readout=true;invalidate();return;}
   if(!follow_walk&&!follow_karnak)return;
@@ -560,11 +605,23 @@ int install() {
  queries::define("GameModule.HasPuzzleGuide",[]{return supports(field::current_map_id());});
  queries::define("GameModule.PuzzleGuideActive",[]{return active;});
  queries::define("GameModule.PuzzleGuideDuringEvent",[]{return during_event();});
- events::on(events::Kind::MapChanging,[]{stop_timed_phase();frame::cancel_label(exdeath_timing_label);exdeath_auto_chest.reset();exdeath_landing.reset();exdeath_manual_cue.reset();if(active){finish_departed=finish_map&&finish_source==field::current_map_id();++context;work.interrupt();}});
+ events::on(events::Kind::MapChanging,[]{
+  if(pyramid_chest)stop(false);
+  if(active&&timed_map==pyramid_timed_map){guide_readout.cancel();retire();resume_readout=true;}
+  stop_timed_phase();frame::cancel_label(exdeath_timing_label);
+  exdeath_auto_chest.reset();exdeath_landing.reset();exdeath_manual_cue.reset();
+  if(active){finish_departed=finish_map&&finish_source==field::current_map_id();++context;work.interrupt();}
+ });
  events::on(events::Kind::MenuOpened,[]{if(exdeath_auto_chest)stop(false);});
  for(auto event:{events::Kind::MapChanged,events::Kind::BattleEnd,events::Kind::DialogueClosed,events::Kind::MenuClosed})
   events::on(event,[]{invalidate();});
- events::on(events::Kind::BattleEntering,[]{stop_timed_phase();frame::cancel_label(exdeath_timing_label);if(active){++context;work.interrupt();}});
+ events::on(events::Kind::BattleEntering,[]{
+  if(active&&timed_map==pyramid_timed_map){
+   guide_readout.cancel();retire();instruction=wait_note(pyramid_timed_map);resume_readout=true;
+  }
+  stop_timed_phase();frame::cancel_label(exdeath_timing_label);
+  if(active){++context;work.interrupt();}
+ });
  events::on(events::Kind::TitleScreen,[]{stop(false);});
  events::on(events::Kind::SceneLoaded,[]{if(field::scene_name()==L"Title")stop(false);});
  return 0;
