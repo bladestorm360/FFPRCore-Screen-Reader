@@ -184,14 +184,16 @@ bool plan_pyramid_sixth_floor_chest(RouteSnapshot& snapshot, PathInfo& path)
     }
     if (plan_transfer(snapshot, path, {side_room, {2,17,13}, 4})) return true;
     if (plan_action(snapshot, path, {{1,6,6}, 10, L"sc_e_0520", true})) return true;
-    // After the 7F return the party is south of the live quicksand. The third
-    // fall lands below the 5F wall and leads back to the first quicksand switch.
+    // From the lower platforms, either of the two southern falls can land
+    // below the 5F wall and return the party to the first quicksand switch.
     const auto at = cell_of(*snapshot.submap, snapshot.position, snapshot.layer);
     if (at.layer != 1 || at.y < 11) return false;
     const auto& saved = snapshot.pending;
     if (saved.valid && saved.goal.map_id == side_room && saved.goal.entity_id == goal.entity_id &&
         std::any_of(saved.completed_traps.begin(), saved.completed_traps.end(), [](const auto& visit) {
-            return visit.map_id == quicksand && visit.entity_id == 9 && visit.destination == fifth_floor;
+            return visit.map_id == quicksand && (visit.entity_id == 8 || visit.entity_id == 9) &&
+                visit.destination == fifth_floor;
         })) return false;
-    return plan_transfer(snapshot, path, {fifth_floor, {1,29,20}, 9, true});
+    return plan_transfer(snapshot, path, {fifth_floor, {1,29,20}, 9, true}) ||
+        plan_transfer(snapshot, path, {fifth_floor, {1,31,15}, 8, true});
 }

@@ -170,8 +170,9 @@ void sixth_floor_chest_routes() {
                     if (!exit || p.pending.goal.entity_id != selected.entity_id || exit->map_id != f.current_map_id)
                         break;
                     if (p.path.required_trap) {
-                        if (exit->map_id != 421 || exit->entity_id != 9 || exit->destination != 419 ||
-                            exit->arrival != Cell{1,29,20} || ++falls > 1) break;
+                        const bool landing = (exit->entity_id == 9 && exit->arrival == Cell{1,29,20}) ||
+                            (exit->entity_id == 8 && exit->arrival == Cell{1,31,15});
+                        if (exit->map_id != 421 || exit->destination != 419 || !landing || ++falls > 1) break;
                         for (int flag : {390,391,392}) f.scenario[flag] = 0;
                     }
                     if (exit->destination == 422) {
