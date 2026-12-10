@@ -45,6 +45,16 @@ latency. Gameplay confirmation remains open.
 Focused verification: run `build.bat --check ff5_submarine_journey_check`
 and inspect `build_check/ff5_submarine_journey_report.txt`.
 
+The local FFV installation was verified on December 10. The production
+build repeated the 55 submarine requests and passed the 68-leg Istory
+Falls route check, both later FFV Storyline replays, remote exits, and
+Pirates' Hideout. The proxy smoke test resolved all 47 exports. Defender
+reported no threats in the 22 exact payload files, and all installed hashes
+matched. All 27 protected file states and seven saves matched before and
+after installation. The installed DLL SHA-256 is
+`2a14a0147c58ede41b32c8dc1354cc74be6c20bf5b56df1d2ee3a6e143e4c183`.
+Install evidence is in `build_check/ff5-pirates-route-20261210/istory-install`.
+
 The main route remains ordinary navigation. The lower spike room has three
 independent controls. The third alone opens the two drops to the final cavern.
 The replay from all three actual entry points reaches that control in every

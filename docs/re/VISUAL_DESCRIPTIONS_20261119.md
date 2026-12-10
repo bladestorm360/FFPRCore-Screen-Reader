@@ -371,7 +371,9 @@ the full native rescue and upgrade sequence through the return of player
 control. The owner log reaches the Living Quarters at `630996.218`. Cid's
 first dialogue follows at `631005.984`, the work in the hangar is underway
 by `631050.125`, and the upgrade is complete by Cid's dialogue at
-`631093.468`. The submarine instruction and the farewell follow.
+`631093.468`. The submarine instruction and the farewell follow. The
+world map returns aboard the airship at `631154.703`, with the first
+logged Pathfinder input at `631157.796`.
 
 Trace `Map_20231_3/sc_e_0146`, `Map_20231_2/sc_e_0146_1`,
 `Map_20231_9/sc_e_0146_2`, `Map_20231_7/sc_e_0146_3`, and
