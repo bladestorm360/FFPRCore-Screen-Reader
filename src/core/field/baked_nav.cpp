@@ -1294,6 +1294,13 @@ bool mounted_foot_target(const baked_route::Request& req, const Cell& target, Ta
     });
 }
 
+bool ff5_phoenix_target(const MapGoal& goal, TargetKind kind)
+{
+    return game::is(game::Id::FF5) && kind == TargetKind::Transition &&
+        goal.map_id == ff5_merged_world::map && goal.cell == Cell{1,186,88} &&
+        (goal.entity_id < 0 || goal.entity_id == 64) && !goal.transportation_id;
+}
+
 bool magnetic_cavern_target(const MapGoal& goal, TargetKind kind)
 {
     if (!game::is(game::Id::FF4) || goal.map_id != 1 || goal.transportation_id ||
@@ -4291,8 +4298,9 @@ bool walk_edge(void* map_handle, void* player, const Cell& from, const Cell& to,
     req.goals = {to};
     req.passages = game::flags().has_hidden_passages;
     world_mode(req);
-    if (game::is(game::Id::FF5) && sm->world && req.transportation_id > 0 &&
-        (req.vehicle_type == 3 || req.vehicle_type == 8) &&
+    const bool ffv_flight = game::is(game::Id::FF5) && sm->world &&
+        ff5_flight(req.transportation_id,req.vehicle_type);
+    if (ffv_flight &&
         vehicle_action == route_progress::VehicleAction::None) {
         // The single-edge request uses the next tile as its goal. In flight
         // that does not mean entering the town, even when it has a ground exit.
@@ -4300,7 +4308,7 @@ bool walk_edge(void* map_handle, void* player, const Cell& from, const Cell& to,
         req.goals_open = false;
     }
     if (game::is(game::Id::FF5) && sm->first_map_id == ff5_merged_world::map &&
-        (req.transportation_id == ff5_boko_lap::mount || req.vehicle_type == 3 || req.vehicle_type == 8) &&
+        (req.transportation_id == ff5_boko_lap::mount || ffv_flight) &&
         vehicle_action == route_progress::VehicleAction::None && ff5_merged_world::static_foot_contact(to.x,to.y)) {
         req.goals_open = false;
         req.terminal_goal = true;
@@ -5301,6 +5309,7 @@ struct Planned {
 #include "ff5_galuf_submarine.inl"
 #include "ghido_return.inl"
 #include "pyramid_passages.inl"
+#include "ff5_phoenix_route.inl"
 
 bool plan_ff3_wrecked_ship_exit(RouteSnapshot& snapshot, PathInfo& path)
 {
@@ -5601,6 +5610,7 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     if (snapshot.map_id == snapshot.goal.map_id && (!result.path.success || result.path.event_on_route))
         prepare_library_passage(snapshot, result.path);
     if (snapshot.map_id == 1) prepare_magnetic_cavern_prefix(snapshot, result.path);
+    if (ff5_phoenix_target(snapshot.goal,snapshot.kind)) prepare_ff5_phoenix_prefix(snapshot,result.path);
     // From the west wing the closed book passage can still prevent the route.
     // Keep the standard unreachable readout when the passage blocks the way.
     if (!result.path.success && snapshot.kind == TargetKind::Interact && surgate_barrel_goal(snapshot.goal) &&

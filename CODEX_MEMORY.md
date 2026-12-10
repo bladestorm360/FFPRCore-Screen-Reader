@@ -9,6 +9,17 @@ are installed in FFV and FFVI. The offline Storyline replay verified
 [FFII through the ending](docs/re/STORYLINE_AUDIT_20261203.md#final-fantasy-ii-palamecia-and-the-ending)
 and continues with FFIII.
 
+**December 10 FFV Phoenix Tower follow-up.** The reported airship
+route must change to the Black Chocobo. Use an observed parked bird
+or the native Phantom Village boarding interaction, retaining the tower
+through the village and the flight. [Route and log evidence](docs/re/AUTOWALK.md#december-10-ffv-phoenix-tower-vehicle-transfer).
+The focused replay passed both vehicle-transfer cases and all flight
+edge checks. FFV was open after the build, so installation awaits exit.
+The FFIII Temple return work is saved separately under
+`build_check/ff3-unei-return-20261210/`. Its stairs reach the native
+submarine boarding scene. Resume with the underwater-to-surface leg
+to Unei after the Phoenix delivery.
+
 **December 10 FFV installed while the game was closed.**
 The airship movement check uses the flight planner's rules over ground
 entrances. The merged-world replay includes the 199- and 202-step

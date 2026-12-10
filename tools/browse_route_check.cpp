@@ -341,6 +341,7 @@ template<class Expect> void check_ff5_phantom_village_and_boko(Expect expect)
     };
     const Cell quelb_start{1,83,148}, quelb_entrance{1,83,147}, parked_airship{1,113,102};
     Planned boko_plan;
+    Planned phoenix_boarded;
     std::thread worker([&] {
         for (const auto& layout : contacts::village_layouts) {
             std::vector<NativeObstacle> observed;
@@ -382,6 +383,113 @@ template<class Expect> void check_ff5_phantom_village_and_boko(Expect expect)
                         p.success,p.walk_phases.size(),p.reason.c_str(),p.error.c_str());
             }
         }
+        const Cell tower{1,186,88}, reported_origin{1,205,200};
+        const MapGoal phoenix{contacts::map,tower,false,{},0,64,L"10:フェニックスの塔"};
+        const auto* flying_bird = baked::transport(5);
+        RouteSnapshot flight(map_state::Resolver(flags,records));
+        populate(flight,reported_origin,{true,airship->id,airship->type,{}});
+        flight.goal=phoenix;
+        flight.kind=TargetKind::Transition;
+        const auto& layout=contacts::village_layouts.back();
+        for (size_t i=0;i<layout.size();++i)
+            flight.obstacles.push_back(foot_trigger(contacts::village_actors[i],{1,layout[i],232+int(i)},
+                                                    std::wstring(contacts::village_identifier)));
+        const auto to_village=plan_snapshot(flight);
+        const auto& first=to_village.path;
+        const bool through_village=first.success && first.next_map_id==contacts::phantom_village &&
+            planned_landing(to_village) && to_village.pending.valid &&
+            to_village.pending.goal.cell==tower && to_village.pending.incoming_transition;
+        expect(through_village,"Phoenix Tower from the reported airship position directs the player to the live Phantom Village entrance");
+        if (through_village) {
+            auto pending=to_village.pending;
+            auto arrival=*pending.incoming_transition;
+            bool boards=false;
+            // The east entrance and western paddock are separated by the
+            // village's buildings. Replay each actual doorway on the route.
+            std::set<std::tuple<int,int,int,int>> entered;
+            for (int leg=0;leg<12 && arrival.destination>=177 && arrival.destination<=186;++leg) {
+                const auto* room=baked::submap_by_map_id(arrival.destination);
+                if (!room || !entered.emplace(arrival.destination,arrival.arrival.layer,
+                                              arrival.arrival.x,arrival.arrival.y).second) break;
+                auto town_flags=flags;
+                town_flags.current_map_id=arrival.destination;
+                town_flags.current_area_id=73;
+                RouteSnapshot town(map_state::Resolver(town_flags,records));
+                town.submap=room;
+                town.map_id=arrival.destination;
+                town.locale=L"en";
+                town.layer=arrival.arrival.layer;
+                town.position=world_of_cell(*room,arrival.arrival);
+                town.goal=phoenix;
+                town.kind=TargetKind::Transition;
+                town.pending=pending;
+                for (const auto& object:baked::grids(*room).objects) {
+                    if (!town.state.active(*room,object)) continue;
+                    const auto pose=town.state.effective(*room,object);
+                    NativeObstacle actor;
+                    actor.id=object.entity_id();
+                    actor.type=int(object.type);
+                    actor.cell={pose.layer,pose.tx,pose.ty};
+                    actor.raw_name=baked::object_identifier(object);
+                    actor.npc=object.type==baked::ObjType::NPC || object.type==baked::ObjType::ShopNPC;
+                    actor.trigger=baked_route::step_event(object);
+                    actor.collider=object.type==baked::ObjType::CollisionEntity;
+                    actor.collision=object.a;
+                    town.obstacles.push_back(std::move(actor));
+                }
+                const auto bird_route=plan_snapshot(town);
+                const auto& bird_path=bird_route.path;
+                std::printf("Phoenix from Village %d/L%d,%d,%d: success %d next %d phases %zu / %ls %ls\n",
+                    arrival.destination,arrival.arrival.layer,arrival.arrival.x,arrival.arrival.y,
+                    bird_path.success,bird_path.next_map_id,bird_path.walk_phases.size(),
+                    bird_path.reason.c_str(),bird_path.error.c_str());
+                if (!bird_path.success || bird_path.walk_phases.empty() || !bird_route.pending.valid ||
+                    bird_route.pending.goal.cell!=tower) break;
+                pending=bird_route.pending;
+                if (bird_path.next_map_id==contacts::map) {
+                    const auto& end=bird_path.walk_phases.back();
+                    boards=end.field_action_script==L"sc_e_0277" && end.arrival_interaction &&
+                        end.arrival_interaction->entity_id==80 && end.arrival_interaction->continue_route;
+                    break;
+                }
+                if (!pending.incoming_transition || pending.incoming_transition->destination!=bird_path.next_map_id) break;
+                arrival=*pending.incoming_transition;
+            }
+            expect(boards,"after the actual village arrival the retained destination directs the player to the real Black Chocobo interaction");
+            if (boards && flying_bird) {
+                auto released=flags;
+                released.scenario[256+21]=1;
+                RouteSnapshot mounted(map_state::Resolver(released,records));
+                populate(mounted,{1,173,234},{true,flying_bird->id,flying_bird->type,{}});
+                mounted.goal=phoenix;
+                mounted.kind=TargetKind::Transition;
+                mounted.pending=pending;
+                phoenix_boarded=plan_snapshot(mounted);
+                const auto landing=planned_landing(phoenix_boarded);
+                const auto& path=phoenix_boarded.path;
+                expect(path.success && landing && !path.walk_phases.empty() &&
+                       !path.walk_phases.back().cells.empty() && path.walk_phases.back().cells.back()==tower &&
+                       baked::group_lands(flying_bird->landing_group,baked::attribute(grid,landing->x,landing->y)),
+                       "the native boarding scene resumes Phoenix Tower and lands the Black Chocobo in the connected forest");
+            }
+        }
+        if (flying_bird) {
+            auto released=flags;
+            released.scenario[256+21]=1;
+            RouteSnapshot parked(map_state::Resolver(released,records));
+            populate(parked,reported_origin,{true,airship->id,airship->type,{}});
+            parked.goal=phoenix;
+            parked.kind=TargetKind::Transition;
+            parked.vehicles.push_back({nullptr,flying_bird->type,flying_bird->id,{},world_of_cell(*world,{1,172,230})});
+            const auto route=plan_snapshot(parked);
+            const auto& phases=route.path.walk_phases;
+            expect(route.path.success && !route.path.next_map_id && phases.size()>=3 &&
+                   std::any_of(phases.begin(),phases.end(),[](const auto& phase) {
+                       return phase.vehicle_before==route_progress::VehicleAction::ConfirmBoard && phase.transportation_id==5;
+                   }) &&
+                   !phases.back().cells.empty() && phases.back().cells.back()==tower,
+                   "the airship can transfer to an observed parked Black Chocobo without revisiting the village");
+        }
         RouteSnapshot snapshot(map_state::Resolver(flags,records));
         populate(snapshot,quelb_start,{true,boko->id,boko->type,{}});
         snapshot.obstacles.push_back(foot_trigger(91,quelb_entrance,L"19:ケルプの村"));
@@ -390,6 +498,34 @@ template<class Expect> void check_ff5_phantom_village_and_boko(Expect expect)
         boko_plan=plan_snapshot(snapshot);
     });
     worker.join();
+    if (phoenix_boarded.path.success && !phoenix_boarded.path.walk_phases.empty()) {
+        const auto* flying_bird=baked::transport(5);
+        fixture::current_map=contacts::map;
+        fixture::captured_map_state=flags;
+        fixture::captured_map_state.scenario[256+21]=1;
+        fixture::observed_vehicle={true,flying_bird->id,flying_bird->type,{}};
+        fixture::capture_ready=fixture::probe_walk_edge=true;
+        ffpr::fieldnav::autowalk::Route route;
+        const auto& p=phoenix_boarded.path;
+        route.set(p.walk_phases,p.map_width,p.map_height,p.wraps,p.loop_axes,true);
+        const auto& flight=p.walk_phases.front();
+        bool follows=flight.cells.size()>1;
+        for (size_t i=1;i<flight.cells.size();++i) {
+            const auto at=flight.cells[i-1];
+            fixture::current_position=world_of_cell(*world,at);
+            const auto step=route.next(at);
+            follows=step.result==ffpr::fieldnav::autowalk::Result::Move && step.next==flight.cells[i] &&
+                walk_edge(nullptr,reinterpret_cast<void*>(1),at,step.next,step.goal_edge,step.vehicle_action,step.transportation_id);
+            if (!follows) {
+                std::printf("Rejected Black Chocobo flight edge (%d,%d) to (%d,%d)\n",at.x,at.y,step.next.x,step.next.y);
+                break;
+            }
+        }
+        expect(follows,"the Black Chocobo flight from Phantom Village passes every Autowalk edge check");
+        fixture::capture_ready=fixture::probe_walk_edge=false;
+        fixture::current_map=0;
+        fixture::observed_vehicle={};
+    }
     expect(!baked::world_exit_at(grid,110,std::wstring(contacts::village_identifier),175,232),
            "an unreviewed actor pose cannot create a Phantom Village exit");
     const auto& phases=boko_plan.path.walk_phases;

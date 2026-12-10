@@ -22,6 +22,42 @@ airship landing connected to the tower entrance. The Black Chocobo
 can land in the eastern forest and the party can continue on foot.
 [Pixel Remaster route](https://www.youtube.com/watch?v=1RJ3TmSEYD4)
 
+## December 10 FFV Phoenix Tower vehicle transfer
+
+The later owner log selects Phoenix Tower at (186,88) from (205,200)
+and returns “No safe route found.” The previous flight replay started
+on the Black Chocobo. It did not cover the player's current airship
+approach and the required change of vehicle.
+
+The normal planner now uses an observed parked Black Chocobo when it
+can reach a legal transfer from the current craft. Before the bird is
+released, the route takes a live Phantom Village entrance and retains
+Phoenix Tower across the town's doorways. It leads to the actual
+Black Chocobo interaction on the west side. Actor 80 runs
+`Map_20200/sc_e_0277`, which returns to the merged world and mounts
+transportation 5. The existing flight and landing planner then finds
+the connected forest and the walk to the tower. The model's native
+step checks also recognize flight over ground entrances.
+[Village route](https://vorxu.com/final-fantasy-5-pixel-remaster/walkthrough/phantom-village).
+[Tower route](https://vorxu.com/final-fantasy-5-pixel-remaster/walkthrough/odin-bahamut-and-phoenix-tower).
+
+The production replay starts at the logged airship position and the
+actual relocated village entrance. It follows the six intervening
+doorways to the west enclosure, verifies actor 80's native interaction,
+and follows every Autowalk flight edge after the boarding scene. It
+then lands in the forest connected to the tower entrance and walks
+to the selected tile. The alternative uses an observed parked bird
+with a legal airship landing and boards it directly. The focused
+browse, village, exit, narration and native Autowalk checks passed.
+
+The smoke host loaded the 79-resource DLL and resolved all 47 exports.
+Defender reported no detections for the exact 22-file payload. Windows
+denied the exclusion query, and there was no local signing certificate.
+The verified DLL SHA-256 is
+`dc29c87efa2e32ee6581d4a2b5d9b785442e998ab865bf20035a7db81f15a975`.
+The payload manifest and scan receipt are in
+`build_check/ffv-phoenix-transfer-20261210/`.
+
 ## November 30 FFV field Confirm
 
 The owner's FFV log records the return from the Library's one-way shelf

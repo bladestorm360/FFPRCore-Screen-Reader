@@ -62,12 +62,18 @@ bool vehicle_journey_route(const baked::Submap& sm,const baked::Grids& grid,
         boarding_route(sm,grid,movement,goals,phases,aerial,shortcut)))return true;
     if(!g_route_snapshot||!sm.world)return false;
     const bool ff1_ship=game::is(game::Id::FF1)&&g_route_snapshot->goal.transportation_id==4;
+    const bool ff5_phoenix = sm.first_map_id == ff5_merged_world::map &&
+        ff5_phoenix_target(g_route_snapshot->goal,g_route_snapshot->kind);
     // Ship4's water is not a final walking/airship landing area. The existing
     // legs can instead land at a real boarding shore, then board that exact
     // captured Ship. Ordinary FF1 destinations keep their existing planner.
-    if((!game::is(game::Id::FF3)&&!ff1_ship)||
-       (!g_route_snapshot->vehicle_shortcuts&&!(ff1_ship&&movement.vehicle_type==3)))return false;
-    const auto candidates=journey_vehicles();if(candidates.empty())return false;
+    if ((!game::is(game::Id::FF3) && !ff1_ship && !ff5_phoenix) ||
+        (!g_route_snapshot->vehicle_shortcuts && !(ff1_ship && movement.vehicle_type==3) && !ff5_phoenix)) return false;
+    auto candidates=journey_vehicles();
+    if (ff5_phoenix) std::erase_if(candidates,[](const auto& craft) {
+        return craft.transportation_id != kFf5BlackChocobo;
+    });
+    if (candidates.empty()) return false;
     struct Node {
         VehicleOnMap craft;
         Cell approach;
@@ -137,6 +143,8 @@ bool vehicle_journey_route(const baked::Submap& sm,const baked::Grids& grid,
             const auto at=cell_of(sm,next.craft.pos,movement.start.layer);
             if(!baked::in_bounds(grid,at.x,at.y))continue;
             std::vector<Cell> contact;
+            if (ff5_phoenix && boarding_approach::center_allowed(foot,grid,at) &&
+                !baked_route::terminal_transition(foot,grid,at)) contact.push_back(at);
             constexpr int sides[4][2]={{0,-1},{1,0},{0,1},{-1,0}};
             for(const auto& side:sides) {
                 const Cell beside{at.layer,(at.x+side[0]+grid.width)%grid.width,(at.y+side[1]+grid.height)%grid.height};
