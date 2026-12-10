@@ -41,6 +41,9 @@ constexpr std::array kFf3Journey{
     ff3_event(20, L"Ram the boulder with the reinforced airship", 1, 79),
     ff3_event(21, L"Enter Caanan with Cid", 36, 40),
     ff3_event(24, L"Approach Dragon's Peak", 1, 77),
+    // The northern contact runs its world callback and restores control
+    // at the summit. Leaving by the normal footpath cannot reach Bahamut.
+    ff3_contact(25, L"Approach Dragon's Peak", 165, 0, Type::Event, Kind::Infer, 28),
     ff3_contact(28, L"Escape Bahamut and obtain Mini", 166, 2, Type::AnimEntity),
     ff3_contact(29, L"Enter Tozus as Mini and give the antidote", 46, 25),
     ff3_contact(30, L"Speak to the leader of the Vikings", 52, 17, Type::NPC, Kind::Interact, 31),

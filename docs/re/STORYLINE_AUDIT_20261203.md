@@ -66,7 +66,7 @@ and [the victory scene with Galuf hanging from the ship](VISUAL_DESCRIPTIONS_202
 | --- | --- |
 | I | Main campaign verified offline from the opening through Chaos. Local installation awaits the FF1 game directory. |
 | II | Main campaign verified offline from the opening through the final Emperor and the ending receipt. The FFII game directory is absent. |
-| III | Opening through the Djinn, reinforced airship and Caanan approach verified offline. Resume at Caanan's native scene aftermath. |
+| III | Opening through Nepto verified offline. Resume at the statue's native aftermath and the route to the Gulgan. |
 | IV | Queued after III. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
 | VI | Queued after IV. |
@@ -295,6 +295,23 @@ native (84,47) placement after the boulder to the Caanan scene. The
 cumulative run passed 41 checks over 68 production legs with no unresolved
 contacts or worker-native calls. Local FFIII installation awaits a game
 directory.
+
+The original summit request reached Dragon's Peak from Caanan, then took
+the south exit from map 165 to world map 1 at Ground (89,69), where
+directions ended. The Storyline stage now targets the northern contact 0
+at Ground (11,3). Its callback transfers to the summit and sets receipt
+25. The replay walks to the contact from the exact lower arrival and
+then to the Bahamut scene from the summit's ready position.
+
+The same replay checks the Tozus world gate with and without Mini.
+The native cave route reaches the Vikings’ leader after the moving
+pirate steps north out of its one-tile bottleneck. Both observations
+are exercised. The route reaches the statue, enters Nepto Temple with
+Mini, reaches the Giant Rat, returns to the statue with the Eye, and
+selects the Gulgan after the statue's receipt. There were 61 checks,
+96 production legs, zero unresolved contacts and zero worker-native
+calls. Resume from the statue aftermath at the Gulgan and Tower of
+Owen. No local FFIII game directory was available.
 
 ## Galuf's World submarine return
 

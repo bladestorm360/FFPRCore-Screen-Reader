@@ -16,9 +16,10 @@ struct Arrival {
     Cell cell;
     int vehicle = 1;
     std::optional<Cell> airship;
+    bool mini = false;
 };
 
-map_state::Flags quest_state(const Ff3Receipts& receipts, const baked::Submap& room)
+map_state::Flags quest_state(const Ff3Receipts& receipts, const baked::Submap& room, bool mini)
 {
     map_state::Flags flags;
     flags.scenario.fill(0);
@@ -30,6 +31,9 @@ map_state::Flags quest_state(const Ff3Receipts& receipts, const baked::Submap& r
     flags.scenario[918] = receipts[0]; // The opening continuation enables the rock scene.
     flags.scenario[903] = receipts[16]; // The Djinn's aftermath loads the king's reward.
     flags.scenario[901] = receipts[17]; // The king gives the automatic canoe with his reward.
+    flags.scenario[921] = receipts[24]; // The Dragon's Peak arrival enables the north contact.
+    flags.scenario[922] = receipts[25] == 1 && receipts[28] == 0; // Bahamut's aftermath resets this marker.
+    flags.party_mini = mini ? 1 : 0;
     flags.current_map_id = room.first_map_id;
     const auto* record = fixture::records.get(baked::name_of(room));
     if (const auto* area = record ? record->get(L"area_id") : nullptr) flags.current_area_id = int(area->n);
@@ -41,21 +45,24 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
     const std::array canoe{baked::transport(2)->group};
     const auto automatic = std::span<const int>{canoe}.first(receipts[17] == 1 ? 1 : 0);
     std::set<std::tuple<int, int, int, int>> visited;
+    bool pirate_moved = false;
     for (int leg = 0; leg < 48; ++leg) {
         if (!visited.emplace(here.map, here.cell.layer, here.cell.x, here.cell.y).second) return {};
         const auto* room = baked::submap_by_map_id(here.map);
         const auto candidates = contacts(objective, here.map);
         if (!room || candidates.size() != 1) return {};
         const auto& target = candidates.front();
-        const auto state = quest_state(receipts, *room);
+        const auto state = quest_state(receipts, *room, here.mini);
         exdeath_routes::RouteObservations observations{automatic};
         if (here.airship) observations.additional_vehicle = exdeath_routes::ParkedVehicle{3, 1, *here.airship};
+        if (here.map == 51 && receipts[34] == 0)
+            observations.wandering_npc = std::pair{11, pirate_moved ? Cell{1,33,15} : Cell{1,33,16}};
         const auto planned = exdeath_routes::route(here.map, here.cell, state, target.goal, target.kind,
                                                    false, here.vehicle, {}, {}, {}, {}, 4, {}, observations);
         const auto& path = planned.path;
-        std::printf("%ls from %d/L%d,%d,%d -> %d, %d steps | %ls %ls\n", objective.label.data(),
+        std::printf("%s from %d/L%d,%d,%d -> %d, %d steps | %s %s\n", text::to_utf8(objective.label).c_str(),
                     here.map, here.cell.layer, here.cell.x, here.cell.y, path.next_map_id,
-                    path.step_count, path.reason.c_str(), path.error.c_str());
+                    path.step_count, text::to_utf8(path.reason).c_str(), text::to_utf8(path.error).c_str());
         if (room->world) {
             if (here.airship) std::printf("  transport %d, parked aircraft at %d,%d\n", here.vehicle, here.airship->x, here.airship->y);
             for (const auto& part : path.walk_phases) {
@@ -65,10 +72,21 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
                             part.cells.back().x, part.cells.back().y);
             }
         }
-        if (!path.success || path.required_trap || path.npc_approach || path.walk_phases.empty()) return {};
+        if (!path.success || path.required_trap || path.walk_phases.empty()) return {};
         const auto& phase = path.walk_phases.back();
         if (phase.cells.empty()) return {};
         const Cell end = phase.cells.back();
+        if (path.npc_approach) {
+            // Actor 11 starts in the single-tile passage. Its authored
+            // move area admits a one-tile shift north onto the wider floor.
+            // First prove the wait at the choke point, then use that legal
+            // live position in the next route snapshot.
+            if (here.map != 51 || pirate_moved || receipts[34] != 0 ||
+                !phase.wait_for_npc || end != Cell{1,33,17}) return {};
+            pirate_moved = true;
+            here.cell = end;
+            continue;
+        }
         if (room->world) for (const auto& part : path.walk_phases) {
             if (part.vehicle_before == route_progress::VehicleAction::ConfirmLand && part.transportation_id == 3) {
                 if (!part.action_cell) return {};
@@ -108,6 +126,74 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
         return here;
     }
     return {};
+}
+
+void audit_dragon_and_nepto(Ff3Receipts receipts, Arrival party)
+{
+    using exdeath_routes::check;
+    const int base = static_cast<int>(ObjectiveId::Ff3Scenario);
+    for (const int receipt : {24,25,28,29,30,31,33,34}) {
+        const auto stage = ff3_stage(receipts, party.map);
+        const bool selected = stage.objective && static_cast<int>(stage.objective->id) == base + receipt;
+        check(selected, "the Dragon's Peak to Nepto receipt selects the actual next objective");
+        if (!selected) return;
+        if (stage.advice) {
+            const auto advice = replay(receipts, party, *stage.advice);
+            check(advice.has_value(), "the optional Tozus explanation is reachable after obtaining Mini");
+            if (!advice) return;
+        }
+        if (receipt == 29) {
+            auto normal = party;
+            normal.mini = false;
+            check(!replay(receipts, normal, *stage.objective), "the Tozus world contact stays closed without Mini");
+        }
+        if (receipt == 29 || receipt == 31) {
+            // At Nepto the party can walk up to the statue without Mini.
+            // Its native interaction checks Mini before transferring to 170.
+            party.mini = true;
+        }
+        const auto reached = replay(receipts, party, *stage.objective);
+        check(reached.has_value(), "the actual prior arrival routes to the next native contact");
+        if (!reached) return;
+        party = *reached;
+        receipts[receipt] = 1;
+        switch (receipt) {
+        case 24:
+            // The world scene owns the transfer and places the party at the
+            // bottom of Dragon's Peak after the camera returns to the leader.
+            party = {165, {1,13,35}};
+            break;
+        case 25:
+            // The north contact's callback changes map to 166, PointIn 1.
+            // The ensuing scene leaves the controlled leader at (17,13).
+            party = {166, {1,17,13}};
+            break;
+        case 28:
+            // The summit aftermath runs the intro and battle before awarding
+            // Mini. Its last controlled leader position is on the world map.
+            receipts[26] = receipts[27] = 1;
+            party = {1, {1,91,80}};
+            break;
+        case 31: {
+            const auto* room = baked::submap_by_map_id(170);
+            map_state::Resolver state(quest_state(receipts,*room,true),fixture::records);
+            const auto* arrival = baked_nav::point_in(*room,1,state);
+            check(arrival != nullptr, "the Nepto statue's opening leads to its real native arrival");
+            if (!arrival) return;
+            party = {170, {arrival->layer,arrival->tx,arrival->ty}, 1, {}, true};
+            break;
+        }
+        case 33:
+            receipts[32] = 1;
+            party.cell = {0,13,8};
+            break;
+        default:
+            break;
+        }
+    }
+    const auto onward = ff3_stage(receipts, party.map);
+    check(onward.objective && static_cast<int>(onward.objective->id) == base + 38,
+          "the statue's native reward retires the Nepto chapter and selects the Gulgan");
 }
 
 void audit_opening()
@@ -177,8 +263,13 @@ void audit_opening()
     const auto next = ff3_stage(receipts, party.map);
     check(next.objective && static_cast<int>(next.objective->id) == base + 21,
           "the next objective after the boulder is Caanan");
-    if (next.objective) check(replay(receipts, party, *next.objective).has_value(),
-                              "the actual boulder aftermath connects on foot to the Caanan scene");
+    if (!next.objective) return;
+    const auto caanan = replay(receipts, party, *next.objective);
+    check(caanan.has_value(), "the actual boulder aftermath connects on foot to the Caanan scene");
+    if (!caanan) return;
+    receipts[21] = 1;
+    // The scene moves the leader to the dancer's tile and one step north.
+    audit_dragon_and_nepto(receipts, {36, {1,25,23}});
 }
 
 std::string contents(const char* path)
@@ -197,7 +288,7 @@ int main()
     baked_nav::g_loaded = baked_nav::g_prepared = true;
     std::thread worker(audit_opening);
     worker.join();
-    std::printf("FFIII opening replay: %d checks, %d production legs, %d unresolved, %d worker-native calls\n",
+    std::printf("FFIII Storyline replay: %d checks, %d production legs, %d unresolved, %d worker-native calls\n",
                 exdeath_routes::assertions, exdeath_routes::legs, exdeath_routes::failures, fixture::wrong_owner.load());
     return exdeath_routes::failures || fixture::wrong_owner ? 3 : 0;
 }
