@@ -175,6 +175,8 @@ all six games. [Log anchors and replay criteria](docs/re/STORYLINE_AUDIT_2026120
 **Queued December 7 aircraft approach priority.** While flying, plan
 landing around the closest legal approach to the selected destination.
 [Work queue](docs/re/STORYLINE_AUDIT_20261203.md#queued-destination-aware-surfacing-and-landing).
+The December 10 Black Chocobo report provides an airborne vehicle target
+for that work. [Logged route and acceptance criteria](docs/re/STORYLINE_AUDIT_20261203.md#queued-december-10-landing-beside-a-selected-vehicle).
 
 **Queued December 7 route-loop recovery.** The shared navigator should recover
 from a cyclic branch or give the verified next prerequisite. Keep repeat

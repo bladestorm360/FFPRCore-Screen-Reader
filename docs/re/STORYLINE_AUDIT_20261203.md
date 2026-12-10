@@ -655,6 +655,24 @@ shore. Include the reported walk to a parked submarine as a regression.
 The December 8 request below activates FFV submarine routing. The
 aircraft landing work remains queued.
 
+### Queued December 10 landing beside a selected vehicle
+
+From the airborne airship, the owner selected the Black Chocobo on the
+merged world map. The FFV log at `625482.015` shows a single flight phase
+on map 19 from (111,102) to the Black Chocobo at (173,232). Autowalk
+announced arrival at `625495.109` while the ship was still airborne. The
+player found a landing spot manually and got off at `625506.406`. A
+second route reached the Black Chocobo interaction at `625507.578`.
+
+For vehicle destinations in all supported games, apply the native landing
+rules at the end of the flying leg. Choose the closest reachable legal
+landing tile that also has a walk to the target's real boarding approach.
+Take account of the parked vehicle and other native landing blockers. Keep
+the selected vehicle through landing and continue to the boarding stance.
+Replay this logged FFV route and cases where a closer tile is blocked or
+has no walking connection. Verify both manual guidance and Autowalk,
+using the existing Auto interact setting for the actual commands.
+
 ### December 8 FFV submarine map links
 
 The owner prioritized the submarine portion. In installed log session
