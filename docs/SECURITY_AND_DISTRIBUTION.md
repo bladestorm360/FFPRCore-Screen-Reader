@@ -10,7 +10,7 @@ Castle Exdeath, trap, transition, navigation speech, and route worker
 checks. The isolated smoke test resolved 47 exports.
 
 Defender definitions `1.465.23.0` reported no threats across 22 exact
-staged files; hashes were unchanged. The exclusion query returned
+staged files. Their hashes were unchanged. The exclusion query returned
 access denied and no signing certificates were available. FFV was
 updated at 04:20 Pacific time. The installed files matched all 22
 payload hashes and all 27 protected states. Receipts are under

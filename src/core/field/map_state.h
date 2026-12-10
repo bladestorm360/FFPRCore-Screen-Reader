@@ -95,6 +95,9 @@ std::optional<int> party_condition_state(int condition_type);
 std::optional<int> local_value(int map_id, int index);
 // Current map's native area bank. Guarded ready-field readers only.
 std::optional<int> area_value(int map_id, int index);
+// A quick-load may leave the interpreter's map ID unset or stale. Area
+// locals are shared by the actual loaded area and require both live IDs.
+std::optional<int> area_value_on_loaded_map(int map_id, int area_id, int index);
 // Explicit guide requests only: the reviewed FFV flagless control remains in
 // the native actor list after Hide. Missing/destroyed/over-budget is unknown.
 std::optional<bool> entity_hidden(int map_id, int entity_id, const std::wstring& raw_name);

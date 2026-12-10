@@ -443,7 +443,27 @@ int FFPR_LIBRARY_OWNER_MAIN(){
        "the remote Autowalk handoff preserves the east chest before the scanner restores it");
  respond();
  actions::run("GameModule.StopPuzzleGuide");
- pending_chest.reset();auto_walk=false;
+ pending_chest.reset();
+ // A quicksave can restore the playable floor and area before the
+ // interpreter has assigned its map ID. Keep observing that area's timer.
+ native_scene(424);fixture::storage.map_id=0;fixture::user.area_id=65;
+ fixture::area.values[0]=0;position={1,11,15};
+ selected_entity.valid=true;selected_entity.entity_id=84;
+ selected_entity.position={9.f,13.f,0.f};
+ check(!field::map_state::area_value(424,0),"the old periodic reader rejects the quick-loaded editor map ID");
+ check(field::map_state::area_value_on_loaded_map(424,65,0)==0&&
+       !field::map_state::area_value_on_loaded_map(424,64,0)&&
+       !field::map_state::area_value_on_loaded_map(423,65,0),
+       "the ready loaded floor admits its current area only");
+ const int before_quickload=routes;
+ actions::run("GameModule.PyramidChestWalk");drain();
+ check(routes==before_quickload&&spoken.back()==L"Wait for the floor to change.",
+       "a quick-loaded floor never treats its initial phase as fresh");
+ phase_tick(1);
+ check(routes==before_quickload+1&&!targets.empty()&&targets.front().goal.cell==field::baked_route::Cell{1,11,13},
+       "a quick-loaded chest starts on a proved phase without another key press");
+ respond();actions::run("GameModule.StopPuzzleGuide");
+ auto_walk=false;
  automatic_readout=true;full_readout=false;route_legs=3;
  check(fixture::wrong_owner==0,"no native read or speech on layout worker");
  std::printf("FFV native guide owner: %d cases/%d failures; bounded controls, no blocked-frame/movement scans, cancellation/repeat/preview/native completion verified\n",cases,fixture::failures);return fixture::failures?1:0;

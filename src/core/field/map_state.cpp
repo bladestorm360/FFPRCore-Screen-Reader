@@ -350,6 +350,24 @@ std::optional<int> map_value(ref::Field& bank,int map_id,int index)
 }
 std::optional<int> local_value(int map_id,int index) { return map_value(fLocal,map_id,index); }
 std::optional<int> area_value(int map_id,int index) { return map_value(fArea,map_id,index); }
+std::optional<int> area_value_on_loaded_map(int map_id,int area_id,int index)
+{
+    if (map_id <= 0 || area_id <= 0 || index < 0 || index >= 8 ||
+        !frame::on_main_thread() || !ffpr::system::is_field_navigation_ready() ||
+        current_map_id() != map_id || !mInstance || fArea.get() < 0 ||
+        !r::mUserDataInstance || fUserArea.get() < 0) return {};
+    auto* storage = ref::call_static<void*>(mInstance);
+    if (!storage) return {};
+    if (fStorageMap.get() < 0 || ref::rd<int32_t>(storage,fStorageMap) != map_id) {
+        // Map locals stay keyed to the interpreter map. Area locals belong
+        // to the current native area even after an in-floor load.
+        auto* user = ref::call_static<void*>(r::mUserDataInstance);
+        if (!user || ref::rd<int32_t>(user,fUserArea) != area_id) return {};
+    }
+    auto* values = ref::rd<void*>(storage,fArea);
+    if (!values || unity::array_length(values) != 8) return {};
+    return unity::array_value<int32_t>(values,index);
+}
 std::optional<bool> entity_hidden(int map_id,int entity_id,const std::wstring& raw_name)
 {
     if(!game::is(game::Id::FF5)||map_id!=current_map_id()||entity_id<=0||raw_name.empty()||

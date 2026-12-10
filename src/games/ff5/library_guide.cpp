@@ -54,6 +54,7 @@ std::optional<field::baked_route::Cell> exdeath_landing;
 std::optional<int> exdeath_manual_cue;
 int karnak_chest_receipt=-1, karnak_story_receipt=-1;
 constexpr int jachol_timed_map=284, pyramid_timed_map=424;
+constexpr int pyramid_area=65;
 constexpr wchar_t jachol_skull_name[]=L"sc_e_0226_3:壁が移動し、道ができる";
 constexpr char phase_watch_label[]="FF5.Library.TimedPhase";
 constexpr char exdeath_timing_label[]="FF5.Library.ExdeathTiming";
@@ -73,7 +74,7 @@ bool ready(){return !menu_state::any_active()&&!queries::is("ModMenu.IsOpen")&&!
 std::optional<int> current_timed_phase(int map,std::optional<int> skull_active)
 {
  if(map==pyramid_timed_map){
-  const auto phase=field::map_state::area_value(map,0);
+  const auto phase=field::map_state::area_value_on_loaded_map(map,pyramid_area,0);
   return phase==0||phase==1 ? phase : std::nullopt;
  }
  if(map!=jachol_timed_map||skull_active!=1)return {};
@@ -171,7 +172,11 @@ CurrentSnapshot capture_current(){
   if(s.map==421&&s.flags.scenario[391]==1&&s.flags.scenario[392]==0)s.last_sand_switch_hidden=field::map_state::entity_hidden(421,12,L"sc_e_0520:③の流砂が止まる");
   if(s.map==pyramid_timed_map){
    s.chest=pyramid_chest;
-   const auto phase=s.flags.area[0];
+   const auto phase=s.flags.current_area_id==pyramid_area?s.flags.area[0]:std::nullopt;
+   s.flags.area[0]=phase;
+   if(timed_map!=s.map&&s.flags.current_map_id!=s.map)
+    LOGF("[PyramidTiming] loaded map %d, interpreter map %d, area %d, phase %d",
+        s.map,s.flags.current_map_id,s.flags.current_area_id,phase.value_or(-1));
    watch_timed_phase(s.map,phase==0||phase==1 ? phase : std::nullopt);
    s.phase_fresh=phase&&phase_clock.fresh(*phase,frame::now());
   }
