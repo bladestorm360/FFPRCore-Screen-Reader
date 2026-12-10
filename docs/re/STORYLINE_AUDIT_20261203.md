@@ -588,6 +588,8 @@ The next group is the
 Tie each action's narration to its verified animation start.
 The post-Atomos description pass includes every continuation through the
 first controllable sea-floor position and the linked submarine sequence.
+The [Castle Exdeath Gilgamesh encounter](VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-castle-exdeath-gilgamesh-scene)
+also needs coverage from the actions before battle through the return of control.
 
 ### Post–Barrier Tower prerequisite correction
 

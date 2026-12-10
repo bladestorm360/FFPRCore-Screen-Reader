@@ -119,6 +119,20 @@ FFV log session `467074750`, part 0, records Krile's scene by
 Krile by `467298.453`. Use the native `sc_e_0123` sequence and its
 continuations to locate the animations during replay.
 
+## Queued December 10 FFV Castle Exdeath Gilgamesh scene
+
+Review the Castle Exdeath encounter on map 403 from the first visible
+action through the return of player control after battle. The reported
+gap begins before Bartz says “Ah geez, not Gilgamesh again!” The line
+is `E0124_00_403_a_01` in `sc_e_0124` on `Map_30441_19`. Follow the
+encounter and its continuations `sc_e_0124_1` and `sc_e_0124_2` to
+verify the actions around the battle and through the aftermath.
+
+Narrate each missing visible action at its animation start, including
+Gilgamesh’s actions and the party’s reactions between or after lines.
+Keep the scene after the six-game Storyline audit and include its
+dialogue in the [speaker sprite audit](#queued-speaker-sprite-coverage).
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing
