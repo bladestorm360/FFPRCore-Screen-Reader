@@ -16,6 +16,203 @@ Planned route(map_state::Flags f,Cell at,int map,int id){context(f);RouteSnapsho
  const auto* target=baked::submap_by_map_id(map);for(const auto& o:baked::grids(*target).objects)if(o.type!=baked::ObjType::Warp&&o.type!=baked::ObjType::PointIn&&o.entity_id()==id){s.goal.cell={o.layer,o.tx,o.ty};s.goal.raw_name=baked::object_identifier(o);s.kind=o.type==baked::ObjType::GotoMap?TargetKind::Transition:baked_route::step_event(o)?TargetKind::Spot:TargetKind::Interact;break;}
  obstacles(s);Planned p;std::thread worker([&]{p=plan_snapshot(s);});worker.join();std::printf("Pyramid map%d from%d,%d,%d ->%d/%d success%d next%d trap%d reason%s error%s %s\n",f.current_map_id,at.layer,at.x,at.y,map,id,p.path.success,p.path.next_map_id,p.path.required_trap,text::to_utf8(p.path.reason).c_str(),text::to_utf8(p.path.error).c_str(),text::to_utf8(p.path.full_description).c_str());return p;
 }
+MapGoal chest(int map, Cell cell) {
+    for (const auto& object : baked::grids(*baked::submap_by_map_id(map)).objects) {
+        if (object.type != baked::ObjType::TreasureBox || Cell{object.layer, object.tx, object.ty} != cell) continue;
+        MapGoal goal;
+        goal.map_id = map;
+        goal.cell = cell;
+        goal.entity_id = object.entity_id();
+        goal.raw_name = baked::object_identifier(object);
+        goal.object_type = int(object.type);
+        return goal;
+    }
+    std::abort();
+}
+
+struct SelectedRoute {
+    Planned plan;
+    BrowsePlanned browse;
+};
+
+SelectedRoute selected_route(map_state::Flags f, Cell at, const MapGoal& goal) {
+    context(f);
+    RouteSnapshot s(map_state::Resolver(f, fixture::records));
+    s.map_id = f.current_map_id;
+    s.submap = baked::submap_by_map_id(s.map_id);
+    s.layer = at.layer;
+    s.position = world_of_cell(*s.submap, at);
+    s.vehicle = {true, 1, baked::transport(1)->type, {}};
+    s.vehicle_shortcuts = false;
+    s.locale = L"en";
+    s.goal = goal;
+    s.kind = goal.storyline ? TargetKind::Spot : TargetKind::Interact;
+    obstacles(s);
+    SelectedRoute result;
+    std::thread worker([&] {
+        result.browse = plan_browse_snapshot(s);
+        s.active = {};
+        s.pending = {};
+        result.plan = plan_snapshot(s);
+    });
+    worker.join();
+    const auto& p = result.plan;
+    std::printf("Pyramid selected %d at %d,%d to %d/%d: success%d next%d %s %s; browse %s\n",
+        s.map_id, at.x, at.y, goal.map_id, goal.entity_id, p.path.success, p.path.next_map_id,
+        text::to_utf8(p.path.reason).c_str(), text::to_utf8(p.path.full_description).c_str(),
+        text::to_utf8(result.browse.route.reason).c_str());
+    return result;
+}
+
+void fall_pocket_routes() {
+    auto f = floating_fixture::flags();
+    f.scenario.fill(0);
+    f.scenario[135] = f.scenario[136] = 1;
+    f.current_map_id = 419;
+    const auto local = chest(419, {1,26,9});
+    const auto south = chest(419, {1,28,14});
+    const auto remote = chest(420, {1,5,10});
+    MapGoal story;
+    story.map_id = 421;
+    story.cell = {1,5,7};
+    story.storyline = true;
+    const Cell logged{1,27,9};
+    const auto direct = selected_route(f, entry(419, 4), local);
+    check(direct.plan.path.success && direct.browse.route.direct,
+          "the fall-pocket chest remains directly reachable");
+
+    const auto reaches_contact = [&](const SelectedRoute& r, const MapGoal& goal, Cell cell,
+                                     std::wstring_view script) {
+        const auto& p = r.plan;
+        if (!p.path.success || p.path.next_map_id || p.path.required_trap || !p.active ||
+            !p.active->key_approach || !p.pending.valid || p.pending.goal.map_id != goal.map_id ||
+            p.pending.goal.cell != goal.cell || p.pending.goal.entity_id != goal.entity_id ||
+            p.path.walk_phases.empty() || r.browse.route.direct ||
+            r.browse.route.reason.find(L"Cross this trigger") == std::wstring::npos) return false;
+        const auto& end = p.path.walk_phases.back();
+        return !end.cells.empty() && end.cells.back() == cell && end.manual_after &&
+            end.field_action_script == script;
+    };
+    for (const auto* goal : {&south, &remote, static_cast<const MapGoal*>(&story)}) {
+        f.scenario[400] = 0;
+        check(reaches_contact(selected_route(f, logged, *goal), *goal, {1,16,5}, L"sc_e_0301_1"),
+              "the actual post-chest pose directs the selection to the door-opening contact");
+        f.scenario[400] = 1;
+        check(reaches_contact(selected_route(f, {1,16,5}, *goal), *goal, {1,16,7}, L"sc_e_0301_2"),
+              "the native open state directs the same selection to the closing contact");
+        f.scenario[400] = 0;
+        auto state = f;
+        Cell at{1,16,7};
+        bool arrived = false;
+        for (int leg = 0; leg < 8; ++leg) {
+            const auto next = selected_route(state, at, *goal).plan;
+            if (!next.path.success || next.path.required_trap || !next.active || next.active->key_approach ||
+                next.path.walk_phases.empty()) break;
+            if (!next.path.next_map_id) {
+                // The 5F annex has an independent entry scene. Its path must
+                // stay available once the door behind the party is shut.
+                arrived = state.current_map_id == goal->map_id &&
+                    (!next.path.event_on_route || goal->map_id == 420);
+                break;
+            }
+            const auto& exit = next.pending.incoming_transition;
+            if (!exit) break;
+            state.current_map_id = exit->destination;
+            state.local.fill(0);
+            at = exit->arrival;
+        }
+        check(arrived, "after the native closing contact the same selection follows its real onward route");
+    }
+    for (int point : {5,6}) {
+        const auto other = selected_route(f, entry(419, point), story).plan;
+        check(other.path.success && other.active && !other.active->key_approach,
+              "other sixth-floor fall arrivals do not require the north-pocket door");
+    }
+    f.scenario[400].reset();
+    const auto unknown = selected_route(f, logged, remote).plan;
+    check(!unknown.active || !unknown.active->key_approach,
+          "the door is not selected on unknown native state");
+}
+
+void sixth_floor_chest_routes() {
+    struct Start { int map; Cell cell; int sand_mask; bool falls; };
+    constexpr Start starts[] = {
+        {421,{1,5,7},0,false},     // Fresh stairs from 5F.
+        {421,{1,6,12},7,false},   // Owner's pose after all three switches.
+        {421,{1,6,12},1,true},    // The lower platform before stopping the other falls.
+        {421,{1,15,9},0,false},   // Eastern return from the chest room.
+        {423,{1,23,19},0,true},   // Owner's 7F route before and after walking left.
+        {423,{1,21,19},0,true},
+        {422,{2,17,13},0,false}   // Fresh arrival at the chest room's closed wall.
+    };
+    for (int x : {5,6,13,14}) {
+        const MapGoal selected = chest(422, {2,x,7});
+        for (const auto& start : starts) {
+            auto f = floating_fixture::flags();
+            f.scenario.fill(0);
+            f.scenario[135] = f.scenario[136] = 1;
+            for (int i = 0; i < 3; ++i) f.scenario[390 + i] = (start.sand_mask >> i) & 1;
+            f.current_map_id = start.map;
+            Cell at = start.cell;
+            bool opened_wall = false;
+            bool arrived = false;
+            int falls = 0;
+            for (int leg = 0; leg < 12; ++leg) {
+                const auto r = selected_route(f, at, selected);
+                const auto& p = r.plan;
+                if (!p.path.success || p.path.walk_phases.empty() || p.path.event_on_route ||
+                    p.path.npc_approach || p.path.blocking_party >= 0 ||
+                    r.browse.route.reason == L"Story gated") break;
+                const auto& end = p.path.walk_phases.back();
+                if (end.cells.empty()) break;
+                if (p.path.next_map_id) {
+                    const auto& exit = p.path.required_trap ? p.pending.incoming_trap : p.pending.incoming_transition;
+                    if (!exit || p.pending.goal.entity_id != selected.entity_id || exit->map_id != f.current_map_id)
+                        break;
+                    if (p.path.required_trap) {
+                        if (exit->map_id != 421 || exit->entity_id != 9 || exit->destination != 419 ||
+                            exit->arrival != Cell{1,29,20} || ++falls > 1) break;
+                        for (int flag : {390,391,392}) f.scenario[flag] = 0;
+                    }
+                    if (exit->destination == 422) {
+                        if (exit->map_id != 421 || exit->entity_id != 4 ||
+                            exit->arrival != Cell{2,17,13} ||
+                            p.path.full_description.find(L"take the exit") == std::wstring::npos) break;
+                        for (int flag : {388,390,391,392}) f.scenario[flag] = 0;
+                    }
+                    f.current_map_id = exit->destination;
+                    f.local.fill(0);
+                    at = exit->arrival;
+                } else if (!end.field_action_script.empty()) {
+                    if (!end.arrival_interaction || !end.arrival_interaction->continue_route ||
+                        !end.manual_after || p.pending.goal.entity_id != selected.entity_id ||
+                        r.browse.route.reason.find(L"Operate the switch.") == std::wstring::npos) break;
+                    at = end.cells.back();
+                    const int actor = end.arrival_interaction->entity_id;
+                    if (f.current_map_id == 421 && actor == 10 &&
+                        end.field_action_script == L"sc_e_0520" && f.scenario[390] == 0) {
+                        f.scenario[390] = 1;
+                    } else if (f.current_map_id == 422 && actor == 49 &&
+                               end.field_action_script == L"sc_e_0302" &&
+                               at == Cell{2,9,11} && end.arrival_direction == 0 && f.scenario[388] == 0) {
+                        f.scenario[388] = 1;
+                        at.y -= 3;
+                        opened_wall = true;
+                    } else {
+                        break;
+                    }
+                } else {
+                    arrived = f.current_map_id == 422 && opened_wall && r.browse.route.direct &&
+                        end.arrival_interaction && end.arrival_interaction->entity_id == selected.entity_id;
+                    break;
+                }
+            }
+            check(arrived && falls == int(start.falls),
+                  "the selected 6F chest survives every actual stair, fall, and switch to its interaction tile");
+        }
+    }
+}
+
 ff5::library::Plan advice(map_state::Flags f,Cell at,bool fresh=true,std::optional<bool> hidden=false){context(f);ff5::pyramid::Snapshot s;s.map=f.current_map_id;s.flags=f;s.player=at;s.phase_fresh=fresh;s.last_sand_switch_hidden=hidden;s.corridor_hidden=corridor_hidden;s.locale=L"en";return ff5::pyramid::plan(s,fixture::guide_recipes);}
 void arrive(map_state::Flags& f,Cell& at,int map,int point=1){f.current_map_id=map;f.local.fill(0);if(map==416)f.scenario[436]=f.scenario[437]=0;context(f);at=entry(map,point);}
 void live_obstacles(RouteSnapshot& s,const map_state::Flags& f){
@@ -89,6 +286,8 @@ int full_check(){auto f=floating_fixture::flags();f.scenario.fill(0);f.scenario[
   arrive(state,here,425,3);check(journey(state,here,426,3),"central returned-room arrival also reaches the real tablet safely");
   state.current_map_id=424;here={1,12,16};state.area[0].reset();check(advice(state,here).unknown,"unknown timed-floor phase cannot publish a crossing");}
  {auto state=floating_fixture::flags();state.current_map_id=413;corridor_hidden={true,std::nullopt,false};const auto unknown=advice(state,{1,11,7});check(unknown.unknown&&unknown.targets.empty(),"partially unknown corridor observations cannot retain earlier target candidates");}
+ fall_pocket_routes();
+ sixth_floor_chest_routes();
  check(fixture::wrong_owner==0,"all Pyramid policy and planner work uses owned state");std::printf("Pyramid:%d assertions/%d failures;full native phase timing remains a separate owner check\n",checks,errors);return errors||fixture::wrong_owner?1:0;
 }
 }

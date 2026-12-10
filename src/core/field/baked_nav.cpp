@@ -27,6 +27,7 @@
 #include "ff5_submarine_pair.h"
 #include "ronka_routes.h"
 #include "forest_routes.h"
+#include "pyramid_routes.h"
 #include "exdeath_floor.h"
 #include "map_names.h"
 #include "map_state.h"
@@ -5202,6 +5203,7 @@ struct Planned {
 #include "library_passages.inl"
 #include "ff5_galuf_submarine.inl"
 #include "ghido_return.inl"
+#include "pyramid_passages.inl"
 void annotate_selected_interaction(const RouteSnapshot& snapshot, PathInfo& path)
 {
     const auto& goal = snapshot.goal;
@@ -5456,6 +5458,7 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
         // Both confirmed doors are closed. Follow the reachable switch.
     }
     else if (!plan_forest_chest(snapshot, result.path) &&
+             !plan_pyramid_sixth_floor_chest(snapshot, result.path) &&
              !plan_ff5_moore_entrance(snapshot, result.path) &&
              !route_to_goal(nullptr, nullptr, snapshot.goal, snapshot.kind, snapshot.name, result.path)) {
         result.path.reason = result.path.error = T(L"Navigation map data unavailable");
@@ -5478,6 +5481,7 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     prepare_ronka_switch_prefix(snapshot, result.path);
     prepare_fire_ship_prefix(snapshot, result.path);
     prepare_ghido_return(snapshot, result.path);
+    prepare_pyramid_fall_exit(snapshot, result.path);
     if(snapshot.map_id==1) jachol_return::prepare(snapshot, result.path);
     if (snapshot.map_id == snapshot.goal.map_id && (!result.path.success || result.path.event_on_route))
         prepare_library_passage(snapshot, result.path);

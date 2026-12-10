@@ -1404,6 +1404,12 @@ across original inventories plus159 new continuation/choice leads.471 remain:
 9II,1III,1IV,372V,88VI. Full audit and combined delivery remain active.
 [Source,ownership and verification](docs/re/FF5_PYRAMID_20261104.md).
 
+**FFV Pyramid treasure follow-up, December 10.** Selected routes replay the
+two 5F fall-pocket contacts and use the real quicksand stairs, switches and
+moving wall for the separate 6F treasure room. The 7F return has a verified
+approach through the southern fall and normal 5F stairs when quicksand
+blocks the way. [Source and replay](docs/re/FF5_PYRAMID_20261104.md#december-10-treasure-routing-through-the-5f-and-6f-passages).
+
 **Mt. Kolts source/focused/documentation Closed, November4:**the last two
 FFVI discovery controls now have a complete mountain/sighting40/actual Vargas/
 mandatory Blitz/Raging Fist Left-Right-Left-Confirm/full ready41 guide. Other

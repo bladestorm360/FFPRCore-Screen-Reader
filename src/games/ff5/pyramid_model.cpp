@@ -2,10 +2,12 @@
 // can clear its puzzle bits,so an old missing bit never sends the player back
 // through an already completed floor. All work uses owned data on Navigation.
 #include "pyramid_model.h"
+#include "../../core/field/pyramid_routes.h"
 #include "../../core/modtext.h"
 #include <cmath>
 namespace ff5::pyramid {
-bool supported(int map){return map>=410&&map<=426;}
+using namespace field::pyramid_routes;
+bool supported(int map){return in_pyramid(map);}
 library::Plan plan(const Snapshot& s,const json::Value& puzzles){
  modtext::LocaleScope locale(s.locale);library::Plan out;out.map=s.map;out.supported=supported(s.map);
  if(!out.supported||(s.cancelled&&s.cancelled()))return out;
@@ -50,7 +52,7 @@ library::Plan plan(const Snapshot& s,const json::Value& puzzles){
  }
  if(s.map==416){add(L"fourth_floor");return out;}
  if(s.map==417){if(!bit(436)||!bit(325)){uncertain();return out;}add(bit(436)==0?L"coffin":bit(325)==0?L"coffin_enemy":L"fifth_floor");return out;}
- if(s.map==419&&((s.player.x>16&&s.player.y<11)||(s.player.x==16&&s.player.y<7))){if(!bit(400)){uncertain();return out;}add(bit(400)==0?L"fifth_door":L"fifth_door_close");return out;}
+ if(s.map==fifth_floor&&in_fall_pocket(s.player)){if(!bit(fall_door_flag)){uncertain();return out;}add(bit(fall_door_flag)==0?L"fifth_door":L"fifth_door_close");return out;}
  if(s.map==418||s.map==419||s.map==420){add(L"sixth_floor");return out;}
  if(s.map==421){
   for(int i:{390,391,392})if(!bit(i)){uncertain();return out;}
