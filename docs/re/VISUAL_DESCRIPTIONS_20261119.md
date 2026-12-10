@@ -204,9 +204,28 @@ does not already explain with its battle announcements.
 The owner log records the Death Valley entry at `597076.031` and Antlion
 at `597123.062`. Follow the approach branches `sc_e_0131`, `sc_e_0131_3`
 and `sc_e_0131_4` into map 408, then `sc_e_0131_1`, `sc_e_0131_2` and
-the separate rescue continuations `sc_e_0132` and `sc_e_0132_1`. Keep
-this description work after the six-game Storyline audit and include
-the dialogue in the [speaker sprite audit](#queued-speaker-sprite-coverage).
+the separate rescue continuations `sc_e_0132`, `sc_e_0132_1` and
+`sc_e_0490` through `sc_e_0492_2`. Review the rope's arrival, the party's
+attempts to climb, how Faris and Boko get out, and the travel back to the
+world map through player control. The owner log records Bartz seeing
+Faris at `597427.250` and her response at `597450.234`. Keep this work
+after the six-game Storyline audit and include the dialogue in the
+[speaker sprite audit](#queued-speaker-sprite-coverage).
+
+## Queued December 10 FFV first merged-world Ghido scene
+
+Review the first merged-world meeting with Ghido, starting at the
+scene trigger in the cave on map 630. Describe the party's and Ghido's
+visible actions, reactions and scene changes from their animation starts.
+Follow each cutaway and return to the cave, then the arrival at the
+Library of the Ancients through the first return of player control.
+
+The owner log identifies the cave arrival at `597537.156`, Bartz first
+calling to Ghido at `597612.765` and Ghido's reaction at `597623.109`.
+Follow `sc_e_0133` and its continuations `sc_e_0133_1` through
+`sc_e_0133_10`. The last writes Storyline receipt 133 in the library.
+Keep the scene after the six-game Storyline audit and include it in the
+[speaker sprite audit](#queued-speaker-sprite-coverage).
 
 ## December 4 FFV fleet post-battle animations
 
