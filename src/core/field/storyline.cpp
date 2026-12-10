@@ -673,6 +673,16 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
         next.kind = Kind::Transition;
         next.object_type = Type::GotoMap;
     }
+    const bool ff4_magnetic_departure = (ff4_receipt == 37 || ff4_receipt == 38) &&
+        origin_map >= 192 && origin_map <= 201;
+    if (ff4_magnetic_departure) {
+        // Leave through the cavern's native mouth before looking for
+        // transportation out of the separate world pocket.
+        next.map = 192;
+        next.contacts = {3,-1,-1};
+        next.kind = Kind::Transition;
+        next.object_type = Type::GotoMap;
+    }
     const bool on_moon = origin_map == 3 || (origin_map >= 152 && origin_map <= 154) ||
                          origin_map == 161 || (origin_map >= 291 && origin_map <= 317);
     if ((ff4_receipt == 69 || ff4_receipt == 70) && origin_map > 0 && !on_moon) {
@@ -730,7 +740,8 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
             goal.entity_id = entity;
             goal.raw_name = baked::object_identifier(*match);
             goal.examine = next.kind == Kind::Interact && next.id >= Id::Vampire;
-            goal.allow_world_transit = !ronka_interior && !drakenvale_return && !quelb_return && !ff4_baronside_road;
+            goal.allow_world_transit = !ronka_interior && !drakenvale_return && !quelb_return &&
+                !ff4_baronside_road && !ff4_magnetic_departure;
             goal.storyline = true;
             if (next.id >= ff5_id(143) && next.id <= ff5_id(145) &&
                 ((origin_map >= 443 && origin_map <= 461) || (origin_map >= 648 && origin_map <= 651))) {

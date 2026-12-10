@@ -17,6 +17,7 @@ struct Arrival {
     int vehicle = 1;
     std::optional<Cell> hovercraft;
     std::optional<Cell> enterprise;
+    std::optional<Cell> black_chocobo;
 };
 
 map_state::Flags scene_state(const Ff4Receipts& receipts, int map)
@@ -84,12 +85,23 @@ std::optional<std::pair<int,Cell>> mysidia_patrol_step(const route_progress::Pha
 std::optional<Arrival> magnetic_cavern_handoff(const baked_nav::Planned& leg, Arrival origin,
                                                const map_state::Flags& flags)
 {
-    if (leg.goal.map_id != 1 || leg.goal.entity_id != 63 || leg.path.walk_phases.empty()) return {};
+    const bool inbound = leg.goal.map_id == 1 && leg.goal.entity_id == 63;
+    const bool outbound = leg.goal.map_id == 192 && leg.goal.entity_id == 3;
+    if ((!inbound && !outbound) || leg.path.walk_phases.empty()) return {};
     const auto& final = leg.path.walk_phases.back();
     if (final.cells.empty()) return {};
     const auto at = final.cells.back();
     int point = 0;
-    if (origin.map == 160 && leg.path.next_map_id == 1 && !leg.pending.incoming_transition) {
+    if (outbound && origin.map == 192 && !leg.path.next_map_id && at == leg.goal.cell) {
+        const auto* mouth = baked::submap_by_map_id(192);
+        const auto& actors = baked::grids(*mouth).objects;
+        if (std::none_of(actors.begin(),actors.end(),[&](const auto& object) {
+            return object.type == baked::ObjType::GotoMap && object.entity_id() == 3 &&
+                object.a == 1 && object.b == 22 && object.contains(at.x,at.y);
+        })) return {};
+        origin.map = 1;
+        point = 22;
+    } else if (inbound && origin.map == 160 && leg.path.next_map_id == 1 && !leg.pending.incoming_transition) {
         const auto& action = final.arrival_interaction;
         if (!action || (action->entity_id != 12 && action->entity_id != 14) ||
             action->object_type != int(baked::ObjType::NPC) || !action->continue_route || !final.manual_after)
@@ -104,16 +116,18 @@ std::optional<Arrival> magnetic_cavern_handoff(const baked_nav::Planned& leg, Ar
         origin.map = 1;
         origin.vehicle = 7;
         point = 32;
-    } else if (origin.map == 1 && !leg.path.next_map_id && at == leg.goal.cell) {
+    } else if (inbound && origin.map == 1 && !leg.path.next_map_id && at == leg.goal.cell) {
         const auto* world = baked::submap_by_map_id(1);
         const auto& actors = baked::grids(*world).objects;
         if (std::none_of(actors.begin(),actors.end(),[&](const auto& object) {
             return object.type == baked::ObjType::GotoMap && object.entity_id() == 63 &&
                 object.a == 192 && object.b == 1 && object.contains(at.x,at.y);
         })) return {};
-        if (origin.vehicle == 7 &&
-            (final.vehicle_before != route_progress::VehicleAction::ConfirmLand || final.movement_transportation_id != 0))
-            return {};
+        if (origin.vehicle == 7) {
+            if (final.vehicle_before != route_progress::VehicleAction::ConfirmLand ||
+                final.movement_transportation_id != 0 || !final.action_cell) return {};
+            origin.black_chocobo = final.action_cell;
+        }
         origin.map = 192;
         origin.vehicle = 1;
         point = 1;
@@ -124,7 +138,7 @@ std::optional<Arrival> magnetic_cavern_handoff(const baked_nav::Planned& leg, Ar
     const auto* landing = destination ? baked_nav::point_in(*destination,point,state) : nullptr;
     if (!landing) return {};
     origin.cell = {destination->world ? 1 : landing->layer,landing->tx,landing->ty};
-    std::printf("  Magnetic Cavern approach enters %d/L%d,%d,%d aboard model %d\n",
+    std::printf("  Magnetic Cavern travel enters %d/L%d,%d,%d aboard model %d\n",
                 origin.map,origin.cell.layer,origin.cell.x,origin.cell.y,origin.vehicle);
     return origin;
 }
@@ -149,8 +163,9 @@ std::optional<Arrival> replay(Ff4Receipts& receipts, Arrival origin, const Objec
                 observations.additional_vehicle = exdeath_routes::ParkedVehicle{2,1,*origin.hovercraft};
             if (origin.enterprise && origin.vehicle != 3)
                 observations.second_vehicle = exdeath_routes::ParkedVehicle{3,1,*origin.enterprise};
+            const auto parked_chocobo = origin.vehicle == 7 ? std::optional<Cell>{} : origin.black_chocobo;
             leg = exdeath_routes::route(origin.map, origin.cell, state, target.goal, target.kind,
-                                        false, origin.vehicle, {}, {}, {}, {}, 4, {}, observations);
+                                        false, origin.vehicle, {}, {}, {}, parked_chocobo, 7, {}, observations);
             if (leg.path.success) break;
         }
         const auto& path = leg.path;
@@ -179,6 +194,12 @@ std::optional<Arrival> replay(Ff4Receipts& receipts, Arrival origin, const Objec
         if (origin.map == 1) for (const auto& phase : path.walk_phases) {
             if (phase.movement_transportation_id == 2 && !phase.cells.empty()) origin.hovercraft = phase.cells.back();
             if (phase.movement_transportation_id == 3 && !phase.cells.empty()) origin.enterprise = phase.cells.back();
+            if (objective.id == static_cast<ObjectiveId>(int(ObjectiveId::Ff4Scenario) + 37) &&
+                origin.cell == Cell{1,79,41}) {
+                std::printf("  cavern return phase: action %d, model %d, movement %d, %zu cells\n",
+                            int(phase.vehicle_before),phase.transportation_id,phase.movement_transportation_id,
+                            phase.cells.size());
+            }
         }
         if (const auto onward = magnetic_cavern_handoff(leg,origin,state)) {
             pending = leg.pending;
@@ -205,7 +226,7 @@ std::optional<Arrival> replay(Ff4Receipts& receipts, Arrival origin, const Objec
                 return {};
             }
             const int vehicle = final.movement_transportation_id > 0 ? final.movement_transportation_id : 1;
-            return Arrival{origin.map,cell,vehicle,origin.hovercraft,origin.enterprise};
+            return Arrival{origin.map,cell,vehicle,origin.hovercraft,origin.enterprise,origin.black_chocobo};
         }
         const auto& transfer = leg.pending.incoming_transition;
         if (!transfer || transfer->random_transfer || transfer->destination != path.next_map_id ||
@@ -221,7 +242,7 @@ std::optional<Arrival> replay(Ff4Receipts& receipts, Arrival origin, const Objec
         baked_nav::record_map_arrival(transfer->destination, transfer->arrival);
         baked_nav::g_pending = nullptr;
         moved_npcs.clear();
-        origin = {transfer->destination,transfer->arrival,1,origin.hovercraft,origin.enterprise};
+        origin = {transfer->destination,transfer->arrival,1,origin.hovercraft,origin.enterprise,origin.black_chocobo};
     }
     return {};
 }
@@ -249,6 +270,7 @@ bool advance(Ff4Receipts& receipts, Arrival& origin, const Chapter& chapter)
     origin = chapter.scene_end.value_or(*reached);
     if (!origin.hovercraft) origin.hovercraft = reached->hovercraft;
     if (!origin.enterprise) origin.enterprise = reached->enterprise;
+    if (!origin.black_chocobo) origin.black_chocobo = reached->black_chocobo;
     if (chapter.receipt == 1) origin.cell.y += 2; // Cecil follows Rosa two tiles south.
     return true;
 }
@@ -300,7 +322,14 @@ void opening()
         Chapter{32,5,24,Arrival{5,{0,13,5}}},
         Chapter{33,8,7,Arrival{1,{1,107,142},3}},
         Chapter{34,100,22,{}},
-        Chapter{100,192,8,{}}
+        Chapter{100,192,8,{}},
+        Chapter{97,201,5,Arrival{201,{0,12,15}}},
+        Chapter{36,201,4,Arrival{201,{0,12,14}}},
+        Chapter{98,201,3,{}},
+        Chapter{37,100,10,Arrival{100,{0,9,9}}},
+        Chapter{38,98,36,{}},
+        Chapter{39,1,135,Arrival{202,{0,18,24}}},
+        Chapter{40,206,29,{}}
     };
     for (const auto& chapter : waterway) {
         const bool reached = advance(receipts,origin,chapter);

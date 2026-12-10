@@ -77,7 +77,7 @@ the route. [Fork Tower Storyline details](FF5_FORK_TOWER_20261105.md#december-10
 | I | Main campaign verified offline from the opening through Chaos. Local installation awaits the FF1 game directory. |
 | II | Main campaign verified offline from the opening through the final Emperor and the ending receipt. The FFII game directory is absent. |
 | III | Main campaign verified offline from the opening through the Cloud of Darkness and ending receipt. The FFIII game directory is absent. |
-| IV | Opening through the Magnetic Cavern entrance verified offline. The Dark Elf and return to Troia are in progress. |
+| IV | The opening through the Dark Elf, Earth Crystal pickup and native Magnetic Cavern exit was replayed. Audit paused at the Black Chocobo return from the cave. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
 | VI | Queued after IV. |
 
@@ -517,6 +517,43 @@ landing, then walks through the world entrance and reaches the cave's
 metal-equipment checkpoint. Inside the cave Storyline resumes its saved
 objective. The cumulative replay passed 33 checks and 138 route legs with
 zero unresolved contacts and zero worker calls into the game.
+
+### Magnetic Cavern return
+
+The expanded replay reaches both Dark Elf interactions and walks to the
+Earth Crystal. The earlier return from the crystal reached map 195 at
+(14,7) and then reported no path to Edward. The Storyline objective now
+first routes to exit 3 on map 192. It reaches this exit from the crystal
+room and takes the native world arrival at Point 22, (79,41).
+
+### December 10 owner checkpoint
+
+The owner paused the audit. The last verified physical contact is the
+Magnetic Cavern mouth and its world arrival at (79,41). Resume there
+with the Black Chocobo parked at the actual landing cell from the inbound
+replay. The first check returned 38 cases and 161 production legs with
+zero reported failures. Its onward leg assumed manual flight from the
+cavern to Troia. The expanded check exposed that assumption. It planned
+Confirm to board model 7 followed by 66 cells of manual flight. Boarding
+runs the native `Map_10010/sc_bchoco_0001` return-to-forest command. Replay
+the resulting forest arrival and the foot route back to Troia before
+accepting Edward's route.
+
+The expanded replay also reported “Destination is no longer available”
+from Troia's crystal room (map 98, (6,17)) to Kain's airship (world map 1,
+actor 135). Recheck this from the real post-scene pose after fixing the
+forest leg. The replay contains the next Tower of Zot case and has yet
+to reach it. The expanded run recorded 39 checks, 162 production legs,
+one reported failure and zero worker calls into the game. Evidence is
+`build_check/ff4-storyline-opening-20261210/zot-approach-checkpoint.txt`.
+The retained FFIV changes are a source checkpoint awaiting the remaining
+route checks. No FFIV package was installed.
+
+The outstanding order remains FFIV through the ending, then FFVI.
+The earlier FFV campaign stays outside the audit scope. Animation and
+speaker-description audits remain behind the six-game Storyline audit.
+The FFV Istory Falls priority fix was [verified and installed](FF5_ISTORY_FALLS_20261105.md#december-10-merged-world-approach)
+before this checkpoint.
 
 ## Galuf's World submarine return
 
