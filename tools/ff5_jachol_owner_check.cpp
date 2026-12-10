@@ -37,5 +37,20 @@ int main(){
  ready=false;event(events::Kind::MapChanging);scene(1,{1,0,0},{435});event(events::Kind::MapChanged);const auto waiting=spoken.size();pulse();check(queries::is("GameModule.PuzzleGuideActive")&&spoken.size()==waiting,"new world arrival waits for full native field readiness");ready=true;pulse();drain();check(!queries::is("GameModule.PuzzleGuideActive")&&spoken.back()==L"Puzzle guide finished","full ready first-world climb completes the journey");
  scene(285,{1,27,8},{125,435});step();respond();event(events::Kind::MapChanging);scene(173,{1,10,10},{125,435});event(events::Kind::MapChanged);pulse();drain();check(!queries::is("GameModule.PuzzleGuideActive")&&spoken.back()==L"Puzzle guide finished","full ready later-world Bal return completes independently");
  scene(284,{1,12,10});nav_guidance=false;other_guidance=true;const auto disabled=routes;step();check(routes==disabled&&spoken.back()==L"Navigation puzzle guidance is off","Jachol respects independent Navigation disable");nav_guidance=true;other_guidance=false;step();check(routes==disabled+1,"Other guidance disable preserves Jachol navigation");respond();nav_guidance=other_guidance=true;
+ ff5::library::stop(false);auto_walk=true;automatic_readout=false;
+ scene(284,{1,12,10});step();
+ field::PathInfo route;route.success=true;route.guidance_index=0;route.step_count=1;
+ route.walk_phases.resize(1);route.walk_phases.front().cells={position,{1,12,11}};
+ auto callback=std::move(publish);if(callback)callback(route);
+ check(walk_active&&walking_goal&&walking_goal->entity_id==25,"ordinary guide command gives the exact first control to Autowalk");
+ ff5::library::stop(false);check(!walk_active,"stopping Jachol retires its owned leg");
+ scene(284,{1,30,28},{407});visibility(true);phase_test_time=200.;step();
+ check(!walk_active,"a hidden skull keeps automatic movement at the staging area");
+ visibility(false);fixture::area.values[1]=4;observe(200.11);
+ check(targets.size()==1&&targets.front().goal.entity_id==8,"a fresh native opening continues with automatic readout disabled");
+ route.walk_phases.front().cells={position,{1,30,29}};
+ callback=std::move(publish);if(callback)callback(route);
+ check(walk_active&&window_deadline==203.,"selected skull route uses only the observed native opening");
+ ff5::library::stop(false);automatic_readout=true;auto_walk=false;
  ff5::library::stop(false);check(fixture::wrong_owner==0,"Jachol performs no native observation or speech on the model worker");std::printf("Jachol native owner:%d total cases/%d failures\n",cases,fixture::failures);return fixture::failures?1:0;
 }

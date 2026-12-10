@@ -14,6 +14,24 @@ to each required tile or interaction stance and continuation from the
 resulting state. A spoken route alone fails acceptance. The fix is complete
 when the full inventory passes.
 
+December 10 checkpoint. The shared authored guide covers twelve active
+recipes in FFI, FFII, FFIV and FFVI. FFIII adds six form families and the
+fourteen-leg chocobo circuit. FFV's guide owner covers the authored story
+rules and its library, book, stone, catapult, Jachol and Pyramid models.
+FFVI's story guide owns its field legs and special timed crossings.
+
+The shared guide and the FFIII owners now hand proven route phases to
+Autowalk through the usual guide command. A native arrival or operation
+receipt refreshes the next step, including when automatic route readout
+is off. The first shared controller check, FFIII form/circuit check and
+shared native input check passed. The FFIII test exercises all fourteen
+circuit waypoints through the controller. The December 10 changes also
+cover Troia switch re-entry and FFV/FFVI guide-owned walking. Final timed
+route checks, the combined directional coverage replay and exact-payload
+verification are required before local deployment. The Storyline audit
+resumes at FFII Palamecia when the directional puzzle work clears.
+[Autowalk behavior and evidence](AUTOWALK.md#december-10-directional-puzzle-guides).
+
 ## Storyline audit scope and progress
 
 The remaining FFV routes were audited first at the owner's request. The
@@ -36,7 +54,7 @@ and [the victory scene with Galuf hanging from the ship](VISUAL_DESCRIPTIONS_202
 | Game | Authorized scope and current milestone |
 | --- | --- |
 | I | Main campaign verified offline from the opening through Chaos. Local installation awaits the FF1 game directory. |
-| II | Paused at the owner's request. The opening through the Cyclone and Cid's airship award passes offline. Resume at Palamecia. |
+| II | The opening through the Cyclone and Cid's airship award passes offline. Resume at Palamecia after the priority puzzle work. |
 | III | Queued after II. |
 | IV | Queued after III. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |

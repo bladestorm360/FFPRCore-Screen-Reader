@@ -263,6 +263,31 @@ directions. The latest route and movement generations must still match.
 The same held direction at the same tile speaks once. Map and battle entry
 retire the observation before it can read the native player again.
 
+## December 10 directional puzzle guides
+
+Shift+G can give the puzzle's verified field leg to the existing native
+walker. This respects the Autowalk and Auto interact settings. A manual
+spell or menu choice still uses its own instruction and game controls.
+Native arrival and operation receipts advance the guide; automatic route
+readout only controls spoken route continuation. FFIV's Troia contact
+underfoot uses a separately routed adjacent tile before routing back onto
+the switch.
+
+FFV continues to use Karnak's existing deadline and the Castle Exdeath
+passage's exact single-input release. Jachol and the Pyramid use the
+settled phase observation. FFVI uses its established roof, Sealed Gate
+bridge and Owzer door opening observations. A windowed route submits
+only its approved movement phases to the input owner. Before starting
+the first edge, the walker checks the native tile duration against the
+conservative end of that opening. A stale release cannot fall back to a
+general route through the timed tiles.
+
+The focused guides and native input fixture cover stale routes, explicit
+stop, native choice ownership, exact arrival and continued movement with
+automatic readout off. Physical route replays use shipped map data.
+Final reruns and installation status are tracked in the
+[active work queue](STORYLINE_AUDIT_20261203.md#first-in-the-work-queue--autowalk-for-every-directional-puzzle-guide).
+
 ## November 29 Shift+G route readout
 
 The shared authored guide, FFIII form and circuit guides, FFV guide and

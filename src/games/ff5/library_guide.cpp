@@ -44,6 +44,7 @@ std::wstring rule_id;
 int finish_map=0,finish_source=0;bool finish_departed=false;
 unsigned finish_types=0;
 bool observe_waypoint_arrival=true;
+bool follow_walk=false,windowed_walk=false;
 bool follow_karnak=false;
 bool karnak_replan=false;
 std::optional<int> exdeath_auto_chest;
@@ -104,7 +105,8 @@ void stop(bool announce) {
  frame::cancel_label(exdeath_timing_label);
  stop_timed_phase();
  const bool was=active;active=pending=resume_readout=false;++context;work.cancel();retire();instruction.clear();rule_id.clear();
- if(follow_karnak&&autowalk::following_guide())autowalk::cancel();
+ if((follow_walk||follow_karnak)&&autowalk::following_guide())autowalk::cancel();
+ follow_walk=windowed_walk=false;
  follow_karnak=karnak_replan=false;karnak_chest_receipt=karnak_story_receipt=-1;
  if(exdeath_auto_chest&&autowalk::following_guide())autowalk::cancel();
  exdeath_auto_chest.reset();exdeath_landing.reset();exdeath_manual_cue.reset();
@@ -312,6 +314,7 @@ void refresh(bool explicit_request, bool resumed = false) {
  if(!enabled()){stop(false);if(explicit_request)ffpr::say(T(field::puzzle_policy::disabled_key(kind())),true);return;}
  if(!ready())return;
  if(!explicit_request&&!resumed&&guide_readout.resuming())return;
+ if(!explicit_request&&follow_walk&&autowalk::following_guide())return;
  if(!explicit_request&&follow_karnak&&autowalk::active())return;
  if(!explicit_request&&exdeath_auto_chest&&!exdeath_landing&&autowalk::following_guide())return;
  if(!data::game_data_ready()||!field::baked_nav::prepared()){if(explicit_request)ffpr::say(T(L"Navigation data is loading"),true);return;}
@@ -355,7 +358,7 @@ void refresh(bool explicit_request, bool resumed = false) {
  }
  const bool karnak_changed=std::exchange(karnak_replan,false);
  const auto resume=[] {refresh(false,true);};
- const auto readout_token=explicit_request||resumed||follow_karnak||exdeath_auto_chest||ui::prefs::auto_route_readout()?guide_readout.begin(resume):0;
+ const auto readout_token=explicit_request||resumed||follow_walk||follow_karnak||exdeath_auto_chest||ui::prefs::auto_route_readout()?guide_readout.begin(resume):0;
  active=true;const auto token=++context;work.cancel();const auto epoch=work.epoch();const auto generation=epoch->load();
  std::visit([epoch,generation](auto& s){s.cancelled=[epoch,generation]{return epoch->load()!=generation;};},snapshot);
  worker_job::start(work,std::move(snapshot),[](const CurrentSnapshot& s){return std::visit([](const auto& input){
@@ -371,7 +374,10 @@ void refresh(bool explicit_request, bool resumed = false) {
    if(!active||context!=token||(readout_token&&!readout::current(readout_token))||!ready()||result.map!=field::current_map_id()||!publication_enabled(result.puzzle_types))return;
    if(!result.supported){stop(false);if(explicit_request)ffpr::say(T(L"No puzzle guide for this map"),true);return;}
    rule_id=result.guide_id;
-   if(explicit_request)follow_karnak=rule_id==L"karnak_escape"&&ui::prefs::autowalk_enabled();
+   if(explicit_request) {
+    follow_karnak=rule_id==L"karnak_escape"&&ui::prefs::autowalk_enabled();
+    if(follow_karnak||result.map==field::exdeath_floor::map)follow_walk=false;
+   }
    observe_waypoint_arrival=result.observe_waypoint_arrival;
    if(!phase_ready(result.floor_phase,result.phase_map)){retire();instruction=wait_note(result.phase_map);ffpr::say(instruction,explicit_request);return;}
    if(result.finished){stop(false);ffpr::say(T(L"Puzzle guide finished"),explicit_request);return;}
@@ -432,6 +438,21 @@ void refresh(bool explicit_request, bool resumed = false) {
       return;
      }
     }
+    if(follow_walk&&ui::prefs::autowalk_enabled()&&preview&&
+       (explicit_request||path.step_count>0||phase>=0)) {
+     const auto& chosen=(*targets)[size_t(path.guidance_index)];
+     // Freshness is conservatively set to the earlier phase sample plus one
+     // second. Both native phases last three seconds. The walker checks the
+     // remaining margin with the native tile duration before taking a step.
+     const bool started=phase>=0 ? autowalk::start_windowed_guide_leg(path,phase_clock.fresh_until+2.0) :
+      autowalk::start_guide_leg(path,chosen.goal,chosen.kind);
+     if(started) {
+      windowed_walk=phase>=0;
+      guide_readout.cancel();
+      if(!instruction.empty())ffpr::say(instruction,false);
+      return;
+     }
+    }
     auto line=path.success?path.description:(!path.reason.empty()?path.reason:T(L"No path to the next step"));
     if(path.success&&!path.guidance.empty()){if(!line.empty())line+=L". ";line+=path.guidance;}
     const speech::Timing timing{speech::Feature::Directions,requested,requested};
@@ -445,12 +466,20 @@ void schedule() {
  if(!active||pending)return;pending=true;
  frame::every_frame([]{
   if(!active||!pending)return false;
-  if(!ready()||(exdeath_auto_chest&&!exdeath_landing&&autowalk::following_guide()))return true;
+  if(!ready()||((follow_walk||(exdeath_auto_chest&&!exdeath_landing))&&autowalk::following_guide()))return true;
   pending=false;refresh(false,std::exchange(resume_readout,false));return false;
  },"FF5.Library.Ready",INT_MAX);
 }
-void invalidate(){if(!active||(follow_karnak&&autowalk::following_guide()))return;++context;work.interrupt();if(field::current_map_id()==424){field::baked_nav::interrupt_requests();retire();instruction=wait_note(424);actions::run("Autowalk.Cancel");}schedule();}
-void jachol_phase_changed(){if(!active||field::current_map_id()!=284)return;field::baked_nav::interrupt_requests();retire();instruction=wait_note(284);actions::run("Autowalk.Cancel");invalidate();}
+void invalidate(){if(!active||(follow_karnak&&autowalk::following_guide()))return;++context;work.interrupt();schedule();}
+void timed_phase_changed(int map) {
+ if(!active||field::current_map_id()!=map)return;
+ // An invariant staging/exit leg can remain active through a phase change.
+ if(follow_walk&&autowalk::following_guide()&&!windowed_walk)return;
+ field::baked_nav::interrupt_requests();
+ retire();instruction=wait_note(map);
+ actions::run("Autowalk.Cancel");
+ invalidate();
+}
 void watch_timed_phase(int map,std::optional<int> initial)
 {
  if(timed_map==map)return;
@@ -468,10 +497,7 @@ void watch_timed_phase(int map,std::optional<int> initial)
   if(field::current_map_id()!=map){stop_timed_phase();return false;}
   const auto skull_active=map==jachol_timed_map ? field::map_state::scenario_flag(407) : std::nullopt;
   const auto phase=current_timed_phase(map,skull_active);
-  if(phase_clock.observe(phase,now)){
-   if(map==jachol_timed_map)jachol_phase_changed();
-   else invalidate();
-  }
+  if(phase_clock.observe(phase,now))timed_phase_changed(map);
   if(skull_active==0){
    stop_timed_phase();
    return false;
@@ -484,13 +510,18 @@ void next() {
  if(during_event()&&!ready()){if(!instruction.empty())ffpr::say(instruction,true);return;}
  if(ready()){
   if(exdeath_auto_chest&&autowalk::following_guide()){autowalk::cancel(true);stop(false);return;}
+  if((follow_walk||follow_karnak)&&autowalk::following_guide()){
+   if(!instruction.empty())ffpr::say(instruction,true);
+   return;
+  }
+  follow_walk=ui::prefs::autowalk_enabled();
   refresh(true);
  }
 }
 void move() {
  // Only the policy's one-cell step-off waypoint needs movement observation.
  // Script controls advance on native ready events, never proximity alone.
- if(!active||!observe_waypoint_arrival||!preview||preview->entity_id>=0||preview->map_id!=field::current_map_id()||!ready())return;
+ if(!active||(follow_walk&&autowalk::following_guide())||!observe_waypoint_arrival||!preview||preview->entity_id>=0||preview->map_id!=field::current_map_id()||!ready())return;
  field::baked_route::Cell at;if(field::baked_nav::player_cell(field::map_handle(),field::player(),at)&&at==preview->cell){retire();invalidate();}
 }
 int install() {
@@ -498,13 +529,14 @@ int install() {
  actions::define("GameModule.PuzzleGuide",[]{hooks::guarded("FF5.Library.Next",[]{next();});});
  actions::define("GameModule.StopPuzzleGuide",[]{stop(true);});
  actions::define("GameModule.PuzzleGuideMove",[]{if(active)move();});
+ actions::define("GameModule.GuidedWalkArrived",[]{if(follow_walk)move();});
  actions::define("GameModule.FieldStateChanged",[]{invalidate();});
- actions::define("GameModule.GuidedWalkReturnedAfterBattle",[]{if(follow_karnak)replan_karnak();});
- actions::define("GameModule.GuidedWalkCancelled",[]{if(exdeath_auto_chest)stop(false);});
+ actions::define("GameModule.GuidedWalkReturnedAfterBattle",[]{if(follow_karnak)replan_karnak();else if(follow_walk)invalidate();});
+ actions::define("GameModule.GuidedWalkCancelled",[]{if(exdeath_auto_chest)stop(false);else follow_walk=windowed_walk=false;});
  actions::define("GameModule.AutowalkDisabled",[]{
   if(exdeath_auto_chest){exdeath_auto_chest.reset();exdeath_landing.reset();resume_readout=true;invalidate();return;}
-  if(!follow_karnak)return;
-  follow_karnak=false;
+  if(!follow_walk&&!follow_karnak)return;
+  follow_walk=windowed_walk=follow_karnak=false;
   // Turning off an active guided walk requests one spoken replacement.
   resume_readout=true;
   invalidate();

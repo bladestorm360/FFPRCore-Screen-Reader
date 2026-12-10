@@ -12,6 +12,8 @@
 #include "../src/core/audio/movement_sounds.cpp"
 #include "../src/core/input/input_passthrough.cpp"
 namespace fixture {
+bool static_puzzle_walk=false, module_puzzle_walk=false;
+int static_puzzle_arrivals=0, module_puzzle_arrivals=0;
 struct Node { void* player=nullptr; void* controller=nullptr; bool enabled=true, airship=false, moving=false, up=false, down=false; float angle=0; unity::Vec2 cached{}; int mode=0;float acceleration=0,left_scale=1,right_scale=1;bool translation=false;
     void* observer=nullptr; void* candidate=nullptr; bool observing=true, moving_to_destination=false; unity::Vec2 heading{}; };
 Node player, controller, map, field_controller;
@@ -176,14 +178,18 @@ void note_fault(const char*){std::abort();}
 namespace game {Id current(){return fixture::game;}}
 namespace frame {bool on_main_thread(){return true;}uint64_t count(){return fixture::tick;}double now(){return fixture::seconds;}void cancel_label(const char*){}int every_frame(Step fn,const char*,int){fixture::waits.push_back(std::move(fn));return 1;}}
 namespace frame {void after_seconds(double,Task fn,const char*){fixture::wall_checks.push_back(std::move(fn));}}
+namespace frame {void next_frame(Task fn,const char*){fixture::waits.push_back([fn=std::move(fn)]{fn();return false;});}}
 namespace actions {
 void define(const char* name,Fn handler){
     if(std::string_view(name)=="Settings.Changed.Autowalk") fixture::autowalk_setting_changed=std::move(handler);
 }
 bool defined(const char* name) {
+    if (std::string_view(name)=="GameModule.GuidedWalkArrived") return fixture::module_puzzle_walk;
     return fixture::guide_can_replan && std::string_view(name)=="GameModule.GuidedWalkReturnedAfterBattle";
 }
 bool run(const char* name) {
+    if (std::string_view(name)=="PuzzleGuide.WalkArrived") {++fixture::static_puzzle_arrivals;return true;}
+    if (std::string_view(name)=="GameModule.GuidedWalkArrived") {++fixture::module_puzzle_arrivals;return true;}
     if (!defined(name)) return false;
     ++fixture::guided_battle_returns;
     return true;
@@ -194,6 +200,8 @@ namespace queries {
 void define(const char*, std::function<bool()>) {}
 bool is(const char* name) {
     const std::string_view key = name;
+    if (key == "PuzzleGuide.OwnsAutowalk") return fixture::static_puzzle_walk;
+    if (key == "GameModule.PuzzleGuideActive") return fixture::module_puzzle_walk;
     if (key == "GameStatePatches.IsFieldNavigationReady") return fixture::ready;
     if (key == "GameStatePatches.IsInputTransitionBlocked") return fixture::transition_blocked;
     if (key == "ControllerRouter.IsFieldActive") return fixture::ready;
@@ -1301,7 +1309,22 @@ template<class Expect> void check_ff5_timed_step(Expect expect)
     expect(start(),"another timing window can be armed before a native transition");
     fixture::ready=false;
     expect(walk::d_InputAxis(nullptr,nullptr).x==0&&sends==1,"the transition cannot dispatch the waiting timed step");
-    walk::cancel();fixture::ready=true;fixture::game=game::Id::FF1;fixture::map_id=1;fixture::cell={1,1,1};
+    walk::cancel();fixture::ready=true;
+    path.step_count=2;path.walk_phases.front().cells={{2,6,10},{2,7,10},{2,7,9}};
+    for(const auto game:{game::Id::FF5,game::Id::FF6}) {
+        fixture::game=game;
+        fixture::cell={2,6,10};
+        expect(walk::start_windowed_guide_leg(path,frame::now()+.5),"a certified crossing is offered to the native owner");
+        fixture::seconds+=.2;
+        expect(walk::d_InputAxis(nullptr,nullptr).x==0&&!walk::active(),"a delayed input cannot start a crossing that no longer fits");
+        expect(walk::start_windowed_guide_leg(path,frame::now()+1.),"a full safe window arms the exact crossing");
+        expect(walk::d_InputAxis(nullptr,nullptr).x==1&&walk::active(),"native duration allows the first edge inside the safe window");
+        fixture::cell={2,7,10};fixture::step();
+        expect(walk::d_InputAxis(nullptr,nullptr).y==1&&walk::active(),"the approved crossing turns on the exact next edge");
+        fixture::cell={2,7,9};fixture::step();walk::d_InputAxis(nullptr,nullptr);
+        expect(!walk::active(),"the safe cell ends the timed crossing");
+    }
+    fixture::game=game::Id::FF1;fixture::map_id=1;fixture::cell={1,1,1};
 }
 
 int main(){
@@ -1538,6 +1561,31 @@ int main(){
     fixture::selected_target = {};
  }
  std::printf("All-six live obstruction detour/wait/rate/cancellation/timeout checks complete\n");
+ {
+    fixture::map_id=91;fixture::cell={1,2,1};fixture::controller.mode=0;
+    fixture::ready=fixture::focus=fixture::edge_open=true;fixture::player.moving=false;
+    field::PathInfo path;
+    path.success=true;path.step_count=1;path.walk_phases.resize(1);
+    path.walk_phases.front().cells={{1,2,1},{1,3,1}};
+    const field::baked_nav::MapGoal target{91,{1,3,1}};
+    for(bool is_static:{true,false}) {
+        fixture::static_puzzle_walk=is_static;fixture::module_puzzle_walk=!is_static;
+        fixture::cell={1,2,1};fixture::step();
+        expect(a::start_guide_leg(path,target,field::TargetKind::Spot),"proven guide leg starts the native walker");
+        const auto axis=a::d_InputAxis(nullptr,nullptr);
+        expect(axis.x==1&&axis.y==0,"puzzle walker consumes its actual cardinal leg");
+        auto arrivals=is_static?&fixture::static_puzzle_arrivals:&fixture::module_puzzle_arrivals;
+        const int previous=*arrivals;const auto waits_before=fixture::waits.size();
+        fixture::cell=target.cell;fixture::step();a::d_InputAxis(nullptr,nullptr);
+        expect(!a::active()&&*arrivals==previous&&fixture::waits.size()==waits_before+1,
+            "arrival queues one notification off the movement hook");
+        auto completed=fixture::waits.back();completed();
+        expect(*arrivals==previous+1,"only the owning guide receives the native arrival");
+        a::cancel();completed();
+        expect(*arrivals==previous+1,"old deferred notification cannot advance a superseded guide");
+    }
+    fixture::static_puzzle_walk=fixture::module_puzzle_walk=false;
+ }
  check_arrival_interaction(expect);
  check_interaction_after_last_step(expect);
  check_prerequisite_interaction(expect);

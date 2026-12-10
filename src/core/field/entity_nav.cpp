@@ -848,6 +848,7 @@ void request_rescan()
     // captured gates/actions even when the player and map have not moved.
     baked_nav::invalidate();
     scanner::refresh_state();
+    if(actions::defined("PuzzleGuide.FieldReturned"))actions::run("PuzzleGuide.FieldReturned");
     if(actions::defined("GameModule.FieldStateChanged"))actions::run("GameModule.FieldStateChanged");
 }
 

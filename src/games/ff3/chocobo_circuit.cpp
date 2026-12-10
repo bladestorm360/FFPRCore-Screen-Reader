@@ -6,6 +6,7 @@
 #include "../../core/field/field_api.h"
 #include "../../core/field/map_state.h"
 #include "../../core/field/scene_events.h"
+#include "../../core/fieldnav/autowalk.h"
 #include "../../core/fieldnav/route_readout.h"
 #include "../../core/core.h"
 #include "../../core/hooks.h"
@@ -18,8 +19,9 @@ namespace ff3::chocobo_circuit {
 namespace {
 using field::baked_route::Cell;
 namespace readout = ffpr::fieldnav::route_readout;
+namespace autowalk = ffpr::fieldnav::autowalk;
 readout::Guide guide_readout;
-bool active = false, have_cell = false;
+bool active = false, have_cell = false, follow_walk = false;
 int step = 0;
 Cell last_cell{};
 uint64_t epoch = 0;
@@ -37,18 +39,23 @@ field::baked_nav::MapGoal goal() {
 void retire(bool clear, bool cancel_readout = true) {
     if(cancel_readout)guide_readout.cancel();
     if (active && clear) field::baked_nav::clear_preview_destination(goal());
-    ++epoch; active=false; step=0; have_cell=false;
+    if (active && follow_walk && autowalk::following_guide()) autowalk::cancel();
+    ++epoch; active=false; step=0; have_cell=false; follow_walk=false;
 }
 void invalid_vehicle() { retire(true); ffpr::say(T(L"Ride a chocobo on this world map to use this guide"), true); }
 void announce(bool interrupt) {
     if (!active || !ready() || field::current_map_id()!=1 || !ui::prefs::navigation_puzzle_guidance()) return;
     if (!mounted()) { invalid_vehicle(); return; }
-    const int requested_step=step; const auto requested_epoch=++epoch;
     const wchar_t* key = step==0 ? L"Go to the circuit starting point" :
         step==5 ? L"Cross the circuit checkpoint" : step==13 ? L"Return to the circuit starting point" : L"Follow the circuit";
     auto line=T(key);
     if(ui::prefs::puzzle_guide_verbose())
         line=TF(L"Step {0} of {1}: {2}", {text::num(step+1),text::num(14),line});
+    if (follow_walk && autowalk::following_guide()) {
+        if (interrupt) ffpr::say(line,true);
+        return;
+    }
+    const int requested_step=step; const auto requested_epoch=++epoch;
     auto destination=goal();destination.spoken_leg_limit=readout::leg_limit();
     const auto resume=[requested_step] {if(active&&step==requested_step)announce(false);};
     const auto readout_token=guide_readout.begin(resume);
@@ -56,6 +63,11 @@ void announce(bool interrupt) {
         [requested_epoch,requested_step,line=std::move(line),interrupt,readout_token,resume](field::PathInfo info) mutable {
             if (!readout::current(readout_token) || !active || epoch!=requested_epoch || step!=requested_step || !ready() || field::current_map_id()!=1 || !ui::prefs::navigation_puzzle_guidance()) return;
             if (!mounted()) { invalid_vehicle(); return; }
+            if (follow_walk && ui::prefs::autowalk_enabled() &&
+                autowalk::start_guide_leg(info,goal(),field::TargetKind::Spot)) {
+                guide_readout.cancel();
+                return;
+            }
             if (info.readout_limited) line=info.description;
             else if (info.success) {
                 const auto& directions=info.description;
@@ -82,13 +94,15 @@ void advance_at(const Cell& cell, bool interrupt, bool requested = false) {
     ++step; ++epoch;
     const bool verbose=ui::prefs::puzzle_guide_verbose();
     if(verbose)ffpr::say(T(L"Step done"),interrupt);
-    if(requested||ui::prefs::auto_route_readout())announce(interrupt&&!verbose);
+    if(requested||follow_walk||ui::prefs::auto_route_readout())announce(interrupt&&!verbose);
 }
 void next() {
     if(!ui::prefs::navigation_puzzle_guidance()){retire(true);ffpr::say(T(L"Navigation puzzle guidance is off"),true);return;}
     if (!ready()) return;
     if (field::current_map_id()!=1 || !mounted()) { if(active) invalid_vehicle(); return; }
+    follow_walk=ui::prefs::autowalk_enabled();
     if (active) {
+        if (follow_walk && autowalk::following_guide()) { announce(true); return; }
         // The last movement input can precede native arrival; repeat observes it again.
         Cell cell;
         if (field::baked_nav::player_cell(field::map_handle(),field::player(),cell)) {
@@ -110,7 +124,8 @@ void next() {
     announce(!verbose);
 }
 void move() {
-    if (!active || !ready() || field::current_map_id()!=1) return;
+    if (!active || !ready() || field::current_map_id()!=1 ||
+        (follow_walk && autowalk::following_guide())) return;
     Cell cell;
     if (!field::baked_nav::player_cell(field::map_handle(),field::player(),cell)) return;
     if (have_cell && cell==last_cell) return;
@@ -129,6 +144,10 @@ int install() {
     });});
     actions::define("GameModule.StopPuzzleGuide",[]{if(::ff3::puzzles::active())::ff3::puzzles::stop(true);else stop();});
     actions::define("GameModule.PuzzleGuideMove",[]{if(::ff3::puzzles::active())::ff3::puzzles::move();else move();});
+    actions::define("GameModule.GuidedWalkArrived",[]{if(::ff3::puzzles::active())::ff3::puzzles::field_returned();else move();});
+    actions::define("GameModule.FieldStateChanged",[]{::ff3::puzzles::field_returned();});
+    actions::define("GameModule.GuidedWalkCancelled",[]{::ff3::puzzles::walk_cancelled();follow_walk=false;});
+    actions::define("GameModule.AutowalkDisabled",[]{::ff3::puzzles::walk_cancelled();follow_walk=false;});
     queries::define("GameModule.HasPuzzleGuide",[]{return ::ff3::puzzles::active()||::ff3::puzzles::supported(field::current_map_id())||(field::current_map_id()==1 && (active || mounted()));});
     queries::define("GameModule.PuzzleGuideActive",[]{return active||::ff3::puzzles::active();});
     queries::define("GameModule.PuzzleGuideDuringEvent",[]{return ::ff3::puzzles::repeatable();});

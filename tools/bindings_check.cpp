@@ -56,6 +56,15 @@ int main(){
     expect(b::set(route,-1,0,conflict),"command can be unbound");fixture::edges[int(K::F12)]=true;expect(!b::pressed(route),"unbound command never dispatches");
     b::reset(route);fixture::neutral();fixture::edges[int(K::P)]=true;expect(b::pressed(route),"individual reset restores its saved default");
     fixture::keymap=1;fixture::edges[int(K::Backslash)]=true;expect(!b::pressed(route)&&b::pressed(brackets),"Brackets layout remains available after remapping Letters");fixture::keymap=0;fixture::neutral();
+    const int guide=b::add("key.guide","Puzzle guide: start, or the current step again",false,1,int(K::G),1);
+    b::mark_event_guide(guide);
+    fixture::keys[int(K::LeftShift)]=fixture::edges[int(K::G)]=true;
+    expect(b::navigation_request_pressed(),"normal Shift+G is a navigation request while Autowalk is active");
+    fixture::neutral();
+    expect(b::set(guide,int(K::F17),0,conflict),"the guide action accepts a remap");
+    fixture::edges[int(K::F17)]=true;
+    expect(b::navigation_request_pressed(),"remapped guide request is recognized before movement input dispatch");
+    fixture::neutral();
     b::context(input::Context::Field);b::set(route,int(K::F14),0,conflict);fixture::keys[int(K::F14)]=true;b::context(input::Context::Field);expect(b::remapped_keyboard_in_use(),"changed keyboard shortcut reserves its native input");fixture::neutral();
     const int pad=b::add("pad.field.route","Navigate to selected destination",true,-11,b::kLeftTrigger,-1);
     fixture::lt=1;b::begin_frame();expect(b::pad("pad.field.route")&&b::consumed(b::kLeftTrigger),"default LT request owns its physical trigger");fixture::neutral();

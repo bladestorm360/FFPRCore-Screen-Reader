@@ -1,6 +1,6 @@
-// Native-owner adapter for FFIII's form-dependent puzzles. Only an explicit
-// request reads party conditions. Native events observe cheap operation bits or
-// schedule one readiness continuation. Owned targets use the shared route worker.
+// Native-owner adapter for FFIII's form-dependent puzzles. Requests and a ready
+// return with invalidated forms can observe the current form. Movement checks
+// only the current operation receipt. The shared route worker owns geometry.
 #include "puzzle_guide.h"
 #include "puzzle_model.h"
 #include <climits>
@@ -14,17 +14,19 @@
 #include "../../core/field/field_api.h"
 #include "../../core/field/map_state.h"
 #include "../../core/field/scene_events.h"
+#include "../../core/fieldnav/autowalk.h"
 #include "../../core/fieldnav/route_readout.h"
 #include "../../core/ui/preferences.h"
 
 namespace ff3::puzzles {
 namespace {
 namespace readout = ffpr::fieldnav::route_readout;
+namespace autowalk = ffpr::fieldnav::autowalk;
 readout::Guide guide_readout;
 struct Entry {std::wstring id,text,arg;int step=0;bool manual=false;field::baked_nav::MapGoal goal;};
 struct Definition {Family family=Family::None;int count=0;std::vector<Entry> actions;};
 std::vector<Definition> definitions;
-bool loaded=false,pending=false;
+bool loaded=false,pending=false,follow_walk=false;
 Family current=Family::None;
 Action last=Action::Loading;
 int receipt=-1;
@@ -44,6 +46,10 @@ bool ready() {
         queries::is("GameStatePatches.IsFieldNavigationReady")&&!queries::is("BattleStateHelper.IsInBattle");
 }
 void clear_preview() {if(preview)field::baked_nav::clear_preview_destination(*preview);preview.reset();}
+void stop_walk() {
+    if(follow_walk&&autowalk::following_guide())autowalk::cancel();
+    follow_walk=false;
+}
 bool load() {
     if(loaded)return !definitions.empty();
     if(!data::game_data_ready())return false;
@@ -92,14 +98,13 @@ Snapshot capture(bool explicit_request) {
     else if(current==Family::Hein)copy({55,56});
     else if(current==Family::Lake)copy({46,48,49,50});
     else if(current==Family::MagicCircle)copy({77,78,195,198});
-    if(explicit_request) {
-        if(current==Family::Nepto&&snapshot.flags[34]!=1&&snapshot.flags[33]!=1)mini=field::map_state::party_condition_state(401);
-        if(current==Family::Owen&&snapshot.flags[44]!=1&&(snapshot.map==174||snapshot.flags[43]!=1))frog=field::map_state::party_condition_state(402);
-        if(current==Family::Tozus&&snapshot.flags[29]!=1)mini=field::map_state::party_condition_state(401);
-        if(current==Family::Hein)mini=field::map_state::party_condition_state(401);
-        if(current==Family::Lake&&snapshot.flags[50]!=1&&snapshot.flags[48]!=1)frog=field::map_state::party_condition_state(402);
-        if(current==Family::MagicCircle&&snapshot.flags[78]!=1)mini=field::map_state::party_condition_state(401);
-    }
+    const bool need_mini=(current==Family::Nepto&&snapshot.flags[34]!=1&&snapshot.flags[33]!=1)||
+        (current==Family::Tozus&&snapshot.flags[29]!=1)||current==Family::Hein||
+        (current==Family::MagicCircle&&snapshot.flags[78]!=1);
+    const bool need_frog=(current==Family::Owen&&snapshot.flags[44]!=1&&(snapshot.map==174||snapshot.flags[43]!=1))||
+        (current==Family::Lake&&snapshot.flags[50]!=1&&snapshot.flags[48]!=1);
+    if(need_mini&&(explicit_request||(follow_walk&&!mini)))mini=field::map_state::party_condition_state(401);
+    if(need_frog&&(explicit_request||(follow_walk&&!frog)))frog=field::map_state::party_condition_state(402);
     snapshot.mini=mini;snapshot.frog=frog;return snapshot;
 }
 void refresh(bool explicit_request, bool repeat_route = false) {
@@ -110,6 +115,7 @@ void refresh(bool explicit_request, bool repeat_route = false) {
     if(decision.action==Action::Outside){stop(false);return;}
     if(decision.action==Action::Finished){stop(false);ffpr::say(T(L"Puzzle guide finished"),explicit_request);return;}
     if(!explicit_request&&!repeat_route&&decision.action==last)return; // native operation identity
+    if(follow_walk&&autowalk::following_guide())autowalk::cancel();
     guide_readout.cancel();++epoch;clear_preview();last=decision.action;
     if(decision.action==Action::Loading) {
         owned_step=owned_count=0;
@@ -126,16 +132,22 @@ void refresh(bool explicit_request, bool repeat_route = false) {
     if((decision.action==Action::RemoveMini&&snapshot.mini==2)||(decision.action==Action::RemoveFrog&&snapshot.frog==2))
         instruction=TF(L"Cast {0} only on members who still have its effect, then repeat the guide.",{argument});
     owned_line=std::move(instruction);owned_step=entry->step;owned_count=definition->count;
-    if(entry->manual||(!explicit_request&&!ui::prefs::auto_route_readout())) {
+    if(entry->manual||(!explicit_request&&!follow_walk&&!ui::prefs::auto_route_readout())) {
         ffpr::say(presented_line(),explicit_request);return;
     }
     preview=entry->goal;const auto context=epoch;const auto family=current;auto line=presented_line();
     auto goal=entry->goal;goal.spoken_leg_limit=readout::leg_limit();
+    const auto kind=entry->goal.examine?field::TargetKind::Interact:field::TargetKind::Spot;
     const auto resume=[family] {if(current==family)refresh(false,true);};
     const auto readout_token=guide_readout.begin(resume);
-    field::baked_nav::request_route(std::move(goal),entry->goal.examine?field::TargetKind::Interact:field::TargetKind::Spot,L"",
-        [context,family,line=std::move(line),explicit_request,readout_token,resume](field::PathInfo path) mutable {
+    field::baked_nav::request_route(std::move(goal),kind,L"",
+        [context,family,kind,line=std::move(line),explicit_request,readout_token,resume](field::PathInfo path) mutable {
             if(!readout::current(readout_token)||current!=family||epoch!=context||!ready()||!ui::prefs::navigation_puzzle_guidance())return;
+            if(follow_walk&&ui::prefs::autowalk_enabled()&&preview&&autowalk::start_guide_leg(path,*preview,kind)) {
+                guide_readout.cancel();
+                ffpr::say(line,false);
+                return;
+            }
             if(path.readout_limited)line=path.description;
             else if(path.success) {if(!path.description.empty()&&path.description!=T(L"No movement needed"))line+=L". "+path.description;}
             else line+=L". "+(!path.reason.empty()?path.reason:T(L"No path to the next step"));
@@ -182,13 +194,21 @@ void next() {
     if(!ready())return;
     if(!load()){ffpr::say(T(L"Navigation data is loading"),true);return;}
     if(!active()) {current=family_at(field::current_map_id());last=Action::Loading;receipt=-1;mini.reset();frog.reset();++epoch;}
+    follow_walk=ui::prefs::autowalk_enabled();
+    if(follow_walk&&autowalk::following_guide()) {
+        if(!owned_line.empty())ffpr::say(presented_line(),true);
+        return;
+    }
     refresh(true);
 }
 void move() {
     if(!active()||!ready()||receipt<0)return;
     if(field::map_state::scenario_flag(receipt)==1)schedule();
 }
+void field_returned() {if(follow_walk)schedule();}
+void walk_cancelled() {follow_walk=false;}
 void stop(bool announce) {
+    stop_walk();
     guide_readout.cancel();
     const bool was_active=active();++epoch;pending=false;frame::cancel_label("FF3.PuzzleGuide.Ready");clear_preview();
     current=Family::None;receipt=-1;last=Action::Loading;mini.reset();frog.reset();owned_line.clear();owned_step=owned_count=0;

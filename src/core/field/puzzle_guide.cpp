@@ -19,6 +19,7 @@
 // "text" is a mod-text key; "arg" fills {0}: "map:<id>" = that map's name through the game,
 // anything else = the literal. Map ids are the map master's (tools/mapdump/<game>_master/map.txt).
 #include <string>
+#include <utility>
 #include <vector>
 #include <climits>
 #include "baked_nav.h"
@@ -29,6 +30,7 @@
 #include "puzzle_entry_notice.h"
 #include "scene_events.h"
 #include "../core.h"
+#include "../fieldnav/autowalk.h"
 #include "../fieldnav/route_readout.h"
 #include "../frame.h"
 #include "../hooks.h"
@@ -42,6 +44,7 @@
 namespace field::puzzle_guide {
 namespace {
 namespace readout = ffpr::fieldnav::route_readout;
+namespace autowalk = ffpr::fieldnav::autowalk;
 readout::Guide guide_readout;
 
 struct Step {
@@ -75,6 +78,8 @@ int g_step = 0;
 int g_arrived_step = -1;   // the step whose arrival was already announced
 uint64_t g_context = 0;
 uint64_t g_entry_context = 0;
+bool g_follow_walk = false;
+std::optional<baked_route::Cell> g_switch_staging;
 puzzle_policy::Policy policy(){return {ui::prefs::navigation_puzzle_guidance(),ui::prefs::other_puzzle_guidance()};}
 bool enabled(const Puzzle& p,const Step& step) {
     return policy().allows(puzzle_policy::kind(data::game_json("puzzles"),p.id,step.text));
@@ -181,6 +186,13 @@ std::wstring puzzle_name(const Puzzle& p)
 
 void on_move(bool interrupt = true,bool observe_controls = false);
 
+void stop_walk()
+{
+    if (g_follow_walk && autowalk::following_guide()) autowalk::cancel();
+    g_follow_walk = false;
+    g_switch_staging.reset();
+}
+
 /// A walking chunk gives only the movement the player can follow now.
 void announce_step(bool interrupt, bool requested = false)
 {
@@ -204,7 +216,7 @@ void announce_step(bool interrupt, bool requested = false)
         return;
     }
     if(!field_ready())return;
-    if (!requested && !ui::prefs::auto_route_readout()) {
+    if (!requested && !g_follow_walk && !ui::prefs::auto_route_readout()) {
         ffpr::say(caption(step_text(s)), interrupt);
         return;
     }
@@ -232,13 +244,14 @@ void announce_step(bool interrupt, bool requested = false)
     }
     const int step = g_step;
     const auto context = g_context;
+    const auto kind = s.examine ? TargetKind::Interact : TargetKind::Spot;
     const auto resume = [p, step] {
         if (!field_ready() || active() != p || g_step != step) return;
         on_move(false);
         if (active() == p && g_step == step) announce_step(false, true);
     };
     const auto readout_token = guide_readout.begin(resume);
-    auto publish = [p, step, context, caption, treasury, interrupt, readout_token, resume](PathInfo info) {
+    auto publish = [p, step, context, goal, kind, caption, treasury, interrupt, readout_token, resume](PathInfo info) {
         if (!readout::current(readout_token) || !field_ready() || context != g_context || active() != p ||
             g_step != step || !enabled(*p,p->steps[static_cast<size_t>(step)])) return;
         auto instruction = step_text(p->steps[static_cast<size_t>(step)]);
@@ -246,6 +259,51 @@ void announce_step(bool interrupt, bool requested = false)
             instruction = T(L"Step off and back onto the switch");
         else if (treasury && info.success && info.guidance_index == 1)
             instruction = T(L"Step on the entrance switch");
+        if (g_follow_walk && ui::prefs::autowalk_enabled()) {
+            auto destination = goal;
+            if (treasury && info.guidance_index == 1) {
+                const auto& entrance = p->steps.front();
+                destination.cell = entrance.cell;
+                destination.entity_id = entrance.entity_id;
+                destination.raw_name = entrance.raw_name;
+            }
+            if(treasury&&info.success&&info.step_count==0&&!info.next_map_id) {
+                // A contact underfoot needs a new step event. Route to a
+                // neighboring safe tile first, then plan the return from it.
+                auto staging=destination;
+                staging.entity_id=-1;
+                staging.raw_name.clear();
+                std::vector<baked_nav::GuideTarget> neighbors;
+                for(const auto [x,y]: {std::pair{0,1},{0,-1},{1,0},{-1,0}}) {
+                    staging.cell={destination.cell.layer,destination.cell.x+x,destination.cell.y+y};
+                    neighbors.push_back({staging,TargetKind::Spot,{}});
+                }
+                baked_nav::request_guidance(std::move(neighbors),
+                    [p,step,context,staging,destination,caption,interrupt,readout_token](PathInfo path) mutable {
+                        if(!readout::current(readout_token)||!field_ready()||context!=g_context||active()!=p||g_step!=step)return;
+                        if(g_follow_walk&&ui::prefs::autowalk_enabled()&&path.success&&path.step_count==1&&
+                            !path.next_map_id&&path.walk_phases.size()==1) {
+                            const auto& leg=path.walk_phases.front();
+                            if(leg.cells.size()==2&&leg.cells.front()==destination.cell&&
+                                !leg.manual_after&&!leg.arrival_interaction&&leg.action_before.empty()&&leg.action_after.empty()) {
+                                staging.cell=leg.cells.back();
+                                if(autowalk::start_guide_leg(path,staging,TargetKind::Spot)) {
+                                    g_switch_staging=staging.cell;
+                                    guide_readout.cancel();
+                                    return;
+                                }
+                            }
+                        }
+                        ffpr::say(caption(T(L"Step off and back onto the switch")),interrupt);
+                    });
+                return;
+            }
+            if (autowalk::start_guide_leg(info, destination, kind)) {
+                guide_readout.cancel();
+                if (destination.examine) ffpr::say(caption(instruction),false);
+                return;
+            }
+        }
         auto line = info.readout_limited ? caption(info.description) : caption(std::move(instruction));
         if (info.success) {
             if (!info.readout_limited && !info.description.empty() && info.description != T(L"No movement needed"))
@@ -268,7 +326,7 @@ void announce_step(bool interrupt, bool requested = false)
         baked_nav::request_guidance({{std::move(goal), TargetKind::Spot, {}},
                                      {std::move(alternate), TargetKind::Spot, {}}}, std::move(publish));
     } else {
-        baked_nav::request_route(std::move(goal), s.examine?TargetKind::Interact:TargetKind::Spot, L"", std::move(publish), false);
+        baked_nav::request_route(std::move(goal), kind, L"", std::move(publish), false);
     }
 }
 
@@ -281,6 +339,7 @@ void start_or_repeat()
            !queries::is("GameModule.PuzzleGuideRepeatDuringEvent"))return;
     }
     if(queries::is("GameModule.HasPuzzleGuide")) {
+        stop_walk();
         if(const auto* old=active()) {
             baked_nav::MapGoal goal;goal.map_id=old->steps[static_cast<size_t>(g_step)].map_id;
             goal.cell=old->steps[static_cast<size_t>(g_step)].cell;
@@ -320,6 +379,7 @@ void start_or_repeat()
         // Starting a different authored guide retires an older game-specific
         // continuation; two producers must not speak competing objectives.
         if(queries::is("GameModule.PuzzleGuideActive"))actions::run("GameModule.StopPuzzleGuide");
+        g_follow_walk = ui::prefs::autowalk_enabled();
         const bool verbose=ui::prefs::puzzle_guide_verbose();
         if(verbose)ffpr::say(TF(L"Puzzle guide: {0}", {puzzle_name(*active())}), true);
         const int initial_step=g_step;
@@ -328,6 +388,11 @@ void start_or_repeat()
         announce_step(!verbose, true);
         return;
     }
+    if (g_follow_walk && autowalk::following_guide()) {
+        ffpr::say(step_text(active()->steps[static_cast<size_t>(g_step)]));
+        return;
+    }
+    g_follow_walk = ui::prefs::autowalk_enabled();
     const int initial_step=g_step;
     on_move(true,true);
     if(active()&&g_step==initial_step)announce_step(true, true);
@@ -340,6 +405,7 @@ void stop()
     const bool module=queries::is("GameModule.PuzzleGuideActive");
     if(module)actions::run("GameModule.StopPuzzleGuide");
     if (!active()) return;
+    stop_walk();
     guide_readout.cancel();
     const auto& step = active()->steps[static_cast<size_t>(g_step)];
     baked_nav::MapGoal goal; goal.map_id=step.map_id;goal.cell=step.cell;
@@ -355,6 +421,7 @@ void policy_changed() {
     // Settings changes retire guide-owned continuations and previews only.
     // Ordinary selected-object routes and native menu readers retain ownership.
     guide_readout.cancel();
+    stop_walk();
     if(const auto* p=active()) {
         const auto& s=p->steps[static_cast<size_t>(g_step)];baked_nav::MapGoal goal;
         goal.map_id=s.map_id;goal.cell=s.cell;baked_nav::clear_preview_destination(goal);
@@ -388,6 +455,7 @@ void on_move(bool interrupt,bool observe_controls)
     // The native end receipt outranks an optional earlier dependency or an
     // unavailable learned-word observation on a completed/resumed family.
     if(p->done_scenario>=0&&map_state::scenario_flag(p->done_scenario)==1) {
+        stop_walk();
         guide_readout.cancel();
         baked_nav::MapGoal previous;previous.map_id=s.map_id;previous.cell=s.cell;
         baked_nav::clear_preview_destination(previous);++g_context;
@@ -406,10 +474,12 @@ void on_move(bool interrupt,bool observe_controls)
     }
 
     g_arrived_step = g_step;
+    if (g_follow_walk && autowalk::following_guide()) autowalk::cancel();
     baked_nav::MapGoal previous;previous.map_id=s.map_id;previous.cell=s.cell;
     baked_nav::clear_preview_destination(previous);
     ++g_context; // an old route cannot speak after its operation completed
     if (g_step + 1 >= static_cast<int>(p->steps.size())) {
+        stop_walk();
         guide_readout.cancel();
         ffpr::say(T(L"Puzzle guide finished"), interrupt);
         g_active = -1;
@@ -426,6 +496,7 @@ void on_move(bool interrupt,bool observe_controls)
         ++g_step;
     }
     if(g_step==static_cast<int>(p->steps.size())) {
+        stop_walk();
         guide_readout.cancel();
         ffpr::say(T(L"Puzzle guide finished"),interrupt&&!verbose);
         g_active=-1;g_step=0;g_arrived_step=-1;return;
@@ -451,7 +522,8 @@ void on_map_changed()
         const int step = g_step;
         on_move(false);
         if (!active() || g_step != step) return false;
-        if (ui::prefs::auto_route_readout()) announce_step(false);
+        if (g_follow_walk && autowalk::following_guide()) return false;
+        if (g_follow_walk || ui::prefs::auto_route_readout()) announce_step(false);
         return false;
     }, "PuzzleGuide.MapChanged", INT_MAX);
 }
@@ -462,7 +534,30 @@ int install()
     actions::define("Settings.Changed.OtherPuzzleGuidance",[]{policy_changed();});
     actions::define("PuzzleGuide.Next", [] { hooks::guarded("PuzzleGuide.Next", [] { start_or_repeat(); }); });
     actions::define("PuzzleGuide.Stop", [] { hooks::guarded("PuzzleGuide.Stop", [] { stop(); }); });
-    actions::define("PuzzleGuide.OnMove", [] { hooks::guarded("PuzzleGuide.OnMove", [] { on_move(); }); });
+    actions::define("PuzzleGuide.OnMove", [] {
+        if (g_follow_walk && autowalk::following_guide()) return;
+        hooks::guarded("PuzzleGuide.OnMove", [] { on_move(); });
+    });
+    actions::define("PuzzleGuide.WalkArrived", [] {
+        if (!active() || !g_follow_walk || !field_ready()) return;
+        const int step = g_step;
+        on_move(false, true);
+        if (!active() || g_step != step) { g_switch_staging.reset(); return; }
+        if (g_switch_staging) {
+            const auto staging = *g_switch_staging;
+            g_switch_staging.reset();
+            baked_route::Cell at;
+            if (baked_nav::player_cell(map_handle(),player(),at) && at == staging) {
+                announce_step(false);
+                return;
+            }
+        }
+        ffpr::say(step_text(active()->steps[static_cast<size_t>(step)]), false);
+    });
+    actions::define("PuzzleGuide.WalkCancelled", [] { g_follow_walk = false; g_switch_staging.reset(); });
+    actions::define("PuzzleGuide.FieldReturned", [] { if (active() && g_follow_walk) on_move(false, true); });
+    actions::define("PuzzleGuide.AutowalkDisabled", [] { g_follow_walk = false; g_switch_staging.reset(); });
+    queries::define("PuzzleGuide.OwnsAutowalk", [] { return active() && g_follow_walk; });
     queries::define("PuzzleGuide.IsActive", [] { return active() != nullptr || queries::is("GameModule.PuzzleGuideActive"); });
     queries::define("PuzzleGuide.CanRepeatDuringEvent", [] {
         return can_repeat_during_event()||(game::is(game::Id::FF6)&&(queries::is("GameModule.PuzzleGuideReadyDuringEvent")||
@@ -476,6 +571,7 @@ int install()
     events::on(events::Kind::BattleStart, [] { ++g_context;++g_entry_context; frame::cancel_label("PuzzleGuide.MapChanged"); });
     events::on(events::Kind::SceneLoaded, [] {
         if (scene_name() != L"Title") return;
+        stop_walk();
         ++g_context;++g_entry_context; g_active=-1; g_step=0; g_arrived_step=-1;
         frame::cancel_label("PuzzleGuide.MapChanged");
     });

@@ -21,6 +21,7 @@ bool auto_walk=false,auto_interact=false,walk_active=false,mod_menu_open=false;
 int karnak_route=0;
 std::optional<int> karnak_time;
 std::optional<field::baked_nav::MapGoal> walking_goal;
+double window_deadline=0.;
 double phase_test_time=1.;int interruptions=0;
 std::map<std::string,actions::Fn> actions;
 std::map<std::string,std::function<bool()>> queries;
@@ -97,6 +98,11 @@ bool start_timed_step(const field::PathInfo& path,std::function<std::optional<bo
     fixture::native();
     owner::timed_window=std::move(window);owner::timed_sent=std::move(sent);
     return owner::walk_active=path.success&&path.step_count==1;
+}
+bool start_windowed_guide_leg(const field::PathInfo& path,double safe_until) {
+    fixture::native();
+    owner::window_deadline=safe_until;
+    return owner::walk_active=path.success;
 }
 }
 namespace field {

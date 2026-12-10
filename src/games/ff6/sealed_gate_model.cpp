@@ -59,7 +59,11 @@ Plan sealed_gate_bridge_plan(const Snapshot& state,const json::Value& guide) {
     }
     const auto advise=[&](Plan::BridgeCrossing leg){
         const auto directions=bridge_directions(leg.cells);if(directions.empty())return waiting();
-        if(leg.phase<0){out.note=directions+L". "+T(L"Stop in the next safe area, then request the guide again.");return out;}
+        if(leg.phase<0){
+            out.note=directions+L". "+T(L"Stop in the next safe area, then request the guide again.");
+            out.bridge=std::move(leg);
+            return out;
+        }
         out.note=leg.immediate?directions+L". "+T(L"Reach this safe area immediately, then request the guide again."):
             TF(L"Next safe area: {0}. Request the guide again when ready, then wait for Go now.",{directions});
         out.bridge=std::move(leg);return out;

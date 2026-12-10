@@ -15,6 +15,9 @@ DWORD owner=GetCurrentThreadId();int wrong_owner=0,party_events=0,retired=0,requ
 bool ready=true;int map=498;std::wstring scene=L"Field";
 int verbosity=-1,floating_control=155;
 bool nav_guidance=true,other_guidance=true;
+bool walk_enabled=false,walking=false;
+int walk_starts=0,walk_entity=-1;
+std::vector<field::baked_route::Cell> walk_cells;
 bool held_plate=false;int predicted=0;
 bool released_refresh=false;int first_target=-1;int finish_exit=0;
 int finish_scenario=-1;
@@ -128,7 +131,34 @@ void say_sequence(std::vector<std::wstring> lines,bool){for(auto& line:lines)say
 void say(std::wstring_view line,bool interrupt,speech::Timing){say(line,interrupt);}
 void say_sequence(std::vector<std::wstring> lines,bool interrupt,speech::Timing){say_sequence(std::move(lines),interrupt);}
 }
-namespace settings {bool get_bool(const char* key,bool v){return std::string(key)==ui::prefs::kNavigationPuzzleGuidance?fixture::nav_guidance:std::string(key)==ui::prefs::kOtherPuzzleGuidance?fixture::other_guidance:v;}int get_int(const char* key,int v){return std::string(key)==ui::prefs::kPuzzleGuideVerbosity&&fixture::verbosity>=0?fixture::verbosity:v;} }
+namespace settings {
+bool get_bool(const char* key,bool v) {
+    const std::string name(key);
+    if(name==ui::prefs::kNavigationPuzzleGuidance)return fixture::nav_guidance;
+    if(name==ui::prefs::kOtherPuzzleGuidance)return fixture::other_guidance;
+    if(name==ui::prefs::kAutowalk)return fixture::walk_enabled;
+    return v;
+}
+int get_int(const char* key,int v){return std::string(key)==ui::prefs::kPuzzleGuideVerbosity&&fixture::verbosity>=0?fixture::verbosity:v;}
+}
+namespace ffpr::fieldnav::autowalk {
+bool following_guide(){return fixture::walking;}
+void start(const field::PathInfo& path,const field::baked_nav::MapGoal* goal,field::TargetKind,
+           const std::wstring&,bool keep) {
+    fixture::native();
+    if(keep||path.walk_phases.empty())std::abort();
+    fixture::walk_entity=goal?goal->entity_id:-1;
+    fixture::walk_cells=path.walk_phases.front().cells;
+    fixture::walking=true;
+    ++fixture::walk_starts;
+}
+void cancel(bool){fixture::walking=false;}
+bool start_windowed_guide_leg(const field::PathInfo& path,double safe_until) {
+    if(!(frame::now()<safe_until))return false;
+    start(path,nullptr,field::TargetKind::Spot,{},false);
+    return fixture::walking;
+}
+}
 namespace input {bool game_window_focused(){fixture::native();return fixture::focused;} }
 namespace log_ {void write(const char*,...){} }
 namespace unity {int array_length(void* a){fixture::native();if(a==&fixture::door_locals)return 8;return a?int(static_cast<std::vector<void*>*>(a)->size()):0;} void* array_at(void* a,int i){fixture::native();return a&&i>=0&&i<array_length(a)?(*static_cast<std::vector<void*>*>(a))[i]:nullptr;} void* transform(void* p){fixture::native();return p;} Vec3 local_position(void* p){fixture::native();return static_cast<fixture::Actor*>(p)->position;} }
@@ -368,7 +398,7 @@ int main(){
         expect(observed.roof_seconds&&std::abs(*observed.roof_seconds-4.7f)<.001f,"native roof timer copies exact owned values without mutation");
         expect(roof_clock.elapsed==.3f&&roof_clock.required==5&&!roof_clock.finished,"timer observation is read only");
         const auto roof_path=[] {
-            field::PathInfo p;p.success=true;p.guidance_index=0;p.description=L"6 North";
+            field::PathInfo p;p.success=true;p.guidance_index=0;p.description=L"6 North";p.step_count=6;
             field::route_progress::Phase phase;for(int y=18;y>=12;--y)phase.cells.push_back({1,37,y});p.walk_phases.push_back(std::move(phase));return p;
         };
         const auto deliver=[&]{auto callback=std::move(route);expect(bool(callback),"one bounded pending route callback exists");if(callback)callback(roof_path());};
@@ -446,6 +476,15 @@ int main(){
         door_phase=2;d_cycle(nullptr,nullptr);flush();expect(count_go()==initial,"right opening cannot release left-door advice");
         door_phase=0;d_cycle(nullptr,nullptr);expect(count_go()==initial&&g_owzer_posted,"native callback only queues a bounded owned notification");flush();expect(count_go()==initial+1&&!g_owzer_pending,"fresh actual left opening releases exactly one Go cue");
         arm();const auto before=count_go();d_cycle(nullptr,nullptr);door_test_time+=.3;flush();expect(count_go()==before&&g_owzer_armed,"stale quarter-window notification waits for the next true opening");d_cycle(nullptr,nullptr);flush();expect(count_go()==before+1,"next fresh opening recovers without polling or changing the clock");
+        stop(false);walk_enabled=true;actions::run("GameModule.PuzzleGuide");flush();
+        expect(g_owzer_armed&&!walking,"one explicit Autowalk request waits at the safe staging tile");
+        const auto old_walks=walk_starts;
+        door_phase=2;d_cycle(nullptr,nullptr);flush();
+        expect(walk_starts==old_walks,"the wrong native door opening cannot move the walker");
+        door_phase=0;d_cycle(nullptr,nullptr);flush();
+        expect(walk_starts==old_walks+1&&walk_cells==std::vector<field::baked_route::Cell>{{1,23,23},{1,23,22}},
+            "fresh left opening starts the exact one-step native route north");
+        stop(false);walk_enabled=false;
         for(int reason=0;reason<5;++reason){arm();const auto quiet=count_go();d_cycle(nullptr,nullptr);if(reason==0)focused=false;if(reason==1)mod_menu=true;if(reason==2)owner_cell={1,24,23};if(reason==3)events::fire(events::Kind::MapChanging);if(reason==4)events::fire(events::Kind::BattleEntering);flush();expect(count_go()==quiet&&!g_owzer_pending,"focus/menu/movement/map/battle invalidates queued door cue");focused=true;mod_menu=false;owner_cell={1,23,23};}
         arm();const auto cancelled=count_go();d_cycle(nullptr,nullptr);stop(false);flush();expect(count_go()==cancelled,"explicit stop rejects the queued native cue");
         arm();door_instance=nullptr;d_cycle(nullptr,nullptr);flush();expect(count_go()==cancelled&&g_owzer_armed,"missing storage is unknown and is never created");door_instance=&door_storage;
@@ -490,6 +529,18 @@ int main(){
         stop(false);bridge_mode=2;bridge_phase=0;d_bridge_b(nullptr,nullptr);bridge_immediate=true;
         auto lines=fixture::speech.size();next(true);flush();expect(!g_bridge_pending&&fixture::speech.size()==lines+1&&fixture::speech.back()==L"Bridge preview","in-progress same-phase suffix is spoken immediately without waiting on a temporary tile");
         stop(false);bridge_phase=1;d_bridge_b(nullptr,nullptr);lines=fixture::speech.size();next(true);flush();expect(!g_bridge_pending&&fixture::speech.size()==lines,"changed native phase rejects an obsolete immediate crossing");bridge_immediate=false;
+        stop(false);walk_enabled=true;actions::run("GameModule.PuzzleGuide");flush();
+        expect(g_bridge_pending&&g_bridge_pending->armed&&!walking,"Autowalk arms a timed bridge from the normal guide request");
+        const auto bridge_cells=g_bridge_pending->crossing.cells;
+        const auto old_walks=walk_starts;
+        d_bridge_b(nullptr,nullptr);flush();
+        expect(walk_starts==old_walks,"unsafe bridge phase cannot authorize movement");
+        bridge_phase=0;d_bridge_b(nullptr,nullptr);flush();
+        expect(walk_starts==old_walks+1&&walk_cells==bridge_cells&&walk_entity==-1,"native opening walks only the certified bridge leg without an unrestricted reroute");
+        owner_cell=bridge_cells.back();walking=false;
+        actions::run("GameModule.GuidedWalkArrived");
+        expect(step&&!step()&&g_active,"settled bridge arrival requests the next guide leg");
+        stop(false);walk_enabled=false;owner_cell={1,8,4};
         stop(false);map=408;next(true);flush();auto delivered=std::move(fixture::route);field::PathInfo selected;selected.success=true;selected.guidance_index=0;selected.guidance=L"Choose the first option.";if(delivered)delivered(selected);
         fixture::choice=true;fixture::ready=false;const auto reads=state_reads,calls=requests;lines=fixture::speech.size();next(true);next(true);
         expect(state_reads==reads&&requests==calls&&fixture::speech.size()==lines+2&&fixture::speech.back()==selected.guidance,"native bridge choice repeats only its cached instruction without snapshots, routing or text deduplication");

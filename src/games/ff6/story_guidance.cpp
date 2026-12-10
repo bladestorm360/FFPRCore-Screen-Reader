@@ -9,6 +9,7 @@
 #include "serpent_choices.h"
 #include <algorithm>
 #include <iterator>
+#include <utility>
 #include "../../core/core.h"
 #include "../../core/frame.h"
 #include "../../core/game.h"
@@ -21,6 +22,7 @@
 #include "../../core/field/scene_events.h"
 #include "../../core/field/map_names.h"
 #include "../../core/fieldnav/audio_loops.h"
+#include "../../core/fieldnav/autowalk.h"
 #include "../../core/fieldnav/route_readout.h"
 #include "../../core/ui/preferences.h"
 #include "../../core/input/input.h"
@@ -28,6 +30,7 @@
 namespace ffpr::ff6::story {
 namespace {
 namespace readout = fieldnav::route_readout;
+namespace autowalk = fieldnav::autowalk;
 readout::Guide guide_readout;
 ref::Class kUser{"Last.Management", "UserDataManager",game::kFF6};
 ref::Method mParty{kUser,"set_CorpsSlotIndex",1};
@@ -46,6 +49,8 @@ Party o_party=nullptr;
 worker_job::Owner g_work;
 uint64_t g_context=0;
 bool g_active=false,g_refresh=false,g_party_cleanup=false;
+bool g_follow_walk=false;
+std::optional<field::baked_route::Cell> g_walk_endpoint,g_timed_origin;
 int g_finish_on_exit=0;
 std::vector<int> g_finish_through;
 bool g_check_exit=false;
@@ -128,6 +133,33 @@ bool ready() {
 void next(bool explicit_request);
 void stop(bool announce);
 void release_roof(bool explicit_request);
+void forget_walk() {
+    g_follow_walk=false;
+    g_walk_endpoint.reset();
+    g_timed_origin.reset();
+}
+bool start_timed_crossing(const field::PathInfo& path,field::baked_route::Cell endpoint,double deadline=0) {
+    if(!g_follow_walk||!ui::prefs::autowalk_enabled())return false;
+    // The exact published crossing owns only these cells. A collision veto
+    // must never request a general route through the timed hazard.
+    if(deadline) {
+        if(!autowalk::start_windowed_guide_leg(path,deadline))return false;
+        g_timed_origin=path.walk_phases.front().cells.front();
+    } else {
+        autowalk::start(path,nullptr,field::TargetKind::Spot,{},false);
+        g_timed_origin.reset();
+    }
+    if(!autowalk::following_guide())return false;
+    g_walk_endpoint=endpoint;
+    return true;
+}
+bool start_timed_crossing(const std::vector<field::baked_route::Cell>& cells,double deadline=0) {
+    field::PathInfo path;
+    path.success=true;path.step_count=static_cast<int>(cells.size())-1;
+    path.walk_phases.resize(1);
+    path.walk_phases.front().cells=cells;
+    return start_timed_crossing(path,cells.back(),deadline);
+}
 void retire_preview() {
     if(g_last_goal)field::baked_nav::clear_preview_destination(*g_last_goal);
     g_last_goal.reset();
@@ -186,13 +218,18 @@ void schedule_refresh() {
         if(g_roof_resume) {
             g_roof_resume=false;
             if(g_active&&g_roof_pending&&g_roof_pending->armed)release_roof(false);
+            return false;
         }
+        if(g_active&&g_follow_walk&&!autowalk::following_guide()&&
+           !g_roof_pending&&!g_bridge_pending&&!g_owzer_pending)next(false);
         // The shared readout handles eligible route continuations. Defense
         // and timed crossings keep their own native alert producers.
         return false;
     },"FF6.StoryGuide.Ready",INT_MAX);
 }
 void stop(bool announce) {
+    if(g_follow_walk&&autowalk::following_guide())autowalk::cancel();
+    forget_walk();
     guide_readout.cancel();
     g_active=false;++g_context;g_work.cancel();retire_preview();
     g_bridge_pending.reset();
@@ -261,6 +298,7 @@ void release_roof(bool explicit_request) {
         Snapshot now;now.map=504;capture_roof_timer(now);
         if(!roof_fresh(now)){discard();if(explicit_request)roof_wait(true);return;}
         g_last_goal=expected.target.goal;g_roof_pending.reset();g_roof_resume=false;
+        if(start_timed_crossing(path,current.back(),frame::now()+*now.roof_seconds))return;
         ffpr::say(T(L"Go now."),true,{speech::Feature::Directions,requested,requested});
     });
 }
@@ -289,6 +327,10 @@ void next(bool explicit_request) {
         return;
     }
     if(epitaph_repeat_available()) {ffpr::say(g_repeat_instruction,explicit_request);return;}
+    if(explicit_request&&ready()) {
+        g_follow_walk=ui::prefs::autowalk_enabled();
+        if(g_follow_walk&&autowalk::following_guide())return;
+    }
     if(g_active&&g_bridge_pending) {
         field::baked_route::Cell at;
         if(roof_attention()&&field::current_map_id()==407&&
@@ -356,7 +398,7 @@ void next(bool explicit_request) {
         if(result.bridge) {
             retire_preview();g_bridge_pending.reset();
             field::baked_route::Cell at;
-            if(!g_bridge_available||!roof_attention()||result.bridge->cells.size()<2||
+            if((result.bridge->phase>=0&&!g_bridge_available)||!roof_attention()||result.bridge->cells.size()<2||
                 result.bridge->cells.size()>7||!field::baked_nav::player_cell(field::map_handle(),field::player(),at)||
                 !(at==result.bridge->cells.front())) {
                 ffpr::say(T(L"Story guidance is waiting for current game state."),explicit_request);return;
@@ -364,7 +406,12 @@ void next(bool explicit_request) {
             if(result.bridge->immediate) {
                 int mode=0,phase=-1;
                 if(!sealed_bridge_phase(mode,phase)||mode!=result.bridge->mode||phase!=result.bridge->phase)return;
-            } else g_bridge_pending=BridgePending{std::move(*result.bridge)};
+            }
+            if((result.bridge->immediate||result.bridge->phase<0)&&start_timed_crossing(result.bridge->cells))return;
+            if(!result.bridge->immediate&&result.bridge->phase>=0) {
+                g_bridge_pending=BridgePending{std::move(*result.bridge),g_follow_walk};
+                if(g_follow_walk){roof_wait(false);return;}
+            }
             ffpr::say(prefix+result.note,explicit_request,{speech::Feature::Directions,requested_at,requested_at});return;
         }
         if(result.targets.empty()) {
@@ -375,6 +422,8 @@ void next(bool explicit_request) {
                     ffpr::say(T(L"Story guidance is waiting for current game state."),explicit_request);return;
                 }
                 g_owzer_pending=true;
+                g_owzer_armed=g_follow_walk;
+                if(g_owzer_armed){roof_wait(false);return;}
             }
             if(!result.note.empty())ffpr::say(prefix+result.note,explicit_request,
                 {speech::Feature::Directions,requested_at,requested_at});
@@ -410,8 +459,10 @@ void next(bool explicit_request) {
                 if(!roof_position(here)||!(here==roof_start)){discard();roof_changed(true);return;}
                 if(path.guidance_index>=0&&path.guidance_index<static_cast<int>(goals->size())&&roof_cells(path,cells)) {
                     RoofPending pending;pending.start=here;pending.target=(*goals)[static_cast<size_t>(path.guidance_index)];pending.cells=std::move(cells);
+                    pending.armed=g_follow_walk;
                     discard();
                     g_roof_pending=std::move(pending);
+                    if(g_follow_walk){release_roof(false);return;}
                     ffpr::say(TF(L"Next safe area: {0}. Request the guide again when ready, then wait for Go now.",{path.description}),explicit_request,
                         {speech::Feature::Directions,requested_at,requested_at});return;
                 }
@@ -425,10 +476,23 @@ void next(bool explicit_request) {
                 return;
             }
             if(path.guidance_index>=0&&path.guidance_index<static_cast<int>(goals->size())) {
-                g_last_goal=(*goals)[static_cast<size_t>(path.guidance_index)].goal;
-                const auto& instruction=(*goals)[static_cast<size_t>(path.guidance_index)].instruction;
+                const auto& chosen=(*goals)[static_cast<size_t>(path.guidance_index)];
+                g_last_goal=chosen.goal;
+                const auto& instruction=chosen.instruction;
                 if(path.success&&repeat_solution_goal(*g_last_goal)&&instruction.size()<=512)
                     {g_repeat_instruction=instruction;g_repeat_types=types;}
+                if(g_follow_walk&&ui::prefs::autowalk_enabled()&&
+                    (explicit_request||path.step_count>0)&&autowalk::start_guide_leg(path,chosen.goal,chosen.kind)) {
+                    const auto& end=path.walk_phases.back();
+                    if(!path.next_map_id&&!end.manual_after&&!end.arrival_interaction&&!end.cells.empty()&&end.cells.back()==chosen.goal.cell)
+                        g_walk_endpoint=end.cells.back();
+                    else g_walk_endpoint.reset();
+                    g_timed_origin.reset();
+                    guide_readout.cancel();
+                    if(!path.defense_warning.empty())ffpr::say(path.defense_warning,false);
+                    if(!instruction.empty())ffpr::say(instruction,false);
+                    return;
+                }
             }
             auto line=path.defense_warning;
             const auto append=[&](const std::wstring& text){if(text.empty())return;if(!line.empty())line+=L" ";line+=text;};
@@ -457,6 +521,22 @@ int install() {
     actions::define("GameModule.PuzzleGuidePolicyChanged",[]{stop(false);});
     actions::define("GameModule.PuzzleGuide",[]{hooks::guarded("FF6.StoryGuide.Next",[]{next(true);});});
     actions::define("GameModule.StopPuzzleGuide",[]{stop(true);});
+    actions::define("GameModule.GuidedWalkArrived",[]{
+        if(!g_follow_walk||!g_walk_endpoint)return;
+        const auto endpoint=std::exchange(g_walk_endpoint,std::nullopt);
+        const auto origin=std::exchange(g_timed_origin,std::nullopt);
+        field::baked_route::Cell at;
+        if(ready()&&field::baked_nav::player_cell(field::map_handle(),field::player(),at)&&
+           (at==*endpoint||(origin&&at==*origin)))
+            schedule_refresh();
+    });
+    actions::define("GameModule.GuidedWalkCancelled",[]{stop(false);});
+    actions::define("GameModule.AutowalkDisabled",[]{
+        forget_walk();
+        if(g_roof_pending)g_roof_pending->armed=false;
+        if(g_bridge_pending)g_bridge_pending->armed=false;
+        g_owzer_armed=false;
+    });
     actions::define("GameModule.FieldStateChanged",[]{
         if(g_active){++g_context;g_work.interrupt();schedule_refresh();}
     });
@@ -464,7 +544,7 @@ int install() {
     queries::define("GameModule.PuzzleGuideActive",[]{return g_active;});
     queries::define("GameModule.PuzzleGuideRepeatDuringEvent",[]{return epitaph_repeat_available();});
     queries::define("GameModule.PuzzleGuideReadyDuringEvent",[]{return lethe_choice_option()!=0||serpent::choice_available()||palace::choice_available()||(g_active&&g_roof_pending.has_value());});
-    events::on(events::Kind::MapChanging,[]{++g_context;g_work.interrupt();g_roof_pending.reset();g_roof_resume=false;g_repeat_instruction.clear();cancel_owzer();});
+    events::on(events::Kind::MapChanging,[]{++g_context;g_work.interrupt();g_walk_endpoint.reset();g_roof_pending.reset();g_roof_resume=false;g_repeat_instruction.clear();cancel_owzer();});
     events::on(events::Kind::BattleEntering,[]{++g_context;g_work.interrupt();g_finish_on_exit=0;g_finish_through.clear();g_check_exit=false;g_roof_pending.reset();g_roof_resume=false;cancel_owzer();});
     events::on(events::Kind::BattleEnd,[]{if(g_active)schedule_refresh();});
     events::on(events::Kind::MapChanged,[]{if(g_active){g_check_exit=g_finish_on_exit>0;schedule_refresh();}});
@@ -488,7 +568,9 @@ int install() {
                 g_bridge_pending.reset();return;
             }
             const auto age=frame::now()-opened;if(age<0||age>.25)return;
-            g_bridge_pending.reset();ffpr::say(T(L"Go now."),true);
+            const auto crossing=std::move(g_bridge_pending->crossing);
+            g_bridge_pending.reset();
+            if(!start_timed_crossing(crossing.cells,opened+3.))ffpr::say(T(L"Go now."),true);
         },"FF6.SealedGate.Bridge");
     });
     const bool roof=install_roof_timer(+[]{g_roof_resume=true;schedule_refresh();},+[]{
@@ -504,7 +586,8 @@ int install() {
             // A delayed scheduler must wait for another native opening. The
             // one-cell cue uses only the first quarter of the one-second window.
             const auto age=frame::now()-opened;if(age<0||age>.25)return;
-            cancel_owzer();ffpr::say(T(L"Go now."),true);
+            cancel_owzer();
+            if(!start_timed_crossing({{1,23,23},{1,23,22}},opened+1.))ffpr::say(T(L"Go now."),true);
         },"FF6.Owzer.LeftDoor");
     });
     return (hooks::attach(mParty,&d_party,&o_party)?1:0)+(roof?1:0)+(g_owzer_available?1:0)+(g_bridge_available?2:0)+palace::install_choices()+serpent::install_choices();

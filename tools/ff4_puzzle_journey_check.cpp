@@ -55,6 +55,29 @@ void episode(const char* label,const wchar_t* id,int map,std::initializer_list<i
     }
    }
    Planned route;std::thread worker([&]{route=plan_snapshot(snapshot);});worker.join();++legs;
+   if(treasury&&reloaded&&route.path.success&&route.path.step_count==0&&route.goal.cell==at) {
+    // When the entrance switch is underfoot, prove both physical directions
+    // through the production router before accepting the synthetic receipt.
+    const auto contact=route.goal;
+    snapshot.candidates.clear();
+    for(const auto [dx,dy]:{std::pair{0,1},{0,-1},{1,0},{-1,0}}) {
+     auto staging=contact;staging.entity_id=-1;staging.raw_name.clear();
+     staging.cell={at.layer,at.x+dx,at.y+dy};
+     snapshot.candidates.push_back({staging,TargetKind::Spot,{}});
+    }
+    Planned off;std::thread step_off([&]{off=plan_snapshot(snapshot);});step_off.join();++legs;
+    if(!off.path.success||off.path.step_count!=1||off.path.walk_phases.size()!=1||
+       off.path.walk_phases.front().cells.size()!=2||!(off.path.walk_phases.front().cells.front()==at)) {
+     std::printf("FAIL %s has no safe one-step staging tile\n",label);break;
+    }
+    at=off.path.walk_phases.front().cells.back();
+    snapshot.position=world_of_cell(*snapshot.submap,at);
+    snapshot.goal=contact;snapshot.candidates.clear();
+    std::thread step_back([&]{route=plan_snapshot(snapshot);});step_back.join();++legs;
+    if(!route.path.success||route.path.step_count!=1) {
+      std::printf("FAIL %s cannot step back onto contact %d\n",label,contact.entity_id);break;
+    }
+   }
    if(!route.path.success||route.path.walk_phases.empty()||route.path.npc_approach) {
     std::printf("FAIL %s bit%d from%d L%d %d,%d to%d/%d NPC%d: %ls / %ls\n",label,bit,map,at.layer,at.x,at.y,goal.map_id,goal.entity_id,route.path.npc_approach,route.path.reason.c_str(),route.path.error.c_str());break;
    }

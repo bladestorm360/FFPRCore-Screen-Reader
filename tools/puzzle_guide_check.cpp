@@ -10,6 +10,8 @@ json::Value puzzles;
 bool ready=true,blocked=false,module_active=false;
 int verbosity=-1;std::vector<bool> interruptions;
 bool nav_guidance=true,other_guidance=true,automatic_readout=true;
+bool autowalk=false,walking=false;
+int walk_starts=0;
 std::map<std::string,actions::Fn> commands;
 bool choice=false,dialogue=false,battle=false,module_has=false,keyword=false,event_item=false;
 bool module_during=false,native_menu=false,module_ready=false,module_repeat=false;
@@ -30,7 +32,7 @@ int word_reads=0;
 std::optional<int> local=0;
 std::optional<bool> hidden=false;
 int hidden_reads=0,storage_map=386;
-field::baked_nav::MapGoal goal;
+field::baked_nav::MapGoal goal,walk_goal;
 field::TargetKind kind=field::TargetKind::Infer;
 }
 namespace field::map_state {
@@ -62,7 +64,17 @@ namespace events {void on(Kind kind,Handler fn){fixture::handlers[kind]=std::mov
 namespace frame {int every_frame(Step s,const char*,int){fixture::step=std::move(s);return 1;} void cancel_label(const char*){fixture::step={};} }
 namespace ffpr {void say(std::wstring_view s,bool interrupt){fixture::spoken.emplace_back(s);fixture::interruptions.push_back(interrupt);} void say_sequence(std::vector<std::wstring> parts,bool interrupt){for(auto& s:parts){fixture::spoken.push_back(std::move(s));fixture::interruptions.push_back(interrupt);interrupt=false;}} }
 namespace modtext {std::wstring T(std::wstring_view s){return s==L"FF2 keyword Wyverns"?L"Wyverns":s==L"FF2 item Wyvern Egg"?L"Wyvern Egg":std::wstring(s);} std::wstring TF(std::wstring_view s,std::initializer_list<std::wstring> args){auto out=std::wstring(s);int i=0;for(const auto& a:args){auto token=L"{"+std::to_wstring(i++)+L"}";auto at=out.find(token);if(at!=out.npos)out.replace(at,token.size(),a);}return out;} }
-namespace settings {bool get_bool(const char* key,bool v){return std::string(key)==ui::prefs::kNavigationPuzzleGuidance?fixture::nav_guidance:std::string(key)==ui::prefs::kOtherPuzzleGuidance?fixture::other_guidance:std::string(key)==ui::prefs::kAutoRouteReadout?fixture::automatic_readout:v;} int get_int(const char* key,int v){return std::string(key)==ui::prefs::kPuzzleGuideVerbosity&&fixture::verbosity>=0?fixture::verbosity:v;} }
+namespace settings {bool get_bool(const char* key,bool v){return std::string(key)==ui::prefs::kNavigationPuzzleGuidance?fixture::nav_guidance:std::string(key)==ui::prefs::kOtherPuzzleGuidance?fixture::other_guidance:std::string(key)==ui::prefs::kAutoRouteReadout?fixture::automatic_readout:std::string(key)==ui::prefs::kAutowalk?fixture::autowalk:v;} int get_int(const char* key,int v){return std::string(key)==ui::prefs::kPuzzleGuideVerbosity&&fixture::verbosity>=0?fixture::verbosity:v;} }
+namespace ffpr::fieldnav::autowalk {
+bool following_guide(){return fixture::walking;}
+void cancel(bool){fixture::walking=false;}
+void start(const field::PathInfo&,const field::baked_nav::MapGoal* goal,field::TargetKind,const std::wstring&,bool keep){
+    if(!goal||keep)std::abort();
+    fixture::walk_goal=*goal;
+    ++fixture::walk_starts;
+    fixture::walking=true;
+}
+}
 namespace ffpr::system {bool input_transition_blocked(){return fixture::blocked;}bool is_field_navigation_ready(){return fixture::ready;}}
 namespace field {int current_map_id(){return fixture::map;} void* map_handle(){return nullptr;} void* player(){return nullptr;} }
 namespace field {const std::wstring& scene_name(){return fixture::scene;}}
@@ -123,7 +135,7 @@ int main(){
         fixture::puzzles={}; // production parses each game into a fresh resource object
         expect(json::parse(data,fixture::puzzles),"current real recipe loads");load();
     };
-    int controls=0;
+    int controls=0,walking_steps=0;
     // Exercise actual late-added story recipes:the old notice limit32 would
     // silently suppress every FFVI story entry once the catalog exceeded32.
     load_game(6);fixture::flags.clear();fixture::module_has=true;
@@ -167,7 +179,25 @@ int main(){
         for(size_t pi=0;pi<g_puzzles->size();++pi) {
             const auto& p=(*g_puzzles)[pi];
             for(size_t si=0;si<p.steps.size();++si) {
-                const auto& s=p.steps[si];if(s.done_scenario<0&&s.done_local<0&&!s.done_hidden&&s.done_keyword<0)continue;
+                const auto& s=p.steps[si];
+                g_active=int(pi);g_step=int(si);g_arrived_step=-1;++g_context;
+                fixture::map=s.reach_map&&si?p.steps[si-1].map_id:s.map_id;
+                fixture::cell=s.cell;--fixture::cell.x;
+                fixture::flags.clear();fixture::words.clear();fixture::local=0;fixture::hidden=false;
+                if(s.before_scenario>=0)fixture::flags[s.before_scenario]=0;
+                fixture::autowalk=true;
+                actions::run("PuzzleGuide.Next");
+                field::PathInfo leg;
+                leg.success=true;leg.step_count=1;leg.walk_phases.resize(1);
+                leg.walk_phases.front().cells={fixture::cell,s.cell};
+                auto walking_callback=fixture::route;
+                if(walking_callback)walking_callback(leg);
+                const bool exact_walk=fixture::walking&&fixture::walk_goal.map_id==s.map_id&&
+                    fixture::walk_goal.cell==s.cell&&fixture::walk_goal.entity_id==s.entity_id;
+                if(exact_walk)++walking_steps;
+                expect(exact_walk,"every authored directional step uses its exact route through the guide command");
+                actions::run("PuzzleGuide.Stop");fixture::autowalk=false;
+                if(s.done_scenario<0&&s.done_local<0&&!s.done_hidden&&s.done_keyword<0)continue;
                 ++controls;g_active=int(pi);g_step=int(si);g_arrived_step=-1;++g_context;
                 fixture::map=s.map_id;fixture::cell=s.cell;fixture::cell.x-=s.examine?1:0;
                 fixture::flags.clear();fixture::words.clear();fixture::local=0;fixture::hidden=false;
@@ -462,6 +492,69 @@ int main(){
         expect(fixture::requests==calls+1&&fixture::flag_reads==reads&&fixture::spoken.back()==L"Puzzle guidance is off","both types off returns immediately without a route or native state read");
         fixture::nav_guidance=fixture::other_guidance=true;
     }
-    std::printf("Static operation coverage: %d controls in 12 active recipes\n",controls);
+    fixture::autowalk=true;
+    fixture::automatic_readout=false;
+    fixture::module_has=fixture::module_active=false;
+    field::PathInfo walking;
+    walking.success=true;
+    walking.step_count=1;
+    walking.walk_phases.emplace_back();
+    walking.walk_phases.back().cells={{1,1,1},{1,2,1}};
+    for(const auto [game,map]:{std::pair{1,93},{2,185},{4,102},{6,386}}) {
+        policy_changed();load_game(game);fixture::map=map;
+        if(game==4)fixture::flags[271]=1;
+        if(game==2)for(int flag=41;flag<=45;++flag)fixture::flags[flag]=1;
+        if(game==1)fixture::flags[35]=1;
+        if(const auto* prerequisite=fixture::puzzles.get(L"puzzles")->arr.front().get(L"requires_scenario"))
+            fixture::flags[int(prerequisite->n)]=1;
+        const int before=fixture::walk_starts;
+        actions::run("PuzzleGuide.Next");
+        expect(active()&&fixture::route,"the normal binding requests an authored route with Autowalk enabled");
+        if(active()&&fixture::route)fixture::route(walking);
+        expect(fixture::walking&&fixture::walk_starts==before+1,"the authored route starts the walker without automatic speech");
+        actions::run("PuzzleGuide.Stop");
+        expect(!fixture::walking,"stopping the guide cancels its walking leg");
+    }
+    load_game(4);fixture::map=102;
+    if(const auto* prerequisite=fixture::puzzles.get(L"puzzles")->arr.front().get(L"requires_scenario"))
+        fixture::flags[int(prerequisite->n)]=1;
+    actions::run("PuzzleGuide.Next");
+    fixture::route(walking);
+    const int before_return=fixture::requests;
+    fixture::flags[274]=1;
+    fixture::blocked=true;
+    actions::run("PuzzleGuide.FieldReturned");
+    expect(fixture::requests==before_return,"the switch receipt waits for native readiness");
+    fixture::blocked=false;
+    actions::run("PuzzleGuide.FieldReturned");
+    expect(fixture::requests==before_return+1&&fixture::goal.entity_id==43,"the exact switch receipt starts the next route with automatic speech off");
+    fixture::route(walking);
+    expect(fixture::walking,"the next authored directional step also starts Autowalk");
+    actions::run("PuzzleGuide.Stop");
+    fixture::cell={0,7,10};
+    actions::run("PuzzleGuide.Next");
+    auto underfoot=walking;
+    underfoot.step_count=0;
+    underfoot.guidance_index=1;
+    underfoot.walk_phases.front().cells={fixture::cell};
+    auto publish_underfoot=fixture::route;
+    publish_underfoot(underfoot);
+    expect(fixture::guide_targets.size()==4,"Autowalk asks the production router for one safe neighboring step off the underfoot switch");
+    auto step_off=walking;
+    step_off.walk_phases.front().cells={{0,7,10},{0,7,11}};
+    fixture::route(step_off);
+    expect(fixture::walking&&g_switch_staging==field::baked_route::Cell{0,7,11},"the verified staging leg starts Autowalk");
+    fixture::cell={0,7,11};
+    fixture::walking=false;
+    actions::run("PuzzleGuide.WalkArrived");
+    expect(fixture::guide_targets.size()==2&&fixture::guide_targets[1].goal.cell==field::baked_route::Cell{0,7,10},
+        "native staging arrival requests the return to the entrance contact");
+    auto step_back=walking;
+    step_back.guidance_index=1;
+    step_back.walk_phases.front().cells={{0,7,11},{0,7,10}};
+    fixture::route(step_back);
+    expect(fixture::walking&&g_step==1,"the return walks onto the exact switch and still waits for its receipt");
+    actions::run("PuzzleGuide.Stop");
+    std::printf("Static operation coverage: %d controls, %d directional starts in 12 active recipes\n",controls,walking_steps);
     std::printf("Puzzle guide check: %d failures\n",failures);return failures?1:0;
 }

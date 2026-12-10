@@ -270,7 +270,12 @@ bool pad(const char* id, bool release) {
 }
 bool pad_held(const char* id) { const int i=find(id); if(i<0)return false; const auto& e=catalog()[i]; if(down(e,false)) {own(e); return true;} return false; }
 bool consumed(int i) { return i>=0 && i<kPadInputs && owned[i]; }
-bool navigation_request_pressed() { return keyboard_action_pressed("Navigate to current entity / stop autowalk") || keyboard_action_pressed("Pathfind to waypoint") || pressed(find("pad.field.route")); }
+bool navigation_request_pressed() {
+    return keyboard_action_pressed("Navigate to current entity / stop autowalk") ||
+        keyboard_action_pressed("Pathfind to waypoint") ||
+        pressed(guide_bindings[0]) ||
+        pressed(find("pad.field.route"));
+}
 bool navigation_controller_input(int physical) {
     const int index=find("pad.field.route");if(index<0)return false;
     const auto& e=catalog()[index];

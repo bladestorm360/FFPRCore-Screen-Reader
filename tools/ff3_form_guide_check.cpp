@@ -12,6 +12,8 @@ namespace fixture {
 bool ready=true,blocked=false,battle=false,menu=false,event_item=false;
 int verbosity=-1;
 bool nav_guidance=true;
+bool walk_enabled=false,route_readout=true,walking=false;
+int walk_starts=0;
 int map=169,vehicle=1,flag_reads=0,form_reads=0,vehicle_reads=0,requests=0,clears=0;
 std::optional<int> mini=2,frog=0;
 std::map<int,std::optional<int>> flags;
@@ -22,6 +24,7 @@ std::map<std::string,frame::Step> frames;
 std::vector<std::wstring> spoken;
 std::vector<std::function<void(field::PathInfo)>> callbacks;
 field::baked_nav::MapGoal goal;
+field::baked_nav::MapGoal walk_goal;
 field::baked_route::Cell cell{1,20,93};
 json::Value data;std::wstring scene=L"Field";
 void emit_fixture_event(events::Kind event){for(const auto& fn:event_handlers[event])fn();}
@@ -41,7 +44,27 @@ namespace frame {int every_frame(Step fn,const char*n,int){fixture::frames[n]=st
 namespace data {bool game_data_ready(){return true;}const json::Value& game_json(const char*){return fixture::data;}}
 namespace ffpr {void say(std::wstring_view text,bool){fixture::spoken.emplace_back(text);}void say_sequence(std::vector<std::wstring> lines,bool){for(auto& line:lines)fixture::spoken.push_back(std::move(line));}}
 namespace modtext {std::wstring T(std::wstring_view s){return std::wstring(s);}std::wstring TF(std::wstring_view s,std::initializer_list<std::wstring> args){auto result=std::wstring(s);int i=0;for(const auto& arg:args){const auto token=L"{"+std::to_wstring(i++)+L"}";auto at=result.find(token);if(at!=result.npos)result.replace(at,token.size(),arg);}return result;}}
-namespace settings {bool get_bool(const char* key,bool value){return std::string(key)==ui::prefs::kNavigationPuzzleGuidance?fixture::nav_guidance:std::string(key)==ui::prefs::kAutoRouteReadout?true:value;}int get_int(const char* key,int value){return std::string(key)==ui::prefs::kPuzzleGuideVerbosity&&fixture::verbosity>=0?fixture::verbosity:value;}}
+namespace settings {
+bool get_bool(const char* key,bool value) {
+    const std::string name(key);
+    if(name==ui::prefs::kNavigationPuzzleGuidance)return fixture::nav_guidance;
+    if(name==ui::prefs::kAutoRouteReadout)return fixture::route_readout;
+    if(name==ui::prefs::kAutowalk)return fixture::walk_enabled;
+    return value;
+}
+int get_int(const char* key,int value){return std::string(key)==ui::prefs::kPuzzleGuideVerbosity&&fixture::verbosity>=0?fixture::verbosity:value;}
+}
+namespace ffpr::fieldnav::autowalk {
+bool following_guide(){return fixture::walking;}
+void start(const field::PathInfo&,const field::baked_nav::MapGoal* goal,field::TargetKind,
+           const std::wstring&,bool keep) {
+    if(!goal||keep)std::abort();
+    fixture::walk_goal=*goal;
+    fixture::walking=true;
+    ++fixture::walk_starts;
+}
+void cancel(bool){fixture::walking=false;}
+}
 namespace ffpr::system {bool input_transition_blocked(){return fixture::blocked;}bool is_field_navigation_ready(){return fixture::ready;}}
 namespace field {
 int current_map_id(){return fixture::map;}void* map_handle(){return nullptr;}void* player(){return nullptr;}
@@ -161,6 +184,35 @@ int main() {
     const auto old_requests=requests,old_reads=form_reads;command("GameModule.PuzzleGuide");
     expect(requests==old_requests&&form_reads==old_reads&&spoken.back()==L"Navigation puzzle guidance is off","disabled form guidance performs no new party scan or route");
     nav_guidance=true;
+    walk_enabled=true;route_readout=false;flags.clear();map=169;mini=0;
+    command("GameModule.PuzzleGuide");
+    expect(ff3::puzzles::last==Action::CastMini&&!walking,"manual spell remains native input with Autowalk enabled");
+    emit_fixture_event(events::Kind::MenuClosed);mini=1;flush();
+    expect(goal.map_id==169&&goal.entity_id==8,"ready form change requests the next route with automatic readout off");
+    field::PathInfo leg;
+    leg.success=true;leg.step_count=1;leg.walk_phases.resize(1);
+    leg.walk_phases.front().cells={{1,20,93},{1,21,93}};
+    callbacks.back()(leg);
+    expect(walking&&walk_starts==1&&walk_goal.entity_id==8,"form guide dispatch starts the exact route to the opening");
+    command("GameModule.PuzzleGuide");
+    expect(walking&&walk_starts==1,"repeat leaves the in-flight form leg intact");
+    emit_fixture_event(events::Kind::MapChanging);map=170;flags[31]=1;walking=false;
+    emit_fixture_event(events::Kind::MapChanged);flush();callbacks.back()(leg);
+    expect(walking&&walk_starts==2&&walk_goal.map_id==173,"native entry receipt begins the next form leg");
+    command("GameModule.StopPuzzleGuide");
+    expect(!walking,"form guide stop releases its walker");
+    map=1;vehicle=12;flags.clear();cell={1,-1,-1};
+    command("GameModule.PuzzleGuide");
+    for(size_t step=0;step<std::size(ff3::chocobo_circuit::points);++step) {
+        callbacks.back()(leg);
+        expect(walking&&walk_goal.cell==ff3::chocobo_circuit::points[step],"circuit starts the exact ordered waypoint");
+        cell=walk_goal.cell;
+        command("GameModule.PuzzleGuideMove");
+        expect(walking&&ff3::chocobo_circuit::step==int(step),"last movement input cannot advance a circuit leg before native arrival");
+        if(step==5)flags[192]=1;
+        walking=false;command("GameModule.GuidedWalkArrived");
+    }
+    expect(!ff3::chocobo_circuit::active&&spoken.back()==L"Chocobo circuit recorded","Sensed return waypoint and native receipt complete all fourteen legs");
     std::printf("FFIII form guide: %d controller/menu/cancel/receipt/circuit cases, %d failures\n",cases,failures);
     return failures?1:0;
 }

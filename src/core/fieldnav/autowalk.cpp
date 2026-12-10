@@ -70,7 +70,7 @@ Profile* profile(void* c) {
 }
 ref::Class kEntity{"Last.Entity.Field", "FieldEntity"};
 ref::Method mIsMoving{kEntity, "get_IsMoving", 0};
-ref::Class kTimedPlayer{"Last.Entity.Field", "FieldPlayer", game::kFF5};
+ref::Class kTimedPlayer{"Last.Entity.Field", "FieldPlayer", game::kFF5|game::kFF6};
 ref::Method mTimedTileDuration{kTimedPlayer, "GetMoveSpeed", 0};
 ref::Class kInteractionObserver{"Last.Map", "InteractiveTargetObserver"};
 ref::Method mSearchInteractions{kInteractionObserver, "SearchInteractiveArea", 0};
@@ -159,6 +159,13 @@ struct TimedStep {
     std::optional<uint64_t> offered_frame;
 };
 std::optional<TimedStep> g_timed_step;
+struct CrossingWindow {
+    double deadline;
+    int steps;
+    double interaction_margin;
+    bool unadmitted = true;
+};
+std::optional<CrossingWindow> g_crossing_window;
 struct ConfirmedPrerequisite {
     field::route_progress::InteractionTarget target;
     int direction;
@@ -339,6 +346,13 @@ void retry_obstacle(std::wstring instruction={})
 
 void finish_arrival(Result result, std::wstring instruction, bool faced, bool prerequisite = false)
 {
+    const char* guide_arrival = nullptr;
+    if (!g_keep_destination) {
+        if (queries::is("PuzzleGuide.OwnsAutowalk")) guide_arrival = "PuzzleGuide.WalkArrived";
+        else if (actions::defined("GameModule.GuidedWalkArrived") &&
+                 queries::is("GameModule.PuzzleGuideActive"))
+            guide_arrival = "GameModule.GuidedWalkArrived";
+    }
     // Dive and Surface stop movement for the native command. The paired
     // world arrival still needs the route's target and planned crossing.
     const auto pair = game::is(game::Id::FF5) ? field::ff5_submarine_pair(g_map) : field::SubmersibleMaps{};
@@ -351,6 +365,12 @@ void finish_arrival(Result result, std::wstring instruction, bool faced, bool pr
     stop_walk(false, depth_change || forest_tree);
     if (result == Result::Action) ffpr::say(T(L"Autowalk stopped") + L", " + instruction);
     else ffpr::say(T(L"Arrived") + (faced || instruction.empty() ? L"" : L", " + instruction), false);
+    if (guide_arrival) {
+        const auto generation = g_walk_generation;
+        frame::next_frame([generation, guide_arrival] {
+            if (generation == g_walk_generation) actions::run(guide_arrival);
+        }, "Autowalk.PuzzleArrived");
+    }
 }
 
 void begin_interaction_arrival(const Step& step, void* player, const Cell& at)
@@ -387,7 +407,8 @@ void check_interaction_arrival()
     if (!map || !controller_ok(player) || !unity::alive(player) ||
         ref::call<bool>(mIsMoving, player) || !field::baked_nav::player_cell(map, player, at) ||
         !(at == arrival.standing_cell)) { cancel(); return; }
-    if (!ui::prefs::auto_interact_enabled() || frame::now() >= arrival.deadline) {
+    if (!ui::prefs::auto_interact_enabled() || frame::now() >= arrival.deadline ||
+        (g_crossing_window && frame::now() >= g_crossing_window->deadline)) {
         finish_arrival(arrival.result, arrival.instruction, true, arrival.target.continue_route);
         return;
     }
@@ -540,6 +561,16 @@ unity::Vec2 axis(unity::Vec2 native)
     }
     const Step step = g_route->next(at,precise_position);
     if (step.result == Result::Move) {
+        if (g_crossing_window && g_crossing_window->unadmitted) {
+            const auto seconds = ref::call<float>(mTimedTileDuration,pl);
+            if (!(seconds >= .04 && seconds <= .5) ||
+                frame::now() + g_crossing_window->steps * seconds +
+                    g_crossing_window->interaction_margin >= g_crossing_window->deadline) {
+                finish_arrival(Result::Action,T(L"Wait here for Go now."),false);
+                return {};
+            }
+            g_crossing_window->unadmitted = false;
+        }
         if (g_timed_step) {
             const auto now=frame::now();
             if (now>=g_timed_step->deadline) { cancel(true); return {}; }
@@ -730,6 +761,7 @@ int install()
     actions::define("Settings.Changed.Autowalk", [] {
         if (ui::prefs::autowalk_enabled()) return;
         cancel();
+        if (actions::defined("PuzzleGuide.AutowalkDisabled")) actions::run("PuzzleGuide.AutowalkDisabled");
         if (actions::defined("GameModule.AutowalkDisabled")) actions::run("GameModule.AutowalkDisabled");
     });
     queries::define("Autowalk.IsActive", [] { return active(); });
@@ -746,6 +778,7 @@ int install()
         g_field_action_wait.reset();
         g_step_contact.reset();
         g_timed_step.reset();
+        g_crossing_window.reset();
         g_last_prerequisite.reset();
         g_door_script_frame.reset();
     });
@@ -762,6 +795,7 @@ int install()
         g_field_action_wait.reset();
         g_step_contact.reset();
         g_timed_step.reset();
+        g_crossing_window.reset();
         g_last_prerequisite.reset();
         g_door_script_frame.reset();
     });
@@ -857,6 +891,7 @@ static void stop_walk(bool announce, bool keep_pending)
     g_field_action_wait.reset();
     g_step_contact.reset();
     g_timed_step.reset();
+    g_crossing_window.reset();
     g_last_prerequisite.reset();
     g_door_script_frame.reset();
     clear_vehicle_handoff();
@@ -872,6 +907,7 @@ static void stop_walk(bool announce, bool keep_pending)
     }
     if (notify_guide && actions::defined("GameModule.GuidedWalkCancelled"))
         actions::run("GameModule.GuidedWalkCancelled");
+    if (notify_guide && actions::defined("PuzzleGuide.WalkCancelled")) actions::run("PuzzleGuide.WalkCancelled");
 }
 bool stop_requested()
 {
@@ -960,6 +996,31 @@ bool start_timed_step(const field::PathInfo& path, std::function<std::optional<b
     start(path,nullptr,field::TargetKind::Spot,{},false);
     if(!g_active)return false;
     g_timed_step=TimedStep{std::move(window),std::move(sent),frame::now()+8.,{}};
+    return true;
+}
+bool start_windowed_guide_leg(const field::PathInfo& path, double safe_until)
+{
+    if (!path.success || path.next_map_id || path.walk_phases.empty() || path.walk_phases.size()>3 ||
+        path.step_count < 0 || path.step_count > 16 || !mTimedTileDuration.ptr() ||
+        !ui::prefs::autowalk_enabled() || !context_ok() || !controller_ok(field::player()))
+        return false;
+    int steps=0;
+    for (const auto& phase : path.walk_phases) {
+        if (phase.cells.empty() || phase.cells.size()>17 || !phase.precision.empty() ||
+            phase.manual_displacement_steps || phase.wait_for_npc ||
+            phase.vehicle_before!=VehicleAction::None)
+            return false;
+        steps+=static_cast<int>(phase.cells.size())-1;
+    }
+    if (steps!=path.step_count) return false;
+    const auto& end = path.walk_phases.back();
+    if (!path.step_count && !end.arrival_interaction) return false;
+    const double deadline = safe_until - .20;
+    const double interaction_margin = end.arrival_interaction ? .25 : 0.;
+    if (!(frame::now() + interaction_margin < deadline)) return false;
+    start(path,nullptr,field::TargetKind::Spot,{},false);
+    if (!g_active) return false;
+    g_crossing_window = CrossingWindow{deadline,path.step_count,interaction_margin};
     return true;
 }
 void input_updated()
