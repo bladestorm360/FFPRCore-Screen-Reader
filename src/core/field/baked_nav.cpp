@@ -1861,7 +1861,8 @@ bool boarding_route(const baked::Submap& sm, const baked::Grids& g, const baked_
             // A shore takeoff can start outside the usual direct flight line.
             // Prove its adjacent landing with a bounded search before the full
             // landing floods. Other flight requests keep their existing budget.
-            if (auto adjacent = ff5_adjacent_landing(foot,ride,g,occupied,takeoff_model ? 3072 : 1024)) {
+            const bool ground_spot = g_route_snapshot && g_route_snapshot->kind == TargetKind::GroundSpot;
+            if (auto adjacent = ff5_adjacent_landing(foot, ride, g, occupied, ground_spot, takeoff_model ? 3072 : 1024)) {
                 leg2=std::move(adjacent->flight);
                 leg3=std::move(adjacent->walk);
                 ride.goals={leg2.cells.back()};

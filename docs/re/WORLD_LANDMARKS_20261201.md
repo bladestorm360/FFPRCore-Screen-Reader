@@ -5,6 +5,17 @@ surface map is ready. They appear in All and Unique Locations. The same
 directions, autowalk and route beacon entry points take a ground target and
 keep native vehicle ownership, landing, walking and story rules in force.
 
+## December 10 landing directly above a landmark
+
+The previous FFV delivery revision `60f2d05` reproduces five failures
+for the Prototype Island centers on the same baked map. The adjacent
+landing shortcut routed an aircraft already above the marker to another
+tile for a final walk. A ground landmark now accepts the current tile
+when the aircraft is directly overhead and all native movement, occupancy
+and landing checks pass. The nearby approach remains available for
+ordinary exits and destinations that require it. The same eight-location
+route check covers the exact landing, walk and Black Chocobo limitation.
+
 ## Browsing and category order
 
 Unique Locations follows Map Exits and precedes Events. The owner's FFV log

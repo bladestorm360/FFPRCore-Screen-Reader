@@ -9,12 +9,25 @@ std::optional<AdjacentLanding> ff5_adjacent_landing(const baked_route::Request& 
                                                    const baked_route::Request& ride,
                                                    const baked::Grids& grid,
                                                    const std::vector<Cell>& occupied,
+                                                   bool ground_spot,
                                                    int max_expansions=1024)
 {
     if (foot.goals.size() != 1 || ride.landing_group <= 0 ||
         baked::wrap_width(*ride.submap) != grid.width || baked::wrap_height(*ride.submap) != grid.height)
         return {};
     const auto target = foot.goals.front();
+    const auto legal_landing = [&](const Cell& at) {
+        return std::find(occupied.begin(), occupied.end(), at) == occupied.end() &&
+            baked_route::transport_layer_open(ride, grid, ride.vehicle_group, at.x, at.y) &&
+            baked::group_lands(ride.landing_group, baked_route::terrain_at(foot, grid, at.x, at.y)) &&
+            baked_route::safe_landing(foot, grid, at);
+    };
+    // While directly above a legal landmark, land there. The nearby
+    // approach below still handles exits that must be entered on foot.
+    if (ground_spot && ride.start == target && legal_landing(target)) {
+        const baked_route::Route at_target{true, {target}};
+        return AdjacentLanding{at_target, at_target};
+    }
     const auto distance_from_aircraft = [&](const Cell& cell) {
         const int dx = std::abs(ride.start.x - cell.x), dy = std::abs(ride.start.y - cell.y);
         return std::min(dx, grid.width - dx) + std::min(dy, grid.height - dy);
@@ -28,11 +41,7 @@ std::optional<AdjacentLanding> ff5_adjacent_landing(const baked_route::Request& 
     const auto count = baked_route::world_predecessors(foot, target, adjacent);
     for (size_t i = 0; i < count; ++i) {
         const auto& landing = adjacent[i];
-        if (distance_from_aircraft(landing) + 1 > direct_limit ||
-            std::find(occupied.begin(), occupied.end(), landing) != occupied.end() ||
-            !baked_route::transport_layer_open(ride, grid, ride.vehicle_group, landing.x, landing.y) ||
-            !baked::group_lands(ride.landing_group, baked_route::terrain_at(foot, grid, landing.x, landing.y)) ||
-            !baked_route::safe_landing(foot, grid, landing)) continue;
+        if (distance_from_aircraft(landing) + 1 > direct_limit || !legal_landing(landing)) continue;
         approach.goals.push_back(landing);
     }
     if (approach.goals.empty()) return {};
