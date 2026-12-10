@@ -69,6 +69,11 @@ battle transformation, visual-only battle actions and post-battle scene
 through restored control after the six-game Storyline audit.
 [Encounter scope](docs/re/VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-castle-exdeath-gilgamesh-scene).
 
+**Queued December 10 FFV Castle Exdeath victory.** Describe the visible
+actions after the castle battle through the first controllable position
+in the merged world, after the six-game Storyline audit.
+[Victory scene scope](docs/re/VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-after-the-castle-exdeath-victory).
+
 **December 7–8 post-Ghido return.** The B5 Passage reaches the dry stairs.
 The route from B4 back to the submarine now accounts for the southwest
 passage resetting the stone. Follow the return guidance to place the

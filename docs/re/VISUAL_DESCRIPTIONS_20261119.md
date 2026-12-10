@@ -139,6 +139,23 @@ or standard attack and status announcements.
 Keep the scene after the six-game Storyline audit and include its
 dialogue in the [speaker sprite audit](#queued-speaker-sprite-coverage).
 
+## Queued December 10 FFV after the Castle Exdeath victory
+
+Review the victory continuation from the return to Castle Exdeath
+through the crystals breaking, the scene change, the party's reaction to
+Castle Tycoon, and the first controllable field position in the merged
+world. Verify what happens to the party and surroundings in each shot.
+Time each missing cue to the visible action's start, including actions
+between dialogue and during scenes without dialogue.
+
+The owner log records Exdeath's defeat at `596173.562`, Lenna's first
+crystal reaction at `596193.546` and the native-ready merged world on map
+19 at `596267.703`. Follow `sc_e_0125_1` from the castle, `sc_e_0125_2`
+on map 591 and `sc_e_0125_3` on map 19. The last continuation sets
+Storyline receipt 125. Keep the description work after the six-game
+Storyline audit. Include these dialogue pages in the
+[speaker sprite audit](#queued-speaker-sprite-coverage).
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing

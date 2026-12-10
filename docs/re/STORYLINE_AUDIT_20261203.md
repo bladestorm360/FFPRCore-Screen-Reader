@@ -611,6 +611,8 @@ The post-Atomos description pass includes every continuation through the
 first controllable sea-floor position and the linked submarine sequence.
 The [Castle Exdeath Gilgamesh encounter](VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-castle-exdeath-gilgamesh-scene)
 also needs coverage from the actions before battle through the return of control.
+The [Castle Exdeath victory continuation](VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-after-the-castle-exdeath-victory)
+needs coverage through the first controllable position in the merged world.
 
 ### Post–Barrier Tower prerequisite correction
 
