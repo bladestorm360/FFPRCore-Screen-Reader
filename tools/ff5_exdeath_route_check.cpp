@@ -43,6 +43,7 @@ struct RouteObservations {
     const Pending* pending = nullptr;
     std::optional<ParkedVehicle> additional_vehicle;
     std::optional<std::pair<int,Cell>> wandering_npc;
+    std::optional<ParkedVehicle> second_vehicle;
 };
 
 Planned route(int map, Cell start, const map_state::Flags& state,
@@ -79,6 +80,7 @@ Planned route(int map, Cell start, const map_state::Flags& state,
     };
     if (parked_on_world1) park({parked_id, 1, *parked_on_world1});
     if (observations.additional_vehicle) park(*observations.additional_vehicle);
+    if (observations.second_vehicle) park(*observations.second_vehicle);
     snapshot.previous_active = std::move(previous);
     for (const auto& original : baked::grids(*snapshot.submap).objects) {
         if (original.type == baked::ObjType::PointIn || original.type == baked::ObjType::GotoMap ||

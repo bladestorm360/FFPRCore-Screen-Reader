@@ -66,7 +66,7 @@ and [the victory scene with Galuf hanging from the ship](VISUAL_DESCRIPTIONS_202
 | --- | --- |
 | I | Main campaign verified offline from the opening through Chaos. Local installation awaits the FF1 game directory. |
 | II | Main campaign verified offline from the opening through the final Emperor and the ending receipt. The FFII game directory is absent. |
-| III | Opening through the Invincible acquisition verified offline. Continue from the cabin toward the Cave of Shadows. |
+| III | Opening through Doga's Grotto and the four Fang statues verified offline. Continue at the Ancients' Maze. |
 | IV | Queued after III. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
 | VI | Queued after IV. |
@@ -434,6 +434,17 @@ selection intact. The replay follows every intervening floor, the cabin
 contact and the scene's transfer to map 143. It passed 194 checks over
 302 production legs with zero unresolved cases or worker-native calls.
 The before and after reports are in `build_check/ff3-unei-return-20261210/`.
+
+From the first controllable pose in the Invincible cabin, Storyline
+now directs the party to the helm. The replay boards the parked
+Invincible, follows the mountain passages to the Cave of Shadows and
+reaches the Fang of Earth. After the award, the lower cave uses its
+actual return stairs and the native world arrival. The replay then
+changes from the Invincible to the retained Nautilus, reaches both
+Doga encounters and the key award, and approaches each of the four
+Fang statues on foot. It passed 211 checks over 343 production legs
+with zero unresolved contacts and zero worker-native calls. This
+checkpoint uses `after-nautilus-observation.txt` in the same evidence folder.
 
 ## Galuf's World submarine return
 

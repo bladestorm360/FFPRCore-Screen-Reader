@@ -22,6 +22,15 @@ struct Arrival {
     bool thief = false;
     std::array<bool,13> unlocked_doors{};
     bool unei_following = false;
+    std::optional<exdeath_routes::ParkedVehicle> spare_craft;
+
+    void park_transport(int id, Cell at)
+    {
+        auto& parked = spare_craft &&
+            baked_nav::journey_vehicle_family(id) == baked_nav::journey_vehicle_family(spare_craft->id)
+            ? spare_craft : ship;
+        parked = exdeath_routes::ParkedVehicle{id,map,at};
+    }
 };
 
 std::optional<int> key_receipt(const baked::Submap& room, const route_progress::InteractionTarget& door)
@@ -58,6 +67,9 @@ map_state::Flags quest_state(const Ff3Receipts& receipts, const baked::Submap& r
     flags.scenario[937] = receipts[66]; // The Amur inn continuation sets ScenarioFlag4 169.
     flags.scenario[942] = receipts[73]; // The crash continuation enables Saronia's next scene state.
     flags.scenario[941] = receipts[75]; // Garuda's aftermath enables the castle engineers.
+    flags.scenario[967] = receipts[85]; // Doga's Manor continuation opens the Grotto.
+    flags.treasure[427] = receipts[84]; // Hecatoncheir's award collects the Fang of Earth.
+    flags.treasure[422] = flags.treasure[423] = receipts[87]; // Both keys from the Doga cave scenes.
     flags.party_mini = mini ? 1 : 0;
     flags.current_map_id = room.first_map_id;
     const auto* record = fixture::records.get(baked::name_of(room));
@@ -108,6 +120,7 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
         observations.pending = &pending;
         if (here.airship) observations.additional_vehicle = exdeath_routes::ParkedVehicle{3, 1, *here.airship};
         if (here.ship) observations.additional_vehicle = here.ship;
+        observations.second_vehicle = here.spare_craft;
         if (here.map == 51 && receipts[34] == 0)
             observations.wandering_npc = std::pair{11, pirate_moved ? Cell{1,33,15} : Cell{1,33,16}};
         if (here.map == 115 && receipts[74] == 0)
@@ -185,19 +198,19 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
             }
             if (part.movement_transportation_id == 3) here.vehicle = 3;
             const auto campaign_craft = [](int id) {
-                return id == 5 || baked_route::enterprise_pair(id) || id == 8 || id == 9 || id == 14;
+                return id == 5 || baked_route::enterprise_pair(id) || id == 8 || id == 9 || id == 10 || id == 14;
             };
             if (part.vehicle_before == route_progress::VehicleAction::WalkOff && campaign_craft(part.transportation_id))
                 here.vehicle = 1;
             const int movement = part.movement_transportation_id;
             if (campaign_craft(movement)) {
                 here.vehicle = movement;
-                if (!part.cells.empty()) here.ship = exdeath_routes::ParkedVehicle{movement,here.map,part.cells.back()};
+                if (!part.cells.empty()) here.park_transport(movement, part.cells.back());
             }
             if (part.vehicle_before == route_progress::VehicleAction::ConfirmLand && campaign_craft(part.transportation_id)) {
                 if (!part.action_cell) return {};
                 here.vehicle = 1;
-                here.ship = exdeath_routes::ParkedVehicle{part.transportation_id,here.map,*part.action_cell};
+                here.park_transport(part.transportation_id, *part.action_cell);
             }
         }
         if (path.next_map_id) {
@@ -240,7 +253,8 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
         if (target.kind == TargetKind::Interact) {
             const auto& actor = phase.arrival_interaction;
             if (!actor || actor->entity_id != target.goal.entity_id || actor->cell != target.goal.cell) return {};
-            auto type = objective.object_type;
+            const bool cabin_helm = here.map == 143 && objective.map != 143 && actor->entity_id == 0;
+            auto type = cabin_helm ? baked::ObjType::Warp : objective.object_type;
             if (type == baked::ObjType::Warp) {
                 const auto& grid = baked::grids(*room);
                 const auto edge = std::find_if(grid.objects.begin(), grid.objects.end(), [&](const auto& object) {
@@ -252,6 +266,15 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
                 type = contact->type;
             }
             if (actor->object_type != static_cast<int>(type)) return {};
+            if (cabin_helm) {
+                if (!here.ship || here.ship->id != 10 || here.ship->map != 4) return {};
+                // sc_ship_0008 takes control at the existing craft location.
+                here.map = 4;
+                here.cell = here.ship->cell;
+                here.vehicle = 10;
+                pending = {};
+                continue;
+            }
         } else if (end != target.goal.cell) {
             return {};
         }
@@ -287,9 +310,55 @@ void audit_unei(Ff3Receipts receipts, Arrival party)
     const bool boarded = scripted_arrival(party,receipts,143,1);
     check(boarded,"the Invincible boarding scene transfers the party to its native cabin");
     if (!boarded) return;
+    check(party.ship && party.ship->id == 9 && party.ship->map == 4,
+          "the surfaced Nautilus remains at its last native berth");
+    party.spare_craft = party.ship;
+    // The continuation parks the Invincible before entering the cabin. The
+    // cabin scene walks the leader to x10 and leaves them on row 19.
+    party.ship = exdeath_routes::ParkedVehicle{10,4,{1,47,59}};
+    party.cell = {0,10,19};
     const auto onward = ff3_stage(receipts,party.map);
     check(onward.objective && static_cast<int>(onward.objective->id) == base+84,
           "the Invincible acquisition selects the Cave of Shadows guardian");
+    if (!onward.objective) return;
+    const auto fang = replay(receipts,party,*onward.objective);
+    check(fang && fang->map == 290,"the first controllable cabin pose reaches the Cave of Shadows guardian");
+    if (!fang || fang->map != 290) return;
+
+    receipts[84] = 1;
+    party = *fang;
+    party.cell = {party.cell.layer,11,25}; // The award moves the leader within the same layer.
+    for (const int receipt : {85,86,87}) {
+        const auto next = ff3_stage(receipts,party.map);
+        check(next.objective && static_cast<int>(next.objective->id) == base+receipt,
+              "the Fang of Earth leads to Doga and Unei in story order");
+        if (!next.objective) return;
+        const auto reached = replay(receipts,party,*next.objective);
+        check(reached.has_value(),"the previous playable state reaches the next Doga cave objective");
+        if (!reached) return;
+        party = *reached;
+        receipts[receipt] = 1;
+        if (receipt == 85) {
+            const bool transferred = scripted_arrival(party,receipts,291,1);
+            check(transferred,"Doga's Manor scene leads to the actual Grotto entrance");
+            if (!transferred) return;
+            party.cell = {party.cell.layer,30,8};
+        }
+    }
+
+    for (const int receipt : {88,89,90,91}) {
+        const auto next = ff3_stage(receipts,party.map);
+        check(next.objective && static_cast<int>(next.objective->id) == base+receipt,
+              "the four Fang statues follow the native receipt order");
+        if (!next.objective) return;
+        const auto reached = replay(receipts,party,*next.objective);
+        check(reached && reached->map == 4 && reached->vehicle == 1,
+              "the party reaches the next statue on foot through the real entrances");
+        if (!reached || reached->map != 4) return;
+        party = *reached;
+        receipts[receipt] = 1;
+        ++party.cell.y; // Each statue scene backs the leader one cell south.
+    }
 }
 
 void audit_magic_circle(Ff3Receipts receipts, Arrival party)

@@ -207,6 +207,15 @@ std::wstring_view selection_label_key(const Stage& selected, bool spoilers)
 std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int origin_map, Ff5RouteContext context)
 {
     auto next = objective;
+    const int ff3_receipt = static_cast<int>(objective.id) - static_cast<int>(Id::Ff3Scenario);
+    if (origin_map == 143 && ((ff3_receipt >= 84 && ff3_receipt <= 105) || ff3_receipt == 351)) {
+        // The helm transfers to the Invincible's actual parked world pose.
+        // Interact here first, then plan from the native flight controller.
+        next.map = 143;
+        next.contacts = {0, -1, -1};
+        next.kind = Kind::Interact;
+        next.object_type = Type::Warp;
+    }
     if (ff5_ronka_ascent(next.id, origin_map)) {
         // The native action is on the aircraft, wherever it was parked.
         // Capture binds this goal to the actual model, with no fixed tile.

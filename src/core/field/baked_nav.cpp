@@ -5341,6 +5341,28 @@ bool plan_ff3_time_temple_exit(RouteSnapshot& snapshot, PathInfo& path)
     }
 }
 
+bool plan_ff3_shadows_return(RouteSnapshot& snapshot, PathInfo& path)
+{
+    const auto& goal = snapshot.goal;
+    if (!game::is(game::Id::FF3) || !goal.storyline || goal.map_id != 131 || goal.entity_id != 9 ||
+        snapshot.map_id < 280 || snapshot.map_id > 286 || snapshot.state.scenario_value(84) != 1) return false;
+    // Recheck each physical return stair before planning from the parked
+    // Invincible. The chest-only branch on map 284 has its own return.
+    constexpr int back_stairs[] = {1, 1, 2355, 2, -1, 1, 3};
+    const int stair = back_stairs[snapshot.map_id - 280];
+    if (stair < 0) return false;
+    const auto& objects = baked::grids(*snapshot.submap).objects;
+    const auto exit = std::find_if(objects.begin(), objects.end(), [stair](const auto& object) {
+        return object.type == baked::ObjType::GotoMap && object.entity_id() == stair;
+    });
+    if (exit == objects.end()) return false;
+    const auto* destination = baked::submap_by_map_id(exit->a);
+    const auto* entry = destination ? point_in(*destination, exit->b, snapshot.state) : nullptr;
+    if (!entry) return false;
+    const Cell arrival{destination->world ? 1 : entry->layer, entry->tx, entry->ty};
+    return native_passages::plan_transfer(snapshot, path, {exit->a, arrival, stair});
+}
+
 void annotate_selected_interaction(const RouteSnapshot& snapshot, PathInfo& path)
 {
     const auto& goal = snapshot.goal;
@@ -5596,6 +5618,7 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     }
     else if (!plan_ff3_wrecked_ship_exit(snapshot, result.path) &&
              !plan_ff3_time_temple_exit(snapshot, result.path) &&
+             !plan_ff3_shadows_return(snapshot, result.path) &&
              !plan_forest_chest(snapshot, result.path) &&
              !plan_pyramid_sixth_floor_chest(snapshot, result.path) &&
              !plan_pyramid_timed_floor(snapshot, result.path) &&
