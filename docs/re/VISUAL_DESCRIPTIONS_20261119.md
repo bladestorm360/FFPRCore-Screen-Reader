@@ -274,6 +274,23 @@ The award and dialogue timestamps locate the scene for review. Queue the
 entire pass after the six-game Storyline audit and include its dialogue in
 the [speaker sprite audit](#queued-speaker-sprite-coverage).
 
+## Queued December 10 FFV return to the Guardian Tree for Lenna
+
+After taking the first tablet, the party returns through the Guardian Tree
+to reach the land on its east side. Review the separate scene that begins
+at actor 18 on map 409. The owner log records reaching that contact at
+`608909.578`, the first wind drake line at `608913.828`, and Lenna's arrival
+at `608926.328`. Use `sc_e_0138` and its five continuations to follow the
+world-map and library cutaways, the return to the tree, the Melusine battle,
+and Lenna rejoining. Finish at the first controllable world-map position at
+PointIn 16 after `sc_e_0138_5`.
+
+Describe the drake and Lenna's visible actions, the party's reactions and
+the visible events during the cutaways. Include any missing actions in the
+encounter introduction and aftermath. Cue each description at the start of
+its animation or effect. Keep the scene after the six-game Storyline audit
+and include this dialogue in the [speaker sprite audit](#queued-speaker-sprite-coverage).
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing
