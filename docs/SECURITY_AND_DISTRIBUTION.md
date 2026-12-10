@@ -1,5 +1,20 @@
 # Build and distribution security
 
+## December 10 FFV Pyramid quicksave timing
+
+Source `41cceba645a16474e443b1b00c47e04e26b94e2f` produced DLL SHA-256
+`f40acf9967cc41cb3ac48a383577b13a4b11c53fb053a08eeff13d82e313fc0e`.
+The focused build verified 79 embedded resources. The 207 owner cases,
+182 Pyramid route assertions, native state, Castle Exdeath and Autowalk
+checks all passed. The isolated smoke test resolved 47 exports.
+
+Defender definitions `1.465.30.0` found no threats in 22 staged files.
+Their hashes were unchanged. The exclusion query returned access denied
+and no signing certificates were available. The canonical installer
+updated FFV at 04:43 Pacific time. All 22 installed files and 27
+protected states matched their verification records. The build, scan
+and install receipts are under `build_check/ffv-pyramid-quickload-20261210`.
+
 ## December 10 FFV timed Pyramid floor
 
 Source `2f519f38dde1cd9bb55b4961a5bfa3e3639540d7` produced DLL SHA-256
