@@ -14,19 +14,20 @@ NautilusJourney submersible_world_journey(const MapGoal& goal, SubmersibleMaps p
     NautilusJourney result;
     if(!g_route_snapshot)return result;
     const int origin_map=g_route_snapshot->map_id;
+    const auto current=planning_vehicle();
+    const bool flying_to_seabed=ff5&&origin_map==19&&goal.map_id==29&&current.valid&&current.id==19;
     if(!pair.surface||
-       (!g_route_snapshot->vehicle_shortcuts&&!(ff5&&g_route_snapshot->vehicle.valid&&
-           (g_route_snapshot->vehicle.id==pair.sailing||g_route_snapshot->vehicle.id==pair.submerged)))||
+       (!g_route_snapshot->vehicle_shortcuts&&!flying_to_seabed&&
+        !(ff5&&current.valid&&(current.id==pair.sailing||current.id==pair.submerged)))||
        (goal.map_id!=pair.seabed&&goal.map_id!=pair.surface)||
        (origin_map!=pair.seabed&&origin_map!=pair.surface))return result;
     const auto* surface=baked::submap_by_map_id(pair.surface);
     const auto* water=baked::submap_by_map_id(pair.seabed);
     if(!surface||!water||!surface->world||!water->world||surface->width!=256||surface->height!=256||
        water->width!=surface->width||water->height!=surface->height)return result;
-    const auto current=planning_vehicle();
-    const bool flying_to_dive = ff5 && origin_map==pair.surface && goal.map_id==pair.seabed &&
-        pair.surface==19 && current.valid && current.id==19;
-    const bool flying = flying_to_dive || use_ff5_flight;
+    const bool merged_dive = ff5 && origin_map==19 && goal.map_id==pair.seabed &&
+        g_route_snapshot->state.scenario_value(146)==1;
+    bool flying_to_dive = flying_to_seabed;
     Cell origin=cell_of(*g_route_snapshot->submap,snapshot_position(),1);
     std::vector<Phase> prefix;
     if(origin_map==pair.seabed) {
@@ -35,7 +36,9 @@ NautilusJourney submersible_world_journey(const MapGoal& goal, SubmersibleMaps p
         // A real captured upgraded Nautilus must be reachable first, possibly
         // through another captured craft. Never infer its unlock or position.
         const auto candidates=journey_vehicles();
-        const auto ship=std::find_if(candidates.begin(),candidates.end(),[&](const auto& v){return v.transportation_id==pair.sailing;});
+        const auto ship=std::find_if(candidates.begin(),candidates.end(),[&](const auto& v) {
+            return v.transportation_id==pair.sailing || (merged_dive && v.transportation_id==19);
+        });
         if(ship==candidates.end())return result;
         const auto at=cell_of(*surface,ship->pos,1);
         auto request=walk_request(*surface,origin);world_mode(request);
@@ -44,23 +47,62 @@ NautilusJourney submersible_world_journey(const MapGoal& goal, SubmersibleMaps p
         request.live_hazards=request.live_traps=true;request.hazards=live.triggers;request.traps=live.traps;
         request.goals_open=false;request.terminal_goal=true;
         if (ff5) {
-            if(request.vehicle_group>0)return result;
             const auto& grid=baked::grids(*surface);
-            const auto* model=baked::transport(pair.sailing);
+            const auto* model=baked::transport(ship->transportation_id);
             if(!model)return result;
-            const auto approach=vehicle_board_approach(request,grid,*model,at);
-            if(!approach.found||approach.cells.empty()||!boarding_approach::allowed(request,*model,approach.cells.back(),at))return result;
-            Phase walk;walk.cells=approach.cells;walk.movement_transportation_id=0;
-            Phase board;board.cells={walk.cells.back(),at};board.transportation_id=board.movement_transportation_id=pair.sailing;
-            board.vehicle_before=route_progress::VehicleAction::WalkOn;
-            describe_boarding(board,grid,walk.cells.back(),at,planning_vehicle_name(model->id,model->type,baked::str(model->message)));
-            prefix={std::move(walk),std::move(board)};
+            auto foot=request;
+            foot.vehicle_group=foot.vehicle_type=foot.landing_group=foot.transportation_id=0;
+            const auto approach=vehicle_board_approach(foot,grid,*model,at);
+            if(request.vehicle_group>0) {
+                if(!merged_dive || current.id!=kFf5BlackChocobo)return result;
+                // Dismount at a legal forest cell with a walking approach
+                // to the observed airship. The bird itself cannot dive.
+                if(approach.found && !approach.cells.empty() && origin!=at &&
+                   baked::group_lands(request.landing_group,baked_route::terrain_at(request,grid,origin.x,origin.y)) &&
+                   baked_route::safe_landing(foot,grid,origin)) {
+                    Phase dismount;
+                    dismount.cells=approach.cells;
+                    dismount.transportation_id=current.id;
+                    dismount.action_cell=origin;
+                    dismount.vehicle_before=route_progress::VehicleAction::ConfirmLand;
+                    dismount.action_before=T(L"dismount");
+                    prefix.push_back(std::move(dismount));
+                } else {
+                    std::vector<Cell> contacts;
+                    constexpr int sides[][2]={{0,-1},{1,0},{0,1},{-1,0}};
+                    for(const auto& side:sides) {
+                        const Cell candidate{at.layer,(at.x+side[0]+grid.width)%grid.width,
+                                             (at.y+side[1]+grid.height)%grid.height};
+                        if(boarding_approach::allowed(foot,*model,candidate,at) &&
+                           !baked_route::terminal_transition(foot,grid,candidate))contacts.push_back(candidate);
+                    }
+                    if(contacts.empty()||!boarding_route(*surface,grid,request,contacts,prefix)||prefix.empty())return result;
+                }
+            } else {
+                if(!approach.found||approach.cells.empty())return result;
+                Phase walk;walk.cells=approach.cells;walk.movement_transportation_id=0;
+                prefix.push_back(std::move(walk));
+            }
+            if(prefix.back().cells.empty())return result;
+            const auto stance=prefix.back().cells.back();
+            flying_to_dive=model->id==19;
+            if(stance==at) {
+                if(!flying_to_dive||!boarding_approach::center_allowed(foot,grid,at))return result;
+            } else if(!boarding_approach::allowed(foot,*model,stance,at))return result;
+            Phase board;
+            board.cells=flying_to_dive?std::vector{at}:std::vector{stance,at};
+            board.transportation_id=board.movement_transportation_id=model->id;
+            board.vehicle_before=flying_to_dive?route_progress::VehicleAction::ConfirmBoard:
+                route_progress::VehicleAction::WalkOn;
+            describe_boarding(board,grid,stance,at,planning_vehicle_name(model->id,model->type,baked::str(model->message)));
+            prefix.push_back(std::move(board));
         } else {
             const air_transitions::Rule upgraded{4,0,0,L"",1u<<9};
             if(!vehicle_journey_route(*surface,baked::grids(*surface),request,{at},prefix,&upgraded))return result;
         }
         origin=at;
     }
+    const bool flying = flying_to_dive || use_ff5_flight;
     if(!baked::in_bounds(baked::grids(*surface),origin.x,origin.y))return result;
     std::array<baked_route::Request,2> modes;
     const baked::Submap* maps[2]={surface,water};

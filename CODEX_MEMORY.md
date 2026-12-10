@@ -1268,6 +1268,12 @@ physical identities reviewed. 156 FFV discovery leads remain. Combined build,
 installation and gameplay are pending.
 [Routing evidence](docs/re/FF5_ISTORY_FALLS_20261105.md).
 
+**December 10 Istory Falls approach.** The Merged World dungeon entrance
+is on the foot path from the underwater Cave Submarine. Route the selected
+exit through the upgraded airship's dive and both cave rooms. The nearby
+surface event used to produce an erroneous direct B6 exit. See the
+[route, log anchors, and verification](docs/re/FF5_ISTORY_FALLS_20261105.md#december-10-merged-world-approach).
+
 **November 5 Castle Exdeath source, focused checks and documentation Closed.**
 The guide uses the actual stopped layout, safe retries, north reset, bridge
 collapse and restoration, and native lower-floor returns. One exact missing

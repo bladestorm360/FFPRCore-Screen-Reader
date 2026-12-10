@@ -1,5 +1,50 @@
 # Istory Falls routing — verified
 
+## December 10 merged-world approach
+
+The entrance to Istory Falls is reached through the Seabed Cave. With the
+upgraded airship, land on open sea and dive. On the underwater map, use the
+exit named Cave Submarine. Inside the cave, head for the door leading into
+the next chamber and follow its exit to the surface. From there, walk to
+the Istory Falls entrance.
+
+The owner log records failed requests for the Falls from the upgraded
+airship at `631188.203` and from the Black Chocobo at `631284.984`. The
+Black Chocobo also failed to reach the actual seabed exit at `631280.187`.
+The earlier Storyline replay approached Istory from the submerged Trench
+route. It missed the player's direct selection from the surface. The old
+surface route attempted a landing and walk to the destination.
+The nearby listing for Istory Falls B6 had been derived from a different
+event. Its native script transfers to the Rift. The map reader discards
+only that false B6 arc.
+
+The decoded native route starts with a legal dive near the underwater
+entrance at (57,65). It enters the cave at map 620, proceeds into map 475,
+and returns to the surface at the isolated landing (66,49). The final leg
+walks to the surface entrance at (56,44). The route keeps the original
+Istory Falls selection throughout. From a Black Chocobo, the planner
+requires a legal forest dismount and walk to the observed upgraded airship
+before planning the dive.
+
+The approach reuses the copied-state submarine planner and ordinary
+native entrances. It adds no setting, native input command, or owner
+thread polling. The route stops for the native landing and dive commands
+and resumes from the observed seabed arrival.
+
+The focused production replay passed 55 requests with zero failures.
+It starts at the logged flying-airship and Black Chocobo positions, and
+also tests the upgraded airship already sailing. The Black Chocobo case
+uses a legal nearby parked airship because the log does not give its
+parked location. It checks the dismount and board phases before the dive.
+The replay verifies that the selected entrance persists through the
+dive and both cave rooms, and that the scanner omits the false B6 exit.
+The focused run measured 865 ms total and 119 ms peak worker planning
+time over all 55 requests. It did not measure game-frame or speech
+latency. Gameplay confirmation remains open.
+
+Focused verification: run `build.bat --check ff5_submarine_journey_check`
+and inspect `build_check/ff5_submarine_journey_report.txt`.
+
 The main route remains ordinary navigation. The lower spike room has three
 independent controls. The third alone opens the two drops to the final cavern.
 The replay from all three actual entry points reaches that control in every

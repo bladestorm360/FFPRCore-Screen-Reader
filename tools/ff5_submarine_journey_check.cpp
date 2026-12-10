@@ -42,15 +42,21 @@ MapGoal exit_at(int map, Cell at)
 }
 
 bool replay(Pose pose, const MapGoal& goal, int stage, int expected_switches, const char* label,
-            std::optional<Cell> entrance = {})
+            std::optional<Cell> entrance = {}, std::optional<Pose> parked = {})
 {
     const int surface=pose.map==12||pose.map==18?12:19, seabed=surface==12?18:29;
     const int sailing=surface==12?8:18, submerged=surface==12?8:13;
     Pending pending;
     int switches=0;
+    std::vector<int> transitions;
+    const bool istory = goal.map_id == 19 && goal.entity_id == 35;
     for(int leg=0;leg<12&&switches<=expected_switches;++leg) {
         auto view=snapshot(pose,stage);
         view.goal=goal; view.kind=TargetKind::Transition; view.pending=pending;
+        if(parked&&pose.map==parked->map) {
+            const auto* vehicle=baked::transport(parked->model);
+            view.vehicles.push_back({nullptr,vehicle->type,vehicle->id,{},world_of_cell(*view.submap,parked->at)});
+        }
         const auto began=std::chrono::steady_clock::now();
         ++requests; const auto plan=plan_snapshot(view);
         const auto ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-began).count();
@@ -58,17 +64,32 @@ bool replay(Pose pose, const MapGoal& goal, int stage, int expected_switches, co
         std::printf("%s: map%d model%d (%d,%d) -> %d, %d steps, %ls\n",label,
             pose.map,pose.model,pose.at.x,pose.at.y,plan.path.next_map_id,plan.path.step_count,plan.path.reason.c_str());
         if(!plan.path.success||plan.path.walk_phases.empty())return false;
+        if(pose.model==5&&parked) {
+            const auto& phases=plan.path.walk_phases;
+            const auto dismount=std::find_if(phases.begin(),phases.end(),[](const auto& phase) {
+                return phase.vehicle_before==route_progress::VehicleAction::ConfirmLand && phase.transportation_id==5;
+            });
+            if(dismount==phases.end()||std::none_of(std::next(dismount),phases.end(),[&](const auto& phase) {
+                return phase.transportation_id==parked->model && phase.action_cell &&
+                    (phase.vehicle_before==route_progress::VehicleAction::ConfirmBoard ||
+                     phase.vehicle_before==route_progress::VehicleAction::WalkOn) &&
+                    !phase.cells.empty() && phase.cells.back()==parked->at;
+            }))return false;
+        }
         const auto& last=plan.path.walk_phases.back();
         if(last.cells.empty())return false;
         if(!plan.path.next_map_id) {
             if(pose.map==19&&pose.model==18&&last.manual_after&&last.action_after==L"take off") {
                 pose.model=19;pose.at=last.cells.back();continue;
             }
-            return switches==expected_switches&&pose.map==goal.map_id&&last.cells.back()==entrance.value_or(goal.cell);
+            return switches==expected_switches&&pose.map==goal.map_id&&last.cells.back()==entrance.value_or(goal.cell)&&
+                (!istory||transitions==std::vector{29,620,475,19});
         }
         auto next=plan.pending.incoming_transition;
         const int destination=pose.map==surface?seabed:surface;
-        if(switches==expected_switches&&plan.path.next_map_id!=destination&&!plan.path.required_trap) {
+        transitions.push_back(plan.path.next_map_id);
+        if(switches==expected_switches&&
+           ((pose.map!=surface&&pose.map!=seabed)||plan.path.next_map_id!=destination)&&!plan.path.required_trap) {
             // Some surface coasts lead through an ordinary cave. Follow
             // the real entrance/exit receipts, dismounting at the first door.
             if(!next) {
@@ -158,6 +179,23 @@ int main()
         for(const Cell at:{Cell{1,88,89},Cell{1,57,65},Cell{1,232,167},Cell{1,196,87}})
             check(replay(merged,exit_at(29,at),150,1,"Merged underwater exit"),"each merged seabed entrance is reachable from the sailing craft");
         check(replay({19,19,{1,232,168}},exit_at(29,{1,232,167}),150,1,"Flying airship to Trench"),"upgraded FFV aircraft lands before diving");
+        const auto falls=exit_at(19,{1,56,44});
+        check(falls.entity_id==35&&replay({19,19,{1,206,200}},falls,150,1,"Istory from Catapult"),
+              "the actual Istory destination holds through the dive, two cave maps, and the final walk");
+        check(replay(merged,falls,150,1,"Istory from sailing Airship"),
+              "the sailing Airship retains the Falls marker through the native dive");
+        const Pose parked_airship{19,19,{1,210,208}};
+        const auto& surface_grid = baked::grids(*baked::submap_by_map_id(19));
+        check(baked::group_lands(baked::transport(19)->landing_group,
+                                 baked::attribute(surface_grid,parked_airship.at.x,parked_airship.at.y)),
+              "the observed-airship fixture uses a legal airship parking tile");
+        check(replay({19,5,{1,210,209}},falls,150,1,"Istory from Black Chocobo",{},parked_airship),
+              "Istory from the Black Chocobo uses a legal dismount and boards the observed airship");
+        check(replay({19,5,{1,210,209}},exit_at(29,{1,57,65}),150,1,"Seabed cave from Black Chocobo",{},
+                     parked_airship),
+              "the actual seabed entrance is selectable from the bird with the upgraded airship nearby");
+        check(exit_at(19,{1,54,42}).entity_id<0,
+              "the merged-world Rift scene is not an exit to Istory B6");
         check(replay(merged_seabed,exit_at(19,{1,23,114}),150,1,"merged seabed to Moore"),"merged submarine surfaces as the sailing craft");
         auto foot=snapshot({12,1,{1,34,116}},118);
         foot.goal=exit_at(18,{1,112,101}); foot.kind=TargetKind::Transition;

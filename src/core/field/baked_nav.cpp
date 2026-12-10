@@ -4679,6 +4679,7 @@ namespace {
 #include "world_map_journey.inl"
 #include "world_air_journey.inl"
 #include "underwater_interior_journey.inl"
+NautilusJourney ff5_istory_approach(const MapGoal& goal, const SubmersibleMaps& pair);
 bool try_world_journey(const MapGoal& goal,TargetKind kind,const std::wstring& name,PathInfo& out) {
     if(!g_route_snapshot)return false;
     const auto* here=g_route_snapshot->submap;const auto* there=baked::submap_by_map_id(goal.map_id);
@@ -4690,8 +4691,10 @@ bool try_world_journey(const MapGoal& goal,TargetKind kind,const std::wstring& n
     auto target=goal;
     if(ff5&&there->world&&target.cells.empty())target.cells=goals_for(*there,target.cell,kind).cells;
     if(ff5&&there->world&&target.cells.empty())return false;
-    const auto journey=there->world?(ff5?ff5_submersible_world_journey(target,pair):world_map_journey(target)):
-        underwater_interior_journey(target,kind);
+    auto journey=ff5 ? ff5_istory_approach(goal,pair) : NautilusJourney{};
+    if(!journey.found)
+        journey=there->world?(ff5?ff5_submersible_world_journey(target,pair):world_map_journey(target)):
+            underwater_interior_journey(target,kind);
     if(!journey.found)return false;
     const int map_id=planning_map_id();out=PathInfo{};
     set_active(map_id,goal.cell,goal.map_id,journey.phases,journey.next_map);
@@ -5299,6 +5302,7 @@ struct SnapshotScope {
     }
     ~SnapshotScope() { g_route_snapshot = old; g_active = active; g_pending = pending; }
 };
+#include "ff5_istory_approach.inl"
 #include "blackjack_journey.inl"
 struct Planned {
     std::optional<DefenseContext> defense;
