@@ -161,6 +161,13 @@ Stage ff3_stage(const Ff3Receipts& scenario, int origin_map)
             return {ff3_contact(224, L"Examine the hidden switch", 162, 7, Type::Entity).target};
         if (step.receipt == 33 && scenario[32] == 1)
             return {interact(Id::Ff3EyeRecovery, L"Take the Nepto Eye", 173, 5, Type::Entity)};
+        // The last voice event precedes the ordinary wall switch. The
+        // fifth-floor stairs do not lead onward while that wall is closed.
+        if (step.receipt == 43 && (origin_map < 180 || origin_map > 184)) {
+            if (!scenario[225]) return {};
+            if (scenario[225] == 0)
+                return {ff3_contact(225, L"Examine the hidden switch", 179, 7, Type::Entity).target};
+        }
         if (step.receipt == 79 && origin_map > 0 && (origin_map < 242 || origin_map > 252))
             return {kTempleEntrance};
         return {step.target, ff3_hint(step.receipt, origin_map)};

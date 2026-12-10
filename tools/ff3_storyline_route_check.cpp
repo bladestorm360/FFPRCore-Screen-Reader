@@ -17,6 +17,7 @@ struct Arrival {
     int vehicle = 1;
     std::optional<Cell> airship;
     bool mini = false;
+    std::optional<Cell> ship;
 };
 
 map_state::Flags quest_state(const Ff3Receipts& receipts, const baked::Submap& room, bool mini)
@@ -55,6 +56,7 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
         const auto state = quest_state(receipts, *room, here.mini);
         exdeath_routes::RouteObservations observations{automatic};
         if (here.airship) observations.additional_vehicle = exdeath_routes::ParkedVehicle{3, 1, *here.airship};
+        if (here.ship) observations.additional_vehicle = exdeath_routes::ParkedVehicle{5, 1, *here.ship};
         if (here.map == 51 && receipts[34] == 0)
             observations.wandering_npc = std::pair{11, pirate_moved ? Cell{1,33,15} : Cell{1,33,16}};
         const auto planned = exdeath_routes::route(here.map, here.cell, state, target.goal, target.kind,
@@ -94,6 +96,12 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
                 here.vehicle = 1;
             }
             if (part.movement_transportation_id == 3) here.vehicle = 3;
+            if (part.vehicle_before == route_progress::VehicleAction::WalkOff && part.transportation_id == 5)
+                here.vehicle = 1;
+            if (part.movement_transportation_id == 5) {
+                here.vehicle = 5;
+                if (!part.cells.empty()) here.ship = part.cells.back();
+            }
         }
         if (path.next_map_id) {
             const auto& crossing = planned.pending.incoming_transition;
@@ -126,6 +134,53 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
         return here;
     }
     return {};
+}
+
+void audit_owen(Ff3Receipts receipts, Arrival party)
+{
+    using exdeath_routes::check;
+    const int base = static_cast<int>(ObjectiveId::Ff3Scenario);
+    party.mini = false;
+    // The Tozus patient places the Enterprise at this berth. All previous
+    // verified travel was on foot, so the ship is still there.
+    party.ship = Cell{1,81,79};
+    for (const int receipt : {38,39,40,41,42,225,43,44}) {
+        const auto stage = ff3_stage(receipts, party.map);
+        const bool selected = stage.objective && static_cast<int>(stage.objective->id) == base + receipt;
+        check(selected, "the next Tower of Owen objective follows the prior native receipt");
+        if (!selected) return;
+        if (receipt == 225) {
+            const auto beyond_wall = ff3_stage(receipts,180).objective;
+            check(beyond_wall && static_cast<int>(beyond_wall->id) == base + 43,
+                  "a native arrival beyond the hidden wall can still go straight to Medusa");
+            if (!beyond_wall) return;
+            check(!replay(receipts,party,*beyond_wall), "the old Medusa route fails with the wall closed");
+        }
+        const auto reached = replay(receipts, party, *stage.objective);
+        check(reached.has_value(), "the actual prior arrival connects to the Gulgan or Tower objective");
+        if (!reached) return;
+        party = *reached;
+        receipts[receipt] = 1;
+        if (receipt == 39) {
+            // Casting Toad makes the crossing available. The waterway
+            // transfers to 175, PointIn 1, even on return visits.
+            const auto* room = baked::submap_by_map_id(175);
+            map_state::Resolver state(quest_state(receipts,*room,false),fixture::records);
+            const auto* arrival = baked_nav::point_in(*room,1,state);
+            check(arrival != nullptr, "the Frog waterway lands at the native Tower entrance");
+            if (!arrival) return;
+            party.map = 175;
+            party.cell = {arrival->layer,arrival->tx,arrival->ty};
+        }
+        if (receipt == 42) --party.cell.y; // The fifth-floor scene leaves the leader one tile north.
+        if (receipt == 44) {
+            party.map = 1;
+            party.cell = {1,64,32}; // The engine scene's world return, PointIn 22.
+        }
+    }
+    const auto onward = ff3_stage(receipts,party.map);
+    check(onward.objective && static_cast<int>(onward.objective->id) == base + 46,
+          "Owen's world return advances to the Underground Lake");
 }
 
 void audit_dragon_and_nepto(Ff3Receipts receipts, Arrival party)
@@ -194,6 +249,8 @@ void audit_dragon_and_nepto(Ff3Receipts receipts, Arrival party)
     const auto onward = ff3_stage(receipts, party.map);
     check(onward.objective && static_cast<int>(onward.objective->id) == base + 38,
           "the statue's native reward retires the Nepto chapter and selects the Gulgan");
+    if (onward.objective && static_cast<int>(onward.objective->id) == base + 38)
+        audit_owen(receipts,party);
 }
 
 void audit_opening()

@@ -66,7 +66,7 @@ and [the victory scene with Galuf hanging from the ship](VISUAL_DESCRIPTIONS_202
 | --- | --- |
 | I | Main campaign verified offline from the opening through Chaos. Local installation awaits the FF1 game directory. |
 | II | Main campaign verified offline from the opening through the final Emperor and the ending receipt. The FFII game directory is absent. |
-| III | Opening through Nepto verified offline. Resume at the statue's native aftermath and the route to the Gulgan. |
+| III | Opening through the Tower of Owen verified offline. Resume at the Tower's world return and the Underground Lake. |
 | IV | Queued after III. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
 | VI | Queued after IV. |
@@ -312,6 +312,17 @@ selects the Gulgan after the statue's receipt. There were 61 checks,
 96 production legs, zero unresolved contacts and zero worker-native
 calls. Resume from the statue aftermath at the Gulgan and Tower of
 Owen. No local FFIII game directory was available.
+
+The Tower replay boards the Enterprise at its native berth after
+Nepto, lands on the approach to the Gulgan, and goes through the Frog
+waterway. After the last voice scene, the former Medusa objective
+failed from Ground (17,7) on 179. Storyline now selects the hidden
+switch, actor 7 at Ground (12,6), while receipt 225 is clear. From
+the real interaction stance it takes the opened stair and reaches
+Medusa. A party beyond the wall can continue to Medusa directly.
+The subsequent flame interaction returns the party to world map 1,
+PointIn 22. The cumulative replay passed 81 checks over 120 production
+legs with zero unresolved contacts and zero worker-native calls.
 
 ## Galuf's World submarine return
 
