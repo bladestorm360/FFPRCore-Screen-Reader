@@ -1,5 +1,15 @@
 # Boss animation speech in FFIV, FFV and FFVI
 
+## Queued December 10 FFV Castle Exdeath Gilgamesh
+
+The owner reports missing battle animation and transformation descriptions.
+The prior audit identified the native morph line. Replay the encounter
+to identify the visible form change and any other actions whose visuals
+carry information beyond the game's normal battle announcements. Time
+each needed cue from its verified animation onset. This belongs to the
+[Castle Exdeath Gilgamesh scene](VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-castle-exdeath-gilgamesh-scene)
+after the six-game Storyline audit.
+
 ## Queued December 7 FFV Metamorph transformations
 
 In Ghido's Cave, the owner reported an undescribed Metamorph animation.

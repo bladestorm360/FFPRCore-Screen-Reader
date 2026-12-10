@@ -130,6 +130,12 @@ verify the actions around the battle and through the aftermath.
 
 Narrate each missing visible action at its animation start, including
 Gilgamesh’s actions and the party’s reactions between or after lines.
+Replay the battle as part of the same scene. Capture the onset of the
+transformation, what visibly changes about Gilgamesh, and any other
+actions conveyed only by animation. The native transformation line
+`E0124_00_403_b_06_04` announces the morph. Preserve its dialogue and
+describe the visual information around it without repeating the line
+or standard attack and status announcements.
 Keep the scene after the six-game Storyline audit and include its
 dialogue in the [speaker sprite audit](#queued-speaker-sprite-coverage).
 
