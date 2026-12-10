@@ -66,8 +66,8 @@ and [the victory scene with Galuf hanging from the ship](VISUAL_DESCRIPTIONS_202
 | --- | --- |
 | I | Main campaign verified offline from the opening through Chaos. Local installation awaits the FF1 game directory. |
 | II | Main campaign verified offline from the opening through the final Emperor and the ending receipt. The FFII game directory is absent. |
-| III | Opening through Doga's Grotto and the four Fang statues verified offline. Continue at the Ancients' Maze. |
-| IV | Queued after III. |
+| III | Main campaign verified offline from the opening through the Cloud of Darkness and ending receipt. The FFIII game directory is absent. |
+| IV | Replay of the opening and first road to Mist is in progress. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
 | VI | Queued after IV. |
 
@@ -445,6 +445,15 @@ Doga encounters and the key award, and approaches each of the four
 Fang statues on foot. It passed 211 checks over 343 production legs
 with zero unresolved contacts and zero worker-native calls. This
 checkpoint uses `after-nautilus-observation.txt` in the same evidence folder.
+
+The finale replay follows the native Ancients' Maze doors, Titan and the
+Earth Crystal, then the Syrcus Key door and Crystal Tower mirror scene.
+It resumes at the first playable Xande approach and follows the World of
+Darkness branches through each guardian and Warrior of Dark. The final
+contact reaches the Cloud of Darkness. Only the ending receipt closes
+Storyline. The full FFIII replay passed 240 checks over 391 production
+legs with zero unresolved contacts or worker-native calls. The record is
+`finale-report.txt` in the same evidence folder.
 
 ## Galuf's World submarine return
 

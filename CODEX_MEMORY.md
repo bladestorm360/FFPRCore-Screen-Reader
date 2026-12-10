@@ -17,8 +17,9 @@ Both installed games use [quiet vehicle readiness during Autowalk](docs/re/AUTOW
 The focused checks, smoke test and exact payload scan passed. The installed
 file hashes, settings and saves were verified. The
 [Island Shrine animation descriptions](docs/re/VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-island-shrine-entrance)
-remain queued after the six-game Storyline audit. The FFIII replay resumes
-from the Temple of Time return and Unei's two separate conversations.
+remain queued after the six-game Storyline audit. The FFIII campaign
+replay passed through the ending. The audit continues with FFIV.
+[Current audit progress](docs/re/STORYLINE_AUDIT_20261203.md#storyline-audit-scope-and-progress).
 
 **December 10 FFV installed while the game was closed.**
 The airship movement check uses the flight planner's rules over ground

@@ -68,6 +68,7 @@ map_state::Flags quest_state(const Ff3Receipts& receipts, const baked::Submap& r
     flags.scenario[942] = receipts[73]; // The crash continuation enables Saronia's next scene state.
     flags.scenario[941] = receipts[75]; // Garuda's aftermath enables the castle engineers.
     flags.scenario[967] = receipts[85]; // Doga's Manor continuation opens the Grotto.
+    flags.scenario[970] = receipts[96]; // The World of Darkness continuation enables its routes.
     flags.treasure[427] = receipts[84]; // Hecatoncheir's award collects the Fang of Earth.
     flags.treasure[422] = flags.treasure[423] = receipts[87]; // Both keys from the Doga cave scenes.
     flags.party_mini = mini ? 1 : 0;
@@ -284,6 +285,49 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
     return {};
 }
 
+void audit_crystal_tower(Ff3Receipts receipts, Arrival party)
+{
+    using exdeath_routes::check;
+    const int base = static_cast<int>(ObjectiveId::Ff3Scenario);
+    for (const int receipt : {92,93,94,351,96,97,98,99,100,101,102,103,104,105}) {
+        const auto stage = ff3_stage(receipts,party.map);
+        const bool selected = stage.objective && static_cast<int>(stage.objective->id) == base + receipt;
+        check(selected,"the Earth Crystal, tower and darkness objectives follow their native receipts");
+        if (!selected) return;
+        const auto reached = replay(receipts,party,*stage.objective);
+        check(reached && reached->map == stage.objective->map,
+              "the previous ready field state reaches the next finale contact");
+        if (!reached || reached->map != stage.objective->map) return;
+        party = *reached;
+        receipts[receipt] = 1;
+        switch (receipt) {
+        case 92:
+            party.cell = {party.cell.layer,10,14}; // Titan victory places the leader south of the Crystal.
+            break;
+        case 351:
+            if (!scripted_arrival(party,receipts,314,1)) {
+                check(false,"the mirror sequence reaches the top floor's native entry");
+                return;
+            }
+            party.cell = {party.cell.layer,16,30}; // Last mirror continuation, before player control.
+            break;
+        case 96:
+            if (!scripted_arrival(party,receipts,325,1)) {
+                check(false,"Xande's aftermath reaches the actual World of Darkness arrival");
+                return;
+            }
+            party.cell = {party.cell.layer,20,17};
+            break;
+        case 97: case 99: case 101: case 103:
+            party.cell = {party.cell.layer,9,14}; // Each guardian scene moves the leader one tile north.
+            break;
+        default:
+            break;
+        }
+    }
+    check(ff3_stage(receipts,341).complete,"the ending receipt completes the audited FFIII campaign");
+}
+
 void audit_unei(Ff3Receipts receipts, Arrival party)
 {
     using exdeath_routes::check;
@@ -359,6 +403,7 @@ void audit_unei(Ff3Receipts receipts, Arrival party)
         receipts[receipt] = 1;
         ++party.cell.y; // Each statue scene backs the leader one cell south.
     }
+    audit_crystal_tower(receipts,party);
 }
 
 void audit_magic_circle(Ff3Receipts receipts, Arrival party)
