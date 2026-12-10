@@ -325,6 +325,20 @@ last line. Play each missing description at the start of its animation.
 Keep this after the six-game Storyline audit and add any dialogue speakers
 to the [speaker sprite audit](#queued-speaker-sprite-coverage).
 
+## Queued December 10 FFV Syldra at the Pirates' Hideout
+
+Cover the merged-world scene on map 195, from event 95 and native
+`Map_30021_4/sc_e_0286` through the summon award and the return of field
+control. Use the scene's visible actor and effect starts to cover Syldra's
+appearance, Faris and Krile's individual reactions, and what changes
+before and after the farewell. Review each action at its animation onset,
+including actions between lines and after the last dialogue.
+
+The owner log enters the hideout at `625887.265`, records Faris's first
+line at `625894.312`, and announces the summon award at `625944.921`.
+Keep the descriptions after the six-game Storyline audit and include the
+scene in the [speaker sprite audit](#queued-speaker-sprite-coverage).
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing
