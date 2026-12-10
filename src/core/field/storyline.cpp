@@ -663,6 +663,16 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
     // Devil's Road places the party on the portal volume in Baron. Continue
     // through its town door instead of taking the portal back to the world.
     const bool ff4_baronside_road = ff4_receipt == 31 && origin_map == 29;
+    // Route through the reviewed flying mount and the actual world entrance.
+    // Once inside, the same saved objective resumes at its native contact.
+    const bool ff4_magnetic_approach = (origin_map == 1 || origin_map == 160) &&
+        (ff4_receipt == 100 || ff4_receipt == 97 || ff4_receipt == 36 || ff4_receipt == 98);
+    if (ff4_magnetic_approach) {
+        next.map = 1;
+        next.contacts = {63,-1,-1};
+        next.kind = Kind::Transition;
+        next.object_type = Type::GotoMap;
+    }
     const bool on_moon = origin_map == 3 || (origin_map >= 152 && origin_map <= 154) ||
                          origin_map == 161 || (origin_map >= 291 && origin_map <= 317);
     if ((ff4_receipt == 69 || ff4_receipt == 70) && origin_map > 0 && !on_moon) {

@@ -81,6 +81,54 @@ std::optional<std::pair<int,Cell>> mysidia_patrol_step(const route_progress::Pha
     return {};
 }
 
+std::optional<Arrival> magnetic_cavern_handoff(const baked_nav::Planned& leg, Arrival origin,
+                                               const map_state::Flags& flags)
+{
+    if (leg.goal.map_id != 1 || leg.goal.entity_id != 63 || leg.path.walk_phases.empty()) return {};
+    const auto& final = leg.path.walk_phases.back();
+    if (final.cells.empty()) return {};
+    const auto at = final.cells.back();
+    int point = 0;
+    if (origin.map == 160 && leg.path.next_map_id == 1 && !leg.pending.incoming_transition) {
+        const auto& action = final.arrival_interaction;
+        if (!action || (action->entity_id != 12 && action->entity_id != 14) ||
+            action->object_type != int(baked::ObjType::NPC) || !action->continue_route || !final.manual_after)
+            return {};
+        const auto* forest = baked::submap_by_map_id(160);
+        const auto& actors = baked::grids(*forest).objects;
+        if (std::none_of(actors.begin(),actors.end(),[&](const auto& object) {
+            return object.type == baked::ObjType::NPC && object.entity_id() == action->entity_id &&
+                action->cell == Cell{object.layer,object.tx,object.ty};
+        })) return {};
+        // Both live birds run sc_choco_20220_3 and return aboard model 7.
+        origin.map = 1;
+        origin.vehicle = 7;
+        point = 32;
+    } else if (origin.map == 1 && !leg.path.next_map_id && at == leg.goal.cell) {
+        const auto* world = baked::submap_by_map_id(1);
+        const auto& actors = baked::grids(*world).objects;
+        if (std::none_of(actors.begin(),actors.end(),[&](const auto& object) {
+            return object.type == baked::ObjType::GotoMap && object.entity_id() == 63 &&
+                object.a == 192 && object.b == 1 && object.contains(at.x,at.y);
+        })) return {};
+        if (origin.vehicle == 7 &&
+            (final.vehicle_before != route_progress::VehicleAction::ConfirmLand || final.movement_transportation_id != 0))
+            return {};
+        origin.map = 192;
+        origin.vehicle = 1;
+        point = 1;
+    }
+    if (!point) return {};
+    const auto* destination = baked::submap_by_map_id(origin.map);
+    map_state::Resolver state(flags,fixture::records);
+    const auto* landing = destination ? baked_nav::point_in(*destination,point,state) : nullptr;
+    if (!landing) return {};
+    origin.cell = {destination->world ? 1 : landing->layer,landing->tx,landing->ty};
+    std::printf("  Magnetic Cavern approach enters %d/L%d,%d,%d aboard model %d\n",
+                origin.map,origin.cell.layer,origin.cell.x,origin.cell.y,origin.vehicle);
+    return origin;
+}
+
 std::optional<Arrival> replay(Ff4Receipts& receipts, Arrival origin, const Objective& objective)
 {
     std::set<std::tuple<int,int,int,int,int,bool>> visited;
@@ -131,6 +179,11 @@ std::optional<Arrival> replay(Ff4Receipts& receipts, Arrival origin, const Objec
         if (origin.map == 1) for (const auto& phase : path.walk_phases) {
             if (phase.movement_transportation_id == 2 && !phase.cells.empty()) origin.hovercraft = phase.cells.back();
             if (phase.movement_transportation_id == 3 && !phase.cells.empty()) origin.enterprise = phase.cells.back();
+        }
+        if (const auto onward = magnetic_cavern_handoff(leg,origin,state)) {
+            pending = leg.pending;
+            origin = *onward;
+            continue;
         }
         if (!path.next_map_id) {
             const auto& action = final.arrival_interaction;
@@ -246,7 +299,8 @@ void opening()
         Chapter{31,25,19,Arrival{25,{0,21,16}}},
         Chapter{32,5,24,Arrival{5,{0,13,5}}},
         Chapter{33,8,7,Arrival{1,{1,107,142},3}},
-        Chapter{34,100,22,{}}
+        Chapter{34,100,22,{}},
+        Chapter{100,192,8,{}}
     };
     for (const auto& chapter : waterway) {
         const bool reached = advance(receipts,origin,chapter);

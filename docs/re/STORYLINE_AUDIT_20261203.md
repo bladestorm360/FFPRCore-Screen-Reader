@@ -63,7 +63,8 @@ The same queue includes
 and [the victory scene with Galuf hanging from the ship](VISUAL_DESCRIPTIONS_20261119.md#after-gilgameshs-defeat).
 It also covers [Syldra's scene at the Pirates' Hideout](VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-syldra-at-the-pirates-hideout)
 and [Bahamut's encounter at North Mountain](VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-bahamut-at-north-mountain),
-plus all four [Fork Tower party placements](VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-fork-tower-party-placement).
+plus all four [Fork Tower party placements](VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-fork-tower-party-placement)
+and the [merged-world Catapult upgrade](VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-merged-world-catapult-upgrade).
 
 The December 10 Fork Tower change removes its dedicated puzzle guidance.
 Storyline owns the ordinary route from the split event through both tower
@@ -76,7 +77,7 @@ the route. [Fork Tower Storyline details](FF5_FORK_TOWER_20261105.md#december-10
 | I | Main campaign verified offline from the opening through Chaos. Local installation awaits the FF1 game directory. |
 | II | Main campaign verified offline from the opening through the final Emperor and the ending receipt. The FFII game directory is absent. |
 | III | Main campaign verified offline from the opening through the Cloud of Darkness and ending receipt. The FFIII game directory is absent. |
-| IV | Opening through Edward's Twin Harp verified offline. The route from Troia to the Magnetic Cavern is in progress. |
+| IV | Opening through the Magnetic Cavern entrance verified offline. The Dark Elf and return to Troia are in progress. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
 | VI | Queued after IV. |
 
@@ -505,10 +506,17 @@ arrival, followed by Yang's encounter and the Baron Key. The route uses
 that key at the native Old Waterway door, then reaches Baigan, Cagnazzo
 and Edward from the Enterprise's scripted departure position in Baron.
 
-The verified prefix ends at the Twin Harp. A first attempt at the next
-objective found a path back to the Troia landing and then “No path found”
-on the world map. The next replay will follow the actual Black Chocobo
-boarding route and the cavern entrance from that recorded position.
+### Magnetic Cavern entrance
+
+The previous route stopped on the world map at the Troia landing. Storyline
+now uses the actual Magnetic Cavern world entrance while outside the cave.
+The production replay follows the parked Enterprise from Troia to the
+Black Chocobo Forest, walks to the live mount, and boards from the correct
+side. The bird leaves the forest at (46,41). The planner finds a legal
+landing, then walks through the world entrance and reaches the cave's
+metal-equipment checkpoint. Inside the cave Storyline resumes its saved
+objective. The cumulative replay passed 33 checks and 138 route legs with
+zero unresolved contacts and zero worker calls into the game.
 
 ## Galuf's World submarine return
 

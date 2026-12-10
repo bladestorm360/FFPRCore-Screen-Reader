@@ -364,6 +364,22 @@ Describe each visible move when it begins. Then check how the scene
 transitions to the first team through `sc_e_0143_6` and `sc_e_0143_7`.
 Keep this work after the six-game Storyline audit.
 
+## Queued December 10 FFV merged-world Catapult upgrade
+
+Begin at the Living Quarters passage contact (map 292, actor 12) and follow
+the full native rescue and upgrade sequence through the return of player
+control. The owner log reaches the Living Quarters at `630996.218`. Cid's
+first dialogue follows at `631005.984`, the work in the hangar is underway
+by `631050.125`, and the upgrade is complete by Cid's dialogue at
+`631093.468`. The submarine instruction and the farewell follow.
+
+Trace `Map_20231_3/sc_e_0146`, `Map_20231_2/sc_e_0146_1`,
+`Map_20231_9/sc_e_0146_2`, `Map_20231_7/sc_e_0146_3`, and
+`Map_10040/sc_e_0146_4`. Verify the separate character motions, work on
+the airship, visible changes to the craft, and departure. Speak each
+distinct action at its animation start. Review Cid, Mid, and the party in
+the speaker sprite audit. Keep the work after the six-game Storyline audit.
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing

@@ -1287,6 +1287,11 @@ events. The dedicated puzzle recipe and battle advice were removed. The
 placement narration remains queued after the all-six Storyline audit.
 [Current topic](docs/re/FF5_FORK_TOWER_20261105.md#december-10-storyline-and-party-placement).
 
+**December 10 Catapult upgrade narration.** The owner reached the rescue
+after the Living Quarters passage and reported missing animations during
+the airship upgrade. The scene and all continuations remain queued after
+Storyline. [Scene scope](docs/re/VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-merged-world-catapult-upgrade).
+
 **December 10 FFV battle Items input lock.** The game log continued
 through the stuck Items menu and showed a later successful equipped
 strip entry. FFV now reads the strip after native entry returns, with
