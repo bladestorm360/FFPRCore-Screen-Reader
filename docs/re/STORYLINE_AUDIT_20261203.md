@@ -61,7 +61,8 @@ field actions after each interactable encounter on deck.
 The same queue includes
 [Gilgamesh’s summon during the boss fight](VISUAL_DESCRIPTIONS_20261119.md#gilgamesh-summons-enkidu)
 and [the victory scene with Galuf hanging from the ship](VISUAL_DESCRIPTIONS_20261119.md#after-gilgameshs-defeat).
-It also covers [Syldra's scene at the Pirates' Hideout](VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-syldra-at-the-pirates-hideout).
+It also covers [Syldra's scene at the Pirates' Hideout](VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-syldra-at-the-pirates-hideout)
+and [Bahamut's encounter at North Mountain](VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-bahamut-at-north-mountain).
 
 | Game | Authorized scope and current milestone |
 | --- | --- |

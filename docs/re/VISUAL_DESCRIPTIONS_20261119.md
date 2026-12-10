@@ -339,6 +339,20 @@ line at `625894.312`, and announces the summon award at `625944.921`.
 Keep the descriptions after the six-game Storyline audit and include the
 scene in the [speaker sprite audit](#queued-speaker-sprite-coverage).
 
+## Queued December 10 FFV Bahamut at North Mountain
+
+Start with actor 22 on the Mountaintop (map 233), before the first
+dialogue the owner heard at `627050.062`. The game enters the summit at
+`627026.000`. Follow `Map_30110/sc_e_0164`, the merged-world cutaway
+`Map_10040/sc_e_0164_1`, the return in `sc_e_0164_2`, and the victory
+continuation `sc_e_0164_3` through the reward and restored field control.
+
+Describe Bahamut's visual arrival and movements and any party reactions
+at their animation starts. Include changes on the world map and the
+summit before the encounter, plus any visual action after the battle.
+Keep this after the six-game Storyline audit and cover the encounter in
+the [speaker sprite audit](#queued-speaker-sprite-coverage).
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing
