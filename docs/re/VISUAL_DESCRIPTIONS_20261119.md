@@ -227,6 +227,22 @@ Follow `sc_e_0133` and its continuations `sc_e_0133_1` through
 Keep the scene after the six-game Storyline audit and include it in the
 [speaker sprite audit](#queued-speaker-sprite-coverage).
 
+## Queued December 10 FFV Guardian Tree and Shifting Sands scenes
+
+Review the Guardian Tree visit in the merged world on map 409. Follow
+`sc_e_0134` through its return of control and describe the visible
+changes around the tree and the party's reactions at their animation
+starts. The owner log records the arrival at `598297.187` and Bartz's
+first line about the tree at `598302.953`.
+
+Continue with the separate Shifting Sands scene. Follow `sc_e_0135`
+from the world map through `sc_e_0135_1` in the desert and the native
+return in `sc_e_0135_2`. Verify the visible sand movement and effects,
+the party's actions, and the first controllable position before the
+onward Pyramid route. Time each missing cue at the visual onset.
+Keep both scenes after the six-game Storyline audit and include their
+dialogue in the [speaker sprite audit](#queued-speaker-sprite-coverage).
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing
