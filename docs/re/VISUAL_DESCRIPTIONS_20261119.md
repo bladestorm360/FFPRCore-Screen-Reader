@@ -178,6 +178,20 @@ exchange at `596515.890`, and the departure announcement at `596782.093`.
 Keep these descriptions and their [speaker coverage](#queued-speaker-sprite-coverage)
 after the six-game Storyline audit.
 
+## Queued December 10 FFV Boko reunion after Tycoon
+
+Review the reunion near the Pirates' Hideout on map 191 from the first
+visible action through the party's conversation with Boko and Koko,
+their departure, and the first controllable position with Boko on the
+world map. Verify the visible movements and reactions throughout the
+scene, and cue each needed description at its animation start.
+
+The owner log places Bartz's first call to Boko at `596916.515` and
+Krile identifying Koko at `596956.156`. Follow `sc_e_0130` in
+`Map_30020` and `sc_e_0130_1` on world map 19. Keep this work after
+the six-game Storyline audit and include the dialogue in the
+[speaker sprite audit](#queued-speaker-sprite-coverage).
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing
