@@ -2412,6 +2412,27 @@ const baked::Object* point_in(const baked::Submap& sm, int point, map_state::Res
     return point <= 0 ? first : nullptr;
 }
 
+bool istory_current_arc(const baked::Submap& map, const baked::Object& object)
+{
+    return (map.first_map_id == 476 || map.first_map_id == 478) && baked::game_number() == 5 &&
+        object.type == baked::ObjType::Warp && object.a == -1 && (object.d & baked::kAutomaticCurrent);
+}
+
+const baked::Object* istory_current(const baked::Submap& map, const MapGoal& goal)
+{
+    if (baked::game_number() != 5 || (map.first_map_id != 476 && map.first_map_id != 478) ||
+        map.first_map_id != goal.map_id) return nullptr;
+    const auto& grid = baked::grids(map);
+    const auto found = grid.world_exits.find(goal.entity_id);
+    if (found == grid.world_exits.end()) return nullptr;
+    for (const auto index : found->second) {
+        const auto& object = grid.objects[index];
+        if (istory_current_arc(map,object) && object.contains(goal.cell.x,goal.cell.y) &&
+            (goal.raw_name.empty() || baked::object_identifier(object) == goal.raw_name)) return &object;
+    }
+    return nullptr;
+}
+
 /// Distance from a flood to the nearest cell from which `o` is entered: the object's own
 /// cells, or (a closed exit cell, a town tile) a neighbouring open cell plus one.
 int distance_to_object(const baked_route::Request& request, const baked_route::Reach& reach, const baked::Object& o, int layer, bool world)
@@ -2446,6 +2467,11 @@ int distance_to_object(const baked_route::Request& request, const baked_route::R
         auto terminal = request;
         terminal.goals.clear();
         terminal.allow_trap_goal = baked::is_trap(o) || baked::world_exit(o);
+        const bool current = istory_current_arc(*request.submap,o);
+        if (current) {
+            terminal.goals_open = false;
+            terminal.terminal_goal = true;
+        }
         for (int y = o.ty; y < o.ty + o.th; ++y)
             for (int x = o.tx; x < o.tx + o.tw; ++x) {
                 const Cell goal{o.layer,x,y};
@@ -2453,7 +2479,7 @@ int distance_to_object(const baked_route::Request& request, const baked_route::R
                     (terminal.allow_trap_goal || !baked_route::trap_cell(request,grid,goal)))
                     terminal.goals.push_back(goal);
             }
-        return baked_route::transition_distance(terminal,reach);
+        return baked_route::transition_distance(terminal,reach,current ? baked_route::GoalKind::Infer : baked_route::GoalKind::Transition);
     }
     for (int y = o.ty; y < o.ty + o.th; ++y) {
         for (int x = o.tx; x < o.tx + o.tw; ++x) {
@@ -2742,6 +2768,7 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
             return false;
         };
 
+        const auto* current_goal = istory_current(*there,goal);
         // The goal's cells on its own map.
         std::vector<Cell> goal_cells = goal.cells;
         if (goal_cells.empty()) {
@@ -2925,7 +2952,16 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
             }
             const bool on_goal_floor = sm == there || (sibling && sm->first_map_id == sibling) ||
                 (crystal_contact && ronka_routes::crystal_floor(sm->first_map_id));
-            if (!to_world_departure && !batch && on_goal_floor && !stair_chest) {
+            if (!to_world_departure && !batch && on_goal_floor && current_goal) {
+                // Adjacency across a waterfall face is not a valid approach.
+                const int distance = state.active(*sm,*current_goal) && !state.consumed(*sm,*current_goal) ?
+                    distance_to_object(req,reach,*current_goal,cur.at.layer,false) : -1;
+                if (distance >= 0) {
+                    goal_state = best;
+                    goal_steps = cur.cost + distance;
+                    break;
+                }
+            } else if (!to_world_departure && !batch && on_goal_floor && !stair_chest) {
                 int d = -1;
                 for (const Cell& c : goal_cells) {
                     int dc = reach.distance(c);
@@ -3078,7 +3114,8 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
         if (goal_state == 0) {
             // On this map: route to the goal itself.
             req.goals = goal_cells;
-            req.terminal_goal = crystal_contact;
+            req.terminal_goal = crystal_contact || current_goal;
+            if (current_goal) req.goals_open = false;
             if (!goal.examine && goal.cells.empty()) {
                 std::vector<Cell> around = goals_for(*here, goal.cell, TargetKind::Infer).cells;
                 req.goals.insert(req.goals.end(), around.begin(), around.end());
@@ -3086,7 +3123,7 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
             apply_origin(req);
             protect_ronka_treasures(req, goal);
             protect_forest_treasures(req);
-            req.allow_trap_goal = std::any_of(gh.objects.begin(), gh.objects.end(), [&](const auto& object) {
+            req.allow_trap_goal = current_goal || std::any_of(gh.objects.begin(), gh.objects.end(), [&](const auto& object) {
                 return baked::is_trap(object) && object.contains(goal.cell.x, goal.cell.y);
             });
             baked_route::Route route;
@@ -3110,7 +3147,8 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
             if (!route.found) return out;
             Phase p;
             p.cells = route.cells;
-            annotate_facing(p, goals_for(*here, goal.cell, TargetKind::Infer));
+            if (current_goal) p.action_after = T(L"Ride the current");
+            else annotate_facing(p, goals_for(*here, goal.cell, TargetKind::Infer));
             phases.push_back(p);
             out.on_this_map = true;
             out.phases = phases;
@@ -3140,6 +3178,10 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
         protect_ronka_treasures(req, goal);
         protect_forest_treasures(req);
         req.allow_trap_goal = out.trap_leg||baked::world_exit(o);
+        if (istory_current_arc(*here,o)) {
+            req.goals_open = false;
+            req.terminal_goal = true;
+        }
         baked_route::Route route = baked_route::find(req);
         if ((stair_chest && here->first_map_id == 20 && o.entity_id() == 3 && hop.via_dest == 17 &&
              o.b == 3 && start == kBaronStair) || occupied_return_door(*here, o, start) ||
@@ -3465,6 +3507,13 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
         const Cell target = cell_of(*sm, to, 1);
         auto goals = goals_for(*sm, target, kind);
         const auto& destination = g_route_snapshot->goal;
+        const auto* current = kind == TargetKind::Infer ? istory_current(*sm,destination) : nullptr;
+        if (current) {
+            goals = {};
+            goals.cells = {{current->layer,current->tx,current->ty}};
+            req.goals_open = false;
+            req.terminal_goal = true;
+        }
         const auto* istory_chest = kind == TargetKind::Interact && destination.map_id == planning_map_id() ?
             ff5_istory_b5::chest(baked::game_number(),destination.map_id,destination.entity_id,destination.raw_name) : nullptr;
         if (istory_chest && target == istory_chest->cell) {
@@ -3687,7 +3736,10 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
                 }
                 invalidate_active();out.error=L"No path found";out.reason=T(L"No safe route found");return true;
             }
-            Phase phase;phase.cells=safe.cells;annotate_facing(phase,goals);std::vector<Phase> safe_phases{std::move(phase)};
+            Phase phase;phase.cells=safe.cells;
+            if (current) phase.action_after = T(L"Ride the current");
+            else annotate_facing(phase,goals);
+            std::vector<Phase> safe_phases{std::move(phase)};
             set_active(map_id,target,map_id,safe_phases,0);fill_result(*sm,safe_phases,out);return true;
         }
         const auto exit_scene = selected_exit && req.vehicle_group == 0 &&
@@ -3935,7 +3987,7 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
         }
         MapGoal around;
         if (!route.found && (!sm->world || world_dungeon_return)) {
-            if (stair_chest || meteorite_detour || surgate_barrel_goal(destination) ||
+            if (current || stair_chest || meteorite_detour || surgate_barrel_goal(destination) ||
                 (kind == TargetKind::Interact && ronka_chest_sibling(destination)) ||
                 (game::is(game::Id::FF5) && ronka_crystal_contact(destination))) around = destination;
             around.map_id = map_id;
@@ -3971,6 +4023,7 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
         } else if (route.found) {
             Phase p;
             p.cells = route.cells;
+            if (current) p.action_after = T(L"Ride the current");
             if(aerial||req.vehicle_group>0)p.transportation_id=current_transport.id;
             if(boko_checkpoint)
                 p.field_action_script=ff5_boko_lap::checkpoint(map_id,destination.entity_id)->script;
@@ -4769,6 +4822,17 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
         if(try_blackjack_journey(goal_in,kind,name,out))return true;
         const int map_id = planning_map_id();
         MapGoal goal = goal_in;
+        if (const auto* current = kind == TargetKind::Infer ? istory_current(*there,goal) : nullptr) {
+            auto state = planning_state();
+            if (!state.active(*there,*current) || state.consumed(*there,*current)) {
+                invalidate_active();
+                clear_pending();
+                out.reason = T(L"Destination is no longer available");
+                return true;
+            }
+            goal.cell = {current->layer,current->tx,current->ty};
+            goal.cells = {goal.cell};
+        }
         const bool surgate_barrel = kind == TargetKind::Interact && surgate_barrel_goal(goal);
         // The elder occupies the only approach until the native receipt is
         // set. Apply the same unavailable result before a route across floors
@@ -6172,6 +6236,9 @@ BrowsePlanned plan_browse_snapshot(RouteSnapshot& snapshot) {
     const bool surface_endpoint=path.success&&!path.npc_approach&&path.blocking_party<0&&
         snapshot.goal.map_id==snapshot.map_id&&nautilus_surface::matches(static_cast<int>(game::current()),snapshot.map_id,
             snapshot.goal.cell,snapshot.goal.entity_id,snapshot.goal.raw_name);
+    const auto* current_endpoint = result.route.direct && snapshot.kind == TargetKind::Infer ?
+        istory_current(*snapshot.submap,snapshot.goal) : nullptr;
+    if (current_endpoint) selected = {{current_endpoint->layer,current_endpoint->tx,current_endpoint->ty}};
     for (const auto& phase : path.walk_phases) {
         const auto movement=phase_movement(root_movement,phase);
         // Surfacing is this exact marker's requested destination action. It
@@ -6179,7 +6246,9 @@ BrowsePlanned plan_browse_snapshot(RouteSnapshot& snapshot) {
         // actions/events and partial blocker approaches under the normal rule.
         const bool own_surface=surface_endpoint&&phase.manual_after&& &phase==&path.walk_phases.back()&&
             !phase.cells.empty()&&phase.cells.back()==snapshot.goal.cell;
-        if (!phase.action_before.empty() || (!phase.action_after.empty()&&!own_surface) || event_on_route(phase.cells, live.triggers, selected,&movement))
+        const bool own_current = current_endpoint && !phase.manual_after && &phase == &path.walk_phases.back() &&
+            !phase.cells.empty() && phase.cells.back() == selected.front();
+        if (!phase.action_before.empty() || (!phase.action_after.empty()&&!own_surface&&!own_current) || event_on_route(phase.cells, live.triggers, selected,&movement))
             result.route.direct = false;
     }
     const bool random=std::any_of(path.walk_phases.begin(),path.walk_phases.end(),[](const auto&p){return p.random_transfer;});

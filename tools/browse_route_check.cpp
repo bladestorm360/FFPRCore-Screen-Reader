@@ -72,7 +72,7 @@ template<class Expect> void check_ff5_water_pushbacks(Expect expect)
     using namespace field;
     using baked_route::Cell;
     int contacts = 0;
-    int falls_currents = 0;
+    int falls_b1 = 0, falls_b2 = 0;
     for (const int map_id : {48, 54, 112, 261, 268, 476, 478, 545}) {
         const auto* map = baked::submap_by_map_id(map_id);
         if (!map) { expect(false, "Missing FFV current map"); continue; }
@@ -80,18 +80,15 @@ template<class Expect> void check_ff5_water_pushbacks(Expect expect)
         for (const auto& object : grid.objects) {
             if (object.type != baked::ObjType::Event) continue;
             const bool pushback = baked::current_pushback(grid, object.layer, object.tx, object.ty);
-            if (map_id == 478 && (object.a == 2340 || object.a == 2341)) {
-                ++falls_currents;
+            const bool b1_current = map_id == 476 && (object.a == 2132 || object.a == 2136 || object.a == 2137);
+            const bool b2_current = map_id == 478 && (object.a == 2340 || object.a == 2341);
+            if (b1_current || b2_current) {
+                falls_b1 += b1_current;
+                falls_b2 += b2_current;
                 const auto* crossing = baked::world_exit_at(grid, object.entity_id(),
                     baked::object_identifier(object), object.tx, object.ty);
-                expect(!pushback && crossing && (crossing->d & baked::kAutomaticCurrent),
+                expect(!pushback && crossing && crossing->layer == object.layer && (crossing->d & baked::kAutomaticCurrent),
                        "An Istory Falls current retains its native onward crossing");
-            }
-            if (map_id == 476 && object.entity_id() == 43) {
-                const auto* crossing = baked::world_exit_at(grid,object.entity_id(),
-                    baked::object_identifier(object),object.tx,object.ty);
-                expect(!pushback && crossing && (crossing->d & baked::kAutomaticCurrent),
-                       "the first Istory Falls cavern retains its reviewed crossing to the western bank");
             }
             if (!pushback) continue;
             ++contacts;
@@ -108,8 +105,8 @@ template<class Expect> void check_ff5_water_pushbacks(Expect expect)
             }
         }
     }
-    expect(contacts == 78, "All remaining FFV pushbacks retain their native layers");
-    expect(falls_currents == 6, "All six Istory Falls currents remain distinct from pushbacks");
+    expect(contacts == 36, "All remaining FFV pushbacks retain their native layers");
+    expect(falls_b1 == 43 && falls_b2 == 6, "All Istory Falls currents remain distinct from pushbacks");
 }
 
 template<class Expect> void check_ff5_flight_landings(Expect expect)

@@ -2017,7 +2017,11 @@
     "continuation": "sc_30151_18_carry",
     "continuation_sha256": "83b00642f7214730b5a80109dd9f9a3a9a3c2c00849db4930df625c2b35bd22d",
     "same_map": true,
-    "arrival_cell": [9, 8, 1],
+    "arrival_cell": [
+      9,
+      8,
+      1
+    ],
     "approach_mask": 4,
     "ordinary_travel": true,
     "automatic_current": true,
@@ -2032,7 +2036,11 @@
     "continuation": "sc_30151_11_carry_2",
     "continuation_sha256": "c38d626a576d4a7bae3327904479b1ade1d440bd68e87e4604a3b661e3da3628",
     "same_map": true,
-    "arrival_cell": [13, 22, 1],
+    "arrival_cell": [
+      13,
+      22,
+      1
+    ],
     "approach_mask": 4,
     "ordinary_travel": true,
     "automatic_current": true,
@@ -2047,7 +2055,11 @@
     "continuation": "sc_30151_11_carry_1",
     "continuation_sha256": "e0ff67adf7d112adc085f348126e306fe65cb9b7d688a1d04c761e206a112a93",
     "same_map": true,
-    "arrival_cell": [13, 9, 1],
+    "arrival_cell": [
+      13,
+      9,
+      1
+    ],
     "approach_mask": 8,
     "ordinary_travel": true,
     "automatic_current": true,
@@ -2062,7 +2074,11 @@
     "continuation": "sc_e_0515",
     "continuation_sha256": "f6a3da6b581134eeebfbb99119092aa0b0ded7f2fe9ebb24f98382b717ab9b95",
     "same_map": true,
-    "arrival_cell": [14, 37, 2],
+    "arrival_cell": [
+      14,
+      37,
+      2
+    ],
     "approach_mask": 15,
     "ordinary_travel": true,
     "interaction_travel": true,
@@ -2076,7 +2092,11 @@
     "continuation": "sc_e_0316_1",
     "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
     "same_map": true,
-    "arrival_cell": [17, 29, 1],
+    "arrival_cell": [
+      17,
+      29,
+      1
+    ],
     "ordinary_travel": true,
     "automatic_current": true,
     "evidence": "The first Istory Falls cavern's compulsory current to the western bank. The controlled actor moves one tile south on Ground. docs/re/FF5_LATE_STORYLINE_20261203.md"
@@ -2204,8 +2224,16 @@
     "continuation": "sc_e_0258_1",
     "continuation_sha256": "105438fdd2f160d3025875685e11e445c9cf7c740124d6a290693bb857df7b9b",
     "departure_sha256": "d19b11806d6fa19f9cf6c6da8cd51a1ffecfc383aea5c94e4af7819f057c7f23",
-    "arrival_cell": [8, 12, 1],
-    "arrival_baked_cell": [8, 12, 1],
+    "arrival_cell": [
+      8,
+      12,
+      1
+    ],
+    "arrival_baked_cell": [
+      8,
+      12,
+      1
+    ],
     "evidence": "The return pool continuation ends after the swim on the wet side of B5. docs/re/STORYLINE_AUDIT_20261203.md"
   },
   {
@@ -2217,8 +2245,16 @@
     "original_point": 0,
     "continuation": "sc_e_0257",
     "continuation_sha256": "9b00ccc5fe3cb0c379ba51637413056f42c04e0ce93957ada0c33e7181d1283d",
-    "arrival_cell": [8, 6, 1],
-    "arrival_baked_cell": [8, 6, 1],
+    "arrival_cell": [
+      8,
+      6,
+      1
+    ],
+    "arrival_baked_cell": [
+      8,
+      6,
+      1
+    ],
     "evidence": "The native Passage moves the controlled player out of the water to the dry side of B5. docs/re/STORYLINE_AUDIT_20261203.md"
   },
   {
@@ -2230,7 +2266,11 @@
     "continuation": "sc_e_0233",
     "continuation_sha256": "9ae521a2379a62ea1ac78b049373bead022f8ae79ba716b2612859005b420ea0",
     "same_map": true,
-    "arrival_cell": [12, 10, 1],
+    "arrival_cell": [
+      12,
+      10,
+      1
+    ],
     "ordinary_travel": true,
     "automatic_current": true,
     "evidence": "Stepping into the inner pond current carries the player to the ground layer of the outer moat. docs/MAP_LABELS.md#castle-bal-moat-treasure"
@@ -2243,7 +2283,11 @@
     "continuation": "sc_e_0316_1",
     "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
     "same_map": true,
-    "arrival_cell": [6, 21, 1],
+    "arrival_cell": [
+      6,
+      21,
+      1
+    ],
     "ordinary_travel": true,
     "automatic_current": true,
     "evidence": "The west waterfall carries the player one square south beside the northwest B1 chest. docs/re/FF5_ISTORY_FALLS_20261105.md"
@@ -2256,9 +2300,693 @@
     "continuation": "sc_e_0316_3",
     "continuation_sha256": "4beb860baa0709f142cddd50c592b1aed7fe539fd6454e8d36a7d0ab32cbb6dd",
     "same_map": true,
-    "arrival_cell": [7, 18, 1],
+    "arrival_cell": [
+      7,
+      18,
+      1
+    ],
     "ordinary_travel": true,
     "automatic_current": true,
     "evidence": "This northwest waterfall moves the controlled player three squares south on the approach to the B1 chest. docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 23,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_2",
+    "continuation_sha256": "3633404f55ad9df1cba70f4bb38a495c2e2d1cde4bb2e20b3f3f14168002a1e8",
+    "same_map": true,
+    "arrival_cell": [
+      11,
+      19,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 24,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_2",
+    "continuation_sha256": "3633404f55ad9df1cba70f4bb38a495c2e2d1cde4bb2e20b3f3f14168002a1e8",
+    "same_map": true,
+    "arrival_cell": [
+      12,
+      19,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 25,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_3",
+    "continuation_sha256": "4beb860baa0709f142cddd50c592b1aed7fe539fd6454e8d36a7d0ab32cbb6dd",
+    "same_map": true,
+    "arrival_cell": [
+      19,
+      19,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 28,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_1",
+    "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
+    "same_map": true,
+    "arrival_cell": [
+      21,
+      20,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 29,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_1",
+    "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
+    "same_map": true,
+    "arrival_cell": [
+      7,
+      24,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 30,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_1",
+    "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
+    "same_map": true,
+    "arrival_cell": [
+      8,
+      24,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 31,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_2",
+    "continuation_sha256": "3633404f55ad9df1cba70f4bb38a495c2e2d1cde4bb2e20b3f3f14168002a1e8",
+    "same_map": true,
+    "arrival_cell": [
+      15,
+      26,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 32,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_3",
+    "continuation_sha256": "4beb860baa0709f142cddd50c592b1aed7fe539fd6454e8d36a7d0ab32cbb6dd",
+    "same_map": true,
+    "arrival_cell": [
+      17,
+      27,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 33,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_1",
+    "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
+    "same_map": true,
+    "arrival_cell": [
+      19,
+      26,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 34,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_1",
+    "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
+    "same_map": true,
+    "arrival_cell": [
+      21,
+      25,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 35,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_1",
+    "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
+    "same_map": true,
+    "arrival_cell": [
+      22,
+      25,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 36,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_3",
+    "continuation_sha256": "4beb860baa0709f142cddd50c592b1aed7fe539fd6454e8d36a7d0ab32cbb6dd",
+    "same_map": true,
+    "arrival_cell": [
+      23,
+      27,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 37,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_1",
+    "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
+    "same_map": true,
+    "arrival_cell": [
+      10,
+      27,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 38,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_2",
+    "continuation_sha256": "3633404f55ad9df1cba70f4bb38a495c2e2d1cde4bb2e20b3f3f14168002a1e8",
+    "same_map": true,
+    "arrival_cell": [
+      13,
+      28,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 39,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_2",
+    "continuation_sha256": "3633404f55ad9df1cba70f4bb38a495c2e2d1cde4bb2e20b3f3f14168002a1e8",
+    "same_map": true,
+    "arrival_cell": [
+      9,
+      31,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 40,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_1",
+    "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
+    "same_map": true,
+    "arrival_cell": [
+      13,
+      30,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 41,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_1",
+    "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
+    "same_map": true,
+    "arrival_cell": [
+      14,
+      30,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 42,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_1",
+    "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
+    "same_map": true,
+    "arrival_cell": [
+      15,
+      30,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 45,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_2",
+    "continuation_sha256": "3633404f55ad9df1cba70f4bb38a495c2e2d1cde4bb2e20b3f3f14168002a1e8",
+    "same_map": true,
+    "arrival_cell": [
+      19,
+      22,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 46,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_2",
+    "continuation_sha256": "3633404f55ad9df1cba70f4bb38a495c2e2d1cde4bb2e20b3f3f14168002a1e8",
+    "same_map": true,
+    "arrival_cell": [
+      21,
+      23,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 100,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_1",
+    "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
+    "same_map": true,
+    "arrival_cell": [
+      16,
+      13,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 47,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_1",
+    "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
+    "same_map": true,
+    "arrival_cell": [
+      17,
+      13,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 48,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_1",
+    "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
+    "same_map": true,
+    "arrival_cell": [
+      18,
+      13,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 102,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_1",
+    "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
+    "same_map": true,
+    "arrival_cell": [
+      20,
+      10,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 50,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_1",
+    "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
+    "same_map": true,
+    "arrival_cell": [
+      12,
+      14,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 51,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_1",
+    "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
+    "same_map": true,
+    "arrival_cell": [
+      11,
+      14,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 52,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_1",
+    "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
+    "same_map": true,
+    "arrival_cell": [
+      22,
+      16,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 53,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_1",
+    "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
+    "same_map": true,
+    "arrival_cell": [
+      23,
+      16,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 54,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_1",
+    "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
+    "same_map": true,
+    "arrival_cell": [
+      23,
+      27,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 55,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_1",
+    "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
+    "same_map": true,
+    "arrival_cell": [
+      17,
+      27,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 56,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_1",
+    "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
+    "same_map": true,
+    "arrival_cell": [
+      15,
+      26,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 57,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_1",
+    "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
+    "same_map": true,
+    "arrival_cell": [
+      13,
+      28,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 58,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_1",
+    "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
+    "same_map": true,
+    "arrival_cell": [
+      9,
+      31,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 59,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_1",
+    "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
+    "same_map": true,
+    "arrival_cell": [
+      7,
+      18,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 60,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_1",
+    "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
+    "same_map": true,
+    "arrival_cell": [
+      11,
+      19,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 61,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_1",
+    "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
+    "same_map": true,
+    "arrival_cell": [
+      12,
+      19,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 62,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_1",
+    "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
+    "same_map": true,
+    "arrival_cell": [
+      19,
+      19,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 63,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_1",
+    "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
+    "same_map": true,
+    "arrival_cell": [
+      19,
+      22,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 64,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_1",
+    "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
+    "same_map": true,
+    "arrival_cell": [
+      21,
+      23,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 65,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_2",
+    "continuation_sha256": "3633404f55ad9df1cba70f4bb38a495c2e2d1cde4bb2e20b3f3f14168002a1e8",
+    "same_map": true,
+    "arrival_cell": [
+      23,
+      27,
+      1
+    ],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
   }
 ]

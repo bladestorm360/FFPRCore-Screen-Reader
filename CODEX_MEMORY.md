@@ -1284,6 +1284,11 @@ exit through the upgraded airship's dive and both cave rooms. The nearby
 surface event used to produce an erroneous direct B6 exit. See the
 [route, log anchors, and verification](docs/re/FF5_ISTORY_FALLS_20261105.md#december-10-merged-world-approach).
 
+**December 10 Istory Falls currents.** The B1 chest ledge has two nearby
+currents leading onward. Pathfinder now models all 43 B1 and six B2 landings,
+and selects each current on its actual layer. The B2 timer still controls
+its one timed current. [Current routing and evidence](docs/re/FF5_ISTORY_FALLS_20261105.md#december-10-b1-ledge-escape-and-current-destinations).
+
 **November 5 Castle Exdeath source, focused checks and documentation Closed.**
 The guide uses the actual stopped layout, safe retries, north reset, bridge
 collapse and restoration, and native lower-floor returns. One exact missing

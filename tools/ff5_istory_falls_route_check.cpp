@@ -53,7 +53,130 @@ bool replay_ether(int map, Cell start, const MapGoal& target)
     return false;
 }
 
+bool replay_current_route(int map, Cell start, const MapGoal& target, TargetKind kind, bool require_crossing = false) {
+    RouteSnapshot replay(map_state::Resolver(flags(map,0),fixture::records));
+    bool crossed = false;
+    for (int i=0; i<12; ++i) {
+        exdeath_routes::RouteObservations observations;
+        observations.pending = &replay.pending;
+        const auto step = route(map,start,flags(map,0),target,kind,false,1,{},{},{},{},4,{},observations);
+        const auto& path = step.path;
+        if (!path.success || path.required_trap || path.walk_phases.empty()) return false;
+        const auto& last = path.walk_phases.back();
+        if (last.cells.empty()) return false;
+        const auto crossing = step.pending.incoming_transition;
+        if (!crossing) {
+            return (!require_crossing || crossed) && !path.next_map_id && map == target.map_id &&
+                last.cells.back() == target.cell && (kind != TargetKind::Infer ||
+                    (last.cells.size() >= 2 && last.action_after == L"Ride the current" && !last.manual_after));
+        }
+        if (crossing->destination != path.next_map_id || crossing->entry != last.cells.back()) return false;
+        const bool same_floor = crossing->destination == map;
+        if (same_floor && (crossing->arrival == start || last.action_after != L"Ride the current")) return false;
+        replay.pending = step.pending;
+        {
+            SnapshotScope scope(replay);
+            if (note_trap_start(map,crossing->entry) != same_floor) return false;
+            record_map_arrival(crossing->destination,crossing->arrival);
+        }
+        if (replay.pending.incoming_transition || replay.pending.completed_transitions.empty()) return false;
+        crossed |= same_floor;
+        map = crossing->destination;
+        start = crossing->arrival;
+    }
+    return false;
+}
+
+void verify_current_routes() {
+    const Cell ledge{1,6,21};
+    const auto state = flags(476,0);
+    const auto b2 = goal(476,6,{1,14,10},L"GotoMap",false);
+    const auto exit = goal(476,2,{1,21,42},L"GotoMap",false);
+    check(replay_current_route(476,ledge,b2,TargetKind::Transition,true),
+          "the reported B1 chest ledge can ride out and reach the B2 stairs");
+    check(replay_current_route(476,ledge,exit,TargetKind::Transition,true),
+          "the B1 chest ledge can also return to the dungeon entrance via the lower banks");
+
+    const auto* floor = baked::submap_by_map_id(476);
+    const auto& grid = baked::grids(*floor);
+    int found = 0, reachable = 0;
+    map_state::Resolver resolver(state,fixture::records);
+    for (const auto& current : grid.objects) {
+        if (current.type != baked::ObjType::Warp || !(current.d & baked::kAutomaticCurrent)) continue;
+        ++found;
+        const Cell at{current.layer,current.tx,current.ty};
+        const auto name = baked::object_identifier(current);
+        const auto target = goal(476,current.entity_id(),at,name,false);
+        const auto* arrival = point_in(*floor,current.b,resolver);
+        check(arrival && arrival->layer == at.layer && arrival->tx == at.x &&
+              arrival->ty > at.y && arrival->ty <= at.y+3,"B1 current landing is on the native Ground bank to the south");
+        // Each start is an ordinary floor pose reached by entering or exiting B1,
+        // or the exact pose reported beside the chest.
+        const bool approached = replay_current_route(476,ledge,target,TargetKind::Infer) ||
+            replay_current_route(476,{1,21,41},target,TargetKind::Infer) ||
+            replay_current_route(476,{1,14,11},target,TargetKind::Infer);
+        if (!approached)
+            std::printf("B1 actor %d has no replayed approach from an anchor\n",current.entity_id());
+        reachable += approached;
+    }
+    std::printf("B1 currents: %d baked, %d approached from the three anchor poses\n",found,reachable);
+    check(found == 43 && reachable == found,"all B1 currents have a native landing and an actual route from at least one anchor");
+
+    for (const int id : {29,30}) {
+        const auto current = std::find_if(grid.objects.begin(),grid.objects.end(),[&](const auto& object) {
+            return object.type == baked::ObjType::Event && object.entity_id() == id;
+        });
+        if (current == grid.objects.end()) {
+            check(false,"the native ledge current exists");
+            continue;
+        }
+        const auto target = goal(476,id,{current->layer,current->tx,current->ty},baked::object_identifier(*current),false);
+        BrowseRoute browse;
+        exdeath_routes::RouteObservations observations;
+        observations.browse = &browse;
+        const auto step = route(476,ledge,state,target,TargetKind::Infer,false,1,{},{},{},{},4,{},observations);
+        check(browse.direct && step.path.success && step.path.description.find(L"Ride the current") != std::wstring::npos,
+              "browsing either ledge current reports it directly reachable and directions say to ride it");
+    }
+
+    const auto& lower = baked::grids(*baked::submap_by_map_id(478));
+    const std::pair<int,Cell> approaches[] = {{37,{1,16,10}},{38,{1,8,8}},{41,{0,20,11}},
+                                            {42,{0,16,13}},{43,{0,12,11}},{44,{0,9,10}}};
+    for (const auto& [id,approach] : approaches) {
+        const auto actor = std::find_if(lower.objects.begin(),lower.objects.end(),[&](const auto& object) {
+            return object.type == baked::ObjType::Event && object.entity_id() == id;
+        });
+        if (actor == lower.objects.end()) {
+            check(false,"the native B2 current exists");
+            continue;
+        }
+        const auto target = goal(478,id,{actor->layer,actor->tx,actor->ty},baked::object_identifier(*actor),false);
+        // Native field selection reports Ground coordinates before planning
+        // resolves the B2 actor's actual layer from its immutable identity.
+        auto live_target = target;
+        live_target.cell.layer = 1;
+        BrowseRoute browse;
+        exdeath_routes::RouteObservations observations;
+        observations.browse = &browse;
+        const auto local = route(478,approach,flags(478,0),live_target,TargetKind::Infer,false,1,{},{},{},{},4,{},observations);
+        check(browse.direct && local.path.success && !local.path.next_map_id && !local.path.walk_phases.empty() &&
+              local.path.walk_phases.back().cells.back() == target.cell &&
+              local.path.walk_phases.back().action_after == L"Ride the current",
+              "B2 browsing and directions use the native layer of the selected current");
+        if (id == 37) {
+            check(replay_current_route(476,{1,14,11},target,TargetKind::Infer),
+                  "selecting a B2 current from B1 routes through the native stairs to its actual approach");
+        }
+        if (id == 38) {
+            const auto stopped = route(478,approach,flags(478,0,1),target,TargetKind::Infer);
+            check(!stopped.path.success && stopped.path.reason == L"Destination is no longer available",
+                  "the B2 switch temporarily removes the exact timed current from routing");
+        }
+    }
+}
+
 int verify() {
+    verify_current_routes();
     const auto exit = goal(478,7,{1,5,22},L"Event",false);
     const auto ring = goal(478,12,{1,10,8},L"まもりのゆびわ",false);
     for (int timer : {0,1}) for (const Cell start : {Cell{0,24,2},Cell{1,16,2},Cell{1,3,8}}) {
@@ -180,14 +303,14 @@ int verify() {
 }
 }
 
-int main() {
+int main(int argc, const char* argv[]) {
     using namespace falls_routes;
     std::setvbuf(stdout,nullptr,_IONBF,0);
     const auto read = [](const char* path) {
         std::ifstream stream(path,std::ios::binary);
         return std::string(std::istreambuf_iterator<char>(stream),{});
     };
-    const auto bytes = read("data/ff5/maps.bin");
+    const auto bytes = read(argc == 2 ? argv[1] : "data/ff5/maps.bin");
     if (!baked::load(bytes.data(),bytes.size()) || !json::parse(read("data/ff5/mapstate.json"),fixture::records)) return 2;
     fixture::game_id = game::Id::FF5;
     g_loaded = g_prepared = true;

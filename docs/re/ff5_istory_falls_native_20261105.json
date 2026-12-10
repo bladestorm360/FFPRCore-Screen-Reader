@@ -209,6 +209,653 @@
       "timer_controls_actor": false
     }
   ],
+  "b1_current_contacts": [
+    {
+      "entity": 22,
+      "editor": 21,
+      "source": [
+        1,
+        6,
+        20
+      ],
+      "landing": [
+        6,
+        21,
+        1
+      ],
+      "south_steps": 1
+    },
+    {
+      "entity": 23,
+      "editor": 22,
+      "source": [
+        1,
+        11,
+        17
+      ],
+      "landing": [
+        11,
+        19,
+        1
+      ],
+      "south_steps": 2
+    },
+    {
+      "entity": 24,
+      "editor": 23,
+      "source": [
+        1,
+        12,
+        17
+      ],
+      "landing": [
+        12,
+        19,
+        1
+      ],
+      "south_steps": 2
+    },
+    {
+      "entity": 25,
+      "editor": 24,
+      "source": [
+        1,
+        19,
+        16
+      ],
+      "landing": [
+        19,
+        19,
+        1
+      ],
+      "south_steps": 3
+    },
+    {
+      "entity": 28,
+      "editor": 27,
+      "source": [
+        1,
+        21,
+        19
+      ],
+      "landing": [
+        21,
+        20,
+        1
+      ],
+      "south_steps": 1
+    },
+    {
+      "entity": 29,
+      "editor": 28,
+      "source": [
+        1,
+        7,
+        23
+      ],
+      "landing": [
+        7,
+        24,
+        1
+      ],
+      "south_steps": 1
+    },
+    {
+      "entity": 30,
+      "editor": 29,
+      "source": [
+        1,
+        8,
+        23
+      ],
+      "landing": [
+        8,
+        24,
+        1
+      ],
+      "south_steps": 1
+    },
+    {
+      "entity": 31,
+      "editor": 30,
+      "source": [
+        1,
+        15,
+        24
+      ],
+      "landing": [
+        15,
+        26,
+        1
+      ],
+      "south_steps": 2
+    },
+    {
+      "entity": 32,
+      "editor": 31,
+      "source": [
+        1,
+        17,
+        24
+      ],
+      "landing": [
+        17,
+        27,
+        1
+      ],
+      "south_steps": 3
+    },
+    {
+      "entity": 33,
+      "editor": 32,
+      "source": [
+        1,
+        19,
+        25
+      ],
+      "landing": [
+        19,
+        26,
+        1
+      ],
+      "south_steps": 1
+    },
+    {
+      "entity": 34,
+      "editor": 33,
+      "source": [
+        1,
+        21,
+        24
+      ],
+      "landing": [
+        21,
+        25,
+        1
+      ],
+      "south_steps": 1
+    },
+    {
+      "entity": 35,
+      "editor": 34,
+      "source": [
+        1,
+        22,
+        24
+      ],
+      "landing": [
+        22,
+        25,
+        1
+      ],
+      "south_steps": 1
+    },
+    {
+      "entity": 36,
+      "editor": 35,
+      "source": [
+        1,
+        23,
+        24
+      ],
+      "landing": [
+        23,
+        27,
+        1
+      ],
+      "south_steps": 3
+    },
+    {
+      "entity": 37,
+      "editor": 36,
+      "source": [
+        1,
+        10,
+        26
+      ],
+      "landing": [
+        10,
+        27,
+        1
+      ],
+      "south_steps": 1
+    },
+    {
+      "entity": 38,
+      "editor": 37,
+      "source": [
+        1,
+        13,
+        26
+      ],
+      "landing": [
+        13,
+        28,
+        1
+      ],
+      "south_steps": 2
+    },
+    {
+      "entity": 39,
+      "editor": 38,
+      "source": [
+        1,
+        9,
+        29
+      ],
+      "landing": [
+        9,
+        31,
+        1
+      ],
+      "south_steps": 2
+    },
+    {
+      "entity": 40,
+      "editor": 39,
+      "source": [
+        1,
+        13,
+        29
+      ],
+      "landing": [
+        13,
+        30,
+        1
+      ],
+      "south_steps": 1
+    },
+    {
+      "entity": 41,
+      "editor": 40,
+      "source": [
+        1,
+        14,
+        29
+      ],
+      "landing": [
+        14,
+        30,
+        1
+      ],
+      "south_steps": 1
+    },
+    {
+      "entity": 42,
+      "editor": 41,
+      "source": [
+        1,
+        15,
+        29
+      ],
+      "landing": [
+        15,
+        30,
+        1
+      ],
+      "south_steps": 1
+    },
+    {
+      "entity": 43,
+      "editor": 42,
+      "source": [
+        1,
+        17,
+        28
+      ],
+      "landing": [
+        17,
+        29,
+        1
+      ],
+      "south_steps": 1
+    },
+    {
+      "entity": 44,
+      "editor": 43,
+      "source": [
+        1,
+        7,
+        15
+      ],
+      "landing": [
+        7,
+        18,
+        1
+      ],
+      "south_steps": 3
+    },
+    {
+      "entity": 45,
+      "editor": 44,
+      "source": [
+        1,
+        19,
+        20
+      ],
+      "landing": [
+        19,
+        22,
+        1
+      ],
+      "south_steps": 2
+    },
+    {
+      "entity": 46,
+      "editor": 45,
+      "source": [
+        1,
+        21,
+        21
+      ],
+      "landing": [
+        21,
+        23,
+        1
+      ],
+      "south_steps": 2
+    },
+    {
+      "entity": 100,
+      "editor": 46,
+      "source": [
+        1,
+        16,
+        12
+      ],
+      "landing": [
+        16,
+        13,
+        1
+      ],
+      "south_steps": 1
+    },
+    {
+      "entity": 47,
+      "editor": 47,
+      "source": [
+        1,
+        17,
+        12
+      ],
+      "landing": [
+        17,
+        13,
+        1
+      ],
+      "south_steps": 1
+    },
+    {
+      "entity": 48,
+      "editor": 48,
+      "source": [
+        1,
+        18,
+        12
+      ],
+      "landing": [
+        18,
+        13,
+        1
+      ],
+      "south_steps": 1
+    },
+    {
+      "entity": 102,
+      "editor": 49,
+      "source": [
+        1,
+        20,
+        9
+      ],
+      "landing": [
+        20,
+        10,
+        1
+      ],
+      "south_steps": 1
+    },
+    {
+      "entity": 50,
+      "editor": 50,
+      "source": [
+        1,
+        12,
+        13
+      ],
+      "landing": [
+        12,
+        14,
+        1
+      ],
+      "south_steps": 1
+    },
+    {
+      "entity": 51,
+      "editor": 51,
+      "source": [
+        1,
+        11,
+        13
+      ],
+      "landing": [
+        11,
+        14,
+        1
+      ],
+      "south_steps": 1
+    },
+    {
+      "entity": 52,
+      "editor": 52,
+      "source": [
+        1,
+        22,
+        15
+      ],
+      "landing": [
+        22,
+        16,
+        1
+      ],
+      "south_steps": 1
+    },
+    {
+      "entity": 53,
+      "editor": 53,
+      "source": [
+        1,
+        23,
+        15
+      ],
+      "landing": [
+        23,
+        16,
+        1
+      ],
+      "south_steps": 1
+    },
+    {
+      "entity": 54,
+      "editor": 54,
+      "source": [
+        1,
+        23,
+        26
+      ],
+      "landing": [
+        23,
+        27,
+        1
+      ],
+      "south_steps": 1
+    },
+    {
+      "entity": 55,
+      "editor": 55,
+      "source": [
+        1,
+        17,
+        26
+      ],
+      "landing": [
+        17,
+        27,
+        1
+      ],
+      "south_steps": 1
+    },
+    {
+      "entity": 56,
+      "editor": 56,
+      "source": [
+        1,
+        15,
+        25
+      ],
+      "landing": [
+        15,
+        26,
+        1
+      ],
+      "south_steps": 1
+    },
+    {
+      "entity": 57,
+      "editor": 57,
+      "source": [
+        1,
+        13,
+        27
+      ],
+      "landing": [
+        13,
+        28,
+        1
+      ],
+      "south_steps": 1
+    },
+    {
+      "entity": 58,
+      "editor": 58,
+      "source": [
+        1,
+        9,
+        30
+      ],
+      "landing": [
+        9,
+        31,
+        1
+      ],
+      "south_steps": 1
+    },
+    {
+      "entity": 59,
+      "editor": 59,
+      "source": [
+        1,
+        7,
+        17
+      ],
+      "landing": [
+        7,
+        18,
+        1
+      ],
+      "south_steps": 1
+    },
+    {
+      "entity": 60,
+      "editor": 60,
+      "source": [
+        1,
+        11,
+        18
+      ],
+      "landing": [
+        11,
+        19,
+        1
+      ],
+      "south_steps": 1
+    },
+    {
+      "entity": 61,
+      "editor": 61,
+      "source": [
+        1,
+        12,
+        18
+      ],
+      "landing": [
+        12,
+        19,
+        1
+      ],
+      "south_steps": 1
+    },
+    {
+      "entity": 62,
+      "editor": 62,
+      "source": [
+        1,
+        19,
+        18
+      ],
+      "landing": [
+        19,
+        19,
+        1
+      ],
+      "south_steps": 1
+    },
+    {
+      "entity": 63,
+      "editor": 63,
+      "source": [
+        1,
+        19,
+        21
+      ],
+      "landing": [
+        19,
+        22,
+        1
+      ],
+      "south_steps": 1
+    },
+    {
+      "entity": 64,
+      "editor": 64,
+      "source": [
+        1,
+        21,
+        22
+      ],
+      "landing": [
+        21,
+        23,
+        1
+      ],
+      "south_steps": 1
+    },
+    {
+      "entity": 65,
+      "editor": 65,
+      "source": [
+        1,
+        23,
+        25
+      ],
+      "landing": [
+        23,
+        27,
+        1
+      ],
+      "south_steps": 2
+    }
+  ],
   "spike_control": 20,
   "exit_enable_scenario": 404,
   "ordinary_interactions": true

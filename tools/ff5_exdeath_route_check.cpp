@@ -45,6 +45,7 @@ struct RouteObservations {
     std::optional<std::pair<int,Cell>> wandering_npc;
     std::optional<ParkedVehicle> second_vehicle;
     std::span<const std::pair<int,Cell>> wandering_npcs;
+    BrowseRoute* browse = nullptr;
 };
 
 Planned route(int map, Cell start, const map_state::Flags& state,
@@ -125,6 +126,7 @@ Planned route(int map, Cell start, const map_state::Flags& state,
         obstacle.applies = (obstacle.transportation_ids & baked_route::transportation_bit(vehicle)) != 0;
         snapshot.obstacles.push_back(std::move(obstacle));
     }
+    if (observations.browse) *observations.browse = plan_browse_snapshot(snapshot).route;
     return plan_snapshot(snapshot);
 }
 

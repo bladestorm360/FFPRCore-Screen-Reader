@@ -165,3 +165,44 @@ their verified onward landings. The mask now keeps a contact blocked only
 when it lacks that exact automatic-current edge. The native timer guard
 still controls contact 38. The replay checks the normal exit, optional chest,
 and the transition receipt needed to resume from the native landing.
+
+## December 10 B1 ledge escape and current destinations
+
+The FFV game log records the party on Ground 6,21 beside the B1 chest,
+followed by repeated unreachable results while browsing water currents.
+The three existing baked B1 currents left forty native contacts classified
+as impassable pushbacks, including both ways off the chest ledge.
+
+The B1 native contacts use three versions of the same scripted movement.
+They carry the leader one, two or three tiles south. B1 has no layer-change
+contact in these moves. Every final tile remains on Ground and clears the
+current's trigger. The checked landing list and script hashes are in
+`ff5_istory_falls_native_20261105.json`. The forty new arcs are appended so
+existing generated destination IDs, including the B2 timer guard, stay stable.
+The map comparison keeps all 655 room geometries, original objects and
+master data. It adds only the forty B1 arcs and their arrival points.
+
+Pathfinder treats a selected B1 or B2 current as an exact step-on event on
+its native layer, with the ride instruction at the end of the walking leg.
+It checks the legal final approach from the native collision grid. Browsing
+allows an ordinary direction for a directly approachable current and reports
+the actual first instruction when another current comes first. A farther
+destination resumes from the native landing. B2 contact 38 remains disabled
+while its switch has stopped the water. The game continues to control all
+movement during each current script.
+
+The previous bake reproduced the two unreachable ledge currents and the
+failed route from the ledge to the B2 stairs. The updated focused replay
+passes 143 assertions over 227 production route legs. It reaches each of
+the 43 B1 contacts from a native entrance or the chest ledge, follows the
+native transition receipts to both B1 exits, checks all six B2 contacts
+on their native layers, and exercises cross-floor selection and the timed
+switch. The dormant Upper actor in B2 has no walkable layer or active
+movement script in that room.
+
+The delivery build also passed the six-game browse check, including the 36
+remaining FFV pushbacks, both later FFV Storyline replays, and the Desert
+current replay. The built DLL SHA-256 is
+`6ca0ef475229f92ac118be18155b1b1755df279db84f7f1afd0d5d817f196136`.
+The local delivery records are kept in
+`build_check/ff5-pirates-route-20261210/istory-currents-install`.
