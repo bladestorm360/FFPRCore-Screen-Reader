@@ -18,6 +18,9 @@ struct Arrival {
     std::optional<Cell> airship;
     bool mini = false;
     std::optional<exdeath_routes::ParkedVehicle> ship;
+    int magic_keys = 0;
+    bool thief = false;
+    std::array<bool,4> goldor_doors{};
 };
 
 map_state::Flags quest_state(const Ff3Receipts& receipts, const baked::Submap& room, bool mini)
@@ -34,6 +37,7 @@ map_state::Flags quest_state(const Ff3Receipts& receipts, const baked::Submap& r
     flags.scenario[901] = receipts[17]; // The king gives the automatic canoe with his reward.
     flags.scenario[921] = receipts[24]; // The Dragon's Peak arrival enables the north contact.
     flags.scenario[922] = receipts[25] == 1 && receipts[28] == 0; // Bahamut's aftermath resets this marker.
+    flags.scenario[937] = receipts[66]; // The Amur inn continuation sets ScenarioFlag4 169.
     flags.party_mini = mini ? 1 : 0;
     flags.current_map_id = room.first_map_id;
     const auto* record = fixture::records.get(baked::name_of(room));
@@ -58,16 +62,24 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
 {
     const std::array canoe{baked::transport(2)->group};
     const auto automatic = std::span<const int>{canoe}.first(receipts[17] == 1 ? 1 : 0);
-    std::set<std::tuple<int, int, int, int>> visited;
+    const bool goldor = static_cast<int>(objective.id) == static_cast<int>(ObjectiveId::Ff3Scenario)+72;
+    std::set<std::tuple<int, int, int, int, int>> visited;
     baked_nav::Pending pending;
     bool pirate_moved = false;
     for (int leg = 0; leg < 48; ++leg) {
-        if (!visited.emplace(here.map, here.cell.layer, here.cell.x, here.cell.y).second) return {};
+        const auto paid_doors=static_cast<int>(std::count(here.goldor_doors.begin(),here.goldor_doors.end(),true));
+        if (!visited.emplace(here.map, here.cell.layer, here.cell.x, here.cell.y, paid_doors).second) return {};
         const auto* room = baked::submap_by_map_id(here.map);
         const auto candidates = contacts(objective, here.map);
         if (!room || candidates.size() != 1) return {};
         const auto& target = candidates.front();
-        const auto state = quest_state(receipts, *room, here.mini);
+        auto state = quest_state(receipts, *room, here.mini);
+        if (goldor) {
+            state.magic_keys = here.magic_keys;
+            state.party_thief = here.thief;
+            for (size_t i=0;i<here.goldor_doors.size();++i)
+                state.scenario[207+i] = here.goldor_doors[i] ? 1 : 0;
+        }
         exdeath_routes::RouteObservations observations{automatic};
         observations.pending = &pending;
         if (here.airship) observations.additional_vehicle = exdeath_routes::ParkedVehicle{3, 1, *here.airship};
@@ -93,6 +105,22 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
         const auto& phase = path.walk_phases.back();
         if (phase.cells.empty()) return {};
         const Cell end = phase.cells.back();
+        if (goldor && here.map == 219 && !path.next_map_id &&
+            planned.active && planned.active->key_approach) {
+            const auto& door = phase.arrival_interaction;
+            if (!door || !door->continue_route || door->entity_id < 2349 ||
+                door->entity_id > 2352 || phase.arrival_direction < 0 ||
+                baked_route::direction_towards(end,door->cell,room->width,room->height) != phase.arrival_direction ||
+                end.layer != door->cell.layer || std::abs(end.x-door->cell.x)+std::abs(end.y-door->cell.y) != 1)
+                return {};
+            const size_t index = door->entity_id - 2349;
+            if (here.goldor_doors[index] || (!here.thief && here.magic_keys == 0)) return {};
+            if (!here.thief) --here.magic_keys;
+            here.goldor_doors[index] = true;
+            here.cell = end;
+            pending = planned.pending;
+            continue;
+        }
         if (path.npc_approach) {
             // Actor 11 starts in the single-tile passage. Its authored
             // move area admits a one-tile shift north onto the wider floor.
@@ -122,8 +150,11 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
         }
         if (path.next_map_id) {
             const auto& crossing = planned.pending.incoming_transition;
-            if (!crossing || crossing->destination != path.next_map_id || crossing->random_transfer || crossing->entry != end)
+            if (!crossing || crossing->destination != path.next_map_id || crossing->random_transfer || crossing->entry != end) {
+                std::printf("  Incorrect crossing receipt: path end L%d,%d,%d, map %d, observed %d\n",
+                            end.layer,end.x,end.y,path.next_map_id,crossing.has_value());
                 return {};
+            }
             pending = planned.pending;
             pending.completed_transitions.push_back(*crossing);
             pending.incoming_transition.reset();
@@ -161,6 +192,59 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
         return here;
     }
     return {};
+}
+
+void audit_amur(Ff3Receipts receipts, Arrival party)
+{
+    using exdeath_routes::check;
+    const int base = static_cast<int>(ObjectiveId::Ff3Scenario);
+    // The restored world still has the chained Enterprise. It is not a
+    // usable vehicle until Goldor's scene swaps it for the free model.
+    party.ship.reset();
+    for (const int receipt : {68,69,70,71}) {
+        const auto stage = ff3_stage(receipts,party.map);
+        const bool selected = stage.objective && static_cast<int>(stage.objective->id) == base + receipt;
+        check(selected,"Amur and its sewer contacts follow the native receipts");
+        if (!selected) return;
+        const auto reached = replay(receipts,party,*stage.objective);
+        check(reached.has_value(),"the previous playable state reaches the next Amur interaction");
+        if (!reached) return;
+        party = *reached;
+        receipts[receipt] = 1;
+        if (receipt == 68) party.cell = {party.cell.layer,23,26};
+        if (receipt == 69 || receipt == 71) {
+            const bool returned = scripted_arrival(party,receipts,97,1);
+            check(returned,"the native conversation returns the party to the verified Amur entry");
+            if (!returned) return;
+            party.cell = receipt == 69 ? Cell{party.cell.layer,31,13} : Cell{party.cell.layer,21,30};
+        }
+        if (receipt == 70) party.cell = {1,16,9};
+    }
+    const auto onward = ff3_stage(receipts,party.map);
+    check(onward.objective && static_cast<int>(onward.objective->id) == base + 72,
+          "the Levigrass Shoes advance Storyline to Goldor's Manor");
+    if (!onward.objective || static_cast<int>(onward.objective->id) != base + 72) return;
+    check(!replay(receipts,party,*onward.objective),"Goldor's locked approaches require a key or an active Thief");
+    for (const bool thief : {false,true}) {
+        auto approach = party;
+        approach.thief = thief;
+        approach.magic_keys = thief ? 0 : 1;
+        const auto reached = replay(receipts,approach,*onward.objective);
+        check(reached && std::count(reached->goldor_doors.begin(),reached->goldor_doors.end(),true) == 1 &&
+              reached->magic_keys == 0,"a Magic Key or Thief opens one actual door and continues to Goldor");
+        if (thief && reached) {
+            // Goldor's victory swaps the chained vehicle for the original
+            // restored-world Enterprise at the same authored berth.
+            auto after = *reached;
+            after.cell = {1,9,12};
+            after.ship = exdeath_routes::ParkedVehicle{13,4,{1,170,177}};
+            auto victorious = receipts;
+            victorious[72] = 1;
+            const auto next = ff3_stage(victorious,after.map);
+            check(next.objective && static_cast<int>(next.objective->id) == base + 73,
+                  "Goldor's victory advances Storyline to the Saronia flight");
+        }
+    }
 }
 
 void audit_water_crystal(Ff3Receipts receipts, Arrival party)
@@ -201,6 +285,8 @@ void audit_water_crystal(Ff3Receipts receipts, Arrival party)
     const auto onward = ff3_stage(receipts,party.map);
     check(onward.objective && static_cast<int>(onward.objective->id) == base + 68,
           "the Water Crystal continuation selects the four men in Amur");
+    if (onward.objective && static_cast<int>(onward.objective->id) == base + 68)
+        audit_amur(receipts,party);
 }
 
 void audit_hein(Ff3Receipts receipts, Arrival party)

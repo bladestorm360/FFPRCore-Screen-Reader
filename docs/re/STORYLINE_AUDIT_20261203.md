@@ -66,7 +66,7 @@ and [the victory scene with Galuf hanging from the ship](VISUAL_DESCRIPTIONS_202
 | --- | --- |
 | I | Main campaign verified offline from the opening through Chaos. Local installation awaits the FF1 game directory. |
 | II | Main campaign verified offline from the opening through the final Emperor and the ending receipt. The FFII game directory is absent. |
-| III | Opening through the Water Crystal and the return of control in Amur verified offline. Resume with the Amur sewers. |
+| III | Opening through Goldor and the release of the Enterprise verified offline. Continue at the flight to Saronia. |
 | IV | Queued after III. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
 | VI | Queued after IV. |
@@ -371,6 +371,17 @@ zero unresolved contacts and zero worker-native calls. The before
 report is retained under `build_check/ff3-water-crystal-20261210/`.
 The existing cross-world and underwater checks also passed with
 zero failures and zero worker-native calls.
+
+The continuous replay now reaches Goldor from the Amur inn. It
+visits the four old men and Gill, follows the sewer floor transitions
+to the rescue, reaches Delilah and applies her native return to Amur.
+Without the key or a Thief, the locked route does not complete.
+One Magic Key, or a Thief in the active party, opens the selected door.
+The replay verifies the adjacent interaction and its facing, records
+the native opening, and continues through the remaining floors to Goldor.
+The victory releases the Enterprise at its verified world berth and
+selects the Saronia flight. The full replay passed 147 checks over
+228 production legs, with zero unresolved contacts or worker-native calls.
 
 ## Galuf's World submarine return
 
