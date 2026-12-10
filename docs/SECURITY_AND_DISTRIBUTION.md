@@ -1,5 +1,21 @@
 # Build and distribution security
 
+## December 10 FFV timed Pyramid floor
+
+Source `2f519f38dde1cd9bb55b4961a5bfa3e3639540d7` produced DLL SHA-256
+`8155bb646221c2632ed7c23e64a198a0d5b004d66c194c2bf9c4c1515e9ba283`.
+The focused build verified 79 embedded resources. The 182 Pyramid
+assertions and 201 guide-owner cases passed, as did the native Autowalk,
+Castle Exdeath, trap, transition, navigation speech, and route worker
+checks. The isolated smoke test resolved 47 exports.
+
+Defender definitions `1.465.23.0` reported no threats across 22 exact
+staged files; hashes were unchanged. The exclusion query returned
+access denied and no signing certificates were available. FFV was
+updated at 04:20 Pacific time. The installed files matched all 22
+payload hashes and all 27 protected states. Receipts are under
+`build_check/ffv-pyramid-timing-20261210`.
+
 ## December 10 FFV Pyramid treasure routes
 
 Source `42df47d97496f6e7bcdd3472b51bd63d92a5bebf` produced DLL SHA-256
