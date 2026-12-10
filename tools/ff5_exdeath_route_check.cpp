@@ -2,6 +2,7 @@
 #define FFPR_ROUTE_FIXTURE_ONLY
 #include "route_worker_check.cpp"
 #include "../src/games/ff5/mechanics_model.cpp"
+#include "../src/games/ff5/timed_guide_phase.h"
 
 namespace exdeath_routes {
 using namespace field;
@@ -145,7 +146,7 @@ void guided_leg(int map, Cell start, int layout, int bridge, int expected,
 }
 
 Planned reloaded_floor(const map_state::Flags& stale, int layout,
-                       const std::vector<GuideTarget>& candidates)
+                       const std::vector<GuideTarget>& candidates, Cell from={2,6,9})
 {
     using field::exdeath_floor::map;
     ++legs;
@@ -153,7 +154,7 @@ Planned reloaded_floor(const map_state::Flags& stale, int layout,
     snapshot.map_id=map;
     snapshot.submap=baked::submap_by_map_id(map);
     snapshot.layer=2;
-    snapshot.position=world_of_cell(*snapshot.submap,{2,6,9});
+    snapshot.position=world_of_cell(*snapshot.submap,from);
     snapshot.vehicle={true,1,1,{}};
     snapshot.locale=L"en";
     snapshot.candidates=candidates;
@@ -210,6 +211,22 @@ int verify() {
             leg.goal.entity_id==(layout>=4 && layout<=6 ? 4 : 24),
             "the open layout supplies a playable North leg or a safe route back to the center");
     }
+    const Cell east_edge{2,7,6};
+    const auto former_reset=advice(397,east_edge,flags(397,8,0)).targets.front();
+    const auto missing=reloaded_floor(unowned,5,{former_reset},east_edge);
+    check(!missing.path.success&&missing.path.reason==L"Destination is no longer available",
+        "a reset-only guide reproduces the logged failure from beside the open corridor");
+    for (const Cell side : {Cell{2,5,6},east_edge}) {
+        const auto edge_resume=advice(397,side,unowned);
+        const auto leg=reloaded_floor(unowned,5,edge_resume.targets,side);
+        check(leg.path.success&&leg.goal.entity_id==4&&leg.path.step_count==5&&
+            !leg.path.required_trap&&!leg.path.event_on_route,
+            "with the reset retired, the real five-step stair route works from either side");
+    }
+    const auto edge_resume=advice(397,east_edge,unowned);
+    const auto closed=reloaded_floor(unowned,8,edge_resume.targets,east_edge);
+    check(closed.path.success&&closed.goal.entity_id==25,
+        "a closed real corridor still guides the native reset when the stair is blocked");
     check(advice(397,center,unowned,true).exdeath_timing==Passage::North,
         "a confirmed spinning floor can still give the tone after metadata is lost");
     guided_leg(397, {2,6,3}, 0, 0, 4, "north entry is already beyond the puzzle");
@@ -271,7 +288,17 @@ int verify() {
     check(automatic_window(Passage::North,{1.4375,.125},.10)&&layout_for_frame(16)==1,
         "the second north band is usable and the exact native loop edge falls through to an encounter");
     check(layouts[12+2]==3 && matches(Passage::East,layouts[cue_frame(Passage::East)+2]),
-        "the logged East delay reaches the selected chest instead of Jackanapes");
+        "the integer fallback retains the earlier East lead");
+    const double cue=1.579;
+    const auto contact_layout=[](double time){return layout_for_frame(static_cast<int>(time/.125)%16);};
+    using ff5::library::manual_east_cue_crossed;
+    check(manual_east_cue_crossed(1.565,{cue,.125})&&
+        !manual_east_cue_crossed(cue,{1.590,.125})&&
+        !manual_east_cue_crossed(1.565,{1.625,.125}),
+        "East speaks only on a fresh fractional crossing and skips a late frame");
+    check(!matches(Passage::East,contact_layout(1.625+.406))&&
+        matches(Passage::East,contact_layout(cue+.406)),
+        "the recorded East cue-to-contact interval now falls inside the chest alignment");
     for (int map : {398,399,400}) {
         const auto* room = baked::submap_by_map_id(map);
         const auto& objects = baked::grids(*room).objects;

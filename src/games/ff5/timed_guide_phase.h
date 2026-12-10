@@ -1,8 +1,18 @@
 #pragma once
 
 #include <optional>
+#include "../../core/field/exdeath_floor.h"
 
 namespace ff5::library {
+
+inline bool manual_east_cue_crossed(double previous, field::exdeath_floor::Clock clock)
+{
+    // At frame 13 the reported 406 ms cue-to-contact interval overshot
+    // frame 15. Speak near 1.575 seconds instead of waiting for frame 13.
+    const double cue=12.6*clock.frame_seconds;
+    return previous>=0 && previous<cue && clock.elapsed>=cue &&
+        clock.elapsed<cue+.15*clock.frame_seconds;
+}
 
 // Only a change bracketed by two consecutive ready-field samples proves how
 // recently a phase began. Use the earlier observation to bound its age.

@@ -228,9 +228,11 @@ library::Plan exdeath(const Snapshot& snapshot, const json::Value& root) {
   if (passage == Passage::North && (north_corridor || north_open)) {
    step = L"north";
   } else if (!north_open && player.y == 6 && player.x >= 5 && player.x <= 7) {
-   // The initializer exposes the north return contact in these layouts.
-   // It restores layout five before an onward strict route can cross it.
-   step = L"north_reset";
+   // A closed layout exposes this contact to restore layout five. After a
+   // reload without the receipt, the live stair may already be reachable and
+   // the reset contact hidden. Let the strict route choose a real approach.
+   step = !layout && passage == Passage::North ? L"north" : L"north_reset";
+   if (passage == Passage::North) alternative = layout ? L"north" : L"north_reset";
   } else if (player == center) {
    field::baked_nav::GuideTarget rearm;
    rearm.kind = field::TargetKind::GroundSpot;

@@ -238,9 +238,10 @@ bool watch_karnak_cutoff(int seconds, double requested)
 void start_exdeath_timing(field::exdeath_floor::Passage passage, bool interrupt)
 {
  using namespace field::exdeath_floor;
- const auto read=field::map_state::exdeath_floor_reader();
+ const auto clock=passage==Passage::East ? field::map_state::exdeath_floor_clock() : std::function<bool(Clock&)>{};
+ const auto read=clock ? std::function<std::optional<int>()>{} : field::map_state::exdeath_floor_reader();
  auto* map_handle=field::map_handle();auto* player=field::player();
- const auto stop=read?std::find_if(cardinal_stops.begin(),cardinal_stops.end(),[&](const auto& contact){
+ const auto stop=(clock||read)?std::find_if(cardinal_stops.begin(),cardinal_stops.end(),[&](const auto& contact){
   return field::baked_nav::walk_edge(map_handle,player,center,contact.cell,true);
  }):cardinal_stops.end();
  if(stop==cardinal_stops.end()){
@@ -254,28 +255,42 @@ void start_exdeath_timing(field::exdeath_floor::Passage passage, bool interrupt)
  instruction=TF(L"{0}. On cue, move one step {1}.",{destination,direction});
  ffpr::say(instruction,interrupt);
  const int cue=field::exdeath_floor::cue_frame(passage);
- LOGF("[ExdeathTiming] armed on 7F at cue frame %d",cue);
+ if(clock)LOGF("[ExdeathTiming] armed on 7F with the fractional east cue");
+ else LOGF("[ExdeathTiming] armed on 7F at cue frame %d",cue);
  // Keep native observation only while the guide is active on the center
  // tile. Space calls across full cycles so speech has time to finish.
- frame::every_frame([read,cue,direction,previous=-1,next=frame::now()+2.,first=true]() mutable {
+ frame::every_frame([clock,read,cue,direction,previous=-1,previous_elapsed=-1.,next=frame::now()+2.,first=true]() mutable {
   if(!active||!ready()||field::current_map_id()!=field::exdeath_floor::map)return false;
   field::baked_route::Cell at;
   if(!field::baked_nav::player_cell(field::map_handle(),field::player(),at)||at!=field::exdeath_floor::center)return false;
-  const auto phase=read();
-  if(!phase)return false;
-  if(*phase==cue && previous!=cue) {
+  Clock sample{};
+  bool entered=false;
+  int cue_frame_seen=cue;
+  if(clock) {
+   if(!clock(sample))return false;
+   entered=manual_east_cue_crossed(previous_elapsed,sample);
+   if(entered)cue_frame_seen=static_cast<int>(sample.elapsed/sample.frame_seconds);
+   previous_elapsed=sample.elapsed;
+  } else {
+   const auto phase=read();
+   if(!phase)return false;
+   entered=*phase==cue&&previous!=cue;
+   previous=*phase;
+  }
+  if(entered) {
    const double now=frame::now();
    if(now>=next){
     next=now+1.5;
     const bool tone=sound::play_puzzle_timing_cue();
     ffpr::say(direction,true);
     if(first){
-     exdeath_manual_cue=cue;
-     LOGF("[ExdeathTiming] first direction issued, tone queued=%d",int(tone));first=false;
+     exdeath_manual_cue=cue_frame_seen;
+     if(clock)LOGF("[ExdeathTiming] first direction issued at %.3fs, tone queued=%d",sample.elapsed,int(tone));
+     else LOGF("[ExdeathTiming] first direction issued, tone queued=%d",int(tone));
+     first=false;
     }
    }
   }
-  previous=*phase;
   return true;
  },exdeath_timing_label,INT_MAX);
 }

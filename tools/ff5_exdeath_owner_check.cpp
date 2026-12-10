@@ -94,6 +94,7 @@ int main() {
           "switching off the tone still gives the spoken west cue");
     timing_audio = true;
     selected_entity.entity_id = 10;
+    fixture::animation_tile.elapsed=600.f;
     step();
     const auto east_speech = spoken.size();
     phase_test_time += 2.4;
@@ -102,11 +103,12 @@ int main() {
           "the east chest waits through the west frame");
     fixture::animation_frame = 12;
     pulse();
-    check(spoken.size()==east_speech,"the former east cue frame stays silent");
-    fixture::animation_frame = 13;
+    check(spoken.size()==east_speech,"the start of east cue frame 12 is too early");
+    fixture::animation_tile.elapsed=631.f;
+    pulse();
     pulse();
     check(timing_tones == tones + 2 && spoken.size() == east_speech + 1 && spoken.back() == L"Up",
-          "the east chest speaks and sounds at the east layout frame");
+          "the east chest speaks and sounds once at the fractional cue before frame 13");
     blocked_stop=field::baked_route::Cell{2,6,9};
     step();
     check(spoken.back()==L"East. On cue, move one step Right.","an obstructed contact changes the step, not the timing window");
