@@ -5,6 +5,7 @@
 #include "battle_util.h"
 #include "../core.h"
 #include "../hooks.h"
+#include "../log.h"
 #include "../modtext.h"
 #include "../say.h"
 #include "../text.h"
@@ -12,6 +13,8 @@
 #include "../unity.h"
 #include "../displayed_ui.h"
 #include "../ui/preferences.h"
+#include <optional>
+#include <utility>
 
 namespace ffpr::battle {
 namespace {
@@ -29,6 +32,19 @@ ref::Class kItem6{"Last.UI.KeyInput", "BattleItemInfomationController", game::kF
 ref::Field fMachine{kItem6, "isMachineState"};
 void* g_item_owner = nullptr;
 uint64_t g_focus_sequence = 0;
+
+// FFV's initial SelectEquipContent is nested inside UseEquipSelectInit.
+// Use the explicit selection after the outer phase has finished arranging
+// the strip and wiring its controls.
+struct EquipmentEntry {
+    void* owner;
+    std::optional<int> index;
+    EquipmentEntry* previous;
+    static inline EquipmentEntry* active = nullptr;
+
+    explicit EquipmentEntry(void* self) : owner(self), previous(std::exchange(active, this)) {}
+    ~EquipmentEntry() { active = previous; }
+};
 
 bool panel_ready(void* self) {
     return unity::alive(self) && displayed::container_visible(
@@ -127,6 +143,10 @@ using EquipSelect = void (*)(void*, void*, int32_t, int32_t, const void*);
 EquipSelect o_select_equip;
 void d_select_equip(void* self, void* cursor, int32_t index, int32_t type, const void* mi) {
     o_select_equip(self, cursor, index, type, mi);
+    if (auto* entry = EquipmentEntry::active; entry && entry->owner == self) {
+        entry->index = index;
+        return;
+    }
     hooks::guarded("BattleItem.SelectEquipContent", [&] { announce_equipment(self, index); });
 }
 using Phase = void (*)(void*, const void*);
@@ -160,12 +180,22 @@ void d_gear_close(void* self,const void* mi) {
 }
 void d_use_equip_init(void* self, const void* mi) {
     const auto before = g_focus_sequence;
-    o_use_equip_init(self, mi);
-    hooks::guarded("BattleItem.UseEquipSelectInit", [self, before] {
+    std::optional<int> selected;
+    if (game::is(game::Id::FF5)) {
+        EquipmentEntry entry(self);
+        LOGF("[BattleItem] FFV equipped strip native entry");
+        o_use_equip_init(self, mi);
+        selected = entry.index;
+        LOGF("[BattleItem] FFV equipped strip native entry returned (selection=%d)", selected.value_or(-1));
+    } else {
+        o_use_equip_init(self, mi);
+    }
+    hooks::guarded("BattleItem.UseEquipSelectInit", [self, before, selected] {
         // Some native entries select before enabling the rendered strip. The
         // operation sequence guards this entry callback only, never text.
-        if (before == g_focus_sequence)
-            announce_equipment(self, ui::cursor_index(displayed::field(self, "selectCursor")));
+        if (before != g_focus_sequence) return;
+        const int index = selected ? *selected : ui::cursor_index(displayed::field(self, "selectCursor"));
+        announce_equipment(self, index);
     });
 }
 void d_use_init(void* self, const void* mi) {

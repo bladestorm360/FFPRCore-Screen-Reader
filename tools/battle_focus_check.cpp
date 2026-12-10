@@ -741,6 +741,19 @@ int main(){using namespace fixture;namespace b=ffpr::battle;int failures=0;auto 
  b::o_select_equip=&equip_select;b::o_use_equip_init=&item_entry;spoken.clear();
  on_item_init=[&]{b::d_select_equip(&item_ctl,&item_cursor,0,0,nullptr);};b::d_use_equip_init(&item_ctl,nullptr);
  expect(spoken==std::vector<std::wstring>{L"Wing Sword, Equipped (1 of 2)"},"all-six equipment entry speaks its rendered selection once, ignoring the stale ordinary-item cursor parent");
+ if(n==5){
+  spoken.clear();
+  on_item_init=[&]{
+   sword_icon.texts["nameText"]=L"Stale equipped row";
+   b::d_select_equip(&item_ctl,&item_cursor,0,0,nullptr);
+   expect(spoken.empty(),"FFV never publishes a row in the middle of native equipment entry");
+   sword_icon.texts["nameText"]=L"Wing Sword";
+   item_cursor.index=1;
+  };
+  b::d_use_equip_init(&item_ctl,nullptr);
+  expect(spoken==std::vector<std::wstring>{L"Wing Sword, Equipped (1 of 2)"},"FFV publishes the explicit native selection using the completed strip");
+  on_item_init={};
+ }
  spoken.clear();b::d_select_equip(&item_ctl,&item_cursor,1,0,nullptr);b::d_select_equip(&item_ctl,&item_cursor,0,0,nullptr);
  expect(spoken==std::vector<std::wstring>({L"Diamond Shield, Equipped (2 of 2)",L"Wing Sword, Equipped (1 of 2)"}),"equipment navigation and deliberate return remain audible");
  spoken.clear();b::item_description_action();expect(spoken==std::vector<std::wstring>{item_view.texts["descriptionText"]},"I reads the current rendered equipped-item description");

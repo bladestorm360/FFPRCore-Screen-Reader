@@ -1,5 +1,27 @@
 # Battle Items equipment strip and MP drain follow-up
 
+## December 10 FFV battle Items input lock
+
+The owner reported that Up in battle Items left the list unable to take input
+during Minotaur. The actual game log shows Faris's turn and Potion at
+629310.921, continued frame callbacks, the pause menu at 629347.671,
+and return to title at 629425.640. A later Minotaur attempt after a field
+equipment change announced both equipped weapons at 629495.406–629498.218.
+This establishes a menu-specific, intermittent lock. The log has no
+equipment-reader fault or native exception that identifies its cause.
+
+The FFV native equipment initializer calls its selector before completing
+scroll layout and registering the equipment controls. The mod now saves
+only the selected index during that nested call. The outer hook reads the
+visible strip after the native initializer returns. Subsequent focuses
+still announce from their own callbacks. The change adds no input handling
+or native state writes. Two bounded entry log messages identify whether a
+future attempt enters and returns from the initializer. The battle fixture
+exercises a transient nested selection followed by the completed row.
+
+Offline testing covers this ordering change. Whether it resolves the
+reported gameplay lock remains unconfirmed.
+
 October25: [Tab hand-slot panel and controls](BATTLE_GEAR_CONTROLS_20261025.md)
 are separate. The equipped strip below remains gameplay-confirmed. The new slot
 owner reads hand/favored-hand/name fields. Counts/descriptions in candidates
