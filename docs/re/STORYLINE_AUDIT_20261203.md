@@ -65,6 +65,8 @@ It also covers [Syldra's scene at the Pirates' Hideout](VISUAL_DESCRIPTIONS_2026
 and [Bahamut's encounter at North Mountain](VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-bahamut-at-north-mountain),
 plus all four [Fork Tower party placements](VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-fork-tower-party-placement)
 and the [merged-world Catapult upgrade](VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-merged-world-catapult-upgrade).
+The [Istory Falls entrance and boss scenes](VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-istory-falls-scenes)
+include the Gargoyles, the Sealed Tome opening the entrance, and Leviathan.
 
 The December 10 Fork Tower change removes its dedicated puzzle guidance.
 Storyline owns the ordinary route from the split event through both tower
@@ -554,6 +556,77 @@ The earlier FFV campaign stays outside the audit scope. Animation and
 speaker-description audits remain behind the six-game Storyline audit.
 The FFV Istory Falls priority fix was [verified and installed](FF5_ISTORY_FALLS_20261105.md#december-10-merged-world-approach)
 before this checkpoint.
+
+### Queued December 10 branching Storyline
+
+Plan for the owner's broader restart. The current route audit stays
+paused at its recorded checkpoint. Initial scope is the four tablet
+routes in FFV's Merged World, their prerequisites, and character
+recruitment in FFVI's World of Ruin.
+
+**Selection and directions.** Use the existing Storyline destination
+keys on keyboard and controller to browse eligible unfinished branches.
+Keep the current campaign objective as the initial selection and allow
+manual selection of another branch whenever there is a choice. Give
+each branch a stable identity independent of its immediate map contact.
+Directions and Autowalk follow the selected branch to its next verified
+action, including any reachable prerequisite. Re-evaluate that step
+after native receipts, map and vehicle transitions, and save loading.
+Derive branch choices on existing saves from native state. Restore the
+player's selection when reloading the same save if it still supports that
+branch.
+When the selected branch completes or becomes unavailable, announce
+that change and refresh the choices. Cancel superseded route work when
+the player changes branches. Use known names or locations when they can
+be spoken without a spoiler. Give an ordinal and total when generic
+labels are needed. Use the existing Storyline spoilers setting for
+full branch names and unrevealed prerequisites.
+
+**Ordered implementation checkpoints**
+
+1. **Inventory native progression in both games.** Use any native
+   active-objective trackers. For scripted progress, record each branch's
+   eligibility, next playable contact, prerequisites, completion receipt,
+   and changes that disable or replace it. Capture conditional actor
+   spawns, vehicle state, party requirements, and alternate recruitment
+   states. Keep unknown prerequisites visible in the verification record.
+   Build on the existing [FFV](../../src/core/field/storyline_ff5.inl)
+   and [FFVI](../../src/core/field/storyline_ff6.inl) receipt readers.
+2. **Connect selection to the existing router.** Extend the single
+   objective and clue selection in [Storyline](../../src/core/field/entity_nav.cpp)
+   to carry the chosen branch and resolve its active step from native
+   state. Reuse the production Pathfinder, Autowalk, and existing
+   local puzzle handoffs. Preserve the current behavior for linear
+   chapters and optional clue conversations.
+3. **Complete FFV's tablet branches.** Cover the Pyramid of Moore,
+   Island Shrine, Great Sea Trench, and Istory Falls. Include Fork
+   Tower and the Catapult upgrade wherever the native conditions
+   make them prerequisites. Selecting an underwater tablet before
+   the upgrade should route to the earliest verified reachable action
+   that leads to it. Once the native entrances permit it, offer
+   each underwater tablet independently. Keep the Rift available
+   when its own native conditions are met.
+4. **Complete FFVI's reunion branches.** Offer every eligible
+   unfinished World of Ruin recruitment. Respect the Falcon, required
+   items, earlier scenes, and recruited or active party members where
+   the game checks them. A dependent reunion should lead to its first
+   actionable prerequisite when the player can pursue it. Account
+   for native choices that make a reunion unavailable on a save.
+   Keep Kefka's Tower available when its own conditions are met.
+
+**Acceptance.** Replay each branch from relevant saves through the
+production Pathfinder and the normal Storyline directions and Autowalk
+commands. Check the real approach, action and arrival at every handoff.
+For FFV, test the gates before and after the Pyramid, Island Shrine,
+Fork Tower, and the Catapult upgrade. Verify surface-to-seabed handoffs
+and both orders of the underwater tablets if allowed by native state.
+For FFVI, test before and after obtaining the Falcon, multiple legal
+recruitment orders, and dependent or unavailable reunions. Verify each
+finale with eligible optional branches still open. Check branch
+switching mid-route, persistence across reload, removal on native
+completion, and spoiler-safe speech. Compare linear chapters and
+clues with the existing behavior. Close each game's branch coverage
+after all in-scope routes and prerequisite paths pass.
 
 ## Galuf's World submarine return
 

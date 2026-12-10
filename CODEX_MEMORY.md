@@ -186,6 +186,13 @@ continuing to Troia and the Tower of Zot. FFVI follows FFIV.
 Animation and speaker descriptions remain queued after Storyline.
 [Resume checkpoint](docs/re/STORYLINE_AUDIT_20261203.md#december-10-owner-checkpoint).
 
+**Queued for the broader restart.** Branching Storyline covers FFV's
+four tablets and their prerequisites and FFVI's World of Ruin reunions.
+[Plan and acceptance](docs/re/STORYLINE_AUDIT_20261203.md#queued-december-10-branching-storyline).
+Istory Falls' Gargoyles, Sealed Tome entrance, and Leviathan scenes
+are queued with the held
+[animation descriptions](docs/re/VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-istory-falls-scenes).
+
 **Queued December 7 aircraft approach priority.** While flying, plan
 landing around the closest legal approach to the selected destination.
 [Work queue](docs/re/STORYLINE_AUDIT_20261203.md#queued-destination-aware-surfacing-and-landing).

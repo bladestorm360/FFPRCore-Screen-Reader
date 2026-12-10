@@ -325,6 +325,29 @@ last line. Play each missing description at the start of its animation.
 Keep this after the six-game Storyline audit and add any dialogue speakers
 to the [speaker sprite audit](#queued-speaker-sprite-coverage).
 
+## Queued December 10 FFV Istory Falls scenes
+
+Keep these descriptions after the six-game Storyline audit.
+
+- **Gargoyles at the entrance.** Start at event 1 on map 476
+  (`Map_30521_1/sc_e_0149`). The native event assigns movement to
+  Gargoyle statue actors 14 and 15 before the battle. Verify when each
+  statue first moves and describe their appearance at that moment.
+  Check the initial approach and the already-cleared entrance. The
+  owner log announces entrance at `636475.421` and the two Gargoyles
+  in battle at `636489.609`.
+- **Sealed Tome and entrance opening.** Trace the separate post-battle
+  event 70 on map 476 (`sc_e_0446`). Verify the visible action with
+  the tome, the seal opening, and any other changes through the return
+  of control. Time each cue to the start of the action or effect.
+- **Leviathan scene.** Review the fourth-tablet interaction and boss
+  scene on B6 (map 484, actor 4 `sc_e_0150` and event 5
+  `sc_e_0151`). Check the lead-in, Leviathan's visible appearance and
+  actions, and any post-battle actions through the first controllable
+  field state. Verify which cues are missing before writing text. Keep
+  the dialogue speakers in the existing
+  [speaker sprite audit](#queued-speaker-sprite-coverage).
+
 ## Queued December 10 FFV Syldra at the Pirates' Hideout
 
 Cover the merged-world scene on map 195, from event 95 and native
