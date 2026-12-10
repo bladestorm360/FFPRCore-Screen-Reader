@@ -94,8 +94,12 @@ The Library roof on map 274 returned “No path” at `598155.968`. Once
 the owner walked downstairs, the request used the Library exit. The
 roof now uses the same scripted exit through the lower floors. The
 replay covers the roof stair landing, the position near the scholar,
-and the return from Ghido's scene on 2F. This follow-up awaits the final
-offline run and local payload verification.
+and the return from Ghido's scene on 2F. The scripted exit on 272 checks
+the merge receipt and transfers to map 19, PointIn 18. The world route
+from that arrival reaches the Guardian Tree entrance. The 190-leg
+merged-world replay passed with zero unresolved contacts and zero
+owner-only calls. The verified package awaits FFV process exit.
+[Exact payload record](../SECURITY_AND_DISTRIBUTION.md#december-10-ffv-rescue-library-roof-and-npc-labels).
 
 - Tycoon's welcome and overnight scenes gate separate contacts. Faris's
   rescue uses the live rope scene followed by the native escape warp. The

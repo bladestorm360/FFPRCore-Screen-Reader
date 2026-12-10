@@ -1,5 +1,22 @@
 # Build and distribution security
 
+## December 10 FFV rescue, Library roof and NPC labels
+
+Source `9bb0ba3` produced a verified local payload with DLL SHA-256
+`1208f867011b2f0c4c9e7a632362d807dc682c174002d5b016c4c3da59ff6d22`.
+It includes the earlier Castle Exdeath Autowalk repair. The focused
+build verified all 79 embedded resources. Both FFV Storyline replays,
+the FFIII replay, the six-game Storyline and NPC checks, and the route
+worker passed. The FFV NPC check exercised 15,756 localized labels
+including the new Scholar and Mecha Head roles. The isolated host
+resolved all 47 exports.
+
+Defender definitions `1.465.23.0` reported zero threats across the 22
+exact staged files. All hashes matched after scanning. The exclusion
+query returned access denied and no signing certificates were available.
+The verified update is staged pending FFV process exit. Receipts are
+under `build_check/ffv-rescue-roof-20261210`.
+
 ## December 10 puzzle Autowalk and FFV Castle Exdeath
 
 Source `b367a8c` produced the verified DLL with SHA-256
