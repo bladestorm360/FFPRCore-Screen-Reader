@@ -243,6 +243,20 @@ onward Pyramid route. Time each missing cue at the visual onset.
 Keep both scenes after the six-game Storyline audit and include their
 dialogue in the [speaker sprite audit](#queued-speaker-sprite-coverage).
 
+## Queued December 10 FFV Pyramid of Moore opening
+
+Review the entrance scene on map 410 from the first player interaction
+through the guardian encounter and the return of control with the door
+open. Verify the visible movements at the entrance before battle and
+the party's actions and door animation after victory. Cue each missing
+description at its animation start, including actions between dialogue
+and after the last line.
+
+The entrance uses `sc_e_0136` and the victory continuation
+`sc_e_0136_1` on `Map_30460`. The owner log resumes directions to the
+interior by `598733.640` and enters 1F at `598753.343`. Keep the scene
+after the six-game Storyline audit.
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing
