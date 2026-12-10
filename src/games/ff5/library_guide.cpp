@@ -8,6 +8,7 @@
 #include "pyramid_model.h"
 #include "jachol_model.h"
 #include "mechanics_model.h"
+#include "boko_lap.h"
 #include "ff5_internal.h"
 #include "timed_guide_phase.h"
 #include <algorithm>
@@ -61,7 +62,19 @@ constexpr char exdeath_timing_label[]="FF5.Library.ExdeathTiming";
 TimedGuidePhase phase_clock;
 int timed_map=0;
 unsigned rule_types(int map){return mechanics::types(map)|mechanics::context_types(map,rule_id);}
-bool supports(int map){return supported(map)||catapult::supported(map)||stone::supported(map)||book::supported(map)||pyramid::supported(map)||jachol::supported(map)||rule_types(map);}
+std::optional<int> boko_bank(int map) {
+ if(map!=boko::world)return {};
+ const auto vehicle=field::current_vehicle();
+ if(!vehicle.valid||vehicle.id!=boko::mount||
+    field::map_state::ready_scenario_flag(boko::airship_recovered)!=1||
+    field::map_state::ready_scenario_flag(field::ff5_boko_lap::coast_ready)!=1||
+    field::map_state::ready_scenario_flag(boko::reward_received)!=0)return {};
+ const auto layout=field::map_state::ready_scenario_flag(boko::layout_flag);
+ if(!layout)return {};
+ const auto activation=boko::activation_flag(*layout);
+ return field::map_state::ready_scenario_flag(activation)==1?std::optional<int>(activation):std::nullopt;
+}
+bool supports(int map){return supported(map)||catapult::supported(map)||stone::supported(map)||book::supported(map)||pyramid::supported(map)||jachol::supported(map)||rule_types(map)||boko_bank(map).has_value();}
 field::puzzle_policy::Kind kind() {
  const auto types=finish_departed&&finish_map==field::current_map_id()&&finish_types?finish_types:rule_types(field::current_map_id());if(types==2)return field::puzzle_policy::Kind::Other;if(types==3)return field::puzzle_policy::Kind::Unknown;
  return book::supported(field::current_map_id())||catapult::supported(field::current_map_id())?
@@ -127,8 +140,15 @@ Snapshot capture() {
  if(!field::baked_nav::player_cell(field::map_handle(),field::player(),s.player))s.map=0;
  return s;
 }
-using CurrentSnapshot=std::variant<Snapshot,catapult::Snapshot,stone::Snapshot,book::Snapshot,pyramid::Snapshot,jachol::Snapshot,mechanics::Snapshot>;
+using CurrentSnapshot=std::variant<Snapshot,catapult::Snapshot,stone::Snapshot,book::Snapshot,pyramid::Snapshot,jachol::Snapshot,mechanics::Snapshot,boko::Snapshot>;
 CurrentSnapshot capture_current(){
+ if(const auto bank=boko_bank(field::current_map_id())){
+  boko::Snapshot s;s.map=boko::world;s.locale=modtext::lang();
+  if(!field::baked_nav::player_cell(field::map_handle(),field::player(),s.player)){s.map=0;return s;}
+  for(size_t i=0;i<s.receipts.size();++i)s.receipts[i]=field::map_state::ready_scenario_flag(*bank+1+static_cast<int>(i));
+  if(preview&&preview->map_id==s.map)s.last_checkpoint=preview->entity_id;
+  return s;
+ }
  if(rule_types(field::current_map_id())){
   mechanics::Snapshot s;s.map=field::current_map_id();s.flags=field::map_state::snapshot();s.locale=modtext::lang();s.policy={ui::prefs::navigation_puzzle_guidance(),ui::prefs::other_puzzle_guidance()};s.guide_id=rule_id;
   if(!field::baked_nav::player_cell(field::map_handle(),field::player(),s.player))s.map=0;
@@ -392,6 +412,7 @@ void refresh(bool explicit_request, bool resumed = false) {
    else if constexpr(std::is_same_v<std::decay_t<decltype(input)>,book::Snapshot>)return book::plan(input,data::game_json("puzzles"));
    else if constexpr(std::is_same_v<std::decay_t<decltype(input)>,pyramid::Snapshot>)return pyramid::plan(input,data::game_json("puzzles"));
    else if constexpr(std::is_same_v<std::decay_t<decltype(input)>,jachol::Snapshot>)return jachol::plan(input,data::game_json("puzzles"));
+   else if constexpr(std::is_same_v<std::decay_t<decltype(input)>,boko::Snapshot>)return boko::plan(input);
    else return mechanics::plan(input,data::game_json("puzzles"));
   },s);},
   [token,requested,explicit_request,cutoff_clock,karnak_changed,readout_token,resume](Plan result) {
@@ -404,7 +425,7 @@ void refresh(bool explicit_request, bool resumed = false) {
    }
    observe_waypoint_arrival=result.observe_waypoint_arrival;
    if(!phase_ready(result.floor_phase,result.phase_map)){retire();instruction=wait_note(result.phase_map);ffpr::say(instruction,explicit_request);return;}
-   if(result.finished){const bool opened_chest=pyramid_chest.has_value();stop(false);if(!opened_chest)ffpr::say(T(L"Puzzle guide finished"),explicit_request);return;}
+   if(result.finished){const bool opened_chest=pyramid_chest.has_value();stop(false);if(!opened_chest)ffpr::say(result.note.empty()?T(L"Puzzle guide finished"):result.note,explicit_request);return;}
    if(result.exdeath_timing) {
     retire();
     if(readout_token){
@@ -593,6 +614,20 @@ void next_pyramid_chest(bool walking, bool continued)
  refresh(true);
 }
 void move() {
+ if(active&&rule_id==L"boko_lap") {
+  if(!preview||!ready()||autowalk::following_guide())return;
+  const auto bank=boko_bank(field::current_map_id());
+  if(!bank){stop(false);return;}
+  field::baked_route::Cell at;
+  if(!field::baked_nav::player_cell(field::map_handle(),field::player(),at)||at!=preview->cell)return;
+  const auto checkpoint=std::find_if(boko::checkpoints.begin(),boko::checkpoints.end(),
+      [&](const auto& point){return point.entity==preview->entity_id;});
+  if(checkpoint!=boko::checkpoints.end()&&
+     field::map_state::ready_scenario_flag(*bank+1+static_cast<int>(checkpoint-boko::checkpoints.begin()))==1){
+   retire();invalidate();
+  }
+  return;
+ }
  // Only the policy's one-cell step-off waypoint needs movement observation.
  // Script controls advance on native ready events, never proximity alone.
  if(!active||(follow_walk&&autowalk::following_guide())||!observe_waypoint_arrival||!preview||preview->entity_id>=0||preview->map_id!=field::current_map_id()||!ready())return;

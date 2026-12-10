@@ -289,6 +289,17 @@ int main() {
     field::announce_entity_only();fixture::index=2;fixture::total=5;
     auto current_browse=fixture::browse;field::baked_nav::BrowseRoute direct;direct.direct=true;current_browse(direct);
     expect(fixture::output.back().parts.front()==L"Chest, north (3 of 5)","async browse keeps current numbering after an owner-side list refresh");
+    fixture::game_id=game::Id::FF5;fixture::map_id=183;fixture::entity->kind=field::Kind::NPC;
+    fixture::entity->entity_id=19;fixture::entity->pos={128,144,0};
+    fixture::output.clear();field::announce_entity_only();
+    fixture::entity->pos.x=144;fixture::browse(direct);
+    expect(!fixture::output.empty() && fixture::output.back().parts.front()==L"Chest, north (3 of 5)",
+        "the accessory shop keeps its proved counter route while the shopkeeper steps");
+    fixture::output.clear();field::announce_entity_only();fixture::browse({false,0,L"Story gated"});
+    expect(!fixture::output.empty() && fixture::output.back().parts.front().find(L"Story gated")!=std::wstring::npos,
+        "the accessory shop still reports the unopened box gate");
+    fixture::game_id=game::Id::FF6;fixture::map_id=1;fixture::entity->kind=field::Kind::TreasureChest;
+    fixture::entity->entity_id=0;fixture::entity->pos={};
     fixture::index=0;fixture::total=1;fixture::output.clear();
     field::announce_entity_only();const auto old_browse=fixture::browse;
     field::category_next();fixture::finish();

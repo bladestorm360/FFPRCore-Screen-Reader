@@ -1,5 +1,27 @@
 # Shared autowalk and simultaneous navigation, 2026-10-11
 
+## December 10 FFV long airship trips
+
+The merged-world log records a 199-step route from Tule's vicinity
+toward Crescent that repeatedly replans from (130,88). A 172-step
+route to Jachol reaches its landing point in the same session. The
+route follower has no total-distance cap.
+
+The Crescent route's first southbound tile is Tule's ground entrance.
+The single-edge Autowalk check treated its next tile as a ground-entry
+goal and rejected flying over it. The planner had already accepted that
+flight edge. The movement check now uses the planner's airborne goal
+policy until landing. The native position veto, movement input and
+landing checks are preserved. The merged-world replay follows the
+full Crescent and Jachol flights.
+
+The next owner log contains an 84-step retry loop to Carwen, which
+also rules out a 125-step cutoff. The Phoenix Tower request in the
+same session has a separate limitation. Its desert does not have an
+airship landing connected to the tower entrance. The Black Chocobo
+can land in the eastern forest and the party can continue on foot.
+[Pixel Remaster route](https://www.youtube.com/watch?v=1RJ3TmSEYD4)
+
 ## November 30 FFV field Confirm
 
 The owner's FFV log records the return from the Library's one-way shelf

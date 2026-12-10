@@ -61,6 +61,85 @@ def _sha(value):
     return hashlib.sha256(json.dumps(value,sort_keys=True,ensure_ascii=False,
                                     separators=(',',':')).encode()).hexdigest()
 
+def kuza_transfers(game, obj, script, scripts):
+    if game != 'ff5' or not script:
+        return ()
+    ids = {
+        ('Map_30311_1', 41): (5, 1276, (344, 1), (653, 1)),
+        ('Map_30311_2', 9): (4, 1277, (345, 1), (654, 1)),
+        ('Map_30311_5', 9): (4, 1277, (345, 1), (654, 1)),
+        ('Map_30311_3', 9): (1, 1278, (344, 2), (653, 2)),
+        ('Map_30311_6', 9): (1, 1278, (344, 2), (653, 2)),
+    }
+    key = obj['submap'], obj['id']
+
+    def transfers(body):
+        return [tuple(op['operands']['iValues'][:2]) for op in body['mnemonics']
+                if op['mnemonic'] == 'ChangeMap']
+
+    if key in ids:
+        entity, script_id, original, merged = ids[key]
+        row = _reviews[5, obj['submap'], obj['group'], obj['id'], obj['type']]
+        assert _sha(script) == row['script_sha256']
+        assert (obj['props']['entity_id'], obj['props']['script_id'], obj['props']['action_id']) == (entity, script_id, 2)
+        assert transfers(script) == [original, merged]
+        return original, merged
+    if key != ('Map_30311_4', 35):
+        return ()
+    assert (obj['props']['entity_id'], obj['props']['script_id'], obj['props']['action_id']) == (3, 2233, 2)
+    assert _sha(script) == '3e3a48d9f7217cfdd917019e7743e9ef6eb51e2b1472c4f354a2d3a74f8a313f'
+    assert transfers(script) == [(569, 1), (654, 2), (654, 2), (345, 2)]
+    cutaway = scripts['Map_30601_5', 'sc_e_0420_1']
+    assert _sha(cutaway) == 'c9e6f8680eb99e1f9c4c81887326190f58ca474af98de0cec074ea1fb541018c'
+    assert transfers(cutaway) == [(345, 1)]
+    for floor, digest in (
+            ('Map_30311_3', '998ecf7927865fa2919f47ea58231c8eb27b638204ab781ee019fa608adadb94'),
+            ('Map_30311_6', '2e48b7d9f514fdc96d362f7d347ab6d2d41b1dd94062a44c4b6bb5fe3b1f7893')):
+        resumed = scripts[floor, 'sc_e_0420_2']
+        assert _sha(resumed) == digest and not transfers(resumed)
+    # The Rift cutaway returns control in Kuza. Publish the real landing.
+    return (345, 2), (654, 2), (345, 1)
+
+def kuza_transfers(game, obj, script, scripts):
+    if game != 'ff5' or not script:
+        return ()
+    passages = {
+        ('Map_30311_1', 41): (5, 1276, (344, 1), (653, 1)),
+        ('Map_30311_2', 9): (4, 1277, (345, 1), (654, 1)),
+        ('Map_30311_5', 9): (4, 1277, (345, 1), (654, 1)),
+        ('Map_30311_3', 9): (1, 1278, (344, 2), (653, 2)),
+        ('Map_30311_6', 9): (1, 1278, (344, 2), (653, 2)),
+    }
+    key = obj['submap'], obj['id']
+
+    def transfers(body):
+        return [tuple(op['operands']['iValues'][:2]) for op in body['mnemonics']
+                if op['mnemonic'] == 'ChangeMap']
+
+    if key in passages:
+        entity, script_id, original, merged = passages[key]
+        row = _reviews[5, obj['submap'], obj['group'], obj['id'], obj['type']]
+        assert _sha(script) == row['script_sha256']
+        assert (obj['props']['entity_id'], obj['props']['script_id'], obj['props']['action_id']) == (entity, script_id, 2)
+        assert transfers(script) == [original, merged]
+        return original, merged
+    if key != ('Map_30311_4', 35):
+        return ()
+    assert (obj['props']['entity_id'], obj['props']['script_id'], obj['props']['action_id']) == (3, 2233, 2)
+    assert _sha(script) == '3e3a48d9f7217cfdd917019e7743e9ef6eb51e2b1472c4f354a2d3a74f8a313f'
+    assert transfers(script) == [(569, 1), (654, 2), (654, 2), (345, 2)]
+    cutaway = scripts['Map_30601_5', 'sc_e_0420_1']
+    assert _sha(cutaway) == 'c9e6f8680eb99e1f9c4c81887326190f58ca474af98de0cec074ea1fb541018c'
+    assert transfers(cutaway) == [(345, 1)]
+    for floor, digest in (
+            ('Map_30311_3', '998ecf7927865fa2919f47ea58231c8eb27b638204ab781ee019fa608adadb94'),
+            ('Map_30311_6', '2e48b7d9f514fdc96d362f7d347ab6d2d41b1dd94062a44c4b6bb5fe3b1f7893')):
+        resumed = scripts[floor, 'sc_e_0420_2']
+        assert _sha(resumed) == digest and not transfers(resumed)
+    # The Rift cutaway returns control in Kuza. Publish the real landing.
+    return (345, 2), (654, 2), (345, 1)
+
+
 def quelb_entrances(game, obj, script):
     if game != 'ff5':
         return ()

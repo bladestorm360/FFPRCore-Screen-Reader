@@ -7153,6 +7153,34 @@
     "pt": "Peça as direções de novo no piso móvel para saber quando dar o passo.",
     "th": "ขอเส้นทางอีกครั้งเมื่ออยู่บนพื้นเคลื่อนที่เพื่อฟังจังหวะก้าว"
   },
+  "Ride Boko onto the checkpoint.": {
+    "en": "Ride Boko onto the checkpoint.",
+    "ja": "ボコに乗ったままチェックポイントを通過してください。",
+    "fr": "Passez le point de contrôle à dos de Boko.",
+    "it": "Raggiungi il punto di controllo in sella a Boko.",
+    "de": "Reite mit Boko über den Kontrollpunkt.",
+    "es": "Pasa por el punto de control montado en Boko.",
+    "ko": "보코를 타고 체크포인트를 지나가세요.",
+    "zht": "騎著博科通過檢查點。",
+    "zhc": "骑着博科通过检查点。",
+    "ru": "Проедьте на Боко через контрольную точку.",
+    "pt": "Passe pelo ponto de controle montado em Boko.",
+    "th": "ขี่โบโกะผ่านจุดตรวจ"
+  },
+  "All checkpoints recorded. Return to the blue-turbaned man downstairs at the Phantom Village pub.": {
+    "en": "All checkpoints recorded. Return to the blue-turbaned man downstairs at the Phantom Village pub.",
+    "ja": "すべてのチェックポイントを通過しました。蜃気楼の町の酒場の地下にいる青いターバンの男性のところへ戻ってください。",
+    "fr": "Tous les points de contrôle sont validés. Retournez voir l’homme au turban bleu au sous-sol du pub du Village fantôme.",
+    "it": "Tutti i punti di controllo sono registrati. Torna dall’uomo con il turbante blu al piano inferiore del pub del Villaggio fantasma.",
+    "de": "Alle Kontrollpunkte wurden erfasst. Kehre zu dem Mann mit dem blauen Turban im Untergeschoss des Gasthauses im Phantomdorf zurück.",
+    "es": "Se han registrado todos los puntos de control. Vuelve con el hombre del turbante azul que está en el piso de abajo de la taberna de Aldea Fantasma.",
+    "ko": "모든 체크포인트를 통과했습니다. 신기루 마을 술집 지하에 있는 파란 터번의 남자에게 돌아가세요.",
+    "zht": "所有檢查點都已記錄。回到幻影村酒館樓下，找戴藍色頭巾的男子。",
+    "zhc": "所有检查点都已记录。回到幻影村酒馆楼下，找戴蓝色头巾的男子。",
+    "ru": "Все контрольные точки отмечены. Вернитесь к мужчине в синем тюрбане в подвале таверны Деревни Миражей.",
+    "pt": "Todos os pontos de controle foram registrados. Volte ao homem de turbante azul no andar de baixo do pub da Vila Fantasma.",
+    "th": "บันทึกครบทุกจุดตรวจแล้ว กลับไปหาชายสวมผ้าโพกหัวสีฟ้าที่ชั้นล่างของผับในหมู่บ้านมายา"
+  },
   "Timing unavailable. Wait on the moving floor.": {
     "en": "Timing unavailable. Wait on the moving floor.",
     "ja": "タイミングを案内できません。動く床の上で待ってください。",

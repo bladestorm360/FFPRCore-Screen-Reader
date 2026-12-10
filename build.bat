@@ -910,6 +910,8 @@ if errorlevel 1 exit /b 1
 if errorlevel 1 exit /b 1
 "out\checks\ff5_short_passages_check.exe" > build_check\ff5_short_passages_report.txt 2>&1
 if errorlevel 1 exit /b 1
+"out\checks\ff5_boko_lap_check.exe" > build_check\ff5_boko_lap_report.txt 2>&1
+if errorlevel 1 exit /b 1
 "out\checks\ff5_forest_route_check.exe" > build_check\ff5_forest_route_report.txt 2>&1
 if errorlevel 1 exit /b 1
 "out\checks\ff5_death_valley_route_check.exe" > build_check\ff5_death_valley_route_report.txt 2>&1

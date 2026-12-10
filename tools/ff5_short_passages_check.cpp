@@ -44,6 +44,38 @@ int verify() {
     check(phantom_closed && !solid(183,27,phantom) && !solid(183,29,phantom),
           "the Phantom Village box clears both of its own physical obstructions");
 
+    MapGoal accessory_shop;
+    accessory_shop.map_id = 183;
+    accessory_shop.entity_id = 19;
+    accessory_shop.object_type = int(baked::ObjType::ShopNPC);
+    const auto& shop_actors = baked::grids(*baked::submap_by_map_id(183)).objects;
+    const auto shopkeeper = std::find_if(shop_actors.begin(), shop_actors.end(), [](const auto& actor) {
+        return actor.type == baked::ObjType::ShopNPC && actor.entity_id() == 19;
+    });
+    check(shopkeeper != shop_actors.end(), "the accessory counter uses native shopkeeper 19");
+    if (shopkeeper != shop_actors.end()) {
+        accessory_shop.raw_name = baked::object_identifier(*shopkeeper);
+        accessory_shop.cell = {shopkeeper->layer,shopkeeper->tx,shopkeeper->ty};
+        phantom.local[0] = 0;
+        const auto closed = route(183,{1,21,8},phantom,accessory_shop,TargetKind::Interact,
+                                  false,1,{},Cell{1,8,9});
+        check(!closed.path.success && closed.path.reason == L"Story gated",
+              "the accessory counter is closed before moving the box");
+        phantom.local[0] = 1;
+        for (const int x : {8,9}) {
+            const auto opened = route(183,{1,20,8},phantom,accessory_shop,TargetKind::Interact,
+                                      false,1,{},Cell{1,x,9});
+            check(opened.path.success && !opened.path.next_map_id && !opened.path.event_on_route &&
+                  opened.path.step_count > 0 && !opened.path.walk_phases.empty() &&
+                  opened.path.walk_phases.back().arrival_direction >= 0,
+                  "both logged shopkeeper positions have a real same-floor counter approach");
+        }
+        const auto at_counter = route(183,{1,9,7},phantom,accessory_shop,TargetKind::Interact,
+                                      false,1,{},Cell{1,9,9});
+        check(at_counter.path.success && at_counter.path.step_count == 0,
+              "the counter remains a valid interaction when the party is already in place");
+    }
+
     auto basement = exdeath_routes::flags(173,0,0);
     basement.current_area_id = 45;
     MapGoal door;

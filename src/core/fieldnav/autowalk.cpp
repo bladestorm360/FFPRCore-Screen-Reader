@@ -14,6 +14,7 @@
 #include "../say.h"
 #include "../field/baked_map.h"
 #include "../field/ff5_submarine_pair.h"
+#include "../field/ff5_boko_lap.h"
 #include "../field/object_cache.h"
 #include "../field/pyramid_routes.h"
 #include "../field/scene_events.h"
@@ -1082,6 +1083,13 @@ void input_updated()
         if (field::current_map_id() != g_map) { cancel(); return; }
         auto* player = field::player();
         if (!controller_ok(player) || ref::call<bool>(mIsMoving, player)) return;
+        if (!g_keep_destination && g_has_goal && game::is(game::Id::FF5) &&
+            field::ff5_boko_lap::checkpoint(g_goal->map_id,g_goal->entity_id,g_goal->cell)) {
+            // The guide watches the receipt from this finished native contact.
+            // Its next leg needs fresh quest state rather than the spent goal.
+            finish_arrival(Result::Arrived,{},true);
+            return;
+        }
         g_field_action_wait.reset();
         g_replan_needed = g_wait_announced = false;
         g_retry_at = g_retry_until = 0;

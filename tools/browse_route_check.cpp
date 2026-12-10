@@ -3,6 +3,7 @@
 #define main existing_route_worker_main
 #include "route_worker_check.cpp"
 #undef main
+#include "../src/core/fieldnav/autowalk_route.h"
 
 namespace {
 template<class Expect> void check_manual_readout(Expect expect)
@@ -86,6 +87,12 @@ template<class Expect> void check_ff5_water_pushbacks(Expect expect)
                 expect(!pushback && crossing && (crossing->d & baked::kAutomaticCurrent),
                        "An Istory Falls current retains its native onward crossing");
             }
+            if (map_id == 476 && object.entity_id() == 43) {
+                const auto* crossing = baked::world_exit_at(grid,object.entity_id(),
+                    baked::object_identifier(object),object.tx,object.ty);
+                expect(!pushback && crossing && (crossing->d & baked::kAutomaticCurrent),
+                       "the first Istory Falls cavern retains its reviewed crossing to the western bank");
+            }
             if (!pushback) continue;
             ++contacts;
             const Cell contact{object.layer, object.tx, object.ty};
@@ -101,7 +108,7 @@ template<class Expect> void check_ff5_water_pushbacks(Expect expect)
             }
         }
     }
-    expect(contacts == 79, "All source-qualified FFV pushbacks retain their native layers");
+    expect(contacts == 78, "All remaining FFV pushbacks retain their native layers");
     expect(falls_currents == 6, "All six Istory Falls currents remain distinct from pushbacks");
 }
 
@@ -190,6 +197,103 @@ template<class Expect> void check_ff5_flight_landings(Expect expect)
                bird.path.walk_phases.back().action_cell == bird_at &&
                !bird.path.walk_phases.back().manual_after,
                "directly selecting the parked Black Chocobo publishes a same-tile native boarding phase");
+    });
+    worker.join();
+}
+
+template<class Expect> void check_ff5_merged_flight_autowalk(Expect expect)
+{
+    using namespace field;
+    using namespace baked_nav;
+    using ffpr::fieldnav::autowalk::Route;
+    using ffpr::fieldnav::autowalk::Result;
+    const auto* world = baked::submap_by_map_id(19);
+    if (!world) { expect(false,"FFV merged world is available"); return; }
+    const auto& grid = baked::grids(*world);
+    const auto* airship = baked::transport(7);
+    map_state::Flags flags;
+    flags.scenario.fill(0);
+    for (const int bit : {125,127,137,139,987,988,999}) flags.scenario[bit] = 1;
+    flags.current_map_id = 19;
+    flags.current_area_id = 1;
+    std::ifstream records("data/ff5/mapstate.json",std::ios::binary);
+    json::Value map_state;
+    if (!airship || !json::parse(std::string(std::istreambuf_iterator<char>(records),{}),map_state)) {
+        expect(false,"merged FFV airship and map state are available");return;
+    }
+    struct Trip { Cell from,to; };
+    constexpr Trip trips[]{{{1,130,88},{1,216,201}},{{1,130,96},{1,58,196}},
+                            {{1,158,54},{1,219,77}}};
+    for (const auto& [from,to] : trips) {
+        const auto entrance=std::find_if(grid.objects.begin(),grid.objects.end(),[&](const auto& actor) {
+            return actor.type==baked::ObjType::GotoMap&&actor.contains(to.x,to.y);
+        });
+        if (entrance==grid.objects.end()) {expect(false,"reported FFV destination entrance exists");continue;}
+        RouteSnapshot snapshot(map_state::Resolver(flags,map_state));
+        snapshot.submap=world;snapshot.map_id=19;snapshot.layer=1;snapshot.locale=L"en";
+        snapshot.position=world_of_cell(*world,from);
+        snapshot.vehicle={true,airship->id,airship->type,{}};
+        snapshot.goal={19,to,false,{},0,entrance->entity_id(),baked::object_identifier(*entrance)};
+        snapshot.kind=TargetKind::Transition;
+        Planned plan;
+        std::thread worker([&]{ plan=plan_snapshot(snapshot); });worker.join();
+        const auto& p=plan.path;
+        expect(p.success&&p.step_count >= (to.x==219?79:172) && p.walk_phases.size()==2,
+               "the production airship route keeps the full flight and landing");
+        if(!p.success||p.walk_phases.size()!=2)continue;
+        fixture::current_map=19;fixture::captured_map_state=flags;fixture::observed_vehicle=snapshot.vehicle;
+        fixture::capture_ready=fixture::probe_walk_edge=true;
+        const auto previous_checks=fixture::walk_edge_queries;
+        Route route;
+        route.set(p.walk_phases,p.map_width,p.map_height,p.wraps,p.loop_axes,true);
+        const auto& flight=p.walk_phases.front();
+        const auto first_step=route.next(from);
+        std::printf("FFV merged flight %d,%d toward %d,%d: %d steps, first %d,%d, terrain %d\n",
+            from.x,from.y,to.x,to.y,p.step_count,first_step.next.x,first_step.next.y,
+            baked::attribute(grid,first_step.next.x,first_step.next.y));
+        for(size_t i=1;i<flight.cells.size();++i) {
+            const auto at=flight.cells[i-1];
+            fixture::current_position=world_of_cell(*world,at);
+            const auto step=route.next(at);
+            if(step.result!=Result::Move||step.next!=flight.cells[i]||
+                !walk_edge(nullptr,reinterpret_cast<void*>(1),at,step.next,step.goal_edge,step.vehicle_action,step.transportation_id)) {
+                std::printf("Rejected flight edge %zu: (%d,%d) to (%d,%d), move %d\n",i,at.x,at.y,step.next.x,step.next.y,int(step.result));
+                expect(false,"Autowalk accepts each adjacent native flight step without a total-distance limit");
+                break;
+            }
+        }
+        expect(fixture::walk_edge_queries==previous_checks+flight.cells.size()-1,
+               "each airborne FFV movement retains the native position check");
+        fixture::walk_edge_allowed=false;
+        expect(!walk_edge(nullptr,reinterpret_cast<void*>(1),from,first_step.next,false) &&
+               fixture::walk_edge_queries==previous_checks+flight.cells.size(),"an airborne movement still honors a native veto");
+        fixture::walk_edge_allowed=true;
+        fixture::capture_ready=fixture::probe_walk_edge=false;fixture::current_map=0;fixture::observed_vehicle={};
+    }
+
+    const Cell tower{1,186,88};
+    const auto phoenix = std::find_if(grid.objects.begin(),grid.objects.end(),[&](const auto& actor) {
+        return actor.type==baked::ObjType::GotoMap&&actor.contains(tower.x,tower.y);
+    });
+    if (phoenix==grid.objects.end()) {expect(false,"Phoenix Tower's native map entrance exists");return;}
+    std::thread worker([&] {
+        RouteSnapshot site(map_state::Resolver(flags,map_state));
+        site.submap=world;site.map_id=19;site.layer=1;site.locale=L"en";
+        site.position=world_of_cell(*world,{1,165,76});
+        site.goal={19,tower,false,{},0,phoenix->entity_id(),baked::object_identifier(*phoenix)};
+        site.kind=TargetKind::Transition;
+        site.vehicle={true,airship->id,airship->type,{}};
+        expect(!plan_snapshot(site).path.success,"the airship cannot land with a walking connection to Phoenix Tower");
+        const auto* bird=baked::transport(5);
+        if(!bird){expect(false,"the Black Chocobo is present");return;}
+        site.vehicle={true,bird->id,bird->type,{}};
+        site.active={};site.pending={};
+        const auto via_forest=plan_snapshot(site);
+        const auto landing=planned_landing(via_forest);
+        expect(via_forest.path.success&&landing&&!via_forest.path.walk_phases.back().cells.empty()&&
+               via_forest.path.walk_phases.back().cells.back()==tower&&
+               baked::group_lands(bird->landing_group,baked::attribute(grid,landing->x,landing->y)),
+               "the Black Chocobo lands in the reachable forest and the party walks to Phoenix Tower");
     });
     worker.join();
 }
@@ -1263,7 +1367,7 @@ int main() {
         expect(field::baked::load(storage.back().data(),storage.back().size()),"real game bake loads");
         for(int i=0;i<field::baked::submap_count();++i)field::baked::grids(*field::baked::submap_at(i));
         g_loaded=true;g_prepared=true;
-        if(number==5) { check_ff5_water_pushbacks(expect); check_ff5_flight_landings(expect); check_ff5_ronka_landing_event(expect); }
+        if(number==5) { check_ff5_water_pushbacks(expect); check_ff5_flight_landings(expect); check_ff5_ronka_landing_event(expect); check_ff5_merged_flight_autowalk(expect); }
         if(number==4) {
             check_ff4_lunar_subterrane_exits(expect);
             check_ff4_underworld(expect);

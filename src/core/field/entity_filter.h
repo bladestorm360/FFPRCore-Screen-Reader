@@ -6,6 +6,13 @@
 #include <array>
 namespace field::filter_worker {
 using Vec3 = unity::Vec3;
+// These Phantom Village Armor Shop actors have no item or script. Their
+// physical colliders still belong to the game and to route planning.
+inline bool shop_display_chest(int game, int map, int actor)
+{
+    return game == 5 && map == 183 && (actor == 3 || actor == 4);
+}
+
 struct FilterRow {
     size_t index = 0;
     Kind kind = Kind::Event;

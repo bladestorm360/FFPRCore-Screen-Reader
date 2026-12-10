@@ -24,6 +24,7 @@
 #include "baked_map.h"
 #include "field_internal.h"
 #include "ff5_flight.h"
+#include "ff5_boko_lap.h"
 #include "ff5_submarine_pair.h"
 #include "ronka_routes.h"
 #include "forest_routes.h"
@@ -31,6 +32,8 @@
 #include "exdeath_floor.h"
 #include "map_names.h"
 #include "map_state.h"
+#include "kuza_navigation.h"
+#include "entity_filter.h"
 #include "save_points.h"
 #include "entity_translator.h"
 #include "../game.h"
@@ -3404,6 +3407,19 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
         const Cell target = cell_of(*sm, to, 1);
         auto goals = goals_for(*sm, target, kind);
         const auto& destination = g_route_snapshot->goal;
+        const bool boko_checkpoint = game::is(game::Id::FF5) && kind == TargetKind::Infer &&
+            destination.map_id == planning_map_id() && target == destination.cell &&
+            ff5_boko_lap::checkpoint(destination.map_id,destination.entity_id,destination.cell);
+        if (boko_checkpoint) {
+            if (planning_vehicle().id != ff5_boko_lap::mount) {
+                out.reason = T(L"Requires vehicle");
+                return true;
+            }
+            // This exact mounted contact has moved from the editor parking cell.
+            goals = {};
+            goals.cells = {destination.cell};
+            req.terminal_goal = true;
+        }
         if (destination.storyline && kind == TargetKind::Infer && destination.map_id == planning_map_id() &&
             destination.cells.size() == 1 && destination.cells.front() == destination.cell &&
             destination.cell.x == target.x && destination.cell.y == target.y && destination.entity_id >= 0) {
@@ -3538,9 +3554,9 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
         req.live_hazards = true;
         req.hazards = live.triggers;
         req.live_traps = true; req.traps = live.traps;
-        const bool selected_event = (aerial || kind == TargetKind::Infer || kind == TargetKind::AirshipTransition) && std::any_of(g.objects.begin(), g.objects.end(), [&](const auto& object) {
+        const bool selected_event = boko_checkpoint || ((aerial || kind == TargetKind::Infer || kind == TargetKind::AirshipTransition) && std::any_of(g.objects.begin(), g.objects.end(), [&](const auto& object) {
             return baked_route::step_event(object) && object.contains(target.x, target.y);
-        });
+        }));
         const bool selected_exit=std::any_of(g.objects.begin(),g.objects.end(),[&](const auto& object){return baked::world_exit(object)&&object.contains(target.x,target.y);});
         req.allow_trap_goal = selected_event||selected_exit;
         auto annotate_events = [&](const std::vector<Phase>& phases) {
@@ -3880,6 +3896,8 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
             Phase p;
             p.cells = route.cells;
             if(aerial||req.vehicle_group>0)p.transportation_id=current_transport.id;
+            if(boko_checkpoint)
+                p.field_action_script=ff5_boko_lap::checkpoint(map_id,destination.entity_id)->script;
             vehicle_pad_terminal(p,action_pad);
             phases.push_back(p);
             prepare_mountain_phases(*sm,phases);
@@ -4238,6 +4256,14 @@ bool walk_edge(void* map_handle, void* player, const Cell& from, const Cell& to,
     req.goals = {to};
     req.passages = game::flags().has_hidden_passages;
     world_mode(req);
+    if (game::is(game::Id::FF5) && sm->world && req.transportation_id > 0 &&
+        (req.vehicle_type == 3 || req.vehicle_type == 8) &&
+        vehicle_action == route_progress::VehicleAction::None) {
+        // The single-edge request uses the next tile as its goal. In flight
+        // that does not mean entering the town, even when it has a ground exit.
+        // Use the planner's airborne goal policy until the native landing.
+        req.goals_open = false;
+    }
     // Reuse the native movement collision query for this single edge. The game
     // owns moving NPCs, gates and directional collisions; never scan a map here.
     void* transform = unity::transform(player);
@@ -4285,16 +4311,24 @@ struct Floor { const baked::Submap* submap; int map_id; int depth=0; };
 /// each with the map id it was reached by (the exit's, so the floor's own title), in
 /// breadth-first order; `here` itself is not included.
 std::vector<Floor> connected_floors(const baked::Submap* here, int here_map_id, map_state::Resolver& state,
-                                  const std::function<bool()>& cancelled = {})
+                                  const std::function<bool()>& cancelled = {}, bool inventory = false)
 {
     std::vector<Floor> out;
     if (!here || here->world) return out;
+    const bool ff5_inventory = inventory && baked::game_number() == 5;
+    const bool kuza_inventory = ff5_inventory && ff5_kuza::floor(here_map_id);
+    const auto merged = kuza_inventory ? state.scenario_value(ff5_kuza::merged_world_flag) : std::nullopt;
     std::vector<int> seen{baked::submap_index(here)};
     std::vector<Floor> queue{Floor{here, here_map_id}};
     for (size_t qi = 0; qi < queue.size() && queue.size() < static_cast<size_t>(kMaxVisitedMaps); ++qi) {
         if (cancelled && cancelled()) return {};
         const Floor f = queue[qi];
         for (const Edge& e : edges_of(baked::grids(*f.submap), f.map_id)) {
+            // Kuza's seal scene cuts to the Rift. That scene does not make
+            // the Rift's rooms part of the castle's cross-floor listings.
+            const bool seal_scene_return = f.map_id == 346 && e.dest_map_id == 345 && e.dest_point == 1;
+            if (ff5_inventory && (ff5_kuza::floor(e.dest_map_id) != kuza_inventory ||
+                (merged && !seal_scene_return && !ff5_kuza::active_floor(e.dest_map_id, *merged == 1)))) continue;
             if (!state.active(*f.submap, *e.object)||state.consumed(*f.submap,*e.object)) continue;
             const baked::Submap* dest = baked::submap_by_map_id(e.dest_map_id);
             if (!dest || dest->world) continue;
@@ -4378,7 +4412,7 @@ std::vector<RemoteObject> connected_objects_snapshot(int map_id, map_state::Reso
     const baked::Submap* here = baked::submap_by_map_id(map_id);
     if (!here || here->world) return out;
     return hooks::guarded_r("BakedNav.ConnectedObjects", out, [&] {
-        const std::vector<Floor> floors = connected_floors(here, map_id, state, cancelled);
+        const std::vector<Floor> floors = connected_floors(here, map_id, state, cancelled, true);
         const auto returns=remote_return_doors(here,map_id,floors,state,cancelled);
         for (const Floor& f : floors) {
             const baked::Grids& g = baked::grids(*f.submap);
@@ -4402,6 +4436,7 @@ std::vector<RemoteObject> connected_objects_snapshot(int map_id, map_state::Reso
                     r.scripted = (o.d & 4) != 0;
                     break;
                 case baked::ObjType::TreasureBox:
+                    if (filter_worker::shop_display_chest(baked::game_number(),f.map_id,r.entity_id)) continue;
                     r.opened = state.treasure_opened(*f.submap, o);
                     r.pickup=baked::pickup_treasure(o);
                     if(r.pickup && r.opened.value_or(false))continue;
@@ -4426,6 +4461,15 @@ std::vector<RemoteObject> connected_objects_snapshot(int map_id, map_state::Reso
                 case baked::ObjType::RandomEvent:
                 case baked::ObjType::SwitchEvent:
                     if (!o.a && !o.b) continue;
+                    if (baked::game_number() == 5 && o.type == baked::ObjType::Event) {
+                        const auto* passage = ff5_kuza::passage(f.map_id, o.entity_id());
+                        if (passage && o.a == passage->script) {
+                            const auto merged = state.scenario_value(ff5_kuza::merged_world_flag);
+                            r.world_exit = true;
+                            r.dest_map_id = passage->destination(merged == 1);
+                            break;
+                        }
+                    }
                     if(const auto* exit=baked::world_exit_at(g,o.entity_id(),r.raw_name,o.tx,o.ty);exit&&!(exit->d&baked::kAutomaticCurrent)) {
                         r.redundant_return=returns.contains(exit);
                         r.world_exit=true;r.dest_map_id=exit->a;
@@ -4644,6 +4688,8 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
         if (goal.entity_id >= 0 && goal.transportation_id<=0) {
             auto state = planning_state();
             bool active = false,matched=false,all_consumed=true, npc_identity=false;
+            const bool boko_checkpoint=game::is(game::Id::FF5) &&
+                ff5_boko_lap::checkpoint(goal.map_id,goal.entity_id,goal.cell);
             for (const auto& object : baked::grids(*there).objects)
                 if ((object.type == baked::ObjType::NPC || object.type == baked::ObjType::ShopNPC) &&
                     object.entity_id() == goal.entity_id &&
@@ -4661,6 +4707,8 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
                     object.entity_id() == goal.entity_id &&
                     (goal.raw_name.empty()||baked::object_identifier(object)==goal.raw_name) &&
                     (object.contains(goal.cell.x, goal.cell.y) ||
+                     (boko_checkpoint && object.type == baked::ObjType::Event &&
+                      state.effective(*there,object).contains(goal.cell.x,goal.cell.y)) ||
                      (surgate_barrel && object.type == baked::ObjType::Entity &&
                       state.effective(*there,object).contains(goal.cell.x,goal.cell.y)))) {
                     matched=true;

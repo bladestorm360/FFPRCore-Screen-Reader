@@ -22,6 +22,7 @@
 #include "field_api.h"
 #include "field_internal.h"
 #include "ff5_flight.h"
+#include "kuza_navigation.h"
 #include "airship_transitions.h"
 #include "nautilus_surface.h"
 #include "world_landmarks.h"
@@ -326,6 +327,17 @@ Detection goto_map_detector(Context& c)
                 if(map->world && air_transitions::possible_raw(static_cast<int>(game::current()),current_map_id_or_user_data(),raw) && r::kPropertyEvent.is(property) &&
                    air_transitions::match(3,current_map_id_or_user_data(),ref::rd<int32_t>(property,r::fEventScriptId),raw))return skip();
                 if(baked::transition_helper_at(baked::grids(*map),id,raw,cell.x,cell.y))return skip();
+                if(game::is(game::Id::FF5)) {
+                    const auto* passage=ff5_kuza::passage(map_id,id);
+                    if(passage&&r::kPropertyEvent.is(property)&&ref::rd<int32_t>(property,r::fEventScriptId)==passage->script) {
+                        const auto merged=map_state::ready_scenario_flag(ff5_kuza::merged_world_flag);
+                        const int destination=passage->destination(merged==1);
+                        const auto name=resolve_map_name(destination);
+                        auto exit=make_exit(c,TF(L"Exit to {0}",{name}),merged?destination:0,name);
+                        exit->audio_exit=true;
+                        return detected(exit);
+                    }
+                }
                 if(const auto* exit=baked::world_exit_at(baked::grids(*map),id,raw,cell.x,cell.y);
                    exit&&leaves_floor(map_id,exit->a)&&!(exit->d&baked::kAutomaticCurrent)) {
                     const auto* target=baked::submap_by_map_id(exit->a);
@@ -360,6 +372,9 @@ Detection treasure_detector(Context& c)
               contains(c.type_name, L"Treasure") || contains(c.type_name, L"Tresure");
     }
     if (!hit) return not_handled();
+    if (game::is(game::Id::FF5) && current_map_id_or_user_data() == 183 &&
+        r::kPropertyTresureBox.is(c.property()) && r::fPropEntityId.get() >= 0 &&
+        filter_worker::shop_display_chest(5,183,ref::rd<int32_t>(c.property(),r::fPropEntityId))) return skip();
     bool opened = treasure_opened(c.fe);
     std::wstring contents = ui::prefs::spoil_treasure_chest_contents_enabled() ? treasure_contents(c.property()) : std::wstring();
     EntityPtr e = make(Kind::TreasureChest, c, !contents.empty() ? contents : T(L"Treasure Chest"));

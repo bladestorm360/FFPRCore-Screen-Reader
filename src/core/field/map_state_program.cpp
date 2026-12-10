@@ -1,5 +1,7 @@
 // Read-only projection of the navigation subset of a native map initializer.
 #include "map_state.h"
+#include "kuza_navigation.h"
+#include "ff5_boko_lap.h"
 #include <vector>
 #include <climits>
 #include <algorithm>
@@ -207,6 +209,33 @@ bool Resolver::sunk_walse_tower_entrance(int source_map, int entity, int destina
 
 bool Resolver::active(const baked::Submap& sm, const baked::Object& object, bool obstacle)
 {
+    if (baked::game_number() == 5) {
+        if (const auto* marker = ff5_boko_lap::source(sm.first_map_id,object)) {
+            const auto layout = scenario_value(ff5_boko_lap::layout_flag);
+            if (!layout || scenario_value(ff5_boko_lap::reward_received) != 0) return false;
+            const int start = ff5_boko_lap::activation_flag(*layout);
+            const int receipt = start + 1 + static_cast<int>(marker - ff5_boko_lap::checkpoints.data());
+            // The world's later random scenery and terrain updates can make
+            // its full initializer opaque. These early branches are exact.
+            return scenario_value(start) == 1 && scenario_value(receipt) == 0;
+        }
+    }
+    if (baked::game_number() == 5 && object.type == baked::ObjType::Warp) {
+        const auto* passage = ff5_kuza::passage(sm.first_map_id, object.entity_id());
+        if (passage && (object.a == passage->original_floor || object.a == passage->merged_floor)) {
+            const auto merged = scenario_value(ff5_kuza::merged_world_flag);
+            if (merged && object.a != passage->destination(*merged == 1)) return false;
+        }
+        if (sm.first_map_id == 346 && object.entity_id() == 3 && (object.a == 345 || object.a == 654)) {
+            const auto merged = scenario_value(ff5_kuza::merged_world_flag);
+            if (merged == 0 && (object.a != 345 || object.b != 2)) return false;
+            if (merged == 1) {
+                const bool cutaway = scenario_value(154) == 0 && scenario_value(256) == 0 && scenario_value(152) == 1 &&
+                    (scenario_value(142) == 0 || scenario_value(148) == 0 || scenario_value(150) == 0);
+                if (cutaway ? (object.a != 345 || object.b != 1) : (object.a != 654 || object.b != 2)) return false;
+            }
+        }
+    }
     if (baked::game_number() == 5 && sm.first_map_id == 19 && scenario_value(145) == 0) {
         // The sea update can leave the initializer opaque to the route model.
         // The later Catapult's collision and boarding pads are still absent.
@@ -248,6 +277,13 @@ bool Resolver::active(const baked::Submap& sm, const baked::Object& object, bool
 }
 baked::Object Resolver::effective(const baked::Submap& sm,const baked::Object& object) {
     auto result=object;
+    if (baked::game_number() == 5) {
+        if (const auto* marker = ff5_boko_lap::source(sm.first_map_id,object)) {
+            result.tx = static_cast<int16_t>(marker->at.x);
+            result.ty = static_cast<int16_t>(marker->at.y);
+            return result;
+        }
+    }
     if(object.type!=baked::ObjType::Entity && object.type!=baked::ObjType::AnimEntity && object.type!=baked::ObjType::EffectEntity &&
        object.type!=baked::ObjType::NPC && object.type!=baked::ObjType::ShopNPC && object.type!=baked::ObjType::Warp &&
        object.type!=baked::ObjType::Event && object.type!=baked::ObjType::RandomEvent && object.type!=baked::ObjType::SwitchEvent &&

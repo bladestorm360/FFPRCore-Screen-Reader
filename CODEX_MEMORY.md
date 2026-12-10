@@ -9,6 +9,17 @@ awaits process exit for installation. The offline Storyline replay verified
 [FFII through the ending](docs/re/STORYLINE_AUDIT_20261203.md#final-fantasy-ii-palamecia-and-the-ending)
 and continues with FFIII.
 
+**December 10 FFV pending delivery.** The airship movement check uses
+the flight planner's rules over ground entrances. The merged-world
+replay verifies the reported 199-step Crescent and 172-step Jachol
+flights. Phoenix Tower uses the Black Chocobo landing.
+[Airship and landing evidence](docs/re/AUTOWALK.md#december-10-ffv-long-airship-trips).
+The same candidate covers [Kuza exits, Phantom Village NPC names and
+Boko's checkpoint guide](docs/re/FF5_REWARDS_AND_LAP_20261105.md#december-10-kuza-exits-and-npc-names)
+and [Phantom Village accessory-counter access and display chests](docs/re/FF5_SHORT_PASSAGES_20261105.md#december-10-phantom-village-accessory-counter).
+Finish focused verification and install after FFV exits. The FFIII
+replay resumes at the Amur inn.
+
 **December 10 FFV Castle Exdeath bridge.** The updated Storyline guide
 starts Autowalk to the restore tile and resumes to the stairs after the
 native scene. [Reported approach and replay](docs/re/FF5_EXDEATH_20261105.md#december-10-storyline-autowalk-at-the-bridge).

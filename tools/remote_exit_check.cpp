@@ -413,6 +413,116 @@ void ronka_chest_inventory(map_state::Flags flags)
                    "a live Ronka chest wins over its stale copied row");
     }
 }
+void kuza_inventory(map_state::Flags flags)
+{
+    using baked::ObjType;
+    flags.current_area_id = 53;
+    for (const bool merged : {false,true}) {
+        flags.scenario[125] = merged ? 1 : 0;
+        flags.scenario[137] = flags.scenario[139] = merged ? 1 : 0;
+        const int hall = merged ? 653 : 344;
+        const int passage = merged ? 654 : 345;
+        const std::array floors{343,hall,passage,346};
+        const std::array doors{
+            std::tuple{343,5,Cell{1,6,3},hall,1},
+            std::tuple{hall,4,Cell{1,13,6},passage,1},
+            std::tuple{passage,1,Cell{1,4,16},hall,2},
+            std::tuple{346,3,Cell{1,21,16},passage,2}
+        };
+        for (const int origin : floors) {
+            flags.current_map_id = origin;
+            map_state::Resolver state(flags,fixture::records);
+            const auto rows = connected_objects_snapshot(origin,state);
+            expect(!rows.empty(), "Kuza keeps its cross-floor inventory");
+            expect(std::all_of(rows.begin(),rows.end(),[&](const auto& row) {
+                return std::find(floors.begin(),floors.end(),row.map_id) != floors.end();
+            }), "Kuza listings exclude the Rift and the inactive castle floor copies");
+            expect(std::count_if(rows.begin(),rows.end(),[](const auto& row) {
+                return row.world_exit || row.type == ObjType::GotoMap;
+            }) < 16, "Kuza retains a short list of relevant exits");
+            for (const auto& [source,id,at,destination,point] : doors) {
+                if (source == origin || source == 346) continue;
+                const auto count = std::count_if(rows.begin(),rows.end(),[&](const auto& row) {
+                    return row.map_id == source && row.entity_id == id && row.world_exit && row.dest_map_id == destination;
+                });
+                expect(count == 1, "each remote scripted staircase is a single map exit to the active floor");
+            }
+        }
+        for (const auto& [source,id,at,destination,point] : doors) {
+            flags.current_map_id = source;
+            const auto* room = baked::submap_by_map_id(source);
+            RouteSnapshot snapshot(map_state::Resolver(flags,fixture::records));
+            snapshot.map_id = source;
+            snapshot.submap = room;
+            snapshot.position = world_of_cell(*room,at);
+            snapshot.layer = at.layer;
+            snapshot.kind = TargetKind::Spot;
+            const auto* arrival = point_in(*baked::submap_by_map_id(destination),point,snapshot.state);
+            expect(arrival != nullptr, "the active staircase has a native arrival point");
+            if (!arrival) continue;
+            snapshot.goal.map_id = destination;
+            snapshot.goal.cell = {arrival->layer,arrival->tx,arrival->ty};
+            snapshot.vehicle = {true,1,1,{}};
+            snapshot.locale = L"en";
+            Planned plan;
+            std::thread worker([&]{plan=plan_snapshot(snapshot);});
+            worker.join();
+            const auto& recorded = plan.pending.incoming_transition;
+            expect(plan.path.success && plan.path.next_map_id == destination && recorded &&
+                recorded->entity_id == id && recorded->arrival == snapshot.goal.cell,
+                "the real staircase enters the correct pre-merge or merged floor");
+        }
+    }
+    flags.current_map_id = 569;
+    flags.current_area_id = 74;
+    map_state::Resolver rift(flags,fixture::records);
+    const auto rows = connected_objects_snapshot(569,rift);
+    expect(!rows.empty() && std::none_of(rows.begin(),rows.end(),[](const auto& row) {
+        return ff5_kuza::floor(row.map_id);
+    }), "the Rift keeps its own contents and omits Kuza floors");
+
+    flags.current_map_id = 346;
+    flags.current_area_id = 53;
+    flags.scenario[152] = 1;
+    map_state::Resolver scene(flags,fixture::records);
+    const auto* room = baked::submap_by_map_id(346);
+    int returns = 0;
+    for (const auto& actor : baked::grids(*room).objects) {
+        if (actor.type != ObjType::Warp || actor.entity_id() != 3 || !scene.active(*room,actor)) continue;
+        ++returns;
+        expect(actor.a == 345 && actor.b == 1, "the monster cutaway returns control at the native castle arrival");
+    }
+    expect(returns == 1, "the cutaway has one playable return and no route into the Rift");
+}
+
+void phantom_village_inventory(map_state::Flags flags)
+{
+    using baked::ObjType;
+    const auto* shop = baked::submap_by_map_id(183);
+    int displays = 0;
+    for (const auto& actor : baked::grids(*shop).objects) {
+        if (actor.type != ObjType::TreasureBox ||
+            !filter_worker::shop_display_chest(5,183,actor.entity_id())) continue;
+        ++displays;
+        expect(actor.chest_content_id() == 0, "the two scoped display chests have no native reward");
+    }
+    expect(displays == 2, "the scoped rule matches both native shop actors");
+    const auto* pub = baked::submap_by_map_id(180);
+    expect(std::any_of(baked::grids(*pub).objects.begin(),baked::grids(*pub).objects.end(),[](const auto& actor) {
+        return actor.type == ObjType::TreasureBox && actor.chest_content_id() > 0 &&
+            !filter_worker::shop_display_chest(5,180,actor.entity_id());
+    }), "the genuine pub treasure remains eligible for the local scanner");
+    flags.scenario[125] = flags.scenario[139] = 1;
+    flags.current_map_id = 177;
+    map_state::Resolver town(flags,fixture::records);
+    const auto rows = connected_objects_snapshot(177,town);
+    expect(std::none_of(rows.begin(),rows.end(),[](const auto& row) {
+        return row.type == ObjType::TreasureBox && row.map_id == 183;
+    }), "the village inventory omits the Armor Shop displays");
+    expect(std::count_if(rows.begin(),rows.end(),[](const auto& row) {
+        return row.type == ObjType::TreasureBox && row.map_id == 180;
+    }) == 1, "the village inventory keeps the pub treasure exactly once");
+}
 }
 int main(){
     std::setvbuf(stdout,nullptr,_IONBF,0);policy_cases();
@@ -428,7 +538,7 @@ int main(){
         auto flags=std::make_unique<map_state::Flags>();flags->scenario.fill(0);flags->treasure.fill(0);flags->global.fill(0);
         if(number==3){dwarven(*flags);town_returns(*flags);animated_object_floors();}
         if(number==4){kaipo_returns(*flags);ff4_return_floors(*flags);ff4_world_entrances(*flags);ff4_zot_chest(*flags);}
-        if(number==5){karnak_town(*flags);ronka_chest_inventory(*flags);}
+        if(number==5){karnak_town(*flags);ronka_chest_inventory(*flags);kuza_inventory(*flags);phantom_village_inventory(*flags);}
         int largest=0,root=0;
         for(int i=0;i<baked::submap_count();++i){
             const auto* sm=baked::submap_at(i);if(sm->world||sm->first_map_id<=0)continue;

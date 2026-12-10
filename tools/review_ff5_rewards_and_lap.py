@@ -66,6 +66,19 @@ def main():
     labels = read(ROOT/'tools/world_event_reviews.json')
     assert {row['entity_id']:row['label'] for row in labels if row['game'] == 5 and row['submap'] == 'Map_10040'
             and row['entity_id'] in native_lap} == dict.fromkeys(native_lap,'Checkpoint')
+    # Independent script witness for the four relocated native contacts.
+    world = bodies['Map_10040','sc_map_10040']
+    positions = {1006:(121,90),1004:(186,127),1005:(190,228),1003:(103,192)}
+    for index,(entity,position) in enumerate(positions.items()):
+        assignments = [row['operands']['iValues'] for row in world if row['mnemonic']=='SetPuppet'
+                       and row['operands']['iValues'][1] == entity]
+        assert len(assignments) == 2
+        for assignment in assignments:
+            operation = world[assignment[2]+1]
+            assert operation['mnemonic']=='SetPos' and operation['operands']['iValues'][:4]==[*position,0,0]
+        writes = [row['operands'] for row in bodies['Map_10040',LAP[index]] if row['mnemonic']=='SetFlag']
+        assert [int(row['iValues'][0]) for row in writes]==[177+index,188+index]
+        assert all(row['sValues'][0]=='ScenarioFlag2' for row in writes)
 
     decisions = {}
     for row in selected:

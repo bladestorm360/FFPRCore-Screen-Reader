@@ -329,8 +329,12 @@ void format_current_entity(std::function<void(std::wstring)> publish)
             if (generation != g_category_generation || scanner::current_entity() != e ||
                 !ensure_field_context() || !e->is_alive()) return;
             const auto now = e->position();
+            // The Phantom Village accessory seller can move during browse.
+            // His fixed counter relays use the same aisle in either pose.
+            const bool accessory_counter = game::is(game::Id::FF5) && map_id == 183 &&
+                !e->remote() && e->kind == Kind::NPC && e->entity_id == 19;
             const bool direct = path.direct &&
-                now.x == position.x && now.y == position.y && now.z == position.z;
+                (accessory_counter || (now.x == position.x && now.y == position.y && now.z == position.z));
             std::wstring note;
             if (!direct) {
                 const auto via = path.via_map_id > 0 ? baked_nav::map_name_of(path.via_map_id) : std::wstring();

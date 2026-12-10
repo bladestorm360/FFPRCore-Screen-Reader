@@ -12,6 +12,7 @@ bool nav_guidance=true,other_guidance=true;
 bool automatic_readout=true,full_readout=false;
 int route_legs=3;
 field::Target selected_entity;
+field::VehicleState vehicle;
 int timing_tones = 0;
 bool timing_audio = true;
 std::optional<field::baked_route::Cell> blocked_stop;
@@ -42,7 +43,7 @@ void event(events::Kind kind){for(const auto& fn:fixture::event_handlers[kind])f
 void pulse(){std::vector<int> ids;for(const auto& [id,task]:tasks)ids.push_back(id);for(int id:ids){auto it=tasks.find(id);if(it!=tasks.end()&&!it->second.second())tasks.erase(id);}}
 void drain(){auto work=std::move(jobs);jobs.clear();std::thread worker([&]{for(auto& fn:work)fn();});worker.join();auto ready_posts=std::move(posts);posts.clear();for(auto& fn:ready_posts)fn();}
 bool same(const field::baked_nav::MapGoal& a,const field::baked_nav::MapGoal& b){return a.map_id==b.map_id&&a.cell==b.cell&&a.entity_id==b.entity_id&&a.raw_name==b.raw_name;}
-void respond(size_t index=0,int next_map=0){if(!publish||index>=targets.size()){check(false,"a real pending route is required for publication");return;}field::PathInfo path;path.success=true;path.guidance_index=int(index);path.description=L"Owned route";path.guidance=targets[index].instruction;path.next_map_id=next_map;
+void respond(size_t index=0,int next_map=0,int steps=0){if(!publish||index>=targets.size()){check(false,"a real pending route is required for publication");return;}field::PathInfo path;path.success=true;path.guidance_index=int(index);path.description=L"Owned route";path.guidance=targets[index].instruction;path.next_map_id=next_map;path.step_count=steps;
  field::route_progress::Phase phase;phase.cells={position};path.walk_phases.push_back(std::move(phase));
  beacon=targets[index].goal;auto callback=std::move(publish);publish={};callback(std::move(path));}
 void native_scene(int map) {
@@ -111,6 +112,7 @@ bool start_windowed_guide_leg(const field::PathInfo& path,double safe_until) {
 }
 namespace field {
 void* player(){fixture::native();return reinterpret_cast<void*>(1);}
+VehicleState current_vehicle(){fixture::native();return owner::vehicle;}
 Target selected(){fixture::native();return owner::selected_entity;}
 std::wstring translate_entity_name_snapshot(const std::wstring& value){return value;}
 const std::wstring& scene_name(){static std::wstring scene=L"Field";return scene;}
@@ -491,6 +493,41 @@ int FFPR_LIBRARY_OWNER_MAIN(){
   ffpr::fieldnav::autowalk::cancel();
  }
  pending_chest.reset();
+ // Shift+G is dispatched to an active quest only while riding Boko.
+ fixture::current_map=19;fixture::storage.map_id=19;fixture::user.area_id=1;
+ vehicle={true,9,9,{}};position={1,120,90};auto_walk=false;automatic_readout=false;
+ flags({125,139,999});
+ check(!queries::is("GameModule.HasPuzzleGuide"),"mounting alone does not start a world lap");
+ flags({125,139,432,999});
+ check(queries::is("GameModule.HasPuzzleGuide"),"Boko and the active quest expose Shift+G");
+ actions::run("GameModule.PuzzleGuide");drain();
+ check(targets.size()==4&&targets.front().goal.entity_id==1006,"manual guidance offers the nearest reachable checkpoint first");
+ respond(0,0,1);
+ check(!walk_active&&spoken.back()==L"Owned route. Ride Boko onto the checkpoint.","manual guidance preserves speech and leaves movement with the player");
+ position={1,121,90};
+ const auto before_receipt=routes;
+ actions::run("GameModule.PuzzleGuideMove");pulse();drain();
+ check(routes==before_receipt,"entering a waypoint alone does not record a native checkpoint");
+ flags({125,139,432,433,999});actions::run("GameModule.PuzzleGuideMove");pulse();drain();
+ actions::run("GameModule.PuzzleGuide");drain();
+ check(targets.size()==3&&targets.front().goal.entity_id!=1006,"manual continuation excludes native recorded checkpoints");
+ respond(0,0,5);actions::run("GameModule.StopPuzzleGuide");
+ auto_walk=true;position={1,185,127};
+ flags({125,139,443,444,448,999});
+ actions::run("GameModule.PuzzleGuide");drain();respond(0,0,1);
+ check(walk_active&&walking_goal&&walking_goal->entity_id==1004,"Shift+G starts Autowalk for the alternate native bank");
+ position={1,186,127};
+ ffpr::fieldnav::autowalk::cancel();
+ flags({125,139,443,444,445,448,999});
+ actions::run("GameModule.GuidedWalkArrived");pulse();drain();
+ check(targets.size()==2&&targets.front().goal.entity_id!=1004,"a recorded Autowalk arrival automatically requests the next checkpoint");
+ respond(0,0,5);ffpr::fieldnav::autowalk::cancel();
+ flags({125,139,443,444,445,446,447,448,999});
+ actions::run("GameModule.FieldStateChanged");pulse();drain();
+ check(!ff5::library::active&&spoken.back().starts_with(L"All checkpoints recorded."),
+       "the last native receipt ends movement and gives the turn-in instruction");
+ vehicle={};
+ check(!queries::is("GameModule.HasPuzzleGuide"),"leaving Boko removes lap guidance");
  auto_walk=false;
  automatic_readout=true;full_readout=false;route_legs=3;
  check(fixture::wrong_owner==0,"no native read or speech on layout worker");
