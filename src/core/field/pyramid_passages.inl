@@ -204,25 +204,48 @@ bool plan_pyramid_timed_floor(RouteSnapshot& snapshot, PathInfo& path)
 {
     const auto& goal = snapshot.goal;
     if (snapshot.kind != TargetKind::Interact || goal.avoid_other_events ||
-        !pyramid_routes::timed_chest(goal.map_id, goal.entity_id, goal.cell) ||
+        !pyramid_routes::timed_passage_chest(goal.map_id, goal.entity_id, goal.cell) ||
         !game::is(game::Id::FF5)) return false;
-    using pyramid_routes::timed_floor;
+    using namespace pyramid_routes;
     using pyramid_passages::plan_transfer;
     const auto at = cell_of(*snapshot.submap, snapshot.position, snapshot.layer);
+    const bool sliding = goal.map_id == sliding_room;
     if (snapshot.map_id == 423) {
         // Use the real stair and its lower landing. The current phase of the
         // next floor cannot prove or rule out access to a chest over time.
         return plan_transfer(snapshot, path, {timed_floor, {1,12,16}, 73});
     }
-    if (snapshot.map_id == 425) {
-        if (plan_transfer(snapshot, path, {timed_floor, {1,5,8}, 78})) return true;
-        return plan_transfer(snapshot, path, {timed_floor, {1,19,8}, 80});
+    if (snapshot.map_id == sliding_room) {
+        if (sliding) {
+            // Each pair of chests has a safe approach from its own stair.
+            // A slide can push the leader back to the preceding tile, so
+            // never use the generic event-warning fallback in this room.
+            snapshot.goal.avoid_other_events = true;
+            route_to_goal(nullptr, nullptr, goal, snapshot.kind, snapshot.name, path);
+            snapshot.goal.avoid_other_events = false;
+            if (path.success && !path.event_on_route && !path.next_map_id && !path.required_trap) return true;
+        }
+        constexpr pyramid_passages::Transfer west{timed_floor, {1,5,8}, 78};
+        constexpr pyramid_passages::Transfer east{timed_floor, {1,19,8}, 80};
+        const bool east_first = sliding && at.x >= 13;
+        if (plan_transfer(snapshot, path, east_first ? east : west)) return true;
+        if (plan_transfer(snapshot, path, east_first ? west : east)) return true;
+        return sliding;
     }
+    if (snapshot.map_id == 426 && sliding)
+        return plan_transfer(snapshot, path, {sliding_room, {1,12,7}, 1});
     if (snapshot.map_id != timed_floor) return false;
+    if (sliding && sliding_chest_wing(at, goal.cell)) {
+        if (goal.cell.x < 12 ? plan_transfer(snapshot, path, {sliding_room, {1,5,11}, 61}) :
+                              plan_transfer(snapshot, path, {sliding_room, {1,19,11}, 63})) return true;
+        invalidate_active();
+        path.reason = T(L"No safe route found");
+        return true;
+    }
     // The phase-aware guide owns movement on this floor. Browsing cannot
     // substitute a fall for a timed crossing. A stable stance beside a
     // side chest already has an ordinary, phase-independent interaction.
-    if (goal.entity_id != 88 && at == Cell{1,goal.cell.x,12}) return false;
+    if (!sliding && goal.entity_id != 88 && at == Cell{1,goal.cell.x,12}) return false;
     invalidate_active();
     path.reason = T(L"Wait for the floor to change.");
     return true;
@@ -235,7 +258,7 @@ bool plan_pyramid_treasure_room_return(RouteSnapshot& snapshot, PathInfo& path)
     if (!game::is(game::Id::FF5) || snapshot.kind != TargetKind::Interact ||
         (snapshot.map_id != 422 && snapshot.map_id != 421)) return false;
     const bool seventh_chest = goal.map_id == 423 && goal.object_type == int(baked::ObjType::TreasureBox);
-    if (!seventh_chest && !pyramid_routes::timed_chest(goal.map_id, goal.entity_id, goal.cell)) return false;
+    if (!seventh_chest && !pyramid_routes::timed_passage_chest(goal.map_id, goal.entity_id, goal.cell)) return false;
     if (snapshot.map_id == 422)
         return plan_transfer(snapshot, path, {421, {1,15,9}, 47});
 

@@ -37,7 +37,8 @@ struct SelectedRoute {
 
 void live_obstacles(RouteSnapshot& s, const map_state::Flags& f);
 
-SelectedRoute selected_route(map_state::Flags f, Cell at, const MapGoal& goal) {
+SelectedRoute selected_route(map_state::Flags f, Cell at, const MapGoal& goal,
+                             std::optional<TargetKind> kind = {}) {
     context(f);
     RouteSnapshot s(map_state::Resolver(f, fixture::records));
     s.map_id = f.current_map_id;
@@ -48,7 +49,7 @@ SelectedRoute selected_route(map_state::Flags f, Cell at, const MapGoal& goal) {
     s.vehicle_shortcuts = false;
     s.locale = L"en";
     s.goal = goal;
-    s.kind = goal.storyline ? TargetKind::Spot : TargetKind::Interact;
+    s.kind = kind.value_or(goal.storyline ? TargetKind::Spot : TargetKind::Interact);
     live_obstacles(s, f);
     SelectedRoute result;
     std::thread worker([&] {
@@ -360,6 +361,100 @@ void upper_treasure_routes()
     }
 }
 
+bool avoids_slides(const PathInfo& path)
+{
+    const auto& objects = baked::grids(*baked::submap_by_map_id(425)).objects;
+    for (const auto& phase : path.walk_phases) {
+        for (size_t i = 1; i < phase.cells.size(); ++i) {
+            const auto at = phase.cells[i];
+            if (std::any_of(objects.begin(), objects.end(), [&](const auto& actor) {
+                    return actor.type == baked::ObjType::Event && actor.layer == at.layer &&
+                        actor.contains(at.x, at.y) && baked::object_identifier(actor).starts_with(L"sc_e_0523");
+                })) return false;
+        }
+    }
+    return true;
+}
+
+bool sliding_room_chest(MapGoal goal, int map, Cell here, int phase)
+{
+    auto flags = floating_fixture::flags();
+    flags.scenario.fill(0);
+    flags.scenario[135] = flags.scenario[136] = 1;
+    flags.area[0] = phase;
+    bool entered_from_wing = false;
+    for (int leg = 0; leg < 12; ++leg) {
+        flags.current_map_id = map;
+        auto target = baked_nav::GuideTarget{goal,TargetKind::Interact,{}};
+        if (map == 424) {
+            ff5::pyramid::Snapshot s;
+            s.map = map; s.player = here; s.flags = flags; s.locale = L"en"; s.chest = goal;
+            s.phase_fresh = true;
+            auto guide = ff5::pyramid::plan(s, fixture::guide_recipes);
+            if (guide.targets.empty() && !guide.unknown && !guide.finished) {
+                flags.area[0] = 1 - flags.area[0].value();
+                s.flags = flags;
+                guide = ff5::pyramid::plan(s, fixture::guide_recipes);
+            }
+            if (guide.targets.size() != 1) return false;
+            target = guide.targets.front();
+        }
+        const auto selected = selected_route(flags,here,target.goal,target.kind);
+        const auto& plan = selected.plan;
+        const auto& path = plan.path;
+        if (!path.success || path.event_on_route || path.required_trap || path.walk_phases.empty() ||
+            (map == 425 && !avoids_slides(path))) return false;
+        const auto& end = path.walk_phases.back();
+        if (end.cells.empty()) return false;
+        here = end.cells.back();
+        if (path.next_map_id) {
+            const auto& crossing = plan.pending.incoming_transition;
+            if (!crossing || crossing->entry != here || crossing->destination != path.next_map_id ||
+                plan.pending.goal.entity_id != goal.entity_id || plan.pending.goal.map_id != goal.map_id ||
+                selected.browse.route.via_map_id != crossing->destination) return false;
+            if (map == 424) {
+                const bool west = goal.cell.x < 12;
+                const Cell landing{1,west ? 5 : 19,11};
+                if (crossing->entity_id != (west ? 61 : 63) || crossing->arrival != landing) return false;
+                entered_from_wing = true;
+            }
+            map = crossing->destination;
+            here = crossing->arrival;
+            continue;
+        }
+        if (map == 425 && end.arrival_interaction) {
+            return end.arrival_interaction->entity_id == goal.entity_id &&
+                end.arrival_interaction->cell == goal.cell && selected.browse.route.direct;
+        }
+        if (map != 424 || entered_from_wing) return false;
+    }
+    return false;
+}
+
+void sliding_room_routes()
+{
+    const auto logged = chest(425,{1,9,8});
+    auto f = floating_fixture::flags();
+    f.scenario.fill(0);
+    f.scenario[135] = f.scenario[136] = 1;
+    f.current_map_id = 425;
+    const auto first = selected_route(f,{1,13,14},logged).plan;
+    check(first.path.success && avoids_slides(first.path) && first.pending.incoming_transition &&
+          first.pending.incoming_transition->entity_id == 80 && first.pending.incoming_transition->arrival == Cell{1,19,8},
+          "the logged slide-return position leads east to the real exit, with the west chest still selected");
+    for (int x : {7,9,15,17}) {
+        const auto goal = chest(425,{1,x,8});
+        for (const auto& [map,at] : {
+                std::pair{425,Cell{1,13,14}}, std::pair{425,Cell{1,5,11}}, std::pair{425,Cell{1,19,11}},
+                std::pair{425,Cell{1,12,7}}, std::pair{424,Cell{1,5,8}}, std::pair{424,Cell{1,19,8}},
+                std::pair{423,Cell{1,23,19}}, std::pair{426,entry(426)}}) {
+            for (int phase : {0,1})
+                check(sliding_room_chest(goal,map,at,phase),
+                    "the selected slide-room chest is reached from each landing in either starting phase");
+        }
+    }
+}
+
 bool journey(map_state::Flags& f,Cell& at,int expected_map,int expected_id){
  const auto plan=advice(f,at);if(plan.unknown||plan.finished||plan.targets.empty())return false;
  for(int leg=0;leg<24;++leg){context(f);
@@ -426,6 +521,7 @@ int full_check(){auto f=floating_fixture::flags();f.scenario.fill(0);f.scenario[
  fall_pocket_routes();
  sixth_floor_chest_routes();
  upper_treasure_routes();
+ sliding_room_routes();
  check(fixture::wrong_owner==0,"all Pyramid policy and planner work uses owned state");std::printf("Pyramid:%d assertions/%d failures;full native phase timing remains a separate owner check\n",checks,errors);return errors||fixture::wrong_owner?1:0;
 }
 }

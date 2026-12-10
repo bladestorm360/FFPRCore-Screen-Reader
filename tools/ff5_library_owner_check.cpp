@@ -22,6 +22,8 @@ int karnak_route=0;
 std::optional<int> karnak_time;
 std::optional<field::baked_nav::MapGoal> walking_goal;
 std::optional<field::baked_nav::MapGoal> pending_chest;
+std::optional<field::baked_nav::MapGoal> remembered_chest;
+bool walking_keeps_destination=false;
 double window_deadline=0.;
 double phase_test_time=1.;int interruptions=0;
 std::map<std::string,actions::Fn> actions;
@@ -40,7 +42,7 @@ void event(events::Kind kind){for(const auto& fn:fixture::event_handlers[kind])f
 void pulse(){std::vector<int> ids;for(const auto& [id,task]:tasks)ids.push_back(id);for(int id:ids){auto it=tasks.find(id);if(it!=tasks.end()&&!it->second.second())tasks.erase(id);}}
 void drain(){auto work=std::move(jobs);jobs.clear();std::thread worker([&]{for(auto& fn:work)fn();});worker.join();auto ready_posts=std::move(posts);posts.clear();for(auto& fn:ready_posts)fn();}
 bool same(const field::baked_nav::MapGoal& a,const field::baked_nav::MapGoal& b){return a.map_id==b.map_id&&a.cell==b.cell&&a.entity_id==b.entity_id&&a.raw_name==b.raw_name;}
-void respond(size_t index=0){if(!publish||index>=targets.size()){check(false,"a real pending route is required for publication");return;}field::PathInfo path;path.success=true;path.guidance_index=int(index);path.description=L"Owned route";path.guidance=targets[index].instruction;
+void respond(size_t index=0,int next_map=0){if(!publish||index>=targets.size()){check(false,"a real pending route is required for publication");return;}field::PathInfo path;path.success=true;path.guidance_index=int(index);path.description=L"Owned route";path.guidance=targets[index].instruction;path.next_map_id=next_map;
  field::route_progress::Phase phase;phase.cells={position};path.walk_phases.push_back(std::move(phase));
  beacon=targets[index].goal;auto callback=std::move(publish);publish={};callback(std::move(path));}
 void native_scene(int map) {
@@ -87,12 +89,13 @@ bool get_bool(const char* key,bool fallback){
 namespace ffpr::ff5 {std::optional<int> karnak_seconds_remaining(){fixture::native();return owner::karnak_time;}}
 namespace ffpr::fieldnav::autowalk {
 bool active(){return owner::walk_active;}
-bool following_guide(){return owner::walk_active;}
-void cancel(bool){owner::walk_active=false;}
-void start(const field::PathInfo&,const field::baked_nav::MapGoal* goal,field::TargetKind,const std::wstring&,bool keep) {
+bool following_guide(){return owner::walk_active&&!owner::walking_keeps_destination;}
+void cancel(bool){owner::walk_active=owner::walking_keeps_destination=false;}
+void start(const field::PathInfo& path,const field::baked_nav::MapGoal* goal,field::TargetKind,const std::wstring&,bool keep) {
     fixture::native();
-    owner::check(goal && !keep,"a guided walk has its own target and does not replace the selected destination");
+    owner::check(goal && keep==(path.next_map_id==425),"only the final Pyramid stair hands the selected chest to the ordinary walker");
     if (goal) owner::walking_goal=*goal;
+    owner::walking_keeps_destination=keep;
     owner::walk_active=goal!=nullptr;
 }
 bool start_timed_step(const field::PathInfo& path,std::function<std::optional<bool>(double)> window,std::function<void()> sent) {
@@ -129,6 +132,10 @@ bool cell_at(void*,unity::Vec3 position,baked_route::Cell& cell){
 bool pending_goal(MapGoal& goal,TargetKind& kind,std::wstring&){
  fixture::native();if(!owner::pending_chest)return false;
  goal=*owner::pending_chest;kind=TargetKind::Interact;return true;
+}
+void remember_destination(const MapGoal& goal,TargetKind kind,const std::wstring&){
+ fixture::native();owner::check(kind==TargetKind::Interact,"the selected chest keeps its interaction kind across the stair");
+ owner::remembered_chest=goal;
 }
 void clear_preview_destination(const MapGoal& goal){++owner::clears;if(owner::beacon&&owner::same(goal,*owner::beacon))owner::beacon.reset();}
 void request_guidance(std::vector<GuideTarget> targets,std::function<void(PathInfo)> publish,const map_state::Flags*,const DefenseContext*){
@@ -463,6 +470,27 @@ int FFPR_LIBRARY_OWNER_MAIN(){
  check(routes==before_quickload+1&&!targets.empty()&&targets.front().goal.cell==field::baked_route::Cell{1,11,13},
        "a quick-loaded chest starts on a proved phase without another key press");
  respond();actions::run("GameModule.StopPuzzleGuide");
+ // Both key paths use the real guide owner and hand the exact original
+ // chest back to ordinary navigation only after the route to its stair.
+ flags({135,136,137});native_scene(424);fixture::storage.map_id=424;
+ position={1,10,10};selected_entity={};
+ pending_chest.emplace();
+ pending_chest->map_id=425;pending_chest->entity_id=102;pending_chest->cell={1,9,8};
+ for(const bool walk:{false,true}) {
+  auto_walk=walk;remembered_chest.reset();
+  actions::run(walk?"GameModule.PyramidChestContinue":"GameModule.PyramidChestContinueDirections");drain();
+  check(!targets.empty()&&same(targets.front().goal,*pending_chest),
+        "the selected chest reaches its west stair even after taking the tablet");
+  respond(0,425);
+  check(remembered_chest&&same(*remembered_chest,*pending_chest),
+        "the final stair remembers the exact chest, including for manual directions");
+  check(walk?walk_active&&walking_keeps_destination&&walking_goal&&same(*walking_goal,*pending_chest):!walk_active,
+        "Autowalk continues to the selected chest while manual directions stay manual");
+  event(events::Kind::MapChanging);
+  check(walk_active==walk,"leaving the timed floor preserves the ordinary chest walk");
+  ffpr::fieldnav::autowalk::cancel();
+ }
+ pending_chest.reset();
  auto_walk=false;
  automatic_readout=true;full_readout=false;route_legs=3;
  check(fixture::wrong_owner==0,"no native read or speech on layout worker");

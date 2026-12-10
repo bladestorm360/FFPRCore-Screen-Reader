@@ -392,9 +392,10 @@ void announce_ready_entity(bool walking, double requested_at, bool automatic = f
         const auto floor=e->remote()?e->floor_name:current_map_name();
         name=e->display_name()+(floor.empty()?std::wstring():L" ("+floor+L")");
     }
-    if ((!e || (e->kind == Kind::TreasureChest && !e->is_opened())) &&
+    if ((!e || (e->kind == Kind::TreasureChest && (!e->is_opened() ||
+            pyramid_routes::sliding_chest(walk_goal.map_id, walk_goal.entity_id, walk_goal.cell)))) &&
         game::is(game::Id::FF5) && current_map_id() == pyramid_routes::timed_floor &&
-        pyramid_routes::timed_chest(walk_goal.map_id, walk_goal.entity_id, walk_goal.cell)) {
+        pyramid_routes::timed_passage_chest(walk_goal.map_id, walk_goal.entity_id, walk_goal.cell)) {
         const char* action = !e ?
             (walking ? "GameModule.PyramidChestContinue" : "GameModule.PyramidChestContinueDirections") :
             (walking ? "GameModule.PyramidChestWalk" : "GameModule.PyramidChestDirections");
@@ -519,7 +520,7 @@ void request_continued_readout(const baked_nav::MapGoal& goal, TargetKind kind, 
 {
     if (!ensure_field_context()) return;
     if (game::is(game::Id::FF5) && current_map_id() == pyramid_routes::timed_floor &&
-        pyramid_routes::timed_chest(goal.map_id, goal.entity_id, goal.cell) &&
+        pyramid_routes::timed_passage_chest(goal.map_id, goal.entity_id, goal.cell) &&
         actions::defined("GameModule.PyramidChestContinueDirections")) {
         actions::run("GameModule.PyramidChestContinueDirections");
         return;
@@ -786,6 +787,11 @@ int install()
                 TargetKind kind;
                 std::wstring name;
                 if (!baked_nav::pending_goal(goal, kind, name)) return;
+                if (game::is(game::Id::FF5) && current_map_id() == pyramid_routes::timed_floor &&
+                    pyramid_routes::sliding_chest(goal.map_id, goal.entity_id, goal.cell)) {
+                    request_continued_readout(goal, kind, name);
+                    return;
+                }
                 const auto token = readout::begin({});
                 baked_nav::continue_pending([goal, kind, name, token, generation](PathInfo path) {
                     present_continued_readout(std::move(path), goal, kind, name, generation, token);

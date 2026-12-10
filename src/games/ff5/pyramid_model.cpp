@@ -84,6 +84,7 @@ library::Plan plan(const Snapshot& s,const json::Value& puzzles){
  modtext::LocaleScope locale(s.locale);library::Plan out;out.map=s.map;out.supported=supported(s.map);
  if(!out.supported||(s.cancelled&&s.cancelled()))return out;
  if(s.map==timed_floor&&s.chest&&timed_chest(s.chest->map_id,s.chest->entity_id,s.chest->cell))return chest_plan(s);
+ const bool sliding=s.map==timed_floor&&s.chest&&sliding_chest(s.chest->map_id,s.chest->entity_id,s.chest->cell);
  const auto* guide=puzzles.get(L"pyramid_guide");const auto* targets=guide?guide->get(L"targets"):nullptr;
  if(!targets||targets->obj.size()>48){out.unknown=true;return out;}
  const auto uncertain=[&](){out.unknown=true;out.targets.clear();out.floor_phase=-1;out.note=T(L"Story guidance is waiting for current game state.");};
@@ -102,7 +103,7 @@ library::Plan plan(const Snapshot& s,const json::Value& puzzles){
   }else if(!field::baked::walkable(field::baked::grids(*sm),t.goal.cell.layer,t.goal.cell.x,t.goal.cell.y,true)){uncertain();return;}
   t.goal.avoid_other_events=true;t.goal.allow_scripted_crossings=true;t.kind=t.goal.entity_id<0?field::TargetKind::Spot:str(L"kind")==L"interact"?field::TargetKind::Interact:field::TargetKind::Spot;t.instruction=T(str(L"text"));out.targets.push_back(std::move(t));
  };
- if(!bit(137)){uncertain();return out;}if(bit(137)==1){out.finished=true;return out;}
+ if(!sliding){if(!bit(137)){uncertain();return out;}if(bit(137)==1){out.finished=true;return out;}}
  if(s.map==410){if(!bit(136)){uncertain();return out;}add(bit(136)==0?L"entrance":L"first_floor");return out;}
  if(s.map>=411&&s.map<=414){
   if(s.map==411){for(int i:{378,379,380,387})if(!bit(i)){uncertain();return out;}
@@ -148,25 +149,36 @@ library::Plan plan(const Snapshot& s,const json::Value& puzzles){
  if(s.map==422){if(!bit(388)){uncertain();return out;}add(bit(388)==0?L"wall_passage":L"return_sixth_east");return out;}
  if(s.map==423){add(L"eighth_floor");return out;}
  if(s.map==424){
+  // A chest across the slide room uses the same timed crossing as the
+  // tablet route, but chooses the upper wing that leads to that chest.
+  const bool west=!sliding||s.chest->cell.x<12;
+  if(sliding&&sliding_chest_wing(s.player,s.chest->cell)){
+   out.targets.push_back({*s.chest,field::TargetKind::Interact,{}});return out;
+  }
   const auto phase=s.flags.area[0];if(!phase||(*phase!=0&&*phase!=1)){uncertain();return out;}
   const bool left=s.player.x<=12;
   // Only the western return room has a no-slide approach to the tablet.
   // A player arriving from its eastern entrance comes back here,then uses
   // the same invariant holds in reverse before crossing to the west.
-  if(s.player.y<=10&&s.player.x<=12){add(L"upper_exit_left");return out;}
-  if(s.player.y<=10&&s.player.x>12&&(s.player.x!=14||s.player.y!=10)){add(L"safe_north_right");return out;}
+  if(!sliding&&s.player.y<=10&&left){add(L"upper_exit_left");return out;}
+  const field::baked_route::Cell upper{1,left?10:14,10};
+  if(s.player.y<=10&&s.player!=upper){add(left?L"safe_north_left":L"safe_north_right");return out;}
   // A battle can return the party halfway along the north-side crossing.
   // Resume toward the safe ledge in that same phase, rather than sending
   // the player back through cells that are pits in the opposite phase.
   if(s.player.y<=12&&s.player.x!=12){
    if(*phase!=0||!s.phase_fresh){out.note=T(L"Wait for the floor to change.");return out;}
-   add(left?L"safe_north_left":L"safe_hold_right");out.floor_phase=0;return out;
+   add(left==west?(left?L"safe_north_left":L"safe_north_right"):
+                  (left?L"safe_hold_left":L"safe_hold_right"));out.floor_phase=0;return out;
   }
   const bool hold=s.player.y==13&&(s.player.x==11||s.player.x==13);
-  const bool right_north=s.player.x==14&&s.player.y==10;
-  const int needed=(right_north||(hold&&left))?0:1;
+  const bool on_upper=s.player==upper;
+  const int needed=(on_upper||(hold&&left==west))?0:1;
   if(*phase!=needed||!s.phase_fresh){out.note=T(L"Wait for the floor to change.");return out;}
-  add(right_north?L"safe_hold_right":hold?(left?L"safe_north_left":L"safe_hold_left"):(left?L"safe_hold_left":L"safe_hold_right"));out.floor_phase=needed;return out;
+  if(hold&&left==west)add(left?L"safe_north_left":L"safe_north_right");
+  else if(hold)add(left?L"safe_hold_right":L"safe_hold_left");
+  else add(left?L"safe_hold_left":L"safe_hold_right");
+  out.floor_phase=needed;return out;
  }
  if(s.map==425&&s.player.x>=13){add(L"return_eighth_right");return out;}
  if(s.map==425||s.map==426)add(L"tablet");return out;

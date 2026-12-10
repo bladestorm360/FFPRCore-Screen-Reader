@@ -829,7 +829,7 @@ int install()
             if (!g_transition.can_resume(context_ok() && controller_ok(field::player()))) return true;
             if (g_keep_destination && game::is(game::Id::FF5) &&
                 field::current_map_id() == field::pyramid_routes::timed_floor &&
-                field::pyramid_routes::timed_chest(g_goal->map_id,g_goal->entity_id,g_goal->cell) &&
+                field::pyramid_routes::timed_passage_chest(g_goal->map_id,g_goal->entity_id,g_goal->cell) &&
                 actions::defined("GameModule.PyramidChestContinue")) {
                 stop_walk(false,true);
                 actions::run("GameModule.PyramidChestContinue");

@@ -466,6 +466,19 @@ void refresh(bool explicit_request, bool resumed = false) {
       return;
      }
     }
+    if(pyramid_chest&&source==pyramid_timed_map&&path.success&&
+       path.next_map_id==field::pyramid_routes::sliding_room) {
+     // The phase guide ends at the matching stair. The ordinary walker
+     // owns the arrival and the interaction with the same selected chest.
+     const auto goal=*pyramid_chest;
+     const auto name=T(L"Treasure Chest");
+     field::baked_nav::remember_destination(goal,field::TargetKind::Interact,name);
+     if(follow_walk&&ui::prefs::autowalk_enabled()) {
+      stop(false);
+      autowalk::start(path,&goal,field::TargetKind::Interact,name);
+      return;
+     }
+    }
     if(follow_walk&&ui::prefs::autowalk_enabled()&&preview&&
        (explicit_request||path.step_count>0||phase>=0)) {
      const auto& chosen=(*targets)[size_t(path.guidance_index)];
@@ -567,8 +580,9 @@ void next_pyramid_chest(bool walking, bool continued)
   if(!selected.remote_map_id&&!field::baked_nav::cell_at(field::map_handle(),selected.position,goal.cell))return;
   goal.entity_id=selected.entity_id;
  }
- if(!field::pyramid_routes::timed_chest(goal.map_id,goal.entity_id,goal.cell))return;
- const bool same=pyramid_chest&&pyramid_chest->entity_id==goal.entity_id;
+ if(!field::pyramid_routes::timed_passage_chest(goal.map_id,goal.entity_id,goal.cell))return;
+ goal.object_type=int(field::baked::ObjType::TreasureBox);
+ const bool same=pyramid_chest&&pyramid_chest->map_id==goal.map_id&&pyramid_chest->entity_id==goal.entity_id;
  if(same&&autowalk::following_guide()){
   if(!instruction.empty())ffpr::say(instruction,true);
   return;
