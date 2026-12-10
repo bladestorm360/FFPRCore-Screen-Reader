@@ -167,6 +167,11 @@ interaction as Submarine under Vehicles. Ghido's Cave is confirmed.
 The undersea cave to Catoblepas has a matching interaction to verify.
 [Logged case and acceptance criteria](docs/re/STORYLINE_AUDIT_20261203.md#queued-december-8-ffv-cave-submarine-labels).
 
+**Queued December 10 pathfinder lock after dungeon Teleport.** FFV field
+navigation resumed after the owner opened and closed the menu. Verify
+the first controllable field state after native dungeon escapes across
+all six games. [Log anchors and replay criteria](docs/re/STORYLINE_AUDIT_20261203.md#queued-december-10-pathfinder-lock-after-dungeon-teleport).
+
 **Queued December 7 aircraft approach priority.** While flying, plan
 landing around the closest legal approach to the selected destination.
 [Work queue](docs/re/STORYLINE_AUDIT_20261203.md#queued-destination-aware-surfacing-and-landing).

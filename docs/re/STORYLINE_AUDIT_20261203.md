@@ -590,6 +590,27 @@ upgraded airship's takeoff. Replay these cases with Auto interact off
 as well, so the route still gives the instruction and waits for the
 player's command.
 
+## Queued December 10 pathfinder lock after dungeon Teleport
+
+The owner reports that pathfinder commands become unresponsive after
+Teleport returns the party from a dungeon in FFV. Opening and closing
+the menu restores them. In the installed FFV log, Teleport is announced
+at `625256.000`. The map transition at `625261.687` records `AbilityMenu`
+among its pre-clear flags. The owner opens the menu at `625267.906` and
+closes it at `625268.500`. Pathfinder category speech resumes at
+`625268.828`. An earlier Teleport has the same transition flag at
+`625044.218`. These are replay anchors. The flag alone does not establish
+which input gate remained closed.
+
+Audit all six games for their native field-menu dungeon escape spells or
+items. For each supported action, replay from spell selection through the
+actual map transition and first controllable field state. Use the normal
+pathfinder browse, directions, and Storyline bindings immediately on
+arrival, without cycling the menu. Check ordinary menu cancel and load
+transitions alongside the escape cases so field input resumes only when
+native movement is ready. Keep this in the navigation queue at the
+owner's requested non-priority level.
+
 ## Queued December 8 FFV cave submarine labels
 
 The return-to-submarine interaction in Ghido's Cave Submarine (map 618,
