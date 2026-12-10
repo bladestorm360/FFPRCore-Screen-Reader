@@ -119,6 +119,7 @@ and was installed in FFV on December 10.
   entrance side. Use the parked aircraft after leaving the shrine. The
   Fork Tower approach uses the native door before the later Catapult
   replaces it. The tower retains its party assignment and paired battle guide.
+  [Queued Island Shrine descriptions](VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-island-shrine-entrance).
 - Land the upgraded airship and dive at the paired sea tile outside the
   Great Sea Trench. The first corridor control opens the way to the
   separate skull and chest puzzle. The return takes the available stairs

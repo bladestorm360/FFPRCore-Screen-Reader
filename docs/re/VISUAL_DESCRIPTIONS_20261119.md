@@ -309,6 +309,22 @@ distinct animation or effect its own cue at onset. Keep the sequence
 after the six-game Storyline audit and include its dialogue in the
 [speaker sprite audit](#queued-speaker-sprite-coverage).
 
+## Queued December 10 FFV Island Shrine entrance
+
+Audit the exterior entrance on map 427 (`Map_30471_1`). Start at actor 1
+and follow `sc_e_0141` through the Gargoyles' appearance and encounter,
+then `sc_e_0141_1`, `sc_30471_1_door` and the separate entrance scene
+`sc_e_0493` at actor 10. Verify when each contact plays and continue
+through the shrine opening and the player's first controllable position
+after the entrance sequence. The owner log records both Gargoyles down
+at `621157.531` and the tablet verse at `621172.140`.
+
+Review the statues and Gargoyles at the start of the encounter, the door
+and seal effects, and any visible actions between dialogue or after the
+last line. Play each missing description at the start of its animation.
+Keep this after the six-game Storyline audit and add any dialogue speakers
+to the [speaker sprite audit](#queued-speaker-sprite-coverage).
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing
