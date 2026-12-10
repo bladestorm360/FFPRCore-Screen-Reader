@@ -82,6 +82,8 @@ native state changes before Storyline resumes on the far side.
   rescue uses the live rope scene followed by the native escape warp. The
   replay includes the western Guardian Tree exit and quicksand contact as
   distinct handoffs toward the Pyramid.
+  The [Tycoon scene descriptions](VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-castle-tycoon-welcome-and-banquet)
+  remain queued after the six-game Storyline audit.
 - The Island Shrine entrance has its own seal scene. The vent toward the
   tablet requires the first lever on and the second off. Return to the
   lever room from the deep floor and turn both off for the vent to the

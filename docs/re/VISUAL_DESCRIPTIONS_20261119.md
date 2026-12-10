@@ -156,6 +156,23 @@ Storyline receipt 125. Keep the description work after the six-game
 Storyline audit. Include these dialogue pages in the
 [speaker sprite audit](#queued-speaker-sprite-coverage).
 
+## Queued December 10 FFV Castle Tycoon welcome and banquet
+
+Review the merged-world visit from the castle welcome through the
+banquet, the later courtyard and overnight scenes, and the return of
+player control. Include visible actions during the preparations and
+Faris's entrance, what the party does between dialogue windows, and
+the separate scene with Krile. Time each needed cue to its animation
+start.
+
+The welcome starts in `sc_e_0126` and continues in `sc_e_0126_1`. The
+banquet preparations line `E0126_00_072_a_09` locates that part of the
+scene. Follow `sc_e_0127`, `sc_e_0128` and the departure in `sc_e_0129`
+as separate continuations. The owner log confirms the courtyard return
+on map 70 at `596429.937` and the Krile interaction by `596432.312`.
+Keep these descriptions and their [speaker coverage](#queued-speaker-sprite-coverage)
+after the six-game Storyline audit.
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing
