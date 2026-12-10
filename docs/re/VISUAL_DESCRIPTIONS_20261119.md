@@ -257,6 +257,23 @@ The entrance uses `sc_e_0136` and the victory continuation
 interior by `598733.640` and enters 1F at `598753.343`. Keep the scene
 after the six-game Storyline audit.
 
+## Queued December 10 FFV Pyramid tablet aftermath
+
+Review the separate tablet scene beginning at actor 3 in the upper Pyramid
+chamber (map 426). The owner log records the interaction prompt at
+`608674.593`, scene entry at `608679.421`, and the tablet award at
+`608682.640`. Follow each continuation through the party's first controllable
+position on the Pyramid exterior. The verified transfer chain ends with
+`sc_e_0137_7` on map 410 at (25,21), Upper. [Tablet sequence and native return](FF5_PYRAMID_20261104.md#december-1-native-trap-and-timer-ownership).
+
+Identify the visible actions in the chamber, the party's reactions, the
+exterior and world-map changes, and Bahamut's appearance and movements.
+Check for further visible actions after the last dialogue line. Play each
+missing description at the start of its own animation or visual effect.
+The award and dialogue timestamps locate the scene for review. Queue the
+entire pass after the six-game Storyline audit and include its dialogue in
+the [speaker sprite audit](#queued-speaker-sprite-coverage).
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing
