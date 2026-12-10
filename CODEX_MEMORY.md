@@ -172,6 +172,12 @@ navigation resumed after the owner opened and closed the menu. Verify
 the first controllable field state after native dungeon escapes across
 all six games. [Log anchors and replay criteria](docs/re/STORYLINE_AUDIT_20261203.md#queued-december-10-pathfinder-lock-after-dungeon-teleport).
 
+**December 10 FFV Pirates' Hideout and Kuza.** The Black Chocobo can
+route via the observed parked airship to the upper cave entrance. The
+ordinary Sealed Room return is a Map Exit in both castle layouts.
+[Vehicle replay](docs/re/AUTOWALK.md#december-10-ffv-pirates-hideout-airship-approach),
+[Kuza state and route](docs/re/FF5_REWARDS_AND_LAP_20261105.md#sealed-room-return-exit).
+
 **Queued December 7 aircraft approach priority.** While flying, plan
 landing around the closest legal approach to the selected destination.
 [Work queue](docs/re/STORYLINE_AUDIT_20261203.md#queued-destination-aware-surfacing-and-landing).

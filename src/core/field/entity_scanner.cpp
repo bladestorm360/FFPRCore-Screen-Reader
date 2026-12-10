@@ -331,13 +331,25 @@ Detection goto_map_detector(Context& c)
                 if(baked::transition_helper_at(baked::grids(*map),id,raw,cell.x,cell.y))return skip();
                 if(game::is(game::Id::FF5)) {
                     const auto* passage=ff5_kuza::passage(map_id,id);
-                    if(passage&&r::kPropertyEvent.is(property)&&ref::rd<int32_t>(property,r::fEventScriptId)==passage->script) {
+                    const bool sealed_exit=ff5_kuza::sealed_room_exit(map_id,id);
+                    const int script=(passage||sealed_exit)&&r::kPropertyEvent.is(property)
+                        ? ref::rd<int32_t>(property,r::fEventScriptId) : 0;
+                    if(passage&&script==passage->script) {
                         const auto merged=map_state::ready_scenario_flag(ff5_kuza::merged_world_flag);
                         const int destination=passage->destination(merged==1);
                         const auto name=resolve_map_name(destination);
                         auto exit=make_exit(c,TF(L"Exit to {0}",{name}),merged?destination:0,name);
                         exit->audio_exit=true;
                         return detected(exit);
+                    }
+                    if (sealed_exit && script == ff5_kuza::sealed_room_script) {
+                        const auto destination=ff5_kuza::sealed_room_destination(map_state::ready_scenario_flag);
+                        if (destination && *destination > 0) {
+                            const auto name=resolve_map_name(*destination);
+                            auto exit=make_exit(c,TF(L"Exit to {0}",{name}),*destination,name);
+                            exit->audio_exit=true;
+                            return detected(exit);
+                        }
                     }
                 }
                 if(const auto* exit=baked::world_exit_at(baked::grids(*map),id,raw,cell.x,cell.y);

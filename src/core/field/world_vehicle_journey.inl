@@ -1,5 +1,5 @@
 // Included after boarding_route by baked_nav.cpp. The owned FFIII craft-change
-// adapter also handles FF1's explicitly selected Ship pickup via its Airship.
+// adapter also handles selected FF1 and FFV destinations requiring a transfer.
 // Every edge reuses the existing qualified single-craft/foot leg, preserving
 // its landing, shore, deck, hazard and manual-action contracts.
 int journey_vehicle_family(int id) {
@@ -41,11 +41,13 @@ struct JourneyModeScope {
     std::vector<VehicleOnMap> models;
     int target;
     JourneyModeScope(RouteSnapshot& owner,const VehicleState& mode,const Cell& at,
-                     const VehicleOnMap* candidate,bool intermediate)
+                     const VehicleOnMap* candidate,bool intermediate,bool preserve_observed=false)
         :snapshot(owner),vehicle(owner.vehicle),position(owner.position),
          models(std::move(owner.vehicles)),target(owner.goal.transportation_id) {
         owner.vehicle=mode;owner.position=world_of_cell(*owner.submap,at);
-        owner.vehicles.clear();if(candidate)owner.vehicles.push_back(*candidate);
+        owner.vehicles.clear();
+        if (preserve_observed) owner.vehicles = models;
+        else if (candidate) owner.vehicles.push_back(*candidate);
         if(intermediate)owner.goal.transportation_id=0;
     }
     ~JourneyModeScope() {
@@ -64,14 +66,23 @@ bool vehicle_journey_route(const baked::Submap& sm,const baked::Grids& grid,
     const bool ff1_ship=game::is(game::Id::FF1)&&g_route_snapshot->goal.transportation_id==4;
     const bool ff5_phoenix = sm.first_map_id == ff5_merged_world::map &&
         ff5_phoenix_target(g_route_snapshot->goal,g_route_snapshot->kind);
+    // The inner cave approach has plains for the airship. Its separate
+    // forests have no walking connection to the entrance.
+    const bool ff5_pirate_cave = sm.first_map_id == ff5_merged_world::map &&
+        movement.transportation_id == kFf5BlackChocobo &&
+        ff5_pirate_cave_target(g_route_snapshot->goal,g_route_snapshot->kind);
+    const bool ff5_transfer = ff5_phoenix || ff5_pirate_cave;
     // Ship4's water is not a final walking/airship landing area. The existing
     // legs can instead land at a real boarding shore, then board that exact
     // captured Ship. Ordinary FF1 destinations keep their existing planner.
-    if ((!game::is(game::Id::FF3) && !ff1_ship && !ff5_phoenix) ||
-        (!g_route_snapshot->vehicle_shortcuts && !(ff1_ship && movement.vehicle_type==3) && !ff5_phoenix)) return false;
+    if ((!game::is(game::Id::FF3) && !ff1_ship && !ff5_transfer) ||
+        (!g_route_snapshot->vehicle_shortcuts && !(ff1_ship && movement.vehicle_type==3) && !ff5_transfer)) return false;
     auto candidates=journey_vehicles();
     if (ff5_phoenix) std::erase_if(candidates,[](const auto& craft) {
         return craft.transportation_id != kFf5BlackChocobo;
+    });
+    if (ff5_pirate_cave) std::erase_if(candidates,[](const auto& craft) {
+        return craft.transportation_id != 7 && craft.transportation_id != 19;
     });
     if (candidates.empty()) return false;
     struct Node {
@@ -123,7 +134,8 @@ bool vehicle_journey_route(const baked::Submap& sm,const baked::Grids& grid,
                 Phase phase;phase.cells=walked.cells;phase.movement_transportation_id=0;out={std::move(phase)};return true;
             }
             const VehicleState mode=node.root?planning_vehicle():VehicleState{};
-            JourneyModeScope scope(*g_route_snapshot,mode,node.approach,node.root?nullptr:&node.craft,!terminal);
+            JourneyModeScope scope(*g_route_snapshot,mode,node.approach,node.root?nullptr:&node.craft,
+                                   !terminal,node.root && ff5_pirate_cave);
             return boarding_route(sm,grid,request,target,out,terminal?aerial:nullptr);
         };
         std::vector<Phase> tail;

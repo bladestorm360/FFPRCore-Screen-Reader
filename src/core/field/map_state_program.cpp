@@ -226,12 +226,11 @@ bool Resolver::active(const baked::Submap& sm, const baked::Object& object, bool
             const auto merged = scenario_value(ff5_kuza::merged_world_flag);
             if (merged && object.a != passage->destination(*merged == 1)) return false;
         }
-        if (sm.first_map_id == 346 && object.entity_id() == 3 && (object.a == 345 || object.a == 654)) {
+        if (ff5_kuza::sealed_room_exit(sm.first_map_id,object.entity_id()) && (object.a == 345 || object.a == 654)) {
             const auto merged = scenario_value(ff5_kuza::merged_world_flag);
             if (merged == 0 && (object.a != 345 || object.b != 2)) return false;
             if (merged == 1) {
-                const bool cutaway = scenario_value(154) == 0 && scenario_value(256) == 0 && scenario_value(152) == 1 &&
-                    (scenario_value(142) == 0 || scenario_value(148) == 0 || scenario_value(150) == 0);
+                const bool cutaway = ff5_kuza::sealed_room_destination([&](int id) { return scenario_value(id); }) == 0;
                 if (cutaway ? (object.a != 345 || object.b != 1) : (object.a != 654 || object.b != 2)) return false;
             }
         }

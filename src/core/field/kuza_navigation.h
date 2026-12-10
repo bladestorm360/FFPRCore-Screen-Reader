@@ -1,5 +1,7 @@
 #pragma once
 
+#include <optional>
+
 namespace field::ff5_kuza {
 inline constexpr int merged_world_flag = 125;
 
@@ -32,5 +34,30 @@ inline const Passage* passage(int map, int entity)
     if ((map == 344 || map == 653) && entity == 4) return &passageway;
     if ((map == 345 || map == 654) && entity == 1) return &return_to_hall;
     return nullptr;
+}
+
+inline constexpr int sealed_room_script = 2233;
+inline bool sealed_room_exit(int map, int entity)
+{
+    return map == 346 && entity == 3;
+}
+
+// The ordinary sc_e_0420 branches return directly to the castle passage.
+// Zero identifies the cutaway branch. Missing receipts leave it unresolved.
+inline std::optional<int> sealed_room_destination(auto&& flag)
+{
+    const auto merged = flag(merged_world_flag);
+    if (merged == 0) return 345;
+    if (merged != 1) return {};
+    const auto pending = flag(152);
+    if (pending == 0) return 654;
+    const auto opened = flag(154);
+    if (opened == 1) return 654;
+    const auto defeated = flag(256);
+    if (defeated == 1) return 654;
+    const auto fork = flag(142), trench = flag(148), falls = flag(150);
+    if (fork == 1 && trench == 1 && falls == 1) return 654;
+    if (pending == 1 && opened == 0 && defeated == 0 && (fork == 0 || trench == 0 || falls == 0)) return 0;
+    return {};
 }
 }

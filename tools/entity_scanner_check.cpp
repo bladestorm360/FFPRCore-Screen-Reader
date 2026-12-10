@@ -18,6 +18,8 @@ game::Id selected_game=game::Id::FF2;
 bool ready = true, transition = false, route_pending = false;
 bool grouped_exits=false, has_goal=false, air_capture=false;
 int filter_mode=-1,world_projections=0,vehicle_id=0;
+std::array<std::optional<int>,1024> scenario_flags;
+int scenario_reads=0;
 std::vector<field::baked_nav::RemoteObject> world_rows;
 std::optional<field::baked_nav::AirTransitionTarget> air_target;
 std::optional<field::baked_nav::AirTransitionTarget> story_target;
@@ -190,6 +192,8 @@ std::wstring resolve_map_name(int map) {
     case 234: return L"Saronia Catacombs";
     case 269: return L"Sunken Cave";
     case 272: return fixture::selected_game == game::Id::FF5 ? L"Library of the Ancients" : L"";
+    case 345:
+    case 654: return L"Kuza, the Sealed Castle";
     default: return L"";
     }
 }
@@ -238,7 +242,10 @@ std::vector<RemoteObject> world_objects_snapshot(int,map_state::Resolver&,std::f
 }
 namespace field::map_state {
 Resolver::Resolver() : Resolver(Flags{}, []()->const json::Value&{static const json::Value empty;return empty;}()) { fixture::native(); }
-std::optional<int> ready_scenario_flag(int) { fixture::native(); return {}; }
+std::optional<int> ready_scenario_flag(int id) {
+    fixture::native(); ++fixture::scenario_reads;
+    return fixture::scenario_flags[static_cast<size_t>(id)];
+}
 }
 int main() {
     std::setvbuf(stdout,nullptr,_IONBF,0);
@@ -933,6 +940,49 @@ int main() {
         prime(0);g_view_stationary_inventory=false;scanner::scan_entities();expect(scanner::g_scan_running,"a captured unlisted native NPC also opts out of stationary world reuse");
         prime(0);fixture::map=2;g_last_scanned_map_id=2;scanner::scan_entities();expect(scanner::g_scan_running,"unqualified flooded world retains ordinary refresh behavior");
         fixture::vehicle_id=0;fixture::filter_mode=-1;
+    }
+    {
+        scanner::invalidate_map();
+        std::ifstream f("data/ff5/maps.bin",std::ios::binary);
+        const std::string bytes((std::istreambuf_iterator<char>(f)),{});
+        expect(baked::load(bytes.data(),bytes.size()),"Kuza exit detector loads the actual FFV bake");
+        fixture::selected_game=game::Id::FF5;fixture::map=346;fixture::capture_cells=true;
+        fixture::captured_cell_layer=1;
+        const auto* floor=baked::submap_by_map_id(346);
+        const auto& objects=baked::grids(*floor).objects;
+        const auto exit=std::find_if(objects.begin(),objects.end(),[](const auto& actor) {
+            return actor.type==baked::ObjType::Event && actor.entity_id()==3 && actor.a==2233;
+        });
+        expect(exit!=objects.end(),"the native altar-room exit uses the verified event and script");
+        if (exit!=objects.end()) {
+            fixture::talk.name=baked::object_identifier(*exit);
+            fixture::talk.id=exit->entity_id();fixture::talk.script=exit->a;
+            Context row;row.fe=&fixture::object;row.is_event_trigger=true;row.is_active=true;
+            row.position={float(exit->tx),float(exit->ty),0};
+            fixture::scenario_flags.fill(0);
+            for (int merged : {0,1}) {
+                fixture::scenario_flags[125]=merged;
+                fixture::scenario_reads=0;
+                const auto result=goto_map_detector(row);
+                expect(result.entity && result.entity->kind==Kind::MapExit &&
+                    result.entity->category()==Category::MapExits && result.entity->audio_exit &&
+                    result.entity->dest_map_id==(merged ? 654 : 345) &&
+                    result.entity->name==L"Exit to Kuza, the Sealed Castle" &&
+                    fixture::scenario_reads==1+merged,
+                    "the live ordinary altar-room exit uses its active castle floor and only the needed flags");
+            }
+            fixture::scenario_flags[152]=1;
+            expect(goto_map_detector(row).result==Result::NotHandled,
+                   "the live cutaway still reaches the native scene-trigger detector");
+            fixture::scenario_flags[154]=1;
+            const auto returned=goto_map_detector(row);
+            expect(returned.entity && returned.entity->dest_map_id==654,
+                   "the quiet return after the cutaway becomes a map exit again");
+            fixture::scenario_flags.fill(std::nullopt);
+            expect(goto_map_detector(row).result==Result::NotHandled,
+                   "unavailable native state does not invent a destination");
+        }
+        fixture::talk.script=65;fixture::captured_cell_layer=0;
     }
     std::printf("Selected destination after movement: %.3f us native-fixture dispatch, zero list-readiness ticks (offline)\n",selected_us);
     // Retire intentionally blocked fixture work before C++ static registries

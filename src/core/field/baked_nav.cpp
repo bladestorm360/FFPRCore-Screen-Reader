@@ -1301,6 +1301,13 @@ bool ff5_phoenix_target(const MapGoal& goal, TargetKind kind)
         (goal.entity_id < 0 || goal.entity_id == 64) && !goal.transportation_id;
 }
 
+bool ff5_pirate_cave_target(const MapGoal& goal, TargetKind kind)
+{
+    return game::is(game::Id::FF5) && kind == TargetKind::Transition &&
+        goal.map_id == ff5_merged_world::map && goal.cell == Cell{1,166,106} &&
+        goal.entity_id == 87 && !goal.transportation_id;
+}
+
 bool magnetic_cavern_target(const MapGoal& goal, TargetKind kind)
 {
     if (!game::is(game::Id::FF4) || goal.map_id != 1 || goal.transportation_id ||
@@ -4062,6 +4069,8 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
             out.error = L"No path found";
             if (magnetic_cavern) {
                 if (req.transportation_id != 7) out.reason = TF(L"Requires {0}", {T(L"Black Chocobo")});
+            } else if (req.transportation_id == kFf5BlackChocobo && ff5_pirate_cave_target(destination,kind)) {
+                out.reason = TF(L"Requires {0}", {T(L"Airship")});
             } else if (kind == TargetKind::GroundSpot && game::is(game::Id::FF5) &&
                        world_landmarks::find(game::Id::FF5, map_id, target) && req.vehicle_type == 10) {
                 // The exact FFV island components admit airship landings but
@@ -4517,6 +4526,14 @@ std::vector<RemoteObject> connected_objects_snapshot(int map_id, map_state::Reso
                             r.world_exit = true;
                             r.dest_map_id = passage->destination(merged == 1);
                             break;
+                        }
+                        if (ff5_kuza::sealed_room_exit(f.map_id,o.entity_id()) && o.a == ff5_kuza::sealed_room_script) {
+                            const auto destination=ff5_kuza::sealed_room_destination([&](int id) { return state.scenario_value(id); });
+                            if (destination && *destination > 0) {
+                                r.world_exit = true;
+                                r.dest_map_id = *destination;
+                                break;
+                            }
                         }
                     }
                     if(const auto* exit=baked::world_exit_at(g,o.entity_id(),r.raw_name,o.tx,o.ty);exit&&!(exit->d&baked::kAutomaticCurrent)) {

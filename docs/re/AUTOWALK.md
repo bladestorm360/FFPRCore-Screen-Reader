@@ -31,6 +31,35 @@ airship landing connected to the tower entrance. The Black Chocobo
 can land in the eastern forest and the party can continue on foot.
 [Pixel Remaster route](https://www.youtube.com/watch?v=1RJ3TmSEYD4)
 
+## December 10 FFV Pirates' Hideout airship approach
+
+The owner's Black Chocobo route from (173,232) in the merged world
+returned “No safe route found” at `625829.578`. The same log records the
+airship route from (175,232) at `625852.000`, the walk from its landing
+at (166,107) at `625863.906`, and the actual arrivals in Cave 3F and the
+Pirates' Hideout. The upper cave entrance is map 19 actor 87 at
+(166,106). Its connected landing tiles are plains. The surrounding
+Black Chocobo forest landings have no walk into that approach.
+[The airship approach in Pixel Remaster](https://vorxu.com/final-fantasy-5-pixel-remaster/walkthrough/airship-exploration#pirates-hideout).
+
+For that exact entrance, the existing craft-change planner can now use
+an observed parked merged-world airship. It lands the Black Chocobo
+near the parked airship, walks to the boarding contact, boards and flies.
+The normal final walking leg takes the cave entrance. The transfer
+retains observed vehicle occupancy when choosing where the bird can land.
+Without a feasible transfer, the route says “Requires Airship.”
+
+The [production replay](../../tools/ff5_pirates_route_check.cpp) starts
+in both logged poses. It checks the landing, dismount and boarding
+phases, then follows the real cave arrival and walks to the Hideout
+entrance. The baseline reproduced the Black Chocobo failure while the
+direct airship approach passed. The corrected focused replay found
+both routes and reported zero worker-native calls. The combined build
+also verified both merged-world airship models and the missing-airship
+message. The browse and FFV story-contact regressions passed on the
+vehicle-transfer build. [Kuza's altar-room exit](FF5_REWARDS_AND_LAP_20261105.md#sealed-room-return-exit)
+is verified in the combined update.
+
 ## December 10 FFV Phoenix Tower vehicle transfer
 
 The later owner log selects Phoenix Tower at (186,88) from (205,200)

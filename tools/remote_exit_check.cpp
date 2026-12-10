@@ -441,7 +441,7 @@ void kuza_inventory(map_state::Flags flags)
                 return row.world_exit || row.type == ObjType::GotoMap;
             }) < 16, "Kuza retains a short list of relevant exits");
             for (const auto& [source,id,at,destination,point] : doors) {
-                if (source == origin || source == 346) continue;
+                if (source == origin) continue;
                 const auto count = std::count_if(rows.begin(),rows.end(),[&](const auto& row) {
                     return row.map_id == source && row.entity_id == id && row.world_exit && row.dest_map_id == destination;
                 });
@@ -493,6 +493,12 @@ void kuza_inventory(map_state::Flags flags)
         expect(actor.a == 345 && actor.b == 1, "the monster cutaway returns control at the native castle arrival");
     }
     expect(returns == 1, "the cutaway has one playable return and no route into the Rift");
+    flags.current_map_id = 654;
+    map_state::Resolver cutaway(flags,fixture::records);
+    const auto cutaway_rows = connected_objects_snapshot(654,cutaway);
+    expect(std::count_if(cutaway_rows.begin(),cutaway_rows.end(),[](const auto& row) {
+        return row.map_id == 346 && row.entity_id == 3 && !row.world_exit && row.type == ObjType::Event;
+    }) == 1,"the actual scripted cutaway remains an event in connected-floor browsing");
 }
 
 void phantom_village_inventory(map_state::Flags flags)

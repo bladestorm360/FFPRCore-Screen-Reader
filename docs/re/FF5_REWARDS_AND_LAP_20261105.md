@@ -33,6 +33,24 @@ event identities reuse the corresponding names in the twelve language
 catalog. Rift encounters that previously named the opponent in the
 browse list use the neutral scene-trigger label.
 
+### Sealed Room return exit
+
+The December 10 owner log lists the last remaining “Scene trigger”
+at `626324.953` and `626333.125`. Walking onto (21,15) in the Sealed
+Room returns the party to the passage at `626332.765`. This is map 346,
+actor 3, script `sc_e_0420`. Its ordinary branches return to point 2
+on the original passage (345) or its merged-world version (654).
+
+The current-floor scanner and connected-floor projection now read the
+same native state decision as the production route resolver. The ordinary
+return appears in Map Exits as “Exit to Kuza, the Sealed Castle.” The
+story cutaway remains an event in the state that plays it and still
+resumes at the castle. The real exit still uses the step onto (21,15).
+The live detector and connected-floor checks passed for both layouts,
+the cutaway and its subsequent return. A normal merged-world scan reads
+the two decisive saved flags for this actor. The current and cross-floor
+route checks reached the expected native return points without errors.
+
 ## December 10 mounted Boko lap guidance
 
 After recovering the airship, enter the Phantom Village pub through
