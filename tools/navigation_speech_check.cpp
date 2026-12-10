@@ -150,6 +150,7 @@ std::wstring str(uint32_t) { return {}; }
 }
 namespace field::map_state {
 std::optional<int> area_value(int, int) { return {}; }
+std::optional<int> local_value(int, int) { return {}; }
 std::optional<bool> entity_hidden(int, int, const std::wstring&) { return {}; }
 void read_scenario_flags(std::span<std::optional<int>> flags) { std::fill(flags.begin(),flags.end(),std::nullopt); }
 void read_keyword_flags(int, std::span<std::optional<bool>> flags) { std::fill(flags.begin(),flags.end(),std::nullopt); }

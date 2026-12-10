@@ -126,7 +126,10 @@ storyline::Stage storyline_stage(bool cycle = false)
     } else if (game::is(game::Id::FF3)) {
         storyline::Ff3Receipts receipts;
         map_state::read_scenario_flags(receipts);
-        stage = storyline::ff3_stage(receipts, current_map_id());
+        const int map = current_map_id();
+        const auto unei_joined = map == 142 && receipts[80] == 1 && receipts[81] == 0 ?
+            map_state::local_value(map, 1) : std::nullopt;
+        stage = storyline::ff3_stage(receipts, map, unei_joined);
     } else if (game::is(game::Id::FF4)) {
         storyline::Ff4Receipts receipts;
         map_state::read_scenario_flags(receipts);

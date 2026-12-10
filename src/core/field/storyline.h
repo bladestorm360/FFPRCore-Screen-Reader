@@ -61,7 +61,8 @@ using Ff2Keywords = std::array<std::optional<bool>, 15>;
 Stage ff2_stage(const Ff2Receipts& scenario, const Ff2Keywords& learned);
 // The Crystal Tower mirror uses native ScenarioFlag2 slot 95.
 using Ff3Receipts = std::array<std::optional<int>, 352>;
-Stage ff3_stage(const Ff3Receipts& scenario, int origin_map = 0);
+Stage ff3_stage(const Ff3Receipts& scenario, int origin_map = 0,
+                std::optional<int> unei_joined = {});
 // Tower of Babel's Lugae lock records slot 17 in ScenarioFlag2.
 using Ff4Receipts = std::array<std::optional<int>, 274>;
 Stage ff4_stage(const Ff4Receipts& scenario);

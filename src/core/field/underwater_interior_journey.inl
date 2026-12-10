@@ -1,7 +1,7 @@
 // Final indoor destinations must retain the same native world journey as
 // their underwater entrance marker. Prove the indoor continuation separately,
 // then publish only the real first world transition, retaining the final goal.
-// Four underwater arcs, two Doga doors and the flooded-world Wrecked
+// Four underwater arcs, two Doga doors, Unei's Shrine and the flooded-world Wrecked
 // Ship bound this adapter. Ordinary indoor graph limits,
 // cancellation, story gates and transition history remain authoritative.
 NautilusJourney underwater_interior_journey(const MapGoal& goal,TargetKind kind) {
@@ -32,11 +32,13 @@ NautilusJourney underwater_interior_journey(const MapGoal& goal,TargetKind kind)
     } else {
         for(const auto& door:baked::grids(*water).objects)
             if(baked::world_exit(door)&&baked::submarine_entry(door))entries.push_back({water,&door});
+        const bool to_unei=!ff5&&planning_map_id()==pair.seabed&&goal.map_id==142;
         for(const auto& door:baked::grids(*surface).objects)
-            if(door.type==baked::ObjType::GotoMap&&(ff5||((door.tx==128&&door.ty==184)||(door.tx==150&&door.ty==203))))
+            if(door.type==baked::ObjType::GotoMap&&(ff5||((door.tx==128&&door.ty==184)||(door.tx==150&&door.ty==203))||
+               (to_unei&&door.entity_id()==161&&door.a==142&&door.b==1)))
                 entries.push_back({surface,&door});
     }
-    if(entries.size()>(ff5?48u:6u))return {}; // bound by the reviewed doors on these two world maps
+    if(entries.size()>(ff5?48u:7u))return {}; // bound by the reviewed doors on these two world maps
     for(const auto& entry:entries) {
         if(planning_cancelled())return {};
         const auto& door=*entry.second;const auto& world=*entry.first;

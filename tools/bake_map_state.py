@@ -80,6 +80,10 @@ def initializer_code(script,game,region):
     if guardian_tree:
         encoded = json.dumps(script['mnemonics'], sort_keys=True, separators=(',', ':'), ensure_ascii=False)
         assert hashlib.sha256(encoded.encode()).hexdigest() == '80354d5b0b45d9fb98719e8edbc8486743d99f2702c24d7054e0c896c63b76b3'
+    invincible_cabin = game == 'ff3' and (script.get('submap'), script.get('name')) == ('Map_20301_1', 'sc_map_20301_1')
+    if invincible_cabin:
+        encoded = json.dumps(script['mnemonics'], sort_keys=True, separators=(',', ':'), ensure_ascii=False)
+        assert hashlib.sha256(encoded.encode()).hexdigest() == 'db96467e495c670f942bbbe2ef2fce31b4536692e88ab5d1710fcbbefe388114'
     # Exact train initializer: two optional ghost-membership branches converge
     # before its unconditional boss group. Native B5B680 reads jump address
     # iValues[3] and calls Main.JumpCommon. Keep membership unknown and use the
@@ -158,6 +162,10 @@ def initializer_code(script,game,region):
         op=m['mnemonic'];v=m.get('operands')or{};ints=list(v.get('iValues')or[])+[0]*8
         if guardian_tree and index == 1 and op == 'SysCall' and (v.get('sValues') or [''])[0] == '長老の木近景：マスクあり':
             code.append([0])  # Foreground display mask. The following groups own the walking contacts.
+        elif invincible_cabin and index == 1 and op == 'SysCall':
+            # Current.SetGpsTargetInvincible selects the map display marker.
+            # The actor groups are selected separately by scenario receipt 83.
+            code.append([0])
         elif narshe_close and op=='SysCall' and (v.get('sValues')or[''])[0]=='近景１：表示':
             code.append([0])
         elif dream_alias and op=='SysCall'and(v.get('sValues')or[''])[0]in(
@@ -530,11 +538,12 @@ def build(game, initializers_only=False):
             if not generated or 'code'not in row:continue
             old=row['code'];new=generated['code']
             assert row.get('entry',0)==generated.get('entry',0)and len(old)==len(new),(game,key,'initializer layout changed')
-            for a,b in zip(old,new):
-                assert a==b or a[0]==b[0]==10 and a[:3]==b[:3],(game,key,'unrelated initializer change')
+            for index,(a,b) in enumerate(zip(old,new)):
+                gps_projection = game == 'ff3' and key == 'Map_20301_1' and index == 1 and a == [9] and b == [0]
+                assert a==b or gps_projection or a[0]==b[0]==10 and a[:3]==b[:3],(game,key,'unrelated initializer change')
             changed+=old!=new;row['code']=new
         scripts=prior
-        print(f'{game}: focused puppet correction in {changed} initializer records; all authored metadata preserved')
+        print(f'{game}: focused correction in {changed} initializer records; all authored metadata preserved')
     output.write_text(json.dumps(scripts, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     print(f'{game}: {len(scripts)} map-state records; {guards} bounded native entry guards')
 

@@ -21,6 +21,7 @@ struct Arrival {
     int magic_keys = 0;
     bool thief = false;
     std::array<bool,13> unlocked_doors{};
+    bool unei_following = false;
 };
 
 std::optional<int> key_receipt(const baked::Submap& room, const route_progress::InteractionTarget& door)
@@ -96,6 +97,7 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
         if (!room || candidates.size() != 1) return {};
         const auto& target = candidates.front();
         auto state = quest_state(receipts, *room, here.mini);
+        if (here.map == 142) state.local[1] = here.unei_following ? 1 : 0;
         if (may_unlock) {
             state.magic_keys = here.magic_keys;
             state.party_thief = here.thief;
@@ -221,6 +223,17 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
                 here.vehicle = 14; // The native dive conversion retains the Nautilus and its position.
                 here.ship = exdeath_routes::ParkedVehicle{14,3,here.cell};
             }
+            if (room->first_map_id == 242 && crossing->entity_id == 2350 && here.map == 3) {
+                // The Temple exit continuation places and boards the
+                // submarine, independently of which entrance was used.
+                here.cell = {1,44,139};
+                here.vehicle = 14;
+                here.ship = exdeath_routes::ParkedVehicle{14,3,here.cell};
+            }
+            if (room->first_map_id == 3 && here.map == 4) {
+                here.vehicle = 9;
+                here.ship = exdeath_routes::ParkedVehicle{9,4,here.cell};
+            }
             continue;
         }
         if (here.map != target.goal.map_id || planned.goal.entity_id != target.goal.entity_id) return {};
@@ -246,6 +259,37 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
         return here;
     }
     return {};
+}
+
+void audit_unei(Ff3Receipts receipts, Arrival party)
+{
+    using exdeath_routes::check;
+    const int base = static_cast<int>(ObjectiveId::Ff3Scenario);
+    for (const int receipt : {80,81,81,82,83}) {
+        const auto stage = ff3_stage(receipts,party.map,party.unei_following ? 1 : 0);
+        const bool selected = stage.objective && static_cast<int>(stage.objective->id) == base+receipt;
+        check(selected,"Unei and the Ancient Ruins follow the native campaign receipts");
+        if (!selected) return;
+        const auto reached = replay(receipts,party,*stage.objective);
+        check(reached.has_value(),"the previous playable state reaches the next Unei interaction or scene");
+        if (!reached) return;
+        party = *reached;
+        if (receipt == 81 && !party.unei_following) {
+            check(stage.objective->contacts[0] == 4 && stage.objective->kind == TargetKind::Interact,
+                  "the awake Unei is a separate native conversation before the Fang scene");
+            party.unei_following = true; // sc_e_0318 sets the map-local joining result.
+            continue;
+        }
+        if (receipt == 81)
+            check(stage.objective->contacts[0] == 7,"the Fang scene activates after Unei begins following");
+        receipts[receipt] = 1;
+    }
+    const bool boarded = scripted_arrival(party,receipts,143,1);
+    check(boarded,"the Invincible boarding scene transfers the party to its native cabin");
+    if (!boarded) return;
+    const auto onward = ff3_stage(receipts,party.map);
+    check(onward.objective && static_cast<int>(onward.objective->id) == base+84,
+          "the Invincible acquisition selects the Cave of Shadows guardian");
 }
 
 void audit_magic_circle(Ff3Receipts receipts, Arrival party)
@@ -328,6 +372,9 @@ void audit_magic_circle(Ff3Receipts receipts, Arrival party)
         locked.magic_keys = count(*lute)-count(inside);
         const auto with_keys = replay(receipts,locked,*temple.objective);
         check(with_keys && with_keys->magic_keys==0,"the same temple journey can spend the verified number of Magic Keys");
+        auto lute_obtained = receipts;
+        lute_obtained[79] = 1;
+        audit_unei(lute_obtained,*lute);
     }
 }
 

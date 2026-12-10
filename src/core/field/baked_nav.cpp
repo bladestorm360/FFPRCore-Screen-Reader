@@ -5325,6 +5325,22 @@ bool plan_ff3_wrecked_ship_exit(RouteSnapshot& snapshot, PathInfo& path)
     return native_passages::plan_transfer(snapshot, path, exits[snapshot.map_id - 92]);
 }
 
+bool plan_ff3_time_temple_exit(RouteSnapshot& snapshot, PathInfo& path)
+{
+    const auto& goal = snapshot.goal;
+    if (!game::is(game::Id::FF3) || !goal.storyline || goal.map_id != 142 || goal.entity_id != 6 ||
+        snapshot.kind != TargetKind::Interact || snapshot.state.scenario_value(79) != 1) return false;
+    // The Temple exit scene boards the submarine. Finish the actual return
+    // stairs and recapture the submerged craft before proving the surface leg.
+    switch (snapshot.map_id) {
+        case 249: return native_passages::plan_transfer(snapshot,path,{246,{1,22,13},1});
+        case 246: return native_passages::plan_transfer(snapshot,path,{245,{1,8,11},13});
+        case 245: return native_passages::plan_transfer(snapshot,path,{242,{1,14,11},4});
+        case 242: return native_passages::plan_transfer(snapshot,path,{3,{2,44,139},2350});
+        default: return false;
+    }
+}
+
 void annotate_selected_interaction(const RouteSnapshot& snapshot, PathInfo& path)
 {
     const auto& goal = snapshot.goal;
@@ -5579,6 +5595,7 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
         // Both confirmed doors are closed. Follow the reachable switch.
     }
     else if (!plan_ff3_wrecked_ship_exit(snapshot, result.path) &&
+             !plan_ff3_time_temple_exit(snapshot, result.path) &&
              !plan_forest_chest(snapshot, result.path) &&
              !plan_pyramid_sixth_floor_chest(snapshot, result.path) &&
              !plan_pyramid_timed_floor(snapshot, result.path) &&

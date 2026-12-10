@@ -150,7 +150,7 @@ std::optional<Objective> ff3_hint(int receipt, int origin_map)
 }
 }
 
-Stage ff3_stage(const Ff3Receipts& scenario, int origin_map)
+Stage ff3_stage(const Ff3Receipts& scenario, int origin_map, std::optional<int> unei_joined)
 {
     if (scenario[105] == 1) return {{}, {}, true};
     if (scenario[0] != 1) return {};
@@ -196,6 +196,13 @@ Stage ff3_stage(const Ff3Receipts& scenario, int origin_map)
         }
         if (step.receipt == 79 && origin_map > 0 && (origin_map < 242 || origin_map > 252))
             return {kTempleEntrance};
+        // The wake-up scene enables Unei's next conversation. Only that
+        // conversation sets map local 1 and enables the Fang award trigger.
+        if (step.receipt == 81 && origin_map == 142) {
+            if (!unei_joined) return {};
+            if (*unei_joined == 0)
+                return {ff3_contact(81, step.target.label, 142, 4).target};
+        }
         return {step.target, ff3_hint(step.receipt, origin_map)};
     }
     return {};

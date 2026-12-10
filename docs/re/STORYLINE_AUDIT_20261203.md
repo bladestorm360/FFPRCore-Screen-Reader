@@ -66,7 +66,7 @@ and [the victory scene with Galuf hanging from the ship](VISUAL_DESCRIPTIONS_202
 | --- | --- |
 | I | Main campaign verified offline from the opening through Chaos. Local installation awaits the FF1 game directory. |
 | II | Main campaign verified offline from the opening through the final Emperor and the ending receipt. The FFII game directory is absent. |
-| III | Opening through Saronia, Doga's upgrade and Noah's Lute verified offline. Continue from the Temple of Time to Unei. |
+| III | Opening through the Invincible acquisition verified offline. Continue from the cabin toward the Cave of Shadows. |
 | IV | Queued after III. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
 | VI | Queued after IV. |
@@ -419,6 +419,21 @@ route. Inside, Noah's Lute is reachable using an active Thief or two
 Magic Keys. The replay verifies that both native locks stay closed when
 the party has neither capability. The full replay passed 180 checks over
 279 production legs with zero unresolved contacts or worker-native calls.
+
+After the Lute, the replay takes the Temple stairs back to the native
+submarine boarding scene, surfaces and lands at Unei's Shrine. Waking
+Unei enables a separate conversation. That conversation sets map local 1
+and enables the Fang of Fire contact. Storyline now follows both contacts
+before continuing to Unei's Ancient Ruins scene.
+
+The first Invincible boarding contact is in the cabin reached from the
+Ancient Ruins on map 157. The copied initializer now ignores only the
+source-pinned `Current.SetGpsTargetInvincible` display call in
+`Map_20301_1/sc_map_20301_1`, leaving its receipt 83 branch and actor
+selection intact. The replay follows every intervening floor, the cabin
+contact and the scene's transfer to map 143. It passed 194 checks over
+302 production legs with zero unresolved cases or worker-native calls.
+The before and after reports are in `build_check/ff3-unei-return-20261210/`.
 
 ## Galuf's World submarine return
 
