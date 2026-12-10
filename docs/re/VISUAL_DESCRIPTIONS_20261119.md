@@ -192,6 +192,22 @@ Krile identifying Koko at `596956.156`. Follow `sc_e_0130` in
 the six-game Storyline audit and include the dialogue in the
 [speaker sprite audit](#queued-speaker-sprite-coverage).
 
+## Queued December 10 FFV Death Valley and Antlion
+
+Review the Death Valley crossing from the moment the ground gives way.
+Describe what visibly happens to the party and Boko as they fall, the
+actions leading into the Antlion fight, and the visible aftermath through
+Faris's rescue and the return of player control. Give each action its own
+cue at animation start. During the fight, cover visible actions the game
+does not already explain with its battle announcements.
+
+The owner log records the Death Valley entry at `597076.031` and Antlion
+at `597123.062`. Follow the approach branches `sc_e_0131`, `sc_e_0131_3`
+and `sc_e_0131_4` into map 408, then `sc_e_0131_1`, `sc_e_0131_2` and
+the separate rescue continuations `sc_e_0132` and `sc_e_0132_1`. Keep
+this description work after the six-game Storyline audit and include
+the dialogue in the [speaker sprite audit](#queued-speaker-sprite-coverage).
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing
