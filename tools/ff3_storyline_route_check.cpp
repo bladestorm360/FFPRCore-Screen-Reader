@@ -149,6 +149,43 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
     return {};
 }
 
+void audit_hein(Ff3Receipts receipts, Arrival party)
+{
+    using exdeath_routes::check;
+    const int base = static_cast<int>(ObjectiveId::Ff3Scenario);
+    for (const int receipt : {54,55,56,59,61,62}) {
+        const auto stage = ff3_stage(receipts,party.map);
+        const bool selected = stage.objective && static_cast<int>(stage.objective->id) == base + receipt;
+        check(selected, "Tokkul, Castle Hein and Argus follow their native receipts");
+        if (!selected) return;
+        if (receipt == 56) party.mini = true; // The player casts Mini before confirming the hole.
+        const auto reached = replay(receipts,party,*stage.objective);
+        check(reached.has_value(), "the current party position connects to the next Castle Hein chapter contact");
+        if (!reached) return;
+        party = *reached;
+        receipts[receipt] = 1;
+        if (receipt == 54 || receipt == 56) {
+            const bool landed = scripted_arrival(party,receipts,receipt == 54 ? 194 : 195,1);
+            check(landed, "the Tokkul capture and Mini hole arrive at their native PointIn");
+            if (!landed) return;
+            if (receipt == 56) party.mini = false;
+        }
+        if (receipt == 59) {
+            // Hein's battle continuation plays the Living Woods scene and
+            // writes both flags before it returns control on the world map.
+            receipts[60] = 1;
+            const bool returned = scripted_arrival(party,receipts,1,26);
+            check(returned && party.cell == Cell{1,41,66}, "the Elder Tree uses the native world entrance for its continuation");
+            if (!returned) return;
+            // sc_e_0061_1 places the controlled leader after loading PointIn 26.
+            party.cell = {1,42,65};
+        }
+    }
+    const auto onward = ff3_stage(receipts,party.map);
+    check(onward.objective && static_cast<int>(onward.objective->id) == base + 63,
+          "Cid's Enterprise upgrade advances Storyline to the Wrecked Ship");
+}
+
 void audit_fire_crystal(Ff3Receipts receipts, Arrival party)
 {
     using exdeath_routes::check;
@@ -190,6 +227,10 @@ void audit_fire_crystal(Ff3Receipts receipts, Arrival party)
     const auto onward = ff3_stage(receipts,party.map);
     check(onward.objective && static_cast<int>(onward.objective->id) == base + 54,
           "the dwarf's warning advances the Storyline to Tokkul");
+    if (onward.objective && static_cast<int>(onward.objective->id) == base + 54) {
+        --party.cell.x; // The warning scene moves the controlled leader one tile west.
+        audit_hein(receipts,party);
+    }
 }
 
 void audit_owen(Ff3Receipts receipts, Arrival party)

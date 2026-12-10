@@ -66,7 +66,7 @@ and [the victory scene with Galuf hanging from the ship](VISUAL_DESCRIPTIONS_202
 | --- | --- |
 | I | Main campaign verified offline from the opening through Chaos. Local installation awaits the FF1 game directory. |
 | II | Main campaign verified offline from the opening through the final Emperor and the ending receipt. The FFII game directory is absent. |
-| III | Opening through the Tower of Owen verified offline. Resume at the Tower's world return and the Underground Lake. |
+| III | Opening through Castle Hein and Cid’s Enterprise upgrade verified offline. Resume with the voyage to the Wrecked Ship. |
 | IV | Queued after III. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
 | VI | Queued after IV. |
@@ -338,6 +338,19 @@ straight to the Salamander. The cumulative replay passed 103 checks
 over 151 production legs with zero unresolved contacts and zero
 worker-native calls. The next connected replay begins at the end of
 the Tokkul warning scene.
+
+From the position where the dwarf's warning leaves the party, the
+replay returns to the moored Enterprise and reaches the Tokkul capture
+trigger. It follows the actual jail arrival, the captive soldier and
+the Mini-only escape hole, clears Mini after the transfer, and reaches
+Hein in his throne room. Hein's victory and the Living Woods scene
+run in one continuation. The latter sets both receipts and restores
+control on world map 1. The world callback `sc_e_0061_1` places the
+controlled leader at (42,65) after loading PointIn 26. From there, the
+replay uses the relocated ship and reaches King Argus and Cid to
+complete the Enterprise upgrade. All 119 checks over 174 production
+legs passed with zero unresolved contacts or worker-native calls.
+No local FFIII installation was available.
 
 ## Galuf's World submarine return
 
