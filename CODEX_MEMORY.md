@@ -4,6 +4,14 @@
 Autowalk for every puzzle guide that gives directions when Autowalk is
 enabled. Verify every directional step through the normal binding.
 [Acceptance criteria](docs/re/STORYLINE_AUDIT_20261203.md#first-in-the-work-queue--autowalk-for-every-directional-puzzle-guide).
+The December 10 payload passed offline and is installed in FFVI. FFV
+awaits process exit for installation. The offline Storyline replay verified
+[FFII through the ending](docs/re/STORYLINE_AUDIT_20261203.md#final-fantasy-ii-palamecia-and-the-ending)
+and continues with FFIII.
+
+**December 10 FFV Castle Exdeath bridge.** The updated Storyline guide
+starts Autowalk to the restore tile and resumes to the stairs after the
+native scene. [Reported approach and replay](docs/re/FF5_EXDEATH_20261105.md#december-10-storyline-autowalk-at-the-bridge).
 
 **December 9 FFV Castle Exdeath moving floor.** On 7F, use chest
 directions or Shift+G. The timed alignment selects the passage. The
@@ -55,6 +63,11 @@ Describe the 3F scene, the cutaway to Kelger and the werewolves, and
 the return to Krile through restored control. Time each cue to its
 animation start after the six-game Storyline audit.
 [Scene scope](docs/re/VISUAL_DESCRIPTIONS_20261119.md#queued-december-8-ffv-castle-exdeath-scene-with-krile-and-the-werewolves).
+
+**Queued December 10 FFV Castle Exdeath Gilgamesh.** Cover the field scene,
+battle transformation, visual-only battle actions and post-battle scene
+through restored control after the six-game Storyline audit.
+[Encounter scope](docs/re/VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-castle-exdeath-gilgamesh-scene).
 
 **December 7–8 post-Ghido return.** The B5 Passage reaches the dry stairs.
 The route from B4 back to the submarine now accounts for the southwest
@@ -163,7 +176,8 @@ Web message and the ensuing Slow readout already cover that attack.
 standard unreachable readout while blocked, with the Castle Exdeath
 requirement available when Storyline spoilers is on. Both modes passed on
 six approaches. Both barrel variants are reachable after the path clears.
-The Storyline audit and description queue remain paused.
+The owner paused the audit and descriptions at that checkpoint. The
+December 10 resume continues the audit while descriptions stay queued.
 [Installation record](docs/SECURITY_AND_DISTRIBUTION.md#december-4-ffv-surgate-opt-in-requirement).
 
 **Queued December 4 FFV fleet.** Describe each visible field action after

@@ -65,7 +65,7 @@ and [the victory scene with Galuf hanging from the ship](VISUAL_DESCRIPTIONS_202
 | Game | Authorized scope and current milestone |
 | --- | --- |
 | I | Main campaign verified offline from the opening through Chaos. Local installation awaits the FF1 game directory. |
-| II | The opening through the Cyclone and Cid's airship award passes offline. Resume at Palamecia after the priority puzzle work. |
+| II | Main campaign verified offline from the opening through the final Emperor and the ending receipt. The FFII game directory is absent. |
 | III | Queued after II. |
 | IV | Queued after III. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
@@ -246,6 +246,25 @@ to Cid at Paul's house. The cumulative check passes 328 production
 legs with zero unresolved contacts. The archived airship-award routine
 places the craft at (148,58) near Poft. The bounded source evidence is
 retained outside Git in `tools/ff2_storyline_audit_20261203`.
+
+### Final Fantasy II Palamecia and the ending
+
+The December 10 replay starts from the actual room placement after Cid's
+award. It walks to the parked airship, boards, and flies to the native
+landing contact. The flight ends with a Land instruction that starts
+`sc_e_0084` and its entry continuation. From that arrival the replay
+reaches the required Palamecia pit, follows its landing, and routes to
+Leon's interaction. His continuation relocates the party to Fynn and
+parks the airship at its new position.
+
+From Fynn, the route reaches Hilda to learn Jade Passage, then verifies
+the world entrance and the real cave exit that starts the final dungeon.
+Each exit is followed from its actual arrival. The last walking leg ends
+one tile south of the Emperor, facing him. The ending continuations
+`sc_e_0089_6` and `sc_e_0089_7` write receipt 82 before returning to the
+title. The cumulative replay passed 177 checks over 370 production legs
+with zero unresolved contacts and zero worker-native calls. The late
+check confirms the existing production routes and needed no DLL change.
 
 ## Galuf's World submarine return
 
@@ -565,11 +584,10 @@ classification on the other routes in the audit’s authorized scope.
 
 The verified FFII replay is checkpointed at `f20c420`. It reaches Cid
 after the Cyclone and selects the Palamecia landing on receipt 76.
-Continue in `tools/ff2_storyline_route_check.cpp` from the actual airship
-award at world (148,58). Verify the landing, Palamecia pit, Leon's
-handoff, the Jade Passage and the approach to the final Emperor.
-Reconfirm parked vehicles after scripted relocation. The existing
-route evidence is in `build_check/ff2-storyline-opening-20261203`.
+The December 10 [finale replay](#final-fantasy-ii-palamecia-and-the-ending)
+continued from the actual airship award at world (148,58) and verified
+the landing, pit, Leon's handoff, Jade Passage and the final Emperor.
+The opening evidence is in `build_check/ff2-storyline-opening-20261203`.
 
 After FFII, continue with FFIII, FFIV and FFVI in that order. FFV's
 authorized audit starts at Castle Bal and the earlier destinations

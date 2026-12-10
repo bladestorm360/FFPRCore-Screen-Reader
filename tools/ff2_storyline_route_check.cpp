@@ -16,6 +16,7 @@ struct Arrival {
     Cell cell;
     std::optional<Cell> ship{};
     int vehicle = 1;
+    std::optional<Cell> airship{};
 };
 
 map_state::Flags quest_state(const Ff2Receipts& receipts, const baked::Submap& room)
@@ -45,6 +46,10 @@ map_state::Flags quest_state(const Ff2Receipts& receipts, const baked::Submap& r
     state.scenario[110] = receipts[32]; // The Kashuan exit also starts the Dreadnought pursuit.
     state.scenario[116] = receipts[44]; // The wyvern's exchange enables the Life Spring sequence.
     state.scenario[120] = receipts[75]; // The Cyclone victory activates its aftermath.
+    state.scenario[769] = receipts[77] == 1 && receipts[78] == 0; // Palamecia's entrance-to-pit sequence.
+    state.scenario[927] = receipts[77] == 1 && receipts[79] == 0; // The party is still inside Palamecia.
+    state.scenario[924] = receipts[80];
+    state.scenario[925] = receipts[81];
     state.current_map_id = room.first_map_id;
     const auto* record = fixture::records.get(baked::str(room.name));
     const auto* area = record ? record->get(L"area_id") : nullptr;
@@ -56,9 +61,6 @@ std::optional<Arrival> replay(const Ff2Receipts& receipts, Arrival from, const O
 {
     const std::array automatic{baked::transport(2)->group, baked::transport(5)->group};
     const size_t owned = receipts[23] == 1 ? 2 : receipts[9] == 1 ? 1 : 0;
-    const exdeath_routes::RouteObservations observations{
-        std::span<const int>{automatic}.first(owned)
-    };
     std::set<std::tuple<int, int, int, int>> visited;
     for (int leg = 0; leg < 32; ++leg) {
         if (!visited.emplace(from.map, from.cell.layer, from.cell.x, from.cell.y).second) return {};
@@ -68,16 +70,19 @@ std::optional<Arrival> replay(const Ff2Receipts& receipts, Arrival from, const O
         if (targets.size() != 1) return {};
         const auto& target = targets.front();
         const auto state = quest_state(receipts, *room);
+        exdeath_routes::RouteObservations observations{std::span<const int>{automatic}.first(owned)};
+        if (from.airship) observations.additional_vehicle = exdeath_routes::ParkedVehicle{3,1,*from.airship};
         const bool followed_child = from.map == 176 && target.goal.map_id == 176 && target.goal.entity_id == 32 &&
                                     receipts[41] == 1 && receipts[42] == 0;
         const std::optional<Cell> observed = followed_child ? std::optional<Cell>{{0,16,14}} : std::nullopt;
         const auto result = exdeath_routes::route(from.map, from.cell, state, target.goal, target.kind,
                                                   false, from.vehicle, {}, observed, {}, from.ship, 4, {}, observations);
         const auto& path = result.path;
+        const int receipt = static_cast<int>(objective.id)-static_cast<int>(ObjectiveId::Ff2Scenario);
         std::printf("%ls from %d/L%d,%d,%d -> %d, %d steps | %ls %ls\n", objective.label.data(),
                     from.map, from.cell.layer, from.cell.x, from.cell.y, path.next_map_id,
                     path.step_count, path.reason.c_str(), path.error.c_str());
-        if (!path.success || path.npc_approach || path.required_trap || path.walk_phases.empty()) return {};
+        if (!path.success || path.npc_approach || (path.required_trap && receipt!=78) || path.walk_phases.empty()) return {};
         if (room->world) {
             for (const auto& part : path.walk_phases) {
                 if (part.cells.empty()) continue;
@@ -87,10 +92,25 @@ std::optional<Arrival> replay(const Ff2Receipts& receipts, Arrival from, const O
                     std::printf("  ship reaches %d,%d\n", from.ship->x, from.ship->y);
                 }
                 if (part.vehicle_before == route_progress::VehicleAction::WalkOff) from.vehicle = 1;
+                if (part.vehicle_before == route_progress::VehicleAction::ConfirmBoard && part.transportation_id == 3)
+                    from.vehicle = 3;
+                if (part.vehicle_before == route_progress::VehicleAction::ConfirmLand && part.transportation_id == 3) {
+                    if (!part.action_cell) return {};
+                    from.airship=*part.action_cell;
+                    from.vehicle=1;
+                }
             }
         }
         const auto& phase = path.walk_phases.back();
         if (phase.cells.empty()) return {};
+        if (receipt == 77 && from.map == 1) {
+            // This pad's native landing command starts the scene itself. The
+            // planner ends the aircraft phase there with a manual land action.
+            if (result.goal.entity_id != 49 || from.vehicle != 3 || phase.movement_transportation_id != 3 ||
+                phase.cells.back() != result.goal.cell || !phase.manual_after || phase.action_after != L"land") return {};
+            std::printf("  land at the native Palamecia pad, arrival L0,10,29\n");
+            return Arrival{276,{0,10,29},from.ship,1,result.goal.cell};
+        }
         if (!path.next_map_id) {
             const auto& actor = phase.arrival_interaction;
             const auto end = phase.cells.back();
@@ -99,7 +119,22 @@ std::optional<Arrival> replay(const Ff2Receipts& receipts, Arrival from, const O
             if (from.map != objective.map) return {};
             if (objective.kind != TargetKind::Interact) {
                 if (end != result.goal.cell) return {};
-                return Arrival{from.map, end, from.ship, from.vehicle};
+                if (receipt == 78 || receipt == 81) {
+                    // A route targeting a step event directly ends on its
+                    // trigger. Follow that exact actor's native continuation.
+                    const int destination = receipt == 78 ? 282 : 314;
+                    const Cell ready = receipt == 78 ? Cell{0,10,6} : Cell{0,9,9};
+                    const auto& objects = baked::grids(*room).objects;
+                    const auto trigger = std::find_if(objects.begin(), objects.end(), [&](const auto& object) {
+                        return object.type == baked::ObjType::Warp && object.entity_id() == result.goal.entity_id &&
+                               object.layer == end.layer && object.contains(end.x, end.y) &&
+                               (object.d & 255) == 1 && object.a == destination && object.b == 1;
+                    });
+                    if (trigger == objects.end() ||
+                        !map_state::Resolver(state, fixture::records).active(*room, *trigger)) return {};
+                    return Arrival{destination, ready, from.ship, 1, from.airship};
+                }
+                return Arrival{from.map, end, from.ship, from.vehicle, from.airship};
             }
             if (!actor || actor->entity_id != result.goal.entity_id || actor->cell != result.goal.cell) return {};
             auto expected_type = objective.object_type;
@@ -113,20 +148,75 @@ std::optional<Arrival> replay(const Ff2Receipts& receipts, Arrival from, const O
                 const auto* physical = edge == grid.objects.end() ? nullptr : baked_nav::manual_warp_actor(grid, *edge);
                 if (!physical) return {};
                 expected_type = physical->type;
+                if (receipt == 80) {
+                    if (edge->a != 288 || edge->b != 1 || phase.movement_transportation_id > 1 ||
+                        actor->object_type != static_cast<int>(expected_type)) return {};
+                    return Arrival{288, {0,11,24}, from.ship, 1, from.airship};
+                }
             }
             if (actor->object_type != static_cast<int>(expected_type)) return {};
-            return Arrival{from.map, end, from.ship, from.vehicle};
+            return Arrival{from.map, end, from.ship, from.vehicle, from.airship};
         }
-        const auto& transfer = result.pending.incoming_transition;
+        const auto& transfer = path.required_trap ? result.pending.incoming_trap : result.pending.incoming_transition;
         if (!transfer || transfer->destination != path.next_map_id || transfer->random_transfer ||
             transfer->entry != phase.cells.back()) return {};
+        if (path.required_trap && (from.map!=280 || transfer->entity_id!=3 || transfer->destination!=282)) return {};
         std::printf("  exit %d, arrival L%d,%d,%d\n", transfer->entity_id,
                     transfer->arrival.layer, transfer->arrival.x, transfer->arrival.y);
         if (from.map == objective.map && transfer->entity_id == result.goal.entity_id)
-            return Arrival{transfer->destination, transfer->arrival, from.ship};
-        from = {transfer->destination, transfer->arrival, from.ship};
+            return Arrival{transfer->destination, transfer->arrival, from.ship,1,from.airship};
+        from = {transfer->destination, transfer->arrival, from.ship,1,from.airship};
     }
     return {};
+}
+
+void audit_final(Ff2Receipts receipts, Ff2Keywords learned, Arrival party)
+{
+    using exdeath_routes::check;
+    constexpr int base=static_cast<int>(ObjectiveId::Ff2Scenario);
+    constexpr int jade_word=static_cast<int>(ObjectiveId::Ff2Keyword)+12;
+    constexpr std::array sequence{base+77,base+78,base+79,jade_word,base+80,base+81,base+82};
+    party.airship=Cell{1,148,58}; // Cid's native award parks vehicle 3 while the party remains in Paul's house.
+    for(const int expected:sequence) {
+        const auto stage=ff2_stage(receipts,learned);
+        const bool exact=stage.objective&&static_cast<int>(stage.objective->id)==expected;
+        check(exact,"the late FFII native receipt selects the actual next storyline contact");
+        if(!exact)return;
+        const auto reached=replay(receipts,party,*stage.objective);
+        check(reached.has_value(),"the previous late-story scene links to the actual next action");
+        if(!reached)return;
+        party=*reached;
+        if(expected==jade_word) {
+            learned[12]=true;
+            continue;
+        }
+        const int receipt=expected-base;
+        receipts[receipt]=1;
+        // Each pose is the ready placement in the named native continuation
+        // after confirming the route to its actual initiating contact.
+        if (receipt == 77) {
+            const bool arrived = party.map == 276 && party.cell == Cell{0,10,29};
+            check(arrived, "the real Palamecia landing enters the castle");
+            if (!arrived) return;
+        }
+        if (receipt == 78) {
+            check(party.map == 282, "the scripted Palamecia fall lands on 3F");
+            if (party.map != 282) return;
+            party.cell = {0,10,6};
+        }
+        if (receipt == 79) party = {40,{0,22,15},party.ship,1,Cell{1,71,81}};
+        if (receipt == 80) {
+            const bool arrived = party.map == 288 && party.cell == Cell{0,11,24};
+            check(arrived, "the Jade Passage entrance returns control inside the cave");
+            if (!arrived) return;
+        }
+        if (receipt == 81) {
+            check(party.map == 314, "the Jade Passage exit transfers to Pandaemonium");
+            if (party.map != 314) return;
+            party.cell = {0,9,9};
+        }
+    }
+    check(ff2_stage(receipts,learned).complete,"the final native receipt completes FFII Storyline");
 }
 
 void audit_cyclone()
@@ -238,6 +328,7 @@ void audit_cyclone()
     const auto next = ff2_stage(receipts, learned);
     check(next.objective && static_cast<int>(next.objective->id) == receipt_base + 77,
           "Cid's airship award selects the native Palamecia landing");
+    audit_final(receipts,learned,party);
 }
 
 std::string contents(const char* path)
@@ -257,7 +348,7 @@ int main()
     std::thread worker(audit_cyclone);
     worker.join();
     const int failures = exdeath_routes::failures;
-    std::printf("FFII opening through the Cyclone: %d checks, %d production legs, %d unresolved, %d worker-native calls\n",
+    std::printf("FFII campaign route replay: %d checks, %d production legs, %d unresolved, %d worker-native calls\n",
                 exdeath_routes::assertions, exdeath_routes::legs, failures, fixture::wrong_owner.load());
     return failures || fixture::wrong_owner ? 3 : 0;
 }
