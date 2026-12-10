@@ -205,11 +205,17 @@ int install_choices(){return 0;}
 }
 #endif
 namespace ffpr::ff6::story {
-bool supported_map(int map){if(map>=334&&map<=343)return true;if(map>=290&&map<=295)return true;if(map==311||(map>=488&&map<=492))return true;return map==274||map==278||map==383||map==472||map==474||map==475||map==201||map==433||map==434||map==496||map==300||map==304||map==597||(map>=190&&map<=193)||map==143||map==162||map==88||map==2||map==218||map==249||map==41||map==48||map==50||map==52||map==60||map==626||map==584||map==540||map==407||map==408||map==498||map==499||map==318||map==320||map==117||map==504||map==507||map==372||map==577||map==466||map==486||map==445||map==386||map==387||map==431||map==631;}
+bool supported_map(int map){if(map>=334&&map<=343)return true;if(map>=290&&map<=295)return true;if(map==311||(map>=488&&map<=492))return true;return map==274||map==278||map==383||map==472||map==474||map==475||map==201||map==433||map==434||map==496||map==300||map==304||map==597||(map>=190&&map<=193)||map==143||map==162||map==88||map==2||map==218||map==249||map==41||map==48||map==50||map==52||map==60||map==626||map==584||map==540||map==407||map==408||map==498||map==499||map==318||map==320||map==117||map==504||map==507||map==372||map==577||map==466||map==486||map==445||map==386||map==387||map==431||map==631||map==345||map==346;}
 Plan plan(const Snapshot& input){
  Plan out;out.map=input.map;out.supported=true;out.finish_on_exit=fixture::finish_exit;out.finish_on_scenario=fixture::finish_scenario;out.finish_through=fixture::exit_through;out.introduction=L"Do not repeat this introduction";
  out.puzzle_types=input.map==162||input.map==88||input.map==466||input.map==386||input.map==540?2u:1u;
  if(input.map==88){field::baked_nav::GuideTarget target;target.goal.map_id=88;target.goal.entity_id=10;target.instruction=L"Choose the first option.";out.targets.push_back(target);return out;}
+ if(input.map==345||input.map==346){
+    field::baked_nav::GuideTarget target;
+    target.goal.map_id=input.map;target.goal.entity_id=input.map==345?12:1;
+    target.kind=field::TargetKind::Interact;
+    out.targets.push_back(target);return out;
+ }
  if(input.map==143||input.map==162||input.map==41||input.map==48||input.map==50||input.map==52||input.map==60||input.map==626||input.map==218){field::baked_nav::GuideTarget target;target.goal.map_id=input.map;target.goal.entity_id=fixture::floating_control;target.instruction=input.map==60||input.map==41||input.map==218?L"Choose the second option.":L"Choose the first option.";out.targets.push_back(target);return out;}
  if(input.map==407){Plan::BridgeCrossing bridge;bridge.mode=fixture::bridge_mode;bridge.phase=0;bridge.immediate=fixture::bridge_immediate;bridge.cells={input.player,{1,input.player.x+1,input.player.y}};out.bridge=std::move(bridge);out.note=L"Bridge preview";return out;}
  if(input.map==408){field::baked_nav::GuideTarget target;target.goal.map_id=408;target.goal.entity_id=34;target.instruction=L"Choose the first option.";out.targets.push_back(target);return out;}
@@ -662,6 +668,28 @@ int main(){
     expect(fixture::step&&fixture::step()&&g_active,"even full50 waits for the remaining native message/autosave");fixture::ready=true;expect(!fixture::step()&&!g_active&&fixture::speech.back()==L"Puzzle guide finished","only ready50 at scenario selection finishes the complete raft journey");
     fixture::map=347;fixture::choice=true;fixture::ready=false;next(true);expect(!g_active&&fixture::speech.back()==L"Choose the second option.","completed replay offers its current choice without arming a premature finish");fixture::flags.scenario[50].reset();next(true);expect(!g_active,"unknown completion cannot arm a full-journey completion");
     fixture::map=346;const auto tutorial_lines=fixture::speech.size();const auto tutorial_reads=fixture::scalar_reads;next(true);expect(fixture::speech.size()==tutorial_lines&&fixture::scalar_reads==tutorial_reads&&!queries::is("GameModule.PuzzleGuideReadyDuringEvent"),"save-point tutorial choices on rest floors are not intercepted by raft help");fixture::choice=false;fixture::ready=true;
+    stop(false);fixture::map=345;fixture::walk_enabled=true;fixture::flags.scenario[50]=0;
+    actions::run("GameModule.PuzzleGuide");fixture::flush();
+    field::PathInfo raft_leg;raft_leg.success=true;raft_leg.guidance_index=0;raft_leg.step_count=1;
+    raft_leg.walk_phases.resize(1);raft_leg.walk_phases.front().cells={{1,14,13},{1,14,14}};
+    auto first_raft=std::move(fixture::route);
+    if(first_raft)first_raft(raft_leg);
+    expect(fixture::walking&&fixture::walk_entity==12,"the initial guide walks to the exact first raft");
+    fixture::walking=false;fixture::choice=true;fixture::ready=false;
+    const auto route_requests=fixture::requests;
+    actions::run("GameModule.PuzzleGuide");
+    expect(g_follow_walk&&fixture::requests==route_requests&&!fixture::walking,
+        "repeating a native raft answer preserves walking intent without moving during the choice");
+    fixture::choice=false;events::fire(events::Kind::MapChanging);
+    fixture::map=346;events::fire(events::Kind::MapChanged);
+    expect(fixture::step&&fixture::step()&&fixture::requests==route_requests,"the next raft waits for native readiness");
+    fixture::ready=true;
+    if(fixture::step)fixture::step();
+    fixture::flush();
+    auto second_raft=std::move(fixture::route);
+    if(second_raft)second_raft(raft_leg);
+    expect(fixture::walking&&fixture::walk_entity==1,"ready arrival automatically walks to the second raft");
+    stop(false);fixture::walk_enabled=false;
     expect(fixture::wrong_owner==0,"worker owns no native API, pointer, speech or map-name operation");
     std::printf("FF6 story runtime: %d failures\n",failures);return failures?1:0;
 }

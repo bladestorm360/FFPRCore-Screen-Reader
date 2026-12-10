@@ -304,17 +304,20 @@ void release_roof(bool explicit_request) {
 }
 void next(bool explicit_request) {
     if(!policy().any()){stop(false);if(explicit_request)ffpr::say(T(L"Puzzle guidance is off"),true);return;}
+    // An explicitly requested choice hint can suspend a running guide. Keep
+    // the earlier walking intent for the next ready field stage.
+    const bool continue_walk=g_active&&g_follow_walk;
     if(const int option=lethe_choice_option()) {
         if(!ui::prefs::navigation_puzzle_guidance()){stop(false);ffpr::say(T(L"Navigation puzzle guidance is off"),explicit_request);return;}
         // One explicit single-bit read arms the first journey only. Replayed
         // native choices remain answerable without a premature completion.
         const auto completed=field::map_state::scenario_flag(50);stop(false);
-        if(completed==0){g_active=true;g_finish_on_scenario=50;}
+        if(completed==0){g_active=true;g_follow_walk=continue_walk;g_finish_on_scenario=50;}
         ffpr::say(T(option==1?L"Choose the first option.":L"Choose the second option."),explicit_request);return;
     }
     if(serpent::choice_available()) {
         auto instruction=serpent::choice_instruction();
-        if(ui::prefs::navigation_puzzle_guidance()){stop(false);g_active=true;}
+        if(ui::prefs::navigation_puzzle_guidance()){stop(false);g_active=true;g_follow_walk=continue_walk;}
         if(!instruction.empty())ffpr::say(instruction,explicit_request);
         return;
     }
@@ -322,7 +325,7 @@ void next(bool explicit_request) {
         // Current native question outranks a remembered field objective. This
         // copies no actor/party snapshot and never changes the native choice.
         auto instruction=palace::choice_instruction();
-        if(palace::choice_enabled()) {stop(false);g_active=true;g_finish_on_scenario=258;}
+        if(palace::choice_enabled()) {stop(false);g_active=true;g_follow_walk=continue_walk;g_finish_on_scenario=258;}
         if(!instruction.empty())ffpr::say(instruction,explicit_request);
         return;
     }
