@@ -69,7 +69,7 @@ and [Bahamut's encounter at North Mountain](VISUAL_DESCRIPTIONS_20261119.md#queu
 | I | Main campaign verified offline from the opening through Chaos. Local installation awaits the FF1 game directory. |
 | II | Main campaign verified offline from the opening through the final Emperor and the ending receipt. The FFII game directory is absent. |
 | III | Main campaign verified offline from the opening through the Cloud of Darkness and ending receipt. The FFIII game directory is absent. |
-| IV | Replay of the opening and first road to Mist is in progress. |
+| IV | Opening through the Antlion and Sand Ruby verified offline. The Kaipo return and Fabul journey are in progress. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
 | VI | Queued after IV. |
 
@@ -456,6 +456,30 @@ contact reaches the Cloud of Darkness. Only the ending receipt closes
 Storyline. The full FFIII replay passed 240 checks over 391 production
 legs with zero unresolved contacts or worker-native calls. The record is
 `finale-report.txt` in the same evidence folder.
+
+## Final Fantasy IV from Baron Castle to the Sand Ruby
+
+The [production route replay](../../tools/ff4_storyline_route_check.cpp)
+starts at Cecil's first controllable castle position. It follows Rosa,
+Cid and the attendant, then walks onto the eastern door in Cecil's room.
+The first replay reached the attendant and jumped straight to the Mist
+Dragon. Storyline now directs the player to the departure scene. Its
+native continuations join Kain and return control on the world map at
+(107,145) with receipt 5.
+
+The replay follows the Mist Dragon and Mist scenes, the Kaipo inn and
+Rosa, and Tellah in the Underground Waterway. The old stage sent the
+party to the waterfall after meeting Tellah. The first camp uses map
+166, actor 6, and sets receipt 11. The second uses map 169, actor 20,
+and sets receipt 96, which enables the playable waterfall on map 170.
+Storyline now routes to both camps and continues from their actual
+positions. The audit also follows Octomammoth, the approach to Damcyan,
+Edward's scene, and the hovercraft to the Antlion and Sand Ruby.
+
+The focused check passed 14 assertions across 48 production legs, with
+zero unresolved contacts and zero worker-native calls. Evidence is in
+`build_check/ff4-storyline-opening-20261210`. FFIV is absent from the
+configured Steam library. The Kaipo return and Fabul are next.
 
 ## Galuf's World submarine return
 

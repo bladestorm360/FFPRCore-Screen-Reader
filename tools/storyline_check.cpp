@@ -581,7 +581,11 @@ int verify_ff4()
     rested.fill(0);
     rested[0] = rested[3] = 1;
     const auto after_baron = ff4_stage(rested).objective;
-    check(after_baron && after_baron->map == 162, "FFIV retires the optional Baron conversations after resting");
+    check(after_baron && after_baron->map == 14 && after_baron->contacts[0] == 6,
+          "FFIV retires the optional Baron conversations and leaves through the departure scene after resting");
+    rested[4] = rested[5] = 1;
+    const auto after_departure = ff4_stage(rested).objective;
+    check(after_departure && after_departure->map == 162, "FFIV routes to Mist Cave after the departure scene");
     rested.fill(1);
     rested[37] = rested[39] = rested[70] = 0;
     const auto after_troia = ff4_stage(rested).objective;
@@ -723,7 +727,7 @@ int verify_ff4()
         check(zeromus && zeromus->map == 317 && contacts(*zeromus, 1).front().goal.map_id == 357,
               "after entering the Subterrane the same recovery preserves the final boss objective");
     }
-    return verify_campaign("FFIV", ff4_stage, ObjectiveId::Ff4Scenario, 0, 70, 65, arrivals);
+    return verify_campaign("FFIV", ff4_stage, ObjectiveId::Ff4Scenario, 0, 70, 68, arrivals);
 }
 
 void verify_ff5_karnak_resume()

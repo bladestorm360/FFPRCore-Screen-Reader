@@ -41,6 +41,20 @@
     "th": "พักในห้องของเซซิล",
     "pt": "Descanse no quarto de Cecil"
   },
+  "Leave Baron Castle with Kain": {
+    "en": "Leave Baron Castle with Kain",
+    "ja": "カインとバロン城を出る",
+    "fr": "Quitter le château de Baron avec Kain",
+    "it": "Lascia il castello di Baron con Kain",
+    "de": "Verlass Schloss Baron mit Kain",
+    "es": "Sal del castillo de Baronia con Kain",
+    "ko": "카인과 함께 바론 성 떠나기",
+    "zht": "和凱因一起離開巴隆城",
+    "zhc": "和凯因一起离开巴隆城",
+    "ru": "Покинуть замок Барон вместе с Кейном",
+    "th": "ออกจากปราสาทบารอนพร้อมกับไคน์",
+    "pt": "Saia do Castelo de Baron com Kain"
+  },
   "Defeat the Mist Dragon": {
     "en": "Defeat the Mist Dragon",
     "ja": "ミストドラゴンを倒す",
@@ -110,6 +124,34 @@
     "ru": "Встретиться с Теллой в Подземном водоводе",
     "th": "พบเทลลาห์ในทางน้ำใต้ดิน",
     "pt": "Encontre Tellah no Canal Subterrâneo"
+  },
+  "Make camp in the Underground Waterway": {
+    "en": "Make camp in the Underground Waterway",
+    "ja": "地下水脈でキャンプする",
+    "fr": "Camper dans la voie d’eau souterraine",
+    "it": "Accampati nel Canale sotterraneo",
+    "de": "Schlag im unterirdischen Wasserweg ein Lager auf",
+    "es": "Acampa en la Vía Fluvial Subterránea",
+    "ko": "지하 수맥에서 야영하기",
+    "zht": "在地下水脈紮營",
+    "zhc": "在地下水脉扎营",
+    "ru": "Разбить лагерь на Подземном водном пути",
+    "th": "ตั้งแคมป์ในทางน้ำใต้ดิน",
+    "pt": "Monte acampamento no Canal Subterrâneo"
+  },
+  "Camp before the underground waterfall": {
+    "en": "Camp before the underground waterfall",
+    "ja": "地下の滝に向かう前にキャンプする",
+    "fr": "Camper avant la cascade souterraine",
+    "it": "Accampati prima della cascata sotterranea",
+    "de": "Schlag vor dem unterirdischen Wasserfall ein Lager auf",
+    "es": "Acampa antes de la cascada subterránea",
+    "ko": "지하 폭포에 가기 전에 야영하기",
+    "zht": "前往地下瀑布前先紮營",
+    "zhc": "前往地下瀑布前先扎营",
+    "ru": "Разбить лагерь перед подземным водопадом",
+    "th": "ตั้งแคมป์ก่อนถึงน้ำตกใต้ดิน",
+    "pt": "Monte acampamento antes da cachoeira subterrânea"
   },
   "Approach the underground waterfall": {
     "en": "Approach the underground waterfall",

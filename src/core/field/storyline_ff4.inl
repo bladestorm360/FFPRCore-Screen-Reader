@@ -32,11 +32,17 @@ constexpr std::array kFf4Journey{
     ff4_event(1, L"Meet Rosa in Baron Castle", 9, 7, 3),
     ff4_event(2, L"Meet Cid in Baron Castle", 4, 76, 3),
     ff4_contact(3, L"Rest in Cecil's room", 14, 5),
+    // Leaving by the eastern door starts Rosa's scene and the automatic
+    // prologue chain. Receipt 5 is set only once control returns outside.
+    ff4_event(5, L"Leave Baron Castle with Kain", 14, 6, 6),
     ff4_event(6, L"Defeat the Mist Dragon", 162, 22),
     ff4_event(7, L"Enter Mist with Kain", 67, 33),
     ff4_event(8, L"Take Rydia to the inn in Kaipo", 32, 40),
     ff4_event(9, L"Find Rosa in Kaipo", 37, 14),
     ff4_contact(10, L"Meet Tellah in the Underground Waterway", 163, 20),
+    ff4_event(11, L"Make camp in the Underground Waterway", 166, 6, 12),
+    // The north exit's camp scene enables the waterfall on the next map.
+    ff4_event(96, L"Camp before the underground waterfall", 169, 20, 12),
     ff4_event(12, L"Approach the underground waterfall", 170, 5),
     ff4_contact(13, L"Defeat Octomammoth", 172, 12),
     ff4_event(14, L"Approach Damcyan after the attack", 1, 160),
