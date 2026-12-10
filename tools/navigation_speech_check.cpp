@@ -146,6 +146,7 @@ namespace field::baked {
 const Submap* submap_by_map_id(int id) { return id == fixture::map_id ? &fixture::world : nullptr; }
 const Grids& grids(const Submap&) { static const Grids room; return room; }
 std::wstring object_identifier(const Object&) { return {}; }
+std::wstring str(uint32_t) { return {}; }
 }
 namespace field::map_state {
 std::optional<int> area_value(int, int) { return {}; }
