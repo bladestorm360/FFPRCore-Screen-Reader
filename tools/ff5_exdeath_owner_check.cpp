@@ -216,7 +216,33 @@ int main() {
         check(walking_goal&&walking_goal->entity_id==goal,"Autowalk continues past the moving tile to the actual destination");
         walk_active=false;
     }
-    auto_walk=false;selected_entity={};
+    ff5::library::stop(false);
+    auto_walk=true;automatic_readout=false;selected_entity={};
+    scene(401,{1,21,10},5,1);
+    step(); // Storyline on 10F delegates to this same registered guide action.
+    check(target(401,1),"the reported Storyline approach selects the visible bridge restore tile");
+    field::PathInfo bridge_leg;
+    bridge_leg.success=true;bridge_leg.step_count=4;bridge_leg.guidance_index=0;
+    bridge_leg.walk_phases.resize(1);
+    bridge_leg.walk_phases.front().cells={{1,21,10},{1,22,10},{1,22,11},{1,22,12},{1,22,13}};
+    auto restore_route=std::exchange(publish,{});
+    if(restore_route)restore_route(bridge_leg);
+    check(walk_active&&walking_goal&&walking_goal->entity_id==1&&walking_goal->cell==field::baked_route::Cell{1,22,13},
+          "the delegated Storyline request starts Autowalk to the restore tile");
+    ready=false;actions::run("GameModule.FieldStateChanged");
+    const auto bridge_requests=routes;pulse();drain();
+    check(routes==bridge_requests,"the bridge handoff waits through the native scene");
+    scene(401,{1,22,13},5,0);
+    walk_active=false;ready=true;pulse();drain();
+    check(routes==bridge_requests+1&&target(401,13),"the native restored layout selects the actual onward stairs");
+    auto stairs_route=std::exchange(publish,{});
+    bridge_leg.step_count=12;
+    bridge_leg.walk_phases.front().cells={{1,22,13},{1,22,12}};
+    if(stairs_route)stairs_route(bridge_leg);
+    check(walk_active&&walking_goal&&walking_goal->entity_id==13,
+          "the restored bridge continues Autowalk without a fresh request or automatic readout");
+    ff5::library::stop(false);
+    auto_walk=false;automatic_readout=true;
 
     scene(401, {1,14,9}, 5, 0);
     step();

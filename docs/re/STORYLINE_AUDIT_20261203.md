@@ -39,6 +39,9 @@ the Serpent Trench controller. The next verified payload includes the
 Castle Exdeath follow-up and is installed in FFVI. FFV awaits
 process exit. The offline Storyline audit resumed at Palamecia.
 [Castle Exdeath report and fix](FF5_EXDEATH_20261105.md#december-10-east-cue-and-stair-approach).
+The later bridge report passes both the real restoration route and the
+Storyline guide's Autowalk handoff offline on the same verified payload.
+[Bridge replay](FF5_EXDEATH_20261105.md#december-10-storyline-autowalk-at-the-bridge).
 
 ## Storyline audit scope and progress
 

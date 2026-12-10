@@ -313,6 +313,7 @@ int verify() {
     guided_leg(401, {1,14,9}, 5, 0, 14, "west entrance reaches the actual collapse trigger");
     guided_leg(401, {1,18,9}, 5, 1, 1, "collapse routes around unsafe tiles to restore the bridge");
     guided_leg(401, {1,22,13}, 5, 0, 13, "restored bridge reaches the final exit without re-triggering collapse");
+    guided_leg(401, {1,21,10}, 5, 1, 1, "the logged Storyline approach reaches the actual restore tile without a fall");
     guided_leg(401, {1,18,14}, 5, 1, 13, "already across the collapsed bridge can leave directly");
     guided_leg(401, {1,26,6}, 5, 0, 10, "isolated east landing returns to the lower floor");
     guided_leg(401, {1,6,9}, 5, 0, 8, "first isolated west landing retains its actual lower stair");
