@@ -168,6 +168,13 @@ Stage ff3_stage(const Ff3Receipts& scenario, int origin_map)
             if (scenario[225] == 0)
                 return {ff3_contact(225, L"Examine the hidden switch", 179, 7, Type::Entity).target};
         }
+        // The Molten Cave rock opens the B3 passage to the Salamander.
+        if (step.receipt == 51 && origin_map != 192 && origin_map != 193) {
+            if (!scenario[199]) return {};
+            if (scenario[199] == 0)
+                return {ff3_contact(199, L"Examine the hidden switch", 191, 9, Type::Entity).target,
+                        ff3_hint(step.receipt, origin_map)};
+        }
         if (step.receipt == 79 && origin_map > 0 && (origin_map < 242 || origin_map > 252))
             return {kTempleEntrance};
         return {step.target, ff3_hint(step.receipt, origin_map)};

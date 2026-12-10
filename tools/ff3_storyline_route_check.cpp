@@ -41,6 +41,19 @@ map_state::Flags quest_state(const Ff3Receipts& receipts, const baked::Submap& r
     return flags;
 }
 
+bool scripted_arrival(Arrival& party, const Ff3Receipts& receipts, int map, int point)
+{
+    const auto* room = baked::submap_by_map_id(map);
+    if (!room) return false;
+    map_state::Resolver state(quest_state(receipts,*room,party.mini),fixture::records);
+    const auto* entry = baked_nav::point_in(*room,point,state);
+    if (!entry) return false;
+    party.map = map;
+    party.cell = {entry->layer,entry->tx,entry->ty};
+    party.vehicle = 1;
+    return true;
+}
+
 std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const Objective& objective)
 {
     const std::array canoe{baked::transport(2)->group};
@@ -136,6 +149,49 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
     return {};
 }
 
+void audit_fire_crystal(Ff3Receipts receipts, Arrival party)
+{
+    using exdeath_routes::check;
+    const int base = static_cast<int>(ObjectiveId::Ff3Scenario);
+    for (const int receipt : {46,48,49,50,199,51,52,53}) {
+        const auto stage = ff3_stage(receipts, party.map);
+        const bool selected = stage.objective && static_cast<int>(stage.objective->id) == base + receipt;
+        check(selected, "the Underground Lake and Fire Crystal objectives follow their native receipts");
+        if (!selected) return;
+        if (stage.advice) {
+            const auto advice = replay(receipts,party,*stage.advice);
+            check(advice.has_value(), "the dwarf clue about Gutsco is reachable before the Molten Cave");
+            if (!advice) return;
+        }
+        if (receipt == 199) {
+            const auto beyond_door = ff3_stage(receipts,192).objective;
+            check(beyond_door && static_cast<int>(beyond_door->id) == base + 51,
+                  "a party beyond the Molten Cave door can still go directly to the Salamander");
+            if (!beyond_door) return;
+            check(!replay(receipts,party,*beyond_door), "the former Salamander route fails with the rock door closed");
+            Arrival local = party;
+            local.map = 191;
+            local.cell = {1,8,25}; // Owner's recorded B3 starting position.
+            check(replay(receipts,local,*stage.objective).has_value(), "the Rock is reachable from the reported B3 position");
+        }
+        const auto reached = replay(receipts,party,*stage.objective);
+        check(reached.has_value(), "the native arrival connects to the next Underground Lake or Fire Crystal contact");
+        if (!reached) return;
+        party = *reached;
+        receipts[receipt] = 1;
+        if (receipt == 46) {
+            const bool landed = scripted_arrival(party,receipts,185,1);
+            check(landed, "the Frog dive lands at the actual Underground Lake entrance");
+            if (!landed) return;
+        }
+        if (receipt == 48) receipts[47] = 1; // The victory awards the horn and adds the trailing shadow.
+        if (receipt == 49) --party.cell.y;   // Returning the horn moves the controlled leader one tile north.
+    }
+    const auto onward = ff3_stage(receipts,party.map);
+    check(onward.objective && static_cast<int>(onward.objective->id) == base + 54,
+          "the dwarf's warning advances the Storyline to Tokkul");
+}
+
 void audit_owen(Ff3Receipts receipts, Arrival party)
 {
     using exdeath_routes::check;
@@ -164,13 +220,9 @@ void audit_owen(Ff3Receipts receipts, Arrival party)
         if (receipt == 39) {
             // Casting Toad makes the crossing available. The waterway
             // transfers to 175, PointIn 1, even on return visits.
-            const auto* room = baked::submap_by_map_id(175);
-            map_state::Resolver state(quest_state(receipts,*room,false),fixture::records);
-            const auto* arrival = baked_nav::point_in(*room,1,state);
-            check(arrival != nullptr, "the Frog waterway lands at the native Tower entrance");
-            if (!arrival) return;
-            party.map = 175;
-            party.cell = {arrival->layer,arrival->tx,arrival->ty};
+            const bool landed = scripted_arrival(party,receipts,175,1);
+            check(landed, "the Frog waterway lands at the native Tower entrance");
+            if (!landed) return;
         }
         if (receipt == 42) --party.cell.y; // The fifth-floor scene leaves the leader one tile north.
         if (receipt == 44) {
@@ -181,6 +233,8 @@ void audit_owen(Ff3Receipts receipts, Arrival party)
     const auto onward = ff3_stage(receipts,party.map);
     check(onward.objective && static_cast<int>(onward.objective->id) == base + 46,
           "Owen's world return advances to the Underground Lake");
+    if (onward.objective && static_cast<int>(onward.objective->id) == base + 46)
+        audit_fire_crystal(receipts,party);
 }
 
 void audit_dragon_and_nepto(Ff3Receipts receipts, Arrival party)
@@ -230,12 +284,9 @@ void audit_dragon_and_nepto(Ff3Receipts receipts, Arrival party)
             party = {1, {1,91,80}};
             break;
         case 31: {
-            const auto* room = baked::submap_by_map_id(170);
-            map_state::Resolver state(quest_state(receipts,*room,true),fixture::records);
-            const auto* arrival = baked_nav::point_in(*room,1,state);
-            check(arrival != nullptr, "the Nepto statue's opening leads to its real native arrival");
-            if (!arrival) return;
-            party = {170, {arrival->layer,arrival->tx,arrival->ty}, 1, {}, true};
+            const bool landed = scripted_arrival(party,receipts,170,1);
+            check(landed, "the Nepto statue's opening leads to its real native arrival");
+            if (!landed) return;
             break;
         }
         case 33:

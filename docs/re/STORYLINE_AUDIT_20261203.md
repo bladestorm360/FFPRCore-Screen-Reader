@@ -310,8 +310,7 @@ are exercised. The route reaches the statue, enters Nepto Temple with
 Mini, reaches the Giant Rat, returns to the statue with the Eye, and
 selects the Gulgan after the statue's receipt. There were 61 checks,
 96 production legs, zero unresolved contacts and zero worker-native
-calls. Resume from the statue aftermath at the Gulgan and Tower of
-Owen. No local FFIII game directory was available.
+calls. No local FFIII game directory was available.
 
 The Tower replay boards the Enterprise at its native berth after
 Nepto, lands on the approach to the Gulgan, and goes through the Frog
@@ -323,6 +322,22 @@ Medusa. A party beyond the wall can continue to Medusa directly.
 The subsequent flame interaction returns the party to world map 1,
 PointIn 22. The cumulative replay passed 81 checks over 120 production
 legs with zero unresolved contacts and zero worker-native calls.
+
+The replay continues from the tower's world return, using the parked
+Enterprise to reach Dwarven Hollows. It follows the native Frog dive,
+Gutsco's fight and the return and placement of the Horn of Ice. The
+previous Salamander objective fails from the world exit of the Hollows
+while the Molten Cave B3 door is closed. Storyline now targets the rock
+on B3 (map 191, actor 9) via the existing hidden-switch instruction, and
+keeps the dwarf's optional clue. Receipt 199 opens the passage. The
+replay reaches the rock both from the Hollows and from the owner's
+recorded B3 position. It then walks from the interaction stance to
+the Salamander and Fire Crystal, and returns by the still parked ship
+for the dwarf's Tokkul warning. A party beyond the door can proceed
+straight to the Salamander. The cumulative replay passed 103 checks
+over 151 production legs with zero unresolved contacts and zero
+worker-native calls. The next connected replay begins at the end of
+the Tokkul warning scene.
 
 ## Galuf's World submarine return
 
