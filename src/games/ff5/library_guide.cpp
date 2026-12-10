@@ -510,7 +510,7 @@ void next() {
  if(during_event()&&!ready()){if(!instruction.empty())ffpr::say(instruction,true);return;}
  if(ready()){
   if(exdeath_auto_chest&&autowalk::following_guide()){autowalk::cancel(true);stop(false);return;}
-  if((follow_walk||follow_karnak)&&autowalk::following_guide()){
+  if(follow_walk&&autowalk::following_guide()){
    if(!instruction.empty())ffpr::say(instruction,true);
    return;
   }

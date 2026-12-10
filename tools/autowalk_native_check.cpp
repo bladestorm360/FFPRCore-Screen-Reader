@@ -63,7 +63,7 @@ void open_trigger(void*, int32_t, void*, int32_t, const void*) { start_native_do
 bool run_script(void*, void*, void*, const void*) { return door_changes_state; }
 void step() { ++tick; seconds+=.016; }
 bool moving(void* o,const void*) { return static_cast<Node*>(o)->moving; }
-float tile_duration(void*,const void*) { return .08f; }
+float tile_duration(void*,const void*) { return game==::game::Id::FF6 ? .24f : .08f; }
 bool moving_to_destination(void* o,const void*) { return static_cast<Node*>(o)->moving_to_destination; }
 void look_at(void* self, unity::Vec2 heading, bool, const void*) {
     static_cast<Node*>(self)->heading = heading;
@@ -1311,10 +1311,11 @@ template<class Expect> void check_ff5_timed_step(Expect expect)
     expect(walk::d_InputAxis(nullptr,nullptr).x==0&&sends==1,"the transition cannot dispatch the waiting timed step");
     walk::cancel();fixture::ready=true;
     path.step_count=2;path.walk_phases.front().cells={{2,6,10},{2,7,10},{2,7,9}};
-    for(const auto game:{game::Id::FF5,game::Id::FF6}) {
-        fixture::game=game;
+    for(const auto id:{game::Id::FF5,game::Id::FF6}) {
+        fixture::game=id;
         fixture::cell={2,6,10};
-        expect(walk::start_windowed_guide_leg(path,frame::now()+.5),"a certified crossing is offered to the native owner");
+        const double window_seconds=id==game::Id::FF6?.8:.5;
+        expect(walk::start_windowed_guide_leg(path,frame::now()+window_seconds),"a certified crossing is offered to the native owner");
         fixture::seconds+=.2;
         expect(walk::d_InputAxis(nullptr,nullptr).x==0&&!walk::active(),"a delayed input cannot start a crossing that no longer fits");
         expect(walk::start_windowed_guide_leg(path,frame::now()+1.),"a full safe window arms the exact crossing");

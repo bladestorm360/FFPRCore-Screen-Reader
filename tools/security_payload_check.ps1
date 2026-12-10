@@ -17,7 +17,9 @@ $null = New-Item -ItemType Directory -Path $payloadRoot
 $receiptName = if ($BuiltPayload) { 'deploy_before.json' } else { 'deploy_after.json' }
 $deploymentPath = Join-Path (Split-Path -Parent $evidenceRoot) $receiptName
 $deployment = Get-Content -LiteralPath $deploymentPath -Raw | ConvertFrom-Json
-$reference = $deployment.games.'2'
+$games = @($deployment.games.PSObject.Properties)
+if ($games.Count -eq 0) { throw 'No installation targets in the deployment receipt.' }
+$reference = $games[0].Value
 $relativePaths = @('hid.dll','SDL3.dll') + @($reference.protected.PSObject.Properties.Name | Where-Object {
     $_.StartsWith('.ffpr-deps\') -and $_ -notmatch '(\.lock$|prism-install\.json$)'
 })
@@ -28,7 +30,7 @@ foreach ($relative in $relativePaths) {
     # installed dependencies. The receipt still verifies dependency consistency.
     if ($BuiltPayload -and $relative -eq 'hid.dll') { $source = Join-Path $repositoryRoot 'out\hid.dll' }
     $sourceHash = (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash.ToLowerInvariant()
-    foreach ($game in $deployment.games.PSObject.Properties) {
+    foreach ($game in $games) {
         if ($BuiltPayload -and $relative -eq 'hid.dll') { continue }
         $installed = Join-Path $game.Value.root $relative
         if ((Get-FileHash -LiteralPath $installed -Algorithm SHA256).Hash.ToLowerInvariant() -ne $sourceHash) {
@@ -96,7 +98,8 @@ $result = [pscustomobject]@{
     started_utc=$started.ToUniversalTime().ToString('o');finished_utc=$finished.ToUniversalTime().ToString('o')
     scanner=$status;scanner_signature=$scannerSignature.Status.ToString();exclusion_exit=$exclusionExit;exclusions_verified=$exclusionVerified
     scan_exit=$scanExit;matching_detection_events=$detections.Count;payload_unchanged=$unchanged
-    files=$manifest.Count;all_six_installed_hashes_match=(!$BuiltPayload);built_payload=[bool]$BuiltPayload;signatures=$signatures
+    files=$manifest.Count;target_count=$games.Count;all_six_installed_hashes_match=(!$BuiltPayload -and $games.Count -eq 6)
+    built_payload=[bool]$BuiltPayload;signatures=$signatures
     available_signing_certificates=$certificates.Count;game_launched=$false;external_upload=$false
     event_log_errors=@($scanEventErrors | ForEach-Object {$_.Exception.Message})
     scope=$(if ($BuiltPayload) {'Exact canonical built DLL and verified installed dependencies before deployment; no outer package or reputation test.'} else {'Exact installed extracted payload and dependencies; no outer installer/archive or download reputation test.'})

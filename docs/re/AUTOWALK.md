@@ -281,6 +281,10 @@ only its approved movement phases to the input owner. Before starting
 the first edge, the walker checks the native tile duration against the
 conservative end of that opening. A stale release cannot fall back to a
 general route through the timed tiles.
+The installed FFVI `FieldPlayer.GetMoveSpeed` at RVA `0xFF2DE0` returns
+the `0.24`-second base interval divided by the current movement
+magnification. The test uses that interval for FFVI. The binary evidence
+stays in the workspace's non-repository research folder.
 
 The focused guides and native input fixture cover stale routes, explicit
 stop, native choice ownership, exact arrival and continued movement with
