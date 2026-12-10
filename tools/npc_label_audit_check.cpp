@@ -62,6 +62,12 @@ int main(int argc, char** argv)
             std::tuple{135, 3, L"Shop NPC1帽子を被った男性（緑）\n", L"Ninja Supplies"},
             std::tuple{135, 4, L"Shop NPC2帽子を被った男性（緑）\n", L"Armor Shop"},
             std::tuple{274, 66, L"sc_e_0287:『魔力のうた』入手", L"Scholar"},
+            std::tuple{417, 121, L"sc_e_0298:マシンヘッドAとの戦闘(4F)", L"Mecha Head"},
+            std::tuple{417, 122, L"sc_e_0298:マシンヘッドBとの戦闘(4F)", L"Mecha Head"},
+            std::tuple{417, 123, L"sc_e_0298:マシンヘッドCとの戦闘(4F)", L"Mecha Head"},
+            std::tuple{417, 124, L"sc_e_0298:マシンヘッドDとの戦闘(4F)", L"Mecha Head"},
+            std::tuple{417, 125, L"sc_e_0298:マシンヘッドEとの戦闘(4F)", L"Mecha Head"},
+            std::tuple{417, 126, L"sc_e_0298:マシンヘッドFとの戦闘(4F)", L"Mecha Head"},
         };
         const std::array world_variants{
             std::tuple{30, 136, L"男性（青髪）第三世界", L"男性（青髪）"},

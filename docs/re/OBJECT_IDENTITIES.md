@@ -16,6 +16,16 @@ list. Actor 66 now uses the role Scholar in all 12 supported languages.
 The label is scoped to his native map and actor identity. The NPC label
 check exercises the live and cross-floor label lookups.
 
+## December 10 FFV Pyramid Mecha Heads
+
+The Pyramid of Moore 4F moving actors 121 through 126 on map 417 use
+their native Mecha Head name in the NPC list and in route instructions.
+The owner log at `599425.203` and `599426.953` locates the incorrect
+wait prompt for actor 126. Each actor's lookup now uses the game's
+localized monster name, with the battle script identifier retained for
+matching the actual actor. The live and route snapshot lookups use the
+same scoped labels in all 12 supported languages.
+
 ## Queued December 8 FFV Quelb well label
 
 The Objects list calls the well in Quelb “Frog”. Installed log session
