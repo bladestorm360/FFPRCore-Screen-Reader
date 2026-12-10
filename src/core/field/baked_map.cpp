@@ -176,6 +176,13 @@ bool load(const void* data, size_t size)
 bool loaded() { return g_header != nullptr; }
 int game_number() { return g_header ? g_header->game : 0; }
 
+static bool ff3_airship_boulder(const Object& object) {
+    // The Floating Continent's sc_e_0021 is a step event whose native
+    // transportation selector accepts only Cid's airship (model 3).
+    return game_number() == 3 && object.type == ObjType::Event &&
+        object.entity_id() == 79 && object.a == 34 && object.b == 2;
+}
+
 std::wstring str(uint32_t index)
 {
     if (!g_header || index >= g_header->strings_count) return {};
@@ -275,7 +282,8 @@ const Grids& grids(const Submap& s)
                 if(o.type!=ObjType::CurrentArea)g->objects_by_entity[o.entity_id()].push_back(g->objects.size());
                 if(world_exit(o))g->world_exits[o.entity_id()].push_back(g->objects.size());
                 if(o.type==ObjType::TransitionHelper)g->transition_helpers[o.entity_id()].push_back(g->objects.size());
-                if(s.world && o.type==ObjType::TransportationEventAction && (o.a||o.b))
+                if (s.world && ((o.type == ObjType::TransportationEventAction && (o.a || o.b)) ||
+                    (s.first_map_id == 1 && ff3_airship_boulder(o))))
                     for(int y=std::max(0,int(o.ty));y<std::min(g->height,int(o.ty)+o.th);++y)
                         for(int x=std::max(0,int(o.tx));x<std::min(g->width,int(o.tx)+o.tw);++x)
                             g->vehicle_pads[y*g->width+x].push_back(g->objects.size());
@@ -362,6 +370,7 @@ const Grids& grids(const Submap& s)
 }
 
 bool vehicle_pad_accepts(const Object& object,int transportation_id) {
+    if (ff3_airship_boulder(object)) return transportation_id == 3;
     if(object.type!=ObjType::TransportationEventAction || transportation_id<=0)return false;
     const auto& value=str(object.name);const auto end=value.find(L'|');
     if(end==std::wstring::npos)return false;

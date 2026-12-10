@@ -141,7 +141,7 @@ struct Grids {
     bool entity_index_prepared=false;
     std::unordered_map<int,std::vector<size_t>> world_exits; // prepared on Data, read-only on native/Navigation owners
     std::unordered_map<int,std::vector<size_t>> transition_helpers;
-    std::unordered_map<int,std::vector<size_t>> vehicle_pads; // world cell -> prepared object indices
+    std::unordered_map<int,std::vector<size_t>> vehicle_pads; // vehicle-action pads and reviewed mounted step events
     std::vector<uint8_t> hazard;         // 1 = a step-on warp / trapdoor cell: never crossed by
                                          // an ordinary route, only entered as its goal
     std::vector<uint8_t> traps[3];       // identified pitfalls, retaining their native layer
@@ -190,7 +190,7 @@ const Object* world_exit_at(const Grids& grid,int id,const std::wstring& raw,int
 // exit category is certain even before the owned route state selects its arc.
 bool branching_world_exit_at(const Grids& grid,int id,const std::wstring& raw,int x,int y);
 bool transition_helper_at(const Grids& grid,int id,const std::wstring& raw,int x,int y);
-/// Native vehicle-action pad's target model IDs (empty list permits any vehicle).
+/// Accepted models at a native vehicle-action pad or reviewed mounted step event.
 bool vehicle_pad_accepts(const Object& object,int transportation_id);
 /// Has native physical movement directions on this layer. Hidden tile-cover IDs
 /// never override collision; the final argument is retained for caller compatibility.

@@ -292,7 +292,9 @@ const baked::Object* vehicle_pad_at(const baked::Submap& sm,const Cell& target) 
     return nullptr;
 }
 void vehicle_pad_terminal(Phase& phase,const baked::Object* pad) {
-    if(!pad)return;
+    // A mounted step event activates on contact. Only native action pads
+    // pause at the end of a leg for a separate vehicle command.
+    if(!pad||pad->type!=baked::ObjType::TransportationEventAction)return;
     phase.manual_after=true; // native vehicle action/landing owns activation
     const bool xezat_fleet = game::is(game::Id::FF5) && planning_map_id() == 12 &&
         pad->a == 390 && pad->entity_id() == 71;

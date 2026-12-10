@@ -66,7 +66,7 @@ and [the victory scene with Galuf hanging from the ship](VISUAL_DESCRIPTIONS_202
 | --- | --- |
 | I | Main campaign verified offline from the opening through Chaos. Local installation awaits the FF1 game directory. |
 | II | Main campaign verified offline from the opening through the final Emperor and the ending receipt. The FFII game directory is absent. |
-| III | Opening through Cid verified offline. The next replay starts at the boarding approach to Cid's airship. |
+| III | Opening through the Djinn, reinforced airship and Caanan approach verified offline. Resume at Caanan's native scene aftermath. |
 | IV | Queued after III. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
 | VI | Queued after IV. |
@@ -276,6 +276,25 @@ traveler and Cid. Repeated world and interior legs use their actual arrival
 points. The opening passed 16 checks over 21 production legs with zero
 unresolved contacts and zero worker-native calls. Cid's conversation
 selects the desert boarding contact for the next connected replay.
+
+The continuation verified boarding Cid's airship, landing at Sasune and
+returning to the parked craft for the Sealed Cave. The previous Storyline
+route reached the cave entrance but failed with the inner wall closed.
+It now selects the ordinary hidden switch on 162, actor 7, before Sara.
+Receipt 224 releases the wall. From the switch's real approach, the
+replay takes the opened stair to Sara, then proceeds to the Djinn and
+the king's reward. A party already beyond the wall can still approach
+Sara directly.
+
+The king awards the canoe after the victory. The replay retains both
+that automatic transport and the parked aircraft's actual location by
+the cave. The boulder now uses its native aircraft-only step contact.
+The route checks the missing-aircraft case, an already-mounted approach,
+and returning to and boarding the parked craft. It continues from the
+native (84,47) placement after the boulder to the Caanan scene. The
+cumulative run passed 41 checks over 68 production legs with no unresolved
+contacts or worker-native calls. Local FFIII installation awaits a game
+directory.
 
 ## Galuf's World submarine return
 

@@ -152,6 +152,10 @@ Stage ff3_stage(const Ff3Receipts& scenario, int origin_map)
         if (step.receipt == 194 && scenario[20] == 1) continue;
         if (!scenario[step.receipt]) return {};
         if (scenario[step.receipt] == 1) continue;
+        // The Sealed Cave initializer blocks its next stair until the
+        // ordinary wall switch opens it. A party past the wall can continue.
+        if (step.receipt == 14 && scenario[224] == 0 && origin_map != 163 && origin_map != 164)
+            return {ff3_contact(224, L"Examine the hidden switch", 162, 7, Type::Entity).target};
         if (step.receipt == 33 && scenario[32] == 1)
             return {interact(Id::Ff3EyeRecovery, L"Take the Nepto Eye", 173, 5, Type::Entity)};
         if (step.receipt == 79 && origin_map > 0 && (origin_map < 242 || origin_map > 252))

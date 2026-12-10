@@ -14,6 +14,8 @@ using baked_route::Cell;
 struct Arrival {
     int map;
     Cell cell;
+    int vehicle = 1;
+    std::optional<Cell> airship;
 };
 
 map_state::Flags quest_state(const Ff3Receipts& receipts, const baked::Submap& room)
@@ -26,6 +28,8 @@ map_state::Flags quest_state(const Ff3Receipts& receipts, const baked::Submap& r
     flags.treasure.fill(0);
     for (size_t i = 0; i < receipts.size(); ++i) flags.scenario[i] = receipts[i];
     flags.scenario[918] = receipts[0]; // The opening continuation enables the rock scene.
+    flags.scenario[903] = receipts[16]; // The Djinn's aftermath loads the king's reward.
+    flags.scenario[901] = receipts[17]; // The king gives the automatic canoe with his reward.
     flags.current_map_id = room.first_map_id;
     const auto* record = fixture::records.get(baked::name_of(room));
     if (const auto* area = record ? record->get(L"area_id") : nullptr) flags.current_area_id = int(area->n);
@@ -34,6 +38,8 @@ map_state::Flags quest_state(const Ff3Receipts& receipts, const baked::Submap& r
 
 std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const Objective& objective)
 {
+    const std::array canoe{baked::transport(2)->group};
+    const auto automatic = std::span<const int>{canoe}.first(receipts[17] == 1 ? 1 : 0);
     std::set<std::tuple<int, int, int, int>> visited;
     for (int leg = 0; leg < 48; ++leg) {
         if (!visited.emplace(here.map, here.cell.layer, here.cell.x, here.cell.y).second) return {};
@@ -42,31 +48,64 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
         if (!room || candidates.size() != 1) return {};
         const auto& target = candidates.front();
         const auto state = quest_state(receipts, *room);
-        const auto planned = exdeath_routes::route(here.map, here.cell, state, target.goal, target.kind);
+        exdeath_routes::RouteObservations observations{automatic};
+        if (here.airship) observations.additional_vehicle = exdeath_routes::ParkedVehicle{3, 1, *here.airship};
+        const auto planned = exdeath_routes::route(here.map, here.cell, state, target.goal, target.kind,
+                                                   false, here.vehicle, {}, {}, {}, {}, 4, {}, observations);
         const auto& path = planned.path;
         std::printf("%ls from %d/L%d,%d,%d -> %d, %d steps | %ls %ls\n", objective.label.data(),
                     here.map, here.cell.layer, here.cell.x, here.cell.y, path.next_map_id,
                     path.step_count, path.reason.c_str(), path.error.c_str());
+        if (room->world) {
+            if (here.airship) std::printf("  transport %d, parked aircraft at %d,%d\n", here.vehicle, here.airship->x, here.airship->y);
+            for (const auto& part : path.walk_phases) {
+                if (part.cells.empty()) continue;
+                std::printf("  vehicle action %d, transport %d, movement %d, phase end %d,%d\n",
+                            int(part.vehicle_before), part.transportation_id, part.movement_transportation_id,
+                            part.cells.back().x, part.cells.back().y);
+            }
+        }
         if (!path.success || path.required_trap || path.npc_approach || path.walk_phases.empty()) return {};
         const auto& phase = path.walk_phases.back();
         if (phase.cells.empty()) return {};
         const Cell end = phase.cells.back();
+        if (room->world) for (const auto& part : path.walk_phases) {
+            if (part.vehicle_before == route_progress::VehicleAction::ConfirmLand && part.transportation_id == 3) {
+                if (!part.action_cell) return {};
+                here.airship = *part.action_cell;
+                here.vehicle = 1;
+            }
+            if (part.movement_transportation_id == 3) here.vehicle = 3;
+        }
         if (path.next_map_id) {
             const auto& crossing = planned.pending.incoming_transition;
             if (!crossing || crossing->destination != path.next_map_id || crossing->random_transfer || crossing->entry != end)
                 return {};
-            here = {crossing->destination, crossing->arrival};
+            here.map = crossing->destination;
+            here.cell = crossing->arrival;
             continue;
         }
         if (here.map != target.goal.map_id || planned.goal.entity_id != target.goal.entity_id) return {};
         if (target.kind == TargetKind::Interact) {
             const auto& actor = phase.arrival_interaction;
-            if (!actor || actor->entity_id != target.goal.entity_id || actor->cell != target.goal.cell ||
-                actor->object_type != static_cast<int>(objective.object_type)) return {};
+            if (!actor || actor->entity_id != target.goal.entity_id || actor->cell != target.goal.cell) return {};
+            auto type = objective.object_type;
+            if (type == baked::ObjType::Warp) {
+                const auto& grid = baked::grids(*room);
+                const auto edge = std::find_if(grid.objects.begin(), grid.objects.end(), [&](const auto& object) {
+                    return object.type == type && object.entity_id() == actor->entity_id &&
+                           object.layer == actor->cell.layer && object.contains(actor->cell.x, actor->cell.y);
+                });
+                const auto* contact = edge == grid.objects.end() ? nullptr : baked_nav::manual_warp_actor(grid, *edge);
+                if (!contact) return {};
+                type = contact->type;
+            }
+            if (actor->object_type != static_cast<int>(type)) return {};
         } else if (end != target.goal.cell) {
             return {};
         }
-        return Arrival{here.map, end};
+        here.cell = end;
+        return here;
     }
     return {};
 }
@@ -81,15 +120,33 @@ void audit_opening()
     // The opening moves the controlled party from (21,30) six tiles west
     // and one north. The first battle and regroup preserve that position.
     Arrival party{153, {1,15,29}};
-    for (const int receipt : {1, 2, 6, 8, 9, 10, 11}) {
+    for (const int receipt : {1, 2, 6, 8, 9, 10, 11, 194, 12, 224, 14, 16, 17, 18, 19, 20}) {
         const auto stage = ff3_stage(receipts, party.map);
         const bool selected = stage.objective && static_cast<int>(stage.objective->id) == base + receipt;
         check(selected, "the prior FFIII receipt selects the actual next objective");
         if (!selected) return;
+        if (receipt == 224) {
+            const auto beyond_wall = ff3_stage(receipts, 163).objective;
+            const bool sara = beyond_wall && static_cast<int>(beyond_wall->id) == base + 14;
+            check(sara, "a native arrival past the wall can still approach Sara");
+            if (!sara) return;
+            check(!replay(receipts, party, *beyond_wall), "the old direct route from Sasune fails with the wall closed");
+        }
         if (stage.advice) {
             const auto clue = replay(receipts, party, *stage.advice);
             check(clue.has_value(), "the optional dialogue is reachable from the same active chapter");
             if (!clue) return;
+        }
+        if (receipt == 20) {
+            const bool parked = party.airship.has_value();
+            check(parked, "the native landing retained Cid's aircraft for the boulder route");
+            if (!parked) return;
+            auto on_foot = party;
+            on_foot.airship.reset();
+            check(!replay(receipts, on_foot, *stage.objective), "walking onto the boulder cannot start the aircraft scene");
+            const Arrival mounted{1, *party.airship, 3, party.airship};
+            const auto direct = replay(receipts, mounted, *stage.objective);
+            check(direct && direct->vehicle == 3, "the same boulder route works when already aboard the airship");
         }
         const auto reached = replay(receipts, party, *stage.objective);
         check(reached.has_value(), "the native arrival connects to the intended FFIII interaction or trigger");
@@ -99,10 +156,29 @@ void audit_opening()
         if (receipt == 1) party.cell = {1,15,14}; // sc_e_0002 places the leader in front of the rock.
         if (receipt == 6) party.cell = {1,10,16}; // The Land Turtle's victory continuation restores the leader here.
         if (receipt == 8) party.cell = {1,10,12}; // The Wind Crystal's continuation regathers the party here.
+        if (receipt == 194) party = {1, {1,91,58}, 3, Cell{1,91,58}}; // sc_e_0333_1 owns the board and world placement.
+        if (receipt == 12) party.cell = {0,11,8}; // The king's audience returns control in front of the throne.
+        if (receipt == 14) party.cell = {1,12,9}; // Sara's scene places the leader beside her.
+        if (receipt == 16) {
+            // The victory sequence visits the Crystal and returns to map 26, PointIn 1.
+            receipts[15] = 1;
+            party.map = 26;
+            party.cell = {0,11,15};
+        }
+        if (receipt == 17) party.cell = {0,11,8};
+        if (receipt == 18) party.cell = {1,15,23};
+        if (receipt == 19) party.cell = {1,10,12};
+        if (receipt == 20) {
+            check(party.vehicle == 3, "the reinforced airship reaches the boulder in flight");
+            if (party.vehicle != 3) return;
+            party = {1, {1,84,47}}; // sc_e_0021 lands the party and destroys vehicle 3.
+        }
     }
     const auto next = ff3_stage(receipts, party.map);
-    check(next.objective && static_cast<int>(next.objective->id) == base + 194,
-          "Cid's native conversation selects his desert airship");
+    check(next.objective && static_cast<int>(next.objective->id) == base + 21,
+          "the next objective after the boulder is Caanan");
+    if (next.objective) check(replay(receipts, party, *next.objective).has_value(),
+                              "the actual boulder aftermath connects on foot to the Caanan scene");
 }
 
 std::string contents(const char* path)
