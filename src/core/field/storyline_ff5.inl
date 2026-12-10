@@ -322,8 +322,8 @@ Stage ff5_stage(const Ff5Receipts& scenario, int origin_map)
             // Faris's rescue begins on the approach and then plays several
             // distinct step events around the rope. Each native receipt
             // enables its successor, including the final escape warp.
-            constexpr std::array<int, 3> gates{342, 343, 344};
-            constexpr std::array<int, 3> events{65, 18, 19};
+            constexpr std::array<int, 4> gates{341, 342, 343, 344};
+            constexpr std::array<int, 4> events{65, 21, 18, 19};
             for (size_t i = 0; i < gates.size(); ++i) {
                 if (!scenario[gates[i]]) return {};
                 if (scenario[gates[i]] == 0) return {ff5_event(132, step.target.label, 408, events[i]).target};

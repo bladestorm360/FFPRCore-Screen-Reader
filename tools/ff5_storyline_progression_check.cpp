@@ -84,19 +84,21 @@ Planned follow_leg(const Journey& journey, Arrival origin, const Ff5Receipts& re
                                            {static_cast<float>(parked.cell.x), static_cast<float>(parked.cell.y), 0}});
     }
     for (const auto& source : baked::grids(*room).objects) {
-        const bool rope_scene = origin.map == 408 && flags.scenario[342] == 1 && flags.scenario[343] == 0 &&
-                                source.type == baked::ObjType::Event && source.entity_id() == 18;
         const bool rift_forest = origin.map == 543 && journey.rift_tree_hidden == true;
         if (rift_forest && source.type == baked::ObjType::Entity && source.entity_id() == 13) continue;
         const bool rift_battle = rift_forest && source.type == baked::ObjType::Event && source.entity_id() == 21;
         if (source.type == baked::ObjType::PointIn || source.type == baked::ObjType::GotoMap ||
-            source.type == baked::ObjType::Warp || (!rope_scene && !rift_battle && !snapshot.state.active(*room, source, true))) continue;
+            source.type == baked::ObjType::Warp || (!rift_battle && !snapshot.state.active(*room, source, true))) continue;
         const auto actor = snapshot.state.effective(*room, source);
         baked_nav::NativeObstacle obstacle;
         obstacle.type = static_cast<int>(actor.type);
         obstacle.id = actor.entity_id();
         obstacle.raw_name = baked::object_identifier(source);
         obstacle.cell = {actor.layer, actor.tx, actor.ty};
+        if (journey.receipt == 132 && origin.map == 408 && actor.type == baked::ObjType::NPC) {
+            if (actor.entity_id() == 2) obstacle.cell = {1,13,16};
+            if (actor.entity_id() == 67) obstacle.cell = {1,16,13};
+        }
         if (journey.receipt == 108 && origin.map == 347 && actor.entity_id() == 1 && actor.type == baked::ObjType::NPC) {
             // The deck initializer's native staging moves Xezat out of his
             // permanent off-map position before the controls return.
@@ -863,9 +865,99 @@ void audit_rift_chain_return()
     }
 }
 
+void audit_antlion_rescue()
+{
+    using baked_route::Cell;
+    struct RescueStep { int actor, receipt; Cell contact; Cell ready; };
+    constexpr std::array steps{
+        RescueStep{65, 341, {1,14,15}, {1,14,15}}, // first approach to the rope
+        RescueStep{21, 342, {1,15,12}, {1,15,13}}, // Faris lowers the rope
+        RescueStep{18, 343, {1,15,12}, {1,15,13}}, // step back after the first climb
+        RescueStep{19, 344, {1,15,12}, {1,16,12}}, // Faris and Boko move into place
+        RescueStep{20, 132, {1,15,12}, {1,121,89}} // the exit restores Boko on the world map
+    };
+    Ff5Receipts receipts;
+    receipts.fill(0);
+    std::fill_n(receipts.begin(), 132, 1);
+    const Journey journey{132, {408, {1,14,18}}}; // sc_e_0131_2 restores control here.
+    auto origin = journey.start;
+    const int base = static_cast<int>(ObjectiveId::Ff5Scenario);
+    for (const auto& step : steps) {
+        const auto stage = ff5_stage(receipts, origin.map);
+        const bool selected = stage.objective && static_cast<int>(stage.objective->id) == base + 132 &&
+            stage.objective->map == 408 && stage.objective->contacts[0] == step.actor;
+        check(selected, "each Death Valley receipt selects the current live rescue contact");
+        if (!selected) return;
+        if (step.actor == 21) {
+            auto retired = *stage.objective;
+            retired.contacts[0] = 65;
+            const Arrival logged{408, {1,13,15}};
+            const auto old_route = follow_leg(journey, logged, receipts, contacts(retired, logged.map));
+            check(!old_route.path.success, "the old request after the approach tries a hidden actor");
+            const auto new_route = follow_leg(journey, logged, receipts, contacts(*stage.objective, logged.map));
+            check(new_route.path.success && !new_route.path.walk_phases.empty() &&
+                  !new_route.path.walk_phases.back().cells.empty() &&
+                  new_route.path.walk_phases.back().cells.back() == step.contact,
+                  "the reported mid-rescue position has a route to the live rope scene");
+        }
+        const auto result = follow_leg(journey, origin, receipts, contacts(*stage.objective, origin.map));
+        const auto& path = result.path;
+        std::printf("Death Valley rescue %d from %d,%d: %d steps, map %d | %ls %ls\n",
+                    step.actor, origin.cell.x, origin.cell.y, path.step_count, path.next_map_id,
+                    path.reason.c_str(), path.error.c_str());
+        const bool reached = path.success && !path.npc_approach && !path.walk_phases.empty() &&
+            !path.walk_phases.back().cells.empty() && path.walk_phases.back().cells.back() == step.contact;
+        check(reached, "the previous Death Valley scene leaves a physical approach to the active contact");
+        if (!reached) return;
+        receipts[step.receipt] = 1;
+        origin.cell = step.ready;
+    }
+    // The last rope script passes through 407. The baked edge follows its
+    // immediate continuation to the playable world arrival aboard Boko.
+    const Arrival restored{19, origin.cell, 9};
+    const auto& pit = baked::grids(*baked::submap_by_map_id(408)).objects;
+    const auto transfer = std::find_if(pit.begin(), pit.end(), [&](const auto& object) {
+        return object.type == baked::ObjType::Warp && object.entity_id() == 20 && object.a == restored.map;
+    });
+    const auto& world = baked::grids(*baked::submap_by_map_id(restored.map)).objects;
+    check(transfer != pit.end() && std::any_of(world.begin(), world.end(), [&](const auto& landing) {
+        return landing.type == baked::ObjType::PointIn && landing.a == transfer->b &&
+            Cell{landing.layer, landing.tx, landing.ty} == restored.cell;
+    }), "the final rescue uses the verified playable world transfer and landing");
+    const auto next = ff5_stage(receipts, restored.map);
+    const bool recovered = next.objective && static_cast<int>(next.objective->id) == base + 133;
+    check(recovered, "the native return to the world selects the next destination");
+    if (recovered) {
+        const auto onward = follow_leg({133, restored}, restored, receipts, contacts(*next.objective, restored.map));
+        const auto& phases = onward.path.walk_phases;
+        std::printf("Death Valley world return: %d steps, contact %d | %ls %ls\n", onward.path.step_count,
+                    onward.goal.entity_id, onward.path.reason.c_str(), onward.path.error.c_str());
+        check(onward.path.success && onward.goal.entity_id == 700 && !phases.empty() && !phases.back().cells.empty() &&
+              phases.back().cells.back() == onward.goal.cell,
+              "the native world arrival reaches Ghido's mounted entrance");
+    }
+}
+
 void audit_merged(int receipt)
 {
     if (receipt == 0 || receipt == 156) audit_rift_chain_return();
+    if (receipt == 0 || receipt == 132) audit_antlion_rescue();
+    if (receipt == 0 || receipt == 134) {
+        Ff5Receipts receipts;
+        receipts.fill(0);
+        std::fill_n(receipts.begin(), 134, 1);
+        const Arrival roof{274, {2,12,9}};
+        const auto stage = ff5_stage(receipts, roof.map);
+        if (stage.objective) {
+            const auto old_route = follow_leg({134, roof}, roof, receipts, contacts(*stage.objective, 19));
+            check(!old_route.path.success, "the roof cannot use the old direct world target");
+            const auto exit = contacts(*stage.objective, roof.map);
+            check(exit.size() == 1 && exit.front().goal.map_id == 272 && exit.front().goal.entity_id == 24,
+                  "the Library roof uses its actual scripted exit before the world route");
+        } else {
+            check(false, "the Library roof retains the next Storyline objective");
+        }
+    }
     const Journey chapter[] = {
         {127, {19, {1,183,137}}, {}, {}, 126},   // after the world's native merge
         {127, {73, {1,19,10}}},                 // after Tycoon's welcome scene
@@ -876,15 +968,12 @@ void audit_merged(int receipt)
         {131, {19, {1,165,116}, 9}},            // Boko has been mounted
         {131, {19, {1,121,89}, 9}},             // last mounted approach to the valley
         {131, {407, {1,17,9}}},                 // the north entrance to the valley
-        {132, {408, {1,14,18}}},                // after the fight in the pit
-        {132, {408, {1,14,16}}, {}, {342}},     // the first rope scene
-        {132, {408, {1,15,13}}, {}, {341,342}}, // approach after the rope is lowered
-        {132, {408, {1,15,13}}, {}, {341,342,343}},
-        {132, {408, {1,15,13}}, {}, {341,342,343,344}},
         {133, {19, {1,121,89}, 9}},             // after Faris rescues the party
         {133, {368, {1,17,23}}},                // Ghido's outer cave
         {133, {630, {1,10,37}}},                // entry to Ghido's cave
         {134, {273, {1,10,15}}},                // after Ghido's library scene
+        {134, {274, {2,14,9}}},                 // roof stair landing
+        {134, {274, {2,12,9}}},                 // near the scholar on the roof
         {134, {19, {1,79,120}}},                // Library's merged-world exit
         {134, {409, {1,33,18}}},                // east entrance to the Guardian Tree
         {136, {409, {1,19,18}}, {}, {}, 135},    // after the tree's world history scene

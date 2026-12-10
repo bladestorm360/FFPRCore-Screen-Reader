@@ -78,6 +78,25 @@ native state changes before Storyline resumes on the far side.
 
 ## Merged-world and Rift checkpoints
 
+### December 10 Death Valley and Library follow-up
+
+The first post-Antlion approach at map 408 uses actor 65 and commits
+ScenarioFlag2 slot 85, absolute receipt 341. The scene hides the
+approach actors and shows rope event 21. The live report advanced three
+steps north, then the next Storyline request at `597298.890` returned
+“Destination is no longer available.” It was still seeking the hidden
+approach. Storyline now follows the native sequence 65, 21, 18, 19, 20.
+The replay starts at the battle return, follows each new script's ready
+position and tests the position near Boko from the report. The last
+script returns control aboard Boko on the merged world map.
+
+The Library roof on map 274 returned “No path” at `598155.968`. Once
+the owner walked downstairs, the request used the Library exit. The
+roof now uses the same scripted exit through the lower floors. The
+replay covers the roof stair landing, the position near the scholar,
+and the return from Ghido's scene on 2F. This follow-up awaits the final
+offline run and local payload verification.
+
 - Tycoon's welcome and overnight scenes gate separate contacts. Faris's
   rescue uses the live rope scene followed by the native escape warp. The
   replay includes the western Guardian Tree exit and quicksand contact as

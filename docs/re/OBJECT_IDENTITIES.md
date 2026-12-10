@@ -8,6 +8,14 @@ and native interaction contracts. Gameplay activation and physical speech remain
 separate player checks.
 [Status and remaining gameplay checks](../FIXES_2026_10_22.md).
 
+## December 10 FFV Library roof scholar
+
+FFV's roof on map 274 labels the song teacher from his script identifier.
+The owner log at `598101.453` shows the acquisition phrase in the NPC
+list. Actor 66 now uses the role Scholar in all 12 supported languages.
+The label is scoped to his native map and actor identity. The NPC label
+check exercises the live and cross-floor label lookups.
+
 ## Queued December 8 FFV Quelb well label
 
 The Objects list calls the well in Quelb “Frog”. Installed log session

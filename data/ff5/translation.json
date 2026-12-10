@@ -4983,6 +4983,20 @@
     "zhc": "取得「魔力之歌」",
     "zht": "取得「魔力之歌」"
   },
+  "@actor/274/66/sc_e_0287:『魔力のうた』入手": {
+    "de": "Gelehrter",
+    "en": "Scholar",
+    "es": "Erudito",
+    "fr": "Érudit",
+    "it": "Studioso",
+    "ja": "学者",
+    "ko": "학자",
+    "pt": "Erudito",
+    "ru": "Учёный",
+    "th": "นักปราชญ์",
+    "zhc": "学者",
+    "zht": "學者"
+  },
   "sc_e_0288:ダメージ床の配置替え(1F)": {
     "de": "Neuanordnung der Schadensfliesen (1. Stock)",
     "en": "Rearrange damage floor tiles (1F)",

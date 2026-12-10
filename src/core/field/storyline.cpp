@@ -408,7 +408,7 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
     }
     if ((next.id == ff5_id(134) || next.id == ff5_id(138)) && origin_map != 409) {
         next.kind = Kind::Transition;
-        if (next.id == ff5_id(134) && (origin_map == 272 || origin_map == 273)) {
+        if (next.id == ff5_id(134) && origin_map >= 272 && origin_map <= 274) {
             // The Library's exit script selects the new world at runtime.
             // Its default destination in the map data is the first world.
             next.map = 272;

@@ -56,11 +56,12 @@ int main(int argc, char** argv)
     if (game == "ff5") {
         constexpr auto raw = L"sc_e_0198:『たいりょくのうた』入手";
         const auto* entry = fixture::dictionary.get(std::wstring(L"@actor/125/14/") + raw);
-        const std::array lix_shops{
+        const std::array actor_roles{
             std::tuple{132, 3, L"NPC1男性（青髪）", L"Magic Shop"},
             std::tuple{134, 5, L"Shop NPC1帽子を被った男性（緑）\n", L"Item Shop"},
             std::tuple{135, 3, L"Shop NPC1帽子を被った男性（緑）\n", L"Ninja Supplies"},
             std::tuple{135, 4, L"Shop NPC2帽子を被った男性（緑）\n", L"Armor Shop"},
+            std::tuple{274, 66, L"sc_e_0287:『魔力のうた』入手", L"Scholar"},
         };
         const std::array world_variants{
             std::tuple{30, 136, L"男性（青髪）第三世界", L"男性（青髪）"},
@@ -90,7 +91,7 @@ int main(int argc, char** argv)
                 std::puts("FAIL Crescent Minstrel live/remote role and locale");
                 return 1;
             }
-            for (const auto& [map, id, native_name, english] : lix_shops) {
+            for (const auto& [map, id, native_name, english] : actor_roles) {
                 const auto key = L"@actor/" + std::to_wstring(map) + L"/" + std::to_wstring(id) + L"/" + native_name;
                 const auto* label = fixture::dictionary.get(key);
                 const auto* expected_role = label ? label->get(locale) : nullptr;
@@ -98,7 +99,7 @@ int main(int argc, char** argv)
                 const auto projected = field::translate_entity_name_snapshot(native_name,map,id);
                 if (!expected_role || expected_role->s.empty() || current != expected_role->s || projected != current ||
                     (fixture::language == L"en" && current != english)) {
-                    std::puts("FAIL Lix stock-based clerk roles in live and remote lookup");
+                    std::puts("FAIL FFV actor role in live and remote lookup");
                     return 1;
                 }
             }
