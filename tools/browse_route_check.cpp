@@ -223,7 +223,7 @@ template<class Expect> void check_ff5_merged_flight_autowalk(Expect expect)
     }
     struct Trip { Cell from,to; };
     constexpr Trip trips[]{{{1,130,88},{1,216,201}},{{1,130,96},{1,58,196}},
-                            {{1,158,54},{1,219,77}}};
+                            {{1,158,54},{1,219,77}},{{1,113,102},{1,216,201}}};
     for (const auto& [from,to] : trips) {
         const auto entrance=std::find_if(grid.objects.begin(),grid.objects.end(),[&](const auto& actor) {
             return actor.type==baked::ObjType::GotoMap&&actor.contains(to.x,to.y);
@@ -296,6 +296,130 @@ template<class Expect> void check_ff5_merged_flight_autowalk(Expect expect)
                "the Black Chocobo lands in the reachable forest and the party walks to Phoenix Tower");
     });
     worker.join();
+}
+
+template<class Expect> void check_ff5_phantom_village_and_boko(Expect expect)
+{
+    using namespace field;
+    using namespace baked_nav;
+    namespace contacts = field::ff5_merged_world;
+    const auto* world = baked::submap_by_map_id(contacts::map);
+    const auto* village = baked::submap_by_map_id(contacts::phantom_village);
+    const auto* airship = baked::transport(7);
+    const auto* boko = baked::transport(9);
+    map_state::Flags flags;
+    flags.scenario.fill(0);
+    for (const int bit : {125,127,137,139,987,988,999}) flags.scenario[bit] = 1;
+    flags.current_map_id = contacts::map;
+    flags.current_area_id = 1;
+    std::ifstream source("data/ff5/mapstate.json",std::ios::binary);
+    json::Value records;
+    if (!world || !village || !airship || !boko ||
+        !json::parse(std::string(std::istreambuf_iterator<char>(source),{}),records)) {
+        expect(false,"FFV merged-world contact fixtures load");
+        return;
+    }
+    const auto& grid = baked::grids(*world);
+    const auto populate = [&](RouteSnapshot& snapshot, Cell origin, VehicleState vehicle) {
+        snapshot.submap=world;
+        snapshot.map_id=contacts::map;
+        snapshot.layer=1;
+        snapshot.locale=L"en";
+        snapshot.position=world_of_cell(*world,origin);
+        snapshot.vehicle=vehicle;
+    };
+    const auto foot_trigger = [](int id, Cell at, std::wstring raw) {
+        NativeObstacle observed;
+        observed.cell={-1,at.x,at.y};
+        observed.type=int(baked::ObjType::Event);
+        observed.id=id;
+        observed.raw_name=std::move(raw);
+        observed.trigger=true;
+        observed.transportation_restricted=true;
+        observed.transportation_ids=baked_route::transportation_bit(1);
+        return observed;
+    };
+    const Cell quelb_start{1,83,148}, quelb_entrance{1,83,147}, parked_airship{1,113,102};
+    Planned boko_plan;
+    std::thread worker([&] {
+        for (const auto& layout : contacts::village_layouts) {
+            std::vector<NativeObstacle> observed;
+            std::vector<ExitTarget> targets;
+            for (size_t i=0;i<layout.size();++i) {
+                const Cell cell{1,layout[i],232+int(i)};
+                const int id=contacts::village_actors[i];
+                const auto* exit=baked::world_exit_at(grid,id,std::wstring(contacts::village_identifier),cell.x,cell.y);
+                expect(exit && exit->a==contacts::phantom_village && exit->b==1,
+                       "each actual Phantom Village actor is recognized as the same map exit at its current coordinates");
+                observed.push_back(foot_trigger(id,cell,std::wstring(contacts::village_identifier)));
+                targets.push_back({world_of_cell(*world,cell),contacts::map,contacts::phantom_village,cell});
+            }
+            for (const bool flying : {false,true}) {
+                const auto vehicle=flying?VehicleState{true,airship->id,airship->type,{}}:VehicleState{};
+                ExitSnapshot capture(true,map_state::Resolver(flags,records));
+                populate(capture.route,flying?parked_airship:Cell{1,172,230},vehicle);
+                capture.route.obstacles=observed;
+                const auto distances=exit_distances(capture,targets,{});
+                const auto closest=std::min_element(distances.begin(),distances.end(),[](int a,int b) {
+                    return a>=0 && (b<0 || a<b);
+                });
+                const bool listed=closest!=distances.end() && *closest>=0;
+                expect(listed,"Phantom Village remains in Map Exits in every layout, including aboard the airship");
+                if (!listed) continue;
+                const auto index=static_cast<size_t>(closest-distances.begin());
+                auto& snapshot=capture.route;
+                snapshot.goal={contacts::map,targets[index].cell,false,{},0,observed[index].id,observed[index].raw_name};
+                snapshot.kind=TargetKind::Transition;
+                const auto planned=plan_snapshot(snapshot);
+                const auto& p=planned.path;
+                const bool arrival=p.success && !p.event_on_route && !p.walk_phases.empty() &&
+                    !p.walk_phases.back().cells.empty() && p.walk_phases.back().cells.back()==targets[index].cell &&
+                    (!flying || (planned_landing(planned) && p.walk_phases.back().movement_transportation_id==0));
+                expect(arrival,"Phantom Village directions reach the listed foot trigger after any required landing");
+                if (!arrival)
+                    std::printf("Village: layout %d/%d/%d from %s, contact %d,%d, success %d phases %zu / %ls %ls\n",
+                        layout[0],layout[1],layout[2],flying?"airship":"foot",targets[index].cell.x,targets[index].cell.y,
+                        p.success,p.walk_phases.size(),p.reason.c_str(),p.error.c_str());
+            }
+        }
+        RouteSnapshot snapshot(map_state::Resolver(flags,records));
+        populate(snapshot,quelb_start,{true,boko->id,boko->type,{}});
+        snapshot.obstacles.push_back(foot_trigger(91,quelb_entrance,L"19:ケルプの村"));
+        snapshot.goal={contacts::map,parked_airship};
+        snapshot.kind=TargetKind::Spot;
+        boko_plan=plan_snapshot(snapshot);
+    });
+    worker.join();
+    expect(!baked::world_exit_at(grid,110,std::wstring(contacts::village_identifier),175,232),
+           "an unreviewed actor pose cannot create a Phantom Village exit");
+    const auto& phases=boko_plan.path.walk_phases;
+    const bool mounted=boko_plan.path.success && phases.size()==1 && phases.front().cells.size()>2 &&
+        phases.front().cells[1]==quelb_entrance && phases.front().cells.back()==parked_airship;
+    expect(mounted,"the reported route north of Quelb continues from the logged tile while mounted on Boko");
+    if (!mounted) return;
+    fixture::current_map=contacts::map;
+    fixture::captured_map_state=flags;
+    fixture::observed_vehicle={true,boko->id,boko->type,{}};
+    fixture::capture_ready=fixture::probe_walk_edge=true;
+    ffpr::fieldnav::autowalk::Route route;
+    const auto& p=boko_plan.path;
+    route.set(phases,p.map_width,p.map_height,p.wraps,p.loop_axes,true);
+    bool complete=true;
+    for (size_t i=1;i<phases.front().cells.size();++i) {
+        const auto at=phases.front().cells[i-1];
+        fixture::current_position=world_of_cell(*world,at);
+        const auto step=route.next(at);
+        complete=step.result==ffpr::fieldnav::autowalk::Result::Move && step.next==phases.front().cells[i] &&
+            walk_edge(nullptr,reinterpret_cast<void*>(1),at,step.next,step.goal_edge,step.vehicle_action,step.transportation_id);
+        if (!complete) {
+            std::printf("Rejected Boko edge %zu: (%d,%d) to (%d,%d)\n",i,at.x,at.y,step.next.x,step.next.y);
+            break;
+        }
+    }
+    expect(complete,"every step of the reported mounted route passes Autowalk's native edge check");
+    fixture::capture_ready=fixture::probe_walk_edge=false;
+    fixture::current_map=0;
+    fixture::observed_vehicle={};
 }
 
 template<class Expect> void check_ff5_ronka_landing_event(Expect expect)
@@ -1367,7 +1491,7 @@ int main() {
         expect(field::baked::load(storage.back().data(),storage.back().size()),"real game bake loads");
         for(int i=0;i<field::baked::submap_count();++i)field::baked::grids(*field::baked::submap_at(i));
         g_loaded=true;g_prepared=true;
-        if(number==5) { check_ff5_water_pushbacks(expect); check_ff5_flight_landings(expect); check_ff5_ronka_landing_event(expect); check_ff5_merged_flight_autowalk(expect); }
+        if(number==5) { check_ff5_water_pushbacks(expect); check_ff5_flight_landings(expect); check_ff5_ronka_landing_event(expect); check_ff5_merged_flight_autowalk(expect); check_ff5_phantom_village_and_boko(expect); }
         if(number==4) {
             check_ff4_lunar_subterrane_exits(expect);
             check_ff4_underworld(expect);

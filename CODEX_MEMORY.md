@@ -4,21 +4,28 @@
 Autowalk for every puzzle guide that gives directions when Autowalk is
 enabled. Verify every directional step through the normal binding.
 [Acceptance criteria](docs/re/STORYLINE_AUDIT_20261203.md#first-in-the-work-queue--autowalk-for-every-directional-puzzle-guide).
-The December 10 payload passed offline and is installed in FFVI. FFV
-awaits process exit for installation. The offline Storyline replay verified
+The December 10 payload passed offline and the puzzle guidance fixes
+are installed in FFV and FFVI. The offline Storyline replay verified
 [FFII through the ending](docs/re/STORYLINE_AUDIT_20261203.md#final-fantasy-ii-palamecia-and-the-ending)
 and continues with FFIII.
 
-**December 10 FFV pending delivery.** The airship movement check uses
-the flight planner's rules over ground entrances. The merged-world
-replay verifies the reported 199-step Crescent and 172-step Jachol
-flights. Phoenix Tower uses the Black Chocobo landing.
+**December 10 FFV installed while the game was closed.**
+The airship movement check uses the flight planner's rules over ground
+entrances. The merged-world replay includes the 199- and 202-step
+Crescent flights, 172-step Jachol flight and 84-step Carwen flight.
+Phoenix Tower uses the Black Chocobo landing.
 [Airship and landing evidence](docs/re/AUTOWALK.md#december-10-ffv-long-airship-trips).
+The live Phantom Village contacts remain Map Exits in each native
+layout. Mounted Boko can take the logged route over Quelb's foot-only
+entrance. The checkpoint replay also checks removal of recorded native
+contacts in both receipt banks.
+[Merged world evidence](docs/re/FF5_REWARDS_AND_LAP_20261105.md#december-10-phantom-village-world-entrance-and-quelb-approach).
 The same candidate covers [Kuza exits, Phantom Village NPC names and
 Boko's checkpoint guide](docs/re/FF5_REWARDS_AND_LAP_20261105.md#december-10-kuza-exits-and-npc-names)
 and [Phantom Village accessory-counter access and display chests](docs/re/FF5_SHORT_PASSAGES_20261105.md#december-10-phantom-village-accessory-counter).
-Finish focused verification and install after FFV exits. The FFIII
-replay resumes at the Amur inn.
+The focused checks and startup smoke passed. The installed payload
+matched the scanned file hashes and preserved settings and saves. The
+FFIII replay resumes at the Amur inn.
 
 **December 10 FFV Castle Exdeath bridge.** The updated Storyline guide
 starts Autowalk to the restore tile and resumes to the stairs after the

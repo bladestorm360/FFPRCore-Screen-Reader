@@ -16,7 +16,7 @@ struct Checkpoint {
     std::wstring_view script;
 };
 // Native placement from the merged-world initializer in both quest layouts.
-constexpr std::array<Checkpoint, 4> checkpoints{{
+inline constexpr std::array<Checkpoint, 4> checkpoints{{
     {1006,{1,121,90},L"sc_e_0278_1"}, {1004,{1,186,127},L"sc_e_0278_2"},
     {1005,{1,190,228},L"sc_e_0278_3"}, {1003,{1,103,192},L"sc_e_0278_4"}
 }};

@@ -28,7 +28,7 @@ Planned lap_leg(const baked::Submap& map, const map_state::Flags& state, Cell or
         if (!ff5_boko_lap::source(world,actor) || !snapshot.state.active(map,actor)) continue;
         const auto pose = snapshot.state.effective(map,actor);
         NativeObstacle observed;
-        observed.cell = {pose.layer,pose.tx,pose.ty};
+        observed.cell = {-1,pose.tx,pose.ty};
         observed.id = actor.entity_id();
         observed.type = int(actor.type);
         observed.raw_name = baked::object_identifier(actor);
@@ -38,6 +38,8 @@ Planned lap_leg(const baked::Submap& map, const map_state::Flags& state, Cell or
         observed.applies = true;
         snapshot.obstacles.push_back(std::move(observed));
     }
+    check(snapshot.obstacles.size()==1 && snapshot.obstacles.front().id==target.goal.entity_id,
+          "only the outstanding checkpoint remains when three native receipts are recorded");
     return plan_snapshot(snapshot);
 }
 
@@ -50,7 +52,7 @@ int verify()
         state.current_area_id = 1;
         // Recovering the airship plays the Void scene before the party can
         // visit the quest giver. The altered coast is already loaded.
-        for (const int bit : {125,127,137,139,999,activation_flag(layout)}) state.scenario[bit] = 1;
+        for (const int bit : {125,127,137,139,988,999,activation_flag(layout)}) state.scenario[bit] = 1;
         state.scenario[layout_flag] = layout;
         map_state::Resolver resolver(state,fixture::records);
         for (const auto& checkpoint : checkpoints) {
@@ -86,18 +88,24 @@ int verify()
                     progress.scenario[activation_flag(layout)+1+i] = snapshot.receipts[i];
                 const auto result = lap_leg(*map,progress,origin.at,target);
                 const auto& p = result.path;
-                check(p.success && !p.next_map_id && !p.required_trap && !p.event_on_route &&
+                const bool complete = p.success && !p.next_map_id && !p.required_trap && !p.event_on_route &&
                       p.step_count > 0 && !p.walk_phases.empty() && !p.walk_phases.back().cells.empty() &&
                       p.walk_phases.back().cells.back() == destination.at &&
                       std::all_of(p.walk_phases.begin(),p.walk_phases.end(),[](const auto& phase) {
                           return phase.vehicle_before == route_progress::VehicleAction::None &&
                               (phase.movement_transportation_id < 0 || phase.movement_transportation_id == mount);
-                      }),
-                      "production routing stays on Boko through the exact native checkpoint");
-                if (!p.success || p.event_on_route)
-                    std::printf("layout %d, from %d to %d: success %d event %d next %d steps %d / %s\n",
+                      });
+                check(complete,"production routing stays on Boko through the exact native checkpoint");
+                if (!complete) {
+                    std::printf("layout %d, from %d to %d: success %d event %d next %d steps %d / %s %s\n",
                                 layout,origin.entity,destination.entity,p.success,p.event_on_route,p.next_map_id,p.step_count,
-                                text::to_utf8(p.reason).c_str());
+                                text::to_utf8(p.reason).c_str(),text::to_utf8(p.error).c_str());
+                    for (const auto& phase : p.walk_phases)
+                        if (!phase.cells.empty())
+                            std::printf("  Phase end %d,%d/%d, native action %d, transport %d, movement %d, cells %zu\n",
+                                        phase.cells.back().x,phase.cells.back().y,phase.cells.back().layer,
+                                        int(phase.vehicle_before),phase.transportation_id,phase.movement_transportation_id,phase.cells.size());
+                }
             }
         }
         Snapshot snapshot;

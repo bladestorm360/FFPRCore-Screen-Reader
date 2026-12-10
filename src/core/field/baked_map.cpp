@@ -5,6 +5,7 @@
 #include <unordered_map>
 #include "baked_map.h"
 #include "event_semantics.h"
+#include "ff5_merged_world_contacts.h"
 
 namespace field::baked {
 namespace {
@@ -398,7 +399,10 @@ const Object* world_exit_at(const Grids& grid,int id,const std::wstring& raw,int
     const Object* result=nullptr;
     for(size_t index:found->second) {
         const auto& object=grid.objects[index];
-        if((destination&&object.a!=destination)||!object.contains(x,y)||object_identifier(object)!=raw)continue;
+        if((destination&&object.a!=destination)||object_identifier(object)!=raw)continue;
+        const bool moved_village = game_number() == 5 && object.a == ff5_merged_world::phantom_village &&
+            raw == ff5_merged_world::village_identifier && ff5_merged_world::village_pose(id,x,y);
+        if(!object.contains(x,y) && !moved_village)continue;
         if(result&&result->a!=object.a)return nullptr;
         result=&object;
     }

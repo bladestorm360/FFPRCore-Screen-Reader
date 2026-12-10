@@ -23,6 +23,7 @@
 #include "field_internal.h"
 #include "ff5_flight.h"
 #include "kuza_navigation.h"
+#include "ff5_boko_lap.h"
 #include "airship_transitions.h"
 #include "nautilus_surface.h"
 #include "world_landmarks.h"
@@ -480,6 +481,18 @@ Detection event_trigger_detector(Context& c)
 {
     if (!c.is_event_trigger) return not_handled();
     if (entity_is_scenery(c.fe) || placeholder(c)) return skip();
+    if (game::is(game::Id::FF5) && current_map_id_or_user_data() == ff5_boko_lap::world) {
+        auto* property = c.property();
+        if (property && r::fPropEntityId.get() >= 0) {
+            const auto* marker = ff5_boko_lap::checkpoint(ff5_boko_lap::world,
+                ref::rd<int32_t>(property,r::fPropEntityId));
+            if (marker) {
+                // Visited contacts move off the route, into their staging tile.
+                baked_route::Cell at;
+                if (!baked_nav::cell_at(map_handle(),c.position,at) || at != marker->at) return skip();
+            }
+        }
+    }
     return detected(make_event(c, L"Event"));
 }
 

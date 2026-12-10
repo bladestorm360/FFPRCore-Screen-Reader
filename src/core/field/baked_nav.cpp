@@ -25,6 +25,7 @@
 #include "field_internal.h"
 #include "ff5_flight.h"
 #include "ff5_boko_lap.h"
+#include "ff5_merged_world_contacts.h"
 #include "ff5_submarine_pair.h"
 #include "ronka_routes.h"
 #include "forest_routes.h"
@@ -306,6 +307,8 @@ void vehicle_pad_terminal(Phase& phase,const baked::Object* pad) {
         phase.action_after = T(L"land");
 }
 /// The goals for `target` under the player's movement rules now (baked_router.h goals_for).
+const baked::Object* observed_village_exit(const baked::Submap&, const Cell&, int entity_id = -1);
+
 baked_route::Goals goals_for(const baked::Submap& sm, const Cell& target, TargetKind kind, const baked_route::Request* copied = nullptr)
 {
     baked_route::Request movement;
@@ -315,6 +318,14 @@ baked_route::Goals goals_for(const baked::Submap& sm, const Cell& target, Target
     movement.passages = game::flags().has_hidden_passages;
     world_mode(movement);
     if(kind==TargetKind::AirshipTransition) { baked_route::Goals goals;goals.cells.push_back(target);return goals; }
+    if(kind == TargetKind::Transition && observed_village_exit(sm,target)) {
+        movement.vehicle_group = movement.vehicle_type = movement.landing_group = 0;
+        movement.transportation_id = 0;
+        baked_route::Goals goals;
+        if(baked_route::transition_enterable(movement,baked::grids(sm),target.x,target.y))
+            goals.cells.push_back(target);
+        return goals;
+    }
     if(kind==TargetKind::Infer)if(const auto* pad=vehicle_pad_at(sm,target)) {
         // A transportation action is reached aboard its allowed vehicle. Its
         // tile can be closed to walking/ordinary landing (Palamecia mountains).
@@ -830,6 +841,21 @@ const baked::Object* baked_by_entity_id(const baked::Grids& g, int entity_id, ba
     return best;
 }
 
+const baked::Object* observed_village_exit(const baked::Submap& sm, const Cell& target, int entity_id)
+{
+    if (!g_route_snapshot || g_route_snapshot->submap != &sm || g_route_snapshot->map_id != ff5_merged_world::map ||
+        !sm.world || !game::is(game::Id::FF5) || target.y < 232 || target.y > 234 || target.x < 171 || target.x > 175)
+        return nullptr;
+    const auto& grid = baked::grids(sm);
+    for (const auto& observed : g_route_snapshot->obstacles) {
+        if (observed.trigger && observed.cell.x == target.x && observed.cell.y == target.y &&
+            (entity_id < 0 || observed.id == entity_id) &&
+            observed.raw_name == ff5_merged_world::village_identifier)
+            return baked::world_exit_at(grid,observed.id,observed.raw_name,target.x,target.y,ff5_merged_world::phantom_village);
+    }
+    return nullptr;
+}
+
 // Worker-owned goal semantics, not a new native query. Native Ship-only triggers
 // are reached aboard their allowed model; town landing policy cannot rank them.
 // An empty mask is a known ship goal with no legal/verified current model.
@@ -1255,6 +1281,7 @@ bool mounted_foot_target(const baked_route::Request& req, const Cell& target, Ta
     // the shore contact. The wind drake has to land on the nearby ground.
     if (game::is(game::Id::FF5) && req.submap->first_map_id == 12 && req.transportation_id == 4 &&
         target == Cell{1,112,101} && (kind == TargetKind::Infer || kind == TargetKind::Transition)) return true;
+    if (kind == TargetKind::Transition && observed_village_exit(*req.submap,target)) return true;
     if(baked_route::native_ground_entry(req.vehicle_type))return false;
     // An explicitly selected parked Ship needs its real boarding shore. Merely
     // hovering over its water tile cannot complete a pickup from the Airship.
@@ -3557,7 +3584,10 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
         const bool selected_event = boko_checkpoint || ((aerial || kind == TargetKind::Infer || kind == TargetKind::AirshipTransition) && std::any_of(g.objects.begin(), g.objects.end(), [&](const auto& object) {
             return baked_route::step_event(object) && object.contains(target.x, target.y);
         }));
-        const bool selected_exit=std::any_of(g.objects.begin(),g.objects.end(),[&](const auto& object){return baked::world_exit(object)&&object.contains(target.x,target.y);});
+        const bool village_exit = kind == TargetKind::Transition && observed_village_exit(*sm,target,destination.entity_id);
+        const bool selected_exit = village_exit || std::any_of(g.objects.begin(),g.objects.end(),[&](const auto& object){
+            return baked::world_exit(object) && object.contains(target.x,target.y);
+        });
         req.allow_trap_goal = selected_event||selected_exit;
         auto annotate_events = [&](const std::vector<Phase>& phases) {
             for (const Phase& p : phases) {
@@ -3750,6 +3780,11 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
             }
         }
         if (pad_ready && (req.vehicle_group == 0 || riding_goal)) route = baked_route::find(req);
+        if (boko_checkpoint && !route.found) {
+            // Dismounting can reach the tile, but cannot register this contact.
+            out.reason = no_route_reason(*sm,g,req,live);
+            return true;
+        }
         const bool parked_airship=parked_model&&ff4_airship(parked_model->type);
         if (!route.found && sm->world && req.vehicle_group==0 && parked_airship) {
             // Confirm boards from the adjacent interaction tile.
@@ -4048,16 +4083,16 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
         const bool rift_forest_exit = destination.storyline && game::is(game::Id::FF5) && map_id == 543 &&
                                       destination.map_id == 543 && destination.entity_id == 3 &&
                                       destination.cell == Cell{1,52,43};
-        if ((kind == TargetKind::Transition || tower_escape) && !next_map && phases.size() == 1 &&
+        if ((kind == TargetKind::Transition || tower_escape || boko_checkpoint) && !next_map && phases.size() == 1 &&
             phases.front().cells.size() == 1 && req.start.x == target.x && req.start.y == target.y &&
-            std::any_of(g.objects.begin(), g.objects.end(), [&](const auto& door) {
+            (boko_checkpoint || village_exit || std::any_of(g.objects.begin(), g.objects.end(), [&](const auto& door) {
                 return (g_route_snapshot->goal.entity_id < 0 || door.entity_id() == g_route_snapshot->goal.entity_id) &&
                        (fire_ship_return_door(*sm, door, req.start) ||
                         (rift_forest_exit && door.type == baked::ObjType::GotoMap && door.a == 544) ||
                         (tower_escape && door.type == baked::ObjType::Warp && door.a == 599 &&
                          door.layer == req.start.layer && door.contains(req.start.x, req.start.y))) &&
                        planning_object_active(*sm, door);
-            })) {
+            }))) {
             const auto step = return_door_step(req, req.start);
             if (!step) {
                 invalidate_active();
@@ -4263,6 +4298,12 @@ bool walk_edge(void* map_handle, void* player, const Cell& from, const Cell& to,
         // that does not mean entering the town, even when it has a ground exit.
         // Use the planner's airborne goal policy until the native landing.
         req.goals_open = false;
+    }
+    if (game::is(game::Id::FF5) && sm->first_map_id == ff5_merged_world::map &&
+        (req.transportation_id == ff5_boko_lap::mount || req.vehicle_type == 3 || req.vehicle_type == 8) &&
+        vehicle_action == route_progress::VehicleAction::None && ff5_merged_world::static_foot_contact(to.x,to.y)) {
+        req.goals_open = false;
+        req.terminal_goal = true;
     }
     // Reuse the native movement collision query for this single edge. The game
     // owns moving NPCs, gates and directional collisions; never scan a map here.
@@ -5947,7 +5988,11 @@ BrowsePlanned plan_browse_snapshot(RouteSnapshot& snapshot) {
     // The selected step-on event is a usable destination. Do not count its own
     // final cell as an intervening event a second time after find() excluded it.
     std::vector<Cell> selected;
-    if (!selected_trap && (snapshot.kind == TargetKind::Infer || snapshot.kind == TargetKind::AirshipTransition) && snapshot.goal.map_id == snapshot.map_id &&
+    if (game::is(game::Id::FF5) && snapshot.vehicle.id == ff5_boko_lap::mount &&
+        snapshot.goal.map_id == snapshot.map_id &&
+        ff5_boko_lap::checkpoint(snapshot.map_id,snapshot.goal.entity_id,snapshot.goal.cell))
+        selected.push_back(snapshot.goal.cell);
+    else if (!selected_trap && (snapshot.kind == TargetKind::Infer || snapshot.kind == TargetKind::AirshipTransition) && snapshot.goal.map_id == snapshot.map_id &&
         std::any_of(baked::grids(*snapshot.submap).objects.begin(), baked::grids(*snapshot.submap).objects.end(),
             [&](const auto& object) { return baked_route::step_event(object) && !baked::is_trap(object) && object.contains(snapshot.goal.cell.x,snapshot.goal.cell.y); }))
         selected = goals_for(*snapshot.submap,snapshot.goal.cell,snapshot.kind).cells;
@@ -6642,6 +6687,18 @@ std::vector<int> exit_distances(ExitSnapshot& capture, const std::vector<ExitTar
             continue;
         }
         const auto ship_goal=ship_goal_at(*sm,at);
+        if (target.destination == ff5_merged_world::phantom_village && observed_village_exit(*sm,at)) {
+            auto ground = foot;
+            ground.transportation_id = 0;
+            ground.goals = goals_for(*sm,at,TargetKind::Transition).cells;
+            ground.allow_trap_goal = true;
+            result[i] = baked_route::transition_distance(ground,req.vehicle_group > 0 ? landed : reach);
+            if (result[i] < 0 && req.vehicle_group == 0 && capture.with_vehicles) {
+                prepare_parked();
+                result[i] = baked_route::transition_distance(ground,parked);
+            }
+            continue;
+        }
         for (const auto& object : g.objects) {
             if ((object.type != baked::ObjType::GotoMap&&!baked::world_exit(object)) || object.a != target.destination || !object.contains(at.x,at.y)) continue;
             if (!snapshot.state.active(*sm,object)) continue;
