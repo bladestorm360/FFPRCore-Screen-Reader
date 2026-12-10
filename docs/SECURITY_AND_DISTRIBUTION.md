@@ -1,5 +1,24 @@
 # Build and distribution security
 
+## December 10 FFV Pyramid treasure routes
+
+Source `42df47d97496f6e7bcdd3472b51bd63d92a5bebf` produced DLL SHA-256
+`26fe365502904988bcead667624f265c452cf7848abe034608ec66c76a062454`.
+The focused production build verified 79 resources. The Pyramid replay
+passed 111 assertions, including approaches from the partly solved 6F
+platform and both logged 7F positions. The route worker, both FFV
+Storyline replays and the six-game localized NPC checks passed. The
+isolated smoke test resolved all 47 exports.
+
+Defender definitions `1.465.23.0` found no threats across the 22 exact
+staged files, and their hashes were unchanged after scanning. The
+exclusion query returned access denied and no signing certificates were
+available. The canonical installer updated FFV at 03:43 Pacific time.
+All 22 installed files matched their staged hashes and all 27 protected
+states matched their pre-install values. Prism passed its read-only
+check. Build, scan and deployment receipts are under
+`build_check/ffv-pyramid-treasure-20261210`.
+
 ## December 10 FFV rescue, Library roof and NPC labels
 
 Source `9bb0ba3` produced a verified local payload with DLL SHA-256
@@ -14,8 +33,9 @@ resolved all 47 exports.
 Defender definitions `1.465.23.0` reported zero threats across the 22
 exact staged files. All hashes matched after scanning. The exclusion
 query returned access denied and no signing certificates were available.
-The verified update is staged pending FFV process exit. Receipts are
-under `build_check/ffv-rescue-roof-20261210`.
+The verified Pyramid build above superseded this staged package and
+included the same rescue, roof and label fixes. Receipts are under
+`build_check/ffv-rescue-roof-20261210`.
 
 ## December 10 puzzle Autowalk and FFV Castle Exdeath
 

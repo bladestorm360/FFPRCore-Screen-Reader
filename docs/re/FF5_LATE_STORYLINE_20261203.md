@@ -98,8 +98,9 @@ and the return from Ghido's scene on 2F. The scripted exit on 272 checks
 the merge receipt and transfers to map 19, PointIn 18. The world route
 from that arrival reaches the Guardian Tree entrance. The 190-leg
 merged-world replay passed with zero unresolved contacts and zero
-owner-only calls. The verified package awaits FFV process exit.
-[Exact payload record](../SECURITY_AND_DISTRIBUTION.md#december-10-ffv-rescue-library-roof-and-npc-labels).
+owner-only calls. The verified Pyramid package also included these fixes
+and was installed in FFV on December 10.
+[Exact payload record](../SECURITY_AND_DISTRIBUTION.md#december-10-ffv-pyramid-treasure-routes).
 
 - Tycoon's welcome and overnight scenes gate separate contacts. Faris's
   rescue uses the live rope scene followed by the native escape warp. The
