@@ -14,6 +14,7 @@
 #include <queue>
 #include <tuple>
 #include "baked_nav.h"
+#include "ff5_istory_b5.h"
 #include "storyline.h"
 #include "current_directions.h"
 #include "airship_transitions.h"
@@ -1271,7 +1272,7 @@ bool mounted_foot_target(const baked_route::Request& req, const Cell& target, Ta
     if(!req.submap||!req.submap->world||req.vehicle_group<=0)return false;
     // The Death Valley entrance runs its dismount continuation after Boko
     // steps onto the trigger. The ordinary town-entry rule would land first.
-    if (kind == TargetKind::Transition && baked_route::boko_valley_entry(req, target)) return false;
+    if (kind == TargetKind::Transition && baked_route::boko_scripted_entry(req, target)) return false;
     if(kind==TargetKind::GroundSpot)return true;
     // After the meteorite briefing, World 1 Event138 transfers the party only
     // on foot. A flight to its coordinates cannot complete the destination.
@@ -3434,6 +3435,15 @@ static bool ordinary_chest_goal(const baked::Grids& grid, const Cell& target, in
     });
 }
 
+std::optional<bool> istory_b5_opened(const baked::Submap& map, const map_state::Resolver& state,
+                                     const ff5_istory_b5::Chest& chest)
+{
+    for (const auto& object : baked::grids(map).objects)
+        if (object.type == baked::ObjType::TreasureBox && object.entity_id() == chest.reward_actor)
+            return state.treasure_opened(map,object);
+    return {};
+}
+
 bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetKind kind, bool with_vehicles, PathInfo& out)
 {
     const baked::Submap* sm = current_submap(map_handle);
@@ -3455,6 +3465,16 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
         const Cell target = cell_of(*sm, to, 1);
         auto goals = goals_for(*sm, target, kind);
         const auto& destination = g_route_snapshot->goal;
+        const auto* istory_chest = kind == TargetKind::Interact && destination.map_id == planning_map_id() ?
+            ff5_istory_b5::chest(baked::game_number(),destination.map_id,destination.entity_id,destination.raw_name) : nullptr;
+        if (istory_chest && target == istory_chest->cell) {
+            // The scripts only award the treasure while the party faces
+            // north. Facing another way raises the spikes and deals damage.
+            const Cell south{target.layer,target.x,target.y+1};
+            goals.faced = {target};
+            goals.cells = {south};
+            goals.face = true;
+        }
         const bool boko_checkpoint = game::is(game::Id::FF5) && kind == TargetKind::Infer &&
             destination.map_id == planning_map_id() && target == destination.cell &&
             ff5_boko_lap::checkpoint(destination.map_id,destination.entity_id,destination.cell);
@@ -3561,7 +3581,7 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
         }
         if(action_pad)req.goals_open=false;
         if (req.vehicle_group > 0) req.goals_open = baked_route::native_ground_entry(req.vehicle_type);
-        if (kind == TargetKind::Transition && baked_route::boko_valley_entry(req, target)) req.terminal_goal = true;
+        if (kind == TargetKind::Transition && baked_route::boko_scripted_entry(req, target)) req.terminal_goal = true;
         if(req.vehicle_type==kTransportSubmarine&&std::any_of(g.objects.begin(),g.objects.end(),[&](const auto& object){
             return baked::submarine_entry(object)&&object.contains(target.x,target.y);
         }))req.goals_open=true;
@@ -4483,6 +4503,25 @@ std::vector<RemoteObject> connected_objects_snapshot(int map_id, map_state::Reso
             const baked::Grids& g = baked::grids(*f.submap);
             for (const baked::Object& original : g.objects) {
                 if (cancelled && cancelled()) return std::vector<RemoteObject>{};
+                if (f.map_id == ff5_istory_b5::map && baked::game_number() == 5 &&
+                    original.type == baked::ObjType::Entity) {
+                    const auto raw = baked::object_identifier(original);
+                    if (const auto* chest = ff5_istory_b5::chest(baked::game_number(),f.map_id,original.entity_id(),raw)) {
+                        const auto opened = istory_b5_opened(*f.submap,state,*chest);
+                        if ((original.entity_id() == chest->opened_actor) == opened.value_or(false)) {
+                            RemoteObject row;
+                            row.map_id = f.map_id;
+                            row.entity_id = original.entity_id();
+                            row.cell = chest->cell;
+                            row.type = baked::ObjType::TreasureBox;
+                            row.raw_name = raw;
+                            row.content_id = chest->content;
+                            row.opened = opened;
+                            out.push_back(std::move(row));
+                        }
+                        continue;
+                    }
+                }
                 if (!state.active(*f.submap, original)||state.consumed(*f.submap,original)) continue;
                 const auto o=state.effective(*f.submap,original);
                 if (o.tx>=g.width || o.ty>=g.height || o.tx+o.tw<=0 || o.ty+o.th<=0) continue;
@@ -4757,13 +4796,21 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
         }
         // A chest approach must reach a cell that can face the chest. Keep
         // the separate rules for animated pickups and other native actions.
-        if (surgate_barrel ||
+        const auto* istory_chest = kind == TargetKind::Interact ?
+            ff5_istory_b5::chest(baked::game_number(),goal.map_id,goal.entity_id,goal.raw_name) : nullptr;
+        if (istory_chest && goal.cell == istory_chest->cell)
+            goal.cells = {{goal.cell.layer,goal.cell.x,goal.cell.y+1}};
+        if (surgate_barrel || istory_chest ||
             (kind == TargetKind::Interact && ordinary_chest_goal(baked::grids(*there), goal.cell, goal.entity_id)))
             goal.examine=true;
         std::vector<Cell> remote_npc_cells;
         if (goal.entity_id >= 0 && goal.transportation_id<=0) {
             auto state = planning_state();
             bool active = false,matched=false,all_consumed=true, npc_identity=false;
+            if (istory_chest && goal.cell == istory_chest->cell) {
+                const auto opened = istory_b5_opened(*there,state,*istory_chest);
+                active = (goal.entity_id == istory_chest->opened_actor) == opened.value_or(false);
+            }
             const bool boko_checkpoint=game::is(game::Id::FF5) &&
                 ff5_boko_lap::checkpoint(goal.map_id,goal.entity_id,goal.cell);
             for (const auto& object : baked::grids(*there).objects)
@@ -5426,6 +5473,47 @@ void annotate_selected_interaction(const RouteSnapshot& snapshot, PathInfo& path
 
 #include "forest_chest_routes.inl"
 
+void prepare_istory_spike_chest(RouteSnapshot& snapshot, PathInfo& path)
+{
+    using namespace ff5_istory_b5;
+    if (path.success || !game::is(game::Id::FF5) || snapshot.kind != TargetKind::Interact ||
+        snapshot.goal.map_id != map || snapshot.goal.entity_id != axe || snapshot.goal.cell != Cell{1,8,23} ||
+        snapshot.state.scenario_value(drop_flag) != 0) return;
+    const auto selected = snapshot.goal;
+
+    const auto* room = baked::submap_by_map_id(map);
+    if (!room) return;
+    const auto& objects = baked::grids(*room).objects;
+    const auto control = std::find_if(objects.begin(),objects.end(),[](const auto& object) {
+        return object.type == baked::ObjType::Entity && object.entity_id() == spike_switch &&
+            baked::object_identifier(object) == L"sc_e_0320";
+    });
+    if (control == objects.end() || !snapshot.state.active(*room,*control)) return;
+    MapGoal switch_goal{map,{control->layer,control->tx,control->ty},true,{},0,
+                        spike_switch,baked::object_identifier(*control)};
+    snapshot.goal = switch_goal;
+    PathInfo approach;
+    route_to_goal(nullptr,nullptr,switch_goal,TargetKind::Interact,{},approach);
+    snapshot.goal = selected;
+    path.reason = T(L"Spikes block the chest");
+    if (!approach.success || approach.required_trap || approach.event_on_route ||
+        approach.walk_phases.empty()) return;
+    if (approach.next_map_id) {
+        snapshot.pending.goal = selected;
+    } else {
+        auto& end = approach.walk_phases.back();
+        end.action_after = T(L"Examine the switch");
+        end.manual_after = true;
+        fill_result(*snapshot.submap,approach.walk_phases,approach);
+        remember_destination(selected,snapshot.kind,snapshot.name);
+    }
+    approach.reason = path.reason;
+    approach.event_on_route = true;
+    set_active(snapshot.map_id,selected.cell,map,approach.walk_phases,approach.next_map_id);
+    snapshot.active.key_approach = true;
+    path = std::move(approach);
+}
+
 void prepare_exdeath_floor_chest(RouteSnapshot& snapshot, PathInfo& path)
 {
     using namespace exdeath_floor;
@@ -5628,6 +5716,8 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
         result.path.reason = T(L"Destination is no longer available");
     } else if (snapshot.map_id == 160 && magnetic_cavern_target(snapshot.goal, snapshot.kind)) {
         prepare_magnetic_cavern_prefix(snapshot, result.path);
+    } else if (istory_lamp_entrance_goal(snapshot.goal,snapshot.kind)) {
+        prepare_istory_lamp(snapshot,result.path);
     } else if (snapshot.map_id != 1 && jachol_return::prepare(snapshot, result.path)) {
         // A cave escape has a short, source-qualified route to its next action.
     } else if(vehicle_missing)result.path.reason=T(L"Destination is no longer available");
@@ -5665,6 +5755,9 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
         phase.manual_after = true;
         fill_result(*snapshot.submap, snapshot.active.phases, result.path);
     }
+    if (!istory_lamp_entrance_goal(snapshot.goal,snapshot.kind))
+        prepare_istory_lamp(snapshot,result.path);
+    prepare_istory_spike_chest(snapshot,result.path);
     prepare_exdeath_floor_chest(snapshot,result.path);
     prepare_manual_key_prefix(snapshot,result.path);
     prepare_troia_passage_prefix(snapshot,result.path);

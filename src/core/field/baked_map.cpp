@@ -280,10 +280,6 @@ const Grids& grids(const Submap& s)
                 o.d = r.d;
                 o.name = r.name;
                 o.group = r.group;
-                // This merged-world script enters the Rift, never Istory B6.
-                // Keep its native Event record and drop the derived false arc.
-                if (g_header->game == 5 && s.first_map_id == 19 && o.type == ObjType::Warp &&
-                    o.entity_id() == 765 && o.tx == 54 && o.ty == 42 && o.a == 484) continue;
                 if(o.type!=ObjType::CurrentArea)g->objects_by_entity[o.entity_id()].push_back(g->objects.size());
                 if(world_exit(o))g->world_exits[o.entity_id()].push_back(g->objects.size());
                 if(o.type==ObjType::TransitionHelper)g->transition_helpers[o.entity_id()].push_back(g->objects.size());

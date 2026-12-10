@@ -2234,5 +2234,31 @@
     "ordinary_travel": true,
     "automatic_current": true,
     "evidence": "Stepping into the inner pond current carries the player to the ground layer of the outer moat. docs/MAP_LABELS.md#castle-bal-moat-treasure"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 22,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_1",
+    "continuation_sha256": "d680732db86914a13031781b44ca3a9c07c8f97db64de427f5e62150e2e19622",
+    "same_map": true,
+    "arrival_cell": [6, 21, 1],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "The west waterfall carries the player one square south beside the northwest B1 chest. docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 44,
+    "destination_map": 476,
+    "original_point": 0,
+    "continuation": "sc_e_0316_3",
+    "continuation_sha256": "4beb860baa0709f142cddd50c592b1aed7fe539fd6454e8d36a7d0ab32cbb6dd",
+    "same_map": true,
+    "arrival_cell": [7, 18, 1],
+    "ordinary_travel": true,
+    "automatic_current": true,
+    "evidence": "This northwest waterfall moves the controlled player three squares south on the approach to the B1 chest. docs/re/FF5_ISTORY_FALLS_20261105.md"
   }
 ]

@@ -22256,6 +22256,20 @@
     "pt": "Mínimo lê a rota e as instruções atuais. Detalhado também anuncia a ativação do guia e os números das etapas.",
     "th": "โหมดน้อยที่สุดอ่านเส้นทางและวิธีแก้ปริศนาปัจจุบัน โหมดละเอียดแจ้งการเริ่มคำแนะนำและหมายเลขขั้นตอนด้วย"
   },
+  "Spikes block the chest": {
+    "en": "Spikes block the chest",
+    "ja": "トゲで宝箱に近づけない",
+    "fr": "Des pointes bloquent l'accès au coffre",
+    "de": "Stacheln versperren den Weg zur Truhe",
+    "es": "Los pinchos bloquean el acceso al cofre",
+    "it": "Gli spuntoni bloccano l'accesso al forziere",
+    "ko": "가시가 보물 상자로 가는 길을 막고 있습니다",
+    "zh_cn": "尖刺挡住了通往宝箱的路",
+    "zh_tw": "尖刺擋住了通往寶箱的路",
+    "ru": "Шипы преграждают путь к сундуку",
+    "th": "หนามขวางทางไปหีบสมบัติ",
+    "pt": "Espinhos bloqueiam o acesso ao baú"
+  },
   "Trap required": {
     "en": "Trap required",
     "ja": "罠通過が必要",

@@ -28,6 +28,7 @@
 #include "object_cache.h"
 #include "scene_events.h"
 #include "storyline.h"
+#include "ff5_istory_b5.h"
 #include "map_state.h"
 #include "../core.h"
 #include "../frame.h"
@@ -325,9 +326,10 @@ void format_current_entity(std::function<void(std::wstring)> publish)
     baked_nav::MapGoal goal;
     goal.map_id = e->remote()?e->remote_map_id:map_id;
     goal.entity_id = e->entity_id;
-    if(e->kind==Kind::TreasureChest)goal.object_type=static_cast<int>(baked::ObjType::TreasureBox);
     if(e->kind==Kind::Vehicle)goal.transportation_id=e->transportation_id;
     if (e->raw_name_known) goal.raw_name = e->audio_hint;
+    if(e->kind==Kind::TreasureChest)goal.object_type=ff5_istory_b5::destination_type(
+        static_cast<int>(game::current()),goal.map_id,goal.entity_id,goal.raw_name);
     if(e->remote())goal.cell={e->cell_layer,e->cell_x,e->cell_y};
     else if (!baked_nav::cell_at(ctx.map_handle, position, goal.cell)) {
         publish(e->format_description({}, false, T(L"Navigation map data unavailable")) + ordinal); return;
@@ -399,9 +401,10 @@ void announce_ready_entity(bool walking, double requested_at, bool automatic = f
             }
         }
         walk_goal.entity_id=e->entity_id;
-        if(e->kind==Kind::TreasureChest)walk_goal.object_type=int(baked::ObjType::TreasureBox);
         if(e->kind==Kind::Vehicle)walk_goal.transportation_id=e->transportation_id;
         if(e->raw_name_known&&e->audio_hint.size()<256)walk_goal.raw_name=e->audio_hint;
+        if(e->kind==Kind::TreasureChest)walk_goal.object_type=ff5_istory_b5::destination_type(
+            static_cast<int>(game::current()),walk_goal.map_id,walk_goal.entity_id,walk_goal.raw_name);
         const auto floor=e->remote()?e->floor_name:current_map_name();
         name=e->display_name()+(floor.empty()?std::wstring():L" ("+floor+L")");
     }

@@ -194,8 +194,12 @@ int main()
         check(replay({19,5,{1,210,209}},exit_at(29,{1,57,65}),150,1,"Seabed cave from Black Chocobo",{},
                      parked_airship),
               "the actual seabed entrance is selectable from the bird with the upgraded airship nearby");
-        check(exit_at(19,{1,54,42}).entity_id<0,
-              "the merged-world Rift scene is not an exit to Istory B6");
+        const auto upper = exit_at(19,{1,54,42});
+        auto foot_at_falls = snapshot({19,1,{1,55,42}},150);
+        foot_at_falls.goal = upper;
+        foot_at_falls.kind = TargetKind::Transition;
+        check(upper.entity_id==765&&!plan_snapshot(foot_at_falls).path.success,
+              "the native upper Istory entrance stays listed but cannot be entered on foot");
         check(replay(merged_seabed,exit_at(19,{1,23,114}),150,1,"merged seabed to Moore"),"merged submarine surfaces as the sailing craft");
         auto foot=snapshot({12,1,{1,34,116}},118);
         foot.goal=exit_at(18,{1,112,101}); foot.kind=TargetKind::Transition;

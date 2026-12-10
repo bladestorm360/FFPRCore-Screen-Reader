@@ -15,6 +15,7 @@
 #include "entity_translator.h"
 #include "npc_names.h"
 #include "entity_filter.h"
+#include "ff5_istory_b5.h"
 #include "save_points.h"
 #include "party_entities.h"
 #include "capture_budget.h"
@@ -379,6 +380,24 @@ Detection goto_map_detector(Context& c)
 /// TreasureChestDetector (60): FieldTresureBox (the game's spelling), then names.
 Detection treasure_detector(Context& c)
 {
+    if (game::is(game::Id::FF5) && current_map_id_or_user_data() == ff5_istory_b5::map &&
+        c.property() && r::fPropEntityId.get() >= 0) {
+        const int actor = ref::rd<int32_t>(c.property(),r::fPropEntityId);
+        if (r::kPropertyTresureBox.is(c.property()) && (actor == 3 || actor == 4)) return skip();
+        if (c.object_type() == int(baked::ObjType::Entity)) {
+            const auto raw = ref::rd_str(c.property(),r::fPropName);
+            if (const auto* chest = ff5_istory_b5::chest(5,ff5_istory_b5::map,actor,raw)) {
+                baked_route::Cell cell;
+                if (!baked_nav::cell_at(field::map_handle(),c.position,cell) ||
+                    cell.x != chest->cell.x || cell.y != chest->cell.y) return skip();
+                auto name = ui::prefs::spoil_treasure_chest_contents_enabled() ?
+                    resolve_item_name(chest->content) : std::wstring{};
+                auto entity = make(Kind::TreasureChest,c,name.empty() ? T(L"Treasure Chest") : name);
+                entity->opened = actor == chest->opened_actor;
+                return detected(std::move(entity));
+            }
+        }
+    }
     bool hit = r::kFieldTresureBox.is(c.fe);
     if (!hit) {
         const std::wstring& lower = c.go_lower;
@@ -1095,8 +1114,9 @@ bool remembered_chest(baked_nav::MapGoal& goal, std::wstring& name)
     goal.map_id = g_sel_map;
     goal.cell = {g_sel_layer, g_sel_cx, g_sel_cy};
     goal.entity_id = g_sel_entity_id;
-    goal.object_type = int(baked::ObjType::TreasureBox);
     if (g_sel->raw_name_known && g_sel->audio_hint.size() < 256) goal.raw_name = g_sel->audio_hint;
+    goal.object_type = ff5_istory_b5::destination_type(static_cast<int>(game::current()),goal.map_id,
+                                                      goal.entity_id,goal.raw_name);
     name = g_sel_name;
     return true;
 }

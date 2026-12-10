@@ -14,9 +14,12 @@ Black Chocobo also failed to reach the actual seabed exit at `631280.187`.
 The earlier Storyline replay approached Istory from the submerged Trench
 route. It missed the player's direct selection from the surface. The old
 surface route attempted a landing and walk to the destination.
-The nearby listing for Istory Falls B6 had been derived from a different
-event. Its native script transfers to the Rift. The map reader discards
-only that false B6 arc.
+The nearby listing for Istory Falls B6 comes from a separate native
+entrance. Its developer name refers to the Rift, but actor 765 actually
+uses script 1228 and transfers Boko to B6 Point 2. The initial December
+10 install hid that exit based on the developer name. The follow-up
+restores the real Boko entrance. The Seabed Cave still leads to the
+dungeon entrance on foot.
 
 The decoded native route starts with a legal dive near the underwater
 entrance at (57,65). It enters the cave at map 620, proceeds into map 475,
@@ -54,6 +57,53 @@ matched. All 27 protected file states and seven saves matched before and
 after installation. The installed DLL SHA-256 is
 `2a14a0147c58ede41b32c8dc1354cc74be6c20bf5b56df1d2ee3a6e143e4c183`.
 Install evidence is in `build_check/ff5-pirates-route-20261210/istory-install`.
+
+## December 10 B5 chests, B1 waterfall and Magic Lamp
+
+The owner log shows the B5 axe chest reported as Story gated at
+`637497.500`, with the other two chests reported as missing navigation
+data at `637499.484` and `637500.890`. Their scripted copies appeared
+under Objects at `637573.703` and `637574.218`. Treasure records 3 and 4
+are off-map. Scripts `sc_e_0457` and `sc_e_0453` award those rewards
+through the actual chest actors. Stand south and face north for both
+interactions. The other facings cause damage and can raise the spikes.
+The ordinary axe chest's spikes block the safe stance when extended.
+The B5 switch opens a safe approach beside the chest and also enables
+the two drops to B6. Handle the drops as native one-way transfers.
+
+The missing B1 chest in the log is actor 18 at (7,21), reported
+unopened and unreachable at `637726.687`. The other two B1 chest rows
+were opened. The northwest waterfall contacts provide its approach
+before the fourth tablet. The two added graph arcs are on map 476 and
+preserve the native ground layer.
+
+The Lamp is a separate interaction from the tablet on map 484. The
+B5 log reports the Lamp unreachable at `637577.296`. Boko crosses the
+river west of Regole to the upper Falls entrance. Source authority is
+the transport restriction 9 on world actor 765 and native
+`sc_10040_to_30521_9` transferring to map 484, Point 2 (12,5).
+The Lamp interaction is at (12,7). The usual dungeon drop arrives at
+Point 1 (12,36), across a separate part of the room. Directions from the
+lower dungeon explain that the upper entrance requires Boko.
+
+The production check passed 87 assertions over 107 route legs. It
+followed the B1 chest to its actual interaction from both B1 and B5,
+checked all eight B5 switch layouts and the remote treasure listing,
+and rode Boko from west of Regole to the Lamp ledge. The scanner check,
+55 submarine replays, and both later FFV Storyline replays also passed.
+The map-data comparison found only two added waterfall arcs and their
+landing points. The original objects, terrain, and transportation layers
+matched across all 655 submaps.
+
+The December 10 follow-up was installed in FFV after the
+47-export proxy smoke test and Defender scan of 22 exact payload files.
+The installed hashes matched the scan, and all 27 protected file states
+and seven saves matched before and after installation. The installed
+DLL SHA-256 is
+`36ebcad7d0cc5d0bfe707b66c29fa8b7eada2b8a5a96ba053d79496df6fc91b1`.
+The installation receipt is in
+`build_check/ff5-pirates-route-20261210/istory-b5-install/ff5-install.json`.
+Gameplay confirmation remains open.
 
 The main route remains ordinary navigation. The lower spike room has three
 independent controls. The third alone opens the two drops to the final cavern.

@@ -331,7 +331,7 @@ unity::Vec3 Entity::position() const
 /// TreasureChestEntity.IsOpened: read live from the game entity.
 bool Entity::is_opened() const
 {
-    if (live_entity(game)) return treasure_opened(game);
+    if (live_entity(game) && r::kFieldTresureBox.is(game)) return treasure_opened(game);
     return opened;
 }
 

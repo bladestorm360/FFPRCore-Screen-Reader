@@ -995,16 +995,16 @@ constexpr int kAcceptBitOfSide[4] = {1, 2, 4, 8};   // north, east, south, west
 
 } // namespace
 
-bool boko_valley_entry(const Request& r, const Cell& target) {
-    // The merged world's valley script allows Boko to enter while mounted.
-    // The native continuation takes him off the transportation layer.
+bool boko_scripted_entry(const Request& r, const Cell& target) {
+    // The Death Valley and upper Istory Falls scripts accept Boko.
+    // The native continuations own the arrival and dismount.
     return r.submap && r.submap->first_map_id == 19 && baked::game_number() == 5 && r.transportation_id == 9 &&
-           target.x == 121 && target.y == 88;
+           ((target.x == 121 && target.y == 88) || (target.x == 54 && target.y == 42));
 }
 
 bool transition_enterable(const Request& r, const baked::Grids& g, int x, int y) {
     if(!(r.submap && r.submap->world))return true;
-    if(r.vehicle_group<=0 || native_ground_entry(r.vehicle_type) || boko_valley_entry(r, {1,x,y}))
+    if(r.vehicle_group<=0 || native_ground_entry(r.vehicle_type) || boko_scripted_entry(r, {1,x,y}))
         return world_enterable(r,g,x,y);
     if(r.vehicle_type==6&&open(r,g,{1,x,y}))
         for(const auto& object:g.objects)
