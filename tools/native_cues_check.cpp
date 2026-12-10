@@ -15,6 +15,7 @@ int wrong_owner=0,native_calls=0,map_id=0;
 std::map<int,Node*> vehicle_models;int model_count_override=-1,model_lookups=0;
 std::vector<std::function<void()>> jobs;
 json::Value labels,names,visuals;
+std::array<std::optional<int>,2> shrine_switches;
 List enemies;
 void* status_plug(const void*){return &enemies;}
 void* status_enemies(void*,const void*){return &enemies;}
@@ -90,6 +91,14 @@ bool renderer_visible(void* p){fixture::native();return container_visible(p)&&st
 namespace fixture {int renderer_count=1;void* vehicle=nullptr;int vehicle_id=0;}
 namespace unity {std::vector<void*> components_in_children(void* p,ref::Class&,bool){fixture::native();return std::vector<void*>(fixture::renderer_count,p);}void* get_component_in_children(void* p,ref::Class&,bool){fixture::native();return displayed::field(p,"shader");}}
 namespace ffpr::system {bool is_field_navigation_ready(){return fixture::ready;}}
+namespace field::map_state {
+std::optional<int> ready_scenario_flag(int index)
+{
+    fixture::native();
+    if (!fixture::ready || index < 167 || index > 168) return {};
+    return fixture::shrine_switches[index-167];
+}
+}
 namespace ffpr::dialogue {
 std::wstring drawn_field_actor_art(void* p,std::wstring_view){
     return displayed::world_visible(p)?L"mo_ff5_n119_c00":L"";
@@ -278,6 +287,32 @@ int main(){
     interaction::d_hide(&icon,nullptr);flush();expect(spoken.empty(),"leaving interaction range cancels parked cue");
     play_near_hook();flush();expect(spoken.size()==1&&spoken[0].find(L"Iron gate")!=std::wstring::npos,"reappearing marker uses real Iron gate label");
     play_front_hook();flush();expect(spoken.size()==1,"Near to Front with same visible occurrence does not reannounce");
+    fixture::game=game::Id::FF5;fixture::map_id=430;fixture::load(5);
+    raw=L"sc_e_0305:上下に操作する";
+    integer(property,"<ObjectType>k__BackingField",int(field::baked::ObjType::Entity));
+    integer(property,"<ActionId>k__BackingField",2);
+    integer(property,"<ScriptId>k__BackingField",2115);
+    integer(property,"<EntityId>k__BackingField",14);
+    shrine_switches={0,1};
+    spoken.clear();reenter();flush();
+    expect(spoken==std::vector<std::wstring>{L"Interact: Left switch, Up"} &&
+           field::safe_event_label(&object,L"Interactive Object")==L"Left switch, Up",
+           "the left shrine lever reports its live up position in both readers");
+    integer(property,"<EntityId>k__BackingField",1);
+    integer(property,"<ScriptId>k__BackingField",2304);
+    spoilers=true;spoken.clear();reenter();flush();
+    expect(spoken==std::vector<std::wstring>{L"Interact: Right switch, Down"},
+           "the right shrine lever reads the other flag even with spoilers enabled");
+    shrine_switches[1]=0;
+    expect(field::safe_event_label(&object,L"Interactive Object")==L"Right switch, Up",
+           "a new pathfinder scan reads the resulting lever position");
+    shrine_switches[1].reset();
+    expect(field::safe_event_label(&object,L"Interactive Object")==L"Right switch",
+           "unavailable native flag data leaves the named control without a guessed position");
+    fixture::map_id=0;spoilers=false;
+    integer(property,"<ObjectType>k__BackingField",0);
+    integer(property,"<ActionId>k__BackingField",0);
+    integer(property,"<ScriptId>k__BackingField",0);
     spoken.clear();object.kind="NPC";object.words=L"ev_e_0013: Jun";
     reenter();flush();
     expect(spoken==std::vector<std::wstring>({L"Interact: Jun"}),"native NPC interaction cue omits developer script prefix and ordinal");

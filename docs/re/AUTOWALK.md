@@ -1,5 +1,14 @@
 # Shared autowalk and simultaneous navigation, 2026-10-11
 
+## December 10 vehicle readiness during Autowalk
+
+The vehicle readiness reader observes the native landing guide in all
+six games. While Autowalk drives the current leg, it records availability
+changes silently, including landing, diving, surfacing and the FFIV
+hovercraft actions. A new availability change during manual travel is
+spoken even with Autowalk enabled. The native action choices and the
+selected route's directions keep their regular speech.
+
 ## December 10 FFV long airship trips
 
 The merged-world log records a 199-step route from Tule's vicinity
@@ -53,6 +62,7 @@ browse, village, exit, narration and native Autowalk checks passed.
 The smoke host loaded the 79-resource DLL and resolved all 47 exports.
 Defender reported no detections for the exact 22-file payload. Windows
 denied the exclusion query, and there was no local signing certificate.
+The combined update was installed and verified in FFV at 09:20 Pacific.
 The verified DLL SHA-256 is
 `dc29c87efa2e32ee6581d4a2b5d9b785442e998ab865bf20035a7db81f15a975`.
 The payload manifest and scan receipt are in

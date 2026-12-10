@@ -1,5 +1,6 @@
 #include "event_labels.h"
 #include "field_internal.h"
+#include "map_state.h"
 #include "../modtext.h"
 #include <algorithm>
 #include <iterator>
@@ -93,10 +94,25 @@ std::wstring scene_interaction_label(void* entity)
     return T(L"Scene trigger");
 }
 
+std::wstring island_shrine_switch_label(void* entity)
+{
+    if (!game::is(game::Id::FF5) || current_map_id_or_user_data() != 430) return {};
+    const auto* label = event_label(entity);
+    if (!label || (label->s != L"Left switch" && label->s != L"Right switch")) return {};
+    // The same flags select the vent destination and the visible lever pose.
+    // Each manual switch writes only its own flag. Read it on the field owner.
+    const int flag = label->s == L"Left switch" ? 167 : 168;
+    auto name = label_text(label->s);
+    const auto down = map_state::ready_scenario_flag(flag);
+    if (down) return TF(L"{0}, {1}", {name, T(*down ? L"Down" : L"Up")});
+    return name;
+}
+
 std::wstring safe_event_label(void* entity, const std::wstring& type)
 {
     if (type == L"ToLayer") return T(L"Layer transition");
     if (type == L"Warp Tile") return T(L"Warp Tile");
+    if (auto name = island_shrine_switch_label(entity); !name.empty()) return name;
     if (const auto* label = event_label(entity)) return label_text(label->s);
     return event_fallback(type);
 }

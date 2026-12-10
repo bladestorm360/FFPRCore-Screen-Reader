@@ -54,6 +54,11 @@ int main(int argc, char** argv)
     }
     field::prepare_entity_translations();
     if (game == "ff5") {
+        json::Value common;
+        if (!json::parse(read_file("data/common/mod_text.json"), common)) return 1;
+        const auto* bird_names = common.get(L"Black Chocobo");
+        if (!bird_names) return 1;
+        constexpr auto bird = L"sc_e_0277:チョコボに乗る";
         constexpr auto raw = L"sc_e_0198:『たいりょくのうた』入手";
         const auto* entry = fixture::dictionary.get(std::wstring(L"@actor/125/14/") + raw);
         const std::array actor_roles{
@@ -88,6 +93,13 @@ int main(int argc, char** argv)
         };
         for (const auto* locale : {L"en", L"ja", L"fr", L"it", L"de", L"es", L"ko", L"zht", L"zhc", L"ru", L"th", L"pt"}) {
             fixture::language = locale;
+            const auto* bird_name = bird_names->get(locale);
+            const auto contact = field::npc_display_label(field::translate_entity_name_for_actor(bird, 177, 80));
+            const auto listed = field::npc_display_label_snapshot(field::translate_entity_name_snapshot(bird, 177, 80));
+            if (!bird_name || bird_name->s.empty() || contact.base != bird_name->s || listed.base != contact.base) {
+                std::puts("FAIL Phantom Village Black Chocobo interaction and pathfinder label");
+                return 1;
+            }
             const auto* expected = entry ? entry->get(locale) : nullptr;
             const auto live = field::npc_display_label(field::translate_entity_name_for_actor(raw, 125, 14));
             const auto remote = field::npc_display_label_snapshot(field::translate_entity_name_snapshot(raw, 125, 14));

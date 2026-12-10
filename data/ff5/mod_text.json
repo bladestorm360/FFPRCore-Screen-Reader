@@ -7181,6 +7181,48 @@
     "pt": "Todos os pontos de controle foram registrados. Volte ao homem de turbante azul no andar de baixo do pub da Vila Fantasma.",
     "th": "บันทึกครบทุกจุดตรวจแล้ว กลับไปหาชายสวมผ้าโพกหัวสีฟ้าที่ชั้นล่างของผับในหมู่บ้านมายา"
   },
+  "Left switch": {
+    "en": "Left switch",
+    "ja": "左のスイッチ",
+    "fr": "Levier gauche",
+    "it": "Leva sinistra",
+    "de": "Linker Schalter",
+    "es": "Palanca izquierda",
+    "ko": "왼쪽 스위치",
+    "zht": "左側開關",
+    "zhc": "左侧开关",
+    "ru": "Левый рычаг",
+    "pt": "Alavanca esquerda",
+    "th": "สวิตช์ซ้าย"
+  },
+  "Right switch": {
+    "en": "Right switch",
+    "ja": "右のスイッチ",
+    "fr": "Levier droit",
+    "it": "Leva destra",
+    "de": "Rechter Schalter",
+    "es": "Palanca derecha",
+    "ko": "오른쪽 스위치",
+    "zht": "右側開關",
+    "zhc": "右侧开关",
+    "ru": "Правый рычаг",
+    "pt": "Alavanca direita",
+    "th": "สวิตช์ขวา"
+  },
+  "{0}, {1}": {
+    "en": "{0}, {1}",
+    "ja": "{0}、{1}",
+    "fr": "{0}, {1}",
+    "it": "{0}, {1}",
+    "de": "{0}, {1}",
+    "es": "{0}, {1}",
+    "ko": "{0}, {1}",
+    "zht": "{0}，{1}",
+    "zhc": "{0}，{1}",
+    "ru": "{0}, {1}",
+    "pt": "{0}, {1}",
+    "th": "{0}, {1}"
+  },
   "Timing unavailable. Wait on the moving floor.": {
     "en": "Timing unavailable. Wait on the moving floor.",
     "ja": "タイミングを案内できません。動く床の上で待ってください。",

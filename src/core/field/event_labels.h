@@ -9,6 +9,8 @@ bool event_route_only(const std::wstring& raw);
 std::wstring reviewed_boss_name(const std::wstring& raw, int map_id, int entity_id, int object_type);
 // A scene prompt may use physical subjects from reviewed metadata.
 std::wstring scene_interaction_label(void* entity);
+// The two Island Shrine controls show their current physical position.
+std::wstring island_shrine_switch_label(void* entity);
 std::wstring safe_event_label(void* entity, const std::wstring& type);
 // Copied raw identifier only: immutable label table, safe on an owned worker.
 std::wstring safe_event_label(const std::wstring& raw, const std::wstring& type);

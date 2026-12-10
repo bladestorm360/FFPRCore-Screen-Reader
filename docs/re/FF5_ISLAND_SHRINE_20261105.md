@@ -28,3 +28,26 @@ same. The source guard matches 29 complete program fingerprints, native
 entry points and the two controlled puppet poses. See
 [source proof](ff5_island_vents_native_20261105.json) and
 [fixture](../../tools/ff5_island_vents_route_check.cpp).
+
+## December 10 switch positions and pickups
+
+In map 430, actor 14 is the left switch for flag 167. Actor 1 is the
+right switch for flag 168. Native zero is up and one is down. The same
+flags determine lever appearance and the vent landing. The interaction
+cue and local Objects list use the side and current position. Other
+floors use the side to identify the switch. If a flag is unavailable,
+the name alone is spoken.
+
+The four combinations keep their existing return vents. Right down
+alone goes to the Elixir, both down go to 9,000 gil, and left down alone
+goes onward past the Rising Sun chest. Both up returns toward the
+entrance. The tablet has its own interaction on 7F.
+
+The hidden Hi-Potion and Iron Draft are native chest actors 10 and 11
+in the switch room. They are included in the Treasure Chest list as
+generic chests with treasure spoilers off. The tablet receipt leaves
+the fourteen shrine treasure flags and the vent settings available.
+The production replay passed 56 assertions over 24 route legs. It checks
+the treasure listings from each vent branch and both wall approaches under
+all four lever settings before and after the tablet. The live reader
+fixture verifies the position of each switch and the name-only fallback.

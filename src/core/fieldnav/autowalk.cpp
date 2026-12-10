@@ -854,6 +854,11 @@ core::Install s_install{"Autowalk", &install, 120};
 }
 
 bool active() { return g_active || g_planning || g_battle_pause != BattlePause::None; }
+bool travelling()
+{
+    return frame::on_main_thread() && g_active && !g_planning && !g_replan_needed &&
+        !g_transition.waiting() && !g_field_action_wait && !g_interaction;
+}
 bool following_guide() { return active() && !g_keep_destination; }
 bool field_action_started(bool scripted)
 {

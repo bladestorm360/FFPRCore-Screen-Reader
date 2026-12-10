@@ -49,6 +49,33 @@ int verify() {
         check(returning.path.success && !returning.path.required_trap && entry && entry->destination == 430 && entry->arrival == back.cell,
               "the return vent resumes in the playable switch room");
         if (!returning.path.success) std::printf("Vent return from %d: %ls / %ls\n",branch.map,returning.path.error.c_str(),returning.path.reason.c_str());
+        map_state::Resolver browse_state(state, fixture::records);
+        const auto listed = connected_objects_snapshot(branch.map, browse_state);
+        for (const int id : {10, 11})
+            check(std::any_of(listed.begin(), listed.end(), [id](const auto& object) {
+                return object.map_id == 430 && object.entity_id == id && object.type == baked::ObjType::TreasureBox;
+            }), "the connected-floor pathfinder lists each hidden wall pickup as treasure");
+
+        state.current_map_id = 430;
+        for (const int tablet_taken : {0, 1}) {
+            state.scenario[142] = tablet_taken;
+            for (const int id : {10, 11}) {
+                const auto pickup = std::find_if(objects.begin(), objects.end(), [id](const auto& object) {
+                    return object.type == baked::ObjType::TreasureBox && object.entity_id() == id;
+                });
+                check(pickup != objects.end(), "the wall pickup is a real Treasure Chest entry");
+                if (pickup == objects.end()) continue;
+                MapGoal treasure;
+                treasure.map_id = 430;
+                treasure.entity_id = id;
+                treasure.raw_name = baked::object_identifier(*pickup);
+                treasure.cell = {pickup->layer, pickup->tx, pickup->ty};
+                treasure.examine = true;
+                const auto approach = route(430, {1,7,7}, state, treasure, TargetKind::Interact);
+                check(approach.path.success && !approach.path.required_trap && approach.path.next_map_id == 0,
+                      "the hidden pickup is reachable under any lever setting before and after the tablet");
+            }
+        }
     }
     std::printf("Island Shrine: %d assertions, %d route legs, %d failures\n",exdeath_routes::assertions,
                 exdeath_routes::legs,exdeath_routes::failures);

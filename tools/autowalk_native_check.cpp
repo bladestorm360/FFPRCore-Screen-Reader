@@ -1338,7 +1338,7 @@ int main(){
  field::PathInfo p;p.success=true;p.map_width=p.map_height=8;
  a::Phase walk;walk.cells={{1,1,1}};a::Phase fly;fly.cells={{1,2,1},{1,3,1},{1,4,1}};fly.action_before=L"board";fly.vehicle_before=a::VehicleAction::ConfirmBoard;fly.transportation_id=3;fly.vehicle_direction=1;fly.action_cell=a::Cell{1,1,1};
  a::Phase land;land.cells={{1,4,1},{1,4,2}};land.action_before=L"land";land.vehicle_before=a::VehicleAction::ConfirmLand;land.transportation_id=3;land.action_cell=a::Cell{1,4,1};p.walk_phases={walk,fly,land};
- a::start(p);expect(a::active(),"valid route starts");auto axis=a::d_InputAxis(nullptr,nullptr);expect(axis.x==0&&axis.y==0&&!input::d_GetKeyDown(nullptr,0,nullptr),"axis-first producer arms without moving or issuing a partial-frame Confirm");
+ a::start(p);expect(a::active()&&a::travelling(),"a published route owns the field leg");auto axis=a::d_InputAxis(nullptr,nullptr);expect(axis.x==0&&axis.y==0&&!input::d_GetKeyDown(nullptr,0,nullptr),"axis-first producer arms without moving or issuing a partial-frame Confirm");
  fixture::step();a::d_InputAxis(nullptr,nullptr);expect(input::d_GetKeyDown(nullptr,0,nullptr),"axis-first consumer sees Confirm on the next complete frame");
  expect(!input::d_GetKeyDown(nullptr,1,nullptr)&&input::d_listener_down(nullptr,nullptr,3,false,false,nullptr),"one pulse reaches manager and listener only for correct action");
  fixture::step();fixture::ready=false;fixture::controller.enabled=false;a::input_updated();expect(a::active()&&a::d_InputAxis(nullptr,nullptr).x==0,"boarding animation releases movement and preserves route");
@@ -1386,13 +1386,13 @@ int main(){
   a::start(p);expect(a::active(),"unavailable flight hook cannot disable ordinary autowalk");a::cancel();a::g_airship_hooked=true;
  }
  fixture::controller.mode=0;fixture::controller.enabled=false;field::baked_nav::MapGoal goal;goal.map_id=1;
- a::start(p,&goal);expect(a::g_planning&&!a::g_active&&!fixture::waits.empty(),"temporary input disable begins bounded readiness wait without movement");
+ a::start(p,&goal);expect(a::g_planning&&!a::g_active&&!a::travelling()&&!fixture::waits.empty(),"temporary input disable begins bounded readiness wait without movement ownership");
  auto ready_wait=fixture::waits.back();fixture::controller.enabled=true;const int requests=fixture::requests;
  expect(!ready_wait()&&fixture::requests==requests+1&&a::g_planning&&!a::g_active,"input readiness requests a fresh route instead of moving on stale path cells");
  events::fire(events::Kind::BattleEntering);expect(!a::active()&&!ready_wait(),"battle cancels input readiness and cannot resume it later");events::fire(events::Kind::BattleStart);
  fixture::controller.enabled=false;a::start(p,&goal);auto expires=fixture::waits.back();fixture::seconds+=1;
  expect(!expires()&&!a::active(),"input readiness timeout retires the pending request");fixture::controller.enabled=true;
- a::start(p);fixture::manual=true;a::input_updated();expect(!a::active(),"fresh physical movement key cancels the active route");fixture::manual=false;
+ a::start(p);fixture::manual=true;a::input_updated();expect(!a::active()&&!a::travelling(),"fresh physical movement key releases travel ownership with Autowalk still enabled");fixture::manual=false;
  // Exercise the actual native owner, not just the pure route follower. A failed
  // live edge schedules one worker request outside the input-axis callback.
  field::PathInfo detour=p;detour.step_count=2;detour.walk_phases.front().cells={{1,2,1},{1,2,2},{1,3,2}};

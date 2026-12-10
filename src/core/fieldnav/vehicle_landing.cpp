@@ -14,6 +14,7 @@
 #include <cstdint>
 #include <cmath>
 #include <string>
+#include "autowalk.h"
 #include "move_state.h"
 #include "vehicle_landing.h"
 #include "../core.h"
@@ -160,7 +161,8 @@ void observe_landing_guide(void* self, bool landable)
     const bool ready=landable&&system::is_field_navigation_ready()&&!system::input_transition_blocked();
     const auto action=landable&&ready?available_action(vehicle):LandingAction::Unknown;
     if(landable&&ready&&action!=LandingAction::Unknown&&
-       (!g_last_landable_state||(g_landing_action!=LandingAction::Unknown&&action!=g_landing_action))) {
+       (!g_last_landable_state||(g_landing_action!=LandingAction::Unknown&&action!=g_landing_action)) &&
+       !autowalk::travelling()) {
         if (ff5_parked_landing_overlap(vehicle)) {
             g_last_landable_state = false;
             g_landing_action = LandingAction::Unknown;
@@ -171,6 +173,8 @@ void observe_landing_guide(void* self, bool landable)
                          action==LandingAction::Dive?L"Can dive":L"Can land";
         ffpr::say(T(line),false);
     }
+    // Consume the native availability edge even while Autowalk is travelling.
+    // Returning to manual control resumes announcements at the next new edge.
     g_last_landable_state=landable;
     g_landing_action=action;
 }
@@ -253,7 +257,8 @@ bool d_ff4_landing_event(void* self,int32_t id,void* can_land,bool* landable,con
         }
         const bool entered = action != HovercraftAction::None && action != g_hovercraft_action;
         g_hovercraft_action = action;
-        if (entered && system::is_field_navigation_ready() && !system::input_transition_blocked()) {
+        if (entered && system::is_field_navigation_ready() && !system::input_transition_blocked() &&
+            !autowalk::travelling()) {
             g_last_announcement_time = frame::now();
             ffpr::say(T(action == HovercraftAction::PickUp ? L"Can pick up hovercraft" : L"Can lower hovercraft"), false);
         }

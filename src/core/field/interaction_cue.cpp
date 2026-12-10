@@ -88,6 +88,7 @@ Label object_label(void* object) {
     const bool scripted = r::kPropertyEvent.is(property) &&
         ref::rd<int>(property, r::fEventActionId) == run_script && ref::rd<int>(property, r::fEventScriptId) > 0;
     if (scripted || event) {
+        if (auto name = island_shrine_switch_label(object); !name.empty()) return {std::move(name)};
         if (ui::prefs::storyline_spoilers_enabled()) {
             auto name = npc_display_label(entity_name_from_property(object)).base;
             if (!name.empty()) return {std::move(name), true};

@@ -22,6 +22,7 @@
 #include "field_api.h"
 #include "field_internal.h"
 #include "ff5_flight.h"
+#include "ff5_merged_world_contacts.h"
 #include "kuza_navigation.h"
 #include "ff5_boko_lap.h"
 #include "airship_transitions.h"
@@ -515,14 +516,23 @@ std::wstring_view ff4_non_destination(int map, int id, int type)
 Detection interactive_detector(Context& c)
 {
     if (entity_is_scenery(c.fe) || placeholder(c)) return skip();
-    if (game::is(game::Id::FF5) && c.object_type() == int(baked::ObjType::Entity)) {
-        // Surgate's opened barrel exists outside the room until the first
-        // inspection relocates it. Check its actual native position.
+    if (game::is(game::Id::FF5) && (c.object_type() == int(baked::ObjType::Entity) ||
+                                   c.object_type() == int(baked::ObjType::AnimEntity))) {
         auto* property = c.property();
-        if (property && r::fPropEntityId.get() >= 0 && ref::rd<int32_t>(property, r::fPropEntityId) == 67 &&
-            current_map_id_or_user_data() == 160 && ref::rd_str(property, r::fPropName) == L"sc_e_0362：開封後") {
-            baked_route::Cell actual;
-            if (!baked_nav::cell_at(map_handle(), c.position, actual)) return skip();
+        if (property && r::fPropEntityId.get() >= 0) {
+            const int id = ref::rd<int32_t>(property, r::fPropEntityId);
+            // The merged-world arrival scene leaves its pirate ship puppet
+            // behind. Its animation can move it away from the editor position.
+            if (id == 500 && c.object_type() == int(baked::ObjType::AnimEntity) &&
+                current_map_id_or_user_data() == ff5_merged_world::map &&
+                ref::rd_str(property, r::fPropName) == L"海賊船") return skip();
+            // Surgate's opened barrel starts outside the room until the
+            // first inspection relocates it. Check its actual native position.
+            if (id == 67 && c.object_type() == int(baked::ObjType::Entity) &&
+                current_map_id_or_user_data() == 160 && ref::rd_str(property, r::fPropName) == L"sc_e_0362：開封後") {
+                baked_route::Cell actual;
+                if (!baked_nav::cell_at(map_handle(), c.position, actual)) return skip();
+            }
         }
     }
     if (game::is(game::Id::FF4)) {

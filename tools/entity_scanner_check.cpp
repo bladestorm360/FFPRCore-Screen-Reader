@@ -29,6 +29,7 @@ struct Actor { void* property = &talk; } npc, object;
 bool can_action = true, manual_object = false;
 bool capture_cells = false;
 int captured_object_type=0;
+int captured_cell_layer=0;
 std::string captured_class="FieldEntity";
 std::wstring captured_go_name=L"Entity";
 std::vector<void*> candidates;
@@ -228,14 +229,17 @@ std::vector<int> exit_distances(ExitSnapshot&,const std::vector<ExitTarget>&,std
 std::vector<bool> story_gate_mask(ExitSnapshot&,const std::vector<StoryTarget>& targets,std::function<bool()>) { return std::vector<bool>(targets.size(),false); }
 bool available(void*) { fixture::native(); return true; }
 bool prepared() { fixture::native(); return true; }
-bool cell_at(void*, unity::Vec3 position, baked_route::Cell& cell) { fixture::native();if(!fixture::capture_cells)return false;cell={0,static_cast<int>(position.x),static_cast<int>(position.y)};return true; }
+bool cell_at(void*, unity::Vec3 position, baked_route::Cell& cell) { fixture::native();if(!fixture::capture_cells)return false;cell={fixture::captured_cell_layer,static_cast<int>(position.x),static_cast<int>(position.y)};return true; }
 bool pending_goal(MapGoal& goal, TargetKind& kind, std::wstring& name) { fixture::native(); if (!fixture::has_goal) return false; goal=fixture::goal; kind=TargetKind::Transition; name=L"World"; return true; }
 bool request_pending() { fixture::native(); return fixture::route_pending; }
 void request_reachability(bool, std::function<void()> ready) { fixture::native(); ready(); }
 std::vector<RemoteObject> connected_objects_snapshot(int, map_state::Resolver&,std::function<bool()>) { return {}; }
 std::vector<RemoteObject> world_objects_snapshot(int,map_state::Resolver&,std::function<bool()>) {++fixture::world_projections;return fixture::world_rows;}
 }
-namespace field::map_state { Resolver::Resolver() : Resolver(Flags{}, []()->const json::Value&{static const json::Value empty;return empty;}()) { fixture::native(); } }
+namespace field::map_state {
+Resolver::Resolver() : Resolver(Flags{}, []()->const json::Value&{static const json::Value empty;return empty;}()) { fixture::native(); }
+std::optional<int> ready_scenario_flag(int) { fixture::native(); return {}; }
+}
 int main() {
     std::setvbuf(stdout,nullptr,_IONBF,0);
     using namespace field;
@@ -338,6 +342,18 @@ int main() {
         expect(interactive_detector(staged).result == Result::Skip, "Surgate's staged opened barrel is not listed outside the floor");
         fixture::capture_cells = true;
         expect(interactive_detector(staged).result == Result::Detected, "the same barrel remains interactable at its native opened position");
+        fixture::map = ff5_merged_world::map;
+        fixture::captured_object_type = int(baked::ObjType::AnimEntity);
+        fixture::talk.id = 500;
+        fixture::talk.name = L"海賊船";
+        Context ship;
+        ship.fe = &fixture::object;
+        expect(interactive_detector(ship).result == Result::Skip, "the merged-world pirate ship puppet is omitted from Objects");
+        fixture::talk.id = 501;
+        expect(interactive_detector(ship).result == Result::Detected, "another actor sharing the ship label still appears");
+        fixture::talk.id = 500;
+        fixture::map = 12;
+        expect(interactive_detector(ship).result == Result::Detected, "the merged-world exception leaves other maps alone");
         fixture::capture_cells = false;
         fixture::manual_object = false;
         fixture::selected_game = game::Id::FF2;
@@ -852,7 +868,15 @@ int main() {
                 fixture::captured_class=fixture::manual_object?"FieldMapObjectDefault":"EventTriggerEntity";
                 fixture::captured_go_name=text::widen(fixture::captured_class.c_str());fixture::capture_cells=true;
                 fixture::pose={float(row.get(L"cell")->arr[0].n),float(row.get(L"cell")->arr[1].n),0};
-                auto entity=convert(&fixture::object);
+                if (number == 5) {
+                    if (const auto* checkpoint = ff5_boko_lap::checkpoint(fixture::map, fixture::talk.id)) {
+                        expect(!convert(&fixture::object), "Boko checkpoint is hidden at its editor staging position");
+                        fixture::captured_cell_layer = checkpoint->at.layer;
+                        fixture::pose = {float(checkpoint->at.x), float(checkpoint->at.y), 0};
+                    }
+                }
+                const auto entity=convert(&fixture::object);
+                fixture::captured_cell_layer = 0;
                 expect(entity&&entity->entity_id==fixture::talk.id&&entity->kind!=Kind::Vehicle,"scripted world event survives actual native detector/pruning and keeps its identity");
                 ++scripted;
             }

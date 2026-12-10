@@ -1,5 +1,21 @@
 # Build and distribution security
 
+## December 10 FFV Phoenix Tower, Island Shrine and vehicle speech
+
+The 29,793,280-byte DLL has SHA-256
+`73f760366032e8da55210af3d72d82bf08a0dc86bce1cb7b7c49c939cda97131`.
+Ten focused checks passed, including the Phoenix transfer, the Island
+Shrine pickups, all six landing-guide fixtures and the 12-language NPC
+label check. The build verified all 79 embedded resources and the smoke
+host resolved all 47 exports.
+
+Microsoft Defender definitions `1.465.33.0` reported no detections in
+the 22 exact payload files. Their hashes were unchanged. Windows denied
+exclusion inspection and no signing certificate was available. Both
+Steam installations verified all 22 payload hashes and 27 protected
+installation paths. All seven FFV and eight FFVI save hashes were
+preserved. Receipts are in `build_check/vehicle-cues-black-chocobo-20261210/`.
+
 ## December 10 FFV Pyramid quicksave timing
 
 Source `41cceba645a16474e443b1b00c47e04e26b94e2f` produced DLL SHA-256

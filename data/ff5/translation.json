@@ -4787,19 +4787,19 @@
     "zhc": "骷髅",
     "zht": "骷髏"
   },
-  "sc_e_0277:チョコボに乗る": {
-    "de": "Auf dem Chocobo reiten",
-    "en": "Ride the Chocobo",
-    "es": "Montar el Chocobo",
-    "fr": "Monter sur le Chocobo",
-    "it": "Cavalcare il Chocobo",
-    "ja": "sc_e_0277:チョコボに乗る",
-    "ko": "초코보를 타다",
-    "pt": "Montar no Chocobo",
-    "ru": "Оседлать чокобо",
-    "th": "ขี่โชโคโบะ",
-    "zhc": "骑乘陆行鸟",
-    "zht": "騎乘陸行鳥"
+  "@actor/177/80/sc_e_0277:チョコボに乗る": {
+    "de": "Schwarzer Chocobo",
+    "en": "Black Chocobo",
+    "es": "Chocobo negro",
+    "fr": "Chocobo noir",
+    "it": "Chocobo nero",
+    "ja": "黒チョコボ",
+    "ko": "검은 초코보",
+    "pt": "Chocobo preto",
+    "ru": "Черный чокобо",
+    "th": "โชโคโบะดำ",
+    "zhc": "黑陆行鸟",
+    "zht": "黑陸行鳥"
   },
   "sc_e_0278:ミラージュベスト入手": {
     "de": "Mann (blauer Turban)",

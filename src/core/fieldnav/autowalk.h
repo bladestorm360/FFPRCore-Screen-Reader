@@ -3,6 +3,8 @@
 
 namespace ffpr::fieldnav::autowalk {
 bool active();
+/// A published route is driving the current field leg.
+bool travelling();
 bool following_guide();
 /// All input devices use this start/stop contract. A second request stops the walk.
 bool stop_requested();

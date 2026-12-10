@@ -8,6 +8,22 @@ and native interaction contracts. Gameplay activation and physical speech remain
 separate player checks.
 [Status and remaining gameplay checks](../FIXES_2026_10_22.md).
 
+## December 10 FFV Phantom Village Black Chocobo
+
+The owner log records “Interact: Ride the Chocobo” and the same action
+as an NPC name. Both read the localized name for Phantom Village actor
+80 on map 177. The label uses Black Chocobo in all 12 languages. Its
+native identifier and boarding interaction still resolve to `sc_e_0277`.
+
+## December 10 FFV merged-world pirate ship
+
+The Objects list showed “Ship” and attempted to route to (211,45).
+Merged-world map 19 (`Map_10040`) keeps actor 500, the pirate ship
+puppet used by `sc_e_0137_6`. The actor has no interaction script or
+collision. Its scene can move it away from its editor position.
+The live scanner skips that exact actor by map, type, ID and raw name.
+The Vehicles list still uses the native transportation models.
+
 ## December 10 FFV Library roof scholar
 
 FFV's roof on map 274 labels the song teacher from his script identifier.

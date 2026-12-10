@@ -9,16 +9,16 @@ are installed in FFV and FFVI. The offline Storyline replay verified
 [FFII through the ending](docs/re/STORYLINE_AUDIT_20261203.md#final-fantasy-ii-palamecia-and-the-ending)
 and continues with FFIII.
 
-**December 10 FFV Phoenix Tower follow-up.** The reported airship
-route must change to the Black Chocobo. Use an observed parked bird
-or the native Phantom Village boarding interaction, retaining the tower
-through the village and the flight. [Route and log evidence](docs/re/AUTOWALK.md#december-10-ffv-phoenix-tower-vehicle-transfer).
-The focused replay passed both vehicle-transfer cases and all flight
-edge checks. FFV was open after the build, so installation awaits exit.
-The FFIII Temple return work is saved separately under
-`build_check/ff3-unei-return-20261210/`. Its stairs reach the native
-submarine boarding scene. Resume with the underwater-to-surface leg
-to Unei after the Phoenix delivery.
+**December 10 combined FFV and FFVI delivery.** FFV includes the
+[Phoenix Tower vehicle transfer](docs/re/AUTOWALK.md#december-10-ffv-phoenix-tower-vehicle-transfer),
+[Black Chocobo and ship identity corrections](docs/re/OBJECT_IDENTITIES.md#december-10-ffv-phantom-village-black-chocobo),
+and [Island Shrine switch positions](docs/re/FF5_ISLAND_SHRINE_20261105.md#december-10-switch-positions-and-pickups).
+Both installed games use [quiet vehicle readiness during Autowalk](docs/re/AUTOWALK.md#december-10-vehicle-readiness-during-autowalk).
+The focused checks, smoke test and exact payload scan passed. The installed
+file hashes, settings and saves were verified. The
+[Island Shrine animation descriptions](docs/re/VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-island-shrine-entrance)
+remain queued after the six-game Storyline audit. The FFIII replay resumes
+from the Temple of Time return and Unei's two separate conversations.
 
 **December 10 FFV installed while the game was closed.**
 The airship movement check uses the flight planner's rules over ground

@@ -42,6 +42,7 @@ int get_attribute(void*,unity::Vec2 cell,const void*){
     return cell.x==3&&cell.y==4?attribute:0;
 }
 bool ready=true,blocked=false;
+bool walking=false;
 bool occupied=false;
 int overlap_reads=0, overlap_vehicle=0;
 bool landing_overlap(void*,int32_t vehicle,const void*) {
@@ -74,6 +75,9 @@ void flight_actions(void* self, void* up, void* down, void*, void*, const void*)
 void hide(void* self,const void*){
     ++originals;static_cast<fixture::Node*>(fixture::get(*static_cast<fixture::Node*>(self),"landingGuide"))->active=false;
 }
+}
+namespace ffpr::fieldnav::autowalk {
+bool travelling() { return landing_fixture::walking; }
 }
 namespace il2cpp {
 void* read_static_ptr(Class*,const char*) {fixture::native();return landing_fixture::save_manager;}
@@ -276,6 +280,12 @@ int main(){
         expect(spoken.empty(),"loading-time dive availability is seeded silently and never replayed at control return");
         d_ShowLandingGuide(&manager,false,nullptr);d_ShowLandingGuide(&manager,true,nullptr);
         expect(spoken==std::vector<std::wstring>{L"Can dive"},"later live dive availability remains audible after loading");
+        reset_landing_state();spoken.clear();landing_fixture::attribute=4;
+        d_ShowLandingGuide(&manager,true,nullptr);
+        landing_fixture::walking=true;landing_fixture::attribute=16;
+        d_ShowLandingGuide(&manager,true,nullptr);d_SwitchLandable(&manager,true,nullptr);
+        expect(spoken==std::vector<std::wstring>{L"Can land"},"Autowalk hides a change from landing to diving inside a visible guide");
+        landing_fixture::walking=false;
         reset_landing_state();spoken.clear();landing_fixture::attribute_throws=true;
         d_ShowLandingGuide(&manager,true,nullptr);
         expect(spoken.empty(),"failed native terrain observation cannot claim either a dive or a landing");
@@ -299,11 +309,34 @@ int main(){
         expect(spoken==std::vector<std::wstring>{L"Can surface"},"underwater Nautilus uses Can surface once across both native guide producers");
         d_ShowLandingGuide(&manager,false,nullptr);d_ShowLandingGuide(&manager,true,nullptr);
         expect(spoken==std::vector<std::wstring>{L"Can surface",L"Can surface"},"leaving and returning to a native surface zone announces a new surface opportunity");
+        reset_landing_state();spoken.clear();landing_fixture::walking=true;
+        d_ShowLandingGuide(&manager,true,nullptr);d_SwitchLandable(&manager,true,nullptr);
+        expect(spoken.empty(),"Autowalk consumes a surfacing edge silently across both producers");
+        landing_fixture::walking=false;
+        d_SwitchLandable(&manager,true,nullptr);
+        expect(spoken.empty(),"a suppressed edge does not play back when Autowalk stops");
+        d_ShowLandingGuide(&manager,false,nullptr);d_ShowLandingGuide(&manager,true,nullptr);
+        expect(spoken==std::vector<std::wstring>{L"Can surface"},"manual travel announces the next native surfacing edge");
         fixture::game=game::Id::FF5;
         for(int id:{8,13}){field::fixture_vehicle={true,id,6,{}};reset_landing_state();spoken.clear();d_ShowLandingGuide(&manager,true,nullptr);
             expect(spoken==std::vector<std::wstring>{L"Can surface"},"both actual FFV submarine models use the same surface action term");}
         expect(landing_fixture::attribute_reads==reads,"submarine surfacing uses native guide availability without a terrain query");
         owners.erase("FieldMap");extra_methods.erase("ConvertWorldPositionToCellPosition");extra_methods.erase("GetCellAttribute");
+    }
+    {
+        Node manager,guide;
+        set(manager,"landingGuide",&guide);
+        field::fixture_map=4;
+        field::fixture_vehicle={true,6,3,{}};
+        for (int n=1;n<=6;++n) {
+            fixture::game=static_cast<game::Id>(n);
+            reset_landing_state();spoken.clear();landing_fixture::walking=true;
+            d_ShowLandingGuide(&manager,true,nullptr);d_SwitchLandable(&manager,true,nullptr);
+            expect(spoken.empty(),"ordinary landing readiness stays quiet during Autowalk in each game");
+            landing_fixture::walking=false;
+            d_ShowLandingGuide(&manager,false,nullptr);d_SwitchLandable(&manager,true,nullptr);
+            expect(spoken==std::vector<std::wstring>{L"Can land"},"manual travel retains ordinary landing readiness in each game");
+        }
     }
     {
         fixture::game=game::Id::FF4;
@@ -352,6 +385,13 @@ int main(){
         d_ff4_landing_event(&data,10,nullptr,&available,nullptr);
         expect(spoken==std::vector<std::wstring>{L"Can lower hovercraft"},
                "the cargo landing result speaks once on entering a native lowering area");
+        landing_fixture::cargo_landing_output=false;
+        d_ff4_landing_event(&data,10,nullptr,&available,nullptr);
+        landing_fixture::walking=true;
+        landing_fixture::cargo_landing_output=true;
+        d_ff4_landing_event(&data,10,nullptr,&available,nullptr);
+        expect(spoken.size()==1,"Autowalk consumes hovercraft readiness without announcing it");
+        landing_fixture::walking=false;
         landing_fixture::cargo_landing_output=false;
         d_ff4_landing_event(&data,10,nullptr,&available,nullptr);
         landing_fixture::cargo_landing_output=true;
