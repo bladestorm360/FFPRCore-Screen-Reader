@@ -66,7 +66,7 @@ and [the victory scene with Galuf hanging from the ship](VISUAL_DESCRIPTIONS_202
 | --- | --- |
 | I | Main campaign verified offline from the opening through Chaos. Local installation awaits the FF1 game directory. |
 | II | Main campaign verified offline from the opening through the final Emperor and the ending receipt. The FFII game directory is absent. |
-| III | Queued after II. |
+| III | Opening through Cid verified offline. The next replay starts at the boarding approach to Cid's airship. |
 | IV | Queued after III. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
 | VI | Queued after IV. |
@@ -265,6 +265,17 @@ one tile south of the Emperor, facing him. The ending continuations
 title. The cumulative replay passed 177 checks over 370 production legs
 with zero unresolved contacts and zero worker-native calls. The late
 check confirms the existing production routes and needed no DLL change.
+
+### Final Fantasy III opening
+
+The connected replay starts from the post-battle return of control in
+Altar Cave. It follows the rock approach and interaction, the Land Turtle,
+and the Wind Crystal's audience. The subsequent route leaves through the
+native cave exit and reaches Topapa, the optional Kazus clue, the Kazus
+traveler and Cid. Repeated world and interior legs use their actual arrival
+points. The opening passed 16 checks over 21 production legs with zero
+unresolved contacts and zero worker-native calls. Cid's conversation
+selects the desert boarding contact for the next connected replay.
 
 ## Galuf's World submarine return
 
