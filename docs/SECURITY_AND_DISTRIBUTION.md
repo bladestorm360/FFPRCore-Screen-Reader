@@ -1,5 +1,23 @@
 # Build and distribution security
 
+## December 10 puzzle Autowalk and FFV Castle Exdeath
+
+Source `b367a8c` produced the verified DLL with SHA-256
+`cd67fd3120c37f912d501600e8c238e56ada226c559e5dea762b9430ca9c5762`.
+The 23-check combined build passed before the FFV gameplay follow-up.
+The focused production rebuild passed the five affected checks and
+verified all 79 embedded resources. The Castle Exdeath route replay
+passed 304 assertions over 144 legs. The native guide passed 250
+cases and the isolated host resolved all 47 exports.
+
+Defender definitions `1.465.23.0` found no threats in the 22 exact
+payload files. The manifest remained byte-identical after the scan.
+The exclusion query returned access denied and the machine reported
+zero available signing certificates. Steam FFVI was installed with all
+22 payload hashes and 27 protected states verified. Steam FFV awaits
+process exit. The build, scan and installation receipts are in
+`build_check/puzzle-autowalk-20261210`.
+
 ## December 9 FFV Castle Exdeath contact and script audit
 
 The [contact and script correction](re/FF5_EXDEATH_20261105.md#december-9-7f-contact-and-script-audit)

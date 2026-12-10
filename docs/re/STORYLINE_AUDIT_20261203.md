@@ -26,10 +26,8 @@ receipt refreshes the next step, including when automatic route readout
 is off. The shared controller passes all 47 directional starts and 45
 control receipts. The FFIII controller passes all fourteen circuit
 waypoints, and the production loop replay passes 484 steps. The changes
-also cover Troia switch re-entry and FFV/FFVI guide-owned walking. Final timed
-route checks, the combined directional coverage replay and exact-payload
-verification are required before local deployment. The Storyline audit
-resumes at FFII Palamecia when the directional puzzle work clears.
+also cover Troia switch re-entry and FFV/FFVI guide-owned walking.
+The combined offline checks and exact-payload verification passed.
 [Autowalk behavior and evidence](AUTOWALK.md#december-10-directional-puzzle-guides).
 
 The FFVI choice hints retain an active guide's walking intent. The new
@@ -37,8 +35,9 @@ Lethe regression follows the guide command to the first raft, repeats
 the native choice hint, then checks that the route to the next raft
 starts after field readiness. The 23-check combined build passes,
 including production replays for Lethe River and Imperial Palace and
-the Serpent Trench controller. Local delivery awaits the focused Castle
-Exdeath follow-up from the owner's December 10 gameplay log.
+the Serpent Trench controller. The next verified payload includes the
+Castle Exdeath follow-up and is installed in FFVI. FFV awaits
+process exit. The offline Storyline audit resumed at Palamecia.
 [Castle Exdeath report and fix](FF5_EXDEATH_20261105.md#december-10-east-cue-and-stair-approach).
 
 ## Storyline audit scope and progress
