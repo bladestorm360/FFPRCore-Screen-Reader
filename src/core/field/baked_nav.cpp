@@ -5212,6 +5212,21 @@ struct Planned {
 #include "ff5_galuf_submarine.inl"
 #include "ghido_return.inl"
 #include "pyramid_passages.inl"
+
+bool plan_ff3_wrecked_ship_exit(RouteSnapshot& snapshot, PathInfo& path)
+{
+    const auto& goal = snapshot.goal;
+    if (!game::is(game::Id::FF3) || !goal.storyline || goal.map_id != 96 || goal.entity_id != 5 ||
+        snapshot.kind != TargetKind::Interact || snapshot.map_id < 92 || snapshot.map_id > 94 ||
+        snapshot.state.scenario_value(63) != 1) return false;
+    // The party leaves the ship on foot. Recapture the moored Enterprise
+    // at the native world arrival before planning the voyage to the shrine.
+    constexpr native_passages::Transfer exits[] = {
+        {2, {1,171,58}, 1}, {92, {1,15,17}, 1}, {93, {0,22,10}, 1}
+    };
+    return native_passages::plan_transfer(snapshot, path, exits[snapshot.map_id - 92]);
+}
+
 void annotate_selected_interaction(const RouteSnapshot& snapshot, PathInfo& path)
 {
     const auto& goal = snapshot.goal;
@@ -5465,7 +5480,8 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     else if (prepare_ronka_switch_prefix(snapshot, result.path, true)) {
         // Both confirmed doors are closed. Follow the reachable switch.
     }
-    else if (!plan_forest_chest(snapshot, result.path) &&
+    else if (!plan_ff3_wrecked_ship_exit(snapshot, result.path) &&
+             !plan_forest_chest(snapshot, result.path) &&
              !plan_pyramid_sixth_floor_chest(snapshot, result.path) &&
              !plan_pyramid_timed_floor(snapshot, result.path) &&
              !plan_pyramid_treasure_room_return(snapshot, result.path) &&

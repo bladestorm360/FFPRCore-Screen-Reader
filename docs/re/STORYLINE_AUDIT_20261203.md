@@ -66,7 +66,7 @@ and [the victory scene with Galuf hanging from the ship](VISUAL_DESCRIPTIONS_202
 | --- | --- |
 | I | Main campaign verified offline from the opening through Chaos. Local installation awaits the FF1 game directory. |
 | II | Main campaign verified offline from the opening through the final Emperor and the ending receipt. The FFII game directory is absent. |
-| III | Opening through Castle Hein and Cid’s Enterprise upgrade verified offline. Resume with the voyage to the Wrecked Ship. |
+| III | Opening through the Water Crystal and the return of control in Amur verified offline. Resume with the Amur sewers. |
 | IV | Queued after III. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
 | VI | Queued after IV. |
@@ -351,6 +351,26 @@ replay uses the relocated ship and reaches King Argus and Cid to
 complete the Enterprise upgrade. All 119 checks over 174 production
 legs passed with zero unresolved contacts or worker-native calls.
 No local FFIII installation was available.
+
+The Wrecked Ship route used to end on the Floating Continent after
+Cid's upgrade. The planner now proves the active world 2 door and
+its interior approach to Aria, using the actual Enterprise border
+crossing while retaining Aria as the destination. The replay boards
+the upgraded Enterprise at the same berth Cid modified, takes off,
+crosses to the flooded world at (32,216), lands on water beside the
+ship and reaches Aria. The original Enterprise fails the crossing test.
+
+After Aria joins, the previous path to the Water Shrine failed on the
+Wrecked Ship's lower floor. The isolated replay verified that each
+stair, the pier exit and the onward voyage were individually valid.
+Storyline now takes those stairs in order and recaptures the Enterprise
+at the pier. The same journey continues to the shard, the Cave of
+Tides entrance, Kraken, and the native return of control at the inn
+in Amur. The replay passed 132 checks over 201 production legs, with
+zero unresolved contacts and zero worker-native calls. The before
+report is retained under `build_check/ff3-water-crystal-20261210/`.
+The existing cross-world and underwater checks also passed with
+zero failures and zero worker-native calls.
 
 ## Galuf's World submarine return
 

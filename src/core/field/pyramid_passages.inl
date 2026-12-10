@@ -1,4 +1,4 @@
-namespace pyramid_passages {
+namespace native_passages {
 struct Action {
     Cell cell;
     int entity;
@@ -137,10 +137,10 @@ void prepare_pyramid_fall_exit(RouteSnapshot& snapshot, PathInfo& path)
 
     const auto open = snapshot.state.scenario_value(fall_door_flag);
     if (!open || (*open != 0 && *open != 1)) return;
-    constexpr pyramid_passages::Action contacts[] = {
+    constexpr native_passages::Action contacts[] = {
         {{1,16,5}, 31, L"sc_e_0301_1", false}, {{1,16,7}, 32, L"sc_e_0301_2", false}
     };
-    pyramid_passages::plan_action(snapshot, path, contacts[*open]);
+    native_passages::plan_action(snapshot, path, contacts[*open]);
 }
 
 // The side room initializes with its wall closed on every entrance from 6F.
@@ -148,7 +148,7 @@ void prepare_pyramid_fall_exit(RouteSnapshot& snapshot, PathInfo& path)
 // real stairs, reachable switches and one verified return fall independently.
 bool plan_pyramid_sixth_floor_chest(RouteSnapshot& snapshot, PathInfo& path)
 {
-    using namespace pyramid_passages;
+    using namespace native_passages;
     using pyramid_routes::fifth_floor;
     const auto& goal = snapshot.goal;
     constexpr int quicksand = 421, side_room = 422, seventh_floor = 423;
@@ -207,7 +207,7 @@ bool plan_pyramid_timed_floor(RouteSnapshot& snapshot, PathInfo& path)
         !pyramid_routes::timed_passage_chest(goal.map_id, goal.entity_id, goal.cell) ||
         !game::is(game::Id::FF5)) return false;
     using namespace pyramid_routes;
-    using pyramid_passages::plan_transfer;
+    using native_passages::plan_transfer;
     const auto at = cell_of(*snapshot.submap, snapshot.position, snapshot.layer);
     const bool sliding = goal.map_id == sliding_room;
     if (snapshot.map_id == 423) {
@@ -225,8 +225,8 @@ bool plan_pyramid_timed_floor(RouteSnapshot& snapshot, PathInfo& path)
             snapshot.goal.avoid_other_events = false;
             if (path.success && !path.event_on_route && !path.next_map_id && !path.required_trap) return true;
         }
-        constexpr pyramid_passages::Transfer west{timed_floor, {1,5,8}, 78};
-        constexpr pyramid_passages::Transfer east{timed_floor, {1,19,8}, 80};
+        constexpr native_passages::Transfer west{timed_floor, {1,5,8}, 78};
+        constexpr native_passages::Transfer east{timed_floor, {1,19,8}, 80};
         const bool east_first = sliding && at.x >= 13;
         if (plan_transfer(snapshot, path, east_first ? east : west)) return true;
         if (plan_transfer(snapshot, path, east_first ? west : east)) return true;
@@ -253,7 +253,7 @@ bool plan_pyramid_timed_floor(RouteSnapshot& snapshot, PathInfo& path)
 
 bool plan_pyramid_treasure_room_return(RouteSnapshot& snapshot, PathInfo& path)
 {
-    using namespace pyramid_passages;
+    using namespace native_passages;
     const auto& goal = snapshot.goal;
     if (!game::is(game::Id::FF5) || snapshot.kind != TargetKind::Interact ||
         (snapshot.map_id != 422 && snapshot.map_id != 421)) return false;

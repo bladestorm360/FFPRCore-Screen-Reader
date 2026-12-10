@@ -1,8 +1,8 @@
 // Final indoor destinations must retain the same native world journey as
 // their underwater entrance marker. Prove the indoor continuation separately,
 // then publish only the real first world transition, retaining the final goal.
-// Four underwater arcs and the two reviewed Doga doors bound this adapter;
-// ordinary indoor graph limits,
+// Four underwater arcs, two Doga doors and the flooded-world Wrecked
+// Ship bound this adapter. Ordinary indoor graph limits,
 // cancellation, story gates and transition history remain authoritative.
 NautilusJourney underwater_interior_journey(const MapGoal& goal,TargetKind kind) {
     NautilusJourney best;
@@ -18,11 +18,24 @@ NautilusJourney underwater_interior_journey(const MapGoal& goal,TargetKind kind)
     if(indoor.cells.empty())indoor.cells=goals_for(*target,indoor.cell,kind).cells;
     if(indoor.cells.empty())return best;
     std::vector<std::pair<const baked::Submap*,const baked::Object*>> entries;
-    for(const auto& door:baked::grids(*water).objects)
-        if(baked::world_exit(door)&&baked::submarine_entry(door))entries.push_back({water,&door});
-    for(const auto& door:baked::grids(*surface).objects)
-        if(door.type==baked::ObjType::GotoMap&&(ff5||((door.tx==128&&door.ty==184)||(door.tx==150&&door.ty==203))))
-            entries.push_back({surface,&door});
+    const bool wrecked_ship=!ff5&&planning_map_id()==1&&goal.storyline&&goal.map_id==94&&goal.entity_id==9&&
+        g_route_snapshot->state.scenario_value(66)==0;
+    if(wrecked_ship) {
+        // The ordinary indoor graph cannot see the Enterprise's scripted
+        // departure from the Floating Continent. Use the sole native door
+        // on the flooded world and retain Aria as the selected contact.
+        const auto* flooded=baked::submap_by_map_id(2);
+        if(!flooded)return best;
+        for(const auto& door:baked::grids(*flooded).objects)
+            if(door.type==baked::ObjType::GotoMap&&door.entity_id()==2&&door.a==92&&door.b==1)
+                entries.push_back({flooded,&door});
+    } else {
+        for(const auto& door:baked::grids(*water).objects)
+            if(baked::world_exit(door)&&baked::submarine_entry(door))entries.push_back({water,&door});
+        for(const auto& door:baked::grids(*surface).objects)
+            if(door.type==baked::ObjType::GotoMap&&(ff5||((door.tx==128&&door.ty==184)||(door.tx==150&&door.ty==203))))
+                entries.push_back({surface,&door});
+    }
     if(entries.size()>(ff5?48u:6u))return {}; // bound by the reviewed doors on these two world maps
     for(const auto& entry:entries) {
         if(planning_cancelled())return {};
@@ -32,7 +45,7 @@ NautilusJourney underwater_interior_journey(const MapGoal& goal,TargetKind kind)
         // is the reviewed same-world case which really requires the tunnel.
         if(!ff5&&planning_map_id()==world.first_map_id&&
            (world.first_map_id==3||Cell{1,door.tx,door.ty}!=nautilus_surface::village_cell))continue;
-        const int carrier=world.first_map_id==pair.seabed?pair.submerged:(ff5?1:pair.sailing);
+        const int carrier=world.first_map_id==pair.seabed?pair.submerged:(ff5||wrecked_ship?1:pair.sailing);
         auto& state=g_route_snapshot->state;
         if(!state.active(world,door)||state.consumed(world,door)||
            !(state.transportation_mask(world,door)&baked_route::transportation_bit(carrier)))continue;

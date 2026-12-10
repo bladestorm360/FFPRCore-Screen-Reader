@@ -17,7 +17,7 @@ struct Arrival {
     int vehicle = 1;
     std::optional<Cell> airship;
     bool mini = false;
-    std::optional<Cell> ship;
+    std::optional<exdeath_routes::ParkedVehicle> ship;
 };
 
 map_state::Flags quest_state(const Ff3Receipts& receipts, const baked::Submap& room, bool mini)
@@ -49,7 +49,7 @@ bool scripted_arrival(Arrival& party, const Ff3Receipts& receipts, int map, int 
     const auto* entry = baked_nav::point_in(*room,point,state);
     if (!entry) return false;
     party.map = map;
-    party.cell = {entry->layer,entry->tx,entry->ty};
+    party.cell = {room->world ? 1 : entry->layer,entry->tx,entry->ty};
     party.vehicle = 1;
     return true;
 }
@@ -59,6 +59,7 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
     const std::array canoe{baked::transport(2)->group};
     const auto automatic = std::span<const int>{canoe}.first(receipts[17] == 1 ? 1 : 0);
     std::set<std::tuple<int, int, int, int>> visited;
+    baked_nav::Pending pending;
     bool pirate_moved = false;
     for (int leg = 0; leg < 48; ++leg) {
         if (!visited.emplace(here.map, here.cell.layer, here.cell.x, here.cell.y).second) return {};
@@ -68,8 +69,9 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
         const auto& target = candidates.front();
         const auto state = quest_state(receipts, *room, here.mini);
         exdeath_routes::RouteObservations observations{automatic};
+        observations.pending = &pending;
         if (here.airship) observations.additional_vehicle = exdeath_routes::ParkedVehicle{3, 1, *here.airship};
-        if (here.ship) observations.additional_vehicle = exdeath_routes::ParkedVehicle{5, 1, *here.ship};
+        if (here.ship) observations.additional_vehicle = here.ship;
         if (here.map == 51 && receipts[34] == 0)
             observations.wandering_npc = std::pair{11, pirate_moved ? Cell{1,33,15} : Cell{1,33,16}};
         const auto planned = exdeath_routes::route(here.map, here.cell, state, target.goal, target.kind,
@@ -109,19 +111,31 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
                 here.vehicle = 1;
             }
             if (part.movement_transportation_id == 3) here.vehicle = 3;
-            if (part.vehicle_before == route_progress::VehicleAction::WalkOff && part.transportation_id == 5)
+            if (part.vehicle_before == route_progress::VehicleAction::WalkOff &&
+                (part.transportation_id == 5 || baked_route::enterprise_pair(part.transportation_id)))
                 here.vehicle = 1;
-            if (part.movement_transportation_id == 5) {
-                here.vehicle = 5;
-                if (!part.cells.empty()) here.ship = part.cells.back();
+            const int movement = part.movement_transportation_id;
+            if (movement == 5 || baked_route::enterprise_pair(movement)) {
+                here.vehicle = movement;
+                if (!part.cells.empty()) here.ship = exdeath_routes::ParkedVehicle{movement,here.map,part.cells.back()};
             }
         }
         if (path.next_map_id) {
             const auto& crossing = planned.pending.incoming_transition;
             if (!crossing || crossing->destination != path.next_map_id || crossing->random_transfer || crossing->entry != end)
                 return {};
+            pending = planned.pending;
+            pending.completed_transitions.push_back(*crossing);
+            pending.incoming_transition.reset();
             here.map = crossing->destination;
             here.cell = crossing->arrival;
+            if (room->world && baked::submap_by_map_id(here.map)->world &&
+                (here.vehicle == 6 || here.vehicle == 15)) {
+                // The native border callback carries the flying Enterprise
+                // at the new position, with the model for the destination world.
+                here.vehicle = here.map == 2 ? 15 : 6;
+                here.ship = exdeath_routes::ParkedVehicle{here.vehicle,here.map,here.cell};
+            }
             continue;
         }
         if (here.map != target.goal.map_id || planned.goal.entity_id != target.goal.entity_id) return {};
@@ -147,6 +161,46 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
         return here;
     }
     return {};
+}
+
+void audit_water_crystal(Ff3Receipts receipts, Arrival party)
+{
+    using exdeath_routes::check;
+    const int base = static_cast<int>(ObjectiveId::Ff3Scenario);
+    check(party.ship && party.ship->id == 5 && party.cell == Cell{1,26,13},
+          "Cid receives the Wheel of Time from the southern stance and retains the actual ship berth");
+    if (!party.ship) return;
+    const auto wreck = ff3_stage(receipts,party.map).objective;
+    if (wreck) check(!replay(receipts,party,*wreck), "the unmodified Enterprise cannot reach the flooded world");
+    party.ship->id = 13; // RemodelEnterprise replaces the old ship model without moving the berth.
+    for (const int receipt : {63,64,65,66}) {
+        const auto stage = ff3_stage(receipts,party.map);
+        const bool selected = stage.objective && static_cast<int>(stage.objective->id) == base + receipt;
+        check(selected, "Aria and the Water Crystal follow their native receipts");
+        if (!selected) return;
+        const auto reached = replay(receipts,party,*stage.objective);
+        check(reached.has_value(), "the actual party position connects to the next Water Crystal contact");
+        if (!reached) return;
+        party = *reached;
+        receipts[receipt] = 1;
+        if (receipt == 63) {
+            check(party.ship && party.ship->map == 2 && party.ship->id == 16,
+                  "the Enterprise crosses from the Floating Continent and lands as the flooded-world ship");
+            // The accepted potion sequence moves the leader west one,
+            // then south two and east one before Aria joins.
+            party.cell.y += 2;
+        }
+        if (receipt == 64) party.cell = {1,8,9}; // Aria's shard scene walks the leader here.
+        if (receipt == 66) {
+            const bool landed = scripted_arrival(party,receipts,100,1);
+            check(landed, "the restored-world continuation arrives at the actual Amur inn");
+            if (!landed) return;
+            party.cell = {1,8,8}; // The last controlled pose in sc_e_0067_3.
+        }
+    }
+    const auto onward = ff3_stage(receipts,party.map);
+    check(onward.objective && static_cast<int>(onward.objective->id) == base + 68,
+          "the Water Crystal continuation selects the four men in Amur");
 }
 
 void audit_hein(Ff3Receipts receipts, Arrival party)
@@ -184,6 +238,8 @@ void audit_hein(Ff3Receipts receipts, Arrival party)
     const auto onward = ff3_stage(receipts,party.map);
     check(onward.objective && static_cast<int>(onward.objective->id) == base + 63,
           "Cid's Enterprise upgrade advances Storyline to the Wrecked Ship");
+    if (onward.objective && static_cast<int>(onward.objective->id) == base + 63)
+        audit_water_crystal(receipts,party);
 }
 
 void audit_fire_crystal(Ff3Receipts receipts, Arrival party)
@@ -240,7 +296,7 @@ void audit_owen(Ff3Receipts receipts, Arrival party)
     party.mini = false;
     // The Tozus patient places the Enterprise at this berth. All previous
     // verified travel was on foot, so the ship is still there.
-    party.ship = Cell{1,81,79};
+    party.ship = exdeath_routes::ParkedVehicle{5,1,{1,81,79}};
     for (const int receipt : {38,39,40,41,42,225,43,44}) {
         const auto stage = ff3_stage(receipts, party.map);
         const bool selected = stage.objective && static_cast<int>(stage.objective->id) == base + receipt;
