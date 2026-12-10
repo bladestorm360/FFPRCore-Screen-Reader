@@ -23,14 +23,20 @@ FFVI's story guide owns its field legs and special timed crossings.
 The shared guide and the FFIII owners now hand proven route phases to
 Autowalk through the usual guide command. A native arrival or operation
 receipt refreshes the next step, including when automatic route readout
-is off. The first shared controller check, FFIII form/circuit check and
-shared native input check passed. The FFIII test exercises all fourteen
-circuit waypoints through the controller. The December 10 changes also
-cover Troia switch re-entry and FFV/FFVI guide-owned walking. Final timed
+is off. The shared controller passes all 47 directional starts and 45
+control receipts. The FFIII controller passes all fourteen circuit
+waypoints, and the production loop replay passes 484 steps. The changes
+also cover Troia switch re-entry and FFV/FFVI guide-owned walking. Final timed
 route checks, the combined directional coverage replay and exact-payload
 verification are required before local deployment. The Storyline audit
 resumes at FFII Palamecia when the directional puzzle work clears.
 [Autowalk behavior and evidence](AUTOWALK.md#december-10-directional-puzzle-guides).
+
+The real Lethe River routes include later raft approaches on maps 346
+and 348. Repeating a native choice hint during a guided trip currently
+clears the earlier walking intent. Before delivery, preserve that intent
+across the Lethe, Serpent Trench and Imperial Palace hints and verify the
+next ready field leg. The game still owns the choice itself.
 
 ## Storyline audit scope and progress
 
