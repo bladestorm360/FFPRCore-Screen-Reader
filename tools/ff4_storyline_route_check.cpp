@@ -15,6 +15,8 @@ struct Arrival {
     int map;
     Cell cell;
     int vehicle = 1;
+    std::optional<Cell> hovercraft;
+    std::optional<Cell> enterprise;
 };
 
 map_state::Flags scene_state(const Ff4Receipts& receipts, int map)
@@ -26,6 +28,8 @@ map_state::Flags scene_state(const Ff4Receipts& receipts, int map)
     flags.area.fill(0);
     flags.local.fill(0);
     for (size_t i = 0; i < receipts.size(); ++i) flags.scenario[i] = receipts[i];
+    flags.ff4_door_keys = receipts[31] == 1 ? 1U : 0U;
+    flags.scenario[107] = receipts[33]; // The Enterprise boarding continuation also records this receipt.
     flags.current_map_id = map;
     const auto* room = baked::submap_by_map_id(map);
     const auto* record = room ? fixture::records.get(baked::name_of(*room)) : nullptr;
@@ -33,12 +37,58 @@ map_state::Flags scene_state(const Ff4Receipts& receipts, int map)
     return flags;
 }
 
-std::optional<Arrival> replay(const Ff4Receipts& receipts, Arrival origin, const Objective& objective)
+std::optional<std::pair<int,Cell>> mysidia_patrol_step(const route_progress::Phase& waiting,
+                                                       const map_state::Flags& flags,
+                                                       std::span<const std::pair<int,Cell>> poses)
 {
-    std::set<std::tuple<int,int,int,int>> visited;
+    if (flags.current_map_id != 57 || !waiting.wait_for_npc || waiting.cells.empty()) return {};
+    const auto at = waiting.cells.back();
+    const auto* room = baked::submap_by_map_id(57);
+    const auto& objects = baked::grids(*room).objects;
+    map_state::Resolver state(flags,fixture::records);
+    const auto pose = [&](const baked::Object& object) {
+        const auto moved = std::find_if(poses.begin(),poses.end(),[&](const auto& entry) {
+            return entry.first == object.entity_id();
+        });
+        return moved == poses.end() ? Cell{object.layer,object.tx,object.ty} : moved->second;
+    };
+    const auto adjacent_patrol = [&](const auto& object) {
+        const int id = object.entity_id();
+        const auto cell = pose(object);
+        return object.type == baked::ObjType::NPC && (id == 31 || id == 32 || id == 34) &&
+            cell.layer == at.layer && std::abs(cell.x - at.x) + std::abs(cell.y - at.y) == 1 &&
+            state.active(*room,object);
+    };
+    const auto actor = std::find_if(objects.begin(),objects.end(),adjacent_patrol);
+    if (actor == objects.end() || std::find_if(std::next(actor),objects.end(),adjacent_patrol) != objects.end()) return {};
+    const auto blocked = pose(*actor);
+    // These native move_type 2 actors take a single uncontrolled step.
+    // Resume from one legal cell after the genuine wait recommendation.
+    baked_route::Request movement;
+    movement.submap = room;
+    movement.start = blocked;
+    std::array<Cell,8> next{};
+    const auto count = baked_route::successors(movement,blocked,next);
+    for (size_t i = 0; i < count; ++i) {
+        const auto cell = next[i];
+        if (cell == at || cell.layer != blocked.layer || std::abs(cell.x - blocked.x) + std::abs(cell.y - blocked.y) != 1)
+            continue;
+        if (std::any_of(objects.begin(),objects.end(),[&](const auto& object) {
+            return object.type == baked::ObjType::NPC && pose(object) == cell && state.active(*room,object);
+        })) continue;
+        return std::pair{actor->entity_id(),cell};
+    }
+    return {};
+}
+
+std::optional<Arrival> replay(Ff4Receipts& receipts, Arrival origin, const Objective& objective)
+{
+    std::set<std::tuple<int,int,int,int,int,bool>> visited;
     baked_nav::Pending pending;
+    std::vector<std::pair<int,Cell>> moved_npcs;
+    int patrol_steps = 0;
     for (int count = 0; count < 40; ++count) {
-        if (!visited.emplace(origin.map, origin.cell.layer, origin.cell.x, origin.cell.y).second) return {};
+        if (!visited.emplace(origin.map, origin.cell.layer, origin.cell.x, origin.cell.y, patrol_steps, receipts[272] == 1).second) return {};
         const auto state = scene_state(receipts, origin.map);
         const auto targets = contacts(objective, origin.map);
         if (!baked::submap_by_map_id(origin.map) || targets.empty()) return {};
@@ -46,6 +96,11 @@ std::optional<Arrival> replay(const Ff4Receipts& receipts, Arrival origin, const
         for (const auto& target : targets) {
             exdeath_routes::RouteObservations observations;
             observations.pending = &pending;
+            observations.wandering_npcs = moved_npcs;
+            if (origin.hovercraft && origin.vehicle != 2)
+                observations.additional_vehicle = exdeath_routes::ParkedVehicle{2,1,*origin.hovercraft};
+            if (origin.enterprise && origin.vehicle != 3)
+                observations.second_vehicle = exdeath_routes::ParkedVehicle{3,1,*origin.enterprise};
             leg = exdeath_routes::route(origin.map, origin.cell, state, target.goal, target.kind,
                                         false, origin.vehicle, {}, {}, {}, {}, 4, {}, observations);
             if (leg.path.success) break;
@@ -55,13 +110,38 @@ std::optional<Arrival> replay(const Ff4Receipts& receipts, Arrival origin, const
                     text::to_utf8(objective.label).c_str(), origin.map, origin.cell.layer, origin.cell.x,
                     origin.cell.y, path.next_map_id, path.step_count, text::to_utf8(path.reason).c_str(),
                     text::to_utf8(path.error).c_str());
-        if (!path.success || path.required_trap || path.npc_approach || path.walk_phases.empty()) return {};
+        if (!path.success || path.required_trap || path.walk_phases.empty()) return {};
         const auto& final = path.walk_phases.back();
         if (final.cells.empty()) return {};
         const auto cell = final.cells.back();
+        if (path.npc_approach) {
+            std::printf("  wait approach L%d,%d,%d\n",cell.layer,cell.x,cell.y);
+            if (++patrol_steps > 12) return {};
+            const auto moved_npc = mysidia_patrol_step(final,state,moved_npcs);
+            if (!moved_npc) return {};
+            const auto previous = std::find_if(moved_npcs.begin(),moved_npcs.end(),[&](const auto& entry) {
+                return entry.first == moved_npc->first;
+            });
+            if (previous == moved_npcs.end()) moved_npcs.push_back(*moved_npc);
+            else previous->second = moved_npc->second;
+            std::printf("  waited for actor %d, now at %d,%d\n",moved_npc->first,moved_npc->second.x,moved_npc->second.y);
+            origin.cell = cell;
+            continue;
+        }
+        if (origin.map == 1) for (const auto& phase : path.walk_phases) {
+            if (phase.movement_transportation_id == 2 && !phase.cells.empty()) origin.hovercraft = phase.cells.back();
+            if (phase.movement_transportation_id == 3 && !phase.cells.empty()) origin.enterprise = phase.cells.back();
+        }
         if (!path.next_map_id) {
-            if (origin.map != leg.goal.map_id) return {};
             const auto& action = final.arrival_interaction;
+            if (origin.map == 24 && receipts[31] == 1 && receipts[272] == 0 && action && action->entity_id == 67 &&
+                action->continue_route && final.manual_after) {
+                receipts[272] = 1; // Native Baron Key operation at the Old Waterway door.
+                std::printf("  use the Baron Key at the Old Waterway door\n");
+                origin.cell = cell;
+                continue;
+            }
+            if (origin.map != leg.goal.map_id) return {};
             std::printf("  contact %d at L%d,%d,%d, approach L%d,%d,%d, interaction %d\n",
                         leg.goal.entity_id, leg.goal.cell.layer, leg.goal.cell.x, leg.goal.cell.y,
                         cell.layer, cell.x, cell.y, action ? action->entity_id : -1);
@@ -71,18 +151,24 @@ std::optional<Arrival> replay(const Ff4Receipts& receipts, Arrival origin, const
             } else if (cell != leg.goal.cell && (!action || action->entity_id != leg.goal.entity_id)) {
                 return {};
             }
-            return Arrival{origin.map,cell};
+            const int vehicle = final.movement_transportation_id > 0 ? final.movement_transportation_id : 1;
+            return Arrival{origin.map,cell,vehicle,origin.hovercraft,origin.enterprise};
         }
         const auto& transfer = leg.pending.incoming_transition;
         if (!transfer || transfer->random_transfer || transfer->destination != path.next_map_id ||
             cell != transfer->entry) return {};
+        if (origin.map == 56 && origin.cell == Cell{0,5,7} && transfer->entity_id == 2 &&
+            (final.cells.size() != 3 || final.cells.front() != cell || final.cells[1] == cell)) return {};
+        if (origin.map == 29 && origin.cell == Cell{0,6,6} &&
+            (transfer->destination != 24 || transfer->entity_id != 1 || final.cells.size() < 2)) return {};
         std::printf("  exit %d, arrival L%d,%d,%d\n", transfer->entity_id, transfer->arrival.layer,
                     transfer->arrival.x, transfer->arrival.y);
         pending = leg.pending;
         baked_nav::g_pending = &pending;
         baked_nav::record_map_arrival(transfer->destination, transfer->arrival);
         baked_nav::g_pending = nullptr;
-        origin = {transfer->destination,transfer->arrival};
+        moved_npcs.clear();
+        origin = {transfer->destination,transfer->arrival,1,origin.hovercraft,origin.enterprise};
     }
     return {};
 }
@@ -108,6 +194,8 @@ bool advance(Ff4Receipts& receipts, Arrival& origin, const Chapter& chapter)
     if (!reached) return false;
     receipts[chapter.receipt] = 1;
     origin = chapter.scene_end.value_or(*reached);
+    if (!origin.hovercraft) origin.hovercraft = reached->hovercraft;
+    if (!origin.enterprise) origin.enterprise = reached->enterprise;
     if (chapter.receipt == 1) origin.cell.y += 2; // Cecil follows Rosa two tiles south.
     return true;
 }
@@ -140,7 +228,25 @@ void opening()
         Chapter{13,172,12,Arrival{172,{0,20,8}}},
         Chapter{14,1,160,Arrival{1,{1,124,54}}},
         Chapter{15,41,31,Arrival{1,{1,122,44},2}},
-        Chapter{16,177,11,Arrival{177,{0,14,19}}}
+        Chapter{16,177,11,Arrival{177,{0,14,19}}},
+        Chapter{17,37,9,Arrival{37,{0,13,8}}},
+        Chapter{18,178,8,Arrival{178,{0,20,24}}},
+        Chapter{19,180,6,Arrival{180,{1,22,13}}},
+        Chapter{20,47,31,Arrival{48,{0,14,25}}},
+        Chapter{21,49,10,Arrival{56,{0,5,7}}},
+        Chapter{22,1,148,Arrival{1,{1,150,187}}},
+        Chapter{23,58,19,Arrival{58,{0,15,8}}},
+        Chapter{24,182,25,Arrival{182,{0,9,27}}},
+        Chapter{25,183,5,Arrival{183,{1,21,10}}},
+        Chapter{26,185,9,Arrival{185,{1,17,7}}},
+        Chapter{27,185,5,Arrival{185,{1,12,7}}},
+        Chapter{28,185,4,Arrival{185,{1,9,7}}},
+        Chapter{29,58,15,Arrival{58,{0,15,10}}},
+        Chapter{30,66,5,Arrival{29,{0,6,6}}},
+        Chapter{31,25,19,Arrival{25,{0,21,16}}},
+        Chapter{32,5,24,Arrival{5,{0,13,5}}},
+        Chapter{33,8,7,Arrival{1,{1,107,142},3}},
+        Chapter{34,100,22,{}}
     };
     for (const auto& chapter : waterway) {
         const bool reached = advance(receipts,origin,chapter);

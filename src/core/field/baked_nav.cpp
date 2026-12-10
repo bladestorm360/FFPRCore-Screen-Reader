@@ -2498,6 +2498,7 @@ constexpr int kMaxVisitedMaps = 400;
 
 constexpr Cell kBaronChest{0,2,5};
 constexpr Cell kBaronStair{0,2,6};
+constexpr Cell kFabulBedroomDoor{0,5,7};
 
 bool baron_stair_chest(const MapGoal& goal)
 {
@@ -2509,8 +2510,12 @@ bool fire_ship_room(int map)
     return (map >= 250 && map <= 271 && map != 267) || (map >= 634 && map <= 638);
 }
 
-bool fire_ship_return_door(const baked::Submap& room, const baked::Object& door, const Cell& entry)
+bool occupied_return_door(const baked::Submap& room, const baked::Object& door, const Cell& entry)
 {
+    // The king's passage scene ends with control on this same GotoMap tile.
+    if (game::is(game::Id::FF4) && room.first_map_id == 56 && entry == kFabulBedroomDoor)
+        return door.type == baked::ObjType::GotoMap && door.entity_id() == 2 && door.a == 55 && door.b == 2 &&
+            door.layer == entry.layer && door.contains(entry.x,entry.y);
     if (!game::is(game::Id::FF5) || !fire_ship_room(room.first_map_id) ||
         door.type != baked::ObjType::GotoMap || !fire_ship_room(door.a) ||
         door.layer != entry.layer || !door.contains(entry.x, entry.y)) return false;
@@ -2539,6 +2544,8 @@ bool return_door_plan(const ActiveRoute& route)
     if (game::is(game::Id::FF5) &&
         ((route.map_id == 246 && route.next_map_id == 247) || (route.map_id == 247 && route.next_map_id == 246)))
         return true;
+    if (game::is(game::Id::FF4) && route.map_id == 56 && cells.front() == kFabulBedroomDoor &&
+        (route.next_map_id == 55 || (!route.next_map_id && route.target == kFabulBedroomDoor))) return true;
     return game::is(game::Id::FF4) && route.map_id == 20 && route.goal_map_id == 17 &&
            route.next_map_id == 17 && route.target == kBaronChest && cells.front() == kBaronStair;
 }
@@ -2999,7 +3006,7 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
                 const bool pad_reentry = meteorite_pad_reentry(*e.object, cur.at);
                 const bool reenter = (stair_chest && sm->first_map_id == 20 && e.object->entity_id() == 3 &&
                     e.dest_map_id == 17 && e.dest_point == 3 && cur.at == kBaronStair) ||
-                    fire_ship_return_door(*sm, *e.object, cur.at) || pad_reentry;
+                    occupied_return_door(*sm, *e.object, cur.at) || pad_reentry;
                 const int d = reenter ? (return_door_step(req, cur.at, pad_reentry) ? 2 : -1) :
                     distance_to_object(req, reach, *e.object, cur.at.layer, sm->world);
                 if (d < 0) continue;
@@ -3134,7 +3141,7 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
         req.allow_trap_goal = out.trap_leg||baked::world_exit(o);
         baked_route::Route route = baked_route::find(req);
         if ((stair_chest && here->first_map_id == 20 && o.entity_id() == 3 && hop.via_dest == 17 &&
-             o.b == 3 && start == kBaronStair) || fire_ship_return_door(*here, o, start) ||
+             o.b == 3 && start == kBaronStair) || occupied_return_door(*here, o, start) ||
             meteorite_pad_reentry(o, start)) {
             const auto step = return_door_step(req, start, meteorite_pad_reentry(o, start));
             if (!step || !route.found) return out;
@@ -4103,7 +4110,7 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
             phases.front().cells.size() == 1 && req.start.x == target.x && req.start.y == target.y &&
             (boko_checkpoint || village_exit || std::any_of(g.objects.begin(), g.objects.end(), [&](const auto& door) {
                 return (g_route_snapshot->goal.entity_id < 0 || door.entity_id() == g_route_snapshot->goal.entity_id) &&
-                       (fire_ship_return_door(*sm, door, req.start) ||
+                       (occupied_return_door(*sm, door, req.start) ||
                         (rift_forest_exit && door.type == baked::ObjType::GotoMap && door.a == 544) ||
                         (tower_escape && door.type == baked::ObjType::Warp && door.a == 599 &&
                          door.layer == req.start.layer && door.contains(req.start.x, req.start.y))) &&

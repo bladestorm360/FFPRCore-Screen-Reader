@@ -419,19 +419,19 @@
     "th": "พบหยางที่โรงเตี๊ยมบารอน",
     "pt": "Encontre Yang na estalagem de Baron"
   },
-  "Use the Baron Key to open the waterway": {
-    "en": "Use the Baron Key to open the waterway",
-    "ja": "バロンの鍵で水路を開く",
-    "fr": "Ouvrir le canal avec la clé de Baron",
-    "it": "Apri il canale con la Chiave di Baron",
-    "de": "Öffne den Wasserweg mit dem Baron-Schlüssel",
-    "es": "Abre el canal con la Llave de Baronia",
-    "ko": "바론 열쇠로 수로 열기",
-    "zht": "用巴隆鑰匙打開水道",
-    "zhc": "用巴隆钥匙打开水道",
-    "ru": "Открыть водовод ключом Барона",
-    "th": "ใช้กุญแจบารอนเปิดทางน้ำ",
-    "pt": "Abra o canal com a Chave de Baron"
+  "Take Devil's Road to Baron": {
+    "en": "Take Devil's Road to Baron",
+    "ja": "デビルロードでバロンへ向かう",
+    "fr": "Prendre le Chemin maudit vers Baron",
+    "it": "Prendi la Strada del diavolo per Baron",
+    "de": "Nimm den Teufelsweg nach Baron",
+    "es": "Toma el Camino del averno hacia Baronia",
+    "ko": "데블 로드를 통해 바론으로 가기",
+    "zht": "經魔鬼之路前往巴隆",
+    "zhc": "经魔鬼之路前往巴隆",
+    "ru": "Отправиться в Барон по Дороге Дьявола",
+    "th": "ไปบารอนผ่านถนนปีศาจ",
+    "pt": "Siga pela Passagem do Diabo até Baron"
   },
   "Defeat Baigan in Baron Castle": {
     "en": "Defeat Baigan in Baron Castle",

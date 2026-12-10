@@ -69,7 +69,7 @@ and [Bahamut's encounter at North Mountain](VISUAL_DESCRIPTIONS_20261119.md#queu
 | I | Main campaign verified offline from the opening through Chaos. Local installation awaits the FF1 game directory. |
 | II | Main campaign verified offline from the opening through the final Emperor and the ending receipt. The FFII game directory is absent. |
 | III | Main campaign verified offline from the opening through the Cloud of Darkness and ending receipt. The FFIII game directory is absent. |
-| IV | Opening through the Antlion and Sand Ruby verified offline. The Kaipo return and Fabul journey are in progress. |
+| IV | Opening through Edward's Twin Harp verified offline. The route from Troia to the Magnetic Cavern is in progress. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
 | VI | Queued after IV. |
 
@@ -479,7 +479,29 @@ Edward's scene, and the hovercraft to the Antlion and Sand Ruby.
 The focused check passed 14 assertions across 48 production legs, with
 zero unresolved contacts and zero worker-native calls. Evidence is in
 `build_check/ff4-storyline-opening-20261210`. FFIV is absent from the
-configured Steam library. The Kaipo return and Fabul are next.
+configured Steam library.
+
+## Final Fantasy IV from Kaipo to the Twin Harp
+
+The next replay carries the same hovercraft from the Antlion to Kaipo,
+then follows Mount Hobs, the Fabul defense, the king's passage scene, the
+harbor departure and Mysidia. The Fabul king scene restores control on
+the bedroom exit tile. The earlier route ended there with zero steps.
+The route now verifies a step away and back onto actor 2 before recording
+the actual map 55 arrival.
+
+The replay follows Mount Ordeals, both Scarmiglione encounters, Cecil's
+trial and the elder's scene. It waits for the White Mage patrol to clear
+two successive cells in Mysidia before continuing through Devil's Road.
+The Baron side now sends the party to the town door after the portal's
+arrival, followed by Yang's encounter and the Baron Key. The route uses
+that key at the native Old Waterway door, then reaches Baigan, Cagnazzo
+and Edward from the Enterprise's scripted departure position in Baron.
+
+The verified prefix ends at the Twin Harp. A first attempt at the next
+objective found a path back to the Troia landing and then “No path found”
+on the world map. The next replay will follow the actual Black Chocobo
+boarding route and the cavern entrance from that recorded position.
 
 ## Galuf's World submarine return
 

@@ -179,9 +179,9 @@ ordinary Sealed Room return is a Map Exit in both castle layouts.
 [Kuza state and route](docs/re/FF5_REWARDS_AND_LAP_20261105.md#sealed-room-return-exit).
 
 **December 10 FFIV Storyline.** The production replay passes from
-Baron Castle through the Antlion and Sand Ruby. It includes Cecil's
-departure and both native camps before the waterfall. Continue at
-the return to Kaipo and Fabul. [Replay evidence](docs/re/STORYLINE_AUDIT_20261203.md#final-fantasy-iv-from-baron-castle-to-the-sand-ruby).
+Baron Castle through Edward's Twin Harp. It includes both native camps,
+the Fabul exit re-entry and the trip back to Baron through Devil's Road.
+Continue at the Magnetic Cavern route. [Replay evidence](docs/re/STORYLINE_AUDIT_20261203.md#final-fantasy-iv-from-kaipo-to-the-twin-harp).
 
 **Queued December 7 aircraft approach priority.** While flying, plan
 landing around the closest legal approach to the selected destination.

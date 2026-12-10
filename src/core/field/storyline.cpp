@@ -660,6 +660,9 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
     // The Giant's scripted Moon trip is reversible. Preserve the finale's
     // saved receipt and temporarily route to the surface cabin's crystal.
     const int ff4_receipt = static_cast<int>(objective.id) - static_cast<int>(Id::Ff4Scenario);
+    // Devil's Road places the party on the portal volume in Baron. Continue
+    // through its town door instead of taking the portal back to the world.
+    const bool ff4_baronside_road = ff4_receipt == 31 && origin_map == 29;
     const bool on_moon = origin_map == 3 || (origin_map >= 152 && origin_map <= 154) ||
                          origin_map == 161 || (origin_map >= 291 && origin_map <= 317);
     if ((ff4_receipt == 69 || ff4_receipt == 70) && origin_map > 0 && !on_moon) {
@@ -717,7 +720,7 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
             goal.entity_id = entity;
             goal.raw_name = baked::object_identifier(*match);
             goal.examine = next.kind == Kind::Interact && next.id >= Id::Vampire;
-            goal.allow_world_transit = !ronka_interior && !drakenvale_return && !quelb_return;
+            goal.allow_world_transit = !ronka_interior && !drakenvale_return && !quelb_return && !ff4_baronside_road;
             goal.storyline = true;
             // These native step contacts overlap other layers or scenery.
             // Preserve the event's exact stand-on tile for both route legs.

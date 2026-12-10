@@ -44,6 +44,7 @@ struct RouteObservations {
     std::optional<ParkedVehicle> additional_vehicle;
     std::optional<std::pair<int,Cell>> wandering_npc;
     std::optional<ParkedVehicle> second_vehicle;
+    std::span<const std::pair<int,Cell>> wandering_npcs;
 };
 
 Planned route(int map, Cell start, const map_state::Flags& state,
@@ -108,6 +109,12 @@ Planned route(int map, Cell start, const map_state::Flags& state,
         if (obstacle.npc && observations.wandering_npc && obstacle.id == observations.wandering_npc->first) {
             obstacle.cell = observations.wandering_npc->second;
             obstacle.movement_known = obstacle.wanders = true;
+        }
+        if (obstacle.npc) for (const auto& [id,cell] : observations.wandering_npcs) {
+            if (obstacle.id != id) continue;
+            obstacle.cell = cell;
+            obstacle.movement_known = obstacle.wanders = true;
+            break;
         }
         obstacle.chest = object.type == baked::ObjType::TreasureBox;
         obstacle.trigger = baked_route::step_event(object);
