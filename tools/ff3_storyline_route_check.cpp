@@ -20,8 +20,25 @@ struct Arrival {
     std::optional<exdeath_routes::ParkedVehicle> ship;
     int magic_keys = 0;
     bool thief = false;
-    std::array<bool,4> goldor_doors{};
+    std::array<bool,13> unlocked_doors{};
 };
+
+std::optional<int> key_receipt(const baked::Submap& room, const route_progress::InteractionTarget& door)
+{
+    const auto* map = fixture::records.get(baked::name_of(room));
+    const auto* gates = map ? map->get(L"key_gates") : nullptr;
+    if (!gates || door.object_type != int(baked::ObjType::Entity)) return {};
+    for (const auto& gate : gates->arr) {
+        const auto* id = gate.get(L"id");
+        const auto* cell = gate.get(L"cell");
+        const auto* receipt = gate.get(L"receipt");
+        if (id && id->n == door.entity_id && receipt && receipt->n >= 205 && receipt->n <= 217 &&
+            cell && cell->arr.size() == 3 && cell->arr[0].n == door.cell.layer &&
+            cell->arr[1].n == door.cell.x && cell->arr[2].n == door.cell.y)
+            return int(receipt->n);
+    }
+    return {};
+}
 
 map_state::Flags quest_state(const Ff3Receipts& receipts, const baked::Submap& room, bool mini)
 {
@@ -64,26 +81,27 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
 {
     const std::array canoe{baked::transport(2)->group};
     const auto automatic = std::span<const int>{canoe}.first(receipts[17] == 1 ? 1 : 0);
-    const bool goldor = static_cast<int>(objective.id) == static_cast<int>(ObjectiveId::Ff3Scenario)+72;
+    const int objective_flag = static_cast<int>(objective.id)-static_cast<int>(ObjectiveId::Ff3Scenario);
+    const bool may_unlock = objective_flag == 72 || objective_flag == 79;
     std::set<std::tuple<int, int, int, int, int>> visited;
     baked_nav::Pending pending;
     bool pirate_moved = false;
     size_t tavern_step = 0;
     constexpr std::array<Cell,3> tavern_patrol{{{1,20,23},{1,21,23},{1,21,24}}};
     for (int leg = 0; leg < 48; ++leg) {
-        const auto paid_doors=static_cast<int>(std::count(here.goldor_doors.begin(),here.goldor_doors.end(),true));
+        const auto paid_doors=static_cast<int>(std::count(here.unlocked_doors.begin(),here.unlocked_doors.end(),true));
         if (!visited.emplace(here.map, here.cell.layer, here.cell.x, here.cell.y, paid_doors).second) return {};
         const auto* room = baked::submap_by_map_id(here.map);
         const auto candidates = contacts(objective, here.map);
         if (!room || candidates.size() != 1) return {};
         const auto& target = candidates.front();
         auto state = quest_state(receipts, *room, here.mini);
-        if (goldor) {
+        if (may_unlock) {
             state.magic_keys = here.magic_keys;
             state.party_thief = here.thief;
         }
-        for (size_t i=0;i<here.goldor_doors.size();++i)
-            if (here.goldor_doors[i]) state.scenario[207+i] = 1;
+        for (size_t i=0;i<here.unlocked_doors.size();++i)
+            if (here.unlocked_doors[i]) state.scenario[205+i] = 1;
         exdeath_routes::RouteObservations observations{automatic};
         observations.pending = &pending;
         if (here.airship) observations.additional_vehicle = exdeath_routes::ParkedVehicle{3, 1, *here.airship};
@@ -111,18 +129,17 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
         const auto& phase = path.walk_phases.back();
         if (phase.cells.empty()) return {};
         const Cell end = phase.cells.back();
-        if (goldor && here.map == 219 && !path.next_map_id &&
-            planned.active && planned.active->key_approach) {
+        if (may_unlock && !room->world && !path.next_map_id && planned.active && planned.active->key_approach) {
             const auto& door = phase.arrival_interaction;
-            if (!door || !door->continue_route || door->entity_id < 2349 ||
-                door->entity_id > 2352 || phase.arrival_direction < 0 ||
+            const auto receipt = door ? key_receipt(*room,*door) : std::nullopt;
+            if (!door || !receipt || !door->continue_route || phase.arrival_direction < 0 ||
                 baked_route::direction_towards(end,door->cell,room->width,room->height) != phase.arrival_direction ||
                 end.layer != door->cell.layer || std::abs(end.x-door->cell.x)+std::abs(end.y-door->cell.y) != 1)
                 return {};
-            const size_t index = door->entity_id - 2349;
-            if (here.goldor_doors[index] || (!here.thief && here.magic_keys == 0)) return {};
+            const size_t index = *receipt - 205;
+            if (here.unlocked_doors[index] || (!here.thief && here.magic_keys == 0)) return {};
             if (!here.thief) --here.magic_keys;
-            here.goldor_doors[index] = true;
+            here.unlocked_doors[index] = true;
             here.cell = end;
             pending = planned.pending;
             continue;
@@ -200,6 +217,10 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
                 here.vehicle = here.map == 2 ? 15 : 6;
                 here.ship = exdeath_routes::ParkedVehicle{here.vehicle,here.map,here.cell};
             }
+            if (room->first_map_id == 4 && here.map == 3) {
+                here.vehicle = 14; // The native dive conversion retains the Nautilus and its position.
+                here.ship = exdeath_routes::ParkedVehicle{14,3,here.cell};
+            }
             continue;
         }
         if (here.map != target.goal.map_id || planned.goal.entity_id != target.goal.entity_id) return {};
@@ -269,8 +290,45 @@ void audit_magic_circle(Ff3Receipts receipts, Arrival party)
     check(returned,"the circle returns to the correct Surface World PointIn");
     if (!returned) return;
     const auto onward = ff3_stage(receipts,party.map);
-    check(onward.objective && static_cast<int>(onward.objective->id) == base+79 && onward.objective->map == 3,
-          "the Nautilus upgrade selects the real underwater entrance to the Temple of Time");
+    const bool temple_selected = onward.objective && static_cast<int>(onward.objective->id) == base+79 &&
+        onward.objective->map == 3;
+    check(temple_selected,"the Nautilus upgrade selects the real underwater entrance to the Temple of Time");
+    const bool parked = party.ship && party.ship->id == 8 && party.ship->map == 4;
+    check(parked,"the original Nautilus remains at the native landing used to reach the manor");
+    if (!temple_selected || !parked) return;
+    // The native remodel keeps the parked position and changes the model.
+    party.ship->id = 9;
+    for (const int door : {4,5}) {
+        auto entrance = *onward.objective;
+        entrance.contacts = {door,-1,-1};
+        const auto reached_door = replay(receipts,party,entrance);
+        check(reached_door && reached_door->vehicle == 14,
+              "the upgraded Nautilus can board, dive and reach the chosen native underwater entrance");
+        if (!reached_door) continue;
+        auto inside = *reached_door;
+        inside.vehicle = 1;
+        const bool entered_temple = scripted_arrival(inside,receipts,242,1);
+        check(entered_temple,"the native underwater entrance leads to the Temple of Time");
+        if (!entered_temple) continue;
+        const auto temple = ff3_stage(receipts,inside.map);
+        const bool lute_selected = temple.objective && static_cast<int>(temple.objective->id) == base+79 &&
+            temple.objective->map == 252;
+        check(lute_selected,"Storyline advances to Noah's Lute once inside the temple");
+        if (!lute_selected || door != 4) continue;
+        auto locked = inside;
+        locked.thief = false;
+        locked.magic_keys = 0;
+        check(!replay(receipts,locked,*temple.objective),"the temple gates remain closed without keys or a Thief");
+        const auto lute = replay(receipts,inside,*temple.objective);
+        check(lute.has_value(),"an active Thief reaches Noah's Lute through the actual temple locks");
+        if (!lute) continue;
+        const auto count = [](const Arrival& at) {
+            return static_cast<int>(std::count(at.unlocked_doors.begin(),at.unlocked_doors.end(),true));
+        };
+        locked.magic_keys = count(*lute)-count(inside);
+        const auto with_keys = replay(receipts,locked,*temple.objective);
+        check(with_keys && with_keys->magic_keys==0,"the same temple journey can spend the verified number of Magic Keys");
+    }
 }
 
 void audit_saronia(Ff3Receipts receipts, Arrival party)
@@ -348,7 +406,7 @@ void audit_amur(Ff3Receipts receipts, Arrival party)
         approach.thief = thief;
         approach.magic_keys = thief ? 0 : 1;
         const auto reached = replay(receipts,approach,*onward.objective);
-        check(reached && std::count(reached->goldor_doors.begin(),reached->goldor_doors.end(),true) == 1 &&
+        check(reached && std::count(reached->unlocked_doors.begin(),reached->unlocked_doors.end(),true) == 1 &&
               reached->magic_keys == 0,"a Magic Key or Thief opens one actual door and continues to Goldor");
         if (thief && reached) {
             // Goldor's victory swaps the chained vehicle for the original

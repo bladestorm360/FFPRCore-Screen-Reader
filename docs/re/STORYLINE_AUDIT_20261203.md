@@ -66,7 +66,7 @@ and [the victory scene with Galuf hanging from the ship](VISUAL_DESCRIPTIONS_202
 | --- | --- |
 | I | Main campaign verified offline from the opening through Chaos. Local installation awaits the FF1 game directory. |
 | II | Main campaign verified offline from the opening through the final Emperor and the ending receipt. The FFII game directory is absent. |
-| III | Opening through Saronia and the Nautilus upgrade at Doga's magic circle verified offline. Continue with the underwater entrance to the Temple of Time. |
+| III | Opening through Saronia, Doga's upgrade and Noah's Lute verified offline. Continue from the Temple of Time to Unei. |
 | IV | Queued after III. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
 | VI | Queued after IV. |
@@ -411,6 +411,14 @@ Surface World PointIn. The next objective is the underwater opening
 to the Temple of Time. The full replay passed 170 checks and 258
 production legs with zero unresolved contacts or worker-native calls.
 Before and after reports are in `build_check/ff3-doga-circle-20261210/`.
+
+The replay continued from the native Manor return to both underwater
+Temple of Time contacts. It boarded the upgraded Nautilus at its
+preserved berth, dived and reached the actual Temple arrival on each
+route. Inside, Noah's Lute is reachable using an active Thief or two
+Magic Keys. The replay verifies that both native locks stay closed when
+the party has neither capability. The full replay passed 180 checks over
+279 production legs with zero unresolved contacts or worker-native calls.
 
 ## Galuf's World submarine return
 

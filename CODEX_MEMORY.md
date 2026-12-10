@@ -25,8 +25,8 @@ Boko's checkpoint guide](docs/re/FF5_REWARDS_AND_LAP_20261105.md#december-10-kuz
 and [Phantom Village accessory-counter access and display chests](docs/re/FF5_SHORT_PASSAGES_20261105.md#december-10-phantom-village-accessory-counter).
 The focused checks and startup smoke passed. The installed payload
 matched the scanned file hashes and preserved settings and saves. The
-FFIII replay passed Amur, Goldor, Saronia and Doga's magic circle.
-Continue with the Temple of Time underwater entrance.
+FFIII replay passed Amur, Goldor, Saronia, Doga's magic circle and
+Noah's Lute. Continue from the Temple of Time to Unei.
 
 **December 10 FFV Castle Exdeath bridge.** The updated Storyline guide
 starts Autowalk to the restore tile and resumes to the stairs after the
