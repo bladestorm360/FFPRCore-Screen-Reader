@@ -227,6 +227,52 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
     return {};
 }
 
+void audit_magic_circle(Ff3Receipts receipts, Arrival party)
+{
+    using exdeath_routes::check;
+    using baked::ObjType;
+    const int base = static_cast<int>(ObjectiveId::Ff3Scenario);
+    const auto stage = ff3_stage(receipts,party.map);
+    const bool selects_wall = stage.objective && static_cast<int>(stage.objective->id) == base+198 &&
+        stage.objective->object_type == ObjType::Entity;
+    check(selects_wall,"Storyline selects the wall switch before the magic circle");
+    if (!selects_wall) return;
+    const auto switch_stance = replay(receipts,party,*stage.objective);
+    check(switch_stance.has_value(),"the first playable position after meeting Doga reaches the wall switch");
+    if (!switch_stance) return;
+    party = *switch_stance;
+    receipts[198] = 1;
+    const auto opening = ff3_stage(receipts,party.map);
+    const bool selects_opening = opening.objective && static_cast<int>(opening.objective->id) == base+195 &&
+        !opening.objective->instruction.empty();
+    check(selects_opening,"after opening the wall Storyline explains Mini and selects the small opening");
+    if (!selects_opening) return;
+    party.mini = true; // The native Mini spell is applied to the active party before using the opening.
+    const auto entrance_stance = replay(receipts,party,*opening.objective);
+    check(entrance_stance.has_value(),"the opened wall exposes the Mini entrance for examination");
+    if (!entrance_stance) return;
+    party = *entrance_stance;
+    receipts[195] = 1;
+    const bool entered = scripted_arrival(party,receipts,238,1);
+    check(entered,"examining the Mini opening leads to the actual grotto entrance");
+    if (!entered) return;
+    const auto circle = ff3_stage(receipts,party.map);
+    const bool selected = circle.objective && static_cast<int>(circle.objective->id) == base+78;
+    check(selected,"Storyline selects the upgrade scene after entering the grotto");
+    if (!selected) return;
+    const auto reached = replay(receipts,party,*circle.objective);
+    check(reached.has_value(),"the grotto's playable floors lead to Doga's circle trigger");
+    if (!reached) return;
+    party = *reached;
+    receipts[78] = 1;
+    const bool returned = scripted_arrival(party,receipts,4,15);
+    check(returned,"the circle returns to the correct Surface World PointIn");
+    if (!returned) return;
+    const auto onward = ff3_stage(receipts,party.map);
+    check(onward.objective && static_cast<int>(onward.objective->id) == base+79 && onward.objective->map == 3,
+          "the Nautilus upgrade selects the real underwater entrance to the Temple of Time");
+}
+
 void audit_saronia(Ff3Receipts receipts, Arrival party)
 {
     using exdeath_routes::check;
@@ -261,9 +307,9 @@ void audit_saronia(Ff3Receipts receipts, Arrival party)
         }
         if (receipt == 76) party.ship = exdeath_routes::ParkedVehicle{8,4,{1,83,62}};
     }
-    const auto onward = ff3_stage(receipts,party.map);
-    check(onward.objective && static_cast<int>(onward.objective->id) == base + 78,
-          "Doga's introduction enables the route to the magic circle");
+    // Doga's scene leaves the controlled leader one tile south of its contact.
+    party.cell = {party.cell.layer,7,10};
+    audit_magic_circle(receipts,party);
 }
 
 void audit_amur(Ff3Receipts receipts, Arrival party)

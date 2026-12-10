@@ -937,6 +937,20 @@
     "th": "เข้าไปในวิหารแห่งเวลา",
     "pt": "Entre no Templo do Tempo"
   },
+  "The whole party must be Mini to enter.": {
+    "en": "The whole party must be Mini to enter.",
+    "ja": "入るにはパーティ全員がこびと状態である必要があります。",
+    "fr": "Tout le groupe doit être sous l’effet de Mini pour entrer.",
+    "it": "Tutto il gruppo deve essere sotto l’effetto di Mini per entrare.",
+    "de": "Zum Betreten muss die ganze Gruppe unter Mini stehen.",
+    "es": "Todo el grupo debe estar bajo el efecto de Mini para entrar.",
+    "ko": "들어가려면 파티원 전원이 소인 상태여야 합니다.",
+    "zht": "全隊都必須處於縮小狀態才能進入。",
+    "zhc": "全队都必须处于缩小状态才能进入。",
+    "ru": "Чтобы войти, все члены отряда должны быть под действием «Мини».",
+    "th": "สมาชิกทุกคนในปาร์ตี้ต้องอยู่ในสถานะมินิจึงจะเข้าได้",
+    "pt": "Todo o grupo deve estar sob o efeito de Mini para entrar."
+  },
   "Bring Magic Keys or an active Thief to open the temple doors.": {
     "en": "Bring Magic Keys or an active Thief to open the temple doors.",
     "ja": "神殿の扉を開けるには、まほうのカギを持つか、パーティにシーフを入れてください。",

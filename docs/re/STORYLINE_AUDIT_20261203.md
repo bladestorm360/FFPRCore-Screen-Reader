@@ -66,7 +66,7 @@ and [the victory scene with Galuf hanging from the ship](VISUAL_DESCRIPTIONS_202
 | --- | --- |
 | I | Main campaign verified offline from the opening through Chaos. Local installation awaits the FF1 game directory. |
 | II | Main campaign verified offline from the opening through the final Emperor and the ending receipt. The FFII game directory is absent. |
-| III | Opening through Saronia, the Nautilus acquisition and the first visit to Doga verified offline. Continue with Doga's magic circle. |
+| III | Opening through Saronia and the Nautilus upgrade at Doga's magic circle verified offline. Continue with the underwater entrance to the Temple of Time. |
 | IV | Queued after III. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
 | VI | Queued after IV. |
@@ -399,6 +399,18 @@ Manor. All 162 checks across 250 production legs passed with zero
 unresolved contacts and zero worker-native calls. The before and after
 reports are in `build_check/ff3-saronia-20261210/`. The configured local
 Steam library has no FFIII executable for deployment.
+
+From Doga's controlled standing position after the introduction, the
+previous Storyline path left the Manor and reported no path from the
+Surface World. Storyline now directs the party to the actual wall
+switch, then to the small opening with the localized Mini requirement.
+Once inside the grotto, it selects the circle. The replay examines
+both controls at their adjacent stances, uses the native Mini gate,
+follows every grotto transfer and verifies the circle scene's
+Surface World PointIn. The next objective is the underwater opening
+to the Temple of Time. The full replay passed 170 checks and 258
+production legs with zero unresolved contacts or worker-native calls.
+Before and after reports are in `build_check/ff3-doga-circle-20261210/`.
 
 ## Galuf's World submarine return
 

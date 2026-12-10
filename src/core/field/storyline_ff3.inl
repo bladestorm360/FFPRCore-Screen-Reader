@@ -23,6 +23,11 @@ constexpr Objective kTempleEntrance{
     L"Enter the Temple of Time", 3, {4, 5, -1}, Kind::Transition, Type::Warp, {},
     L"Bring Magic Keys or an active Thief to open the temple doors."
 };
+constexpr Objective kDogaOpening{
+    static_cast<Id>(static_cast<int>(Id::Ff3Scenario) + 195),
+    L"Examine the small opening.", 133, {18, -1, -1}, Kind::Interact, Type::Entity, {},
+    L"The whole party must be Mini to enter."
+};
 constexpr std::array kFf3Journey{
     ff3_event(1, L"Approach the unusual rock", 153, 13),
     ff3_contact(2, L"Examine the unusual rock", 153, 10, Type::Entity),
@@ -177,6 +182,17 @@ Stage ff3_stage(const Ff3Receipts& scenario, int origin_map)
             if (scenario[199] == 0)
                 return {ff3_contact(199, L"Examine the hidden switch", 191, 9, Type::Entity).target,
                         ff3_hint(step.receipt, origin_map)};
+        }
+        if (step.receipt == 78 && (origin_map < 238 || origin_map > 241)) {
+            // Guide to the playable Manor entrance before selecting the
+            // circle on the far side of the Mini-only transition.
+            if (!scenario[195]) return {};
+            if (scenario[195] == 0) {
+                if (!scenario[198]) return {};
+                if (scenario[198] == 0)
+                    return {ff3_contact(198, L"Examine the hidden switch", 133, 11, Type::Entity).target};
+            }
+            return {kDogaOpening};
         }
         if (step.receipt == 79 && origin_map > 0 && (origin_map < 242 || origin_map > 252))
             return {kTempleEntrance};
