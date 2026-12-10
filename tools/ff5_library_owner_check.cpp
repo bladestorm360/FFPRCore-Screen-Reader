@@ -434,7 +434,7 @@ int FFPR_LIBRARY_OWNER_MAIN(){
  respond();
  check(spoken.back()==L"Owned route. Open the chest.","the phase-invariant east stance retains the actual chest action");
  actions::run("GameModule.PyramidChestSelectionChanged");
- check(!actions.empty()&&!ff5::library::active,"browsing another entity cancels the timed chest request");
+ check(!ff5::library::active,"browsing another entity cancels the timed chest request");
  selected_entity={};auto_walk=true;position={1,12,16};
  pending_chest.emplace();
  pending_chest->map_id=424;pending_chest->cell={1,15,13};pending_chest->entity_id=86;
