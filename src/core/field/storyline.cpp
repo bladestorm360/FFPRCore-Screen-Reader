@@ -722,6 +722,13 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
             goal.examine = next.kind == Kind::Interact && next.id >= Id::Vampire;
             goal.allow_world_transit = !ronka_interior && !drakenvale_return && !quelb_return && !ff4_baronside_road;
             goal.storyline = true;
+            if (next.id >= ff5_id(143) && next.id <= ff5_id(145) &&
+                ((origin_map >= 443 && origin_map <= 461) || (origin_map >= 648 && origin_map <= 651))) {
+                // Tower routes stay on their verified interior travel graph.
+                goal.allow_world_transit = false;
+                goal.avoid_other_events = true;
+                goal.allow_scripted_crossings = true;
+            }
             // These native step contacts overlap other layers or scenery.
             // Preserve the event's exact stand-on tile for both route legs.
             if (next.object_type == Type::Event &&

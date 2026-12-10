@@ -25,7 +25,7 @@ std::optional<field::baked_nav::AirTransitionTarget> air_target;
 std::optional<field::baked_nav::AirTransitionTarget> story_target;
 std::optional<field::baked_nav::AirTransitionTarget> surface_target;
 field::baked_nav::MapGoal goal;
-struct TalkProperty { int script = 65; std::wstring name = L"飛竜", message; int action=2; int id=-1; int status=0; std::wstring close; } talk;
+struct TalkProperty { int script = 65; std::wstring name = L"飛竜", message; int action=2; int id=-1; int status=0; std::wstring close; int object_type=0; } talk;
 bool optional_fields=true;
 struct Actor { void* property = &talk; } npc, object;
 bool can_action = true, manual_object = false;
@@ -75,7 +75,9 @@ bool Class::is(void* p) { fixture::native();
  if(p==&fixture::talk)return std::strcmp(name,"PropertyEvent")==0||std::strcmp(name,"PropertyTalk")==0;
  return false;
 }
-int32_t Field::get() { fixture::native(); if (!fixture::optional_fields && (std::strcmp(name,"<ChangeCharacterStatusId>k__BackingField")==0 || std::strcmp(name,"<CloseMessageKey>k__BackingField")==0)) return -1; return std::strcmp(name,"<MessageKey>k__BackingField")==0 || std::strcmp(name,"<CloseMessageKey>k__BackingField")==0 ? 1 : std::strcmp(name,"<ChangeCharacterStatusId>k__BackingField")==0 ? offsetof(fixture::TalkProperty,status) : std::strcmp(name,"fieldPlayer")==0||std::strcmp(name,"<Property>k__BackingField")==0?0:std::strcmp(name,"<ScriptId>k__BackingField")==0?offsetof(fixture::TalkProperty,script):std::strcmp(name,"<ActionId>k__BackingField")==0?offsetof(fixture::TalkProperty,action):std::strcmp(name,"<EntityId>k__BackingField")==0?offsetof(fixture::TalkProperty,id):-1; }
+int32_t Field::get() { fixture::native();
+    if (std::strcmp(name,"<ObjectType>k__BackingField")==0) return offsetof(fixture::TalkProperty,object_type);
+    if (!fixture::optional_fields && (std::strcmp(name,"<ChangeCharacterStatusId>k__BackingField")==0 || std::strcmp(name,"<CloseMessageKey>k__BackingField")==0)) return -1; return std::strcmp(name,"<MessageKey>k__BackingField")==0 || std::strcmp(name,"<CloseMessageKey>k__BackingField")==0 ? 1 : std::strcmp(name,"<ChangeCharacterStatusId>k__BackingField")==0 ? offsetof(fixture::TalkProperty,status) : std::strcmp(name,"fieldPlayer")==0||std::strcmp(name,"<Property>k__BackingField")==0?0:std::strcmp(name,"<ScriptId>k__BackingField")==0?offsetof(fixture::TalkProperty,script):std::strcmp(name,"<ActionId>k__BackingField")==0?offsetof(fixture::TalkProperty,action):std::strcmp(name,"<EntityId>k__BackingField")==0?offsetof(fixture::TalkProperty,id):-1; }
 il2cpp::Method* Method::get() { fixture::native(); return std::strcmp(name,"get_CanAction")==0?reinterpret_cast<il2cpp::Method*>(1):nullptr; }
 void* Method::ptr() { fixture::native(); return std::strcmp(name,"get_CanAction")==0?reinterpret_cast<void*>(&fixture::get_can_action):nullptr; }
 std::wstring str(void*) { fixture::native(); return {}; }
@@ -726,6 +728,19 @@ int main() {
         const auto healing=make_event(spring,L"Event");
         expect(healing->category()==Category::Events && healing->name==L"Healing Spring",
                "the native cave healing spring keeps Events and uses its localized name");
+        fixture::map=443;fixture::talk.object_type=2;
+        for (const auto& [id,raw,label] : {std::tuple{10,L"sc_e_0143_1:2隊にわかれる。(左)",L"Left"},
+                                         std::tuple{11,L"sc_e_0143_2:2隊にわかれる。(右)",L"Right"}}) {
+            fixture::talk.name=raw;fixture::talk.id=id;
+            Context choice;choice.fe=&fixture::object;
+            const auto live=make_event(choice,L"Event");
+            expect(live && live->category()==Category::Events && live->name==label &&
+                scene_interaction_label(&fixture::object)==label,
+                "Fork Tower's left and right labels agree in the pathfinder and interaction reader");
+            expect(tested_safe_event_label(raw,L"Event",444,id,2)==L"Scene trigger",
+                "another floor does not inherit the Fork Tower assignment label");
+        }
+        fixture::talk.object_type=0;
         fixture::real_event_labels=false;
         fixture::event_translation={};
     }

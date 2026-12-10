@@ -171,3 +171,26 @@ chapters of `ff5_storyline_progression_check` passed, along with the
 companion Pyramid, Fork Tower, Island Shrine, Great Sea Trench, and
 Istory Falls route checks.
 [Installation record](../SECURITY_AND_DISTRIBUTION.md#december-3-ffv-merged-world-and-rift-storyline)
+
+## December 10 Catapult rescue
+
+Cid's rescue starts at the passage exit in Catapult Living Quarters. After
+Fork Tower, walk through the center hall from the save-point side. The
+actual contact is map 292, actor 12, at Ground (10,10). The Pathfinder
+classifies it under Map Exits because it transfers to Catapult Passage.
+Storyline selects the same contact when its airship-upgrade objective is active.
+Cid appears inside the following scene.
+
+The native passage always transfers to map 291, point 2. After receipt 145
+and before receipt 146, the transfer starts the rescue continuation. The
+final world callback records receipt 146. The existing clue puzzle in map
+293 is a separate branch that ends with the pull-switch receipt 313.
+In the owner log at 630155–630224, the NPC list was empty and the clue
+guide finished. The Storyline request at 630233.796 was already targeting the
+Rift's next objective, which explains why it routed north without mentioning
+Cid. The save-point route reached map 294 at 630247.578. Its return door
+places the player north of the rescue contact.
+
+From that landing, one more step south reaches the exit. The production
+contact replay passed the step in all three native receipt states, before
+Fork Tower, during the rescue window, and after the upgrade.

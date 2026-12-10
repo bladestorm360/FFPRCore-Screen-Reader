@@ -19,8 +19,9 @@ or native state writes. Two bounded entry log messages identify whether a
 future attempt enters and returns from the initializer. The battle fixture
 exercises a transient nested selection followed by the completed row.
 
-Offline testing covers this ordering change. Whether it resolves the
-reported gameplay lock remains unconfirmed.
+The shared battle focus check passed and the update is installed in FFV.
+Whether it resolves the reported gameplay lock remains unconfirmed.
+[Delivery record](../SECURITY_AND_DISTRIBUTION.md#december-10-ffv-fork-tower-and-battle-items).
 
 October25: [Tab hand-slot panel and controls](BATTLE_GEAR_CONTROLS_20261025.md)
 are separate. The equipped strip below remains gameplay-confirmed. The new slot

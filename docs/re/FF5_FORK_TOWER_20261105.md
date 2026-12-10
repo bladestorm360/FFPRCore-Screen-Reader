@@ -1,9 +1,33 @@
-# Fork Tower — Closed
+# Fork Tower
 
-Scope: the coordinated party assignment, separate tower constraints, paired
-spell encounters and complete native return. This meets the owner's complex
-puzzle definition. Ordinary wall controls and treasure-room switches are not
-added to the puzzle scope. Existing working guides and Closed designs remain.
+## December 10 Storyline and party placement
+
+Fork Tower uses ordinary Storyline guidance. It takes the party to the native
+split event, then points the player to the Left and Right entries under Events
+for each character assignment. The left tower leads to the native party swap.
+The right tower leads to its spell interaction. When control returns to the
+left party, Storyline leads to the final spell, then to the Catapult after the
+world return.
+
+Shift+G has no Fork Tower recipe. The owner reserves puzzles for mechanics that
+obstruct or change the walking route. The custom party setup and battle advice
+was removed from the runtime, policy catalog, and authoring tools. The native
+barrier before the second tablet and the tower's scripted travel remain part
+of route planning. The [party placement narration](VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-fork-tower-party-placement)
+is queued after the six-game Storyline audit.
+
+The production replay passed 278 assertions across 123 physical legs,
+including 85 tower-entry poses and every legal partial assignment. All
+left-tower routes go through the real final stair to map 649. The normal
+FFV Storyline replay passed 222 merged-world legs with zero unresolved
+contacts. The combined update is installed in FFV.
+[Delivery record](../SECURITY_AND_DISTRIBUTION.md#december-10-ffv-fork-tower-and-battle-items).
+
+## November 5 historical implementation and evidence
+
+The former guide covered coordinated party assignment, separate tower
+constraints, paired spell encounters and the complete native return. Its
+field-script and movement evidence still supports the Storyline routes.
 
 One finite production slice uses the established copied-state guide owner and
 bounded data rules where sufficient. Initial estimate: 20–35 minutes for source,
@@ -59,6 +83,13 @@ without a route. Navigation-only mode keeps the physical route and interaction
 instruction without magic/physical advice. Existing Minimal verbosity and
 entry notices remain in the established owner. Six original text keys cover
 all 12 supported languages. No keyboard, menu or sound behavior changes.
+
+On December 10, the owner log showed identical “Scene trigger” labels
+for the assignment contacts at (11,8) and (15,8) on map 443. The native
+actors 10 and 11 use `sc_e_0143_1` and `sc_e_0143_2`, which record the
+left and right choices for each character. Those exact Events now read
+“Left” and “Right” using the existing twelve-language direction strings.
+[Queued party placement narration](VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-fork-tower-party-placement).
 
 Two concrete routing findings accompany this slice. The party-setup contact
 was a fabricated immediate world exit before143. Its exact existing arc now

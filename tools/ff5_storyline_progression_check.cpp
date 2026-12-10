@@ -388,8 +388,7 @@ bool walk_story(const Journey& journey)
             // these floors. Assert that Storyline reaches its actual entry.
             return (journey.receipt == 117 && next->destination == 370 && next->arrival == baked_route::Cell{0,18,6}) ||
                    (journey.receipt == 124 && next->destination == 397 && next->arrival == baked_route::Cell{2,6,17}) ||
-                   (journey.receipt == 148 && next->destination == 473 && next->arrival == baked_route::Cell{2,3,11}) ||
-                   (journey.receipt == 143 && next->destination == 443 && next->arrival == baked_route::Cell{1,13,22});
+                   (journey.receipt == 148 && next->destination == 473 && next->arrival == baked_route::Cell{2,3,11});
         }
         int arrival_vehicle = floor->world ? origin.vehicle : 1;
         if (journey.receipt == 117 && origin.map == kFf5GalufSurface && next->destination == kFf5GalufSeabed) {
@@ -998,9 +997,10 @@ void audit_merged(int receipt)
         {143, {19, {1,132,155}}, Arrival{19, {1,125,155}, 7}, {262,263,988,999}}, // recover the Shrine approach's aircraft
         {143, {19, {1,125,155}, 7}, {}, {262,263,988,999}}, // aboard the recovered airship
         {143, {19, {1,206,202}}, Arrival{19, {1,206,202}, 7}, {262,263,988,999}}, // landed near the entrance
-        {143, {443, {1,13,22}}, {}, {}, 0, true}, // pass to the Fork Tower route fixture
-        {144, {444, {2,19,46}}, {}, {228,231,234,237}, 0, true}, // first playable split party
-        {145, {453, {2,27,46}}, {}, {228,231,234,237}, 0, true}, // entry to the second tower
+        {143, {443, {1,13,22}}}, // native party split
+        {144, {444, {2,19,46}}, {}, {228,231,234,237}}, // first playable split party
+        {145, {453, {2,27,46}}, {}, {228,231,234,237}}, // entry to the second tower
+        {145, {452, {1,10,12}}, {}, {228,231,234,237}}, // final spell
         {146, {19, {1,206,202}}, Arrival{19, {1,206,201}, 7}, {999,1000}}, // tower disappears
         {147, {19, {1,206,200}, 19}, {}, {999,1000}}, // Cid's airship upgrade
         {147, {19, kFf5TrenchDive, 18}, {}, {999,1000}}, // native water landing

@@ -2025,3 +2025,22 @@ checkout. Recovery uses source checkpoint `cc1ce8d0cb76ab48738199a53203e95879521
 with the documented focused build, smoke, scan and FFIV deploy sequence.
 Its prior installed DLL hash is
 `c9f1072d36f1f1c3b43c2b0f3833632c8bef3483c28eef68babf35f4d1d17acb`.
+
+## December 10 FFV Fork Tower and battle Items
+
+The FFV-only update includes Fork Tower Storyline and Left/Right event labels,
+the battle Items entry change, the Pirates' Hideout route, and the Kuza
+altar-room exit label. Six named checks and seven executions passed. The
+production DLL embeds 79 verified assets. The smoke test resolved and
+forwarded 47 exports.
+
+Installed DLL SHA256
+`8b2a532d95539285cdc873b6456d4b38c2787026eee0d0bcbf7e20be9084224a`.
+Defender definitions 1.465.33.0 reported no threats for the 22 exact files.
+All installed hashes, 27 protected file states, and seven save files
+matched. Windows denied the exclusion query. No signing certificate was
+available. The game stayed closed during the guarded installation.
+
+Receipts are in `build_check/ff5-pirates-route-20261210/fork-and-items-install`.
+The previous installed DLL SHA256 was
+`73f760366032e8da55210af3d72d82bf08a0dc86bce1cb7b7c49c939cda97131`.

@@ -353,6 +353,17 @@ summit before the encounter, plus any visual action after the battle.
 Keep this after the six-game Storyline audit and cover the encounter in
 the [speaker sprite audit](#queued-speaker-sprite-coverage).
 
+## Queued December 10 FFV Fork Tower party placement
+
+Cover the party assignment on map 443. The owner heard the four choice
+prompts at `628532.312`, `628567.953`, `628587.984`, and `628602.468`.
+Follow the native placement for Bartz, Lenna, Faris and Krile in both
+`sc_e_0143_1` and `sc_e_0143_2`, and the shared placement continuations
+through the fourth valid choice and the first controllable tower team.
+Describe each visible move when it begins. Then check how the scene
+transitions to the first team through `sc_e_0143_6` and `sc_e_0143_7`.
+Keep this work after the six-game Storyline audit.
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing

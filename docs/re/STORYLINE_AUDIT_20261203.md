@@ -62,7 +62,14 @@ The same queue includes
 [Gilgamesh’s summon during the boss fight](VISUAL_DESCRIPTIONS_20261119.md#gilgamesh-summons-enkidu)
 and [the victory scene with Galuf hanging from the ship](VISUAL_DESCRIPTIONS_20261119.md#after-gilgameshs-defeat).
 It also covers [Syldra's scene at the Pirates' Hideout](VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-syldra-at-the-pirates-hideout)
-and [Bahamut's encounter at North Mountain](VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-bahamut-at-north-mountain).
+and [Bahamut's encounter at North Mountain](VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-bahamut-at-north-mountain),
+plus all four [Fork Tower party placements](VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-fork-tower-party-placement).
+
+The December 10 Fork Tower change removes its dedicated puzzle guidance.
+Storyline owns the ordinary route from the split event through both tower
+climbs and the two spell interactions. The player selects each of the Left
+and Right events. Puzzle guides are for mechanics that obstruct or change
+the route. [Fork Tower Storyline details](FF5_FORK_TOWER_20261105.md#december-10-storyline-and-party-placement).
 
 | Game | Authorized scope and current milestone |
 | --- | --- |

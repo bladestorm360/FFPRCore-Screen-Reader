@@ -13,7 +13,7 @@ NAV={
 2:'deist_safe_stairs kashuan_sunfire mysidia_masks dreadnought_escape coliseum_escape',
 3:'',
 4:'troia_castle_treasury',
-5:'library_policy ghido_stone_chests gohn_city_search fork_tower exdeath_castle_crossing karnak_escape ship_graveyard_jumps trench_chest_switches',
+5:'library_policy ghido_stone_chests gohn_city_search exdeath_castle_crossing karnak_escape ship_graveyard_jumps trench_chest_switches',
 6:'ancient_castle_hidden_stairs terra_defense phoenix_cave kefkas_tower opera narshe_chase narshe_battle burning_house phantom_train narshe_light_path dream_train zone_eater_roof zone_eater_bridges zone_eater_stepping_stones darills_tomb owzers_mansion sealed_gate floating_continent ebots_rock south_figaro_infiltration gerad_passage imperial_palace',
 }
 OTHER={1:'',2:'fynn_incantation',3:'',4:'magnetic_cave',5:'catapult_clues surgate_books',6:'zozo_clock zozo_clock_reward mobliz_letters'}
@@ -52,7 +52,7 @@ def expected(n,data):
    encoded=json.dumps(row,ensure_ascii=False)
    for key in OVERRIDES[name]:assert key in encoded,(name,key)
    value['other']=OVERRIDES[name]
-  if name in('opera','imperial_palace','fork_tower'):value['additional']=['other'] # native choices and constrained party preparation
+  if name in('opera','imperial_palace'):value['additional']=['other'] # native choices
   maps=row.get('maps')
   if name=='library_policy':maps=list(range(272,284))
   if maps:value['maps']=maps

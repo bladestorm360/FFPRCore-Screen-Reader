@@ -83,8 +83,8 @@ std::wstring scene_interaction_label(void* entity)
     static constexpr std::wstring_view physical[] = {
         L"Altar", L"Bed", L"Bell", L"Book", L"Bookshelf", L"Bridge", L"Bucket", L"Cave entrance",
         L"Chain", L"Chest", L"Crystal", L"Door", L"Elevator", L"Engine", L"Escalator", L"Flame",
-        L"Fountain", L"Gate", L"Hole", L"Iron gate", L"Ladder", L"Lever", L"Magic Circle", L"Mirror",
-        L"Moving platform", L"Orb", L"Passage", L"Passage barrier", L"Piano", L"Pot", L"Rock",
+        L"Fountain", L"Gate", L"Hole", L"Iron gate", L"Ladder", L"Left", L"Lever", L"Magic Circle", L"Mirror",
+        L"Moving platform", L"Orb", L"Passage", L"Passage barrier", L"Piano", L"Pot", L"Right", L"Rock",
         L"Save Point", L"Stairs", L"Statue", L"Switch", L"Sword", L"Tablet", L"Telescope",
         L"Treasure Chest", L"Urn", L"Vent", L"Wall", L"Warp Tile", L"Water current", L"Well", L"Window",
     };

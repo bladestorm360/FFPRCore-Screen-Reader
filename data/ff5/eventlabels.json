@@ -192,6 +192,8 @@
   "sc_e_0143:2隊にわかれる。": "Scene trigger",
   "sc_e_0143_1:2隊にわかれる。(左)": "Scene trigger",
   "sc_e_0143_2:2隊にわかれる。(右)": "Scene trigger",
+  "@object:443:10:2:sc_e_0143_1:2隊にわかれる。(左)": "Left",
+  "@object:443:11:2:sc_e_0143_2:2隊にわかれる。(右)": "Right",
   "sc_e_0144:左の塔到着": "Scene trigger",
   "sc_e_0145:同時に取る": "Tablet",
   "sc_e_0146:シドを助ける": "Passage",

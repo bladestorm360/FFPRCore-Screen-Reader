@@ -164,6 +164,12 @@ void route_to_storyline(bool walking, double requested_at, bool automatic = fals
     const auto stage = storyline_stage();
     const auto& objective = stage.objective;
     if (!objective) { speak(storyline_label(stage)); return; }
+    if (!stage.instruction.empty()) {
+        readout::cancel();
+        ffpr::fieldnav::autowalk::cancel();
+        speak(T(stage.instruction));
+        return;
+    }
     if (stage.local_guide && actions::defined("GameModule.PuzzleGuide")) {
         readout::cancel();
         actions::run("GameModule.PuzzleGuide");

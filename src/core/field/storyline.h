@@ -53,6 +53,7 @@ struct Stage {
     std::optional<Objective> objective, advice;
     bool complete = false;
     bool local_guide = false;
+    std::wstring_view instruction{};
 };
 Stage ff1_stage(const Ff1Receipts& scenario, int origin_map);
 using Ff2Receipts = std::array<std::optional<int>, 101>;

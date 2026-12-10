@@ -1281,7 +1281,20 @@ The audit has 1640 logical and 1672 physical identities reviewed, with 172 FFV
 discovery leads remaining. Combined build, installation and gameplay are pending.
 [Topic](docs/re/FF5_EXDEATH_20261105.md).
 
-**November5 Fork Tower source/focused/documentation Closed:**coordinated
+**December 10 Fork Tower.** Storyline owns the party split and the route
+through both towers. The Left and Right labels use the exact assignment
+events. The dedicated puzzle recipe and battle advice were removed. The
+placement narration remains queued after the all-six Storyline audit.
+[Current topic](docs/re/FF5_FORK_TOWER_20261105.md#december-10-storyline-and-party-placement).
+
+**December 10 FFV battle Items input lock.** The game log continued
+through the stuck Items menu and showed a later successful equipped
+strip entry. FFV now reads the strip after native entry returns, with
+logging at the entry boundaries for any recurrence. The gameplay lock
+remains unconfirmed after the change.
+[Menu evidence](docs/re/BATTLE_ITEM_EQUIPMENT_20261024.md#december-10-ffv-battle-items-input-lock).
+
+**November5 Fork Tower historical closure:**coordinated
 assignment,twin climbs,paired encounters,exact timed final spell and full world
 return.47 complete field programs/three battle assets/four native placement
 functions;238 assertions/110 physical legs/85 entry points and actual owner160

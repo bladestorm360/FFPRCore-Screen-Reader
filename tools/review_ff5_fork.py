@@ -7,7 +7,7 @@ R=Path(__file__).resolve().parents[1];D=R.parent/'tools/mapdump';read=lambda p:j
 def digest(p):
  with p.open('rb')as f:return hashlib.file_digest(f,'sha256').hexdigest()
 def main():
- check='--check'in sys.argv;guide,guard,proof,gates=author();assert read(R/'docs/re/ff5_fork_native_20261105.json')==proof
+ check='--check'in sys.argv;_,proof,_=author();assert read(R/'docs/re/ff5_fork_native_20261105.json')==proof
  native=proof['position_native'];dll=Path('C:/Program Files (x86)/Steam/steamapps/common/FINAL FANTASY V PR/GameAssembly.dll');assert digest(dll)==native['dll_sha256']and digest(R.parent/'FF5/dump.cs')==native['dump_sha256'];pe=pefile.PE(str(dll),fast_load=True)
  for f in native['functions']:assert hashlib.sha256(pe.get_data(f['rva'],f['bytes'])).hexdigest()==f['sha256']
  master=read(R/'docs/re/ff5_remaining_native_20261104.json');selected=[r for r in master['candidates']if r['submap']in ('Map_30481_1','Map_30490','Map_30490_1','Map_30490_2')];assert len(selected)==11
@@ -20,8 +20,8 @@ def main():
  key=lambda r:(r['game'],r['submap'],r['group'],r['entity'],r['raw']);authored={}
  for r in selected:
   barrier=r['entity']in (28,29,30,31,32)and r['submap']=='Map_30481_1'
-  reason='Ordinary pre-tablet pushback contact,not a separate puzzle. The complete initializer selects these five barriers before142;each controlled-player callback returns south of the barrier. It remains selectable while onward travel is story gated.'if barrier else 'Coordinated assignment/twin-tower puzzle. Actual228..239 receipts preserve every legal saved assignment prefix;143 and144 own setup and native party swap. Paired encounters lead to the exact10,12 final-spell landing and ten-second timer;full145 and controlled world206,202 return complete the sequence. Navigation and Other preparation are independently selectable.'
-  authored[key(r)]=dict(**{k:r[k]for k in('game','submap','group','entity','raw','script')},script_sha256=proof['source_script_hashes'][r['submap']+'/'+r['script']],disposition='ordinary story barrier'if barrier else'guided complex puzzle',guides=[]if barrier else['fork_tower'],reason=reason,evidence='docs/re/FF5_FORK_TOWER_20261105.md;47 complete field programs/three exact battle assets/four retained placement functions;physical routes,native-ready owner and state guards.')
+  reason='Ordinary pre-tablet pushback contact,not a separate puzzle. The complete initializer selects these five barriers before142;each controlled-player callback returns south of the barrier. It remains selectable while onward travel is story gated.'if barrier else 'Ordinary Storyline contact. Native receipts own the player-selected party split, tower handoff, paired spell interactions and the final return to the world. No puzzle guide is registered.'
+  authored[key(r)]=dict(**{k:r[k]for k in('game','submap','group','entity','raw','script')},script_sha256=proof['source_script_hashes'][r['submap']+'/'+r['script']],disposition='ordinary story barrier'if barrier else'ordinary navigation/story interaction',guides=[],reason=reason,evidence='docs/re/FF5_FORK_TOWER_20261105.md;47 complete field programs/three exact battle assets/four retained placement functions;physical routes,native-ready owner and state guards.')
  p=R/'docs/re/puzzle_semantic_review_20261101.json';old=read(p);new=dict(old);new['decisions']=[];seen=set()
  for row in old['decisions']:
   k=key(row)

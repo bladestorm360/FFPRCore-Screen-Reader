@@ -299,38 +299,6 @@ library::Plan exdeath(const Snapshot& snapshot, const json::Value& root) {
  return unknown();
 }
 
-library::Plan fork(const Snapshot& s,const json::Value& root){
- library::Plan out;out.map=s.map;out.supported=true;out.guide_id=L"fork_tower";out.observe_waypoint_arrival=false;
- const auto unknown=[&](){out.unknown=true;out.targets.clear();out.note=T(L"Story guidance is waiting for current game state.");return out;};
- const auto bit=[&](int i)->std::optional<int>{auto v=s.flags.scenario[size_t(i)];return v&&(*v==0||*v==1)?v:std::nullopt;};
- const auto open=bit(142),split=bit(143),swap=bit(144),done=bit(145);if(!done)return unknown();if(*done){out.finished=true;return out;}
- if(!s.policy.any()){out.note=T(L"Puzzle guidance is off");return out;}
- if(!open||!split||!swap)return unknown();if(!*open){out.note=T(L"Story gated");return out;}
- const auto* guides=root.get(L"story_guides");if(!guides||guides->arr.size()>16)return unknown();const json::Value* guide=nullptr;
- for(const auto& row:guides->arr)if(str(row,L"id")==out.guide_id){if(guide)return unknown();guide=&row;}
- const auto* data=guide?guide->get(L"targets"):nullptr;if(!data)return unknown();const wchar_t* key=nullptr;const wchar_t* advice=nullptr;
- if(s.map==443){
-  if(!*split){key=L"start";advice=L"Prepare magic users for the left tower and physical attackers for the right tower.";}
-  else{
-   int assigned=0,left=0,right=0;bool gap=false;
-   for(int i=0;i<4;++i){const auto a=bit(228+3*i),l=bit(229+3*i),r=bit(230+3*i);if(!a||!l||!r||*l+*r!=*a||(*a&&gap))return unknown();if(*a){++assigned;left+=*l;right+=*r;}else gap=true;}
-   if(assigned==4||*swap)return unknown();
-   // Suggest two on each side, but preserve any legal player-selected prefix.
-   // The final choice must leave both sides nonempty, as the native script does.
-   const bool use_left=assigned==3?(left==0||(right!=0&&left<2)):left<2;
-   key=use_left?L"left":L"right";advice=use_left?L"Before crossing, prepare this character to use magic.":L"Before crossing, prepare this character for physical attacks.";
-  }
- }else if(s.map==452){if(!*split||!*swap)return unknown();key=L"black";advice=L"Take the spell immediately, then win the battle with magic.";out.finish_map=19;}
- else if(s.map==444||s.map==648||s.map==649||(s.map>=445&&s.map<=451)){
-  if(!*split||*swap)return unknown();key=L"swap";advice=L"Use magic in the left tower.";
- }else{if(!*split||!*swap)return unknown();key=L"white";advice=L"Win this battle with physical attacks. Do not use magic.";}
- if(s.policy.other){out.puzzle_types=2;out.note=T(advice);}
- if(!s.policy.navigation)return out;
- const auto add=[&](const wchar_t* name){const auto* row=data->get(name);auto t=row?target(*row):std::nullopt;if(!t)return false;
-  if(s.policy.other)t->instruction=T(advice)+L" "+t->instruction;out.targets.push_back(std::move(*t));return true;};
- if(!add(key))return unknown();if(std::wstring_view(key)==L"swap"&&(!add(L"swap648")||!add(L"swap649")))return unknown();
- out.puzzle_types|=1;out.note.clear();return out;
-}
 library::Plan desert(const Snapshot& s,const json::Value& root){
  library::Plan out;out.map=s.map;out.supported=true;out.observe_waypoint_arrival=false;
  const auto unknown=[&](){out.unknown=true;out.targets.clear();out.note=T(L"Story guidance is waiting for current game state.");return out;};
@@ -420,7 +388,6 @@ library::Plan plan(const Snapshot& s,const json::Value& root){
  }
  if(s.map==286)return desert(s,root);
  if(s.map>=397&&s.map<=401)return exdeath(s,root);
- if(s.map==443||(s.map>=444&&s.map<=461)||(s.map>=648&&s.map<=651))return fork(s,root);
  if(s.map==270||(s.map==269&&s.guide_id==L"fire_ship_passages"))return ship(s,root);
  const auto unknown=[&](){out.supported=true;out.unknown=true;out.targets.clear();out.puzzle_types=0;out.note=T(L"Story guidance is waiting for current game state.");};
  const auto* guides=root.get(L"story_guides");if(!guides||guides->type!=json::Value::Type::Array||guides->arr.size()>16){unknown();return out;}

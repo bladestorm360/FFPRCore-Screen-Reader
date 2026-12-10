@@ -190,6 +190,7 @@ constexpr std::array kSecondWorld{
     ff5_event(124, L"Face Gilgamesh in Castle Exdeath", 403, 12),
     ff5_event(125, L"Defeat Exdeath in his castle", 406, 1)
 };
+constexpr auto kForkSetup = ff5_warp(143, L"Split the party at Fork Tower", 443, 1, Kind::Spot);
 constexpr std::array kMergedWorld{
     ff5_contact(127, L"Speak to Krile in Tycoon", 70, 166),
     ff5_warp(129, L"Leave Tycoon Castle with Krile", 70, 168),
@@ -207,8 +208,9 @@ constexpr std::array kMergedWorld{
                   Kind::Spot, Type::PointIn, baked_route::Cell{1,87,105}, {}, 17}},
     ff5_event(141, L"Enter the Island Shrine", 427, 1),
     ff5_contact(142, L"Retrieve the second tablet in the Island Shrine", 442, 1, Type::Entity),
-    ff5_warp(143, L"Split the party at Fork Tower", 443, 1),
-    ff5_warp(144, L"Climb the first tower and prepare for both battles", 444, 1),
+    kForkSetup,
+    // The final staircase reaches the handoff on the upper map variant.
+    ff5_warp(144, L"Climb the left tower", 649, 1, Kind::Spot),
     ff5_contact(145, L"Claim Holy and Flare at the same time", 452, 1, Type::Entity),
     ff5_event(146, L"Have Cid upgrade the airship at the Catapult", 292, 12),
     ff5_event(147, L"Enter the Great Sea Trench", 462, 7),
@@ -354,6 +356,16 @@ Stage ff5_stage(const Ff5Receipts& scenario, int origin_map)
                 return {ff5_contact(143, step.target.label, 430, scenario[167] == 1 ? 14 : 1, Type::Entity).target};
             return {ff5_spot(143, step.target.label, 429, {1,10,10}).target};
         }
+        if (step.receipt == 144 && origin_map == 443 && scenario[237] == 0) {
+            // Only the player chooses the side. Either ordinary Event can
+            // be selected and approached through the normal Pathfinder.
+            return {kForkSetup.target, {}, false, false, L"Choose Left or Right in Events."};
+        }
+        if (step.receipt == 145 && origin_map != 452) {
+            // The right spell starts the native sequence that returns
+            // control to the left party beside its own spell.
+            return {ff5_contact(145, step.target.label, 461, 1, Type::Entity).target};
+        }
         if (step.receipt == 156 && scenario[413] == 0) {
             // Calofisteri blocks the only onward exit from the Rift forest.
             // The first interaction reveals a separate step-on battle.
@@ -396,8 +408,6 @@ bool ff5_local_guide(ObjectiveId objective, int origin_map)
     if (objective == ff5_id(117)) return origin_map >= 370 && origin_map <= 372;
     if (objective == ff5_id(124)) return origin_map >= 397 && origin_map <= 401;
     if (objective == ff5_id(137)) return origin_map >= 410 && origin_map <= 426;
-    if (objective >= ff5_id(143) && objective <= ff5_id(145))
-        return (origin_map >= 443 && origin_map <= 461) || (origin_map >= 648 && origin_map <= 651);
     if (objective == ff5_id(148)) return origin_map == 473 || origin_map == 474;
     return false;
 }
