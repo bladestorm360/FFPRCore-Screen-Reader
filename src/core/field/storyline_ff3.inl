@@ -81,6 +81,9 @@ constexpr std::array kFf3Journey{
     ff3_event(71, L"Get the Levigrass Shoes from Delilah", 218, 6),
     ff3_contact(72, L"Defeat Goldor and free the Enterprise", 226, 4),
     ff3_contact(73, L"Fly the Enterprise to Saronia", 4, 213, Type::Warp, Kind::AirshipTransition),
+    // The elder occupies the tavern doorway until his conversation
+    // writes receipt 128 and he steps aside.
+    ff3_contact(128, L"Speak to the elder outside the tavern", 115, 47, Type::NPC, Kind::Interact, 74),
     ff3_event(74, L"Help Prince Alus at the tavern", 119, 16),
     ff3_contact(75, L"Take Prince Alus to Castle Saronia", 104, 24),
     ff3_event(76, L"Collect the Nautilus from the engineers", 114, 10),

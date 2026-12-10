@@ -38,6 +38,8 @@ map_state::Flags quest_state(const Ff3Receipts& receipts, const baked::Submap& r
     flags.scenario[921] = receipts[24]; // The Dragon's Peak arrival enables the north contact.
     flags.scenario[922] = receipts[25] == 1 && receipts[28] == 0; // Bahamut's aftermath resets this marker.
     flags.scenario[937] = receipts[66]; // The Amur inn continuation sets ScenarioFlag4 169.
+    flags.scenario[942] = receipts[73]; // The crash continuation enables Saronia's next scene state.
+    flags.scenario[941] = receipts[75]; // Garuda's aftermath enables the castle engineers.
     flags.party_mini = mini ? 1 : 0;
     flags.current_map_id = room.first_map_id;
     const auto* record = fixture::records.get(baked::name_of(room));
@@ -66,6 +68,8 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
     std::set<std::tuple<int, int, int, int, int>> visited;
     baked_nav::Pending pending;
     bool pirate_moved = false;
+    size_t tavern_step = 0;
+    constexpr std::array<Cell,3> tavern_patrol{{{1,20,23},{1,21,23},{1,21,24}}};
     for (int leg = 0; leg < 48; ++leg) {
         const auto paid_doors=static_cast<int>(std::count(here.goldor_doors.begin(),here.goldor_doors.end(),true));
         if (!visited.emplace(here.map, here.cell.layer, here.cell.x, here.cell.y, paid_doors).second) return {};
@@ -77,15 +81,17 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
         if (goldor) {
             state.magic_keys = here.magic_keys;
             state.party_thief = here.thief;
-            for (size_t i=0;i<here.goldor_doors.size();++i)
-                state.scenario[207+i] = here.goldor_doors[i] ? 1 : 0;
         }
+        for (size_t i=0;i<here.goldor_doors.size();++i)
+            if (here.goldor_doors[i]) state.scenario[207+i] = 1;
         exdeath_routes::RouteObservations observations{automatic};
         observations.pending = &pending;
         if (here.airship) observations.additional_vehicle = exdeath_routes::ParkedVehicle{3, 1, *here.airship};
         if (here.ship) observations.additional_vehicle = here.ship;
         if (here.map == 51 && receipts[34] == 0)
             observations.wandering_npc = std::pair{11, pirate_moved ? Cell{1,33,15} : Cell{1,33,16}};
+        if (here.map == 115 && receipts[74] == 0)
+            observations.wandering_npc = std::pair{29,tavern_patrol[tavern_step]};
         const auto planned = exdeath_routes::route(here.map, here.cell, state, target.goal, target.kind,
                                                    false, here.vehicle, {}, {}, {}, {}, 4, {}, observations);
         const auto& path = planned.path;
@@ -122,6 +128,26 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
             continue;
         }
         if (path.npc_approach) {
+            std::printf("  NPC approach to L%d,%d,%d; waits for native movement %d\n",
+                        end.layer,end.x,end.y,phase.wait_for_npc);
+            if (here.map == 115 && receipts[74] == 0 && phase.wait_for_npc &&
+                tavern_step+1 < tavern_patrol.size() && end == Cell{1,20,24-int(tavern_step)}) {
+                // East and south are legal native patrol steps. The first
+                // still overlaps the route, so prove the second wait as well.
+                const auto before = tavern_patrol[tavern_step];
+                const auto after = tavern_patrol[tavern_step+1];
+                const auto& grid = baked::grids(*room);
+                const bool in_move_area = std::any_of(grid.objects.begin(),grid.objects.end(),[&](const auto& actor) {
+                    return actor.type == baked::ObjType::MoveArea && actor.entity_id() == 31 &&
+                        actor.contains(after.x,after.y);
+                });
+                const auto movement = baked_nav::walk_request(*room,before);
+                if (!in_move_area || !baked_route::open(movement,grid,after) ||
+                    !baked_route::edge_allowed(movement,grid,before,after)) return {};
+                ++tavern_step;
+                here.cell = end;
+                continue;
+            }
             // Actor 11 starts in the single-tile passage. Its authored
             // move area admits a one-tile shift north onto the wider floor.
             // First prove the wait at the choke point, then use that legal
@@ -139,13 +165,20 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
                 here.vehicle = 1;
             }
             if (part.movement_transportation_id == 3) here.vehicle = 3;
-            if (part.vehicle_before == route_progress::VehicleAction::WalkOff &&
-                (part.transportation_id == 5 || baked_route::enterprise_pair(part.transportation_id)))
+            const auto campaign_craft = [](int id) {
+                return id == 5 || baked_route::enterprise_pair(id) || id == 8 || id == 9 || id == 14;
+            };
+            if (part.vehicle_before == route_progress::VehicleAction::WalkOff && campaign_craft(part.transportation_id))
                 here.vehicle = 1;
             const int movement = part.movement_transportation_id;
-            if (movement == 5 || baked_route::enterprise_pair(movement)) {
+            if (campaign_craft(movement)) {
                 here.vehicle = movement;
                 if (!part.cells.empty()) here.ship = exdeath_routes::ParkedVehicle{movement,here.map,part.cells.back()};
+            }
+            if (part.vehicle_before == route_progress::VehicleAction::ConfirmLand && campaign_craft(part.transportation_id)) {
+                if (!part.action_cell) return {};
+                here.vehicle = 1;
+                here.ship = exdeath_routes::ParkedVehicle{part.transportation_id,here.map,*part.action_cell};
             }
         }
         if (path.next_map_id) {
@@ -194,6 +227,45 @@ std::optional<Arrival> replay(const Ff3Receipts& receipts, Arrival here, const O
     return {};
 }
 
+void audit_saronia(Ff3Receipts receipts, Arrival party)
+{
+    using exdeath_routes::check;
+    const int base = static_cast<int>(ObjectiveId::Ff3Scenario);
+    for (const int receipt : {73,128,74,75,76,77}) {
+        const auto stage = ff3_stage(receipts,party.map);
+        const bool selected = stage.objective && static_cast<int>(stage.objective->id) == base + receipt;
+        check(selected,"Saronia and Doga follow the native campaign receipts");
+        if (!selected) return;
+        const auto reached = replay(receipts,party,*stage.objective);
+        check(reached.has_value(),"the actual party position reaches the next Saronia or Doga contact");
+        if (!reached) return;
+        party = *reached;
+        receipts[receipt] = 1;
+        if (receipt == 73) {
+            const bool in_flight = party.vehicle == 6;
+            check(in_flight,"the released Enterprise activates Saronia's scene while flying");
+            if (!in_flight) return;
+            party.vehicle = 1;
+            party.ship.reset();
+            const bool landed = scripted_arrival(party,receipts,105,1);
+            check(landed,"the native crash continuation restores control on foot in Castle Saronia");
+            if (!landed) return;
+            party.cell = {party.cell.layer,22,21};
+        }
+        if (receipt == 74) party.cell = {party.cell.layer,8,11};
+        if (receipt == 75) {
+            const bool arrived = scripted_arrival(party,receipts,106,1);
+            check(arrived,"the guard and Garuda scene leave the party in the royal chamber");
+            if (!arrived) return;
+            party.cell = {party.cell.layer,9,9};
+        }
+        if (receipt == 76) party.ship = exdeath_routes::ParkedVehicle{8,4,{1,83,62}};
+    }
+    const auto onward = ff3_stage(receipts,party.map);
+    check(onward.objective && static_cast<int>(onward.objective->id) == base + 78,
+          "Doga's introduction enables the route to the magic circle");
+}
+
 void audit_amur(Ff3Receipts receipts, Arrival party)
 {
     using exdeath_routes::check;
@@ -240,9 +312,7 @@ void audit_amur(Ff3Receipts receipts, Arrival party)
             after.ship = exdeath_routes::ParkedVehicle{13,4,{1,170,177}};
             auto victorious = receipts;
             victorious[72] = 1;
-            const auto next = ff3_stage(victorious,after.map);
-            check(next.objective && static_cast<int>(next.objective->id) == base + 73,
-                  "Goldor's victory advances Storyline to the Saronia flight");
+            audit_saronia(victorious,after);
         }
     }
 }

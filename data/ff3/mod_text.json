@@ -839,6 +839,20 @@
     "th": "บินเอนเทอร์ไพรส์ไปซาโรเนีย",
     "pt": "Voe para Saronia com a Enterprise"
   },
+  "Speak to the elder outside the tavern": {
+    "en": "Speak to the elder outside the tavern",
+    "ja": "酒場の前にいる長老に話しかける",
+    "fr": "Parler à l’ancien devant la taverne",
+    "it": "Parla con l’anziano davanti alla taverna",
+    "de": "Sprich mit dem Ältesten vor der Taverne",
+    "es": "Habla con el anciano frente a la taberna",
+    "ko": "주점 앞의 장로와 대화하기",
+    "zht": "和酒館外的長老交談",
+    "zhc": "和酒馆外的长老交谈",
+    "ru": "Поговорить со старейшиной у таверны",
+    "th": "คุยกับผู้เฒ่าหน้าร้านเหล้า",
+    "pt": "Fale com o ancião em frente à taverna"
+  },
   "Help Prince Alus at the tavern": {
     "en": "Help Prince Alus at the tavern",
     "ja": "酒場でアルス王子を助ける",

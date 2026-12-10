@@ -66,7 +66,7 @@ and [the victory scene with Galuf hanging from the ship](VISUAL_DESCRIPTIONS_202
 | --- | --- |
 | I | Main campaign verified offline from the opening through Chaos. Local installation awaits the FF1 game directory. |
 | II | Main campaign verified offline from the opening through the final Emperor and the ending receipt. The FFII game directory is absent. |
-| III | Opening through Goldor and the release of the Enterprise verified offline. Continue at the flight to Saronia. |
+| III | Opening through Saronia, the Nautilus acquisition and the first visit to Doga verified offline. Continue with Doga's magic circle. |
 | IV | Queued after III. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
 | VI | Queued after IV. |
@@ -382,6 +382,23 @@ the native opening, and continues through the remaining floors to Goldor.
 The victory releases the Enterprise at its verified world berth and
 selects the Saronia flight. The full replay passed 147 checks over
 228 production legs, with zero unresolved contacts or worker-native calls.
+
+The Saronia replay boards the released Enterprise, flies into the
+native crash trigger and starts from the actual castle arrival. The
+previous Storyline target went straight to the tavern while its entrance
+was occupied. Elder 47 on map 115 blocks the door until conversation
+`Map_20220/sc_e_0222` records ScenarioFlag1 128 and moves him aside.
+Storyline now selects that conversation first. Saves with the later
+Alus receipt skip the prerequisite. The new objective is localized
+in all 12 supported languages.
+
+After the elder moves, the production route reaches Alus, returns to
+the castle guard, follows the arrival after Garuda and reaches the
+engineers. The replay uses the newly placed Nautilus to reach Doga's
+Manor. All 162 checks across 250 production legs passed with zero
+unresolved contacts and zero worker-native calls. The before and after
+reports are in `build_check/ff3-saronia-20261210/`. The configured local
+Steam library has no FFIII executable for deployment.
 
 ## Galuf's World submarine return
 
