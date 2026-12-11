@@ -389,7 +389,7 @@ void refresh(bool explicit_request, bool resumed = false) {
     if(mechanics_state->player!=*exdeath_landing||(layout&&
        (!field::exdeath_floor::matches(field::exdeath_floor::destination(*exdeath_auto_chest),*layout)||
         (phase&&field::exdeath_floor::layout_for_frame(*phase)!=*layout)))){
-     stop(false);ffpr::say(T(L"Autowalk stopped. Route changed."));return;
+     stop(false);ffpr::say(T(L"Autowalk stopped"));return;
     }
    }
   }
@@ -460,7 +460,7 @@ void refresh(bool explicit_request, bool resumed = false) {
      const int endpoint=*exdeath_auto_chest<0?4:*exdeath_auto_chest;
      // A quicksave can leave the saved map identifiers unset. Only a
      // production route to the intended endpoint may substitute for the receipt.
-     if(!path.success||!preview||preview->entity_id!=endpoint){stop(false);ffpr::say(T(L"Autowalk stopped. Route changed."));return;}
+     if(!path.success||!preview||preview->entity_id!=endpoint){stop(false);ffpr::say(T(L"No path to the next step"));return;}
     }
     if(path.success&&preview&&chest>=0&&cutoff_clock&&!watch_karnak_cutoff(*cutoff_clock,requested))return;
     if(exdeath_auto_chest&&source==field::exdeath_floor::map&&ui::prefs::autowalk_enabled()&&

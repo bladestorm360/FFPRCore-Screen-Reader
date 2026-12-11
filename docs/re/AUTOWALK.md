@@ -1,5 +1,61 @@
 # Shared autowalk and simultaneous navigation, 2026-10-11
 
+## December 11 FFV Rift greeting and route recovery
+
+The owner log records the walk from `(16,23)` to the desert greeting
+at `60156.406`. The next off-route observation was `(24,24)` at
+`60157.031`. The route follower required the exact next cell and cleared
+the destination when it saw that settled position. Later attempts
+resumed after encounters at `(28,16)`, where the greeting was announced
+as `25.1 steps East`. The straight-line distance omits the turns. The
+production route from that position takes 29 steps to actor 10 at
+`(53,14)`.
+
+Autowalk can skip up to four observed cells along a straight section of
+the active phase. It cannot skip a turn or a vehicle handoff. If the
+settled cell is outside that section, the shared owner releases movement
+and requests a fresh route from the current position to the same target.
+There is one outstanding request per walk. The owner waits for the
+matching native controller to settle and keeps its existing retry limit.
+A planned transition with a different arrival map can replan from the
+actual map when the route owns a persistent destination. Scripted guide
+steps still require their own verified arrivals.
+
+FFV's ground input path forwards the movement axis to
+`FieldPlayerKeyController.OnTouchPadCallback` at RVA `0x7C6530`. It
+adds 16 times the axis to the current local position and rounds the
+requested endpoint. The installed `GameAssembly.dll` matches the FFV
+binary hash in the Library section below and contains that multiplier.
+A full tile displacement carries any offset into
+the next tile. For the Rift greeting only, Autowalk derives the input
+from the position and the next cardinal tile center. It asks the game's
+existing movement check about that same endpoint. The game remains
+responsible for collision, stepping and starting the event.
+
+The [browse replay](../../tools/browse_route_check.cpp) uses the
+deployment map data, native scene contact and production route worker.
+It feeds the recovered ground input calculation back into Autowalk at
+every step from five desert starts, including `(24,24)` and `(28,16)`.
+The [owner replay](../../tools/autowalk_native_check.cpp) covers an
+off-route landing, waiting for movement to settle, a replacement route
+to the same event and continuation after an unexpected map arrival.
+
+All five desert walks reached the trigger. The native and route follower
+checks, the FFV guide owner check, and the browse regression passed. The
+FFV Storyline replay covered 257 legs from Bal through Galuf's world and
+222 in the merged world with zero unresolved contacts or owner-only
+worker calls. These are offline results. The scene has yet to be
+confirmed in live play with this build.
+
+FFV was updated at 07:29 Pacific. The smoke host resolved all 47 exports.
+Defender reported zero detections in the exact 22-file payload. Windows
+did not allow the exclusion query, and a local signing certificate was
+unavailable. Every installed file matched the scan manifest. The 27
+protected file states and seven saves matched their pre-install hashes.
+The installed DLL SHA-256 is
+`335a427fec2c6075201ddab058c6ccb78eaae9170280d9f7553dd0647abfe566`.
+The receipts are in `build_check/ff5-autowalk-route-recovery-20261211/`.
+
 ## December 10 vehicle readiness during Autowalk
 
 The vehicle readiness reader observes the native landing guide in all

@@ -123,7 +123,7 @@ bool play_puzzle_timing_cue(){fixture::native();if(!owner::timing_audio)return f
 namespace log_ { void write(const char*,...) {} }
 namespace field::baked_nav {
 bool walk_edge(void*,void*,const baked_route::Cell&,const baked_route::Cell& to,bool,
-               route_progress::VehicleAction,int){fixture::native();return owner::blocked_stop!=to;}
+               route_progress::VehicleAction,int,unity::Vec2*){fixture::native();return owner::blocked_stop!=to;}
 unity::Vec3 world_of(void*,const baked_route::Cell& cell){return {float(cell.x),float(cell.y),0};}
 bool prepared(){return true;}
 void interrupt_requests(){++owner::interruptions;}

@@ -90,7 +90,25 @@ public:
                     p.vehicle_before, p.transportation_id};
             }
             while (cell_ + 1 < p.cells.size() && at == p.cells[cell_ + 1]) ++cell_;
-            if (!(at == p.cells[cell_])) return {};
+            if (!(at == p.cells[cell_])) {
+                // Native movement can settle several cells ahead between
+                // observations. Only catch up within one straight run and phase.
+                size_t reached = cell_;
+                if ((automatic && cell_ == 0) ||
+                    field::route_progress::advance_chunk(p.cells,reached,at) == field::route_progress::ChunkProgress::Deviated)
+                    return {};
+                const auto& from = p.cells[cell_];
+                const auto& first = p.cells[cell_ + 1];
+                const int dx = delta(first.x-from.x,width_), dy = delta(first.y-from.y,height_);
+                if (std::abs(dx)+std::abs(dy) != 1) return {};
+                for (size_t i=cell_+1; i<=reached; ++i) {
+                    const auto& before = p.cells[i-1];
+                    const auto& after = p.cells[i];
+                    if (after.layer!=from.layer || delta(after.x-before.x,width_)!=dx || delta(after.y-before.y,height_)!=dy)
+                        return {};
+                }
+                cell_ = reached;
+            }
             if (cell_ + 1 < p.cells.size()) {
                 const Cell& to = p.cells[cell_ + 1];
                 int dx = delta(to.x - at.x, width_);

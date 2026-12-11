@@ -346,6 +346,16 @@ void retry_obstacle(std::wstring instruction={})
     if(!instruction.empty())g_wait_instruction=std::move(instruction);
 }
 
+void replan_from_current_position()
+{
+    if (!g_has_goal) { cancel(true); return; }
+    g_interaction_approach.reset();
+    g_exit_approach = false;
+    g_transition.clear();
+    g_turning = false;
+    retry_obstacle();
+}
+
 void finish_arrival(Result result, std::wstring instruction, bool faced, bool prerequisite = false)
 {
     const char* guide_arrival = nullptr;
@@ -524,7 +534,7 @@ unity::Vec2 axis(unity::Vec2 native)
         const bool correct = vehicle.valid && (g_boundary_action == VehicleAction::WalkOn
             ? vehicle.id == g_boundary_vehicle : vehicle.type == 1 || vehicle.type == 5);
         g_boundary_deadline = 0;
-        if (!correct) { cancel(); ffpr::say(T(L"Autowalk stopped. Route changed.")); return {}; }
+        if (!correct) { replan_from_current_position(); return {}; }
     }
     if (!g_have_cell || !(at == g_last_cell)) {
         // Publishing another route to the same vetoed edge is not progress.
@@ -596,8 +606,15 @@ unity::Vec2 axis(unity::Vec2 native)
             else {cancel();ffpr::say(T(L"Autowalk blocked"));}
             return {};
         }
+        unity::Vec2 wanted=step.precision?unity::Vec2{step.axis_x,step.axis_y}:
+            unity::Vec2{static_cast<float>(step.x),static_cast<float>(step.y)};
+        // FFV's ground key callback adds 16 times this axis to the current
+        // position. Center this desert leg so a turn sheds a native offset.
+        const bool center_rift = g_has_goal && g_map==525 && g_goal->map_id==525 && g_goal->entity_id==10 &&
+            game::is(game::Id::FF5) && kKeyController.is(field::player_controller());
         const bool legal=step.precision?field::baked_nav::walk_precision_edge(map,pl,step.precision_from,step.precision_to):
-            field::baked_nav::walk_edge(map,pl,at,step.next,step.goal_edge,step.vehicle_action,step.transportation_id);
+            field::baked_nav::walk_edge(map,pl,at,step.next,step.goal_edge,step.vehicle_action,step.transportation_id,
+                                       center_rift ? &wanted : nullptr);
         if(!legal) {
             if(g_has_goal)retry_obstacle();
             else {cancel();ffpr::say(T(L"Autowalk blocked"));}
@@ -617,8 +634,6 @@ unity::Vec2 axis(unity::Vec2 native)
             g_boundary_deadline = frame::now() + 10.0;
             g_boundary_target = step.next; g_boundary_action = step.vehicle_action; g_boundary_vehicle = step.transportation_id;
         }
-        unity::Vec2 wanted=step.precision?unity::Vec2{step.axis_x,step.axis_y}:
-            unity::Vec2{static_cast<float>(step.x),static_cast<float>(step.y)};
         void* controller=field::player_controller();
         auto* special=profile(controller);
         if (special || kAirshipController.is(controller)) {
@@ -687,10 +702,8 @@ unity::Vec2 axis(unity::Vec2 native)
         return {};
     }
     if (step.result == Result::OffRoute) {
-        cancel();
-        LOGF("[Autowalk] off route map %d cell (%d,%d) L%d vehicle %d type %d",
-            g_map, at.x, at.y, at.layer, field::current_vehicle().id, field::current_vehicle().type);
-        ffpr::say(T(L"Autowalk stopped. Route changed."));
+        LOGF("[Autowalk] route displaced on map %d at (%d,%d) L%d",g_map,at.x,at.y,at.layer);
+        replan_from_current_position();
     } else {
         finish_arrival(step.result, step.instruction, faced);
     }
@@ -818,12 +831,22 @@ int install()
     });
     events::on(events::Kind::MapChanged, [] {
         if (!g_active || !g_transition.waiting()) return;
-        if (!g_transition.map_ready(field::current_map_id(), frame::now())) { cancel(); return; }
+        const int arrival = field::current_map_id();
+        const double now = frame::now();
+        if (!g_transition.map_ready(arrival,now)) {
+            if (!g_has_goal || !g_keep_destination || arrival<=0) { cancel(true); return; }
+            // A warp can choose a different landing than the route expected.
+            // Keep the goal and wait for the controller on the actual map.
+            g_transition.set_next(arrival);
+            g_transition.begin(now);
+            g_transition.map_ready(arrival,now);
+        }
         const auto generation = g_walk_generation;
+        frame::cancel_label("Autowalk.Continue");
         frame::every_frame([generation] {
             if (generation != g_walk_generation || !g_active || !g_transition.waiting() || g_planning) return false;
             if (g_transition.expired(frame::now())) {
-                cancel(); ffpr::say(T(L"Autowalk stopped. Route changed.")); return false;
+                cancel(true); return false;
             }
             // MapChanged means construction finished; native input/fading can still be
             // unavailable. An event-bound readiness wait replaces the old one-shot timer.
@@ -841,7 +864,7 @@ int install()
                 if (generation != g_walk_generation || !g_planning || !g_active || !context_ok()) return;
                 g_planning = false;
                 if (!path.success || path.walk_phases.empty()) {
-                    cancel(); ffpr::say(T(L"Autowalk stopped. Route changed.")); return;
+                    cancel(); ffpr::say(path.reason.empty() ? T(L"No path") : path.reason); return;
                 }
                 begin(path);
             }, g_keep_destination);
@@ -1074,20 +1097,20 @@ void input_updated()
         return;
     }
     if (g_transition.waiting()) {
-        if (g_transition.expired(frame::now())) { cancel(); ffpr::say(T(L"Autowalk stopped. Route changed.")); }
+        if (g_transition.expired(frame::now())) cancel(true);
         return;
     }
     if (g_field_action_wait) {
         if (request_key) return;
         if (frame::now() >= g_field_action_wait->deadline) {
             auto instruction = std::move(g_field_action_wait->instruction);
-            if (instruction.empty()) { cancel(); ffpr::say(T(L"Autowalk stopped. Route changed.")); }
+            if (instruction.empty()) cancel(true);
             else finish_arrival(Result::Action, std::move(instruction), true);
             return;
         }
         if (!g_field_action_wait->returned || !context_ok()) return;
         if (!g_field_action_wait->script.empty() && !g_field_action_wait->script_accepted) {
-            cancel(); ffpr::say(T(L"Autowalk stopped. Route changed.")); return;
+            cancel(true); return;
         }
         if (field::current_map_id() != g_map) { cancel(); return; }
         auto* player = field::player();
@@ -1138,12 +1161,14 @@ void input_updated()
         retry_obstacle();
     }
     if(g_replan_needed) {
-        if(!g_has_goal || !context_ok() || !controller_ok(field::player()) || field::current_map_id()!=g_map) {cancel();return;}
+        if(!g_has_goal || field::current_map_id()!=g_map) {cancel();return;}
         if(frame::now()>=g_retry_until) {cancel();ffpr::say(T(L"Autowalk stopped"));return;}
+        if(g_planning || frame::now()<g_retry_at || !context_ok())return;
+        auto* player=field::player();
+        if(!controller_ok(player) || ref::call<bool>(mIsMoving,player))return;
         if(!g_wait_announced&&!g_wait_instruction.empty()) {
             ffpr::say(g_wait_instruction,false);g_wait_announced=true;
         }
-        if(g_planning || frame::now()<g_retry_at)return;
         g_planning=true;
         const auto generation=g_walk_generation;
         field::baked_nav::request_route(*g_goal,g_kind,*g_name,[generation](field::PathInfo path) {

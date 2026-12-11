@@ -9,6 +9,13 @@ are installed in FFV and FFVI. The offline Storyline replay verified
 [FFII through the ending](docs/re/STORYLINE_AUDIT_20261203.md#final-fantasy-ii-palamecia-and-the-ending)
 and continues with FFIII.
 
+**December 11 FFV Rift greeting.** Autowalk retains the selected event
+and replans from the settled tile after a missed turn. On the desert
+approach, its next step uses the exact native tile center. Five offline
+walks, including the last reported stall, reached the scene trigger.
+The update is installed in FFV and awaits gameplay confirmation.
+[Route and installation evidence](docs/re/AUTOWALK.md#december-11-ffv-rift-greeting-and-route-recovery).
+
 **December 11 FFV dungeon entry.** The saved World map filter now shows
 local destinations whenever FFV enters a town, dungeon, or submarine
 dock. It returns to world destinations on the surface or seabed. The

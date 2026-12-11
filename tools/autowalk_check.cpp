@@ -42,6 +42,14 @@ void boundaries()
     expect(route.next({1,1,1}).x == 1 && route.next({1,2,1}).x == -1 &&
         route.next({1,1,1}).y == -1, "revisited cell does not skip route loop");
     expect(route.next({1,7,7}).result == a::Result::OffRoute, "unexpected displacement stops");
+    p.cells = {{1,1,1},{1,2,1},{1,3,1},{1,4,1},{1,4,2},{1,4,3}};
+    route.set({p},8,8,false);
+    expect(route.next({1,4,1}).next==a::Cell{1,4,2},"a settled straight skip rejoins at the next planned turn");
+    route.set({p},8,8,false);
+    expect(route.next({1,4,2}).result==a::Result::OffRoute,"an observed cell past an unsampled turn requires a fresh route");
+    p.cells = {{1,1,1},{1,2,1},{1,3,1},{1,4,1},{1,5,1},{1,6,1}};
+    route.set({p},8,8,false);
+    expect(route.next({1,6,1}).result==a::Result::OffRoute,"rejoining a straight segment has a bounded lookahead");
     p.cells = {{1,1,1}}; p.manual_after = true; p.action_after = L"examine the warp";
     route.set({p}, 8, 8, false);
     expect(route.next({1,1,1}).result == a::Result::Action, "examine warp requires player action");

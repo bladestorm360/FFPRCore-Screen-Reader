@@ -255,7 +255,12 @@ bool confirm_blocked_move(void*,unity::Vec3 destination){++fixture::obstacle_que
 void*player_controller(){return &fixture::controller;}
 void*player(){return &fixture::player;}void*map_handle(){return &fixture::map;}int current_map_id(){return fixture::map_id;}Target selected(){return fixture::selected_target;}
 VehicleState current_vehicle(){return fixture::vehicle;}const std::wstring&scene_name(){static std::wstring s=L"Field";return s;}
-namespace baked_nav {bool player_cell(void*,void*,baked_route::Cell&c){++fixture::pose_reads;c=fixture::cell;return fixture::pose_ready;}bool cell_at(void*,unity::Vec3 position,baked_route::Cell&c){c={fixture::cell.layer,static_cast<int>(position.x),static_cast<int>(position.y)};return true;}bool walk_edge(void*,void*,const baked_route::Cell&,const baked_route::Cell&,bool,route_progress::VehicleAction,int){return fixture::edge_open;}
+namespace baked_nav {bool player_cell(void*,void*,baked_route::Cell&c){++fixture::pose_reads;c=fixture::cell;return fixture::pose_ready;}bool cell_at(void*,unity::Vec3 position,baked_route::Cell&c){c={fixture::cell.layer,static_cast<int>(position.x),static_cast<int>(position.y)};return true;}
+bool walk_edge(void*,void*,const baked_route::Cell&,const baked_route::Cell& to,bool,
+               route_progress::VehicleAction,int,unity::Vec2* centered_axis) {
+    if (centered_axis) *centered_axis={to.x-fixture::position.x/16.f,-to.y-fixture::position.y/16.f};
+    return fixture::edge_open;
+}
 void clear_preview_destination(const MapGoal&) {}
 unity::Vec3 world_of(void*,const baked_route::Cell& cell){return {cell.x*16.f,-cell.y*16.f,0};}
 bool walk_precision_edge(void*,void*,const route_progress::PrecisionPoint&,const route_progress::PrecisionPoint&){++fixture::precision_queries;return fixture::edge_open;}
@@ -1460,6 +1465,47 @@ int main(){
   a::start(waiting,&goal);a::d_InputAxis(nullptr,nullptr);a::input_updated();auto focus_stale=fixture::route_results.back();
   fixture::focus=false;a::input_updated();fixture::focus=true;focus_stale(detour);
   expect(!a::active(),"focus loss retires a pending obstacle route and its completion");
+ }
+ {
+    fixture::game=game::Id::FF5;fixture::map_id=525;fixture::controller.mode=0;
+    fixture::controller.enabled=fixture::ready=fixture::focus=fixture::edge_open=true;
+    const field::baked_nav::MapGoal greeting{525,{1,53,14},false,{},0,10};
+    field::PathInfo original=p;
+    original.walk_phases.front().cells={{1,19,24},{1,20,24},{1,21,24},{1,21,23}};
+    fixture::cell={1,19,24};fixture::position={19*16.f,-24*16.f,0};
+    a::start(original,&greeting,field::TargetKind::Infer);
+    expect(a::d_InputAxis(nullptr,nullptr).x==1,"the original desert route starts toward its earliest turn");
+    // The recorded native cell can be beyond the turn. The next input must
+    // neither double back on the discarded line nor abandon the selected scene.
+    fixture::cell={1,24,24};fixture::position={24*16.f+3.f,-24*16.f-4.f,0};
+    const int recoveries=fixture::requests;
+    const auto speeches=fixture::spoken.size();
+    auto held=a::d_InputAxis(nullptr,nullptr);
+    expect(!held.x&&!held.y && a::active() && fixture::requests==recoveries,
+           "an off-route cell retains its goal and pauses the original axis");
+    fixture::player.moving=true;a::input_updated();
+    expect(fixture::requests==recoveries,"recovery waits until native movement has settled");
+    fixture::player.moving=false;a::input_updated();a::input_updated();
+    expect(fixture::requests==recoveries+1 && fixture::last_requested.entity_id==10 &&
+        fixture::last_requested.cell==greeting.cell && fixture::spoken.size()==speeches,
+        "one owner request retains the first Rift event without a stop announcement");
+    field::PathInfo adjusted=p;adjusted.walk_phases.front().cells={{1,24,24},{1,25,24},{1,26,24},{1,26,23}};
+    fixture::route_results.back()(adjusted);
+    const auto centered=a::d_InputAxis(nullptr,nullptr);
+    expect(centered.x==13.f/16 && centered.y==.25f && a::active(),
+           "the resumed native key input addresses the next tile center from the displaced pose");
+    a::cancel();
+
+    original.next_map_id=526;
+    fixture::cell={1,19,24};a::start(original,&greeting,field::TargetKind::Infer);
+    events::fire(events::Kind::MapChanging);fixture::map_id=528;fixture::ready=false;
+    events::fire(events::Kind::MapChanged);
+    const auto arrival=fixture::waits.empty() ? frame::Step{} : fixture::waits.back();
+    expect(arrival && arrival() && fixture::requests==recoveries+1,"an alternate map arrival waits for its native controller");
+    fixture::ready=true;
+    expect(arrival && !arrival() && fixture::requests==recoveries+2 && fixture::last_requested.entity_id==10,
+           "the native alternate map arrival replans for the original event");
+    a::cancel();fixture::map_id=1;fixture::position={};
  }
  // Actual input producer must retain fractional values, wait for native
  // displacement and honor the same collision/focus ownership on this room.

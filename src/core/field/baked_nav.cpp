@@ -4436,7 +4436,7 @@ bool walk_precision_edge(void* map_handle,void* player,const route_progress::Pre
 }
 
 bool walk_edge(void* map_handle, void* player, const Cell& from, const Cell& to, bool goal_edge,
-               route_progress::VehicleAction vehicle_action, int transportation_id)
+               route_progress::VehicleAction vehicle_action, int transportation_id, unity::Vec2* centered_axis)
 {
     const baked::Submap* sm = current_submap(map_handle);
     if (!sm) return false; // missing bake is a data bug; do not approve an unknown edge
@@ -4472,7 +4472,17 @@ bool walk_edge(void* map_handle, void* player, const Cell& from, const Cell& to,
     int dx = to.x - from.x, dy = to.y - from.y;
     if (baked::wrap_width(*sm)>0 && std::abs(dx) > 1) dx = dx > 0 ? -1 : 1;
     if (baked::wrap_height(*sm)>0 && std::abs(dy) > 1) dy = dy > 0 ? -1 : 1;
-    position.x += dx * kTile; position.y -= dy * kTile;
+    if (centered_axis) {
+        if (from.layer != to.layer || std::abs(dx) + std::abs(dy) != 1 || cell_of(*sm,position,from.layer) != from)
+            return false;
+        const auto center = world_of_cell(*sm,to);
+        *centered_axis = {(center.x-position.x)/kTile,(center.y-position.y)/kTile};
+        position.x = center.x;
+        position.y = center.y;
+    } else {
+        position.x += dx * kTile;
+        position.y -= dy * kTile;
+    }
     if (!native_position_walkable(player, position)) return false;
     // Stairs may be open on either the incoming or outgoing layer, just like the planner.
     const Cell incoming{from.layer, to.x, to.y};

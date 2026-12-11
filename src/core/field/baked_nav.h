@@ -74,7 +74,8 @@ using Phase = route_progress::Phase;
 std::wstring describe(const std::vector<Phase>& phases, bool full = false);
 /// Recheck a single autowalk edge against current NPCs, story gates and movement rules.
 bool walk_edge(void* map_handle, void* player, const baked_route::Cell& from, const baked_route::Cell& to, bool goal_edge,
-               route_progress::VehicleAction vehicle_action = route_progress::VehicleAction::None, int transportation_id = 0);
+               route_progress::VehicleAction vehicle_action = route_progress::VehicleAction::None, int transportation_id = 0,
+               unity::Vec2* centered_axis = nullptr);
 
 /// Forget the cached reachability flood (a scan or a map change).
 void invalidate();

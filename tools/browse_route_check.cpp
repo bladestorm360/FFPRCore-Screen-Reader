@@ -530,7 +530,7 @@ template<class Expect> void check_ff5_rift_desert_walk(Expect expect)
         const auto old=baked_route::find(previous);
         expect(old.found && old.cells.size()>1 && old.cells[1]==previous_turn,
                "the prior shortest route repeats the old south turn from the post-battle tile");
-        for (const Cell start : {Cell{1,11,15},Cell{1,16,19},stuck}) {
+        for (const Cell start : {Cell{1,11,15},Cell{1,16,19},stuck,Cell{1,24,24},Cell{1,28,16}}) {
             RouteSnapshot request(map_state::Resolver(flags,records));
             request.map_id=525;request.submap=room;request.layer=start.layer;request.locale=L"en";
             request.position=world_of_cell(*room,start);
@@ -550,9 +550,11 @@ template<class Expect> void check_ff5_rift_desert_walk(Expect expect)
             if (!plan.path.success || plan.path.walk_phases.size()!=1) continue;
             const auto& cells=plan.path.walk_phases.front().cells;
             const auto corner=std::find(cells.begin(),cells.end(),stuck);
-            expect(!cells.empty() && cells.front()==start && cells.back()==end &&
-                   corner!=cells.end() && std::next(corner)!=cells.end() && *std::next(corner)==east,
-                   "the route approaches the greeting via the eastbound turn at the former stall");
+            expect(!cells.empty() && cells.front()==start && cells.back()==end,
+                   "the route reaches the exact greeting from the observed start");
+            if (start.x<=16)
+                expect(corner!=cells.end() && std::next(corner)!=cells.end() && *std::next(corner)==east,
+                       "the route bypasses the earlier stall via the eastbound turn");
             paths.push_back(std::move(plan.path));
         }
     });
@@ -564,15 +566,27 @@ template<class Expect> void check_ff5_rift_desert_walk(Expect expect)
         route.set(path.walk_phases,path.map_width,path.map_height,path.wraps,path.loop_axes,true);
         const auto& cells=path.walk_phases.front().cells;
         bool follows=!cells.empty();
+        if (!follows) continue;
+        fixture::current_position=world_of_cell(*room,cells.front());
+        fixture::current_position.x+=3.f;fixture::current_position.y-=5.f;
         for (size_t i=1; i<cells.size() && follows; ++i) {
-            const auto& at=cells[i-1];
-            fixture::current_position=world_of_cell(*room,at);
+            const auto at=cell_of(*room,fixture::current_position,1);
             const auto step=route.next(at);
+            unity::Vec2 axis;
             follows=step.result==ffpr::fieldnav::autowalk::Result::Move && step.next==cells[i] &&
-                walk_edge(nullptr,reinterpret_cast<void*>(1),at,step.next,step.goal_edge,step.vehicle_action,step.transportation_id);
+                walk_edge(nullptr,reinterpret_cast<void*>(1),at,step.next,step.goal_edge,step.vehicle_action,step.transportation_id,&axis);
+            if (!follows) break;
+            // FFV's ground key controller rounds position plus 16 times axis.
+            // Feed that result back to the next input rather than supplying the next baked cell.
+            fixture::current_position.x=std::round(fixture::current_position.x+16.f*axis.x);
+            fixture::current_position.y=std::round(fixture::current_position.y+16.f*axis.y);
+            const auto expected=world_of_cell(*room,step.next);
+            follows=fixture::current_position.x==expected.x && fixture::current_position.y==expected.y &&
+                fixture::walk_edge_position.x==expected.x && fixture::walk_edge_position.y==expected.y;
         }
-        expect(follows && route.next(end).result==ffpr::fieldnav::autowalk::Result::Arrived,
-               "Autowalk follows the entire desert leg to the exact scene trigger");
+        expect(follows && cell_of(*room,fixture::current_position,1)==end &&
+               route.next(end).result==ffpr::fieldnav::autowalk::Result::Arrived,
+               "each native input lands on its checked center through to the exact scene trigger");
     }
     fixture::capture_ready=fixture::probe_walk_edge=false;fixture::current_map=0;fixture::observed_vehicle={};
 }
