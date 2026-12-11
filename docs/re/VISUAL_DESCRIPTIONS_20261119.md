@@ -495,6 +495,24 @@ changes to the surroundings. Speak each distinct action at its animation
 start, including actions without dialogue. Keep the existing Visual
 descriptions setting and preserve the game's dialogue and battle callouts.
 
+## Queued December 11 FFV Necrophobe encounter
+
+After the six-game Storyline audit, replay Necrophobe from Confirm at
+map 568 (`Map_30601_4`), entity 5 at Ground (7,14). Trace the introductory
+scene in `sc_e_0352`, the encounter and its `sc_b_0352` battle logic, and the
+defeat continuation `sc_e_0352_1` until field control returns. The FFV log
+records the first combat formation at 85543.468 and the opening barrier
+dialogue beginning at 85641.984.
+
+Review the barriers' appearance and any changes during the fight. Replay
+the branch where Gilgamesh arrives and describe his entrance, movements,
+and actions throughout the exchange, along with Necrophobe's and the
+party's visible reactions and the final effects. Verify the defeat scene
+and any changes visible on returning to the field. Bind each cue to its
+animation start, including motions between or without dialogue. Honor the
+existing Visual descriptions setting and the game's dialogue and battle
+callouts. Add attack cues where the action is conveyed only visually.
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing
