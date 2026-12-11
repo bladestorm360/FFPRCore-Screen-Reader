@@ -481,6 +481,20 @@ setting. The battle contacted by stepping onto entity 21 is a separate
 event. Use the pre-scene Tree Roots label without revealing the encounter
 name in advance.
 
+## Queued December 11 FFV Catastrophe interaction
+
+After the six-game Storyline audit, replay the Catastrophe interaction in
+the Rift Dungeon on map 560 (`Map_30591_7`), NPC 40 at Ground (22,7).
+The FFV log voices the interaction prompt at 82878.171 and the battle
+formation at 82886.734. Start at Confirm and review the field animation in
+`sc_e_0157` up to the battle entrance. Check the immediate post-battle
+continuation `sc_e_0157_1` through the return of field control.
+
+Inventory Catastrophe's motions, the party's reactions and any visible
+changes to the surroundings. Speak each distinct action at its animation
+start, including actions without dialogue. Keep the existing Visual
+descriptions setting and preserve the game's dialogue and battle callouts.
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing

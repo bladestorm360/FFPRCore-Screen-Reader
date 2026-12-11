@@ -237,6 +237,7 @@ The exact actor entries localize Horned Knight and Old Man in all twelve
 locales and keep their original NPC interactions and story conditions.
 The native cutscene events and other Dungeon NPCs keep their own identities.
 The live and projected translation lookups passed offline for all seven.
+[Queued Catastrophe interaction descriptions](VISUAL_DESCRIPTIONS_20261119.md#queued-december-11-ffv-catastrophe-interaction)
 
 ## December 10 Catapult rescue
 
