@@ -6591,7 +6591,7 @@
               "x": 10,
               "y": 10,
               "kind": "interact",
-              "text": "Disable Auto-Battle. Examine the crystal and choose the second option. In battle, keep the main command menu open and take no actions until the enemy leaves."
+              "text": "Examine the crystal."
             }
           ]
         }

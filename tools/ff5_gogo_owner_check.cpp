@@ -10,8 +10,10 @@ int main(){
  const auto bytes=fixture::read("data/ff5/maps.bin");if(!field::baked::load(bytes.data(),bytes.size()))return 2;
  ff5::library::stop(false);nav_guidance=false;other_guidance=true;scene(485,{0,11,5},{346});const auto observed=fixture::native_control_reads;step();
  check(targets.size()==1&&targets.front().goal.map_id==490&&targets.front().goal.entity_id==3&&fixture::native_control_reads==observed,"Other-owned tower guide starts with the real air supply and no native actor scan");respond();
- scene(490,{0,7,6},{346,347});step();check(targets.front().goal.map_id==494&&targets.front().goal.entity_id==8,"full native air receipt selects the actual Gogo encounter");respond();
- ready=false;menu=true;const auto reads=fixture::native_control_reads;actions::run("GameModule.PuzzleGuide");check(fixture::native_control_reads==reads&&spoken.back().find(L"second option")!=std::wstring::npos&&spoken.back().find(L"take no actions")!=std::wstring::npos,"native warning choice repeats its complete correct answer without a fresh observation");
+ scene(490,{0,7,6},{346,347});step();check(targets.front().goal.map_id==494&&targets.front().goal.entity_id==8&&
+     targets.front().instruction==L"Examine the crystal.","the air receipt selects the real crystal with only its field interaction");respond();
+ ready=false;menu=true;const auto reads=fixture::native_control_reads;actions::run("GameModule.PuzzleGuide");
+ check(fixture::native_control_reads==reads&&spoken.back()==L"Examine the crystal.","repeating guidance during the native prompt gives only the field instruction");
  battle=true;menu=false;event(events::Kind::BattleEnd);const auto pending=spoken.size();for(int i=0;i<30;++i)pulse();check(queries::is("GameModule.PuzzleGuideActive")&&spoken.size()==pending&&tasks.size()==1,"battle/full job scene cannot finish or poll controls while native readiness is blocked");
  battle=false;scene(494,{0,10,9},{166,346,347});ready=true;pulse();drain();check(targets.front().goal.map_id==485&&targets.front().goal.entity_id==2&&queries::is("GameModule.PuzzleGuideActive"),"full native Mime receipt retains the actual return journey");respond();
  event(events::Kind::MapChanging);scene(485,{0,11,16},{166,346,347});event(events::Kind::MapChanged);pulse();drain();check(targets.front().goal.map_id==485,"tower ascent retains the actual upper exit");respond();

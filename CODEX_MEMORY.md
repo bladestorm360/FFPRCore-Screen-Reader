@@ -1411,8 +1411,9 @@ preserved;zero new hooks.1531logical/1563physical,plus independent Gogo;281FFV
 remain. No Main/install/game/probe. Full audit and combined delivery stay active.
 [Topic](docs/re/FF5_FIRE_SHIP_20261105.md).
 
-**November5 Gogo source/focused/documentation Closed:**full sunken-tower
-air reset,second-choice/inaction battle and safe native622 return. Two exact
+**Sunken Tower of Walse guidance.** The air reset, crystal approach and
+safe return to map 622 are guided. The December 11 crystal instruction names
+only its field interaction in all 12 languages. Two exact
 music-only projections/four full vine arrivals fixed.36 assertions/575 route
 legs,current owner156,all retained owners/entry/all-six state/router and87
 canonical/four guard paths pass. Three keys/all12 locales;110 classifications.

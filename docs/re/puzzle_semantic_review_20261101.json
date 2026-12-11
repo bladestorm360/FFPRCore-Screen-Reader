@@ -21413,11 +21413,11 @@
       "raw": "空気入手：トリガー",
       "script": "sc_e_0333",
       "script_sha256": "9fb1ae3108ea3e33e09c9c98789a7d0a26c461abdbb58caede33ada14b9def6b",
-      "disposition": "guided timer-reset and special combat journey",
+      "disposition": "guided air reset, crystal approach and tower exit",
       "guides": [
         "gogo_sunken_tower"
       ],
-      "reason": "Actual air control records347 and resets the native seven-minute timer. Full guidance reaches its vine-only alcove,then Gogo8 on494;choose the second warning answer and take no battle actions. Native full Mime receipt166 changes the objective to the upper exit;only the full safe622 landing finishes. Two exact music-only projections and four full-player vine arrivals restore real reachability without opening terrain.",
+      "reason": "The air control records flag 347 and resets the native seven-minute timer. The guide reaches the vine alcove and then the crystal on map 494. Completion flag 166 starts the route to the upper exit, and arrival at the submarine dock completes it. Two music-only projections and four native vine arrivals preserve the reachable approaches.",
       "evidence": "docs/re/FF5_GOGO_20261104.md;47 complete field scripts/59 actors/six exact native functions,real battle assets,all physical journeys/native owner/entry and preservation checks."
     },
     {

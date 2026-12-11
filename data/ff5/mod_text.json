@@ -4185,19 +4185,19 @@
     "pt": "Pegue a reserva de ar para reiniciar a contagem regressiva.",
     "th": "รับอากาศสำรองเพื่อเริ่มเวลานับถอยหลังใหม่"
   },
-  "Disable Auto-Battle. Examine the crystal and choose the second option. In battle, keep the main command menu open and take no actions until the enemy leaves.": {
-    "en": "Disable Auto-Battle. Examine the crystal and choose the second option. In battle, keep the main command menu open and take no actions until the enemy leaves.",
-    "ja": "オートバトルを解除してください。クリスタルを調べ、2番目の選択肢を選んでください。戦闘中はメインコマンドを開いたまま、敵が去るまで何も行動しないでください。",
-    "fr": "Désactivez le combat automatique. Examinez le cristal et choisissez la deuxième option. En combat, gardez le menu principal des commandes ouvert sans agir jusqu’au départ de l’ennemi.",
-    "it": "Disattiva la battaglia automatica. Esamina il cristallo e scegli la seconda opzione. In battaglia, lascia aperto il menu principale dei comandi e non agire finché il nemico non se ne va.",
-    "de": "Schalte den automatischen Kampf aus. Untersuche den Kristall und wähle die zweite Option. Lass im Kampf das Hauptbefehlsmenü offen und handle nicht, bis der Gegner geht.",
-    "es": "Desactiva la batalla automática. Examina el cristal y elige la segunda opción. En batalla, mantén abierto el menú principal de órdenes y no actúes hasta que el enemigo se vaya.",
-    "ko": "자동 전투를 끄세요. 크리스탈을 조사하고 두 번째 선택지를 고르세요. 전투에서는 기본 명령 메뉴를 열어 둔 채 적이 떠날 때까지 아무 행동도 하지 마세요.",
-    "zht": "關閉自動戰鬥。調查水晶，選擇第二個選項。戰鬥中保持主要指令選單開啟，不要採取任何行動，直到敵人離開。",
-    "zhc": "关闭自动战斗。调查水晶，选择第二个选项。战斗中保持主要指令菜单开启，不要采取任何行动，直到敌人离开。",
-    "ru": "Отключите автобой. Осмотрите кристалл и выберите второй вариант. В бою оставьте открытым главное меню команд и ничего не делайте, пока противник не уйдёт.",
-    "pt": "Desative a batalha automática. Examine o cristal e escolha a segunda opção. Na batalha, mantenha o menu principal de comandos aberto e não faça nada até o inimigo ir embora.",
-    "th": "ปิดการต่อสู้อัตโนมัติ ตรวจสอบคริสตัลและเลือกตัวเลือกที่สอง ระหว่างต่อสู้ให้เปิดเมนูคำสั่งหลักไว้ และไม่ทำสิ่งใดจนกว่าศัตรูจะจากไป"
+  "Examine the crystal.": {
+    "en": "Examine the crystal.",
+    "ja": "クリスタルを調べてください。",
+    "fr": "Examinez le cristal.",
+    "it": "Esamina il cristallo.",
+    "de": "Untersuche den Kristall.",
+    "es": "Examina el cristal.",
+    "ko": "크리스탈을 조사하세요.",
+    "zht": "調查水晶。",
+    "zhc": "调查水晶。",
+    "ru": "Осмотрите кристалл.",
+    "pt": "Examine o cristal.",
+    "th": "ตรวจสอบคริสตัล"
   },
   "Leave the tower before the timer expires.": {
     "en": "Leave the tower before the timer expires.",

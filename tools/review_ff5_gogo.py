@@ -33,7 +33,7 @@ def main():
  addition=dict(game='ff5',submap=a['room'],group=a['group'],entity=a['entity'],raw=a['raw'],script=a['script'],script_sha256=actual[a['room']+'/'+a['script']],guides=['gogo_sunken_tower'],discovery='Independent native special-battle/field callback review;not included in the three immutable map-mechanism inventories.',evidence='docs/re/FF5_GOGO_20261104.md;actual489/148-operation AI,full166 and native safe622 return.')
  if check:assert proof['additional_discoveries']==[addition]
  else:assert 'additional_discoveries'not in proof or proof['additional_discoveries']==[addition];proof['additional_discoveries']=[addition];P.write_text(json.dumps(proof,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
- authored=dict(game='ff5',**{k:candidate[k]for k in('submap','group','entity','raw','script')},script_sha256=actual[candidate['submap']+'/'+candidate['script']],disposition='guided timer-reset and special combat journey',guides=['gogo_sunken_tower'],reason='Actual air control records347 and resets the native seven-minute timer. Full guidance reaches its vine-only alcove,then Gogo8 on494;choose the second warning answer and take no battle actions. Native full Mime receipt166 changes the objective to the upper exit;only the full safe622 landing finishes. Two exact music-only projections and four full-player vine arrivals restore real reachability without opening terrain.',evidence='docs/re/FF5_GOGO_20261104.md;47 complete field scripts/59 actors/six exact native functions,real battle assets,all physical journeys/native owner/entry and preservation checks.')
+ authored=dict(game='ff5',**{k:candidate[k]for k in('submap','group','entity','raw','script')},script_sha256=actual[candidate['submap']+'/'+candidate['script']],disposition='guided air reset, crystal approach and tower exit',guides=['gogo_sunken_tower'],reason='The air control records flag 347 and resets the native seven-minute timer. The guide reaches the vine alcove and then the crystal on map 494. Completion flag 166 starts the route to the upper exit, and arrival at the submarine dock completes it. Two music-only projections and four native vine arrivals preserve the reachable approaches.',evidence='docs/re/FF5_GOGO_20261104.md;47 complete field scripts/59 actors/six exact native functions,real battle assets,all physical journeys/native owner/entry and preservation checks.')
  p=R/'docs/re/puzzle_semantic_review_20261101.json';old=read(p);new=dict(old);new['decisions']=[];seen=False
  for row in old['decisions']:
   if row['game']=='ff5'and key(row)==key(authored):new['decisions'].append(authored);seen=True
@@ -41,5 +41,5 @@ def main():
  if not seen:new['decisions'].append(authored)
  if check:assert new==old
  else:p.write_text(json.dumps(new,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
- print('Gogo:one original air identity and one independent combat discovery;actual air/reset,second choice,inaction/full166 and safe622 return;source/AI/native pins verified.')
+ print('Sunken Tower: verified the air reset, crystal, completion receipt and safe return against native sources.')
 if __name__=='__main__':main()

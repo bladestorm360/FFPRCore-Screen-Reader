@@ -1,11 +1,11 @@
-"""Full sunken-tower air/Gogo/return solution from exact native sources."""
+"""Sunken Tower routes to air, the crystal and the exit."""
 from pathlib import Path
 import csv,hashlib,json,sys
 import bake_maps
 from ff5_rule_resources import update_header
 R=Path(__file__).resolve().parents[1];D=R.parent/'tools/mapdump'
 AIR='Take the air supply to reset the timer.'
-GOGO='Disable Auto-Battle. Examine the crystal and choose the second option. In battle, keep the main command menu open and take no actions until the enemy leaves.'
+GOGO='Examine the crystal.'
 LEAVE='Leave the tower before the timer expires.'
 def author():
  proof=json.loads((R/'docs/re/ff5_gogo_native_20261104.json').read_text(encoding='utf-8'));assert proof['scope_tag']=='ff5_Gogo'and len(proof['source_script_hashes'])==47 and len(proof['actors'])==59
@@ -29,4 +29,4 @@ if __name__=='__main__':
  if not any(g['id']=='gogo_sunken_tower'for g in old):new.append(wanted)
  if check:assert old==new
  else:data['story_guides']=new;p.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
- update_header(data,check);print('Gogo:full tower air/reset,correct second choice,inaction battle and actual native exit;earlier guides preserved.')
+ update_header(data,check);print('Sunken Tower: verified routes to the air supply, the crystal and the native exit.')
