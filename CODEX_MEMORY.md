@@ -192,8 +192,9 @@ four tablets and their prerequisites and FFVI's World of Ruin reunions.
 Istory Falls' Gargoyles, Sealed Tome entrance, and Leviathan scenes
 are queued with the held
 [animation descriptions](docs/re/VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-istory-falls-scenes).
-The Great Sea Trench's Gargoyle appearance is also queued there.
-[Trench Gargoyle scene](docs/re/VISUAL_DESCRIPTIONS_20261119.md#queued-december-11-ffv-great-sea-trench-gargoyles).
+The Great Sea Trench's Gargoyle appearance and post-battle entrance opening
+are also queued there.
+[Trench Gargoyle and entrance scenes](docs/re/VISUAL_DESCRIPTIONS_20261119.md#queued-december-11-ffv-great-sea-trench-gargoyles).
 
 **Queued December 7 aircraft approach priority.** While flying, plan
 landing around the closest legal approach to the selected destination.

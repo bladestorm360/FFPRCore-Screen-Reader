@@ -367,8 +367,17 @@ return after the encounter has been cleared.
 
 The owner's FFV log enters Great Sea Trench B1 at `51020.953`, records
 the field event beginning at `51022.890`, and announces the formation of two
-Gargoyles at `51030.359`. Keep this in the description queue after the
-six-game Storyline audit.
+Gargoyles at `51030.359`.
+
+Continue after the battle with `sc_e_0147_1`. Review the book and page
+around the tablet verse, the shaking and color changes, and the entrance
+animation that opens the route to B2. Describe each visible action at its
+onset, including actions after the verse, and follow the scene until the
+player regains control. The owner log records both Gargoyles defeated at
+`51124.109`, the post-battle event starting at `51127.453`, the verse at
+`51131.140`, and field control returning at `51140.484`.
+
+Keep both parts in the description queue after the six-game Storyline audit.
 
 ## Queued December 10 FFV Syldra at the Pirates' Hideout
 
