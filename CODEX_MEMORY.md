@@ -9,6 +9,13 @@ are installed in FFV and FFVI. The offline Storyline replay verified
 [FFII through the ending](docs/re/STORYLINE_AUDIT_20261203.md#final-fantasy-ii-palamecia-and-the-ending)
 and continues with FFIII.
 
+**December 11 FFV dungeon entry.** The saved World map filter now shows
+local destinations whenever FFV enters a town, dungeon, or submarine
+dock. It returns to world destinations on the surface or seabed. The
+Phoenix Tower log showed the correct map with local actors excluded by
+the filter. The fix passed offline and is installed in FFV with the
+Autowalk battle resumption and Teleport fixes. [Diagnosis and replay](docs/re/VEHICLE_ROUTING.md#ffv-dungeon-entry-while-world-map-is-selected).
+
 **December 10 combined FFV and FFVI delivery.** FFV includes the
 [Phoenix Tower vehicle transfer](docs/re/AUTOWALK.md#december-10-ffv-phoenix-tower-vehicle-transfer),
 [Black Chocobo and ship identity corrections](docs/re/OBJECT_IDENTITIES.md#december-10-ffv-phantom-village-black-chocobo),

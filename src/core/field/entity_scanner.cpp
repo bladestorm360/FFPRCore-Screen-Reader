@@ -95,13 +95,11 @@ int pathfinding_mode()
 int inventory_mode(int map_id)
 {
     const int mode = pathfinding_mode();
-    // These seabed entrances deposit the party in a separate dock. Keep
-    // the local doors and interior entries visible until the party boards again.
-    const bool sunken_walse = (map_id >= 485 && map_id <= 494) || map_id == 622 || map_id == 623;
-    const bool great_sea_trench = (map_id >= 462 && map_id <= 474) || map_id == 624 || map_id == 625;
-    if (mode == ui::prefs::kFilterWorldMap && (sunken_walse || great_sea_trench) && game::is(game::Id::FF5))
-        return ui::prefs::kFilterCurrentMap;
-    return mode;
+    if (mode != ui::prefs::kFilterWorldMap || !game::is(game::Id::FF5)) return mode;
+    // On arrival inside a town or dungeon, publish its live actors and
+    // connected floors. Keep the saved filter for the return to a world map.
+    const auto* map = baked::submap_by_map_id(map_id);
+    return map && map->world ? mode : ui::prefs::kFilterCurrentMap;
 }
 bool literal_inventory() {
     return pathfinding_mode()==ui::prefs::kFilterCurrentMap||pathfinding_mode()==ui::prefs::kFilterWorldMap;

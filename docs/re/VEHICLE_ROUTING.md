@@ -341,6 +341,47 @@ installed DLL SHA-256 is
 `walse-and-seabed-install` under the evidence directory holds the receipts.
 Gameplay confirmation of the new list response remains with the owner.
 
+#### FFV dungeon entry while World map is selected
+
+The owner entered Phoenix Tower 1F at `52474.359`. The scanner correctly
+collected five live entities for map 495 at `52474.421`. The saved World
+map preference then hid the live entities and published 32 overworld exit
+rows. Browsing next announced the entrance to Phoenix Tower 1F on the
+World Map. Great Sea Trench and Sunken Tower of Walse exposed the same
+filter behavior before the individual fixes above. The FFV surface and
+seabed pairing expands the World map list. The scanner's interior policy
+caused that list to be used inside the tower.
+
+FFV now limits the World map inventory to maps marked as world maps in
+the loaded bake. Towns, dungeons, and submarine docks use the existing
+Current map inventory with live actors and connected local floors. The
+saved filter stays selected and resumes on the surface and seabed. This
+replaces the Walse and Trench map-ID exceptions in discovery.
+
+The previous scanner failed 608 of 635 local map classifications with
+the World map filter selected. The baseline also failed first browse on
+both Phoenix Tower floors and in a previously visited cave. The replay
+holds the same saved setting on entry, checks the first local browse,
+then returns to the merged world surface and seabed. It includes the
+Walse and Trench docks and the other three filter choices.
+
+The updated scanner classified all 635 local bakes and six world bakes
+correctly. The production pathfinder reached Phoenix Tower from the Black
+Chocobo, then checked the first-floor return door and wall interaction
+from the native arrival, and the upward stairs on the second floor.
+The replay also passed 55 submarine route requests, 575 Sunken Walse
+route legs, and 18 Trench puzzle legs. Browse routes passed across all
+six games. These are offline results. The installed game has yet to be
+played with this change.
+
+The December 11 FFV install matched all 22 scanned payload files. The
+isolated smoke host resolved all 47 exports and Defender reported no
+threats. The installer preserved seven saves and 27 protected file
+states. The installed DLL SHA-256 was
+`f679c70a2d8f9ef154ffe1d8264d7b88debf1915fc9440bb9dda47a7ce14f409`.
+The bounded build, baseline, and install receipts are under
+`build_check/ff5-world-browse-scope-20261211`.
+
 
 ## October27 movement wording: scope ledger
 

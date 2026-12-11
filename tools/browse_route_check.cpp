@@ -355,6 +355,37 @@ template<class Expect> void check_ff5_merged_flight_autowalk(Expect expect)
                via_forest.path.walk_phases.back().cells.back()==tower&&
                baked::group_lands(bird->landing_group,baked::attribute(grid,landing->x,landing->y)),
                "the Black Chocobo lands in the reachable forest and the party walks to Phoenix Tower");
+
+        const auto* first_floor=baked::submap_by_map_id(phoenix->a);
+        const auto* second_floor=baked::submap_by_map_id(496);
+        if (!first_floor || !second_floor) {expect(false,"Phoenix Tower's first two floors exist");return;}
+        const auto check_local=[&](const baked::Submap& floor,int arrival,int actor_id,TargetKind kind) {
+            auto local_flags=flags;
+            local_flags.current_map_id=floor.first_map_id;
+            local_flags.current_area_id=72;
+            RouteSnapshot local(map_state::Resolver(local_flags,map_state));
+            const auto* start=point_in(floor,arrival,local.state);
+            const auto& objects=baked::grids(floor).objects;
+            const auto goal=std::find_if(objects.begin(),objects.end(),[actor_id](const auto& actor) {
+                return actor.entity_id()==actor_id;
+            });
+            if (!start || goal==objects.end()) return false;
+            local.map_id=floor.first_map_id;local.submap=&floor;local.layer=start->layer;
+            local.position=world_of_cell(floor,{start->layer,start->tx,start->ty});
+            local.locale=L"en";local.kind=kind;
+            local.goal={local.map_id,{goal->layer,goal->tx,goal->ty},false,{},0,actor_id,baked::object_identifier(*goal)};
+            const auto path=plan_snapshot(local).path;
+            if (!path.success || path.walk_phases.empty() || path.walk_phases.back().cells.empty()) return false;
+            const auto end=path.walk_phases.back().cells.back();
+            return kind==TargetKind::Interact ? end.layer==goal->layer &&
+                std::abs(end.x-goal->tx)+std::abs(end.y-goal->ty)==1 : end==local.goal.cell;
+        };
+        expect(phoenix->a==495 && phoenix->b==1 && check_local(*first_floor,phoenix->b,1,TargetKind::Transition),
+               "the native Phoenix Tower arrival can reach the return door on foot");
+        expect(check_local(*first_floor,phoenix->b,6,TargetKind::Interact),
+               "the native first-floor arrival has a walkable interaction approach to the stair control");
+        expect(check_local(*second_floor,1,2,TargetKind::Transition),
+               "the second floor's native arrival reaches its own upward stair contact");
     });
     worker.join();
 }

@@ -1036,14 +1036,24 @@ int main() {
         walse.world_exit=true;walse.dest_map_id=622;walse.entity_id=1;
         fixture::world_rows={walse};
         fixture::candidates.clear();
-        for (int map : {485,494,622,623})
-            expect(inventory_mode(map)==2,"World Map shows local Walse rooms and tower floors");
-        for (int map=462; map<=474; ++map)
-            expect(inventory_mode(map)==2,"World Map shows local Great Sea Trench floors");
-        for (int map : {624,625})
-            expect(inventory_mode(map)==2,"World Map shows the local Trench dock and rest room");
-        expect(inventory_mode(29)==3 && inventory_mode(284)==3,
-               "the selected World Map view still applies underwater and elsewhere");
+        int world_maps=0, local_maps=0, wrong_scope=0;
+        for (int index=0; index<baked::submap_count(); ++index) {
+            const auto* map=baked::submap_at(index);
+            if (map->first_map_id<=0) continue;
+            if (map->world) ++world_maps;
+            else ++local_maps;
+            if (inventory_mode(map->first_map_id)!=(map->world ? 3 : 2)) ++wrong_scope;
+        }
+        std::printf("FFV World map preference: %d world bakes, %d local bakes, %d incorrect scopes\n",
+                    world_maps,local_maps,wrong_scope);
+        expect(world_maps>1 && local_maps>0 && !wrong_scope,
+               "FFV World Map mode follows the native scope throughout the bake");
+        for (int mode : {0,1,2}) {
+            fixture::filter_mode=mode;
+            expect(inventory_mode(19)==mode && inventory_mode(29)==mode && inventory_mode(495)==mode,
+                   "the other pathfinding filter choices keep their scope");
+        }
+        fixture::filter_mode=3;
         scanner::invalidate_map();scanner::clear_selection();
         fixture::map=624;scanner::set_category(Category::MapExits);
         const auto& trench_dock=baked::grids(*baked::submap_by_map_id(624));
@@ -1066,6 +1076,33 @@ int main() {
                    "the normal Trench dock scan publishes its live exit instead of projecting world destinations");
             scanner::invalidate_map();fixture::candidates.clear();
         }
+        // Replay both entrances and a previously visited interior with World
+        // map still configured. Exercise publication using the real exit rows.
+        for (const auto [map,destination] : std::array<std::pair<int,int>,3>{{{495,496},{496,497},{284,19}}}) {
+            scanner::invalidate_map();scanner::clear_selection();
+            fixture::map=map;scanner::set_category(Category::MapExits);
+            const auto& grid=baked::grids(*baked::submap_by_map_id(map));
+            const auto door=std::find_if(grid.objects.begin(),grid.objects.end(),[destination](const auto& actor) {
+                return (actor.type==baked::ObjType::GotoMap || baked::world_exit(actor)) && actor.a==destination;
+            });
+            expect(door!=grid.objects.end(),"the interior has its real transfer row");
+            if (door==grid.objects.end()) continue;
+            auto exit=std::make_shared<Entity>();
+            exit->game=&fixture::object;exit->kind=Kind::MapExit;
+            exit->entity_id=door->entity_id();exit->dest_map_id=door->a;
+            exit->name=exit->converted_name=L"Local exit";
+            g_entity_map={{&fixture::object,exit}};
+            scanner::g_converted_revision=scanner::g_state_revision;
+            fixture::candidates={&fixture::object};
+            const int projections=fixture::world_projections;
+            scanner::scan_entities();
+            EntityPtr spoken_exit;
+            scanner::when_filter_ready([&]{spoken_exit=scanner::current_entity();}, false);
+            for (int i=0; i<30 && !spoken_exit; ++i) { fixture::tick();fixture::work(); }
+            expect(spoken_exit==exit && fixture::world_projections==projections && pathfinding_mode()==3,
+                   "the first browse publishes the local exit without projecting world destinations or changing the setting");
+            scanner::invalidate_map();fixture::candidates.clear();
+        }
         fixture::map=622;fixture::capture_cells=true;fixture::captured_cell_layer=1;
         const auto& dock_grid=baked::grids(*baked::submap_by_map_id(622));
         const auto door=std::find_if(dock_grid.objects.begin(),dock_grid.objects.end(),[](const auto& actor) {
@@ -1081,9 +1118,10 @@ int main() {
                    "the live tower doorway is selectable under Map Exits");
         }
         fixture::capture_cells=false;
-        for (const int map : {29,622,29,624,29}) {
+        for (const int map : {19,495,496,19,29,622,29,624,29}) {
             scanner::invalidate_map();scanner::clear_selection();
             fixture::map=map;scanner::set_category(Category::MapExits);
+            const auto previous_projections=fixture::world_projections;
             scanner::refresh_state();
             for (int i=0; i<30 && !g_filter_pending; ++i) {
                 fixture::tick();
@@ -1106,6 +1144,9 @@ int main() {
             for (int i=0; i<30 && !answered; ++i) { fixture::work();fixture::tick(); }
             expect(g_views_ready && answered==1 && command==19,
                 "the initial list publishes and answers the latest key without manual rescan");
+            const bool world_map=baked::submap_by_map_id(map)->world;
+            expect(fixture::world_projections==previous_projections+(world_map ? 1 : 0) && pathfinding_mode()==3,
+                "the saved World Map view resumes on both world maps after a local visit");
         }
         fixture::talk.script=65;fixture::captured_cell_layer=0;
         fixture::world_rows.clear();fixture::filter_mode=-1;

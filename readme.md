@@ -83,7 +83,7 @@ Letters layout:
 - Shift+J / Shift+L: previous / next destination category.
 - Shift+K: reset to All.
 - Shift+P: cycle Current floor, Current map with vehicles, Current map, World map.
-- World map lists destinations and town/dungeon entrances across connected world maps. Use Current map for objects inside towns or dungeons. In FFV, World map automatically shows local rooms at the Sunken Tower of Walse and the Great Sea Trench, then resumes world destinations when you board the submarine.
+- World map lists destinations and town/dungeon entrances across connected world maps. In FFV, it shows the local list when you enter a town or dungeon and returns to world destinations on the surface or seabed. In the other games, use Current map to browse inside a town or dungeon.
 - Ctrl+P: toggle the layer transition filter.
 
 Brackets and backslash layout:

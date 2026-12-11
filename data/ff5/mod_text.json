@@ -7153,6 +7153,20 @@
     "pt": "Suba a torre da esquerda",
     "zhc": "登上左塔"
   },
+  "World map filter help": {
+    "en": "World map lists destinations across connected world maps. Towns and dungeons show local destinations. World map browsing resumes when you return to the surface map or seabed map.",
+    "ja": "ワールドマップでは、つながっているワールドマップ上の目的地を表示します。町やダンジョンでは、その場所の目的地を表示します。地上や海底のワールドマップに戻ると、ワールドマップの目的地が再び表示されます。",
+    "fr": "Carte du monde affiche les destinations des cartes du monde reliées. Les villes et donjons affichent les destinations locales. La liste des destinations du monde revient sur la carte de surface ou des fonds marins.",
+    "it": "Mappa del mondo elenca le destinazioni sulle mappe del mondo collegate. Nelle città e nei dungeon mostra le destinazioni locali. L’elenco delle destinazioni del mondo torna sulla mappa di superficie o dei fondali marini.",
+    "de": "Weltkarte listet Ziele auf verbundenen Weltkarten auf. In Städten und Dungeons werden Ziele vor Ort angezeigt. Auf der Weltkarte an der Oberfläche oder am Meeresboden erscheint wieder die Liste der Weltziele.",
+    "es": "Mapa del mundo muestra los destinos de los mapas del mundo conectados. En pueblos y mazmorras muestra los destinos locales. La lista de destinos del mundo vuelve al regresar al mapa de la superficie o del fondo marino.",
+    "ko": "월드 맵은 연결된 월드 맵의 목적지를 표시합니다. 마을과 던전에서는 해당 지역의 목적지를 표시합니다. 지상 또는 해저 월드 맵으로 돌아가면 월드 맵 목적지가 다시 표시됩니다.",
+    "zht": "世界地圖會列出相連世界地圖上的目的地。進入城鎮或迷宮時，會顯示當地的目的地。回到地表或海底世界地圖時，會再次列出世界地圖上的目的地。",
+    "zhc": "世界地图会列出相连世界地图上的目的地。进入城镇或迷宫时，会显示当地的目的地。回到地表或海底世界地图时，会再次列出世界地图上的目的地。",
+    "ru": "Карта мира показывает места на связанных картах мира. В городах и подземельях отображаются местные цели. Список мест мира возвращается при выходе на карту поверхности или морского дна.",
+    "th": "แผนที่โลกแสดงจุดหมายบนแผนที่โลกที่เชื่อมต่อกัน เมื่อเข้าเมืองหรือดันเจี้ยนจะแสดงจุดหมายในพื้นที่นั้น รายการจุดหมายบนแผนที่โลกจะกลับมาเมื่อกลับสู่แผนที่พื้นผิวหรือพื้นทะเล",
+    "pt": "Mapa do mundo lista destinos nos mapas do mundo conectados. Cidades e masmorras mostram destinos locais. A lista de destinos do mundo volta ao retornar ao mapa da superfície ou do fundo do mar."
+  },
   "Choose Left or Right in Events.": {
     "en": "Choose Left or Right in Events.",
     "ja": "イベントで「左」か「右」を選んでください。",
