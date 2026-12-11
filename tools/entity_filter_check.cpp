@@ -1,9 +1,11 @@
 // check-sources: field/entity_filter.cpp field/save_points.cpp field/navigation_labels.cpp field/npc_names.cpp field/baked_map.cpp field/baked_router.cpp field/map_state_program.cpp json.cpp text.cpp
 #include "../src/core/field/entity_filter.h"
+#include "../src/core/game.h"
 #include <cstdio>
 #include <thread>
 #include <chrono>
 #include <fstream>
+namespace game { Id current() { return Id::FF5; } }
 namespace field::baked_nav {
 bool exit_snapshot_stationary_inventory(const ExitSnapshot&){return false;}
 std::optional<AirTransitionTarget> air_transition_target(ExitSnapshot&,const std::optional<MapGoal>&,const std::optional<MapGoal>&,std::function<bool()>,bool,bool) { return {}; }
