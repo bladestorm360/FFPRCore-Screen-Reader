@@ -6480,7 +6480,7 @@
     "script_id": 448,
     "message_key": "",
     "asset_id": 0,
-    "label": "@name:カロフィステリ",
+    "label": "Tree Roots",
     "evidence": {
       "script": "sc_e_0155",
       "map_art": "Map_30570/Map_30570/tilemap",
@@ -6488,10 +6488,7 @@
         52,
         41
       ],
-      "actor_name": {
-        "monster_id": 366,
-        "message_key": "MSG_MON_NAME_70"
-      }
+      "root_effect_entity_id": 19
     },
     "layer": "GroundObject"
   },

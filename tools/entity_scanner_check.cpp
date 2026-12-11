@@ -724,6 +724,21 @@ int main() {
         RemoteBuilder siren_builder({source});siren_builder.step();remote=build_remote(siren_builder.input);
         expect(remote.size()==1 && remote[0]->kind==Kind::Event && remote[0]->category()==Category::NPCs && remote[0]->name==L"Siren",
                "the copied Siren proxy retains the same name, category and route kind");
+        fixture::map=543;fixture::talk.name=L"sc_e_0155:カロフィステリと戦闘(穴が開く)";
+        fixture::talk.id=13;fixture::talk.object_type=fixture::captured_object_type=5;
+        Context roots;roots.fe=&fixture::object;
+        const auto live_roots=make_event(roots,L"Interactive Object");
+        expect(live_roots->name==L"Tree Roots" && live_roots->category()==Category::Objects &&
+               navigation_target_kind(live_roots->kind,live_roots->category())==TargetKind::Interact &&
+               scene_interaction_label(&fixture::object)==L"Tree Roots",
+               "the Rift Forest roots identify the physical interaction in browse and in the cue");
+        auto roots_source=source;
+        roots_source.map_id=543;roots_source.entity_id=13;roots_source.raw_name=fixture::talk.name;
+        roots_source.cell={1,52,41};
+        RemoteBuilder roots_builder({roots_source});roots_builder.step();remote=build_remote(roots_builder.input);
+        expect(remote.size()==1 && remote[0]->name==L"Tree Roots" && remote[0]->category()==Category::Objects &&
+               navigation_target_kind(remote[0]->kind,remote[0]->category())==TargetKind::Interact,
+               "the copied Rift Forest roots retain their name and Confirm approach");
         fixture::talk.object_type=fixture::captured_object_type=5;
         for (const int map : {606,620,622,624}) {
             const bool airship=map==606;

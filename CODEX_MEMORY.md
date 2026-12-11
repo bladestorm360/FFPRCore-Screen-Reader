@@ -9,6 +9,12 @@ are installed in FFV and FFVI. The offline Storyline replay verified
 [FFII through the ending](docs/re/STORYLINE_AUDIT_20261203.md#final-fantasy-ii-palamecia-and-the-ending)
 and continues with FFIII.
 
+**December 11 FFV Rift Forest.** The manual contact at the roots is named
+Tree Roots in the pathfinder and approach cue. Review the roots, passage,
+and party animations from Confirm to field control when the
+[queued description work](docs/re/VISUAL_DESCRIPTIONS_20261119.md#queued-december-11-ffv-rift-forest-tree-roots)
+resumes after the six-game Storyline audit.
+
 **December 11 FFV Ruins chest.** The chain room's treasure chest is
 reachable through the rightmost chain on the lower walkway. The former
 map bake omitted four native side-platform transfers. The scoped map

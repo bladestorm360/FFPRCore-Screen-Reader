@@ -216,6 +216,17 @@ west-facing descent stops for manual input with Auto-interact off, confirms
 once with it on, and resumes toward the same chest once the same-room
 landing is ready. The enabled case is verified offline.
 
+#### December 11 Rift Forest tree roots
+
+The manual interaction at Ground (52,41) on map 543 now uses Tree Roots in
+the Pathfinder and interaction cue. It still browses as an Interactive
+Object. The production replay reaches Ground (52,42), facing the roots,
+and continues through the native encounter trigger after the scene.
+The live and copied labels passed the entity scanner check. The localized
+label is present in all twelve languages. The smoke test and 22-file
+Defender scan passed. The guarded installation is pending FFV's exit.
+[Queued scene descriptions](VISUAL_DESCRIPTIONS_20261119.md#queued-december-11-ffv-rift-forest-tree-roots)
+
 ## December 10 Catapult rescue
 
 Cid's rescue starts at the passage exit in Catapult Living Quarters. After

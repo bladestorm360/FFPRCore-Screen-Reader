@@ -466,6 +466,21 @@ after the last line until control returns. Describe each distinct
 visible action at its verified animation start. Use the existing Visual
 descriptions setting and keep this work after the six-game Storyline audit.
 
+## Queued December 11 FFV Rift Forest tree roots
+
+After the six-game Storyline audit, replay the Tree Roots interaction on
+map 543 (`Map_30570`), entity 13 at Ground (52,41). The FFV log locates the
+owner immediately south at 79172.718. Start the review at Confirm and
+follow `sc_e_0155` through the point when the player regains control.
+
+Inventory what visibly happens to the roots, the passage and the party.
+The roots' effect is entity 19. Verify the order of visible changes against
+the native sequence, including any changes with no dialogue. Describe each
+distinct action at its animation start through the Visual descriptions
+setting. The battle contacted by stepping onto entity 21 is a separate
+event. Use the pre-scene Tree Roots label without revealing the encounter
+name in advance.
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing

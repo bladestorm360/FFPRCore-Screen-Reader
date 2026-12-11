@@ -30218,7 +30218,7 @@
     "id": 16,
     "raw": "sc_e_0155:カロフィステリと戦闘(穴が開く)",
     "type": 5,
-    "label": "@name:カロフィステリ",
+    "label": "Tree Roots",
     "reason": "reviewed physical map/script occurrence",
     "trap_hint": false,
     "identity_evidence": {

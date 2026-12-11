@@ -86,7 +86,7 @@ std::wstring scene_interaction_label(void* entity)
         L"Fountain", L"Gate", L"Hole", L"Iron gate", L"Ladder", L"Left", L"Lever", L"Magic Circle", L"Mirror",
         L"Moving platform", L"Orb", L"Passage", L"Passage barrier", L"Piano", L"Pot", L"Right", L"Rock",
         L"Save Point", L"Stairs", L"Statue", L"Switch", L"Sword", L"Tablet", L"Telescope",
-        L"Treasure Chest", L"Urn", L"Vent", L"Wall", L"Warp Tile", L"Water current", L"Well", L"Window",
+        L"Treasure Chest", L"Tree Roots", L"Urn", L"Vent", L"Wall", L"Warp Tile", L"Water current", L"Well", L"Window",
     };
     if (const auto* label = event_label(entity)) {
         const std::wstring_view name = label->s;
