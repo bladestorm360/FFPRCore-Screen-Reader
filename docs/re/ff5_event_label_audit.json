@@ -4200,8 +4200,8 @@
     "id": 110,
     "raw": "11:ギードの祠(チョコボに乗ったまま入る)",
     "type": 2,
-    "label": "Scene trigger",
-    "reason": "script action; outcome withheld",
+    "label": "Map entrance",
+    "reason": "Boko dismounts at the same entrance to Ghido’s Cave",
     "trap_hint": false
   },
   {
@@ -4891,8 +4891,8 @@
     "id": 154,
     "raw": "sc_e_0153:次元のはざまへ移動",
     "type": 2,
-    "label": "Scene trigger",
-    "reason": "script action; outcome withheld",
+    "label": "Interdimensional Rift",
+    "reason": "Exact airship-triggered entrance scene",
     "trap_hint": false
   },
   {
@@ -4901,8 +4901,8 @@
     "id": 155,
     "raw": "sc_e_0153:次元のはざまへ移動",
     "type": 2,
-    "label": "Scene trigger",
-    "reason": "script action; outcome withheld",
+    "label": "Interdimensional Rift",
+    "reason": "Exact airship-triggered entrance scene",
     "trap_hint": false
   },
   {
@@ -4911,8 +4911,8 @@
     "id": 156,
     "raw": "sc_e_0153:次元のはざまへ移動",
     "type": 2,
-    "label": "Scene trigger",
-    "reason": "script action; outcome withheld",
+    "label": "Interdimensional Rift",
+    "reason": "Exact airship-triggered entrance scene",
     "trap_hint": false
   },
   {
@@ -4921,8 +4921,8 @@
     "id": 157,
     "raw": "sc_e_0153:次元のはざまへ移動",
     "type": 2,
-    "label": "Scene trigger",
-    "reason": "script action; outcome withheld",
+    "label": "Interdimensional Rift",
+    "reason": "Exact airship-triggered entrance scene",
     "trap_hint": false
   },
   {
@@ -4931,8 +4931,8 @@
     "id": 158,
     "raw": "sc_e_0153:次元のはざまへ移動",
     "type": 2,
-    "label": "Scene trigger",
-    "reason": "script action; outcome withheld",
+    "label": "Interdimensional Rift",
+    "reason": "Exact airship-triggered entrance scene",
     "trap_hint": false
   },
   {
@@ -4941,8 +4941,8 @@
     "id": 159,
     "raw": "sc_e_0153:次元のはざまへ移動",
     "type": 2,
-    "label": "Scene trigger",
-    "reason": "script action; outcome withheld",
+    "label": "Interdimensional Rift",
+    "reason": "Exact airship-triggered entrance scene",
     "trap_hint": false
   },
   {
@@ -4951,8 +4951,8 @@
     "id": 160,
     "raw": "sc_e_0153:次元のはざまへ移動",
     "type": 2,
-    "label": "Scene trigger",
-    "reason": "script action; outcome withheld",
+    "label": "Interdimensional Rift",
+    "reason": "Exact airship-triggered entrance scene",
     "trap_hint": false
   },
   {
@@ -4961,8 +4961,8 @@
     "id": 161,
     "raw": "sc_e_0153:次元のはざまへ移動",
     "type": 2,
-    "label": "Scene trigger",
-    "reason": "script action; outcome withheld",
+    "label": "Interdimensional Rift",
+    "reason": "Exact airship-triggered entrance scene",
     "trap_hint": false
   },
   {
@@ -4971,8 +4971,8 @@
     "id": 162,
     "raw": "sc_e_0153:次元のはざまへ移動",
     "type": 2,
-    "label": "Scene trigger",
-    "reason": "script action; outcome withheld",
+    "label": "Interdimensional Rift",
+    "reason": "Exact airship-triggered entrance scene",
     "trap_hint": false
   },
   {
@@ -4981,8 +4981,8 @@
     "id": 163,
     "raw": "sc_e_0153:次元のはざまへ移動",
     "type": 2,
-    "label": "Scene trigger",
-    "reason": "script action; outcome withheld",
+    "label": "Interdimensional Rift",
+    "reason": "Exact airship-triggered entrance scene",
     "trap_hint": false
   },
   {
@@ -4991,8 +4991,8 @@
     "id": 164,
     "raw": "sc_e_0153:次元のはざまへ移動",
     "type": 2,
-    "label": "Scene trigger",
-    "reason": "script action; outcome withheld",
+    "label": "Interdimensional Rift",
+    "reason": "Exact airship-triggered entrance scene",
     "trap_hint": false
   },
   {
@@ -5001,8 +5001,8 @@
     "id": 165,
     "raw": "sc_e_0153:次元のはざまへ移動",
     "type": 2,
-    "label": "Scene trigger",
-    "reason": "script action; outcome withheld",
+    "label": "Interdimensional Rift",
+    "reason": "Exact airship-triggered entrance scene",
     "trap_hint": false
   },
   {
@@ -5011,8 +5011,8 @@
     "id": 166,
     "raw": "sc_e_0153:次元のはざまへ移動",
     "type": 2,
-    "label": "Scene trigger",
-    "reason": "script action; outcome withheld",
+    "label": "Interdimensional Rift",
+    "reason": "Exact airship-triggered entrance scene",
     "trap_hint": false
   },
   {
@@ -5021,8 +5021,8 @@
     "id": 167,
     "raw": "sc_e_0153:次元のはざまへ移動",
     "type": 2,
-    "label": "Scene trigger",
-    "reason": "script action; outcome withheld",
+    "label": "Interdimensional Rift",
+    "reason": "Exact airship-triggered entrance scene",
     "trap_hint": false
   },
   {
@@ -5031,8 +5031,8 @@
     "id": 168,
     "raw": "sc_e_0153:次元のはざまへ移動",
     "type": 2,
-    "label": "Scene trigger",
-    "reason": "script action; outcome withheld",
+    "label": "Interdimensional Rift",
+    "reason": "Exact airship-triggered entrance scene",
     "trap_hint": false
   },
   {
@@ -5041,8 +5041,8 @@
     "id": 169,
     "raw": "sc_e_0153:次元のはざまへ移動",
     "type": 2,
-    "label": "Scene trigger",
-    "reason": "script action; outcome withheld",
+    "label": "Interdimensional Rift",
+    "reason": "Exact airship-triggered entrance scene",
     "trap_hint": false
   },
   {
@@ -27570,7 +27570,7 @@
     "id": 44,
     "raw": "海底へ",
     "type": 5,
-    "label": "Exit",
+    "label": "Submarine",
     "reason": "reviewed physical map/script occurrence",
     "trap_hint": false,
     "identity_evidence": {
@@ -31605,7 +31605,7 @@
     "id": 44,
     "raw": "海底へ",
     "type": 5,
-    "label": "Exit",
+    "label": "Submarine",
     "reason": "reviewed physical map/script occurrence",
     "trap_hint": false,
     "identity_evidence": {

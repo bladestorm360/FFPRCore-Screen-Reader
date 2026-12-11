@@ -114,6 +114,23 @@ def apply_labels(game, labels, audit, objects, scripts, masters, maps):
             audit_rows[local].update(label=review['label'], reason=review['reason'])
     assert not expected, expected
 
+    if game == 5:
+        # The Boko entrance to B6 reuses the Rift's raw name with a different
+        # script. The airship scene is the only occurrence that gets this name.
+        room, group = 'Map_10040', 'ev_e_0153'
+        script = scripts[room, 'sc_e_0153']
+        digest = hashlib.sha256(json.dumps(script, sort_keys=True, ensure_ascii=False,
+                                          separators=(',', ':')).encode()).hexdigest()
+        assert digest == '52c2a57ad093feaa428e06eacd276f78a7b813f4326492ff9ac38769fea230b4'
+        contacts = [obj for obj in objects if obj['submap'] == room and obj['group'] == group and
+                    obj['type'] == 2 and obj['props'].get('script_id') == 446]
+        assert len(contacts) == 16 and {obj['props']['entity_id'] for obj in contacts} == {112,*range(750,765)}
+        for obj in contacts:
+            actor = obj['props']['entity_id']
+            for map_id in maps[room]:
+                labels[f'@object:{map_id}:{actor}:2:{obj["name"]}'] = 'Interdimensional Rift'
+            audit_rows[room,group,obj['id']].update(label='Interdimensional Rift',reason='Exact airship-triggered entrance scene')
+
 
 def read_rows(path):
     with path.open(encoding='utf-8-sig', newline='') as source:

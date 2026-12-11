@@ -198,6 +198,70 @@ template<class Expect> void check_ff5_flight_landings(Expect expect)
     worker.join();
 }
 
+template<class Expect> void check_ff5_parked_bird_shortcut(Expect expect)
+{
+    using namespace field;
+    using namespace baked_nav;
+    const auto* map = baked::submap_by_map_id(19);
+    const auto* airship = baked::transport(19);
+    const auto* bird = baked::transport(5);
+    if (!map || !airship || !bird) { expect(false,"the reported FFV world and vehicles exist"); return; }
+    const Cell bird_at{1,210,209};
+    map_state::Flags flags;
+    flags.scenario.fill(0);
+    flags.scenario[125] = flags.scenario[139] = flags.scenario[145] = flags.scenario[146] = 1;
+    flags.current_map_id = 19;
+    std::thread worker([&] {
+      for (const Cell origin : {Cell{1,112,102},Cell{1,108,116}}) {
+        const bool reachable_on_foot = origin == Cell{1,108,116};
+        const Cell airship_at = reachable_on_foot ? origin : Cell{1,111,102};
+        RouteSnapshot snapshot(map_state::Resolver(flags,fixture::records));
+        snapshot.map_id = 19;
+        snapshot.submap = map;
+        snapshot.layer = 1;
+        snapshot.position = world_of_cell(*map,origin);
+        snapshot.vehicle = {true,1,1,{}};
+        snapshot.locale = L"en";
+        snapshot.goal = {19,bird_at,false,{},5};
+        snapshot.kind = TargetKind::Spot;
+        snapshot.vehicles = {{nullptr,airship->type,19,{},world_of_cell(*map,airship_at)},
+                             {nullptr,bird->type,5,{},world_of_cell(*map,bird_at)}};
+        snapshot.vehicle_names[19] = L"Airship";
+        snapshot.vehicle_names[5] = L"Black Chocobo";
+        const auto walking = plan_snapshot(snapshot);
+        snapshot.vehicle_shortcuts = true;
+        const auto browse = plan_browse_snapshot(snapshot);
+        const auto flight = plan_snapshot(snapshot);
+        const auto& phases = flight.path.walk_phases;
+        const auto land = std::find_if(phases.begin(),phases.end(),[](const auto& p) {
+            return p.transportation_id == 19 && p.vehicle_before == route_progress::VehicleAction::ConfirmLand;
+        });
+        std::printf("FFV bird approach: walk %d/%d, shortcut %d/%d, %zu phases, %ls\n",walking.path.success,
+                    walking.path.step_count,flight.path.success,flight.path.step_count,phases.size(),browse.route.reason.c_str());
+        for (const auto& phase : phases)
+            std::printf("  mode%d action%d cells%zu %ls\n",phase.transportation_id,int(phase.vehicle_before),
+                        phase.cells.size(),phase.action_before.c_str());
+        const bool saves_walk = !reachable_on_foot || (walking.path.success && flight.path.step_count < walking.path.step_count);
+        expect(saves_walk && flight.path.success &&
+               land != phases.end() && land->action_cell && *land->action_cell != bird_at &&
+               !phases.empty() && phases.back().transportation_id == 5 &&
+               phases.back().vehicle_before == route_progress::VehicleAction::ConfirmBoard &&
+               browse.route.reason.find(L"board the Airship") != std::wstring::npos,
+               "walking to the selected Black Chocobo compares the nearby owned airship, lands clear of the bird, and ends with native Confirm");
+        snapshot.position = world_of_cell(*map,airship_at);
+        snapshot.vehicle = {true,19,airship->type,{}};
+        const auto mounted = plan_snapshot(snapshot);
+        const auto& mounted_phases = mounted.path.walk_phases;
+        expect(mounted.path.success && std::any_of(mounted_phases.begin(),mounted_phases.end(),[&](const auto& p) {
+                   return p.vehicle_before == route_progress::VehicleAction::ConfirmLand && p.action_cell && *p.action_cell != bird_at;
+               }) && mounted_phases.back().transportation_id == 5 &&
+               mounted_phases.back().vehicle_before == route_progress::VehicleAction::ConfirmBoard,
+               "an airborne player also lands before reaching the selected Black Chocobo");
+      }
+    });
+    worker.join();
+}
+
 template<class Expect> void check_ff5_merged_flight_autowalk(Expect expect)
 {
     using namespace field;
@@ -1624,7 +1688,7 @@ int main() {
         expect(field::baked::load(storage.back().data(),storage.back().size()),"real game bake loads");
         for(int i=0;i<field::baked::submap_count();++i)field::baked::grids(*field::baked::submap_at(i));
         g_loaded=true;g_prepared=true;
-        if(number==5) { check_ff5_water_pushbacks(expect); check_ff5_flight_landings(expect); check_ff5_ronka_landing_event(expect); check_ff5_merged_flight_autowalk(expect); check_ff5_phantom_village_and_boko(expect); }
+        if(number==5) { check_ff5_water_pushbacks(expect); check_ff5_flight_landings(expect); check_ff5_parked_bird_shortcut(expect); check_ff5_ronka_landing_event(expect); check_ff5_merged_flight_autowalk(expect); check_ff5_phantom_village_and_boko(expect); }
         if(number==4) {
             check_ff4_lunar_subterrane_exits(expect);
             check_ff4_underworld(expect);

@@ -109,6 +109,29 @@ int replay()
     check(!unavailable.path.success && unavailable.path.reason == L"Requires Airship",
           "Without an observed airship the cave route gives the verified prerequisite");
 
+    const Cell lower_cave{1,165,115};
+    const std::wstring lower_name = L"17:洞窟への入り口";
+    const auto* lower_exit = baked::world_exit_at(world_grid,119,lower_name,lower_cave.x,lower_cave.y,191);
+    check(lower_exit,"the lower Pirates' Hideout entrance is a named Map Exit");
+    for (const Cell origin : {Cell{1,164,115},Cell{1,166,115},Cell{1,168,118}}) {
+        RouteSnapshot snapshot(map_state::Resolver(flags,fixture::records));
+        snapshot.submap = world;
+        snapshot.map_id = 19;
+        snapshot.layer = 1;
+        snapshot.locale = L"en";
+        snapshot.position = world_of_cell(*world,origin);
+        snapshot.vehicle = {true,19,baked::transport(19)->type,{}};
+        snapshot.goal = {19,lower_cave,false,{},0,119,lower_name};
+        snapshot.kind = TargetKind::Transition;
+        const auto plan = plan_snapshot(snapshot);
+        const auto& phases = plan.path.walk_phases;
+        const bool reached = plan.path.success && lands(plan,*world,19,false) && !phases.empty() &&
+            phases.back().movement_transportation_id == 0 && !phases.back().cells.empty() &&
+            phases.back().cells.back() == lower_cave;
+        if (!reached) std::printf("Lower cave from %d,%d: %ls / %ls\n",origin.x,origin.y,plan.path.reason.c_str(),plan.path.description.c_str());
+        check(reached,"Autowalk has a legal landing and foot step into the lower cave from the reported airship poses");
+    }
+
     auto state = map_state::Resolver(flags,fixture::records);
     const auto* entry = point_in(*cave_map,door->b,state);
     if (!entry) return 2;

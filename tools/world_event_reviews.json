@@ -400,6 +400,28 @@
     "game": 5,
     "submap": "Map_10040",
     "group": "entity_default",
+    "id": 110,
+    "entity_id": 700,
+    "raw": "11:ギードの祠(チョコボに乗ったまま入る)",
+    "script_id": 1201,
+    "script_name": "sc_10040_to_30380_1",
+    "script_sha256": "0d27f5e302ed0a5b4a07c53436f1d86c743971757fe51ca8675dfdf6502286ff",
+    "label": "Map entrance",
+    "reason": "Boko dismounts at the same entrance to Ghido's Cave. The interior continuation plays after the transfer.",
+    "review_grammar": "contextual_transfer",
+    "continuations": [
+      {
+        "submap": "Map_30380",
+        "script": "sc_10040_to_30380_2",
+        "body_sha256": "93aa37e71b8b72a93ee3af3422151a04f22a6d09c142ed13bef5fa295e2b1e1f"
+      }
+    ],
+    "primary_transfer": [368, 1, "sc_10040_to_30380_2"]
+  },
+  {
+    "game": 5,
+    "submap": "Map_10040",
+    "group": "entity_default",
     "id": 490,
     "entity_id": 119,
     "raw": "17:洞窟への入り口",
@@ -408,7 +430,9 @@
     "script_sha256": "344581263bdfb4dd92187db2c6cb237888c9f247806eae07331b060404494c1c",
     "label": "Cave entrance",
     "reason": "complete travel-only body and continuation grammar; no dialogue, actor staging or encounter",
-    "continuations": []
+    "review_grammar": "contextual_transfer",
+    "continuations": [],
+    "primary_transfer": [191, 1, ""]
   },
   {
     "game": 5,

@@ -40,6 +40,79 @@ NautilusJourney ff5_istory_approach(const MapGoal& goal, const SubmersibleMaps& 
 constexpr int istory_surface = 19, istory_lamp_room = 484, istory_lamp_entry = 765;
 constexpr Cell istory_upper_falls{1,54,42}, istory_lamp{0,12,7};
 
+bool prepare_istory_spike_hazard(RouteSnapshot& snapshot, PathInfo& path)
+{
+    using namespace ff5_istory_b5;
+    if (!game::is(game::Id::FF5) || snapshot.map_id < 476 || snapshot.map_id > map ||
+        snapshot.state.scenario_value(drop_flag) != 0) return false;
+    const auto& selected = snapshot.goal;
+    const bool tablet_goal = snapshot.kind == TargetKind::Interact && selected.map_id == tablet_room &&
+        selected.entity_id == tablet_actor && selected.cell == tablet;
+    const bool drop_goal = snapshot.kind == TargetKind::Transition &&
+        exit_drop(5,selected.map_id,selected.entity_id,selected.cell);
+    if (!tablet_goal && !drop_goal) return false;
+
+    const auto* floor = baked::submap_by_map_id(map);
+    if (!floor) return false;
+    const auto& grid = baked::grids(*floor);
+    auto walk = walk_request(*floor,cell_of(*snapshot.submap,snapshot.position,snapshot.layer));
+    walk.goals_open = false;
+    baked_route::Goals approach;
+    approach.face = true;
+    for (const auto& hole : {east_drop,west_drop}) {
+        if (drop_goal && selected.cell != hole) continue;
+        approach.faced.push_back(hole);
+        for (const auto& [dx,dy] : {std::pair{0,-1},std::pair{1,0},std::pair{0,1},std::pair{-1,0}}) {
+            const Cell at{hole.layer,hole.x+dx,hole.y+dy};
+            if (baked_route::open(walk,grid,at) && !baked_route::terminal_transition(walk,grid,at))
+                approach.cells.push_back(at);
+        }
+    }
+    if (approach.cells.empty()) return false;
+    if (snapshot.map_id != map) {
+        // Keep the selected tablet or exit across the native floor arrival.
+        // The actual B5 state owns the view of the spikes after the drop.
+        MapGoal edge{map,approach.cells.front(),true,approach.cells};
+        if (!route_to_goal(nullptr,nullptr,edge,TargetKind::Spot,snapshot.name,path) ||
+            !path.success || !path.next_map_id || !snapshot.pending.valid) return false;
+        snapshot.pending.goal = selected;
+        snapshot.pending.kind = snapshot.kind;
+        snapshot.active.target = selected.cell;
+        snapshot.active.goal_map_id = selected.map_id;
+        return true;
+    }
+
+    // The powered spike actors are real obstacles and the drops are hidden.
+    // Directions end beside the hazard without inventing a floor transition.
+    const auto live = live_blockers(*floor,grid,{});
+    walk.goals = approach.cells;
+    walk.blocked = live.hard();
+    walk.directional = live.directional;
+    walk.live_hazards = walk.live_traps = true;
+    walk.hazards = live.triggers;
+    walk.traps = live.traps;
+    live.apply_transport(walk);
+    const auto route = baked_route::find(walk);
+    path.reason = T(L"Raised spikes cover the holes.");
+    if (!route.found) {
+        invalidate_active();
+        clear_pending();
+        return true;
+    }
+    Phase phase;
+    phase.cells = route.cells;
+    annotate_facing(phase,approach);
+    phase.action_after = phase.arrival_facing;
+    phase.arrival_facing.clear();
+    phase.manual_after = true;
+    fill_result(*floor,{phase},path);
+    path.warning = path.reason;
+    remember_destination(selected,snapshot.kind,snapshot.name);
+    set_active(map,selected.cell,selected.map_id,path.walk_phases,0);
+    snapshot.active.key_approach = true;
+    return true;
+}
+
 bool istory_lamp_entrance_goal(const MapGoal& goal, TargetKind kind)
 {
     return game::is(game::Id::FF5) && kind == TargetKind::Transition && goal.map_id == istory_surface &&
@@ -95,6 +168,7 @@ void prepare_istory_lamp(RouteSnapshot& snapshot, PathInfo& path)
         Phase leg;
         leg.cells = route.cells;
         leg.movement_transportation_id = ff5_boko_lap::mount;
+        leg.action_after = T(L"take the exit");
         fill_result(*world,{leg},next);
         next.next_map_id = istory_lamp_room;
         crossing = TrapVisit{istory_surface,istory_lamp_entry,istory_lamp_room,istory_upper_falls.x,

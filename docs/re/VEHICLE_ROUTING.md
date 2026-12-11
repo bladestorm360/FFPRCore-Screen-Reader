@@ -247,6 +247,46 @@ land before ground interactions. Native vehicle-action pads retain their separat
 contract. Exact target/model identity, native landing, cancellation and manual
 special-flight controls remain unchanged.
 
+The December 11 FFV log placed the party beside the parked airship near
+Ghido's Cave. Selecting the faraway Black Chocobo reported a 409-step walk
+because the direct boarding approach returned before the vehicle comparison.
+The selected bird now uses the same shorter owned-vehicle comparison as
+ordinary destinations before appending its exact Confirm. The airship must
+land on a legal unoccupied tile connected to the boarding stance.
+
+### December 11 Pathfinder after diving and entering the Walse dock
+
+The owner log records the route to the Tower of Walse Submarine surviving
+the dive to map 29 at 43749.687. The scan found five local and 41 remote
+entities. Browsing and directions were silent when the keys kept starting
+scans before the first category list could publish. At the Walse dock
+(map 622), the scan found three local and 45 remote entities and the same
+key/restart pattern recurred. The worker log records runs interrupted after
+0.5 to 2.6 seconds. These are background durations, separate from the game
+thread. A manual rescan followed by enough time for publication restored
+browsing on the seabed. Route planning and the selected exit had already
+worked after the dive.
+
+The scanner now keeps its first category job in flight until it can publish.
+While waiting, only the latest explicit Pathfinder key is retained. Native
+map changes and state invalidations still retire obsolete jobs. The first
+publication for a map records its row count and time in the game log, in
+addition to the existing entity capture receipt. The scanner fixture holds
+the worker and replays repeated browse and directions requests on both maps
+and on the return to the seabed.
+
+The December 11 FFV install passed the cold scanner replay, all-six Browse,
+Autowalk and transition-input regressions, Pirates' Hideout landings,
+55 submarine journey replays, 305 Istory Falls route legs and 479 FFV
+Storyline route legs. The isolated smoke host resolved all 47 exports.
+Defender reported no threats across 22 staged files and the installed
+hashes matched. The guarded installer preserved all seven save files and
+27 protected file states. The installed DLL SHA-256 is
+`310fe97c42dab92e304a98e965f8bd32c9e44a157482228d5c52f59c79bd6647`.
+The local proof is `build_check/ff5-istory-tablet-20261211/ff5-navigation-install`.
+The fixture established publication and input progress offline. Live
+latency and the subsequent gameplay results await player confirmation.
+
 
 ## October27 movement wording: scope ledger
 

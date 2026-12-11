@@ -1287,6 +1287,9 @@ bool mounted_foot_target(const baked_route::Request& req, const Cell& target, Ta
     // An explicitly selected parked Ship needs its real boarding shore. Merely
     // hovering over its water tile cannot complete a pickup from the Airship.
     if(g_route_snapshot&&game::is(game::Id::FF1)&&g_route_snapshot->goal.transportation_id==4&&req.transportation_id!=4)return true;
+    if (g_route_snapshot && game::is(game::Id::FF5) && kind == TargetKind::Spot &&
+        g_route_snapshot->goal.transportation_id == kFf5BlackChocobo && req.transportation_id != kFf5BlackChocobo)
+        return true;
     if(face||kind==TargetKind::Interact)return true;
     if(kind==TargetKind::Spot)return false;
     const auto& g=baked::grids(*req.submap);
@@ -1751,6 +1754,7 @@ bool boarding_route(const baked::Submap& sm, const baked::Grids& g, const baked_
     for (const VehicleOnMap& v : vehicles) {
         const baked::TransportRow* row = baked::transport(v.transportation_id);
         if (!row || row->type == kTransportContent || row->type == 1) continue;
+        if (shortcut && g_route_snapshot && row->id == g_route_snapshot->goal.transportation_id) continue;
         const bool new_airship=!riding && ff4_airship(row->type) &&
             (!g_route_snapshot || g_route_snapshot->goal.transportation_id!=row->id);
         if(new_airship&&shortcut)continue; // a proved walk outranks optional boarding
@@ -2171,10 +2175,10 @@ int phase_steps(const std::vector<Phase>& phases) {
     for(const auto& phase:phases)steps+=route_progress::steps(phase);
     return steps;
 }
-bool may_shorten_with_vehicle(const baked_route::Request& walking,int steps) {
+bool may_shorten_with_vehicle(const baked_route::Request& walking,int steps,int boarding_destination = 0) {
     if(!g_route_snapshot || !g_route_snapshot->vehicle_shortcuts ||
        !walking.submap->world || walking.vehicle_group>0 || steps<15 ||
-       g_route_snapshot->goal.transportation_id>0)return false;
+       g_route_snapshot->goal.transportation_id!=boarding_destination)return false;
     // Human policy: a nearby destination stays on foot when walking is legal.
     // This guard applies only after walking succeeds; required crossings and
     // guidance for a vehicle already being ridden use their existing planners.
@@ -2187,7 +2191,7 @@ bool may_shorten_with_vehicle(const baked_route::Request& walking,int steps) {
     for(const auto& vehicle:g_route_snapshot->vehicles) {
         if(planning_cancelled())return false;
         const auto* row=baked::transport(vehicle.transportation_id);
-        if(!row||row->type==1||row->type==kTransportContent||ff4_airship(row->type))continue;
+        if(!row||row->id==boarding_destination||row->type==1||row->type==kTransportContent||ff4_airship(row->type))continue;
         const auto at=cell_of(sm,vehicle.pos,walking.start.layer);
         if(!baked::in_bounds(baked::grids(sm),at.x,at.y))continue;
         // Admissible geometry only: boarding from beside the model can be
@@ -3228,6 +3232,8 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
                 (o.d&255) == 2 ? T(L"interact to cross") : T(L"examine the warp");
             p.manual_after = (o.d&255) != 1;
             if(o.d&baked::kAutomaticCurrent)p.action_after=T(L"Ride the current");
+            if (ff5_istory_b5::exit_drop(baked::game_number(),here->first_map_id,o.entity_id(),{o.layer,o.tx,o.ty}))
+                p.action_after = T(L"Step into the hole.");
             if (o.d & baked::kFireShipElevator)
                 p.action_after = TF(L"Interact: {0}", {T(L"Elevator")});
             if (o.d & baked::kRopeCrossing) {
@@ -3831,6 +3837,18 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
             (action_pad || aerial || !mounted_foot_target(req,target,kind,goals.face)) &&
             !(sm->world&&req.vehicle_group>0&&goals.face);
         const auto* parked_model=baked::transport(g_route_snapshot->goal.transportation_id);
+        const bool board_black_chocobo = sm->world && kind == TargetKind::Spot && game::is(game::Id::FF5) &&
+            parked_model && parked_model->id == kFf5BlackChocobo && current_transport.id != kFf5BlackChocobo;
+        const auto finish_bird_approach = [&](std::vector<Phase>& phases) {
+            const auto at = phases.back().cells.back();
+            Phase aboard;
+            aboard.cells = {target};
+            aboard.transportation_id = aboard.movement_transportation_id = kFf5BlackChocobo;
+            aboard.vehicle_before = route_progress::VehicleAction::ConfirmBoard;
+            const auto name = planning_vehicle_name(kFf5BlackChocobo,parked_model->type,{});
+            describe_boarding(aboard,g,at,target,name.empty() ? T(L"Black Chocobo") : name);
+            phases.push_back(std::move(aboard));
+        };
         const bool recovering_shrine_airship = destination.storyline && game::is(game::Id::FF5) &&
                                                 map_id == 19 && parked_model && parked_model->id == 7;
         if (sm->world && req.vehicle_group == 0 && kind == TargetKind::Spot && parked_model &&
@@ -3838,6 +3856,8 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
             boarding_approach::confirm_on_vehicle(static_cast<int>(game::current()), parked_model->type)) {
             auto approach = vehicle_board_approach(req, g, *parked_model, target);
             if (approach.found) {
+                const auto boarding_cell = approach.cells.back();
+                const int walking_steps = approach.steps();
                 Phase phase;
                 phase.cells = std::move(approach.cells);
                 const auto& observed = g_route_snapshot->vehicles;
@@ -3848,16 +3868,21 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
                     vehicle == observed.end() ? std::wstring{} : vehicle->message_id);
                 const auto& name = vehicle_name.empty() ? T(L"Vehicle") : vehicle_name;
                 std::vector<Phase> phases;
-                if (game::is(game::Id::FF5) && parked_model->id == kFf5BlackChocobo) {
-                    // A selected Black Chocobo uses the same native handoff as
-                    // a destination route, including when already on its tile.
-                    Phase aboard;
-                    aboard.cells = {target};
-                    aboard.transportation_id = aboard.movement_transportation_id = parked_model->id;
-                    aboard.vehicle_before = route_progress::VehicleAction::ConfirmBoard;
-                    describe_boarding(aboard, g, phase.cells.back(), target, name);
-                    phases.push_back(std::move(phase));
-                    phases.push_back(std::move(aboard));
+                if (board_black_chocobo) {
+                    // Compare the usual owned-vehicle journey to the proved
+                    // boarding stance, while still treating the bird's tile as
+                    // occupied for landing. The final Confirm belongs to the bird.
+                    if (may_shorten_with_vehicle(req,walking_steps,parked_model->id)) {
+                        auto movement = req;
+                        movement.goals = {boarding_cell};
+                        std::vector<Phase> assisted;
+                        if (vehicle_journey_route(*sm,g,movement,movement.goals,assisted,nullptr,false,true) &&
+                            phase_steps(assisted) < walking_steps &&
+                            std::none_of(assisted.begin(),assisted.end(),[](const auto& p){return p.manual_displacement_steps > 0;}))
+                            phases = std::move(assisted);
+                    }
+                    if (phases.empty()) phases.push_back(std::move(phase));
+                    finish_bird_approach(phases);
                 } else {
                     describe_boarding(phase, g, phase.cells.back(), target, name);
                     phase.action_after = std::move(phase.action_before);
@@ -4208,6 +4233,12 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
             phases.back().action_after = T(req.transportation_id == 19 ? L"land" : L"dive here");
             phases.back().manual_after = true;
         }
+        if (board_black_chocobo && !next_map && !phases.back().cells.empty() && phases.back().cells.back() == target &&
+            (req.vehicle_group == 0 || phases.back().movement_transportation_id == 0))
+            finish_bird_approach(phases);
+        if (!next_map && kind == TargetKind::Transition && !phases.back().cells.empty() && phases.back().cells.back() == target &&
+            ff5_istory_b5::exit_drop(baked::game_number(),map_id,destination.entity_id,target))
+            phases.back().action_after = T(L"Step into the hole.");
         if (phases.back().action_after.empty()) annotate_facing(phases.back(), goals);
         set_active(map_id, target, map_id, phases, next_map);
         if(g_route_snapshot) {g_route_snapshot->active.blocking_party=out.blocking_party;g_route_snapshot->active.npc_approach=out.npc_approach;}
@@ -5806,6 +5837,7 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
              !plan_pyramid_timed_floor(snapshot, result.path) &&
              !plan_pyramid_treasure_room_return(snapshot, result.path) &&
              !plan_ff5_moore_entrance(snapshot, result.path) &&
+             !prepare_istory_spike_hazard(snapshot, result.path) &&
              !route_to_goal(nullptr, nullptr, snapshot.goal, snapshot.kind, snapshot.name, result.path)) {
         result.path.reason = result.path.error = T(L"Navigation map data unavailable");
     }
@@ -5861,7 +5893,7 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
         result.path.reason = T(L"No path to the next step");
     result.active = std::make_shared<ActiveRoute>(std::move(snapshot.active)); result.pending = std::move(snapshot.pending);
     result.flight_to_landing=std::move(snapshot.flight_to_landing);
-    result.path.warning = route_warning(result.path, snapshot.goal);
+    if (result.path.warning.empty()) result.path.warning = route_warning(result.path, snapshot.goal);
     apply_manual_readout(result.path, snapshot.goal.spoken_leg_limit, snapshot.auto_readout, snapshot.submap);
     result.pending.unfinished_readout = result.path.readout_limited;
     result.compute_ms = (frame::now() - compute_started) * 1000;
@@ -6252,7 +6284,12 @@ BrowsePlanned plan_browse_snapshot(RouteSnapshot& snapshot) {
             result.route.direct = false;
     }
     const bool random=std::any_of(path.walk_phases.begin(),path.walk_phases.end(),[](const auto&p){return p.random_transfer;});
-    if (path.success && path.next_map_id != planned.map_id&&!random) result.route.via_map_id = path.next_map_id;
+    // The selected Boko entrance itself takes the party into B6. Its landing
+    // is the result of following the directions and cannot be a prerequisite.
+    const bool enters_istory_b6 = path.next_map_id == istory_lamp_room &&
+        snapshot.vehicle.id == ff5_boko_lap::mount && istory_lamp_entrance_goal(snapshot.goal,snapshot.kind);
+    if (path.success && path.next_map_id != planned.map_id && !random && !enters_istory_b6)
+        result.route.via_map_id = path.next_map_id;
     result.route.reason = path.reason;
     result.storyline_spoiler_key = path.storyline_spoiler_key;
     if(random&&path.success)result.route.reason=T(L"Random warp required");

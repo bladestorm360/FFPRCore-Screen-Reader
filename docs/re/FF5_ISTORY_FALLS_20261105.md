@@ -206,3 +206,23 @@ current replay. The built DLL SHA-256 is
 `6ca0ef475229f92ac118be18155b1b1755df279db84f7f1afd0d5d817f196136`.
 The local delivery records are kept in
 `build_check/ff5-pirates-route-20261210/istory-currents-install`.
+
+## December 11 tablet, submarine and Boko entrance
+
+The owner log records the selected tablet route reaching B5, then stopping
+with Story gated from the main arrival at Ground 13,15. All three native
+B4 arrivals reset the spike switches. The skull switch at Ground 4,18
+toggles the two holes independently of the other two switches. The same
+log later records a successful fall and tablet pickup after the owner
+operated the switch.
+
+Directions to the tablet or either hole give the actual approach beside
+the raised spikes and a hazard warning. The switch remains player-operated.
+Once the spikes lower, the route steps into one of the two open holes and
+uses its B6 landing. The same approach works for the B5 Storyline contact.
+
+The merged-world Cave Submarine boarding controls in maps 620 and 624
+use the native Confirm interaction and their real seabed transfers. Both
+are listed as Submarine in Vehicles. Interior doors keep their map-exit
+roles. The mounted Boko upper entrance to B6 now gives its first-leg
+directions, followed by the native B6 landing, when selected in the list.

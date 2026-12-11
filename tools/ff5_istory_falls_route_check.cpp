@@ -175,8 +175,60 @@ void verify_current_routes() {
     }
 }
 
+void verify_tablet_route() {
+    const auto tablet = goal(484,4,{0,12,32},L"sc_e_0150:第四の石板を取る",false);
+    const MapGoal drops[] = {goal(483,22,{1,8,22},L"sc_e_0321_1",false),
+                             goal(483,23,{1,7,23},L"sc_e_0321_1",false)};
+    const auto beside = [](const Cell& at,const Cell& hole) {
+        return at.layer == hole.layer && std::abs(at.x-hole.x) + std::abs(at.y-hole.y) == 1;
+    };
+    for (int mask=0; mask<8; ++mask) for (const Cell start : {Cell{1,13,15},Cell{1,19,13},Cell{1,6,18}}) {
+        const auto state = flags(483,mask);
+        const auto verify = [&](const MapGoal& target, TargetKind kind) {
+            BrowseRoute browse;
+            exdeath_routes::RouteObservations observations;
+            observations.browse = &browse;
+            const auto step = route(483,start,state,target,kind,false,1,{},{},{},{},4,{},observations);
+            const auto& path = step.path;
+            if (!path.success || path.required_trap || path.walk_phases.empty() || path.walk_phases.back().cells.empty()) {
+                std::printf("B5 (%d,%d) mask%d actor%d: %ls / %ls\n",start.x,start.y,mask,target.entity_id,
+                            path.reason.c_str(),path.error.c_str());
+                return false;
+            }
+            const auto& end = path.walk_phases.back();
+            const auto at = end.cells.back();
+            const bool wants_tablet = kind == TargetKind::Interact;
+            if (!(mask & 4)) {
+                const bool approach = wants_tablet ? beside(at,drops[0].cell) || beside(at,drops[1].cell) : beside(at,target.cell);
+                return approach && !path.next_map_id && !step.pending.incoming_transition && !end.arrival_interaction &&
+                    end.manual_after && path.warning == L"Raised spikes cover the holes." && browse.reason == path.warning;
+            }
+            if (end.manual_after || end.action_after != L"Step into the hole." || !path.warning.empty()) return false;
+            if (!wants_tablet) return at == target.cell;
+            const auto crossing = step.pending.incoming_transition;
+            return crossing && path.next_map_id == 484 && crossing->destination == 484 &&
+                crossing->arrival == Cell{1,12,36} && crossing->entry == at &&
+                (at == drops[0].cell || at == drops[1].cell);
+        };
+        check(verify(tablet,TargetKind::Interact),"tablet directions warn at the spikes or continue through an opened hole");
+        for (auto drop : drops) {
+            drop.storyline = true;
+            check(verify(drop,TargetKind::Transition),"each hole supports the same native approach when selected as a Storyline contact");
+        }
+    }
+    const auto earlier = route(481,{1,12,23},flags(481,0),tablet,TargetKind::Interact);
+    check(earlier.path.success && earlier.path.next_map_id == 483 && earlier.pending.incoming_transition &&
+          earlier.pending.incoming_transition->arrival == Cell{1,13,15} && earlier.pending.goal.entity_id == tablet.entity_id,
+          "B4 retains the tablet across the native B5 entrance even with spikes raised");
+    const auto lower = route(484,{1,12,36},flags(484,4),tablet,TargetKind::Interact);
+    const auto interaction = lower.path.walk_phases.empty() ? std::nullopt : lower.path.walk_phases.back().arrival_interaction;
+    check(lower.path.success && !lower.path.next_map_id && interaction && interaction->entity_id == tablet.entity_id &&
+          interaction->cell == tablet.cell,"the B6 landing leads to the real tablet interaction");
+}
+
 int verify() {
     verify_current_routes();
+    verify_tablet_route();
     const auto exit = goal(478,7,{1,5,22},L"Event",false);
     const auto ring = goal(478,12,{1,10,8},L"まもりのゆびわ",false);
     for (int timer : {0,1}) for (const Cell start : {Cell{0,24,2},Cell{1,16,2},Cell{1,3,8}}) {
@@ -283,11 +335,17 @@ int verify() {
     check(replay_ether(483,{1,4,19},ether),"the route from B5 reaches the real B1 chest interaction");
     const auto lamp = goal(484,21,{0,12,7},L"魔法のランプ入手/回復：sc_e_0524",false);
     const auto upper = goal(19,765,{1,54,42},L"sc_e_0153:次元のはざまへ移動",false);
-    const auto riding = route(19,{1,153,54},flags(19,0),upper,TargetKind::Transition,false,9);
+    BrowseRoute entrance;
+    exdeath_routes::RouteObservations entrance_observations;
+    entrance_observations.browse = &entrance;
+    const auto riding = route(19,{1,153,54},flags(19,0),upper,TargetKind::Transition,false,9,{},{},{},{},4,{},entrance_observations);
     std::printf("Boko entrance success%d next%d %ls / %ls\n",riding.path.success,riding.path.next_map_id,
                 riding.path.reason.c_str(),riding.path.description.c_str());
     check(riding.path.success && riding.path.next_map_id==484 && riding.pending.incoming_transition &&
           riding.pending.incoming_transition->arrival == Cell{0,12,5},"Boko enters B6 at the upper native landing");
+    check(!entrance.via_map_id && !entrance.reason.empty() && entrance.reason == riding.path.description &&
+          !riding.path.walk_phases.empty() && riding.path.walk_phases.back().action_after == L"take the exit",
+          "Boko's selected B6 entrance reads its mounted directions without calling its own landing a prerequisite");
     const auto lamp_leg = route(484,{0,12,5},flags(484,0),lamp,TargetKind::Interact);
     check(lamp_leg.path.success && !lamp_leg.path.next_map_id,"the upper landing reaches the actual Lamp on foot");
     const auto return_leg = route(483,{1,4,19},flags(483,4),lamp,TargetKind::Interact);
@@ -297,6 +355,24 @@ int verify() {
           "the lower dungeon reports the Lamp entrance's actual mount prerequisite");
     const auto walking = route(19,{1,55,42},flags(19,0),upper,TargetKind::Transition);
     check(!walking.path.success && walking.path.reason == L"Requires Boko","the upper entrance requires Boko");
+    for (const int map : {620,624}) {
+        auto submarine = goal(map,63,{1,7,10},L"海底へ",false);
+        submarine.object_type = int(baked::ObjType::Entity);
+        const auto leg = route(map,{1,9,12},flags(map,0),submarine,TargetKind::Interact);
+        const auto action = leg.path.walk_phases.empty() ? std::nullopt : leg.path.walk_phases.back().arrival_interaction;
+        check(leg.path.success && action && action->entity_id == 63 && action->cell == submarine.cell &&
+              action->object_type == submarine.object_type,"each cave reaches its actual submarine control for Confirm");
+    }
+    for (const auto& [id,model,raw] : {std::tuple{66,1,L"11:ギードの祠"},
+                                      std::tuple{700,9,L"11:ギードの祠(チョコボに乗ったまま入る)"}}) {
+        const auto* world = baked::submap_by_map_id(19);
+        const auto* cave = baked::world_exit_at(baked::grids(*world),id,raw,112,101,368);
+        const auto entry = goal(19,id,{1,112,101},raw,false);
+        const auto leg = route(19,{1,112,102},flags(19,0),entry,TargetKind::Transition,false,model);
+        check(cave && leg.path.success && !leg.path.walk_phases.empty() &&
+              leg.path.walk_phases.back().cells.back()==entry.cell,
+              "Ghido's Cave uses a real Map Exit approach on foot and on Boko");
+    }
     std::printf("Istory Falls production: %d assertions, %d route legs, %d failures\n",
                 exdeath_routes::assertions,exdeath_routes::legs,exdeath_routes::failures);
     return fixture::wrong_owner || exdeath_routes::failures ? 3 : 0;

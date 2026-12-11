@@ -8,6 +8,15 @@ inline constexpr int map = 483;
 inline constexpr int axe = 5;
 inline constexpr int spike_switch = 20;
 inline constexpr int drop_flag = 404;
+inline constexpr int tablet_room = 484, tablet_actor = 4;
+inline constexpr baked_route::Cell tablet{0,12,32};
+inline constexpr baked_route::Cell west_drop{1,7,23}, east_drop{1,8,22};
+
+inline bool exit_drop(int game, int map_id, int actor, baked_route::Cell cell)
+{
+    return game == 5 && map_id == map &&
+        ((actor == 22 && cell == east_drop) || (actor == 23 && cell == west_drop));
+}
 
 // The hidden TreasureBox records hold the native rewards and flags. The
 // scripted actors are the chests the player can actually stand beside.

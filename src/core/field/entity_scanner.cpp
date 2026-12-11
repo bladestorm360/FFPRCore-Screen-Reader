@@ -215,13 +215,22 @@ bool catapult_airship_control(int map, int id, int object_type, std::wstring_vie
            raw == L"ワールドマップ" && game::is(game::Id::FF5);
 }
 
+bool cave_submarine_control(int map, int id, int object_type, std::wstring_view raw)
+{
+    // The merged-world Cave Submarine copies board the craft via Confirm.
+    // The event row keeps that approach even though it belongs in Vehicles.
+    return game::is(game::Id::FF5) && (map == 620 || map == 624) && id == 63 &&
+        object_type == int(baked::ObjType::Entity) && raw == L"海底へ";
+}
+
 EntityPtr make_event(Context& c, const std::wstring& type)
 {
     EntityPtr e = make(Kind::Event, c, safe_event_label(c.fe, type));
     e->event_type = type;
     if (type == L"Interactive" || type == L"Interactive Object") {
         const int map = current_map_id_or_user_data();
-        if (catapult_airship_control(map, e->entity_id, c.object_type(), e->audio_hint)) {
+        if (catapult_airship_control(map, e->entity_id, c.object_type(), e->audio_hint) ||
+            cave_submarine_control(map, e->entity_id, c.object_type(), e->audio_hint)) {
             e->event_type = L"Vehicle";
         } else if (auto name = reviewed_boss_name(e->audio_hint, map, e->entity_id, c.object_type()); !name.empty()) {
             e->name = e->converted_name = std::move(name);
@@ -552,6 +561,13 @@ Detection interactive_detector(Context& c)
         auto* property = c.property();
         if (property && r::fPropEntityId.get() >= 0) {
             const int id = ref::rd<int32_t>(property, r::fPropEntityId);
+            // Kuza uses a staging cell for its healing pot until the attendant
+            // places it on the floor. Listing the staged actor invents a target.
+            if (id == 50 && c.object_type() == int(baked::ObjType::Entity) && current_map_id_or_user_data() == 343 &&
+                ref::rd_str(property, r::fPropName) == L"回復のツボ") {
+                baked_route::Cell actual;
+                if (!baked_nav::cell_at(map_handle(),c.position,actual) || (actual.x == 0 && actual.y == 0)) return skip();
+            }
             // The merged-world arrival scene leaves its pirate ship puppet
             // behind. Its animation can move it away from the editor position.
             if (id == 500 && c.object_type() == int(baked::ObjType::AnimEntity) &&
@@ -816,7 +832,8 @@ std::vector<EntityPtr> build_remote(RemoteInput& input) {
                 entity->name = safe_event_label(object.raw_name, object.event_type, object.map_id, object.entity_id, native_type);
             else
                 entity->event_type = L"NPC";
-            if (catapult_airship_control(object.map_id, object.entity_id, native_type, object.raw_name))
+            if (catapult_airship_control(object.map_id, object.entity_id, native_type, object.raw_name) ||
+                cave_submarine_control(object.map_id, object.entity_id, native_type, object.raw_name))
                 entity->event_type = L"Vehicle";
             if (object.type == baked::ObjType::TransportationEventAction) entity->vehicle_pad = object.raw_name;
         } else switch (object.type) {
@@ -1034,12 +1051,17 @@ void apply_filter() {
                         && goal.entity_id == continued_id && goal.raw_name==continued_raw;
                     if (continued_current) g_index = current.continued;
                     if (g_index >= static_cast<int>(filtered_view().size())) g_index = g_sel_has ? -1 : 0;
+                    const bool first_ready = g_view_captured_at == 0;
                     g_views_ready = true;
                     g_view_stationary_inventory=result->stationary_inventory;
                     g_view_origin = origin;
                     g_navigation_filtered = navigation_filtered; g_view_vehicle = vehicle;
                     g_view_captured_at = captured_at;
                     g_filter_pending = false;
+                    if (first_ready) {
+                        LOGF("[EntityScanner] published map %d: %zu rows in %.1f ms across frames",
+                             map_id, g_category_views[0].size(), (frame::now() - captured_at) * 1000);
+                    }
                     if (continued_current || (g_sel_has && g_index >= 0 && current.restored >= 0)) {
                         save_selected_identifier();
                     }
@@ -1173,6 +1195,9 @@ void when_filter_ready(std::function<void()> ready, bool existing_selection) {
         baked_nav::request_reachability(pathfinding_mode() == ui::prefs::kFilterCurrentMapWithVehicles, std::move(ready));
         return false;
     };
+    // Keep only the latest command waiting for an initial view. Repeated keys
+    // during a cold entry must not queue stale selections or speech.
+    frame::cancel_label("EntityScanner.Ready");
     if (attempt()) frame::every_frame(std::move(attempt), "EntityScanner.Ready", INT_MAX);
 }
 
@@ -1360,7 +1385,10 @@ void schedule_scan()
 
 void scan_entities()
 {
-    if(g_scan_running)return;
+    // Every browse/directions input asks for a refresh. Until the first view
+    // publishes, a second scan would cancel the map's only pending filter job.
+    // Keep that job through repeated input, including slow remote exit groups.
+    if (g_scan_running || (!g_views_ready && g_filter_pending)) return;
     // A qualified FFIII world snapshot has no currently live NPCs. Re-capturing
     // and filtering its actors on every stationary arrow competes with that
     // arrow's fresh route on the Navigation worker. Native script/map/battle
@@ -1396,7 +1424,7 @@ void force_rescan()
 {
     if (g_scan_running) return;
     g_entity_map.clear();
-    scan_entities();
+    schedule_scan();
 }
 
 void next_entity()

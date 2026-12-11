@@ -1289,6 +1289,13 @@ currents leading onward. Pathfinder now models all 43 B1 and six B2 landings,
 and selects each current on its actual layer. The B2 timer still controls
 its one timed current. [Current routing and evidence](docs/re/FF5_ISTORY_FALLS_20261105.md#december-10-b1-ledge-escape-and-current-destinations).
 
+**December 11 FFV Merged World.** The Istory Falls tablet and B6 holes give
+a warning and approach at the raised spikes. Boko's B6 entrance speaks its
+actual route and cave boarding controls are listed as Submarine.
+[Istory Falls evidence](docs/re/FF5_ISTORY_FALLS_20261105.md#december-11-tablet-submarine-and-boko-entrance).
+[Ghido, Rift, and Kuza labels](docs/MAP_LABELS.md#december-11-ffv-merged-world-entrances-and-kuza-pot).
+[Pathfinder after diving and entering the Walse dock](docs/re/VEHICLE_ROUTING.md#december-11-pathfinder-after-diving-and-entering-the-walse-dock).
+
 **November 5 Castle Exdeath source, focused checks and documentation Closed.**
 The guide uses the actual stopped layout, safe retries, north reset, bridge
 collapse and restoration, and native lower-floor returns. One exact missing

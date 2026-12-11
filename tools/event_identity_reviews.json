@@ -5950,9 +5950,10 @@
     "script_id": 1256,
     "message_key": "",
     "asset_id": 0,
-    "label": "Exit",
+    "label": "Submarine",
     "evidence": {
       "script": "sc_30511_2_to_10050",
+      "arrival_script": "sc_ride_submarine",
       "map_art": "Map_30511/Map_30511_2/tilemap",
       "tile": [
         7,
@@ -6592,9 +6593,10 @@
     "script_id": 1257,
     "message_key": "",
     "asset_id": 0,
-    "label": "Exit",
+    "label": "Submarine",
     "evidence": {
       "script": "sc_30611_14_to_10050",
+      "arrival_script": "sc_ride_submarine",
       "map_art": "Map_30611/Map_30611_14/tilemap",
       "tile": [
         7,

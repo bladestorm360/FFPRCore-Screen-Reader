@@ -8,6 +8,7 @@
 #include <cstring>
 #include <fstream>
 #include "../src/core/field/entity_scanner.cpp"
+#include "../src/core/field/target_kind.h"
 #define contains ff2_placeholder_contains
 #include "../src/games/ff2/module.cpp"
 #undef contains
@@ -723,11 +724,39 @@ int main() {
         RemoteBuilder siren_builder({source});siren_builder.step();remote=build_remote(siren_builder.input);
         expect(remote.size()==1 && remote[0]->kind==Kind::Event && remote[0]->category()==Category::NPCs && remote[0]->name==L"Siren",
                "the copied Siren proxy retains the same name, category and route kind");
+        for (int map : {620,624}) {
+            fixture::map=map;fixture::talk.name=L"海底へ";fixture::talk.id=63;fixture::captured_object_type=5;
+            Context boarding;boarding.fe=&fixture::object;
+            const auto live=make_event(boarding,L"Interactive Object");
+            expect(live->kind==Kind::Event && live->category()==Category::Vehicles && live->name==L"Submarine" &&
+                   navigation_target_kind(live->kind,live->category())==TargetKind::Interact,
+                   "the cave's native submarine control is a manual Vehicle interaction");
+            source.map_id=map;source.entity_id=63;source.raw_name=fixture::talk.name;
+            RemoteBuilder submarine_builder({source});submarine_builder.step();
+            std::thread worker([&]{remote=build_remote(submarine_builder.input);});worker.join();
+            expect(remote.size()==1 && remote[0]->category()==Category::Vehicles && remote[0]->name==L"Submarine" &&
+                   navigation_target_kind(remote[0]->kind,remote[0]->category())==TargetKind::Interact,
+                   "the copied cave submarine has the same name, category and Confirm approach");
+        }
         fixture::map=192;fixture::talk.name=L"HP/MP完全回復";fixture::talk.id=5;fixture::captured_object_type=2;
         Context spring;spring.fe=&fixture::object;
         const auto healing=make_event(spring,L"Event");
         expect(healing->category()==Category::Events && healing->name==L"Healing Spring",
                "the native cave healing spring keeps Events and uses its localized name");
+        fixture::map=343;fixture::talk.name=L"回復のツボ";fixture::talk.id=50;fixture::captured_object_type=5;
+        fixture::capture_cells=true;fixture::manual_object=true;
+        Context staged_pot;staged_pot.fe=&fixture::object;
+        expect(interactive_detector(staged_pot).result==Result::Skip,"the Kuza pot's staging cell is excluded from the live list");
+        Context placed_pot;placed_pot.fe=&fixture::object;placed_pot.position={9,11,0};
+        expect(interactive_detector(placed_pot).result==Result::Detected,"the same pot is selectable once its attendant places it");
+        fixture::capture_cells=false;fixture::manual_object=false;
+        fixture::map=19;fixture::talk.id=112;fixture::captured_object_type=2;
+        fixture::talk.name=L"sc_e_0153:次元のはざまへ移動";
+        Context rift;rift.fe=&fixture::object;
+        const auto rift_row=make_event(rift,L"Event");
+        expect(rift_row->category()==Category::Events && rift_row->name==L"Interdimensional Rift" &&
+               tested_safe_event_label(fixture::talk.name,L"Event",19,765,2)==L"Map entrance",
+               "the real Rift keeps Events without borrowing the identically named B6 entrance");
         fixture::map=443;fixture::talk.object_type=2;
         for (const auto& [id,raw,label] : {std::tuple{10,L"sc_e_0143_1:2隊にわかれる。(左)",L"Left"},
                                          std::tuple{11,L"sc_e_0143_2:2隊にわかれる。(右)",L"Right"}}) {
@@ -998,6 +1027,42 @@ int main() {
                    "unavailable native state does not invent a destination");
         }
         fixture::talk.script=65;fixture::captured_cell_layer=0;
+
+        // Hold the first list worker while replaying browse and directions
+        // inputs from the merged seabed, its Walse dock, and the return.
+        fixture::filter_mode=3;
+        baked_nav::RemoteObject walse;
+        walse.map_id=29;walse.cell={1,196,87};walse.type=baked::ObjType::Warp;
+        walse.world_exit=true;walse.dest_map_id=622;walse.entity_id=1;
+        fixture::world_rows={walse};
+        fixture::candidates.clear();
+        for (const int map : {29,622,29}) {
+            scanner::invalidate_map();scanner::clear_selection();
+            fixture::map=map;scanner::set_category(Category::MapExits);
+            scanner::refresh_state();
+            for (int i=0; i<30 && !g_filter_pending; ++i) {
+                fixture::tick();
+                if (!g_filter_pending) fixture::work();
+            }
+            expect(g_filter_pending && !g_views_ready,"native map return starts a cold list filter");
+            const auto first_filter=g_filter_generation;
+            const auto first_scan=scanner::g_scan_generation.load();
+            int answered=0, command=-1;
+            for (int i=0; i<20; ++i) {
+                scanner::scan_entities();
+                scanner::when_filter_ready([&,i]{ ++answered; command=i; }, i%2==0);
+                fixture::tick();
+            }
+            const auto waiting=std::count_if(fixture::tasks.begin(),fixture::tasks.end(),
+                [](const auto& item){return item.second.label=="EntityScanner.Ready";});
+            expect(!answered && waiting==1 && g_filter_generation==first_filter &&
+                scanner::g_scan_generation.load()==first_scan,
+                "repeated input keeps the cold map's filter and only one pending command");
+            for (int i=0; i<30 && !answered; ++i) { fixture::work();fixture::tick(); }
+            expect(g_views_ready && answered==1 && command==19,
+                "the initial list publishes and answers the latest key without manual rescan");
+        }
+        fixture::world_rows.clear();fixture::filter_mode=-1;
     }
     std::printf("Selected destination after movement: %.3f us native-fixture dispatch, zero list-readiness ticks (offline)\n",selected_us);
     // Retire intentionally blocked fixture work before C++ static registries

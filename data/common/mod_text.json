@@ -22270,6 +22270,34 @@
     "th": "หนามขวางทางไปหีบสมบัติ",
     "pt": "Espinhos bloqueiam o acesso ao baú"
   },
+  "Raised spikes cover the holes.": {
+    "en": "Raised spikes cover the holes.",
+    "ja": "せり出したトゲが穴をふさいでいる。",
+    "fr": "Des pointes dressées bloquent les trous.",
+    "de": "Ausgefahrene Stacheln versperren die Öffnungen.",
+    "es": "Los pinchos levantados bloquean los agujeros.",
+    "it": "Gli spuntoni sollevati bloccano le buche.",
+    "ko": "솟아오른 가시가 구멍을 막고 있습니다.",
+    "zhc": "升起的尖刺挡住了洞口。",
+    "zht": "升起的尖刺擋住了洞口。",
+    "ru": "Поднятые шипы закрывают отверстия.",
+    "th": "หนามที่ยกขึ้นขวางปากหลุมอยู่",
+    "pt": "Os espinhos erguidos bloqueiam os buracos."
+  },
+  "Step into the hole.": {
+    "en": "Step into the hole.",
+    "ja": "穴に入る。",
+    "fr": "Avancez dans le trou.",
+    "de": "Geh in die Öffnung.",
+    "es": "Entra en el agujero.",
+    "it": "Entra nella buca.",
+    "ko": "구멍으로 들어가세요.",
+    "zhc": "走进洞口。",
+    "zht": "走進洞口。",
+    "ru": "Шагните в отверстие.",
+    "th": "ก้าวลงไปในหลุม",
+    "pt": "Entre no buraco."
+  },
   "Trap required": {
     "en": "Trap required",
     "ja": "罠通過が必要",
@@ -26133,6 +26161,20 @@
     "ru": "Пирамида",
     "pt": "Pirâmide",
     "th": "พีระมิด"
+  },
+  "Interdimensional Rift": {
+    "en": "Interdimensional Rift",
+    "ja": "次元のはざま",
+    "fr": "Faille interdimensionnelle",
+    "de": "Riss zwischen den Dimensionen",
+    "es": "Grieta interdimensional",
+    "it": "Voragine interdimensionale",
+    "ko": "차원의 틈",
+    "zhc": "次元夹缝",
+    "zht": "次元夾縫",
+    "ru": "Межпространственный разлом",
+    "th": "รอยแยกมิติ",
+    "pt": "Fenda interdimensional"
   },
   "Rift": {
     "en": "Rift",

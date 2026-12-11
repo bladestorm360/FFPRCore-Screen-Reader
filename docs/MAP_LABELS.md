@@ -573,3 +573,22 @@ The user narrows the pathfinding-identification exception for reviewed identitie
 that reveal future story facts from another floor. [Exact NPC masks](re/NPC_SPOILERS_20261024.md)
 use ??? through every shared navigation label path, preserving raw native identity,
 eligibility and routes. This does not hide all remote NPCs or change native dialogue.
+
+## December 11 FFV merged-world entrances and Kuza pot
+
+The merged-world map's unclassified direct scripted transfers were the
+Boko entrance to Ghido's Cave, the Pirates' Hideout entrance, and the
+Interdimensional Rift scene. The first two belong to Map Exits. Their
+native transfer identities, transportation restrictions and destinations
+are preserved. The Rift scene is named Interdimensional Rift in Events,
+and the Catapult Hangar keeps its vehicle-operated event entry.
+
+The lower Pirates' Hideout cave is the reported one-step-short route.
+The airborne party repeatedly requested the last step into a foot-only
+trigger at Ground 165,115. Its Map Exit classification sends the route
+through a legal airship landing and the final approach on foot.
+
+Kuza's healing pot can be visible to the entity scanner at its staging
+coordinate. The attendant places it in the hall when asked, and leaving
+the castle resets that state. Pathfinder omits the staged copy and uses
+the positioned pot's actual interaction once the attendant places it.

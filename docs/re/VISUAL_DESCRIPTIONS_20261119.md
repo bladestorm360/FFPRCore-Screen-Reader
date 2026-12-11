@@ -347,6 +347,14 @@ Keep these descriptions after the six-game Storyline audit.
   field state. Verify which cues are missing before writing text. Keep
   the dialogue speakers in the existing
   [speaker sprite audit](#queued-speaker-sprite-coverage).
+- **Leaving with the fourth tablet.** The owner reported missing animation
+  cues when attempting to leave B6 after taking the tablet. The December 11
+  FFV log records the pickup at `41898.062`, the confrontation at
+  `41912.375`, and the later Leviathan message at `42002.375`. Start with
+  the exit attempt and trace the confrontation, each visible action in the
+  aftermath, and the return of control. Attach each cue to the start of
+  its animation. Check the overlap with the Leviathan entry above so each
+  action is covered once.
 
 ## Queued December 10 FFV Syldra at the Pirates' Hideout
 
