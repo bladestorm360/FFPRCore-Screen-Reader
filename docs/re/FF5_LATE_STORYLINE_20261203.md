@@ -207,6 +207,15 @@ The focused build passed both Storyline replays and the browse check.
 The 236-leg merged-world replay completed with zero unresolved contacts.
 [Installation record](../SECURITY_AND_DISTRIBUTION.md#december-11-ffv-rift-ruins-chest)
 
+At 78512.281 the updated route stopped at actor 21 and said “interact to
+cross.” FFV had Autowalk enabled and Auto-interact off. Enable the separate
+setting under F8, Navigation, Auto-interact to have Autowalk operate the
+chains. The production replay verified the native actor, facing and onward
+route on all ten chain links. The native input fixture verified that the
+west-facing descent stops for manual input with Auto-interact off, confirms
+once with it on, and resumes toward the same chest once the same-room
+landing is ready. The enabled case is verified offline.
+
 ## December 10 Catapult rescue
 
 Cid's rescue starts at the passage exit in Catapult Living Quarters. After

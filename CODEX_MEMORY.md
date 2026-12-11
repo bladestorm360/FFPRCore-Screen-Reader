@@ -14,6 +14,8 @@ reachable through the rightmost chain on the lower walkway. The former
 map bake omitted four native side-platform transfers. The scoped map
 correction restores those transfers and their return landings. Both
 approaches and the return passed offline, and the update is installed in FFV.
+Auto-interact is a separate Navigation setting. The ten chain links supply
+the native target and onward route, verified offline after the manual stop report.
 [Diagnosis and replay](docs/re/FF5_LATE_STORYLINE_20261203.md#december-11-rift-ruins-side-chains).
 
 **December 11 FFV Rift greeting.** The map bake omitted the Rift's 52

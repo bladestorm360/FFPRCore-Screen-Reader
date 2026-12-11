@@ -886,7 +886,7 @@ void audit_rift_ruins_chest()
     const auto spot = [](int map, Cell cell) {
         return GuideTarget{{map, cell}, TargetKind::Spot};
     };
-    struct Crossing { int actor, map; Cell approach, arrival; };
+    struct Crossing { int actor, map; Cell approach, arrival; int facing = -1; };
     const auto cross = [&](Arrival origin, const GuideTarget& target, Crossing step) {
         baked_nav::BrowseRoute browse;
         const auto route = follow_leg(journey, origin, receipts, {target}, {}, &browse);
@@ -900,6 +900,15 @@ void audit_rift_ruins_chest()
                     origin.cell.x, origin.cell.y, route.path.next_map_id,
                     route.path.reason.c_str(), route.path.error.c_str());
         check(reached, "Ruins route reaches the native approach and keeps the selected destination");
+        if (reached && step.facing >= 0) {
+            const auto& phase = phases.back();
+            const auto& confirm = phase.arrival_interaction;
+            const Cell contact{0, transition->x, transition->y};
+            check(phase.manual_after && phase.arrival_direction == step.facing && confirm &&
+                  confirm->continue_route && confirm->entity_id == step.actor && confirm->cell == contact &&
+                  confirm->object_type == static_cast<int>(baked::ObjType::Entity),
+                  "Ruins chain supplies an exact native Confirm and an onward route");
+        }
         if (origin.map != step.map)
             check(browse.via_map_id == step.map && browse.reason.empty(),
                   "Ruins destination browse reports the reachable next room");
@@ -917,13 +926,13 @@ void audit_rift_ruins_chest()
     };
     const std::array forward{
         Crossing{0, chain_room, {1,10,20}, {0,9,3}},
-        Crossing{16, chain_room, {0,11,3}, {0,12,7}},
-        Crossing{19, chain_room, {0,11,10}, {0,10,15}},
-        Crossing{24, chain_room, {0,27,12}, chest_approach}};
+        Crossing{16, chain_room, {0,11,3}, {0,12,7}, 1},
+        Crossing{19, chain_room, {0,11,10}, {0,10,15}, 3},
+        Crossing{24, chain_room, {0,27,12}, chest_approach, 0}};
     const std::array backward{
         Crossing{0, chain_room, {1,10,20}, {0,21,3}},
-        Crossing{21, chain_room, {0,20,4}, {0,19,12}},
-        Crossing{24, chain_room, {0,27,12}, chest_approach}};
+        Crossing{21, chain_room, {0,20,4}, {0,19,12}, 3},
+        Crossing{24, chain_room, {0,27,12}, chest_approach, 0}};
     if (!walk_crossings(journey.start, chest, forward)) return;
     if (!walk_crossings({530, {1,16,7}}, chest, backward)) return;
 
@@ -936,15 +945,17 @@ void audit_rift_ruins_chest()
 
     const auto exit = spot(528, {1,10,19});
     const std::array return_to_entry{
-        Crossing{23, chain_room, chest_approach, {0,27,12}},
-        Crossing{17, chain_room, {0,10,15}, {0,11,10}},
-        Crossing{18, chain_room, {0,12,7}, {0,11,3}},
+        Crossing{23, chain_room, chest_approach, {0,27,12}, 1},
+        Crossing{17, chain_room, {0,10,15}, {0,11,10}, 0},
+        Crossing{18, chain_room, {0,12,7}, {0,11,3}, 0},
         Crossing{8, 528, {0,9,2}, {1,10,19}}};
     if (!walk_crossings(origin, exit, return_to_entry)) return;
     cross({chain_room, {0,23,12}}, spot(chain_room, {0,24,4}),
-          {25, chain_room, {0,23,12}, {0,24,4}});
+          {25, chain_room, {0,23,12}, {0,24,4}, 0});
     cross({chain_room, {0,24,4}}, spot(chain_room, {0,23,12}),
-          {22, chain_room, {0,24,4}, {0,23,12}});
+          {22, chain_room, {0,24,4}, {0,23,12}, 3});
+    cross({chain_room, {0,19,12}}, spot(chain_room, {0,20,4}),
+          {20, chain_room, {0,19,12}, {0,20,4}, 0});
 }
 
 void audit_antlion_rescue()

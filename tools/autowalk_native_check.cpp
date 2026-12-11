@@ -984,6 +984,57 @@ template<class Expect> void check_ff5_chest_confirm(Expect expect)
     fixture::auto_interact = false;
 }
 
+template<class Expect> void check_ff5_ruins_chain_confirm(Expect expect)
+{
+    namespace walk = ffpr::fieldnav::autowalk;
+    fixture::game = game::Id::FF5;
+    fixture::map_id = 529;
+    fixture::ready = fixture::controller.enabled = fixture::confirm_starts_event = true;
+    fixture::interactible = {21,5,0,true,true,false,{19,4,0}};
+    fixture::same_cell_interaction = nullptr;
+    fixture::forward_interaction = &fixture::interactible;
+    fixture::cell = {0,20,4};
+    fixture::waits.clear();
+    fixture::route_results.clear();
+    const field::baked_nav::MapGoal chest{529,{0,26,3}};
+    field::PathInfo path;
+    path.success = true;
+    path.next_map_id = 529;
+    walk::Phase approach;
+    approach.cells = {fixture::cell};
+    approach.manual_after = true;
+    approach.action_after = L"interact to cross";
+    approach.arrival_direction = 3;
+    approach.arrival_interaction = field::route_progress::InteractionTarget{{0,19,4},21,5,true};
+    path.walk_phases = {approach};
+    const auto keys = fixture::confirm_keys;
+    const auto requests = fixture::requests;
+    for (const bool enabled : {false, true}) {
+        fixture::auto_interact = enabled;
+        walk::start(path, &chest, field::TargetKind::Interact);
+        walk::d_InputAxis(nullptr, nullptr);
+        fixture::step();
+        walk::input_updated();
+        expect(fixture::confirm_keys == keys + int(enabled) && walk::active() == enabled &&
+               fixture::facing == 3, "Ruins chain faces west and confirms once only with Auto-interact enabled");
+    }
+    events::fire(events::Kind::MapChanging);
+    fixture::cell = {0,19,12};
+    events::fire(events::Kind::MapChanged);
+    for (auto& wait : fixture::waits) wait();
+    expect(fixture::requests == requests && fixture::confirm_keys == keys + 1,
+           "The same-room chain owns movement until the field controller is ready");
+    fixture::ready = true;
+    for (auto& wait : fixture::waits) wait();
+    expect(fixture::requests == requests + 1 && fixture::last_requested.map_id == 529 &&
+           fixture::last_requested.cell == chest.cell && fixture::confirm_keys == keys + 1,
+           "Ruins chain keeps the chest selected and resumes once from the chain landing");
+    walk::cancel();
+    fixture::waits.clear();
+    fixture::route_results.clear();
+    fixture::auto_interact = fixture::confirm_starts_event = false;
+}
+
 template<class Expect> void check_route_refresh(Expect expect)
 {
     namespace readout=ffpr::fieldnav::route_readout;
@@ -1732,6 +1783,7 @@ int main(){
  check_prerequisite_interaction(expect);
  check_library_shelf_continuation(expect);
  check_ff5_chest_confirm(expect);
+ check_ff5_ruins_chain_confirm(expect);
  check_door_continuation(expect);
  check_route_refresh(expect);
  std::printf("Autowalk native input, vehicle waits and route refresh: %d failures\n",failures);return failures?1:0;
