@@ -1342,6 +1342,11 @@ logging at the entry boundaries for any recurrence. The gameplay lock
 remains unconfirmed after the change.
 [Menu evidence](docs/re/BATTLE_ITEM_EQUIPMENT_20261024.md#december-10-ffv-battle-items-input-lock).
 
+**Queued December 11 FFV shield chooser speech.** Holding Up as the
+field Equip shield chooser opens repeats “Empty”. Highlighted items
+are read normally after the chooser settles, including with Up held.
+[Log evidence and replay criteria](docs/re/MENU_DETAILS.md#queued-december-11-ffv-shield-chooser-speech-during-opening).
+
 **November5 Fork Tower historical closure:**coordinated
 assignment,twin climbs,paired encounters,exact timed final spell and full world
 return.47 complete field programs/three battle assets/four native placement

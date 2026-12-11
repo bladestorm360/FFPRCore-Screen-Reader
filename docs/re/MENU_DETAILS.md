@@ -15,6 +15,29 @@ log reports that value at 116883.031 and 116963.031. The FFVI field
 ability reader likewise uses the rendered MP value. This check covers
 the menu display and speech.
 
+## Queued December 11 FFV shield chooser speech during opening
+
+In the field Equip menu, the owner reports that holding Up as the
+left-hand shield chooser opens repeats “Empty” while items are highlighted.
+After the list settles, it announces the highlighted item during both
+single steps and rapid navigation with the arrow held.
+
+The installed FFV log records “L. Hand: Empty” at `55735.390`, then
+“Artemis's Bow” at `55735.562`. Nine “Empty” announcements follow from
+`55735.765` through `55736.687`. The next announced row is Leather
+Shield at `55736.859`, followed by the expected shield names. The
+sequence recurs at `55782.453`–`55783.328`, and the preceding rotated
+log has another occurrence at `55277.156`–`55278.468`. The log captures
+speech and does not establish which item was highlighted at each repeat.
+
+Replay the field Equip replacement chooser immediately after changing
+from a right-hand weapon to an empty left-hand slot. Hold Up during
+opening and continue through the settled list. Check which rendered row
+owns focus as the chooser opens and as held input advances it. Each
+readout should follow the actual highlighted item. A genuinely empty
+slot or row should still say “Empty”. Check rapid navigation after the
+chooser settles and repeat the same entry using single presses.
+
 ## User screenshot evidence: FF2
 
 The replacement chooser selects Spear (quantity 1) for Leila's right hand, currently Dagger.
