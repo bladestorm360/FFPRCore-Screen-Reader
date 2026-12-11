@@ -2799,6 +2799,7 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
         int goal_state = -1;
         int goal_steps = 0;
         int visited = 0;
+        bool visited_goal_map = false;
         // Only the initial world1 flood can dominate a later world1 return:
         // it has no extra used transitions/traps and therefore retains every
         // continuation available to that later arrival. Do not compare two
@@ -2833,6 +2834,7 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
             const State cur = states[static_cast<size_t>(best)];
             const baked::Submap* sm = baked::submap_at(cur.submap);
             if (!sm) continue;
+            visited_goal_map |= sm == there;
             if (to_world_departure && sm->world) {
                 // The first real arrival is enough. Vehicle placement and
                 // gate state are checked again after it becomes the origin.
@@ -3102,9 +3104,13 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
             // leg; entry recaptures native actors and the existing NPC approach
             // stops at the real blocker. Keep current NPCs, gates, terrain,
             // trap policy and transition history. One bounded retry only.
-            if(!out.incomplete&&with_remote_npcs && !to_world_departure)
-                return find_across(map_handle,player,goal,with_gates,allow_traps,with_npcs,false,nullptr,nullptr,
+            if(!out.incomplete&&with_remote_npcs && !to_world_departure) {
+                auto retry=find_across(map_handle,player,goal,with_gates,allow_traps,with_npcs,false,nullptr,nullptr,
                     bound_world_returns?&initial_world_reach:nullptr);
+                retry.exhausted_before_goal_map &= !visited_goal_map;
+                return retry;
+            }
+            out.exhausted_before_goal_map = !out.incomplete && !visited_goal_map && !planning_cancelled();
             return out;
         }
         out.requires_trap = states[static_cast<size_t>(goal_state)].traps > 0;
@@ -6820,6 +6826,7 @@ std::vector<int> exit_distances(ExitSnapshot& capture, const std::vector<ExitTar
         } else parked=parked_vehicle_reach(req,reach);
     };
     std::vector<int> result(targets.size(),-1);
+    int unavailable_ff5_surface = 0;
     // A sea destination cannot use a flood of positions reached after landing.
     // Share the actual owned boarding/sailing planner for entries and events.
     const auto ship_distance=[&](const Cell& at,const ShipGoal& goal,TargetKind kind) {
@@ -6836,6 +6843,7 @@ std::vector<int> exit_distances(ExitSnapshot& capture, const std::vector<ExitTar
         if (cancelled && cancelled()) return result;
         const auto& target = targets[i];
         if (target.map_id > 0 && target.map_id != snapshot.map_id) {
+            if (target.map_id == unavailable_ff5_surface) continue;
             MapGoal goal; goal.map_id = target.map_id; goal.cell = target.cell;
             if(game::is(game::Id::FF6)&&snapshot.map_id==119) {
                 const auto* destination=baked::submap_by_map_id(goal.map_id);
@@ -6854,7 +6862,19 @@ std::vector<int> exit_distances(ExitSnapshot& capture, const std::vector<ExitTar
                 continue;
             }
             auto leg = find_across(nullptr,nullptr,goal);
-            if (!leg.found && !leg.incomplete) leg = find_across(nullptr,nullptr,goal,true,true);
+            if (!leg.found && !leg.incomplete) {
+                const bool no_arrival = leg.exhausted_before_goal_map;
+                leg = find_across(nullptr,nullptr,goal,true,true);
+                // World Map inventory groups entrances on the surface even
+                // when this pose has no map-graph arrival there. Once both
+                // searches exhaust before the surface, changing only the
+                // goal cell cannot help. The later vehicle pass can still
+                // use surfacing, and explicit directions have their own plan.
+                if (no_arrival && leg.exhausted_before_goal_map && game::is(game::Id::FF5) &&
+                    ff5_submarine_pair(target.map_id).surface == target.map_id &&
+                    snapshot.pending.goal.map_id != target.map_id)
+                    unavailable_ff5_surface = target.map_id;
+            }
             if (leg.found) result[i] = leg.steps_total;
             continue;
         }

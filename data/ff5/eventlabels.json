@@ -1226,5 +1226,7 @@
   "@object:1:32:2:17:古代図書館": "Map entrance",
   "@object:70:167:2:屋内へ": "Map entrance",
   "@object:620:63:5:海底へ": "Submarine",
+  "@object:622:44:2:沈んだウォルスの塔": "Map entrance",
+  "@object:622:63:5:海底へ": "Submarine",
   "@object:624:63:5:海底へ": "Submarine"
 }

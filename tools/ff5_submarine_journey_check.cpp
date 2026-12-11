@@ -41,6 +41,70 @@ MapGoal exit_at(int map, Cell at)
     return goal;
 }
 
+void check_exit_inventory(Pose pose, int stage, bool local=false)
+{
+    using namespace filter_worker;
+    const auto view=snapshot(pose,stage);
+    auto state=std::make_shared<map_state::Resolver>(view.state);
+    FilterInput input;
+    input.current_map=pose.map;
+    input.world=view.submap->world;
+    input.player=view.position;
+    input.sort=true;
+    input.exits=true;
+    input.reachable_only=false;
+    input.state=state;
+    input.navigation=std::make_shared<ExitSnapshot>(true,*state);
+    auto& route=input.navigation->route;
+    route.map_id=view.map_id;route.submap=view.submap;route.position=view.position;
+    route.layer=view.layer;route.vehicle=view.vehicle;route.locale=view.locale;
+    // Replay the World Map inventory and grouped exits from the owner log.
+    // Local rows are the active baked transfers, standing in for live handles.
+    auto objects=local?connected_objects_snapshot(pose.map,*state,{}):world_objects_snapshot(pose.map,*state,{});
+    const size_t remote_count=objects.size();
+    for (const auto& object:baked::grids(*view.submap).objects) {
+        if ((object.type!=baked::ObjType::GotoMap&&!baked::world_exit(object))||
+            !state->active(*view.submap,object)||state->consumed(*view.submap,object)) continue;
+        RemoteObject row;
+        row.map_id=pose.map;row.type=object.type;row.world_exit=true;
+        row.dest_map_id=object.a;row.entity_id=object.entity_id();
+        row.raw_name=baked::object_identifier(object);row.cell={object.layer,object.tx,object.ty};
+        objects.push_back(std::move(row));
+    }
+    for (const auto& object:objects) {
+        if (object.type!=baked::ObjType::GotoMap&&!object.world_exit) continue;
+        const auto* map=baked::submap_by_map_id(object.map_id);
+        FilterRow row;
+        row.index=input.rows.size();row.entity_id=object.entity_id;
+        row.kind=Kind::MapExit;row.category=Category::MapExits;row.destination=object.dest_map_id;
+        row.remote_map=object.map_id==pose.map?0:object.map_id;
+        row.cell_x=object.cell.x;row.cell_y=object.cell.y;row.cell_layer=object.cell.layer;
+        row.position=row.numbering_position=world_of_cell(*map,object.cell);
+        row.raw_name=row.name=object.raw_name;
+        row.cell_valid=true;
+        input.rows.push_back(std::move(row));
+    }
+    const auto started=std::chrono::steady_clock::now();
+    const auto output=build_categories(input);
+    const auto elapsed=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-started).count();
+    const auto& exits=output.views[static_cast<size_t>(Category::MapExits)].order;
+    std::printf("World Map grouped exits: map %d, %zu projected actors, %zu exit rows -> %zu visible, %.3fms\n",
+                pose.map,remote_count,input.rows.size(),exits.size(),elapsed);
+    check(!exits.empty(),"the production list includes exits after the native transition");
+    std::map<std::pair<int,int>,int> grouped;
+    for (const auto& row:input.rows) if (row.available) ++grouped[{row.remote_map,row.destination}];
+    int compared=0;
+    for (const auto& row:input.rows) {
+        if (!row.available || row.remote_map!=19 || grouped[{row.remote_map,row.destination}]<2) continue;
+        const ExitTarget target{row.position,row.remote_map,row.destination,{row.cell_layer,row.cell_x,row.cell_y}};
+        const auto independent=exit_distances(*input.navigation,{target},{});
+        check(independent.size()==1 && independent.front()==row.route_distance,
+              "grouped remote exit distance matches its independent route result");
+        ++compared;
+    }
+    std::printf("Map %d: %d paired surface distances compared against individual route checks\n",pose.map,compared);
+}
+
 bool replay(Pose pose, const MapGoal& goal, int stage, int expected_switches, const char* label,
             std::optional<Cell> entrance = {}, std::optional<Pose> parked = {})
 {
@@ -134,12 +198,29 @@ bool replay(Pose pose, const MapGoal& goal, int stage, int expected_switches, co
 }
 }
 
-int main()
+int main(int argc,char** argv)
 {
     const auto read=[](const char* p){std::ifstream f(p,std::ios::binary);return std::string(std::istreambuf_iterator<char>(f),{});};
     const auto maps=read("data/ff5/maps.bin");
     if(!baked::load(maps.data(),maps.size())||!json::parse(read("data/ff5/mapstate.json"),fixture::records))return 2;
     fixture::game_id=game::Id::FF5; g_loaded=g_prepared=true;
+    if (argc==2 && std::string_view(argv[1])=="--inventory") {
+        std::thread worker([] {
+            check_exit_inventory({19,18,{1,196,88}},150);
+            check_exit_inventory({29,13,{1,196,88}},150);
+            auto view=snapshot({29,13,{1,196,88}},150);
+            const auto& doors=baked::grids(*view.submap).objects;
+            const auto walse=std::find_if(doors.begin(),doors.end(),[](const auto& object) {
+                return baked::world_exit(object) && object.a==622 && object.contains(196,87);
+            });
+            const auto* dock=walse!=doors.end()?point_in(*baked::submap_by_map_id(622),walse->b,view.state):nullptr;
+            check(dock!=nullptr,"the Walse dock has a native entry");
+            if (dock) check_exit_inventory({622,1,{dock->layer,dock->tx,dock->ty}},150,true);
+        });
+        worker.join();
+        check(fixture::wrong_owner==0,"inventory worker does not read native objects");
+        return failures?3:0;
+    }
     std::thread worker([]{
         const Pose surfaced_after_ghido{12,8,{1,112,102}};
         const MapGoal inner_forest=exit_at(12,{1,56,121});
@@ -178,6 +259,27 @@ int main()
             check(replay(moore,exit_at(18,at),118,1,"Galuf underwater exit"),"each Galuf seabed entrance is reachable from the surface");
         for(const Cell at:{Cell{1,88,89},Cell{1,57,65},Cell{1,232,167},Cell{1,196,87}})
             check(replay(merged,exit_at(29,at),150,1,"Merged underwater exit"),"each merged seabed entrance is reachable from the sailing craft");
+        const auto* dock=baked::submap_by_map_id(622);
+        const auto& dock_objects=baked::grids(*dock).objects;
+        const auto door=std::find_if(dock_objects.begin(),dock_objects.end(),[](const auto& object) {
+            return baked::world_exit(object) && object.entity_id()==44 && object.a==485;
+        });
+        check(door!=dock_objects.end() && door->b==1,"Walse dock entrance transfers to tower 485 PointIn 1");
+        if (door!=dock_objects.end()) {
+            for (int arrival : {2,3}) {
+                auto flags=snapshot({29,13,{1,196,88}},150);
+                const auto* point=point_in(*dock,arrival,flags.state);
+                check(point!=nullptr,"the native Walse arrival exists");
+                if (!point) continue;
+                auto local=snapshot({622,1,{point->layer,point->tx,point->ty}},150);
+                local.goal=exit_at(622,{door->layer,door->tx,door->ty});
+                local.kind=TargetKind::Transition;
+                const auto route=plan_snapshot(local).path;
+                check(route.success && !route.walk_phases.empty() && !route.walk_phases.back().cells.empty() &&
+                      route.walk_phases.back().cells.back()==local.goal.cell && (arrival!=3 || route.step_count==4),
+                      "Pathfinder walks to the tower entrance from the submarine arrival or the tower return");
+            }
+        }
         check(replay({19,19,{1,232,168}},exit_at(29,{1,232,167}),150,1,"Flying airship to Trench"),"upgraded FFV aircraft lands before diving");
         const auto falls=exit_at(19,{1,56,44});
         check(falls.entity_id==35&&replay({19,19,{1,206,200}},falls,150,1,"Istory from Catapult"),

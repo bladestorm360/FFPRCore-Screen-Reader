@@ -724,7 +724,7 @@ int main() {
         RemoteBuilder siren_builder({source});siren_builder.step();remote=build_remote(siren_builder.input);
         expect(remote.size()==1 && remote[0]->kind==Kind::Event && remote[0]->category()==Category::NPCs && remote[0]->name==L"Siren",
                "the copied Siren proxy retains the same name, category and route kind");
-        for (int map : {620,624}) {
+        for (int map : {620,622,624}) {
             fixture::map=map;fixture::talk.name=L"海底へ";fixture::talk.id=63;fixture::captured_object_type=5;
             Context boarding;boarding.fe=&fixture::object;
             const auto live=make_event(boarding,L"Interactive Object");
@@ -1036,6 +1036,25 @@ int main() {
         walse.world_exit=true;walse.dest_map_id=622;walse.entity_id=1;
         fixture::world_rows={walse};
         fixture::candidates.clear();
+        for (int map : {485,494,622,623})
+            expect(inventory_mode(map)==2,"World Map shows local Walse rooms and tower floors");
+        expect(inventory_mode(29)==3 && inventory_mode(284)==3,
+               "the selected World Map view still applies underwater and elsewhere");
+        fixture::map=622;fixture::capture_cells=true;fixture::captured_cell_layer=1;
+        const auto& dock_grid=baked::grids(*baked::submap_by_map_id(622));
+        const auto door=std::find_if(dock_grid.objects.begin(),dock_grid.objects.end(),[](const auto& actor) {
+            return baked::world_exit(actor) && actor.entity_id()==44 && actor.a==485;
+        });
+        expect(door!=dock_grid.objects.end(),"the baked Walse dock doorway is an ordinary map transfer");
+        if (door!=dock_grid.objects.end()) {
+            fixture::talk.name=baked::object_identifier(*door);fixture::talk.id=44;fixture::talk.script=1056;
+            Context row;row.fe=&fixture::object;row.is_event_trigger=true;row.is_active=true;
+            row.position={float(door->tx),float(door->ty),0};
+            const auto exit=goto_map_detector(row);
+            expect(exit.entity && exit.entity->category()==Category::MapExits && exit.entity->dest_map_id==485,
+                   "the live tower doorway is selectable under Map Exits");
+        }
+        fixture::capture_cells=false;
         for (const int map : {29,622,29}) {
             scanner::invalidate_map();scanner::clear_selection();
             fixture::map=map;scanner::set_category(Category::MapExits);
@@ -1062,6 +1081,7 @@ int main() {
             expect(g_views_ready && answered==1 && command==19,
                 "the initial list publishes and answers the latest key without manual rescan");
         }
+        fixture::talk.script=65;fixture::captured_cell_layer=0;
         fixture::world_rows.clear();fixture::filter_mode=-1;
     }
     std::printf("Selected destination after movement: %.3f us native-fixture dispatch, zero list-readiness ticks (offline)\n",selected_us);

@@ -198,6 +198,7 @@ struct CrossLeg {
     bool trap_repeat_blocked = false;
     bool transition_repeat_blocked = false;
     bool event_on_route = false, incomplete = false;
+    bool exhausted_before_goal_map = false; // complete graph search found no arrival on the goal map
     bool random_transfer = false;
     int visited_maps = 0;          // owned search-work evidence for bounded regression checks
     bool on_this_map = false;        // the goal itself is the end of this leg

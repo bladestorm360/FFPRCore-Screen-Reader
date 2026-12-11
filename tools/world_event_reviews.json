@@ -16276,6 +16276,35 @@
   },
   {
     "game": 5,
+    "submap": "Map_30531_11",
+    "group": "entity_default",
+    "id": 44,
+    "object_type": 2,
+    "action_id": 2,
+    "entity_id": 44,
+    "raw": "沈んだウォルスの塔",
+    "script_id": 1056,
+    "script_name": "sc_30531_11_to_30531_1",
+    "script_sha256": "5acabd7f31075677d2ab3e7cca5c18384eba8d98910e2096dc83dc6e81716ea8",
+    "label": "Map entrance",
+    "reason": "Both native branches go through the dock doorway to the first tower floor",
+    "review_grammar": "contextual_transfer",
+    "continuations": [
+      {
+        "submap": "Map_30531_1",
+        "script": "sc_e_0332",
+        "body_sha256": "9768083c00172f0763bc3da98949043aab8b62136c88fa76143b5ab7ea2ba7f1"
+      },
+      {
+        "submap": "Map_30531_1",
+        "script": "sc_e_0425",
+        "body_sha256": "a2d7fc00d4c72ad8c130fd2d6795552d74f490a9d92c03bc620a1241f5736d81"
+      }
+    ],
+    "primary_transfer": [485, 1, "sc_e_0332"]
+  },
+  {
+    "game": 5,
     "submap": "Map_10050",
     "group": "entity_default",
     "id": 13,

@@ -287,6 +287,50 @@ The local proof is `build_check/ff5-istory-tablet-20261211/ff5-navigation-instal
 The fixture established publication and input progress offline. Live
 latency and the subsequent gameplay results await player confirmation.
 
+#### World Map refresh cost and the Walse doorway
+
+With World map and Map Exit Filter selected, the installed diagnostic reported
+84 ms collecting the merged seabed inventory, followed by 787 ms preparing
+its grouped list. At the Walse dock, collection took 66 ms and the list took
+2,158 ms. The repeated visit recorded 67 ms and 2,165 ms. The slow stages
+are worker and publication elapsed time. The log shows one full cross-map
+route search per grouped surface door, including repeated searches when there
+was no arrival on that surface map in the ordinary travel graph.
+
+The exit-distance request now reuses the absence of a surface arrival within
+one FFV snapshot after both the normal search and the trap-enabled search
+complete. Searches that reached the surface, were bounded out, or were
+cancelled provide no reusable result. The native vehicle planner can still
+surface, and explicit directions still calculate the selected journey.
+
+World map had excluded the live actors in the dock as if it were an ordinary
+indoor map the player had chosen to browse from afar. The Sunken Tower of
+Walse now displays its local inventory during the visit and resumes World map
+on the seabed. The saved filter is retained. Both native variants of the
+dock's north doorway reach the same first tower floor. The bake marks the
+existing transfer as a Map Exit. Its two game-owned arrival scripts still
+start the timed section. The dock's Confirm control is Submarine in Vehicles.
+
+In the resource-bounded offline replay, grouping on the merged seabed fell
+from 714 ms to 271 ms. All 24 grouped surface distances matched independent
+route requests. Grouping the dock's local list took less than 1 ms once its
+rows were available, compared with more than two seconds for the former world
+list in the owner log. These figures exclude live capture and speech. The
+tower doorway was reached from both the native submarine arrival and the
+tower return. The submarine fixture also passed 55 route requests. The tower
+fixture passed 575 route legs and 257 owner tests. Browse and Autowalk checks
+passed for the six games. The bounded check is
+`ff5_submarine_journey_check.exe --inventory` and the local evidence is in
+`build_check/ff5-underwater-inventory-20261211`.
+
+The December 11 local FFV install matched all 22 scanned payload files. The
+smoke host resolved all 47 exports and Defender reported no threats. The
+installer preserved all seven saves and 27 protected file states. The
+installed DLL SHA-256 is
+`3590bd1ac77f157ab551ba7524f77e6438f49e6f7a2f0a3299a72d7142a56432`.
+`walse-and-seabed-install` under the evidence directory holds the receipts.
+Gameplay confirmation of the new list response remains with the owner.
+
 
 ## October27 movement wording: scope ledger
 

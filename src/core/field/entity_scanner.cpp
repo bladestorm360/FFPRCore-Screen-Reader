@@ -92,6 +92,17 @@ int pathfinding_mode()
     if (mode < 0) mode = settings::get_bool("PathfindingFilter", false) ? ui::prefs::kFilterCurrentFloor : ui::prefs::kFilterCurrentMap;
     return std::clamp(mode, 0, ui::prefs::kPathfindingFilterModeMax);
 }
+int inventory_mode(int map_id)
+{
+    const int mode = pathfinding_mode();
+    // The Walse submarine deposits the party in a dock with its own tower
+    // door. Keep local doors visible throughout the visit, including the
+    // timed tower rooms, until the party boards again.
+    const bool sunken_walse = (map_id >= 485 && map_id <= 494) || map_id == 622 || map_id == 623;
+    if (mode == ui::prefs::kFilterWorldMap && sunken_walse && game::is(game::Id::FF5))
+        return ui::prefs::kFilterCurrentMap;
+    return mode;
+}
 bool literal_inventory() {
     return pathfinding_mode()==ui::prefs::kFilterCurrentMap||pathfinding_mode()==ui::prefs::kFilterWorldMap;
 }
@@ -219,7 +230,7 @@ bool cave_submarine_control(int map, int id, int object_type, std::wstring_view 
 {
     // The merged-world Cave Submarine copies board the craft via Confirm.
     // The event row keeps that approach even though it belongs in Vehicles.
-    return game::is(game::Id::FF5) && (map == 620 || map == 624) && id == 63 &&
+    return game::is(game::Id::FF5) && (map == 620 || map == 622 || map == 624) && id == 63 &&
         object_type == int(baked::ObjType::Entity) && raw == L"海底へ";
 }
 
@@ -1210,7 +1221,7 @@ void finish_scan(int map_id, bool remote_ready = false)
 {
     g_entities.clear();
     const auto* map=baked::submap_by_map_id(map_id);
-    if(pathfinding_mode()!=ui::prefs::kFilterWorldMap||(map&&map->world))
+    if(inventory_mode(map_id)!=ui::prefs::kFilterWorldMap||(map&&map->world))
         for (auto& kv : g_entity_map) g_entities.push_back(kv.second);
     if (literal_inventory()) {
         g_entities.insert(g_entities.end(), g_remote.begin(), g_remote.end());
@@ -1334,7 +1345,7 @@ void schedule_scan()
             return !entry.second;
         }), g_entity_map.end());
         g_converted_revision = scan->revision;
-        const int filter_mode=pathfinding_mode();
+        const int filter_mode=inventory_mode(scan->map_id);
         if (literal_inventory() && (g_remote_map_id != scan->map_id||g_remote_filter_mode!=filter_mode)) {
             map_state::Resolver state; // Copy live flags here; worker receives no game pointers.
             const int map_id = scan->map_id;

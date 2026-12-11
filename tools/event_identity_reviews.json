@@ -6165,7 +6165,7 @@
     "script_id": 1258,
     "message_key": "",
     "asset_id": 0,
-    "label": "Exit",
+    "label": "Submarine",
     "evidence": {
       "script": "sc_30531_11_to_10050",
       "map_art": "Map_30531/Map_30531_11/tilemap",

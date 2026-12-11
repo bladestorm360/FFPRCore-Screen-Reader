@@ -29108,8 +29108,8 @@
     "id": 44,
     "raw": "沈んだウォルスの塔",
     "type": 2,
-    "label": "Scene trigger",
-    "reason": "script action; outcome withheld",
+    "label": "Map entrance",
+    "reason": "Both native branches go through the dock doorway to the first tower floor",
     "trap_hint": false
   },
   {
@@ -29118,7 +29118,7 @@
     "id": 45,
     "raw": "海底へ",
     "type": 5,
-    "label": "Exit",
+    "label": "Submarine",
     "reason": "reviewed physical map/script occurrence",
     "trap_hint": false,
     "identity_evidence": {
