@@ -13,7 +13,9 @@ and continues with FFIII.
 sliding sand areas. Native pushback reproduces both reported stalls.
 The router now uses those currents, and Autowalk yields to each slide
 and resumes from the landing or the post-battle tile. Offline route and
-input checks passed. The update is installed in FFV.
+input checks passed. The owner confirmed the installed update reached
+the event in gameplay. The [scene animation descriptions](docs/re/VISUAL_DESCRIPTIONS_20261119.md#queued-december-11-ffv-rift-desert-greeting)
+remain queued after the six-game Storyline audit.
 [Route and installation evidence](docs/re/AUTOWALK.md#december-11-ffv-rift-sand-currents).
 
 **December 11 FFV dungeon entry.** The saved World map filter now shows

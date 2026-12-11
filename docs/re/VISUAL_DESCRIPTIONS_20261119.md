@@ -450,6 +450,22 @@ the airship, visible changes to the craft, and departure. Speak each
 distinct action at its animation start. Review Cid, Mid, and the party in
 the speaker sprite audit. Keep the work after the six-game Storyline audit.
 
+## Queued December 11 FFV Rift desert greeting
+
+Replay the first scene in the Interdimensional Rift desert, map 525,
+event 10 at `(53,14)`. The native producer is `sc_e_0154`. FFV log
+session `76093156`, part 0, enters the scene at `76156.484`. The first
+dialogue is logged at `76161.921`, and field control returns at
+`76194.281`. The owner reported missing descriptions for the animations.
+
+Review the opening character movement, screen shake and flash before
+the first line. Verify both screen effects between dialogue windows,
+including when the seven figures become visible and disappear. Follow
+the party's final movements and the restoration of the field sprites
+after the last line until control returns. Describe each distinct
+visible action at its verified animation start. Use the existing Visual
+descriptions setting and keep this work after the six-game Storyline audit.
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing

@@ -48,7 +48,14 @@ available. All installed payload files matched the scan manifest. The
 The installed DLL SHA-256 is
 `c34cbe815b1efc40168c0bbc7d5945216244f84ddf0552a81960c06eba81112e`.
 The build, preservation, native route and installation receipts are in
-`build_check/ff5-rift-sand-20261211/`. Gameplay confirmation is pending.
+`build_check/ff5-rift-sand-20261211/`.
+
+The owner confirmed Autowalk reached the greeting in gameplay. FFV log
+session `76093156`, part 0, starts the walk at `76131.546`, resumes
+after an encounter from `(36,11)` at `76155.046`, and plans the final
+step from `(52,14)` at `76156.375`. The game enters the scene at
+`76156.484` and restores field control at `76194.281`. The missing
+animation descriptions are [queued](VISUAL_DESCRIPTIONS_20261119.md#queued-december-11-ffv-rift-desert-greeting).
 
 ## December 11 FFV reviewing the selected Rift event during Autowalk
 
