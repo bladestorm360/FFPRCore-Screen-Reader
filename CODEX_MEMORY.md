@@ -1335,6 +1335,11 @@ after the Living Quarters passage and reported missing animations during
 the airship upgrade. The scene and all continuations remain queued after
 Storyline. [Scene scope](docs/re/VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-merged-world-catapult-upgrade).
 
+**Queued December 11 FFV Phoenix Tower appearance.** Describe Hiryu's
+actions, Phoenix's appearance, and the rest of the scene through restored
+control. Time each description to the start of the animation.
+[Scene scope and log locations](docs/re/VISUAL_DESCRIPTIONS_20261119.md#queued-december-11-ffv-phoenix-tower-appearance).
+
 **December 10 FFV battle Items input lock.** The game log continued
 through the stuck Items menu and showed a later successful equipped
 strip entry. FFV now reads the strip after native entry returns, with

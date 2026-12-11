@@ -379,6 +379,20 @@ player regains control. The owner log records both Gargoyles defeated at
 
 Keep both parts in the description queue after the six-game Storyline audit.
 
+## Queued December 11 FFV Phoenix Tower appearance
+
+Review the Phoenix Tower scene from the first visible action through the
+return of player control. Cover Hiryu's actions, the party's visible
+reactions, Phoenix's appearance, and any animation that follows it. Time
+each missing description to the start of the action or effect, including
+movements between dialogue and after the final line. Keep this in the
+description queue after the six-game Storyline audit.
+
+The owner's FFV log records the nearby scene trigger at `56374.453`,
+Lenna calling to Hiryu at `56386.734`, and Krile asking about the wind
+drake at `56411.140`. Use these as scene locators and verify animation
+timing against the native sequence.
+
 ## Queued December 10 FFV Syldra at the Pirates' Hideout
 
 Cover the merged-world scene on map 195, from event 95 and native
