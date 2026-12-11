@@ -202,7 +202,7 @@ void speak_ff5_flight_choice(bool up, bool opening)
     const int map = ::field::current_map_id();
     if (vehicle.id == ::field::kFf5DivingSailingAirship && vehicle.type == 2 && map == 19) {
         const auto* line = opening
-            ? (up ? L"Take off selected. Down selects Dive." : L"Dive selected. Up selects Take off.")
+            ? (up ? L"Take off selected." : L"Dive selected.")
             : (up ? L"Take off" : L"Dive");
         ffpr::say(T(line), true);
         return;

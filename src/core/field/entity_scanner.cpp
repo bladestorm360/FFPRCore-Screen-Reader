@@ -95,11 +95,11 @@ int pathfinding_mode()
 int inventory_mode(int map_id)
 {
     const int mode = pathfinding_mode();
-    // The Walse submarine deposits the party in a dock with its own tower
-    // door. Keep local doors visible throughout the visit, including the
-    // timed tower rooms, until the party boards again.
+    // These seabed entrances deposit the party in a separate dock. Keep
+    // the local doors and interior entries visible until the party boards again.
     const bool sunken_walse = (map_id >= 485 && map_id <= 494) || map_id == 622 || map_id == 623;
-    if (mode == ui::prefs::kFilterWorldMap && sunken_walse && game::is(game::Id::FF5))
+    const bool great_sea_trench = (map_id >= 462 && map_id <= 474) || map_id == 624 || map_id == 625;
+    if (mode == ui::prefs::kFilterWorldMap && (sunken_walse || great_sea_trench) && game::is(game::Id::FF5))
         return ui::prefs::kFilterCurrentMap;
     return mode;
 }

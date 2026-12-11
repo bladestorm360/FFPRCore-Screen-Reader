@@ -1297,6 +1297,8 @@ actual route and cave boarding controls are listed as Submarine.
 [Pathfinder after diving and entering the Walse dock](docs/re/VEHICLE_ROUTING.md#december-11-pathfinder-after-diving-and-entering-the-walse-dock).
 The Sunken Tower uses local discovery during the visit when World map is
 selected. [Walse doorway and refresh measurements](docs/re/VEHICLE_ROUTING.md#world-map-refresh-cost-and-the-walse-doorway).
+The Great Sea Trench uses the same local discovery during the visit.
+[Trench dock and local inventory](docs/re/FF5_GREAT_SEA_TRENCH_20261105.md#december-11-dock-and-local-inventory).
 
 **November 5 Castle Exdeath source, focused checks and documentation Closed.**
 The guide uses the actual stopped layout, safe retries, north reset, bridge

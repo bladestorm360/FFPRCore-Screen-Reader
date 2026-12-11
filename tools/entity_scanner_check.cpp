@@ -1038,8 +1038,34 @@ int main() {
         fixture::candidates.clear();
         for (int map : {485,494,622,623})
             expect(inventory_mode(map)==2,"World Map shows local Walse rooms and tower floors");
+        for (int map=462; map<=474; ++map)
+            expect(inventory_mode(map)==2,"World Map shows local Great Sea Trench floors");
+        for (int map : {624,625})
+            expect(inventory_mode(map)==2,"World Map shows the local Trench dock and rest room");
         expect(inventory_mode(29)==3 && inventory_mode(284)==3,
                "the selected World Map view still applies underwater and elsewhere");
+        scanner::invalidate_map();scanner::clear_selection();
+        fixture::map=624;scanner::set_category(Category::MapExits);
+        const auto& trench_dock=baked::grids(*baked::submap_by_map_id(624));
+        const auto trench_exit=std::find_if(trench_dock.objects.begin(),trench_dock.objects.end(),[](const auto& actor) {
+            return actor.type==baked::ObjType::GotoMap && actor.entity_id()==2 && actor.a==462;
+        });
+        expect(trench_exit!=trench_dock.objects.end(),"the real Trench dock has its door to the first room");
+        if (trench_exit!=trench_dock.objects.end()) {
+            auto exit=std::make_shared<Entity>();
+            exit->game=&fixture::object;exit->kind=Kind::MapExit;
+            exit->entity_id=trench_exit->entity_id();exit->dest_map_id=trench_exit->a;
+            exit->name=exit->converted_name=L"Exit to Great Sea Trench";
+            g_entity_map={{&fixture::object,exit}};
+            scanner::g_converted_revision=scanner::g_state_revision;
+            fixture::candidates={&fixture::object};
+            const int projections=fixture::world_projections;
+            scanner::scan_entities();
+            for (int i=0; i<30 && !g_views_ready; ++i) { fixture::tick();fixture::work(); }
+            expect(g_views_ready && scanner::current_entity()==exit && fixture::world_projections==projections,
+                   "the normal Trench dock scan publishes its live exit instead of projecting world destinations");
+            scanner::invalidate_map();fixture::candidates.clear();
+        }
         fixture::map=622;fixture::capture_cells=true;fixture::captured_cell_layer=1;
         const auto& dock_grid=baked::grids(*baked::submap_by_map_id(622));
         const auto door=std::find_if(dock_grid.objects.begin(),dock_grid.objects.end(),[](const auto& actor) {
@@ -1055,7 +1081,7 @@ int main() {
                    "the live tower doorway is selectable under Map Exits");
         }
         fixture::capture_cells=false;
-        for (const int map : {29,622,29}) {
+        for (const int map : {29,622,29,624,29}) {
             scanner::invalidate_map();scanner::clear_selection();
             fixture::map=map;scanner::set_category(Category::MapExits);
             scanner::refresh_state();

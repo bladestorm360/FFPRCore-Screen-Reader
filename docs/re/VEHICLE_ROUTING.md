@@ -4,6 +4,16 @@ December 1 FFV [airship choice and Ronka return](FF5_CATAPULT_20261101.md#decemb
 reads the initial Fly higher or Land selection and reads actual highlight
 changes. The terrain landing cue continues to follow the native field guide.
 
+December 11 FFV merged-world chooser opens with “Take off selected.” or
+“Dive selected.” Cursor movement reads “Take off” or “Dive” from the native
+highlight. Both opening lines omit the extra key hint in all 12 languages.
+The native-source fixture covers both opening selections and both directions
+of cursor movement. The combined build and installation receipts are under
+`build_check/ff5-flight-choice-20261211`. The FFV install also includes the
+Trench inventory and Gogo guidance updates. It matched all 22 scanned files
+and preserved seven saves and 27 protected file states. Its DLL SHA-256 is
+`8d103a49bf86323ec7f96f1dc66d8c548796bfac6bb268b4c76aa59983b766c0`.
+
 Later October29 human follow-up: [ordinary-flight preference](INVINCIBLE_PREFERENCE_20261029.md)
 minimizes required Invincible mountain actions before distance, including landing
 selection. The human confirmed Doga's Manor needs Nautilus through the winds;

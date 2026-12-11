@@ -26,3 +26,21 @@ switch subsets, the early chest reset, the real tablet room, the completion
 receipt and the Navigation toggle. Separate checks preserve the two earlier
 corridor controls and the optional chest barrier. The source pins 16 complete
 programs. Geometry and native script execution remain unchanged.
+
+## December 11 dock and local inventory
+
+The owner log records map 624 collecting three native entries and 45 remote
+world entries. With the World map filter selected, Pathfinder published the
+world list and obscured the dock's local doors. The Trench dock, rest room
+and connected interior floors now use local discovery during the visit.
+Returning to the seabed restores the saved World map view.
+
+From the submarine arrival, four steps north reach the ordinary doorway to
+the first room. Pathfinder lists it under Map Exits. The return control is
+Submarine in Vehicles.
+
+The scanner fixture checks the live entrance and the return to World map
+discovery. The merged-world submarine route replay reaches the doorway in
+four steps from the actual arrival. The Trench puzzle replay passed 60
+assertions and 18 route legs. The combined build evidence is under
+`build_check/ff5-flight-choice-20261211`.

@@ -175,8 +175,12 @@ int main(){
         d_ff5_flight_actions(&flight,&flight,&flight,nullptr,nullptr,nullptr);
         d_ff5_flight_selection(&flight,true,nullptr);
         d_ff5_flight_selection(&flight,false,nullptr);
-        expect(spoken==std::vector<std::wstring>{L"Dive selected. Up selects Take off.",L"Take off",L"Dive"},
-               "the merged-world ship announces its real takeoff and dive menu");
+        expect(spoken==std::vector<std::wstring>{L"Dive selected.",L"Take off",L"Dive"},
+               "the merged-world chooser opens on Dive and reads native highlight changes");
+        landing_fixture::flight_flag(flight,"selectedUp")=true;
+        d_ff5_flight_actions(&flight,&flight,&flight,nullptr,nullptr,nullptr);
+        expect(spoken.size()==4&&spoken.back()==L"Take off selected.",
+               "the merged-world chooser can open on Take off without appending a key hint");
         field::fixture_map=4;
     }
     for(int n=1;n<=6;++n){

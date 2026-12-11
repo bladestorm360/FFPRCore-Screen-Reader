@@ -259,6 +259,26 @@ int main(int argc,char** argv)
             check(replay(moore,exit_at(18,at),118,1,"Galuf underwater exit"),"each Galuf seabed entrance is reachable from the surface");
         for(const Cell at:{Cell{1,88,89},Cell{1,57,65},Cell{1,232,167},Cell{1,196,87}})
             check(replay(merged,exit_at(29,at),150,1,"Merged underwater exit"),"each merged seabed entrance is reachable from the sailing craft");
+        const auto* trench_dock=baked::submap_by_map_id(624);
+        auto trench_state=snapshot({29,13,{1,232,168}},150);
+        const auto* trench_arrival=point_in(*trench_dock,3,trench_state.state);
+        check(trench_arrival!=nullptr,"the native submarine arrival in the Trench dock exists");
+        if (trench_arrival) {
+            auto local=snapshot({624,1,{trench_arrival->layer,trench_arrival->tx,trench_arrival->ty}},150);
+            const auto& grid=baked::grids(*trench_dock);
+            const auto door=std::find_if(grid.objects.begin(),grid.objects.end(),[](const auto& object) {
+                return object.type==baked::ObjType::GotoMap && object.entity_id()==2 && object.a==462;
+            });
+            check(door!=grid.objects.end() && door->b==1,"the Trench dock exit leads to the first room's native point");
+            if (door!=grid.objects.end()) {
+                local.goal=exit_at(624,{door->layer,door->tx,door->ty});
+                local.kind=TargetKind::Transition;
+                const auto route=plan_snapshot(local).path;
+                check(route.success && route.step_count==4 && !route.walk_phases.empty() &&
+                      !route.walk_phases.back().cells.empty() && route.walk_phases.back().cells.back()==local.goal.cell,
+                      "the merged-world submarine arrival routes four steps to the actual Trench entrance");
+            }
+        }
         const auto* dock=baked::submap_by_map_id(622);
         const auto& dock_objects=baked::grids(*dock).objects;
         const auto door=std::find_if(dock_objects.begin(),dock_objects.end(),[](const auto& object) {
