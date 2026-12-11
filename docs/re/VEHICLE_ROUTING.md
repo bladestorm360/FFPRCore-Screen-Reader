@@ -383,6 +383,31 @@ The bounded build, baseline, and install receipts are under
 `build_check/ff5-world-browse-scope-20261211`.
 
 
+#### FFV Rift Airship and submarine dock controls
+
+The first controllable Rift room uses a manual Airship return control
+at map 606, actor 6, `(13,5)`. The owner followed its original approach
+from `(13,4)` and heard “Exit” at `57436.437`. It now appears as Airship
+in Vehicles on the current floor and from connected floors. The
+interaction reader uses the same name. Confirm still follows the
+native transfer to merged-world PointIn 27.
+
+The Sunken Tower of Walse dock (622) and Great Sea Trench dock (624)
+both use actor 63 at `(7,10)`. Their Submarine names and Vehicles
+category are already defined for the live and connected-floor rows.
+The interaction reader now announces Submarine for these controls too.
+The controls return to seabed PointIn 43 and 44 respectively.
+
+The scanner replay verified the names and Vehicles category for live
+and connected-floor rows. Route and interaction checks passed for all
+three controls. The December 11 FFV install matched the 22 scanned
+files, resolved all 47 exports in the isolated smoke host, and
+preserved seven saves and 27 protected file states. The installed DLL
+SHA-256 was
+`3e137b0d724a85465b9927153e151c4a5c985b2897b5c12aeb5acf505fbff8d2`.
+The route, security, and install receipts are under
+`build_check/ff5-rift-navigation-20261211`.
+
 ## October27 movement wording: scope ledger
 
 Status: source checkpoint complete, Closed; final combined delivery pending.

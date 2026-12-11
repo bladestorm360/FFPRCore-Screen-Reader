@@ -88,9 +88,14 @@ std::wstring scene_interaction_label(void* entity)
         L"Save Point", L"Stairs", L"Statue", L"Switch", L"Sword", L"Tablet", L"Telescope",
         L"Treasure Chest", L"Urn", L"Vent", L"Wall", L"Warp Tile", L"Water current", L"Well", L"Window",
     };
-    if (const auto* label = event_label(entity); label &&
-        std::ranges::find(physical, std::wstring_view{label->s}) != std::end(physical))
-        return label_text(label->s);
+    if (const auto* label = event_label(entity)) {
+        const std::wstring_view name = label->s;
+        // FFV's reviewed labels identify physical return controls. Other
+        // titles also use these names for scripted vehicle acquisition.
+        if (std::ranges::find(physical, name) != std::end(physical) ||
+            ((name == L"Airship" || name == L"Submarine") && game::is(game::Id::FF5)))
+            return label_text(label->s);
+    }
     return T(L"Scene trigger");
 }
 

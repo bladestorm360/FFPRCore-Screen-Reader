@@ -467,7 +467,7 @@
   "sc_e_491:ファリスに助けてもらう": "Scene trigger",
   "sc_e_492:ファリスに助けてもらう": "Scene trigger",
   "sc_e_:宝箱をとれるようになる": "Event trigger",
-  "sc_e_XXXX:次元の狭間から出る": "Exit",
+  "sc_e_XXXX:次元の狭間から出る": "Airship",
   "sc_e_sc_e_0438": "Warp Tile",
   "sc_e_xxxx:2の通路が開く": "Switch",
   "sc_e_xxxx:9Fの(1)に移動する": "Event trigger",

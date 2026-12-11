@@ -16,6 +16,13 @@ Phoenix Tower log showed the correct map with local actors excluded by
 the filter. The fix passed offline and is installed in FFV with the
 Autowalk battle resumption and Teleport fixes. [Diagnosis and replay](docs/re/VEHICLE_ROUTING.md#ffv-dungeon-entry-while-world-map-is-selected).
 
+**December 11 FFV Rift navigation.** The Events route flies into the first
+reachable Rift contact. The desert greeting takes the eastward approach
+at the reported repeat point. The Rift Airship and both Submarine docks
+use their vehicle names. Offline verification passed and the update is
+installed in FFV. [Route evidence](docs/re/AUTOWALK.md#december-11-ffv-rift-flight-and-desert-approach) and
+[vehicle controls](docs/re/VEHICLE_ROUTING.md#ffv-rift-airship-and-submarine-dock-controls).
+
 **December 10 combined FFV and FFVI delivery.** FFV includes the
 [Phoenix Tower vehicle transfer](docs/re/AUTOWALK.md#december-10-ffv-phoenix-tower-vehicle-transfer),
 [Black Chocobo and ship identity corrections](docs/re/OBJECT_IDENTITIES.md#december-10-ffv-phantom-village-black-chocobo),

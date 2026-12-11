@@ -3,6 +3,7 @@
 #define main existing_route_worker_main
 #include "route_worker_check.cpp"
 #undef main
+#include "../src/core/field/target_kind.h"
 #include "../src/core/fieldnav/autowalk_route.h"
 
 namespace {
@@ -388,6 +389,192 @@ template<class Expect> void check_ff5_merged_flight_autowalk(Expect expect)
                "the second floor's native arrival reaches its own upward stair contact");
     });
     worker.join();
+}
+
+template<class Expect> void check_ff5_rift_autowalk(Expect expect)
+{
+    using namespace field;
+    using namespace baked_nav;
+    const auto* world=baked::submap_by_map_id(19);
+    const auto* scene=baked::submap_by_map_id(601);
+    if (!world || !scene) { expect(false,"the Rift flight and first scene maps are available"); return; }
+    const auto& grid=baked::grids(*world);
+    map_state::Flags flags;
+    flags.scenario.fill(0);
+    for (int bit : {125,127,137,139}) flags.scenario[bit]=1;
+    flags.current_map_id=19;flags.current_area_id=1;
+    // Nearest whole tile to the bearings in the failed owner log.
+    const Cell start{1,151,82};
+    std::vector<PathInfo> paths;
+    std::thread worker([&] {
+        for (const auto& contact : grid.objects) {
+            if (contact.type != baked::ObjType::Event || !air_transitions::rift_entry(5,19,contact)) continue;
+            const Cell at{contact.layer,contact.tx,contact.ty};
+            const auto raw=baked::object_identifier(contact);
+            RouteSnapshot request(map_state::Resolver(flags,fixture::records));
+            request.map_id=19;request.submap=world;request.layer=start.layer;request.locale=L"en";
+            request.position=world_of_cell(*world,start);
+            request.vehicle={true,19,baked::transport(19)->type,{}};
+            request.goal={19,at,false,{},0,contact.entity_id(),raw};
+            request.kind=navigation_target_kind(Kind::Event,Category::Events);
+            auto plan=plan_snapshot(request);
+            expect(plan.kind==TargetKind::AirshipTransition && plan.path.success && plan.path.walk_phases.size()==1 &&
+                   plan.path.walk_phases.back().transportation_id==19,
+                   "a selected Rift Events row produces one airborne phase on the upgraded Airship");
+            const auto* warp=baked_by_entity_id(grid,contact.entity_id(),baked::ObjType::Warp,at,raw);
+            expect(air_transitions::rift_flight_contact(5,19,19,at.x,at.y) && warp && warp->a==601 &&
+                   point_in(*scene,warp->b,request.state),"each endpoint has its native entry into the first Rift scene");
+            if (plan.path.success && plan.path.walk_phases.size()==1) paths.push_back(std::move(plan.path));
+        }
+        const auto* target=baked_by_entity_id(grid,761,baked::ObjType::Event,{1,182,135});
+        if (!target) { expect(false,"the logged Rift contact exists"); return; }
+        for (const auto [vehicle, released, works] : std::array<std::tuple<int,bool,bool>,4>{{
+            {7,true,true},{5,true,false},{1,true,false},{19,false,false}}}) {
+            auto state=flags;state.scenario[139]=released;
+            RouteSnapshot request(map_state::Resolver(state,fixture::records));
+            request.map_id=19;request.submap=world;request.layer=1;request.locale=L"en";
+            request.position=world_of_cell(*world,start);
+            request.vehicle={true,vehicle,baked::transport(vehicle)->type,{}};
+            request.goal={19,{1,182,135},false,{},0,761,baked::object_identifier(*target)};
+            request.kind=TargetKind::Infer;
+            expect(plan_snapshot(request).path.success==works,"Rift flight respects the exact aircraft and native progression gate");
+        }
+        for (const auto [map,actor,arrival,exit_map,exit_point] : std::array<std::tuple<int,int,int,int,int>,3>{{
+            {606,6,3,19,27},{622,63,3,29,43},{624,63,3,29,44}}}) {
+            const auto* room=baked::submap_by_map_id(map);
+            const auto* outside=baked::submap_by_map_id(exit_map);
+            if (!room || !outside) { expect(false,"the returned vehicle controls have their native maps"); continue; }
+            auto state=flags;state.current_map_id=map;
+            RouteSnapshot request(map_state::Resolver(state,fixture::records));
+            const auto cell=map==606 ? Cell{1,13,5} : Cell{1,7,10};
+            const auto& local=baked::grids(*room);
+            const auto* from=point_in(*room,arrival,request.state);
+            const auto* control=baked_by_entity_id(local,actor,baked::ObjType::Entity,cell);
+            const auto* transfer=baked_by_entity_id(local,actor,baked::ObjType::Warp,cell);
+            if (!from || !control || !transfer) { expect(false,"the vehicle control and arrival exist"); continue; }
+            expect(transfer->a==exit_map && transfer->b==exit_point && point_in(*outside,exit_point,request.state),
+                   "each vehicle control uses its native return landing");
+            request.map_id=map;request.submap=room;request.layer=from->layer;request.locale=L"en";
+            request.position=world_of_cell(*room,{from->layer,from->tx,from->ty});
+            request.goal={map,cell,false,{},0,actor,baked::object_identifier(*control)};
+            request.goal.object_type=static_cast<int>(control->type);
+            request.kind=navigation_target_kind(Kind::Event,Category::Vehicles);
+            const auto path=plan_snapshot(request).path;
+            expect(path.success && !path.walk_phases.empty() && path.walk_phases.back().arrival_interaction &&
+                   path.walk_phases.back().arrival_interaction->entity_id==actor,
+                   "the Airship and both Submarines route to their own native Confirm interaction");
+        }
+    });
+    worker.join();
+    expect(paths.size()==16,"all sixteen visible contacts route to the Rift");
+    if (paths.empty()) return;
+    const auto& path=paths.front();
+    const auto& cells=path.walk_phases.front().cells;
+    if (cells.size()<2) { expect(false,"the logged approach includes actual flight movement"); return; }
+    const auto end=cells.back();
+    expect(std::all_of(paths.begin(),paths.end(),[&](const auto& option) {
+        return option.walk_phases.front().cells==cells;
+    }),"inner and outer rows reach the same first native contact");
+    expect(air_transitions::rift_flight_contact(5,19,19,end.x,end.y) &&
+        std::none_of(cells.begin(),std::prev(cells.end()),[](const auto& cell) {
+            return air_transitions::rift_flight_contact(5,19,19,cell.x,cell.y);
+        }),"the first Rift tile is the final movement edge");
+
+    fixture::current_map=19;fixture::capture_ready=fixture::probe_walk_edge=true;
+    fixture::observed_vehicle={true,19,baked::transport(19)->type,{}};
+    ffpr::fieldnav::autowalk::Route route;
+    route.set(path.walk_phases,path.map_width,path.map_height,path.wraps,path.loop_axes,true);
+    bool follows=true;
+    auto* player=reinterpret_cast<void*>(1);
+    for (size_t i=1; i<cells.size() && follows; ++i) {
+        const auto& at=cells[i-1];
+        fixture::current_position=world_of_cell(*world,at);
+        const auto step=route.next(at);
+        follows=step.result==ffpr::fieldnav::autowalk::Result::Move && step.next==cells[i] &&
+            walk_edge(nullptr,player,at,step.next,step.goal_edge,step.vehicle_action,step.transportation_id);
+    }
+    expect(follows,"each planned Rift step passes Autowalk's real movement edge check");
+    const auto& last_approach=cells[cells.size()-2];
+    expect(!walk_edge(nullptr,player,last_approach,end,false) &&
+           walk_edge(nullptr,player,last_approach,end,true),"Autowalk enters a Rift tile only as its final step");
+    fixture::walk_edge_allowed=false;
+    expect(!walk_edge(nullptr,player,last_approach,end,true),"the native collision query can still veto the Rift edge");
+    fixture::walk_edge_allowed=true;
+    fixture::capture_ready=fixture::probe_walk_edge=false;fixture::current_map=0;fixture::observed_vehicle={};
+}
+
+template<class Expect> void check_ff5_rift_desert_walk(Expect expect)
+{
+    using namespace field;
+    using namespace baked_nav;
+    const auto* room=baked::submap_by_map_id(525);
+    if (!room) { expect(false,"the Rift desert is available"); return; }
+    const auto& grid=baked::grids(*room);
+    const Cell stuck{1,16,23}, previous_turn{1,16,24}, east{1,17,23}, end{1,53,14};
+    const auto* event=baked_by_entity_id(grid,10,baked::ObjType::Event,end);
+    if (!event) { expect(false,"the native Rift greeting is available"); return; }
+    std::ifstream state_source("data/ff5/mapstate.json",std::ios::binary);
+    json::Value records;
+    if (!json::parse(std::string(std::istreambuf_iterator<char>(state_source),{}),records)) {
+        expect(false,"the desert's native group predicates load");
+        return;
+    }
+    map_state::Flags flags;
+    flags.scenario.fill(0);
+    for (int bit : {125,137,139,153}) flags.scenario[bit]=1;
+    flags.current_map_id=525;flags.current_area_id=74;
+    std::vector<PathInfo> paths;
+    std::thread worker([&] {
+        auto previous=walk_request(*room,stuck);
+        previous.goals={end};
+        const auto old=baked_route::find(previous);
+        expect(old.found && old.cells.size()>1 && old.cells[1]==previous_turn,
+               "the prior shortest route repeats the old south turn from the post-battle tile");
+        for (const Cell start : {Cell{1,11,15},Cell{1,16,19},stuck}) {
+            RouteSnapshot request(map_state::Resolver(flags,records));
+            request.map_id=525;request.submap=room;request.layer=start.layer;request.locale=L"en";
+            request.position=world_of_cell(*room,start);
+            request.vehicle={true,1,1,{}};
+            request.goal={525,end,false,{},0,10,baked::object_identifier(*event)};
+            request.kind=navigation_target_kind(Kind::Event,Category::Events);
+            NativeObstacle observed;
+            observed.type=static_cast<int>(event->type);observed.id=event->entity_id();
+            observed.cell=end;observed.raw_name=request.goal.raw_name;observed.trigger=true;
+            request.obstacles.push_back(std::move(observed));
+            auto plan=plan_snapshot(request);
+            if (!plan.path.success || plan.path.walk_phases.size()!=1 || plan.path.walk_phases.front().manual_after)
+                std::printf("FFV desert from (%d,%d): success %d, phases %zu, %ls / %ls\n",
+                    start.x,start.y,plan.path.success,plan.path.walk_phases.size(),plan.path.reason.c_str(),plan.path.error.c_str());
+            expect(plan.path.success && plan.path.walk_phases.size()==1 && !plan.path.walk_phases.front().manual_after,
+                   "the normal scene event route needs only native walking");
+            if (!plan.path.success || plan.path.walk_phases.size()!=1) continue;
+            const auto& cells=plan.path.walk_phases.front().cells;
+            const auto corner=std::find(cells.begin(),cells.end(),stuck);
+            expect(!cells.empty() && cells.front()==start && cells.back()==end &&
+                   corner!=cells.end() && std::next(corner)!=cells.end() && *std::next(corner)==east,
+                   "the route approaches the greeting via the eastbound turn at the former stall");
+            paths.push_back(std::move(plan.path));
+        }
+    });
+    worker.join();
+    fixture::current_map=525;fixture::capture_ready=fixture::probe_walk_edge=true;
+    fixture::observed_vehicle={true,1,1,{}};
+    for (const auto& path : paths) {
+        ffpr::fieldnav::autowalk::Route route;
+        route.set(path.walk_phases,path.map_width,path.map_height,path.wraps,path.loop_axes,true);
+        const auto& cells=path.walk_phases.front().cells;
+        bool follows=!cells.empty();
+        for (size_t i=1; i<cells.size() && follows; ++i) {
+            const auto& at=cells[i-1];
+            fixture::current_position=world_of_cell(*room,at);
+            const auto step=route.next(at);
+            follows=step.result==ffpr::fieldnav::autowalk::Result::Move && step.next==cells[i] &&
+                walk_edge(nullptr,reinterpret_cast<void*>(1),at,step.next,step.goal_edge,step.vehicle_action,step.transportation_id);
+        }
+        expect(follows && route.next(end).result==ffpr::fieldnav::autowalk::Result::Arrived,
+               "Autowalk follows the entire desert leg to the exact scene trigger");
+    }
+    fixture::capture_ready=fixture::probe_walk_edge=false;fixture::current_map=0;fixture::observed_vehicle={};
 }
 
 template<class Expect> void check_ff5_phantom_village_and_boko(Expect expect)
@@ -1719,7 +1906,7 @@ int main() {
         expect(field::baked::load(storage.back().data(),storage.back().size()),"real game bake loads");
         for(int i=0;i<field::baked::submap_count();++i)field::baked::grids(*field::baked::submap_at(i));
         g_loaded=true;g_prepared=true;
-        if(number==5) { check_ff5_water_pushbacks(expect); check_ff5_flight_landings(expect); check_ff5_parked_bird_shortcut(expect); check_ff5_ronka_landing_event(expect); check_ff5_merged_flight_autowalk(expect); check_ff5_phantom_village_and_boko(expect); }
+        if(number==5) { check_ff5_water_pushbacks(expect); check_ff5_flight_landings(expect); check_ff5_parked_bird_shortcut(expect); check_ff5_ronka_landing_event(expect); check_ff5_merged_flight_autowalk(expect); check_ff5_rift_autowalk(expect); check_ff5_rift_desert_walk(expect); check_ff5_phantom_village_and_boko(expect); }
         if(number==4) {
             check_ff4_lunar_subterrane_exits(expect);
             check_ff4_underworld(expect);

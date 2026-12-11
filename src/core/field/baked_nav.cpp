@@ -3630,15 +3630,32 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
                     }
         }
         if(kind==TargetKind::AirshipTransition) {
+            const int title=static_cast<int>(game::current());
             req.terminal_goal=true;
+            const air_transitions::Rule* rift=nullptr;
             for(const auto& object:g.objects) {
-                const auto* rule=air_transitions::match(static_cast<int>(game::current()),planning_map_id(),object);
-                if(!rule)rule=air_transitions::saronia_entry(static_cast<int>(game::current()),planning_map_id(),object);
+                const auto* rule=air_transitions::match(title,planning_map_id(),object);
+                if(!rule)rule=air_transitions::saronia_entry(title,planning_map_id(),object);
                 if(rule&&object.contains(target.x,target.y)&&planning_object_active(*sm,object)&&
                    (g_route_snapshot->goal.entity_id<0||g_route_snapshot->goal.entity_id==object.entity_id())&&
-                   (g_route_snapshot->goal.raw_name.empty()||g_route_snapshot->goal.raw_name==baked::object_identifier(object))) { aerial=rule;break; }
+                   (g_route_snapshot->goal.raw_name.empty()||g_route_snapshot->goal.raw_name==baked::object_identifier(object))) {
+                    aerial=rule;
+                    rift=air_transitions::rift_entry(title,planning_map_id(),object);
+                    break;
+                }
             }
             if(!aerial){out.error=L"No path found";return true;}
+            if (rift && !destination.storyline) {
+                // Every cell starts the same scene. End the flight at the
+                // first reachable contact, even if the selected row is inside it.
+                req.goals.clear();
+                for (const auto& contact : g.objects) {
+                    if (contact.type == baked::ObjType::Event &&
+                        air_transitions::rift_entry(title,rift->map,contact)==rift &&
+                        planning_object_active(*sm,contact))
+                        req.goals.push_back({target.layer,contact.tx,contact.ty});
+                }
+            }
         }
         if(action_pad)req.goals_open=false;
         if (req.vehicle_group > 0) req.goals_open = baked_route::native_ground_entry(req.vehicle_type);
@@ -3680,6 +3697,12 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
         protect_forest_treasures(req);
         live.apply_transport(req);
         req.directional = live.directional;
+        if (game::is(game::Id::FF5) && kind == TargetKind::Infer && planning_map_id() == 525 &&
+            destination.map_id == 525 && destination.entity_id == 10 && target == Cell{1,53,14}) {
+            // The logged greeting walk repeatedly returned to this turn after
+            // encounters. Take the parallel eastbound approach on this route.
+            req.directional.push_back({{1,16,23},0,7}); // north, east, west
+        }
         req.live_hazards = true;
         req.hazards = live.triggers;
         req.live_traps = true; req.traps = live.traps;
@@ -4432,6 +4455,8 @@ bool walk_edge(void* map_handle, void* player, const Cell& from, const Cell& to,
         // that does not mean entering the town, even when it has a ground exit.
         // Use the planner's airborne goal policy until the native landing.
         req.goals_open = false;
+        req.terminal_goal = goal_edge && air_transitions::rift_flight_contact(
+            static_cast<int>(game::current()),sm->first_map_id,req.transportation_id,to.x,to.y);
     }
     if (game::is(game::Id::FF5) && sm->first_map_id == ff5_merged_world::map &&
         (req.transportation_id == ff5_boko_lap::mount || ffv_flight) &&
@@ -5780,6 +5805,14 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
         if(snapshot.submap->world)snapshot.goal.cell.layer=1;
     } else if(const auto object=selected_live_object(snapshot)) {
         snapshot.goal.cell=object->actor->cell;
+    }
+    if (snapshot.kind == TargetKind::Infer && game::is(game::Id::FF5) &&
+        snapshot.map_id == 19 && snapshot.goal.map_id == snapshot.map_id) {
+        const auto& goal = snapshot.goal;
+        const auto* event = baked_by_entity_id(baked::grids(*snapshot.submap),goal.entity_id,
+                                               baked::ObjType::Event,goal.cell,goal.raw_name);
+        if (event && event->contains(goal.cell.x,goal.cell.y) && air_transitions::rift_entry(5,snapshot.map_id,*event))
+            snapshot.kind = TargetKind::AirshipTransition;
     }
     Planned result;
     result.requested_at = snapshot.requested_at;

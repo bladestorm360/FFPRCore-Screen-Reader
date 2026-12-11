@@ -724,19 +724,24 @@ int main() {
         RemoteBuilder siren_builder({source});siren_builder.step();remote=build_remote(siren_builder.input);
         expect(remote.size()==1 && remote[0]->kind==Kind::Event && remote[0]->category()==Category::NPCs && remote[0]->name==L"Siren",
                "the copied Siren proxy retains the same name, category and route kind");
-        for (int map : {620,622,624}) {
-            fixture::map=map;fixture::talk.name=L"海底へ";fixture::talk.id=63;fixture::captured_object_type=5;
+        fixture::talk.object_type=fixture::captured_object_type=5;
+        for (const int map : {606,620,622,624}) {
+            const bool airship=map==606;
+            const auto* name=airship ? L"Airship" : L"Submarine";
+            fixture::map=map;fixture::talk.name=airship ? L"sc_e_XXXX:次元の狭間から出る" : L"海底へ";
+            fixture::talk.id=airship ? 6 : 63;
             Context boarding;boarding.fe=&fixture::object;
             const auto live=make_event(boarding,L"Interactive Object");
-            expect(live->kind==Kind::Event && live->category()==Category::Vehicles && live->name==L"Submarine" &&
-                   navigation_target_kind(live->kind,live->category())==TargetKind::Interact,
-                   "the cave's native submarine control is a manual Vehicle interaction");
-            source.map_id=map;source.entity_id=63;source.raw_name=fixture::talk.name;
-            RemoteBuilder submarine_builder({source});submarine_builder.step();
-            std::thread worker([&]{remote=build_remote(submarine_builder.input);});worker.join();
-            expect(remote.size()==1 && remote[0]->category()==Category::Vehicles && remote[0]->name==L"Submarine" &&
+            expect(live->kind==Kind::Event && live->category()==Category::Vehicles && live->name==name &&
+                   navigation_target_kind(live->kind,live->category())==TargetKind::Interact &&
+                   scene_interaction_label(&fixture::object)==name,
+                   "the live return control and interaction reader name the actual vehicle");
+            source.map_id=map;source.entity_id=fixture::talk.id;source.raw_name=fixture::talk.name;
+            RemoteBuilder vehicle_builder({source});vehicle_builder.step();
+            std::thread worker([&]{remote=build_remote(vehicle_builder.input);});worker.join();
+            expect(remote.size()==1 && remote[0]->category()==Category::Vehicles && remote[0]->name==name &&
                    navigation_target_kind(remote[0]->kind,remote[0]->category())==TargetKind::Interact,
-                   "the copied cave submarine has the same name, category and Confirm approach");
+                   "the copied vehicle control keeps the same name, category and Confirm approach");
         }
         fixture::map=192;fixture::talk.name=L"HP/MP完全回復";fixture::talk.id=5;fixture::captured_object_type=2;
         Context spring;spring.fe=&fixture::object;

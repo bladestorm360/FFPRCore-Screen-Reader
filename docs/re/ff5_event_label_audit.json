@@ -13973,7 +13973,7 @@
     "id": 51,
     "raw": "sc_e_XXXX:次元の狭間から出る",
     "type": 5,
-    "label": "Exit",
+    "label": "Airship",
     "reason": "reviewed physical map/script occurrence",
     "trap_hint": false,
     "identity_evidence": {

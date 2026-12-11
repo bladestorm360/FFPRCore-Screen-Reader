@@ -218,10 +218,11 @@ bool placeholder(Context& c)
 
 // This native control manually launches the ship and chooses its vehicle in
 // the arrival script. Keep the underlying event so it routes to an interaction.
-bool catapult_airship_control(int map, int id, int object_type, std::wstring_view raw)
+bool ff5_airship_control(int map, int id, int object_type, std::wstring_view raw)
 {
-    return map == 296 && id == 44 && object_type == int(baked::ObjType::Entity) &&
-           raw == L"ワールドマップ" && game::is(game::Id::FF5);
+    if (!game::is(game::Id::FF5) || object_type != int(baked::ObjType::Entity)) return false;
+    return (map == 296 && id == 44 && raw == L"ワールドマップ") ||
+           (map == 606 && id == 6 && raw == L"sc_e_XXXX:次元の狭間から出る");
 }
 
 bool cave_submarine_control(int map, int id, int object_type, std::wstring_view raw)
@@ -238,7 +239,7 @@ EntityPtr make_event(Context& c, const std::wstring& type)
     e->event_type = type;
     if (type == L"Interactive" || type == L"Interactive Object") {
         const int map = current_map_id_or_user_data();
-        if (catapult_airship_control(map, e->entity_id, c.object_type(), e->audio_hint) ||
+        if (ff5_airship_control(map, e->entity_id, c.object_type(), e->audio_hint) ||
             cave_submarine_control(map, e->entity_id, c.object_type(), e->audio_hint)) {
             e->event_type = L"Vehicle";
         } else if (auto name = reviewed_boss_name(e->audio_hint, map, e->entity_id, c.object_type()); !name.empty()) {
@@ -841,7 +842,7 @@ std::vector<EntityPtr> build_remote(RemoteInput& input) {
                 entity->name = safe_event_label(object.raw_name, object.event_type, object.map_id, object.entity_id, native_type);
             else
                 entity->event_type = L"NPC";
-            if (catapult_airship_control(object.map_id, object.entity_id, native_type, object.raw_name) ||
+            if (ff5_airship_control(object.map_id, object.entity_id, native_type, object.raw_name) ||
                 cave_submarine_control(object.map_id, object.entity_id, native_type, object.raw_name))
                 entity->event_type = L"Vehicle";
             if (object.type == baked::ObjType::TransportationEventAction) entity->vehicle_pad = object.raw_name;

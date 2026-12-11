@@ -4148,7 +4148,7 @@
     "script_id": 1215,
     "message_key": "",
     "asset_id": 0,
-    "label": "Exit",
+    "label": "Airship",
     "evidence": {
       "script": "sc_20270_to_world_3",
       "map_art": "Map_20270/Map_20270/tilemap",

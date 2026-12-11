@@ -13,4 +13,5 @@ bool accepts(const Rule& rule,int transport_id);
 const Rule* saronia_entry(int game_id,int map,int script,const std::wstring& raw);
 const Rule* saronia_entry(int game_id,int map,const baked::Object& object);
 const Rule* rift_entry(int game_id,int map,const baked::Object& object);
+bool rift_flight_contact(int game_id,int map,int aircraft,int x,int y);
 }

@@ -97,6 +97,45 @@ The verified DLL SHA-256 is
 The payload manifest and scan receipt are in
 `build_check/ffv-phoenix-transfer-20261210/`.
 
+## December 11 FFV Rift flight and desert approach
+
+The owner log records an upgraded Airship on the merged world map and
+the selected Rift contact at `(182,135)` failing at `57377.500`. The
+request had the generic Events approach. Manual flight started the
+native scene at `57390.593` and reached the ready Rift field at
+`57399.718`. The sixteen adjacent contacts use the same native script
+and first scene arrival.
+
+The route worker identifies the selected Events row by its baked
+map, actor, and contact. It uses the existing aircraft and progression
+rules for the Rift. Each active copy of the contact can finish the
+flight on entry. Autowalk's move validation admits the native contact
+on the final flight edge and still asks the game's collision query.
+
+Inside the Rift, the selected desert scene is map 525, actor 10 at
+`(53,14)`. The owner could reach the desert from the entrance. The
+route then reappeared from `(16,23)` after repeated encounters at
+`57585.984`, `57604.718`, `57620.015`, and `57646.953`. The old
+route turns south there and then east. The scene route now uses the
+parallel eastward approach, turning south farther along the same
+passage. Both paths have the same length from the reported position.
+The gameplay cause of the repeated native return to that tile is
+unconfirmed. This route change applies to the greeting from both the
+Events list and Storyline.
+
+The offline browse and Autowalk replay passed for every Rift contact,
+both aircraft variants, and the three desert starting positions. The
+desert replay used the observed scene trigger and followed every
+movement edge to `(53,14)`. The merged-world Storyline replay passed
+222 route legs, including the native landing in the desert. The Istory
+Falls lookalike entrance and its other routes passed 305 legs.
+
+The broad `storyline_check` passed its FFV cases. Its legacy FFIII loop
+still advances saves by subtracting an objective-ID base instead of
+applying the native prerequisite receipts, and stops at 90 objectives.
+The maintained FFIII replay passed 391 legs with actual arrivals and
+receipt changes.
+
 ## November 30 FFV field Confirm
 
 The owner's FFV log records the return from the Library's one-way shelf
