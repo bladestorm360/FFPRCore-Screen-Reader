@@ -1,14 +1,16 @@
-Final Fantasy Pixel Master Core Screen Reader V1.1
+Final Fantasy Pixel Master Core Screen Reader V1.2
 
 Purpose
 
 Adds speech, menu and battle reading, pathfinding, optional autowalk and audio navigation to FINAL FANTASY I-VI Pixel Remaster on Steam. One set of files supports all six games. Keyboard and controller controls are supported.
 
-V1.1 adds Storyline destinations and configurable spoken route chunks. Autowalk can follow routes through doors and elevators, resume after battles, and interact with a selected target when Auto-interact is on. Enemy appearance descriptions are available from the battle target list. The Windows setup checks GitHub for updates and manages installations across all six games.
+V1.2 improves Storyline, vehicle and dungeon routing, especially in FFV. Autowalk can follow supported puzzle steps and resume toward the same destination after a battle. The release also adds on-demand map, terrain and Bestiary descriptions, and improves announcements for visible enemy statuses. The Windows setup checks GitHub for updates and manages installations across all six games.
 
 Known Issues
 
-Automatic animation narration has yet to be confirmed during gameplay. Most expected animation cues have not played in reported testing. On-demand enemy appearance descriptions are included separately.
+The player confirmed completing FFV with the mod. Many automatic animation cues are still missing or have not played in reported testing. In FFV this includes the final Exdeath event, battle and ending through the credits. Some dialogue speakers and battle targets, including Neo Exdeath's four target regions, are still missing on-demand sprite descriptions.
+
+In FFV, the field Magic menu still displays the standard MP cost with a Gold Hairpin equipped. The mod reads the value the game shows. In battle the game displays the reduced cost and the mod reads that value.
 
 Some game-specific screens, airships and scripted map exits still need gameplay confirmation. The latest beacon, storage, status and navigation corrections passed offline checks; their remaining listening checks are documented separately. Intermittent stalls are still under investigation; automatic timing logs remain enabled. FFIII and FFVI automatic airship boarding is disabled: board and take the wheel manually before requesting a flying route. FFVI flight autowalk has passed offline checks but still needs gameplay confirmation. A report of a numbered character name in battle results remains unreproduced; additional diagnostics are included. Report missing or repeated speech with the game's ffpr_screen_reader.log and a short description of what happened.
 
@@ -71,6 +73,8 @@ During a walk, an automatic door can briefly take control. Autowalk waits for it
 
 Autowalk also resumes toward the same destination after battle, once field movement returns. With Auto-interact on, it opens your selected unopened chest from the correct stance.
 
+You can read the current entity during Autowalk. If Next or Previous Entity wraps back to the same entry, the walk continues. Selecting a different entity stops the old walk.
+
 During FFV's timed Karnak Castle escape, F8 → Navigation → Karnak escape route offers Equipment then Elixirs (default), Equipment only, and All chests. The first two choices collect Ribbon, Elven Mantle and Main Gauche first. Every route heads to the courtyard fight at three minutes remaining or less. The countdown pauses while the mod menu is open.
 
 Press Shift+G for the chosen route. With Autowalk off, the guide speaks directions with the same chest priorities. With Autowalk on, it walks each leg. Chests open automatically only when both Autowalk and Auto-interact are on. Turning off Autowalk during the guide switches to spoken directions. Finish each battle and close its result or reward screens to continue.
@@ -99,7 +103,9 @@ Brackets and backslash layout:
 Common commands in both layouts:
 
 - Backtick, above Tab: rescan the map.
+- Press Ctrl+M in the field for a description of the full current map. To choose the description language, open F8, then Speech, then Map description language.
 - Shift+M: toggle the map exit filter, grouping exits by destination on each floor and retaining the nearest usable exit per floor.
+- Alt+M (FFV and FFVI): announce the current terrain on world and local maps, or the battle terrain during combat.
 - Alt+Backslash: toggle the event group filter, grouping repeated triggers for the same event and preferring the closest reachable trigger. Also available under Navigation in the mod menu.
 - Ctrl+Shift+Backslash: toggle Hide story-gated destinations (default Off). Also under F8 > Navigation. This hides proven story barriers while keeping uncertain destinations and ordinary NPC obstructions. Visible story-gated destinations on your floor also give their straight-line bearing when highlighted or repeated with K or P.
 - Ctrl+arrow: teleport north, south, west or east of the selected destination, if Navigation / Teleport shortcuts is enabled (default off).
@@ -109,6 +115,7 @@ Common commands in both layouts:
 - Objects contains things examined or used, such as statues, fountains and gravestones. Events contains automatic walk-on triggers; classification follows each object's actual activation.
 - Native name entry speaks letters crossed with arrows and letters erased with Backspace. Boss targets distinguish verified heads/shells, Chadarnook forms and FF5 Neo Exdeath body areas.
 - Ctrl+G: stop the puzzle guide.
+- FFV, Castle Exdeath 7F. Use chest directions or Shift+G. With Autowalk on, the guide approaches the moving tile, times the step, and continues after checking the alignment. With Autowalk off, request guidance on the moving tile and take the single step in the direction spoken at the cue. Puzzle Timing Cues in Navigation audio controls the accompanying tone.
 - G: announce gil.
 - M outside battle: announce the current map.
 - V: announce walking or the current vehicle.
@@ -117,7 +124,7 @@ Common commands in both layouts:
 - In battle, /, ., ,, M, N read party slots 1–5, including visible conditions and Critical. They also work in native item and magic submenus. Outside battle, waypoint keys and M retain their existing functions. In shops, 1–9 read equipment comparisons. Each party check is independently remappable.
 - R: repeat the current dialogue or message.
 - I: read the highlighted item's, spell's or setting's details. In equipment and shops, read the current stats/description panel, following Q or X/Square. In the mod menu, I describes the highlighted setting.
-- Shift+I: read the controls for the current screen.
+- Shift+I: read the controls displayed on the current screen.
 
 Current map includes connected dungeon/town floors. Chests use generic labels unless Speech / Spoil treasure chest contents is enabled; opened state is included when known. Boat routes include the direction for boarding and landing, for example: 16 North, board the Ship North, 15 West, land South. The boarding and landing steps are not counted twice.
 Every other-floor object keeps its floor name, including known opened/unopened chest state. An object on this floor that needs a detour through another floor says "Requires travelling through [floor] first". Browsing announces steps and direction only when a current route reaches the object directly, without another floor, warp, trap or intervening event.
@@ -134,8 +141,10 @@ Storyline and visual descriptions
 
 - Choose Storyline with the destination category keys. Use the normal destination and directions keys to hear the current objective and reach its next route leg. The category follows the current save and advances after the game's progress markers change.
 - Some Storyline stages offer an optional native clue conversation. Use the destination selection keys to switch between the conversation and the direct objective.
+- On the relevant FFV and FFVI world maps, choose Unique Locations just after Map Exits. Browse the names and straight-line bearings, then use your usual directions command for a route. FFV has five Prototype Islands southwest of Crescent, numbered from east to west. FFVI has Triangle Island in each world and Dinosaur Forest in the World of Ruin.
 - By default, Storyline selections speak “Destination” or “Clue.” For full names, open the mod menu with F8, then turn on Speech → Storyline spoilers.
 - Press I during dialogue to describe an identified speaker whose sprite is visible. During battle, press I while targeting an enemy to hear its current form and visible effects. Press Ctrl+I to describe the acting character, their visible equipment and current effects.
+- Press Ctrl+I on a bestiary detail page to hear the battle appearance description for the monster sprite shown there.
 - Automatic animation narration uses the same screen reader voice as game dialogue. Its gameplay status is under Known Issues.
 - F8 → Speech → Visual descriptions controls automatic scene cues and on-demand appearance descriptions. It defaults to On. Game dialogue and the usual item and spell descriptions remain available with either setting.
 
@@ -164,7 +173,7 @@ Other toggles
 - F7: toggle Autodetail.
 - F8 on the field: open the mod menu. F8 closes it directly.
 
-Speech includes two independent settings: Interrupt speech on character turn (default on) and Enemy status announcements (default off). Turning turn interruption off queues automatic turn speech; manual T still interrupts. Enemy status speech announces confirmed visible enemy transformations. Enemy KO is spoken independently of this setting. Battle results notifications once defaults on when unset and keeps every displayed message in the review buffer. Existing saved settings are preserved.
+Speech includes two independent settings, Interrupt speech on character turn and Enemy status announcements. Both default on when unset. Turning turn interruption off queues automatic turn speech. Manual T still interrupts. Enemy status speech announces conditions shown by a visible tint, effect, pose or transformation. Enemy KO is spoken independently of this setting. Battle results notifications once defaults on when unset and keeps every displayed message in the review buffer. Existing saved settings are preserved.
 
 The mod menu has Speech, Navigation, Navigation audio and Battle categories. Speech starts with Game speech (default on). Turning it off mutes game and gameplay announcements; the speech-only mod menu continues speaking, including its help and close announcement. Speech also includes Autodetail, Verbose/Brief stat deltas, Status damage (default on) and Spoil treasure chest contents (default off). Navigation includes Autowalk, Navigation keymap, Teleport shortcuts, Speak autowalk path, filters and Stick Click Normalization. Navigation audio starts with its master switch (default on), followed by HRTF, Soundscape and Soundscape settings. The audio master controls automatic sounds. Manual previews remain available. It also contains the navigation sound toggles and volumes, Beacon with directions, and Sound previews. Battle contains the EXP Counter Sound toggle, volume, and preview in games with experience points. The EXP counter submenu also contains its custom sound settings when Custom sounds is on. Autowalk, Speak autowalk path, Beacon with directions, Soundscape and HRTF remain independently default off.
 
@@ -247,7 +256,7 @@ At battle entry in all six games, the mod announces the enemy formation with eac
 - I: details for the current page. On battle growth and weapon-progress pages, read all current-phase deltas.
 - Enter: advance the native results phase normally.
 
-Speech / Battle results: notifications once is off by default. Turn it on to announce a level-up or learned-ability notification once per battle, omitting its repeats from later results buffers. New notifications, displayed totals and manual review of the first buffer are preserved. Shops always announce the highlighted product’s displayed price, regardless of Autodetail or the native description/stat panel toggle.
+Shops read the highlighted item's price in every game. In FFV, an item row with a visible Stock value reads the item, quantity owned, then price in gil. Price and stock speech are independent of Autodetail and the native description/stat panel toggle.
 
 Shop comparisons follow the game's single stronger/weaker/equal/equipped icon; the game can consider both eligible hands. Use Equip and choose a hand or slot to review its displayed before/after statistics. The ordinary Items list and item/job eligibility view show the item's own statistics, without comparison deltas.
 
@@ -274,7 +283,7 @@ Game-specific keys
 - FFI: I in the 15-puzzle reads the tile's row and column; I on new-game class selection reads the class description. F1 runs in towns/dungeons; the world map is walk-only.
 - FFII: I in Ask/Learn and key-term lists reads the selected term's description.
 - FFIII: I in job selection reads the displayed Equippable equipment types.
-- FFIV-VI: T outside battle reads active timers; Shift+F5 freezes/resumes them.
+- In FFIV–FFVI, T outside battle reads the active countdown.
 - FFV: Ctrl+T reads the on-screen battle countdown. Use T for turn order.
 - FFI-VI: extra equipment/item detail screens support arrow-key review; native page controls remain available.
 

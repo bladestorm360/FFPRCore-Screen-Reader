@@ -1,5 +1,13 @@
 # Playability and natural-play confirmation records
 
+## December 11 FFV ending
+
+The player confirmed completing FFV with the mod. They reported missing
+animation descriptions from the final Exdeath event through the battle,
+ending and credits. They also reported that **I** did not describe Neo
+Exdeath's target regions. The [finale description queue](re/VISUAL_DESCRIPTIONS_20261119.md#queued-december-11-ffv-exdeath-finale-and-ending)
+includes those reports and review through the final save.
+
 ## December 8 FFV Forest of Moore chests
 
 Before the fire, select a chest beyond either closed tree. Directions

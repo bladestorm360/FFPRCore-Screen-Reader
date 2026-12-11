@@ -515,6 +515,10 @@ callouts. Add attack cues where the action is conveyed only visually.
 
 ## Queued December 11 FFV Exdeath finale and ending
 
+The owner confirmed completing FFV and reported missing animation
+descriptions from the initial Exdeath event through the battle, ending and
+credits. Include the final save in the replay.
+
 After the six-game Storyline audit, replay the complete final Exdeath
 sequence. Start at the field approach to event 3 on map 569
 (`Map_30601_5`, Ground (30,20)). Follow `sc_e_0161` and its continuations

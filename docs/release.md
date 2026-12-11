@@ -1,5 +1,19 @@
 # Release procedure
 
+## V1.2, December 11
+
+The owner confirmed completing FFV with the mod. Missing animation narration
+from the final Exdeath event through the ending and credits, and missing
+on-demand descriptions for Neo Exdeath's four target regions, remain in the
+[description queue](re/VISUAL_DESCRIPTIONS_20261119.md#queued-december-11-ffv-exdeath-finale-and-ending).
+
+The release covers all six games. The audited keyboard additions since V1.1
+are Ctrl+M for the current map description, Alt+M for terrain in FFV and FFVI,
+and Ctrl+I for the visible monster on a Bestiary detail page. The controller
+defaults are unchanged. The README and its plain-text companion cover all
+three shortcuts. The existing Windows setup is compatible because the setup
+source and runtime dependency locks match V1.1.
+
 ## V1.1, November 28
 
 The release covers the current six-game mod and the separately packaged

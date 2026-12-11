@@ -1,14 +1,16 @@
-# Final Fantasy Pixel Master Core Screen Reader V1.1
+# Final Fantasy Pixel Master Core Screen Reader V1.2
 
 ## Purpose
 
 Adds speech, menu and battle reading, pathfinding, optional autowalk and audio navigation to FINAL FANTASY I-VI Pixel Remaster on Steam. One set of files supports all six games. Keyboard and controller controls are supported.
 
-V1.1 adds Storyline destinations and configurable spoken route chunks. Autowalk can follow routes through doors and elevators, resume after battles, and interact with a selected target when Auto-interact is on. Enemy appearance descriptions are available from the battle target list. The Windows setup checks GitHub for updates and manages installations across all six games.
+V1.2 improves Storyline, vehicle and dungeon routing, especially in FFV. Autowalk can follow supported puzzle steps and resume toward the same destination after a battle. The release also adds on-demand map, terrain and Bestiary descriptions, and improves announcements for visible enemy statuses. The Windows setup checks GitHub for updates and manages installations across all six games.
 
 ## Known Issues
 
-Automatic animation narration has yet to be confirmed during gameplay. Most expected animation cues have not played in reported testing. On-demand enemy appearance descriptions are included separately.
+The player confirmed completing FFV with the mod. Many automatic animation cues are still missing or have not played in reported testing. In FFV this includes the final Exdeath event, battle and ending through the credits. Some dialogue speakers and battle targets, including Neo Exdeath's four target regions, are still missing on-demand sprite descriptions.
+
+In FFV, the field Magic menu still displays the standard MP cost with a Gold Hairpin equipped. The mod reads the value the game shows. In battle the game displays the reduced cost and the mod reads that value.
 
 Some game-specific screens, airships and scripted map exits still need gameplay confirmation. The latest beacon, storage, status and navigation corrections passed offline checks; their remaining listening checks are documented separately. Intermittent stalls are still under investigation; automatic timing logs remain enabled. FFIII and FFVI automatic airship boarding is disabled: board and take the wheel manually before requesting a flying route. FFVI flight autowalk has passed offline checks but still needs gameplay confirmation. A report of a numbered character name in battle results remains unreproduced; additional diagnostics are included. Report missing or repeated speech with the game's ffpr_screen_reader.log and a short description of what happened.
 
@@ -113,7 +115,7 @@ Common commands in both layouts:
 - Objects contains things examined or used, such as statues, fountains and gravestones. Events contains automatic walk-on triggers; classification follows each object's actual activation.
 - Native name entry speaks letters crossed with arrows and letters erased with Backspace. Boss targets distinguish verified heads/shells, Chadarnook forms and FF5 Neo Exdeath body areas.
 - Ctrl+G: stop the puzzle guide.
-- FFV, Castle Exdeath 7F. Use chest directions or Shift+G. With Autowalk on, the guide approaches the moving tile, times the step, and continues after checking the alignment. With Autowalk off, request guidance on the moving tile and take the single step the guide calls on the cue. Up normally works for either chest and the north passage. Puzzle Timing Cues in Navigation Audio controls the accompanying tone.
+- FFV, Castle Exdeath 7F. Use chest directions or Shift+G. With Autowalk on, the guide approaches the moving tile, times the step, and continues after checking the alignment. With Autowalk off, request guidance on the moving tile and take the single step in the direction spoken at the cue. Puzzle Timing Cues in Navigation audio controls the accompanying tone.
 - G: announce gil.
 - M outside battle: announce the current map.
 - V: announce walking or the current vehicle.
@@ -122,7 +124,7 @@ Common commands in both layouts:
 - In battle, `/`, `.`, `,`, `M`, `N` read party slots 1–5, including visible conditions and Critical. They also work in native item and magic submenus. Outside battle, waypoint keys and M retain their existing functions. In shops, 1–9 read equipment comparisons. Each party check is independently remappable.
 - R: repeat the current dialogue or message.
 - I: read the highlighted item's, spell's or setting's details. In equipment and shops, read the current stats/description panel, following Q or X/Square. In the mod menu, I describes the highlighted setting.
-- Shift+I: read the controls for the current screen.
+- Shift+I: read the controls displayed on the current screen.
 
 Current map includes connected dungeon/town floors. Chests use generic labels unless Speech / Spoil treasure chest contents is enabled; opened state is included when known. Boat routes include the direction for boarding and landing, for example: 16 North, board the Ship North, 15 West, land South. The boarding and landing steps are not counted twice.
 Every other-floor object keeps its floor name, including known opened/unopened chest state. An object on this floor that needs a detour through another floor says "Requires travelling through [floor] first". Browsing announces steps and direction only when a current route reaches the object directly, without another floor, warp, trap or intervening event.
@@ -254,7 +256,7 @@ At battle entry in all six games, the mod announces the enemy formation with eac
 - I: details for the current page. On battle growth and weapon-progress pages, read all current-phase deltas.
 - Enter: advance the native results phase normally.
 
-Speech / Battle results: notifications once is off by default. Turn it on to announce a level-up or learned-ability notification once per battle, omitting its repeats from later results buffers. New notifications, displayed totals and manual review of the first buffer are preserved. Shops always announce the highlighted product’s displayed price, regardless of Autodetail or the native description/stat panel toggle.
+Shops read the highlighted item's price in every game. In FFV, an item row with a visible Stock value reads the item, quantity owned, then price in gil. Price and stock speech are independent of Autodetail and the native description/stat panel toggle.
 
 Shop comparisons follow the game's single stronger/weaker/equal/equipped icon; the game can consider both eligible hands. Use Equip and choose a hand or slot to review its displayed before/after statistics. The ordinary Items list and item/job eligibility view show the item's own statistics, without comparison deltas.
 

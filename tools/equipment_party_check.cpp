@@ -102,6 +102,7 @@ std::vector<std::wstring> charge_lines(void*){return {};}
 bool container_visible(void*p){return unity::active_in_hierarchy(p);}bool visible(void*p){return container_visible(p)&&static_cast<fixture::Node*>(p)->enabled;}bool world_visible(void*p){return visible(p);}void*image_sprite(void*p){return visible(p)?p:nullptr;}
 void*field(void*p,const char*n){fixture::native();if(!p)return nullptr;auto&o=*static_cast<fixture::Node*>(p);if(std::string(n)=="view")return o.view;if(std::string(n)=="contentList")return o.list;auto i=o.fields.find(n);return i==o.fields.end()?nullptr:i->second;}
 std::wstring text(void*p){return visible(p)?static_cast<fixture::Node*>(p)->name:L"";}std::wstring text_field(void*p,const char*n){fixture::native();if(!container_visible(p))return {};auto&node=*static_cast<fixture::Node*>(p);auto f=node.fields.find(n);if(f!=node.fields.end())return text(f->second);auto i=node.text.find(n);return i==node.text.end()?L"":i->second;}
+std::wstring focused_row_text(void* component) { return text(component); }
 std::vector<std::wstring>texts(void*){return {};}std::wstring comparison_arrow(void*){return {};}std::wstring character(void*p){return text_field(p,"nameText")+L", HP "+text_field(p,"currentHpText")+L"/"+text_field(p,"maxHpText")+L", MP "+text_field(p,"currentMpText");}std::wstring conditions(void*){return {};}
 }
 namespace field::cache {void*get(ref::Class&c){auto i=fixture::owners.find(c.name);return i==fixture::owners.end()?nullptr:i->second;}void register_object(ref::Class&c,void*p){fixture::owners[c.name]=p;}void clear(ref::Class&c){fixture::owners.erase(c.name);} }
@@ -263,8 +264,35 @@ int main(){background::prepare();using namespace fixture;using namespace ffpr::m
   expect(ffpr::shop::last_item_content_type()==-1,"missing product data retires old equipment classification");
  }
  shop_content.clear();
- const std::pair<const wchar_t*,const wchar_t*> shop_examples[]={{L"Potion",L"50 Gil"},{L"Mythril Sword",L"100 Gil"},{L"Bronze Shield",L"75 Gil"},{L"Fire",L"200 Gil"},{L"Mythril Ring",L"300 Gil"}};
- for(int n=1;n<=6;++n){fixture::game=static_cast<game::Id>(n);for(const auto&example:shop_examples){shop_name.name=example.first;shop_price.name=example.second;for(bool autodetail:{false,true}){bools["AutoDetail"]=autodetail;for(const auto*panel_text:{L"Attack +11",L"A metal-tipped spear."}){shop_panel.name=panel_text;spoken.clear();ffpr::shop::announce_focused_item(&shop_item,0,1);std::wstring expected=shop_name.name+L". "+shop_price.name;if(autodetail)expected+=L". "+shop_panel.name;expect(spoken.size()==1&&spoken[0]==expected,"shop focus always speaks rendered price before optional current panel across all games, item types and panel states");}shop_panel.name=L"A metal-tipped spear.";spoken.clear();ffpr::shop::announce_current_item_details();expect(spoken.size()==1&&spoken[0]==shop_panel.name,"shop I reads currently toggled description in both Autodetail states");shop_panel.name=L"Attack +11";}}}
+ const std::pair<const wchar_t*,const wchar_t*> shop_examples[] = {
+     {L"Potion", L"50"}, {L"Mythril Sword", L"100"}, {L"Bronze Shield", L"75"},
+     {L"Fire", L"200"}, {L"Mythril Ring", L"300"}
+ };
+ for (int n = 1; n <= 6; ++n) {
+  fixture::game = static_cast<game::Id>(n);
+  const bool ff5 = fixture::game == game::Id::FF5;
+  for (const auto& [item, price] : shop_examples) {
+   shop_name.name = item;
+   shop_price.name = std::wstring(price) + (ff5 ? L"" : L" Gil");
+   const auto item_and_price = shop_name.name + L". " + price + (ff5 ? L" gil" : L" Gil");
+   for (bool autodetail : {false, true}) {
+    bools["AutoDetail"] = autodetail;
+    for (const auto* panel_text : {L"Attack +11", L"A metal-tipped spear."}) {
+     shop_panel.name = panel_text;
+     spoken.clear();
+     ffpr::shop::announce_focused_item(&shop_item, 0, 1);
+     const auto expected = autodetail ? item_and_price + L". " + panel_text : item_and_price;
+     expect(spoken.size() == 1 && spoken[0] == expected,
+            "shop focus speaks the rendered price before the optional panel across all six games");
+    }
+    shop_panel.name = L"A metal-tipped spear.";
+    spoken.clear();
+    ffpr::shop::announce_current_item_details();
+    expect(spoken.size() == 1 && spoken[0] == shop_panel.name,
+           "shop I reads the current description in both Autodetail states");
+   }
+  }
+ }
  bools["AutoDetail"]=false;shop_name.name=L"Mythril Ring";shop_price.enabled=false;spoken.clear();ffpr::shop::announce_focused_item(&shop_item,0,1);expect(spoken.size()==1&&spoken[0]==L"Mythril Ring","hidden shop price is not fabricated");shop_price.enabled=true;shop_price.name=L"  ";spoken.clear();ffpr::shop::announce_focused_item(&shop_item,0,1);expect(spoken.size()==1&&spoken[0]==L"Mythril Ring","blank shop price is not fabricated");shop_price.name=L"300 Gil";
  shop_panel.enabled=false;expect(ffpr::shop::description_from_ui().empty(),"hidden shop description cannot disclose cached content");shop_panel.enabled=true;ffpr::shop::clear_state();
  // Exercise the actual Entity category implementation, including remote copies.
