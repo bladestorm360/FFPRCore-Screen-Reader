@@ -295,6 +295,32 @@ unopened chest to be actionable at the planned stance. The Karnak guide owns
 its walking target separately and continues only on the actual chest or story
 receipt. [Timed Karnak guide](FF5_KARNAK_20261105.md#november-27-timed-treasure-route)
 
+### December 11 selected destination replaces the puzzle walk
+
+The Great Sea Trench log records a chest walk starting at `51949.046` and
+entering battle at `51950.343`. When the battle ended at `51965.968`, the
+earlier guide started another walk and reached a switch. The normal battle
+return still had the chest. The guide independently scheduled a new route
+on the same field-ready event and that route took control of Autowalk.
+
+When an explicit destination walk is accepted, Autowalk now retires the
+preceding guide's preview and queued automatic continuation before asking
+for the selected route. That route keeps its exact identity through battle
+and replans once from the ready field. A battle during a guide-owned walk
+still uses the guide's native return checks. Shift+G can resume guidance
+from the current puzzle state.
+
+Offline, `autowalk_native_check` resumed the original chest through the
+native battle-return entry points and verified the first movement input.
+`puzzle_guide_check` and `ff5_library_owner_check` verified that the old
+guide stays idle without speech and can be requested again. The existing
+Great Sea Trench routes passed `ff5_trench_route_check`.
+
+Installed in FFV together with the [Teleport input fix](STORYLINE_AUDIT_20261203.md#queued-december-10-pathfinder-lock-after-dungeon-teleport).
+The startup smoke test resolved all 47 exports. Defender detected no
+threats in the 22 exact payload files, and installation matched those
+hashes while preserving 27 protected file states and seven saves.
+
 ## November 27 continuation through doors
 
 Karnak Castle’s automatic doors can enter and leave the native Gimmick

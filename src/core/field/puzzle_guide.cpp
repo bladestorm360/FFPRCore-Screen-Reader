@@ -398,12 +398,16 @@ void start_or_repeat()
     if(active()&&g_step==initial_step)announce_step(true, true);
 }
 
-void stop()
+void stop(bool announce = true)
 {
     // Retirement touches owned state only, including during native loading,
     // dialogue or a movie. Readiness must never trap an already-owned guide.
     const bool module=queries::is("GameModule.PuzzleGuideActive");
-    if(module)actions::run("GameModule.StopPuzzleGuide");
+    if (module) {
+        // Destination selection uses the same silent cleanup as a guide
+        // policy change, including invalidating the module's pending work.
+        actions::run(announce ? "GameModule.StopPuzzleGuide" : "GameModule.PuzzleGuidePolicyChanged");
+    }
     if (!active()) return;
     stop_walk();
     guide_readout.cancel();
@@ -414,7 +418,7 @@ void stop()
     g_active = -1;
     g_step = 0;
     g_arrived_step = -1;
-    if(!module)ffpr::say(T(L"Puzzle guide stopped"), true);
+    if (announce && !module) ffpr::say(T(L"Puzzle guide stopped"), true);
 }
 
 void policy_changed() {
@@ -534,6 +538,7 @@ int install()
     actions::define("Settings.Changed.OtherPuzzleGuidance",[]{policy_changed();});
     actions::define("PuzzleGuide.Next", [] { hooks::guarded("PuzzleGuide.Next", [] { start_or_repeat(); }); });
     actions::define("PuzzleGuide.Stop", [] { hooks::guarded("PuzzleGuide.Stop", [] { stop(); }); });
+    actions::define("PuzzleGuide.YieldToAutowalk", [] { stop(false); });
     actions::define("PuzzleGuide.OnMove", [] {
         if (g_follow_walk && autowalk::following_guide()) return;
         hooks::guarded("PuzzleGuide.OnMove", [] { on_move(); });

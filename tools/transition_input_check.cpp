@@ -9,7 +9,7 @@
 #undef s_install
 #include "../src/core/input/controller_router.cpp"
 namespace fixture {
-bool blocked = true, buttons = false, teleport = false,battle=false;int one_button=-1;
+bool blocked = true, buttons = false, teleport = false,battle=false,menu_active=false;int one_button=-1;
 bool soundscape=true;int single_key=-1;
 bool interception=true,focused=true;
 bool guide_active=false,choice_repeat=false,information=false,key_help=false;
@@ -67,7 +67,7 @@ bool defined(const char*) { return false; }
 void define(const char*, std::function<bool()>) {}
 void define_text(const char*, std::function<std::wstring()>) {}
 }
-namespace menu_state { bool any_active() { return false; } }
+namespace menu_state { bool any_active() { return fixture::menu_active; } }
 namespace frame { void subscribe(void (*)(), const char*) {} }
 namespace modtext {
 std::wstring T(std::wstring_view value) { return std::wstring(value); }
@@ -159,6 +159,23 @@ int main() {
     };
     using K = input::Key; using M = input::Mod;
     using C = input::Context;
+    fixture::menu_active=true;
+    expect(!fixture::execute(K::L,M::None,input::determine_context(false)) &&
+           !fixture::execute(K::P,M::None,input::determine_context(false)),
+           "a leftover field spell menu flag blocks ordinary Pathfinder input");
+    fixture::menu_active=false;
+    for (int layout : {0,1}) {
+        fixture::keymap=layout;
+        const auto browse=layout?K::RightBracket:K::L;
+        const auto directions=layout?K::Backslash:K::P;
+        expect(fixture::execute(browse,M::None,input::determine_context(false))&&fixture::last_action=="Mod.CycleNext",
+               "arrival with the spell menu retired immediately accepts Pathfinder browse");
+        expect(fixture::execute(directions,M::None,input::determine_context(false))&&fixture::last_action=="Mod.NavigateToEntity",
+               "arrival with the spell menu retired immediately accepts directions");
+        expect(fixture::execute(browse,M::Shift,input::determine_context(false))&&fixture::last_action=="Mod.CycleNextCategory",
+               "arrival with the spell menu retired immediately accepts category and Storyline selection");
+    }
+    fixture::keymap=0;
     expect(fixture::execute(K::M,M::Alt,C::Field) && fixture::terrain_field_reads==1,
            "Alt+M reports the field terrain");
     expect(fixture::execute(K::M,M::Alt,C::Battle) && fixture::terrain_battle_reads==1,

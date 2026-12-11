@@ -10,6 +10,8 @@ bool used_ready=false;
 int manager=0,map_id=0,scans=0,invalidations=0,arrivals=0;
 bool same_map_drop=false, door=false;
 int door_returns=0, door_return_scan=0;
+bool magic_menu=false, ability_menu=false, battle_magic=false;
+int ability_resets=0;
 game::Id title=game::Id::FF4;
 }
 namespace game {Id current(){return fixture::title;}}
@@ -26,8 +28,22 @@ void* instance(Class&){return &fixture::manager;}
 namespace hooks {bool attach_raw(ref::Method&,void*,void**){return false;} void note_fault(const char*){std::abort();}}
 namespace log_ {void write(const char*,...){} }
 namespace frame {double now(){return 0;} }
-namespace menu_state {std::vector<std::string> active_states(){return{};} void reset(const char*){} }
-namespace actions {bool defined(const char*){return false;} bool run(const char*){return false;} }
+namespace menu_state {
+std::vector<std::string> active_states(){return{};}
+void reset(const char* key){
+    if(std::string_view(key)==MAGIC_MENU)fixture::magic_menu=false;
+    if(std::string_view(key)==BATTLE_MAGIC)fixture::battle_magic=false;
+}
+}
+namespace actions {
+bool defined(const char* name){return game::is(game::Id::FF5)&&std::string_view(name)=="FF5JobAbility.ClearAllTrackers";}
+bool run(const char* name){
+    if(!defined(name))return false;
+    ++fixture::ability_resets;
+    fixture::ability_menu=false;
+    return true;
+}
+}
 namespace queries {void define(const char*,std::function<bool()>){ } void define_text(const char*,std::function<std::wstring()>){ } std::wstring text(const char*){return{};} }
 namespace events {void fire(Kind kind){if(kind==Kind::MapChanged)++fixture::arrivals;} void on(Kind,Handler){} }
 namespace field {int current_map_id(){return fixture::map_id;} void request_rescan(){++fixture::scans;} }
@@ -94,5 +110,29 @@ int main(){
     expect(fixture::door_returns==1&&fixture::door_return_scan==before_door_scans+1&&
            fixture::scans==fixture::door_return_scan&&fixture::arrivals==before_gimmick_arrivals,
            "The same-map door resumes once after its geometry is invalidated");
+    fixture::door=fixture::same_map_drop=false;
+    for (int game=1; game<=6; ++game) {
+        fixture::title=static_cast<::game::Id>(game);
+        fixture::map_id=473;
+        d_ChangeState(nullptr,kStatePlayer,nullptr);
+        fixture::magic_menu=true;
+        fixture::ability_menu=game==5;
+        fixture::battle_magic=true;
+        const int before=fixture::ability_resets;
+        d_ChangeState(nullptr,kStateChangeMap,nullptr);
+        fixture::map_id=29;
+        d_ChangeState(nullptr,2,nullptr);
+        expect(fixture::magic_menu&&fixture::ability_menu==(game==5)&&fixture::ability_resets==before,
+               "native map construction keeps menu retirement out of loading");
+        d_ChangeState(nullptr,kStatePlayer,nullptr);
+        expect(!fixture::magic_menu&&!fixture::ability_menu&&fixture::battle_magic&&
+               fixture::ability_resets==before+(game==5),
+               "the playable arrival clears field spell menus and leaves battle-owned state alone");
+        d_ChangeState(nullptr,kStateTransport,nullptr);
+        expect(fixture::ability_resets==before+(game==5),"the mounted return does not clear the trackers twice");
+        d_ChangeState(nullptr,5,nullptr);
+        d_ChangeState(nullptr,kStatePlayer,nullptr);
+        expect(fixture::ability_resets==before+(game==5),"same-map menu cancel keeps its own cleanup path");
+    }
     std::printf("Fade readiness check: %d failures\n",failures);return failures?1:0;
 }

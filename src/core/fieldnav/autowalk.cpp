@@ -933,6 +933,10 @@ void request(field::baked_nav::MapGoal goal, field::TargetKind kind, std::wstrin
 {
     cancel();
     if (!context_ok()) return;
+    // An explicit destination replaces the preceding guide. Retire its
+    // queued work before it can claim the shared planner after a battle.
+    if (keep_destination && actions::defined("PuzzleGuide.YieldToAutowalk"))
+        actions::run("PuzzleGuide.YieldToAutowalk");
     g_planning = true;
     g_keep_destination = keep_destination;
     if (!keep_destination) {

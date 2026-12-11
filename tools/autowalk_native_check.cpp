@@ -22,6 +22,7 @@ struct Interactive { int id = 19, type = 5, floor = 1; bool active = true, actio
 Interactive interactible, wrong_interactible;
 bool auto_walk=true, auto_interact=false, request_pressed=false, face_available=true;
 std::function<void()> autowalk_setting_changed;
+std::function<void()> yield_puzzle;
 int interaction_calls=0, guided_battle_returns=0;
 int confirm_keys=0, confirm_taps=0;
 void* same_cell_interaction=nullptr;
@@ -185,12 +186,14 @@ void define(const char* name,Fn handler){
 }
 bool defined(const char* name) {
     if (std::string_view(name)=="GameModule.GuidedWalkArrived") return fixture::module_puzzle_walk;
+    if (std::string_view(name)=="PuzzleGuide.YieldToAutowalk") return bool(fixture::yield_puzzle);
     return fixture::guide_can_replan && std::string_view(name)=="GameModule.GuidedWalkReturnedAfterBattle";
 }
 bool run(const char* name) {
     if (std::string_view(name)=="PuzzleGuide.WalkArrived") {++fixture::static_puzzle_arrivals;return true;}
     if (std::string_view(name)=="GameModule.GuidedWalkArrived") {++fixture::module_puzzle_arrivals;return true;}
     if (!defined(name)) return false;
+    if (std::string_view(name)=="PuzzleGuide.YieldToAutowalk") {fixture::yield_puzzle();return true;}
     ++fixture::guided_battle_returns;
     return true;
 }
@@ -415,6 +418,30 @@ template<class Expect> void check_door_continuation(Expect expect)
     expect(fixture::guided_battle_returns == 1 && fixture::requests == before_guide &&
         !walk::active(), "A timed guide rechecks its objective before borrowing field movement again");
     fixture::guide_can_replan = false;
+
+    fixture::map_id = 473;
+    fixture::cell = approach.cells.front();
+    field::baked_nav::MapGoal chest{473, approach.cells.back()};
+    chest.entity_id = 11;
+    const int before_chest = fixture::requests;
+    bool puzzle_released = false;
+    fixture::yield_puzzle = [&] { puzzle_released = fixture::requests == before_chest; };
+    walk::request(chest, TargetKind::Interact, L"Treasure Chest");
+    expect(puzzle_released && fixture::requests == before_chest + 1,
+           "requesting a selected destination retires dormant puzzle work before claiming the planner");
+    path.next_map_id = 0;
+    fixture::route_results.back()(path);
+    events::fire(events::Kind::BattleEntering);
+    events::fire(events::Kind::BattleStart);
+    events::fire(events::Kind::BattleEnd);
+    walk::input_updated();
+    expect(fixture::requests == before_chest + 2 && fixture::last_requested.map_id == chest.map_id &&
+           fixture::last_requested.entity_id == chest.entity_id && fixture::last_requested.cell == chest.cell,
+           "battle return requests the exact chest that replaced the puzzle guide");
+    fixture::route_results.back()(path);
+    expect(walk::d_InputAxis(nullptr, nullptr).x == 1, "the resumed chest route drives native movement");
+    walk::cancel();
+    fixture::yield_puzzle = {};
 }
 
 template<class Expect> void check_arrival_interaction(Expect expect)

@@ -775,14 +775,26 @@ closes it at `625268.500`. Pathfinder category speech resumes at
 `625044.218`. These are replay anchors. The flag alone does not establish
 which input gate remained closed.
 
-Audit all six games for their native field-menu dungeon escape spells or
-items. For each supported action, replay from spell selection through the
-actual map transition and first controllable field state. Use the normal
-pathfinder browse, directions, and Storyline bindings immediately on
-arrival, without cycling the menu. Check ordinary menu cancel and load
-transitions alongside the escape cases so field input resumes only when
-native movement is ready. Keep this in the navigation queue at the
-owner's requested non-priority level.
+On December 11, the installed FFV log recorded Teleport at `52277.687`,
+the seabed map becoming ready with `AbilityMenu` active at `52283.109`,
+and 33 destinations published at `52286.203`. The flag was still active
+at the next map transition at `52307.390`. Opening and closing the main
+menu cleared it, then Pathfinder accepted the next command at
+`52313.453`. The FFV job and ability tracker owns this flag. It was
+still closing the field input context after the new map was ready.
+
+The map transition cleanup now calls FFV's existing job and ability
+tracker reset when the player reaches the ready field on foot or in a
+vehicle. The shared cleanup still clears the common Magic menu state.
+`fade_ready_check` exercised that entry point for all six game IDs,
+including ordinary menu return and preserving battle-owned state.
+`transition_input_check` reproduced the blocked field context and
+verified browse, directions, and Storyline keyboard dispatch after it
+cleared, with both keyboard layouts. The native spell/item escape replay
+in each installed game remains in the audit for gameplay confirmation.
+The verified FFV payload was installed on December 11 with the combat
+Autowalk resumption fix. Its DLL SHA-256 was
+`f81dc9229a5f93c6a532d8b67d8f50ac8d5c41a25710e23c9bf7bec1bf17c27f`.
 
 ## Queued December 8 FFV cave submarine labels
 

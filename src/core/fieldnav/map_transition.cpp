@@ -144,6 +144,9 @@ void clear_menu_flags_for_map_transition()
     for (const char* key : kKeys)
         menu_state::reset(key);
 
+    // Teleport can leave FFV's spell list without its usual close callback.
+    // Retire the game's separate ability flags and their tracked controllers.
+    if (actions::defined("FF5JobAbility.ClearAllTrackers")) actions::run("FF5JobAbility.ClearAllTrackers");
     // ShopMenuTracker.ClearState() and PopupState.Clear() belong to the shop and popup areas.
     if (actions::defined("ShopMenuTracker.ClearState")) actions::run("ShopMenuTracker.ClearState");
     if (actions::defined("PopupState.Clear")) actions::run("PopupState.Clear");

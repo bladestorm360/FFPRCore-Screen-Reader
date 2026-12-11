@@ -121,6 +121,18 @@ int main(){
     fixture::map=185;start_or_repeat();fixture::scene=L"Title";
     fixture::handlers[events::Kind::SceneLoaded]();
     expect(!active(),"return to title retires the guide before another game load");
+    fixture::scene=L"Field";fixture::flags[46]=0;
+    start_or_repeat();auto pending_guide=fixture::route;
+    bool module_yielded=false;
+    fixture::module_active=true;
+    actions::define("GameModule.PuzzleGuidePolicyChanged",[&]{module_yielded=true;fixture::module_active=false;});
+    const auto before_yield=fixture::spoken.size();
+    const int guide_requests=fixture::requests;
+    actions::run("PuzzleGuide.YieldToAutowalk");pending_guide(info);
+    fixture::handlers[events::Kind::BattleEnd]();
+    expect(module_yielded&&!active()&&fixture::spoken.size()==before_yield&&fixture::requests==guide_requests,
+           "a destination walk quietly retires the static and module guides, including late route results");
+    fixture::commands.erase("GameModule.PuzzleGuidePolicyChanged");
     fixture::module_active=true;fixture::running_game=game::Id::FF3;on_move();
     expect(fixture::module_moves==1,"FFIII active guide receives movement dispatch");
     fixture::running_game=game::Id::FF6;on_move();expect(fixture::module_moves==1,"FFVI story guide receives no circuit movement dispatch");

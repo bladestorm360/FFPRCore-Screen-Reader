@@ -528,6 +528,30 @@ int FFPR_LIBRARY_OWNER_MAIN(){
        "the last native receipt ends movement and gives the turn-in instruction");
  vehicle={};
  check(!queries::is("GameModule.HasPuzzleGuide"),"leaving Boko removes lap guidance");
+
+ // Reproduce the Trench handoff with a real guide request still outstanding.
+ fixture::storage.map_id=473;fixture::user.area_id=46;
+ flags({});fixture::area.values[0]=1;native_scene(473);position={2,31,12};
+ actions::run("GameModule.PuzzleGuide");drain();
+ check(queries::is("GameModule.PuzzleGuideActive")&&publish&&!targets.empty()&&
+       targets.front().goal.map_id==473,"the Trench switch guide has an outstanding route");
+ auto late_switch_route=std::exchange(publish,{});
+ walk_active=walking_keeps_destination=true;
+ const auto before_chest_speech=spoken.size();
+ const int before_chest_route=routes;
+ actions::run("GameModule.PuzzleGuidePolicyChanged");
+ event(events::Kind::BattleEntering);
+ event(events::Kind::BattleEnd);
+ actions::run("GameModule.FieldStateChanged");pulse();drain();
+ if(late_switch_route){field::PathInfo path;path.success=true;path.step_count=1;path.guidance_index=0;late_switch_route(path);}
+ check(walk_active&&walking_keeps_destination&&!queries::is("GameModule.PuzzleGuideActive")&&
+       routes==before_chest_route&&spoken.size()==before_chest_speech,
+       "a retired Trench guide cannot restart or replace the chest walk on battle return");
+ ffpr::fieldnav::autowalk::cancel();
+ actions::run("GameModule.PuzzleGuide");drain();
+ check(queries::is("GameModule.PuzzleGuideActive")&&routes==before_chest_route+1,
+       "an explicit guide request can pick up from the live Trench switch state");
+ actions::run("GameModule.PuzzleGuidePolicyChanged");publish={};
  auto_walk=false;
  automatic_readout=true;full_readout=false;route_legs=3;
  check(fixture::wrong_owner==0,"no native read or speech on layout worker");

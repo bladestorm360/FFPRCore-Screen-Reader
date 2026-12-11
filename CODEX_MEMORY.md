@@ -167,10 +167,10 @@ interaction as Submarine under Vehicles. Ghido's Cave is confirmed.
 The undersea cave to Catoblepas has a matching interaction to verify.
 [Logged case and acceptance criteria](docs/re/STORYLINE_AUDIT_20261203.md#queued-december-8-ffv-cave-submarine-labels).
 
-**Queued December 10 pathfinder lock after dungeon Teleport.** FFV field
-navigation resumed after the owner opened and closed the menu. Verify
-the first controllable field state after native dungeon escapes across
-all six games. [Log anchors and replay criteria](docs/re/STORYLINE_AUDIT_20261203.md#queued-december-10-pathfinder-lock-after-dungeon-teleport).
+**December 11 pathfinder lock after dungeon Teleport.** The FFV ability
+tracker now clears its menu flag on arrival. The shared field-return
+and keyboard dispatch checks passed offline. Keep native spell/item
+escapes in the six-game gameplay audit. [Log anchors and verification](docs/re/STORYLINE_AUDIT_20261203.md#queued-december-10-pathfinder-lock-after-dungeon-teleport).
 
 **December 10 FFV Pirates' Hideout and Kuza.** The Black Chocobo can
 route via the observed parked airship to the upper cave entrance. The
@@ -1302,6 +1302,7 @@ The Sunken Tower uses local discovery during the visit when World map is
 selected. [Walse doorway and refresh measurements](docs/re/VEHICLE_ROUTING.md#world-map-refresh-cost-and-the-walse-doorway).
 The Great Sea Trench uses the same local discovery during the visit.
 [Trench dock and local inventory](docs/re/FF5_GREAT_SEA_TRENCH_20261105.md#december-11-dock-and-local-inventory).
+[Battle return after choosing a separate Autowalk destination](docs/re/AUTOWALK.md#december-11-selected-destination-replaces-the-puzzle-walk).
 
 **November 5 Castle Exdeath source, focused checks and documentation Closed.**
 The guide uses the actual stopped layout, safe retries, north reset, bridge
