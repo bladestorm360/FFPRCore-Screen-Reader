@@ -16,6 +16,8 @@ gameplay log showed Previous Entity stopping both Rift walks before the
 eastbound leg. Reviewing a sole event now preserves the active walk.
 Six offline walks from the desert start positions reached the scene
 trigger. The update is installed in FFV and awaits gameplay confirmation.
+The owner clarified that they stopped the walk to check it after seeing
+no progress. The native movement failure remains under investigation.
 [Route and installation evidence](docs/re/AUTOWALK.md#december-11-ffv-reviewing-the-selected-rift-event-during-autowalk).
 
 **December 11 FFV dungeon entry.** The saved World map filter now shows

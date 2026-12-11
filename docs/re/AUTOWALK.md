@@ -34,6 +34,26 @@ The installed DLL SHA-256 is
 Receipts are in `build_check/ff5-rift-review-20261211/`. Live gameplay
 confirmation is pending. The user's Autowalk toggle was off at install.
 
+The owner clarified that the stops were deliberate checks after a walk
+failed to advance. In the second attempt the settled cell read by the
+next browse request was the same as the route's starting cell, despite
+four movement callbacks. Those callbacks announce input processing and
+do not certify displacement. An earlier attempt also returned to the
+same cell after an encounter. The review change addresses cancellation
+only. The remaining failure is between route publication and arrival at
+the next route cell.
+
+The installed FFV assembly's ground callback computes the destination
+from the supplied axis. `FieldPlayer.MoveTo` at RVA `0xF01260` calls
+`FieldSpriteEntity.MoveTo` at `0xEC0880`, which delegates to
+`FieldEntity.MoveTo` at `0xEF7060`. The controller callback log alone
+cannot see the latter's accepted `DestPosition`, movement duration or
+settled tile. To reproduce this with targeted live evidence, correlate
+that native destination and the next settled cell with the planned edge
+on the existing FFV ground movement hooks. Scope the trace to map 525,
+actor 10 and the active walk. A new runtime trace requires the owner's
+explicit approval.
+
 ## December 11 FFV Rift greeting and route recovery
 
 The owner log records the walk from `(16,23)` to the desert greeting
