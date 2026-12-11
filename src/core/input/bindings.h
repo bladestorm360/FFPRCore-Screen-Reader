@@ -57,6 +57,9 @@ bool pad_held(const char* id);
 bool consumed(int physical_input);
 bool navigation_request_pressed();
 bool navigation_controller_input(int physical_input);
+void mark_entity_review(int index);
+bool entity_review_key(Key physical);
+bool entity_review_controller_input(int physical_input);
 void keyboard_allowed(bool allowed);
 // Editor is hosted inside the speech-only mod menu; capture suppresses router dispatch.
 void capture(int index);

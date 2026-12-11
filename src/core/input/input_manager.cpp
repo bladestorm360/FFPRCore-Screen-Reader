@@ -72,7 +72,7 @@ KeyEntry* entry(Key key)
 /// Shift > None, then KeyHelp > BestiaryDetail > Status > Battle > Field > Global. Keeps the
 /// list sorted on every insert so game modules can add keys after the core's.
 void register_binding(Key key, Mod mod, Context ctx, std::function<void()> fn, const char* description,
-                      int navigation_keymap = -1, bool event_guide = false)
+                      int navigation_keymap = -1, bool event_guide = false, bool entity_review = false)
 {
     KeyEntry* e = entry(key);
     if (!e) {
@@ -92,6 +92,7 @@ void register_binding(Key key, Mod mod, Context ctx, std::function<void()> fn, c
     const int index=bindings::add(id.c_str(),description?description:"",false,int(ctx),int(key),int(mod),navigation_keymap);
     Binding b{key, mod, index, ctx, std::move(fn), description ? description : "", navigation_keymap,event_guide};
     if(event_guide)bindings::mark_event_guide(index);
+    if(entity_review)bindings::mark_entity_review(index);
     auto before = [](const Binding& x, const Binding& y) {
         if (x.mod != y.mod) return static_cast<int>(x.mod) > static_cast<int>(y.mod);
         return static_cast<int>(x.ctx) > static_cast<int>(y.ctx);
@@ -110,7 +111,9 @@ void register_binding(Key key, Mod mod, Context ctx, std::function<void()> fn, c
 void reg(Key key, Mod mod, Context ctx, const char* action, const char* description, int navigation_keymap = -1, bool event_guide = false)
 {
     std::string name = action;
-    register_binding(key, mod, ctx, [name] { actions::run(name.c_str()); }, description, navigation_keymap,event_guide);
+    const bool entity_review = ctx == Context::Field &&
+        (name == "Mod.CyclePrevious" || name == "Mod.CycleNext" || name == "Mod.AnnounceEntityOnly");
+    register_binding(key, mod, ctx, [name] { actions::run(name.c_str()); }, description, navigation_keymap,event_guide,entity_review);
 }
 
 /// RegisterFieldOnly: off the field (menu, battle, title) the active context is never Field, so

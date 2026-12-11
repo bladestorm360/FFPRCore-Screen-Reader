@@ -159,6 +159,13 @@ int main() {
     };
     using K = input::Key; using M = input::Mod;
     using C = input::Context;
+    const auto review_key = [](K key, M modifier) {
+        const int previous_key = fixture::single_key, previous_modifier = fixture::modifier;
+        fixture::single_key = int(key); fixture::modifier = int(modifier);
+        const bool review = input::bindings::entity_review_key(key);
+        fixture::single_key = previous_key; fixture::modifier = previous_modifier;
+        return review;
+    };
     fixture::menu_active=true;
     expect(!fixture::execute(K::L,M::None,input::determine_context(false)) &&
            !fixture::execute(K::P,M::None,input::determine_context(false)),
@@ -198,8 +205,11 @@ int main() {
         binding(K::K, M::None, layout ? nullptr : "Mod.AnnounceEntityOnly");
         binding(K::K, M::Shift, layout ? nullptr : "Mod.ResetToAllCategory");
         binding(K::J, M::None, layout ? nullptr : "Mod.CyclePrevious");
+        expect(review_key(K::J,M::None)==(layout==0),"Previous Entity exempts the effective Letters key only");
         binding(K::L, M::Shift, layout ? nullptr : "Mod.CycleNextCategory");
+        expect(!review_key(K::L,M::Shift),"category changes retain the normal stop policy");
         binding(K::LeftBracket, M::None, layout ? "Mod.CyclePrevious" : nullptr);
+        expect(review_key(K::LeftBracket,M::None)==(layout==1),"Previous Entity exempts the effective Brackets key only");
         binding(K::RightBracket, M::Shift, layout ? "Mod.CycleNextCategory" : nullptr);
         binding(K::Backslash, M::None, layout ? "Mod.NavigateToEntity" : nullptr);
         binding(K::Backslash, M::Shift, layout ? "Mod.TogglePathfindingFilter" : nullptr);

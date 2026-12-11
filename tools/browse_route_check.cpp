@@ -530,7 +530,7 @@ template<class Expect> void check_ff5_rift_desert_walk(Expect expect)
         const auto old=baked_route::find(previous);
         expect(old.found && old.cells.size()>1 && old.cells[1]==previous_turn,
                "the prior shortest route repeats the old south turn from the post-battle tile");
-        for (const Cell start : {Cell{1,11,15},Cell{1,16,19},stuck,Cell{1,24,24},Cell{1,28,16}}) {
+        for (const Cell start : {Cell{1,11,15},Cell{1,16,19},stuck,Cell{1,24,24},Cell{1,28,16},Cell{1,28,19}}) {
             RouteSnapshot request(map_state::Resolver(flags,records));
             request.map_id=525;request.submap=room;request.layer=start.layer;request.locale=L"en";
             request.position=world_of_cell(*room,start);

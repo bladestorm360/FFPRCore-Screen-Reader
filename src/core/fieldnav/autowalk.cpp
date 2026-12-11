@@ -1077,20 +1077,25 @@ void input_updated()
         cancel(); return;
     }
     using K = input::Key;
-    const bool request_key=input::bindings::navigation_request_pressed();
+    namespace b=input::bindings;
+    const bool request_key=b::navigation_request_pressed();
+    const bool review_allowed=input::field_active() && input::interception_enabled();
     bool manual_key=false;
     if(!request_key)for(int i=0;i<int(K::Count);++i)
-        if((i<int(K::LeftShift)||i>int(K::RightWindows)) && input::key_pressed(K(i))) {manual_key=true;break;}
-    namespace b=input::bindings;
-    auto stick_manual=[](float x,float y,int base) {
-        return (y<-.5f&&!b::navigation_controller_input(base)) || (y>.5f&&!b::navigation_controller_input(base+1))
-            || (x<-.5f&&!b::navigation_controller_input(base+2)) || (x>.5f&&!b::navigation_controller_input(base+3));
+        if((i<int(K::LeftShift)||i>int(K::RightWindows)) && input::key_pressed(K(i)) &&
+            !(review_allowed && b::entity_review_key(K(i)))) {manual_key=true;break;}
+    const auto pad_owned = [review_allowed](int physical) {
+        return b::navigation_controller_input(physical) || (review_allowed && b::entity_review_controller_input(physical));
+    };
+    const auto stick_manual = [&pad_owned](float x,float y,int base) {
+        return (y>.5f&&!pad_owned(base)) || (y<-.5f&&!pad_owned(base+1))
+            || (x<-.5f&&!pad_owned(base+2)) || (x>.5f&&!pad_owned(base+3));
     };
     bool manual_pad=stick_manual(input::left_stick_x(),input::left_stick_y(),b::kLeftUp)
         || stick_manual(input::right_stick_x(),input::right_stick_y(),b::kRightUp)
-        || (input::left_trigger()>.5f&&!b::navigation_controller_input(b::kLeftTrigger))
-        || (input::right_trigger()>.5f&&!b::navigation_controller_input(b::kRightTrigger));
-    for(int i=0;i<input::kButtonCount;++i)manual_pad|=input::button_pressed(i)&&!b::navigation_controller_input(i);
+        || (input::left_trigger()>.5f&&!pad_owned(b::kLeftTrigger))
+        || (input::right_trigger()>.5f&&!pad_owned(b::kRightTrigger));
+    for(int i=0;i<input::kButtonCount;++i)manual_pad|=input::button_pressed(i)&&!pad_owned(i);
     if (manual_key || (manual_pad && !request_key)) { cancel(true); return; }
     if (g_vehicle_action != VehicleAction::None && frame::now() >= g_vehicle_deadline) {
         fail_vehicle_handoff();

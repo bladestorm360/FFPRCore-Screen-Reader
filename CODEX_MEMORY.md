@@ -11,10 +11,12 @@ and continues with FFIII.
 
 **December 11 FFV Rift greeting.** Autowalk retains the selected event
 and replans from the settled tile after a missed turn. On the desert
-approach, its next step uses the exact native tile center. Five offline
-walks, including the last reported stall, reached the scene trigger.
-The update is installed in FFV and awaits gameplay confirmation.
-[Route and installation evidence](docs/re/AUTOWALK.md#december-11-ffv-rift-greeting-and-route-recovery).
+approach, its next step uses the exact native tile center. The next
+gameplay log showed Previous Entity stopping both Rift walks before the
+eastbound leg. Reviewing a sole event now preserves the active walk.
+Six offline walks from the desert start positions reached the scene
+trigger. The update is installed in FFV and awaits gameplay confirmation.
+[Route and installation evidence](docs/re/AUTOWALK.md#december-11-ffv-reviewing-the-selected-rift-event-during-autowalk).
 
 **December 11 FFV dungeon entry.** The saved World map filter now shows
 local destinations whenever FFV enters a town, dungeon, or submarine

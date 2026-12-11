@@ -34,6 +34,8 @@ void* dispatched_candidate=nullptr;
 bool confirm_starts_event=false;
 uint64_t tick=10; double seconds=1;
 bool ready=true, focus=true, menu=false, manual=false, edge_open=true;
+bool review_key=false;
+float review_stick=0.f;
 int cancel_key=0;
 bool automatic_readout=false, transition_blocked=false, pose_ready=true;
 int pose_reads=0, obstacle_queries=0;
@@ -270,8 +272,8 @@ namespace modtext {std::wstring T(std::wstring_view s){return std::wstring(s);}s
 namespace ffpr {void say(std::wstring_view value,bool){fixture::spoken.emplace_back(value);} }
 namespace sound {void play_wall_bump(){} void play_footstep(){}}
 namespace input {
-bool game_window_focused(){return fixture::focus;}bool suppress_game_input(){return false;}bool field_active(){return true;}bool any_key_pressed(){return fixture::manual;}bool key_pressed(Key k){return fixture::manual && k==Key::W;}bool key_in_use(Key){return false;}
-bool shift_held(){return false;}bool ctrl_held(){return false;}bool alt_held(){return false;}float left_trigger(){return 0;}float right_trigger(){return 0;}float left_stick_x(){return 0;}float left_stick_y(){return 0;}float right_stick_x(){return 0;}float right_stick_y(){return 0;}
+bool game_window_focused(){return fixture::focus;}bool suppress_game_input(){return false;}bool field_active(){return true;}bool any_key_pressed(){return fixture::manual;}bool key_pressed(Key k){return (fixture::manual && k==Key::W) || (fixture::review_key && k==Key::LeftBracket);}bool key_in_use(Key){return false;}
+bool shift_held(){return false;}bool ctrl_held(){return false;}bool alt_held(){return false;}float left_trigger(){return 0;}float right_trigger(){return 0;}float left_stick_x(){return 0;}float left_stick_y(){return 0;}float right_stick_x(){return 0;}float right_stick_y(){return fixture::review_stick;}
 bool button_pressed(int){return false;}bool button_held(int){return false;}bool button_released(int){return false;}bool gamepad_available(){return false;}
 namespace router {bool is_button_consumed(int){return false;}bool is_stick_pulse_down(int){return false;}bool is_stick_pulse_up(int){return false;}}
 namespace gamepad {bool lstick_up_pressed(){return false;}bool lstick_down_pressed(){return false;}bool lstick_left_pressed(){return false;}bool lstick_right_pressed(){return false;}bool lstick_up_held(){return false;}bool lstick_down_held(){return false;}bool lstick_left_held(){return false;}bool lstick_right_held(){return false;}}
@@ -283,6 +285,8 @@ bool battle_party_keyboard_in_use(){return false;}
 bool consumed(int){return false;}
 bool navigation_request_pressed(){return fixture::request_pressed;}
 bool navigation_controller_input(int){return false;}
+bool entity_review_key(Key key){return key==Key::LeftBracket;}
+bool entity_review_controller_input(int physical){return physical==kRightUp;}
 bool keyboard_in_use(Context c){
     for(Key k:{Key::UpArrow,Key::DownArrow,Key::LeftArrow,Key::RightArrow,Key::I})if(key_in_use(k))return true;
     if(c==Context::Results)for(Key k:{Key::W,Key::A,Key::S,Key::D,Key::F7,Key::F8,Key::F5})if(key_in_use(k))return true;
@@ -1505,7 +1509,28 @@ int main(){
     fixture::ready=true;
     expect(arrival && !arrival() && fixture::requests==recoveries+2 && fixture::last_requested.entity_id==10,
            "the native alternate map arrival replans for the original event");
-    a::cancel();fixture::map_id=1;fixture::position={};
+    a::cancel();
+
+    // The latest log shows a review press during the north approach and
+    // another after restarting at the turn. Drive both through input_updated.
+    fixture::map_id=525;
+    field::PathInfo north_turn=adjusted;
+    north_turn.walk_phases.front().cells={{1,28,19},{1,28,18},{1,28,17},{1,28,16},{1,28,15},
+                                          {1,28,14},{1,28,13},{1,29,13},{1,30,13}};
+    const auto at = [](a::Cell cell) { fixture::cell=cell;fixture::position={16.f*cell.x,-16.f*cell.y,0};fixture::step(); };
+    at({1,28,19});a::start(north_turn,&greeting,field::TargetKind::Infer);
+    expect(a::d_InputAxis(nullptr,nullptr).y==1.f,"the logged start offers its first north move");
+    at({1,28,18});fixture::review_key=true;a::input_updated();
+    expect(a::active() && a::d_InputAxis(nullptr,nullptr).y==1.f,"Previous Entity leaves the north leg driving");
+    fixture::review_key=false;at({1,28,16});
+    fixture::review_stick=1.f;a::input_updated();
+    expect(a::active() && a::d_InputAxis(nullptr,nullptr).y==1.f,"controller review also preserves the rejoined leg");
+    fixture::review_stick=0.f;at({1,28,13});
+    fixture::review_key=true;a::input_updated();
+    expect(a::active() && a::d_InputAxis(nullptr,nullptr).x==1.f,"review at the next corner still lets the walker turn east");
+    fixture::manual=true;a::input_updated();
+    expect(!a::active(),"a real movement key still takes priority over a simultaneous review");
+    fixture::manual=fixture::review_key=false;fixture::map_id=1;fixture::position={};
  }
  // Actual input producer must retain fractional values, wait for native
  // displacement and honor the same collision/focus ownership on this room.

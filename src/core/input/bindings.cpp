@@ -27,6 +27,7 @@ int party_bindings[5]{-1,-1,-1,-1,-1};
 bool event_guide=false;
 bool owned_guide_repeat=false,owned_guide_stop=false;
 int guide_bindings[2]{-1,-1},guide_owned[2]{-1,-1};
+std::vector<int>& entity_review_bindings() { static auto* indices = new std::vector<int>; return *indices; }
 std::string setting(const Entry& e, const char* suffix) { return "Binding." + e.id + suffix; }
 int mods() { return (shift_held()?1:0) | (ctrl_held()?2:0) | (alt_held()?4:0); }
 int modifier_bit(int primary) {
@@ -280,6 +281,22 @@ bool navigation_controller_input(int physical) {
     const int index=find("pad.field.route");if(index<0)return false;
     const auto& e=catalog()[index];
     return e.primary>=0 && ((physical==e.primary && down(e,false)) || (physical==e.modifier && current[physical]));
+}
+void mark_entity_review(int index) {
+    auto& indices = entity_review_bindings();
+    if (std::find(indices.begin(), indices.end(), index) == indices.end()) indices.push_back(index);
+}
+bool entity_review_key(Key physical) {
+    return std::any_of(entity_review_bindings().begin(), entity_review_bindings().end(), [physical](int index) {
+        const auto& e = catalog()[index];
+        return !e.controller && e.primary == int(physical) && down(e, true);
+    });
+}
+bool entity_review_controller_input(int physical) {
+    return std::any_of(entity_review_bindings().begin(), entity_review_bindings().end(), [physical](int index) {
+        const auto& e = catalog()[index];
+        return e.controller && (physical == e.primary || physical == e.modifier) && down(e, false);
+    });
 }
 void keyboard_allowed(bool allowed) {allow_keyboard=allowed;refresh_party_ownership();refresh_remapped_ownership();}
 void capture(int i) {

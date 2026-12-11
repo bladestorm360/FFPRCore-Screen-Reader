@@ -578,6 +578,7 @@ void cycle(bool next)
     baked_nav::cancel_browse_route();
     if (!ffpr::fieldnav::autowalk::active()) baked_nav::cancel_requests();
     if (g_current_category == Category::Storyline) {
+        ffpr::fieldnav::autowalk::cancel(true);
         ++g_category_generation;
         baked_nav::clear_pending();
         speak(storyline_label(storyline_stage(true)));
@@ -588,8 +589,12 @@ void cycle(bool next)
     scanner::when_filter_ready([next, generation, requested_at] {
         if (generation != g_category_generation) return;
         if (!ensure_field_context()) return;
+        const auto previous = scanner::current_entity();
         if (next) scanner::next_entity(); else scanner::previous_entity();
-        baked_nav::clear_pending();
+        // A one-row list wraps back to the same entity. Preserve the walk
+        // and its transition history when that command only reviews it.
+        if (scanner::current_entity() != previous) ffpr::fieldnav::autowalk::cancel(true);
+        if (!ffpr::fieldnav::autowalk::active()) baked_nav::clear_pending();
         const speech::Timing timing{speech::Feature::EntityBrowse, requested_at, scanner::captured_at()};
         if (scanner::no_reachable_entities()) { ffpr::say(T(L"No reachable entities"), true, timing); return; }
         mark_entity(); announce_entity_only(timing);

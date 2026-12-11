@@ -1,5 +1,39 @@
 # Shared autowalk and simultaneous navigation, 2026-10-11
 
+## December 11 FFV reviewing the selected Rift event during Autowalk
+
+The next gameplay log shows successful plans from `(28,19)` and
+`(28,16)` to the same desert scene. Autowalk began at `65991.953` and
+`65993.875`. Both attempts stopped less than half a second later, in the
+same update as Previous Entity at `65992.421` and `65994.328`. The first
+walk moved three tiles north. After the second stop, the scanner still
+reported `(28,16)` and the same event, the only row in Events.
+
+Autowalk used to classify the physical browse key as manual input before
+the browse handler ran. The handler then wrapped to the same event and
+cleared the saved route. Effective Previous Entity, Next Entity and
+Announce Entity bindings now reach their readout handlers while Autowalk
+is active. A cycle back to the same entity preserves the walk and its
+transition history. Choosing a different entity stops the old walk.
+Real movement and the directions/stop command still take priority.
+
+The regression spans [effective input registration](../../tools/transition_input_check.cpp),
+[the Autowalk owner at the logged approach and turn](../../tools/autowalk_native_check.cpp),
+and [selection and speech](../../tools/navigation_speech_check.cpp).
+The [Rift route replay](../../tools/browse_route_check.cpp) includes both
+start positions from the latest log and follows the actual path to the
+scene trigger.
+
+The focused build passed all four checks. The smoke host resolved all 47
+exports. Defender reported no detections in the exact 22-file payload.
+Windows denied the exclusion query, and no local signing certificate
+was available. FFV was updated at 08:57 Pacific. Every installed payload
+hash, 27 protected file states, and seven saves passed verification.
+The installed DLL SHA-256 is
+`cfbaba2f1ed4792a5f3a199b22182d39616938e9b6fd1ba5c51228e559066334`.
+Receipts are in `build_check/ff5-rift-review-20261211/`. Live gameplay
+confirmation is pending. The user's Autowalk toggle was off at install.
+
 ## December 11 FFV Rift greeting and route recovery
 
 The owner log records the walk from `(16,23)` to the desert greeting
@@ -705,7 +739,8 @@ review and offline verification without delegation, under the shared model polic
   A moved selected NPC stops the original walk instead of reporting a stale arrival.
 - `Mod.NavigateToEntity` owns entity request policy for Backslash/P and controller LT.
   `WaypointHandler.PathfindToCurrentWaypoint` uses the same walker for Slash/controller LT.
-  An active request stops the walk. Target cycling and other manual input cancel it.
+  An active request stops the walk. A changed selection or manual movement stops
+  the active walk. Reviewing the selected entity preserves it.
 - Settings in F8 → Navigation audio: `Autowalk`, `SpeakAutowalkPath`, `BeaconWithDirections`, all
   default false. The existing `AudioBeacons` setting still controls beacon playback.
   Enabling combined mode also enables Beacon Navigation; the user may explicitly switch

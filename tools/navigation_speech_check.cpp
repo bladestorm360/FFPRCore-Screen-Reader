@@ -19,6 +19,7 @@ std::function<void(field::baked_nav::BrowseRoute)> browse;
 bool delay_browse = false;
 field::baked_nav::BrowseRoute browse_path;
 field::EntityPtr entity = std::make_shared<field::Entity>();
+field::EntityPtr next_selection;
 field::Category category = field::Category::All;
 int next = 0, previous = 0, cancelled = 0;
 bool selectable = true, transition = false, field_ready = true, battle = false;
@@ -27,6 +28,8 @@ field::baked::Submap world{};
 field::VehicleState vehicle;
 bool soundscape=true,beacons=false,combined=false;int beacon_requests=0;
 bool autowalk=false;
+bool walk_active=false;
+int walk_stops=0;
 int puzzle_requests=0, walk_requests=0;
 field::baked_route::Cell player_cell{1,0,0};
 int scans = 0, cache_reads = 0;
@@ -105,7 +108,7 @@ namespace settings { bool get_bool(const char* key, bool def) {
 }
 int get_int(const char*, int fallback) { return fallback; }
 }
-namespace ffpr::fieldnav::autowalk { bool active() { return false; } bool stop_requested() { return false; } void cancel(bool) {} void request(field::baked_nav::MapGoal, field::TargetKind, std::wstring, bool) { ++fixture::walk_requests; } }
+namespace ffpr::fieldnav::autowalk { bool active() { return fixture::walk_active; } bool stop_requested() { return false; } void cancel(bool) { if (fixture::walk_active) ++fixture::walk_stops; fixture::walk_active=false; } void request(field::baked_nav::MapGoal, field::TargetKind, std::wstring, bool) { ++fixture::walk_requests; } }
 namespace ffpr::fieldnav::audio_loops { void restart_beacon() { ++fixture::beacon_requests; } }
 namespace ffpr::system {
 bool is_field_navigation_ready() { return fixture::field_ready && !fixture::battle; }
@@ -167,7 +170,7 @@ void when_filter_ready(std::function<void()> ready, bool) {
 void scan_entities() { ++fixture::scans; } void force_rescan() { ++fixture::scans; } void invalidate_map() {++fixture::view_invalidations;} void schedule_scan() {} void cancel_scan() {} void cancel_navigation_work() {++fixture::scan_cancels;}
 void reapply_filter() {} void set_filter_to_layer(bool) {}
 void refresh_state() {++fixture::refreshes;}
-void next_entity() { ++fixture::next; } void previous_entity() { ++fixture::previous; }
+void next_entity() { ++fixture::next; if (fixture::next_selection) fixture::entity=fixture::next_selection; } void previous_entity() { ++fixture::previous; }
 bool no_reachable_entities() { return false; } bool select_first_reachable() { return fixture::selectable; }
 void set_category(Category c) { fixture::category = c; } Category category() { return fixture::category; }
 EntityPtr current_entity() { return fixture::entity; } int current_index() { return fixture::index; } int count() { return fixture::total; }
@@ -252,6 +255,19 @@ int main() {
     expect(!fixture::route,"new category retires directions still waiting for nearest-exit readiness");
     field::g_current_category = fixture::category = field::Category::Events;
     fixture::output.clear(); fixture::route = {};
+    {
+        const auto original = fixture::entity;
+        fixture::walk_active = fixture::has_pending = true;
+        field::cycle(false);fixture::finish();
+        expect(fixture::walk_active && fixture::has_pending && fixture::walk_stops == 0 && !fixture::output.empty(),
+               "review wrapping to the same event speaks it and preserves active movement and route history");
+        fixture::next_selection = std::make_shared<field::Entity>(*original);
+        fixture::next_selection->entity_id = 10;
+        field::cycle(true);fixture::finish();
+        expect(!fixture::walk_active && !fixture::has_pending && fixture::walk_stops == 1,
+               "selecting a different event still stops the old walk");
+        fixture::next_selection.reset();fixture::entity=original;fixture::output.clear();
+    }
     field::announce_current_entity(); fixture::transition = true; fixture::finish(); fixture::transition = false;
     expect(!fixture::route && fixture::output.empty(), "directions waiting for entities cannot start a route during a fade");
     field::announce_current_entity(); fixture::finish();

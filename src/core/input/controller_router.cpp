@@ -343,8 +343,8 @@ int install()
     bindings::add("pad.field.waypoint.next","Next waypoint",true,-11,kDpadDown,-1);
     bindings::add("pad.field.waypoint.category.previous","Previous waypoint category",true,-11,kDpadLeft,-1);
     bindings::add("pad.field.waypoint.category.next","Next waypoint category",true,-11,kDpadRight,-1);
-    bindings::add("pad.field.entity.previous","Previous object",true,-11,bindings::kRightUp,-1);
-    bindings::add("pad.field.entity.next","Next object",true,-11,bindings::kRightDown,-1);
+    bindings::mark_entity_review(bindings::add("pad.field.entity.previous","Previous object",true,-11,bindings::kRightUp,-1));
+    bindings::mark_entity_review(bindings::add("pad.field.entity.next","Next object",true,-11,bindings::kRightDown,-1));
     bindings::add("pad.field.entity.category.previous","Previous object category",true,-11,bindings::kRightLeft,-1);
     bindings::add("pad.field.entity.category.next","Next object category",true,-11,bindings::kRightRight,-1);
     bindings::add("pad.field.route","Navigate to selected destination",true,-11,bindings::kLeftTrigger,-1);
