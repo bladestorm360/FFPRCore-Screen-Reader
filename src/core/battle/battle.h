@@ -23,6 +23,10 @@ void* current_actor();
 bool in_battle();
 /// True after battle-opening presentation completes and until native return.
 bool battle_presentation_ready();
+namespace enemy_status {
+/// Claim the cue from a newly attached native function with reviewed visible art.
+void announce_confirmed_application(void* unit, void* function, void* condition);
+}
 /// Reads the currently targeted enemy's visible appearance when it has localized text.
 bool read_focused_enemy_appearance();
 /// Reads the visible outfit of the party member choosing or executing a command.

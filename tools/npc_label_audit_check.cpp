@@ -73,6 +73,13 @@ int main(int argc, char** argv)
             std::tuple{417, 124, L"sc_e_0298:マシンヘッドDとの戦闘(4F)", L"Mecha Head"},
             std::tuple{417, 125, L"sc_e_0298:マシンヘッドEとの戦闘(4F)", L"Mecha Head"},
             std::tuple{417, 126, L"sc_e_0298:マシンヘッドFとの戦闘(4F)", L"Mecha Head"},
+            std::tuple{560, 37, L"sc_e_0346:アポカリョープスと戦闘", L"Horned Knight"},
+            std::tuple{560, 8, L"sc_e_0347:アルテロイテと戦闘", L"Old Man"},
+            std::tuple{560, 6, L"sc_e_0347:アルテロイテと戦闘1", L"Old Man"},
+            std::tuple{560, 7, L"sc_e_0347:アルテロイテと戦闘2", L"Old Man"},
+            std::tuple{560, 3, L"sc_e_0347:アルテロイテと戦闘3", L"Old Man"},
+            std::tuple{560, 4, L"sc_e_0347:アルテロイテと戦闘4", L"Old Man"},
+            std::tuple{560, 5, L"sc_e_0347:アルテロイテと戦闘5", L"Old Man"},
         };
         const std::array world_variants{
             std::tuple{30, 136, L"男性（青髪）第三世界", L"男性（青髪）"},

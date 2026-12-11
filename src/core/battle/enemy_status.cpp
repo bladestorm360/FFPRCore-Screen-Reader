@@ -436,4 +436,24 @@ int install() {
 }
 core::Install s_install{"Battle.EnemyStatus",&install,117};
 }
+
+void announce_confirmed_application(void* unit, void* function, void* condition)
+{
+    if (!condition || !function || !ready()) return;
+    auto* binding = bind_enemy(unit);
+    if (!binding || binding->enemy.empty()) return;
+    const int type = condition_type(condition);
+    auto* visual = visual_for(*binding, type);
+    if (!visual) return;
+    auto name = strip_icon(condition_name(condition));
+    if (name.empty()) name = condition_labels::fallback(type);
+    if (name.empty()) return;
+    // This application owns the cue. Invalidate any renderer work parked
+    // during native Add, and pin the attached function for later effect loads.
+    visual->revision = ++visual_revision;
+    visual->function = function;
+    visual->queued = false;
+    visual->announced = true;
+    say(binding->enemy + L": " + name, false);
+}
 }

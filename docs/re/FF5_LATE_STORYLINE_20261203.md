@@ -223,9 +223,20 @@ the Pathfinder and interaction cue. It still browses as an Interactive
 Object. The production replay reaches Ground (52,42), facing the roots,
 and continues through the native encounter trigger after the scene.
 The live and copied labels passed the entity scanner check. The localized
-label is present in all twelve languages. The smoke test and 22-file
-Defender scan passed. The guarded installation is pending FFV's exit.
+label is present in all twelve languages. The update is installed in FFV
+with the December 11 enemy status and Dungeon label fixes.
 [Queued scene descriptions](VISUAL_DESCRIPTIONS_20261119.md#queued-december-11-ffv-rift-forest-tree-roots)
+
+#### December 11 Rift Dungeon NPC labels
+
+The owner log at 81252–81256 on map 551 shows seven numbered Scene trigger
+entries under NPCs on map 560 (`Map_30591_7`). The native contacts are
+drawn sprites, not scenery markers. NPC 37 uses the horned knight sprite
+`mo_ff5_n005_c00`. NPCs 3–8 share the old man's sprite `mo_ff5_n104_c02`.
+The exact actor entries localize Horned Knight and Old Man in all twelve
+locales and keep their original NPC interactions and story conditions.
+The native cutscene events and other Dungeon NPCs keep their own identities.
+The live and projected translation lookups passed offline for all seven.
 
 ## December 10 Catapult rescue
 

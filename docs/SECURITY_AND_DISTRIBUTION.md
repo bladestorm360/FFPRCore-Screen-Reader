@@ -2059,3 +2059,18 @@ Installed DLL SHA256
 Prior installed DLL SHA256
 `c34cbe815b1efc40168c0bbc7d5945216244f84ddf0552a81960c06eba81112e`.
 Receipts are in `build_check/ff5-rift-chest-20261211/rift-chest-install`.
+
+## December 11 confirmed enemy status and Rift labels
+
+The focused battle, native cues, NPC naming and scanner checks passed.
+The build verified 79 embedded resources and the smoke host resolved all
+47 exports. Defender definitions `1.465.48.0` reported no threats across
+the 22 exact payload files. The exclusion query was unavailable and
+there was no signing certificate. Both installed payloads matched the
+scan. Each installation preserved its 27 protected file states, plus
+seven saves in FFV and eight saves in FFVI.
+
+Installed DLL SHA256
+`3e9e0a2e6065226b44f04b4fd23ee265668f583cedba74bb296d5cd6a261ef8d`.
+The previous installs and verified receipts are recorded in
+`build_check/visible-enemy-status-20261211`.

@@ -41,6 +41,7 @@
 #include "../core.h"
 #include "../displayed_ui.h"
 #include "../dedup.h"
+#include "../json.h"
 #include "../frame.h"
 #include "../game.h"
 #include "../hooks.h"
@@ -498,13 +499,58 @@ void condition_added(void* unit, int id)
     if (!name.empty()) ffpr::say(unit_name(unit) + L": " + name, false);
 }
 
+struct ActiveEnemyCondition {
+    bool readable = false;
+    void* function = nullptr;
+};
+
+ActiveEnemyCondition active_enemy_condition(void* unit, int type, int id = 0)
+{
+    auto* list = info_functions(unit_info(unit));
+    const int count = unity::list_count(list);
+    if (count < 0 || count > 64) return {};
+    for (int index = 0; index < count; ++index) {
+        auto* function = unity::list_at(list, index);
+        auto* condition = function_condition(function);
+        if (condition && condition_type(condition) == type && (!id || condition_id(condition) == id))
+            return {true, function};
+    }
+    return {true, nullptr};
+}
+
+int visible_enemy_add_before(void* unit, int id)
+{
+    if (g_battle_end_cleanup || !frame::on_main_thread() || !battle_presentation_ready() ||
+        !ui::prefs::enemy_status_announcements_enabled() || !unit || !kBattleEnemyData.is(unit)) return 0;
+    const auto* approved = data::game_json("conditionvisuals").get(L"@confirmed_add");
+    const auto* entry = approved ? approved->get(std::to_wstring(id)) : nullptr;
+    if (!entry || entry->n <= 0) return 0;
+    const int type = static_cast<int>(entry->n);
+    const auto before = active_enemy_condition(unit, type);
+    return before.readable && !before.function ? type : 0;
+}
+
+void visible_enemy_add_after(void* unit, int id, int type)
+{
+    if (!type || g_battle_end_cleanup || !battle_presentation_ready()) return;
+    // Add links the active function before its return. A master lookup alone
+    // cannot distinguish a refused application from a successful one.
+    const auto after = active_enemy_condition(unit, type, id);
+    if (after.function)
+        enemy_status::announce_confirmed_application(unit, after.function, function_condition(after.function));
+}
+
 using Add_t = void (*)(void* self, void* unit, int32_t id, const void* mi);
 Add_t o_Add;
 void d_Add(void* self, void* unit, int32_t id, const void* mi)
 {
     stat_feedback::AddScope applied(unit);
+    const int visible_type = hooks::guarded_r("Battle.EnemyStatusBefore", 0, [&] { return visible_enemy_add_before(unit, id); });
     o_Add(self, unit, id, mi);
-    hooks::guarded("BattleConditionController.Add", [&] { condition_added(unit, id); });
+    hooks::guarded("BattleConditionController.Add", [&] {
+        condition_added(unit, id);
+        visible_enemy_add_after(unit, id, visible_type);
+    });
 }
 
 using AddFF5_t = void (*)(void* self, void* unit, int32_t id, bool is_call_back, const void* mi);
@@ -512,8 +558,12 @@ AddFF5_t o_AddFF5;
 void d_AddFF5(void* self, void* unit, int32_t id, bool is_call_back, const void* mi)
 {
     stat_feedback::AddScope applied(unit);
+    const int visible_type = hooks::guarded_r("Battle.EnemyStatusBefore", 0, [&] { return visible_enemy_add_before(unit, id); });
     o_AddFF5(self, unit, id, is_call_back, mi);
-    hooks::guarded("BattleConditionController.Add", [&] { condition_added(unit, id); });
+    hooks::guarded("BattleConditionController.Add", [&] {
+        condition_added(unit, id);
+        visible_enemy_add_after(unit, id, visible_type);
+    });
 }
 
 // --- BattleEndRecoveryCondition (prefix, FF1 also postfix) ---------------------------------------

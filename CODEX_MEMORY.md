@@ -9,8 +9,15 @@ are installed in FFV and FFVI. The offline Storyline replay verified
 [FFII through the ending](docs/re/STORYLINE_AUDIT_20261203.md#final-fantasy-ii-palamecia-and-the-ending)
 and continues with FFIII.
 
+**December 11 enemy status and Rift Dungeon.** Confirmed native applications
+announce Stop, Sleep and other visually verified enemy statuses across the
+six games. The seven visible Dungeon NPCs use spoiler-free sprite labels.
+Offline verification passed and FFV and FFVI are updated.
+[Status evidence](docs/re/ENEMY_STATUS.md#december-11-confirmed-applications-of-visible-statuses)
+and [Dungeon labels](docs/re/FF5_LATE_STORYLINE_20261203.md#december-11-rift-dungeon-npc-labels).
+
 **December 11 FFV Rift Forest.** The manual contact at the roots is named
-Tree Roots in the pathfinder and approach cue. Review the roots, passage,
+Tree Roots in the installed FFV pathfinder and approach cue. Review the roots, passage,
 and party animations from Confirm to field control when the
 [queued description work](docs/re/VISUAL_DESCRIPTIONS_20261119.md#queued-december-11-ffv-rift-forest-tree-roots)
 resumes after the six-game Storyline audit.

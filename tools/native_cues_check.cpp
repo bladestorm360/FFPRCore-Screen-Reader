@@ -256,6 +256,29 @@ int main(){
             effects.clear();play(controller,again,reflect_assets[n],413);tick();flush();
             expect(spoken.size()==2,"a new native presentation can announce a reapplication");
         }
+        restart();
+        const int sleep_assets[]{0,86,50,39,50,42,236};
+        integer(condition,"type",7);condition.words=L"Sleep";
+        status::d_init(&fn,&unit,&condition,nullptr);
+        play(controller,effect,sleep_assets[n],7);tick();
+        expect(!jobs.empty(),"the visible particle cue can already be waiting when confirmed Add claims it");
+        status::announce_confirmed_application(&unit,&fn,&condition);
+        flush();
+        expect(spoken==std::vector<std::wstring>{L"Enemy: Sleep"},"confirmed Sleep replaces the pending duplicate visual cue in every game");
+
+        if (n>=4) {
+            restart();
+            const int stop_assets[]{0,0,0,0,156,95,329};
+            integer(condition,"type",17);condition.words=L"Stop";
+            status::d_init(&fn,&unit,&condition,nullptr);
+            effect.rendered=false;
+            play(controller,effect,stop_assets[n],17);
+            status::announce_confirmed_application(&unit,&fn,&condition);
+            tick();flush();
+            effect.rendered=true;tick();flush();
+            expect(spoken==std::vector<std::wstring>{L"Enemy: Stop"},"confirmed Stop speaks once even if the color observer is late");
+        }
+        integer(condition,"type",10);condition.words=L"Poison";
         restart();status::d_init(&fn,&unit,&condition,nullptr);
         play(controller,effect,poison_assets[n],9);tick();flush();
         expect(spoken==std::vector<std::wstring>{L"Enemy: Status effect"},"asset and condition disagreement cannot expose a hidden identity");

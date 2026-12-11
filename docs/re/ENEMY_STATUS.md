@@ -1,5 +1,33 @@
 # Enemy defeat and visible status announcements
 
+## December 11 confirmed applications of visible statuses
+
+The owner reported missed FFV Stop speech and authorized the established
+native Add callback for statuses with proven visible animations in all six
+games. FFV Stop uses the existing body with a color override (effect 95)
+and sets the target's animation state to stopped. Sleep uses particles in
+all six. The exact application inventory in `tools/enemy_status_audit.py`
+also covers reviewed particles and tints for Blind, Silence, Confusion,
+Poison, Venom, Paralysis, Haste, Slow, Protect, Shell and Reflect where
+verified for the title. FFV and FFVI Reflect use the separately reviewed
+application tints.
+
+The Add hook checks the reviewed native ID and looks for a new matching
+function in the enemy's ready native function list after the call. A
+refused application, repeated Add while already active, and a battle
+loading phase do not announce the status. A later application after
+removal can announce it again. The confirmed callback takes cue ownership
+from any waiting renderer observation of that application. Other visible
+effects retain their renderer and sprite paths. The existing Enemy status
+announcements setting applies to both producers.
+
+The all-six battle feedback check covers every approved ID, resisted
+applications, repeated Add and reapplication after removal. The native
+cue check covers a pending duplicate Sleep cue in all six and late Stop
+color playback in FFIV, FFV and FFVI. The combined update is installed in
+FFV and FFVI. Gameplay acceptance is still pending.
+[Installation record](../SECURITY_AND_DISTRIBUTION.md#december-11-confirmed-enemy-status-and-rift-labels)
+
 ## Queued December 7 enemy Sleep announcements
 
 The owner reported that FFV leaves enemy Sleep unannounced. The installed

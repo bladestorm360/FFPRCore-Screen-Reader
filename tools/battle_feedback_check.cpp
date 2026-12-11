@@ -31,6 +31,9 @@ int ko_master_id=-1;
 int aging_observations=0, aging_retirements=0;
 Dict* next_modifiers=nullptr;bool direct_applies=true,ff5_callback=false;
 json::Value status_catalog;
+json::Value condition_visuals;
+Node* native_enemy_add = nullptr;
+bool enemy_status_on = true, presentation_ready = true;
 game::Id game_id=game::Id::FF2;Node *effect=nullptr,*victim=nullptr,*caster=nullptr,*provider=nullptr,*key=nullptr;int drawn=1,native_calls=0,expected_type=-1;bool apply=false;
 void empty(void*,const void*){++native_calls;}
 void view(void*,void*,bool,const void*){++native_calls;}
@@ -142,6 +145,7 @@ bool read_string(void* object,wchar_t* out,size_t capacity) {
 }
 namespace ffpr{void say(std::wstring_view s,bool){fixture::spoken.emplace_back(s);}}
 namespace modtext{std::wstring T(std::wstring_view s){if(fixture::game_id==game::Id::FF2)if(const auto* key=fixture::status_catalog.get(std::wstring(s));key)if(const auto* value=key->get(L"en");value&&value->is_string())return value->s;return std::wstring(s);}std::wstring TF(std::wstring_view s,std::initializer_list<std::wstring>a){return text::format(s,a);}const std::wstring& lang(){static const std::wstring value=L"en";return value;}LocaleScope::LocaleScope(std::wstring){}LocaleScope::~LocaleScope(){}}
+namespace data {const json::Value& game_json(const char*) {return fixture::condition_visuals;}}
 namespace background{bool post(std::function<void()>f,Lane){if(fixture::background_busy)return false;fixture::work.push_back(std::move(f));return true;}}
 
 namespace frame{bool on_main_thread(){return true;}uint64_t count(){return 1;}double now(){return 1;}void cancel_label(const char*){}void after_frames(int,Task task,const char* label){if(std::strcmp(label,"Battle.TargetEffectResult")==0)fixture::effect_ui_posts.push_back(std::move(task));else fixture::action_ui_posts.push_back(std::move(task));}void post(Task t){fixture::native_posts.push_back(std::move(t));}int every_frame(Step s,const char*,int){fixture::admission_retries.push_back(std::move(s));return int(fixture::admission_retries.size());}}
@@ -151,7 +155,7 @@ namespace dedup{bool text(const char*,std::wstring_view,Scope){return true;}void
 namespace ffpr::battle::rendered {void damage(void*,bool,std::function<void(int)>f){if(fixture::defer_digits){const int digits=fixture::drawn;fixture::digit_callbacks.push_back([f=std::move(f),digits]{f(digits);});}else f(fixture::drawn);}void hit_count(void*){}}
 namespace ffpr::battle {
 bool in_battle(){return true;}
-bool battle_presentation_ready(){return true;}
+bool battle_presentation_ready(){return fixture::presentation_ready;}
 ref::Class kBattleEnemyData{"Last.Battle","BattleEnemyData"};
 void observe_ff5_old_appearance(void*){++fixture::aging_observations;}
 void retire_ff5_old_appearance(void*){++fixture::aging_retirements;}
@@ -169,6 +173,11 @@ std::vector<void*> current_conditions(void*p){return confirmed_conditions(p);}st
 std::wstring resolve_condition_name(void*p,int id,int*type){const int value=p?condition_type(p):id==fixture::ko_master_id?kConditionTypeKO:id==900?4:0;if(type)*type=value;return condition_labels::fallback(value);}
 std::wstring strip_icon(std::wstring_view s){return std::wstring(s);}bool blank(const std::wstring&s){return s.empty();}
 il2cpp::Method* find_method_param_type(il2cpp::Class*,const char*,int,int,const char*){return nullptr;}
+namespace enemy_status {
+void announce_confirmed_application(void* unit,void* function,void* condition) {
+ if (function && condition) ffpr::say(unit_name(unit)+L": "+condition_labels::fallback(condition_type(condition)),false);
+}
+}
 }
 namespace fixture {
 int removal_id=-1;bool remove_current=true,remove_functions=true;
@@ -179,7 +188,7 @@ void remove_native(void*,void* unit,int32_t id,const void*) {
 }
 void remove_bulk(void* self,void* unit,void*,void*,const void* mi){remove_native(self,unit,removal_id,mi);}
 }
-namespace settings {bool get_bool(const char* key,bool fallback){return std::strcmp(key,"EnemyCriticalStatus")==0?fixture::enemy_critical:fallback;}}
+namespace settings {bool get_bool(const char* key,bool fallback){if(std::strcmp(key,"EnemyStatusAnnouncements")==0)return fixture::enemy_status_on;return std::strcmp(key,"EnemyCriticalStatus")==0?fixture::enemy_critical:fallback;}}
 int main(){using namespace fixture;namespace b=ffpr::battle;namespace s=b::special_feedback;int failures=0;
  auto expect=[&](bool ok,const char*name){if(!ok){++failures;std::printf("FAIL %s\n",name);}};
  {std::ifstream input("data/ff2/mod_text.json");std::string bytes{std::istreambuf_iterator<char>(input),{}};expect(json::parse(bytes,status_catalog),"real FFII condition translation overrides load");}
@@ -271,6 +280,46 @@ int main(){using namespace fixture;namespace b=ffpr::battle;namespace s=b::speci
   expect(spoken.size()==1,"party condition removals remain audible");
  }
  enemy_critical=false;removal_id=-1;b::removal_reset_state();spoken.clear();
+ {
+  const auto insert = [](void*,void* unit,int32_t,const void*) {
+   if (native_enemy_add) static_cast<List*>(static_cast<Node*>(unit)->functions)->push_back(native_enemy_add);
+  };
+  b::o_Add = insert;
+  b::o_AddFF5 = [](void* self,void* unit,int32_t id,bool callback,const void* method) {
+   ff5_callback=callback;b::o_Add(self,unit,id,method);
+  };
+  for (int n=1;n<=6;++n) {
+   game_id=static_cast<game::Id>(n);
+   std::ifstream input("data/ff"+std::to_string(n)+"/condition_visuals.json");
+   const std::string bytes{std::istreambuf_iterator<char>(input),{}};
+   expect(json::parse(bytes,condition_visuals),"application policy loads for each title");
+   const auto* policy=condition_visuals.get(L"@confirmed_add");
+   expect(policy && !policy->obj.empty(),"each title has independently reviewed visible statuses");
+   if(!policy)continue;
+   for(const auto& [key,entry]:policy->obj) {
+    const int id=std::stoi(key),type=static_cast<int>(entry.n);
+    Node enemy,condition;List active;enemy.kind=L"BattleEnemyData";enemy.name=L"Enemy";
+    enemy.functions=&active;condition.id=id;condition.type=type;
+    const auto apply = [&] {
+     if(n==5)b::d_AddFF5(nullptr,&enemy,id,true,nullptr);
+     else b::d_Add(nullptr,&enemy,id,nullptr);
+    };
+    spoken.clear();native_enemy_add=nullptr;apply();
+    expect(spoken.empty(),"refused native status Add stays silent");
+    native_enemy_add=&condition;apply();
+    const auto line=L"Enemy: "+condition_labels::fallback(type);
+    expect(spoken==std::vector<std::wstring>{line},"a reviewed visible status speaks on its newly attached function");
+    apply();expect(spoken.size()==1,"an already active native condition is not another application");
+    active.clear();apply();expect(spoken.size()==2,"the same enemy can be affected again after removal");
+    spoken.clear();active.clear();enemy_status_on=false;apply();
+    expect(spoken.empty(),"the current enemy status setting controls the confirmed path");
+    active.clear();enemy_status_on=true;presentation_ready=false;apply();
+    expect(spoken.empty(),"native battle loading does not announce an application");
+    presentation_ready=true;
+   }
+  }
+  native_enemy_add=nullptr;condition_visuals={};spoken.clear();
+ }
  b::o_CreateDamageView=&basic;b::o_CreateDamageViewFF2=&basic2;b::o_CreateDamageViewFF5=&basic5;
  b::o_utility_damage=&utility;b::o_utility_damage2=&utility2;b::o_render_damage=&render;b::o_render_damage6=&render6;
  // Joint production postfix -> actual target-effect module -> speech, without
