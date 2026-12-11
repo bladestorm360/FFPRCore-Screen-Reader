@@ -110,6 +110,13 @@ float g_turn_angle=0;
 bool g_turning=false;
 Cell g_last_cell;
 bool g_have_cell = false;
+constexpr int kRiftDesertMap = 525;
+const field::baked::Grids* g_rift_sand = nullptr;
+struct RiftSandHandoff {
+    Cell approach;
+    double deadline;
+};
+std::optional<RiftSandHandoff> g_rift_slide;
 VehicleAction g_vehicle_action = VehicleAction::None;
 int g_vehicle_id = 0, g_vehicle_source_id = 0, g_key_action = -1;
 uint64_t g_key_frame = 0;
@@ -305,10 +312,21 @@ bool player_cell(void* map, void* pl, Cell& cell)
     return true;
 }
 
+bool rift_sand_at(const Cell& cell)
+{
+    return g_rift_sand && (field::baked::current_bits(*g_rift_sand,cell.layer,cell.x,cell.y) & 15);
+}
+
 void begin(const field::PathInfo& path, bool speak_path=true)
 {
     if (!g_route) g_route = new Route();
     g_map = field::current_map_id(); g_next_map = path.next_map_id;
+    g_rift_slide.reset();
+    g_rift_sand = nullptr;
+    if (g_has_goal && game::is(game::Id::FF5) && g_map == kRiftDesertMap) {
+        if (const auto* room = field::baked::submap_by_map_id(g_map))
+            g_rift_sand = &field::baked::grids(*room); // already prepared by the route worker
+    }
     const bool local_world_exit = g_has_goal && g_goal->map_id == g_map && path.wraps &&
         g_kind == field::TargetKind::Transition && g_next_map == 0;
     g_route->set(path.walk_phases, path.map_width, path.map_height, path.wraps, path.loop_axes, local_world_exit);
@@ -480,6 +498,7 @@ unity::Vec2 axis(unity::Vec2 native)
         cancel(true); return native; // native remaps/touch input take immediate priority
     }
     if (g_transition.waiting()) return native;
+    if (g_rift_slide) return native; // native Gimmick owns the entire slide, including turns
     if (g_field_action_wait) return {};
     if (!safe_context()) { if (!step_contact_pending()) cancel(); return native; }
     if (g_interaction) return {};
@@ -610,7 +629,7 @@ unity::Vec2 axis(unity::Vec2 native)
             unity::Vec2{static_cast<float>(step.x),static_cast<float>(step.y)};
         // FFV's ground key callback adds 16 times this axis to the current
         // position. Center this desert leg so a turn sheds a native offset.
-        const bool center_rift = g_has_goal && g_map==525 && g_goal->map_id==525 && g_goal->entity_id==10 &&
+        const bool center_rift = g_has_goal && g_map==kRiftDesertMap && g_goal->map_id==kRiftDesertMap && g_goal->entity_id==10 &&
             game::is(game::Id::FF5) && kKeyController.is(field::player_controller());
         const bool legal=step.precision?field::baked_nav::walk_precision_edge(map,pl,step.precision_from,step.precision_to):
             field::baked_nav::walk_edge(map,pl,at,step.next,step.goal_edge,step.vehicle_action,step.transportation_id,
@@ -634,6 +653,7 @@ unity::Vec2 axis(unity::Vec2 native)
             g_boundary_deadline = frame::now() + 10.0;
             g_boundary_target = step.next; g_boundary_action = step.vehicle_action; g_boundary_vehicle = step.transportation_id;
         }
+        if (rift_sand_at(step.next)) g_rift_slide = RiftSandHandoff{at, frame::now() + 10.0};
         void* controller=field::player_controller();
         auto* special=profile(controller);
         if (special || kAirshipController.is(controller)) {
@@ -785,6 +805,7 @@ int install()
         if (g_battle_pause == BattlePause::Fighting) return;
         g_battle_pause = g_active && g_has_goal ? BattlePause::Fighting : BattlePause::None;
         g_active = g_planning = false;
+        g_rift_slide.reset();
         ++g_walk_generation;
         clear_vehicle_handoff();
         g_boundary_deadline = 0;
@@ -803,6 +824,7 @@ int install()
     });
     events::on(events::Kind::PartyChanging, [] {
         g_active=g_planning=false;
+        g_rift_slide.reset();
         clear_vehicle_handoff();
         g_battle_pause = BattlePause::None;
         g_interaction.reset();
@@ -818,6 +840,7 @@ int install()
     events::on(events::Kind::SceneLoaded, [] { if (field::scene_name() == L"Title") cancel(); });
     events::on(events::Kind::MapChanging, [] {
         if (!g_active) {g_planning=false;return;}
+        g_rift_slide.reset();
         clear_vehicle_handoff();
         g_interaction.reset();
         g_interaction_approach.reset();
@@ -922,6 +945,8 @@ static void stop_walk(bool announce, bool keep_pending)
     g_active = false;
     ++g_walk_generation;
     g_replan_needed=g_wait_announced=false;g_retry_at=g_retry_until=0;g_wait_instruction.clear();
+    g_rift_slide.reset();
+    g_rift_sand = nullptr;
     g_turning=false;
     g_verify_interaction = false;
     g_interaction.reset();
@@ -1104,6 +1129,21 @@ void input_updated()
     if (g_transition.waiting()) {
         if (g_transition.expired(frame::now())) cancel(true);
         return;
+    }
+    if (g_rift_slide) {
+        if (frame::now() >= g_rift_slide->deadline) { cancel(true); return; }
+        if (!context_ok()) return;
+        if (field::current_map_id() != g_map) { cancel(); return; }
+        auto* player = field::player();
+        auto* map = field::map_handle();
+        Cell landed;
+        if (!map || !controller_ok(player) || ref::call<bool>(mIsMoving,player) ||
+            !player_cell(map,player,landed) || landed == g_rift_slide->approach || rift_sand_at(landed)) return;
+        // A single sand run can turn and cover several route cells. Take
+        // the observed resting tile as the start of the next planned leg.
+        g_rift_slide.reset();
+        g_retry_at = g_retry_until = 0;
+        replan_from_current_position();
     }
     if (g_field_action_wait) {
         if (request_key) return;

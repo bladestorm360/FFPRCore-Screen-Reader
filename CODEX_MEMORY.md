@@ -9,16 +9,12 @@ are installed in FFV and FFVI. The offline Storyline replay verified
 [FFII through the ending](docs/re/STORYLINE_AUDIT_20261203.md#final-fantasy-ii-palamecia-and-the-ending)
 and continues with FFIII.
 
-**December 11 FFV Rift greeting.** Autowalk retains the selected event
-and replans from the settled tile after a missed turn. On the desert
-approach, its next step uses the exact native tile center. The next
-gameplay log showed Previous Entity stopping both Rift walks before the
-eastbound leg. Reviewing a sole event now preserves the active walk.
-Six offline walks from the desert start positions reached the scene
-trigger. The update is installed in FFV and awaits gameplay confirmation.
-The owner clarified that they stopped the walk to check it after seeing
-no progress. The native movement failure remains under investigation.
-[Route and installation evidence](docs/re/AUTOWALK.md#december-11-ffv-reviewing-the-selected-rift-event-during-autowalk).
+**December 11 FFV Rift greeting.** The map bake omitted the Rift's 52
+sliding sand areas. Native pushback reproduces both reported stalls.
+The router now uses those currents, and Autowalk yields to each slide
+and resumes from the landing or the post-battle tile. Offline route and
+input checks passed. The update is installed in FFV.
+[Route and installation evidence](docs/re/AUTOWALK.md#december-11-ffv-rift-sand-currents).
 
 **December 11 FFV dungeon entry.** The saved World map filter now shows
 local destinations whenever FFV enters a town, dungeon, or submarine

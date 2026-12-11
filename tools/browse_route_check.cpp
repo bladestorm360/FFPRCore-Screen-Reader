@@ -510,7 +510,7 @@ template<class Expect> void check_ff5_rift_desert_walk(Expect expect)
     const auto* room=baked::submap_by_map_id(525);
     if (!room) { expect(false,"the Rift desert is available"); return; }
     const auto& grid=baked::grids(*room);
-    const Cell stuck{1,16,23}, previous_turn{1,16,24}, east{1,17,23}, end{1,53,14};
+    const Cell end{1,53,14};
     const auto* event=baked_by_entity_id(grid,10,baked::ObjType::Event,end);
     if (!event) { expect(false,"the native Rift greeting is available"); return; }
     std::ifstream state_source("data/ff5/mapstate.json",std::ios::binary);
@@ -523,14 +523,14 @@ template<class Expect> void check_ff5_rift_desert_walk(Expect expect)
     flags.scenario.fill(0);
     for (int bit : {125,137,139,153}) flags.scenario[bit]=1;
     flags.current_map_id=525;flags.current_area_id=74;
+    const auto sand = [&](Cell cell) { return baked::current_bits(grid,cell.layer,cell.x,cell.y)&15; };
+    expect(sand({1,16,24})==1 && sand({1,28,15})==4 && sand({1,27,15})==1,
+           "the native sand includes both reported pushbacks and the adjacent northbound lane");
     std::vector<PathInfo> paths;
+    std::vector<Cell> starts{{1,11,15},{1,16,19},{1,16,23},{1,24,24},{1,28,16},{1,28,19},{1,28,15}};
     std::thread worker([&] {
-        auto previous=walk_request(*room,stuck);
-        previous.goals={end};
-        const auto old=baked_route::find(previous);
-        expect(old.found && old.cells.size()>1 && old.cells[1]==previous_turn,
-               "the prior shortest route repeats the old south turn from the post-battle tile");
-        for (const Cell start : {Cell{1,11,15},Cell{1,16,19},stuck,Cell{1,24,24},Cell{1,28,16},Cell{1,28,19}}) {
+        for (size_t index=0; index<starts.size(); ++index) {
+            const auto start=starts[index];
             RouteSnapshot request(map_state::Resolver(flags,records));
             request.map_id=525;request.submap=room;request.layer=start.layer;request.locale=L"en";
             request.position=world_of_cell(*room,start);
@@ -549,12 +549,13 @@ template<class Expect> void check_ff5_rift_desert_walk(Expect expect)
                    "the normal scene event route needs only native walking");
             if (!plan.path.success || plan.path.walk_phases.size()!=1) continue;
             const auto& cells=plan.path.walk_phases.front().cells;
-            const auto corner=std::find(cells.begin(),cells.end(),stuck);
             expect(!cells.empty() && cells.front()==start && cells.back()==end,
                    "the route reaches the exact greeting from the observed start");
-            if (start.x<=16)
-                expect(corner!=cells.end() && std::next(corner)!=cells.end() && *std::next(corner)==east,
-                       "the route bypasses the earlier stall via the eastbound turn");
+            if (start==Cell{1,28,16})
+                expect(cells.size()>1 && cells[1]==Cell{1,27,16},"the 25-step stall goes west into the usable lane");
+            for (size_t i=1; i+1<cells.size(); ++i)
+                if (sand(cells[i-1]) && !sand(cells[i]) && std::find(starts.begin(),starts.end(),cells[i])==starts.end())
+                    starts.push_back(cells[i]);
             paths.push_back(std::move(plan.path));
         }
     });
@@ -572,7 +573,7 @@ template<class Expect> void check_ff5_rift_desert_walk(Expect expect)
         for (size_t i=1; i<cells.size() && follows; ++i) {
             const auto at=cell_of(*room,fixture::current_position,1);
             const auto step=route.next(at);
-            unity::Vec2 axis;
+            unity::Vec2 axis{};
             follows=step.result==ffpr::fieldnav::autowalk::Result::Move && step.next==cells[i] &&
                 walk_edge(nullptr,reinterpret_cast<void*>(1),at,step.next,step.goal_edge,step.vehicle_action,step.transportation_id,&axis);
             if (!follows) break;
@@ -583,10 +584,30 @@ template<class Expect> void check_ff5_rift_desert_walk(Expect expect)
             const auto expected=world_of_cell(*room,step.next);
             follows=fixture::current_position.x==expected.x && fixture::current_position.y==expected.y &&
                 fixture::walk_edge_position.x==expected.x && fixture::walk_edge_position.y==expected.y;
+            // Stepping onto sand hands movement to the game. Execute each
+            // native forced direction without a second Autowalk input.
+            const size_t entry=i;
+            while (follows && i+1<cells.size() && sand(cells[i])) {
+                auto landing=cells[i];
+                const int direction=sand(landing);
+                landing.x+=(direction==2)-(direction==8);
+                landing.y+=(direction==4)-(direction==1);
+                follows=landing==cells[++i];
+                fixture::current_position=world_of_cell(*room,landing);
+            }
+            if (follows && entry!=i && i+1<cells.size()) {
+                const auto source=std::find_if(paths.begin(),paths.end(),[&](const auto& rest) {
+                    return rest.walk_phases.front().cells.front()==cells[i];
+                });
+                follows=source!=paths.end(); // the owner can request the next route from this native landing
+                auto remaining=path.walk_phases;
+                remaining.front().cells.erase(remaining.front().cells.begin(),remaining.front().cells.begin()+i);
+                route.set(std::move(remaining),path.map_width,path.map_height,path.wraps,path.loop_axes,true);
+            }
         }
         expect(follows && cell_of(*room,fixture::current_position,1)==end &&
                route.next(end).result==ffpr::fieldnav::autowalk::Result::Arrived,
-               "each native input lands on its checked center through to the exact scene trigger");
+               "normal steps and native sand rides reach the exact scene trigger");
     }
     fixture::capture_ready=fixture::probe_walk_edge=false;fixture::current_map=0;fixture::observed_vehicle={};
 }

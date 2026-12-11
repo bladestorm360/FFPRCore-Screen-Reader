@@ -3697,12 +3697,6 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
         protect_forest_treasures(req);
         live.apply_transport(req);
         req.directional = live.directional;
-        if (game::is(game::Id::FF5) && kind == TargetKind::Infer && planning_map_id() == 525 &&
-            destination.map_id == 525 && destination.entity_id == 10 && target == Cell{1,53,14}) {
-            // The logged greeting walk repeatedly returned to this turn after
-            // encounters. Take the parallel eastbound approach on this route.
-            req.directional.push_back({{1,16,23},0,7}); // north, east, west
-        }
         req.live_hazards = true;
         req.hazards = live.triggers;
         req.live_traps = true; req.traps = live.traps;

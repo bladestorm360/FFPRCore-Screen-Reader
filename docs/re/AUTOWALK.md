@@ -1,5 +1,55 @@
 # Shared autowalk and simultaneous navigation, 2026-10-11
 
+## December 11 FFV Rift sand currents
+
+Map 525 has 52 permanent ground-layer sliding-floor areas covering 169
+cells. The deployed collision grid accounted for the walls but omitted
+the direction and movement imposed by the sand. A south step from
+`(16,23)` onto actor 111 at `(16,24)` sends the party north to the same
+starting tile. The earlier eastward detour avoided that contact. A north
+step from `(28,16)` onto actor 125 at `(28,15)` sends the party south
+again. The adjacent sand at `(27,15)` carries the party north. It links
+to the east, south and east sections that land at `(32,11)`. The native
+greeting remains at `(53,14)`.
+
+The raw evidence is `Map_30550` in the local `ff5_objects.jsonl` and
+`ff5_grids.json` under `../tools/mapdump/`. The native area handler is
+`FieldSlidingFloorGimmickAreaEntity.UpdateGimmick` at RVA `0xEBFC80`.
+It uses native Gimmick movement and submits the next cardinal move.
+The directions and movement ownership match the [verified sand rooms](FF5_DESERT_20261105.md).
+The offline replay can reproduce both short loops directly from the
+area and collision data without operating the game. Its longest valid
+automatic carry was 15 tiles.
+
+The [bake tool](../../tools/desert_currents.py) adds those exact areas as
+private current metadata. The FFV bake comparison preserves every
+collision grid, native object and table in all 655 rooms. The existing
+router can now enforce the sand's outgoing directions. This replaces
+the earlier tile-specific detour. Autowalk offers the entry step and
+lets the game execute the slide. It waits for ordinary field controls
+and a settled tile outside the sand, then requests the next leg to the
+same destination. A battle discards the interrupted handoff and replans
+after the field returns. Both paths use the established owner and worker.
+
+The [route replay](../../tools/browse_route_check.cpp) follows player
+steps and native slide chains separately to the scene trigger from the
+logged starting positions and the landing tiles. The
+[input replay](../../tools/autowalk_native_check.cpp) checks the first
+westbound step, one entry input, silence during the native ride, and
+resumption after a turn or battle. Both passed. The FFV Storyline replay
+also passed 257 legs from Bal through Galuf's world and 222 merged-world
+legs, with zero unresolved contacts and zero owner-only worker calls.
+
+FFV was updated at 10:54 Pacific. The isolated smoke host resolved all
+47 exports. Defender reported zero detections in the 22-file payload.
+Windows denied the exclusion query, and no local signing certificate was
+available. All installed payload files matched the scan manifest. The
+27 protected file states and seven saves matched their previous hashes.
+The installed DLL SHA-256 is
+`c34cbe815b1efc40168c0bbc7d5945216244f84ddf0552a81960c06eba81112e`.
+The build, preservation, native route and installation receipts are in
+`build_check/ff5-rift-sand-20261211/`. Gameplay confirmation is pending.
+
 ## December 11 FFV reviewing the selected Rift event during Autowalk
 
 The next gameplay log shows successful plans from `(28,19)` and

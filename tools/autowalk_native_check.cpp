@@ -36,6 +36,7 @@ uint64_t tick=10; double seconds=1;
 bool ready=true, focus=true, menu=false, manual=false, edge_open=true;
 bool review_key=false;
 float review_stick=0.f;
+field::baked::Grids rift_grid;
 int cancel_key=0;
 bool automatic_readout=false, transition_blocked=false, pose_ready=true;
 int pose_reads=0, obstacle_queries=0;
@@ -238,7 +239,8 @@ std::optional<VehicleWorldKey> vehicle_world_key()
     return flight_profile ? VehicleWorldKey::Back : VehicleWorldKey::Confirm;
 }
 namespace baked {
-const Submap* submap_by_map_id(int id) { static const Submap map{}; return id==101 ? &map : nullptr; }
+const Submap* submap_by_map_id(int id) { static const Submap map{}; return id==101 || (id==525 && fixture::rift_grid.width) ? &map : nullptr; }
+const Grids& grids(const Submap&) { return fixture::rift_grid; }
 std::wstring name_of(const Submap&) { return L"DoorFloor"; }
 }
 namespace r {
@@ -1531,6 +1533,46 @@ int main(){
     fixture::manual=true;a::input_updated();
     expect(!a::active(),"a real movement key still takes priority over a simultaneous review");
     fixture::manual=fixture::review_key=false;fixture::map_id=1;fixture::position={};
+ }
+ {
+    fixture::game=game::Id::FF5;fixture::map_id=525;fixture::controller.mode=0;
+    fixture::controller.enabled=fixture::ready=fixture::focus=fixture::edge_open=true;
+    fixture::rift_grid.width=64;fixture::rift_grid.height=34;fixture::rift_grid.currents[1].resize(64*34);
+    fixture::rift_grid.currents[1][15*64+27]=1;
+    const field::baked_nav::MapGoal greeting{525,{1,53,14},false,{},0,10};
+    field::PathInfo before=p;before.map_width=64;before.map_height=34;
+    before.walk_phases.front().cells={{1,28,16},{1,27,16},{1,27,15},{1,27,14}};
+    const auto at = [](a::Cell cell) { fixture::cell=cell;fixture::position={16.f*cell.x,-16.f*cell.y,0};fixture::step(); };
+    const auto offer_sand=[&] {
+        at({1,28,16});a::start(before,&greeting,field::TargetKind::Infer);
+        expect(a::d_InputAxis(nullptr,nullptr).x==-1.f,"the Rift starts west to bypass the southbound sand");
+        at({1,27,16});
+        expect(a::d_InputAxis(nullptr,nullptr).y==1.f && a::active(),"Autowalk offers the northbound sand entry once");
+    };
+    offer_sand();
+    const int requests=fixture::requests, reads=fixture::pose_reads;
+    fixture::ready=false;fixture::controller.enabled=false;
+    at({1,27,15});a::input_updated();const auto during=a::d_InputAxis(nullptr,nullptr);
+    expect(a::active()&&!during.x&&!during.y&&fixture::requests==requests&&fixture::pose_reads==reads,
+           "native Gimmick ownership suspends synthetic input and position reads");
+    at({1,32,11});fixture::ready=true;fixture::controller.enabled=true;fixture::player.moving=true;
+    a::input_updated();expect(fixture::requests==requests,"the route waits for the native landing to settle");
+    fixture::player.moving=false;a::input_updated();a::input_updated();
+    expect(a::active() && fixture::requests==requests+1 && fixture::last_requested.entity_id==10,
+           "a multi-turn slide rejoins with one fresh route to the original event");
+    field::PathInfo after=before;after.walk_phases.front().cells={{1,32,11},{1,32,10}};
+    if (fixture::requests==requests+1) fixture::route_results.back()(after);
+    expect(a::d_InputAxis(nullptr,nullptr).y==1.f,"the resting tile resumes the next walking leg");
+    a::cancel();
+
+    offer_sand();
+    events::fire(events::Kind::BattleEntering);events::fire(events::Kind::BattleStart);
+    expect(a::active() && !a::d_InputAxis(nullptr,nullptr).y,"a sand encounter preserves the goal and releases input");
+    at({1,28,16});events::fire(events::Kind::BattleEnd);a::input_updated();a::input_updated();
+    expect(fixture::requests==requests+2 && fixture::last_requested.entity_id==10,"after battle, route from the actual returning tile");
+    if (fixture::requests==requests+2) fixture::route_results.back()(before);
+    expect(a::d_InputAxis(nullptr,nullptr).x==-1.f,"returning to the stall resumes the safe westbound step");
+    a::cancel();fixture::rift_grid={};fixture::map_id=1;fixture::position={};
  }
  // Actual input producer must retain fractional values, wait for native
  // displacement and honor the same collision/focus ownership on this room.
