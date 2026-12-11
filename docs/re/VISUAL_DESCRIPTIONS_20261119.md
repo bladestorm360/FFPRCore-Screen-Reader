@@ -356,6 +356,20 @@ Keep these descriptions after the six-game Storyline audit.
   its animation. Check the overlap with the Leviathan entry above so each
   action is covered once.
 
+## Queued December 11 FFV Great Sea Trench Gargoyles
+
+Cover the Gargoyles coming to life at the Great Sea Trench entrance, on
+B1 map 462 (`Map_30611_1`). Event 7 (`sc_e_0147`) stages a flash, shaking,
+and puppet movement before the encounter. Statue actors 8 and 9 flank the
+entrance. Check the visible sequence and time each missing cue to the start
+of the effect or movement it describes. Verify the first approach and a
+return after the encounter has been cleared.
+
+The owner's FFV log enters Great Sea Trench B1 at `51020.953`, records
+the field event beginning at `51022.890`, and announces the formation of two
+Gargoyles at `51030.359`. Keep this in the description queue after the
+six-game Storyline audit.
+
 ## Queued December 10 FFV Syldra at the Pirates' Hideout
 
 Cover the merged-world scene on map 195, from event 95 and native
