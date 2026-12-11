@@ -171,6 +171,7 @@ chapters of `ff5_storyline_progression_check` passed, along with the
 companion Pyramid, Fork Tower, Island Shrine, Great Sea Trench, and
 Istory Falls route checks.
 [Installation record](../SECURITY_AND_DISTRIBUTION.md#december-3-ffv-merged-world-and-rift-storyline)
+[Queued finale and ending descriptions](VISUAL_DESCRIPTIONS_20261119.md#queued-december-11-ffv-exdeath-finale-and-ending)
 
 #### December 11 Rift Ruins side chains
 

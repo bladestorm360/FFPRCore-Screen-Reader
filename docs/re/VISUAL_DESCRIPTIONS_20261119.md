@@ -513,6 +513,29 @@ animation start, including motions between or without dialogue. Honor the
 existing Visual descriptions setting and the game's dialogue and battle
 callouts. Add attack cues where the action is conveyed only visually.
 
+## Queued December 11 FFV Exdeath finale and ending
+
+After the six-game Storyline audit, replay the complete final Exdeath
+sequence. Start at the field approach to event 3 on map 569
+(`Map_30601_5`, Ground (30,20)). Follow `sc_e_0161` and its continuations
+through the opening confrontation and entry to battle. The owner log
+records the pre-battle Exdeath scene beginning by 86268.750.
+
+Review both phases of the fight, the transition in `sc_b_30601`, and
+the visible defeat sequence. Continue through every post-battle scene and
+the `sc_e_0162` ending branches, including the epilogue, credit visuals,
+and the transition into and through the final save confirmation. Check
+which ending variants the game selects and describe the visuals of the
+actual branch. For the save sequence, verify speech for visible prompts,
+choices, and the completion confirmation through the existing menu reader.
+
+Inventory Exdeath's and the party's actions and environmental changes from
+the first animation onward. Bind separate cues to their actual animation
+starts, including actions between or without dialogue. Keep native dialogue
+and battle callouts. Add cues for attacks conveyed only visually and reuse
+the [existing Neo Exdeath reveal cue](BOSS_VISUALS_20261112.md#november-23-ffv-neo-exdeath-reveal)
+where it covers the same action. Use the existing Visual descriptions setting.
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing
