@@ -536,6 +536,21 @@ and battle callouts. Add cues for attacks conveyed only visually and reuse
 the [existing Neo Exdeath reveal cue](BOSS_VISUALS_20261112.md#november-23-ffv-neo-exdeath-reveal)
 where it covers the same action. Use the existing Visual descriptions setting.
 
+### Neo Exdeath's four target regions
+
+The owner reported missing sprite descriptions on **I** during the Neo Exdeath
+battle. The FFV log at 86888–86918 records the four target labels Upper right,
+Center, Lower left, and Lower right. The Lower right unit carries the visible
+composite sprite. The other regions use transparent target records. See the
+[Neo Exdeath art notes](BOSS_VISUALS_20261112.md#november-23-ffv-neo-exdeath-reveal).
+
+Give each target a distinct localized **I** description of its region on the
+shared sprite. Match the cursor's target to the rendered art and verify all four
+responses as focus changes and parts are defeated. Check what the unqualified
+Neo Exdeath announcement refers to before assigning any description to it.
+Check the setting with Visual descriptions on and off, and keep the manual
+descriptions independent of the automatic reveal cue.
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing
