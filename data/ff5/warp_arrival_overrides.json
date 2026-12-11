@@ -2988,5 +2988,81 @@
     "ordinary_travel": true,
     "automatic_current": true,
     "evidence": "docs/re/FF5_ISTORY_FALLS_20261105.md"
+  },
+  {
+    "submap": "Map_30551_4",
+    "entity_id": 22,
+    "object_id": 18,
+    "destination_map": 529,
+    "original_point": 0,
+    "continuation": "sc_e_0513_5",
+    "continuation_sha256": "3d8e2862000fcaed6f9f0aeb3a9ebe7612fdf46208ea4503d4a6c0ac436760fb",
+    "same_map": true,
+    "arrival_cell": [
+      23,
+      12,
+      0
+    ],
+    "approach_mask": 2,
+    "ordinary_travel": true,
+    "interaction_travel": true,
+    "evidence": "docs/re/FF5_LATE_STORYLINE_20261203.md#december-11-rift-ruins-side-chains"
+  },
+  {
+    "submap": "Map_30551_4",
+    "entity_id": 23,
+    "object_id": 19,
+    "destination_map": 529,
+    "original_point": 0,
+    "continuation": "sc_e_0513_7",
+    "continuation_sha256": "92cfc235a0694ebb90202d74230d8fbc8130b06857dafc5d2e6617e7de3e53c0",
+    "same_map": true,
+    "arrival_cell": [
+      27,
+      12,
+      0
+    ],
+    "approach_mask": 8,
+    "ordinary_travel": true,
+    "interaction_travel": true,
+    "evidence": "docs/re/FF5_LATE_STORYLINE_20261203.md#december-11-rift-ruins-side-chains"
+  },
+  {
+    "submap": "Map_30551_4",
+    "entity_id": 24,
+    "object_id": 20,
+    "destination_map": 529,
+    "original_point": 0,
+    "continuation": "sc_e_0513_8",
+    "continuation_sha256": "c466377eb72640a94222643a687555afc47c6f5476111b93ab4a7b11b1477d03",
+    "same_map": true,
+    "arrival_cell": [
+      26,
+      4,
+      0
+    ],
+    "approach_mask": 4,
+    "ordinary_travel": true,
+    "interaction_travel": true,
+    "evidence": "docs/re/FF5_LATE_STORYLINE_20261203.md#december-11-rift-ruins-side-chains"
+  },
+  {
+    "submap": "Map_30551_4",
+    "entity_id": 25,
+    "object_id": 21,
+    "destination_map": 529,
+    "original_point": 0,
+    "continuation": "sc_e_0513_6",
+    "continuation_sha256": "3091d5b079a4f72766c50a1f354abb0874c7e4ffd454293fbd45eec35409733d",
+    "same_map": true,
+    "arrival_cell": [
+      24,
+      4,
+      0
+    ],
+    "approach_mask": 4,
+    "ordinary_travel": true,
+    "interaction_travel": true,
+    "evidence": "docs/re/FF5_LATE_STORYLINE_20261203.md#december-11-rift-ruins-side-chains"
   }
 ]

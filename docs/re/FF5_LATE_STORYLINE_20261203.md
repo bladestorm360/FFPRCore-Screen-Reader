@@ -172,6 +172,41 @@ companion Pyramid, Fork Tower, Island Shrine, Great Sea Trench, and
 Istory Falls route checks.
 [Installation record](../SECURITY_AND_DISTRIBUTION.md#december-3-ffv-merged-world-and-rift-storyline)
 
+#### December 11 Rift Ruins side chains
+
+The FFV log at 76335.187 identified the chest on map 529 at Bottom (26,3)
+from map 528 at Ground (15,11). Both rooms have the same displayed name.
+The log at 76459.156 shows the same chest failing from the next room,
+map 530. The old bake reproduced the missing route in the production
+planner from the first room.
+The chest has no progression prerequisite. The bake represented the six
+chains along the main route but omitted all four side-platform chains.
+
+From the chain-room entrance, use the first two chains. On the lower
+walkway, use the rightmost chain from its south side. It lands one tile
+south of the chest. Face north and interact. To return, face east from
+that same landing and interact with the chain beside the chest.
+From the next room, return through the south exit. The chain near that
+entrance descends to the lower walkway with the rightmost chain.
+
+| Native actor | Approach | Landing |
+| --- | --- | --- |
+| 22 | Bottom (24,4) | Bottom (23,12) |
+| 23 | Bottom (26,4) | Bottom (27,12) |
+| 24 | Bottom (27,12) | Bottom (26,4) |
+| 25 | Bottom (23,12) | Bottom (24,4) |
+
+The native scripts move the player relative to the approach. The bake
+therefore binds each chain to its verified approach and arrival. Map 529
+gained four transfers and four landing records. The other 654 rooms,
+all collision grids, and all existing objects, exits and transfers match
+the previous bake. `audit_rift_ruins_chest` exercises treasure browsing,
+the routes from both logged rooms, the chest interaction, the return to
+map 528, and both directions on the neighboring side platform.
+The focused build passed both Storyline replays and the browse check.
+The 236-leg merged-world replay completed with zero unresolved contacts.
+[Installation record](../SECURITY_AND_DISTRIBUTION.md#december-11-ffv-rift-ruins-chest)
+
 ## December 10 Catapult rescue
 
 Cid's rescue starts at the passage exit in Catapult Living Quarters. After

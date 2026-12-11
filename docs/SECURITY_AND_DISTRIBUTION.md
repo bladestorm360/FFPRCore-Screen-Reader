@@ -2044,3 +2044,18 @@ available. The game stayed closed during the guarded installation.
 Receipts are in `build_check/ff5-pirates-route-20261210/fork-and-items-install`.
 The previous installed DLL SHA256 was
 `73f760366032e8da55210af3d72d82bf08a0dc86bce1cb7b7c49c939cda97131`.
+
+## December 11 FFV Rift Ruins chest
+
+The focused route checks, all 79 embedded resource comparisons and the
+47-export smoke test passed. Defender definitions `1.465.48.0` reported no
+threats across the 22 install files, with no matching detection events.
+The exclusion query was unavailable and there was no signing certificate.
+The guarded FFV installation matched all 22 checked payload hashes and
+preserved 27 protected file states and all seven saves.
+
+Installed DLL SHA256
+`b5b48f848d7aa87efd7a78e65fcb90dd670f9fbdaed2a8ce14665134ce2cece8`.
+Prior installed DLL SHA256
+`c34cbe815b1efc40168c0bbc7d5945216244f84ddf0552a81960c06eba81112e`.
+Receipts are in `build_check/ff5-rift-chest-20261211/rift-chest-install`.

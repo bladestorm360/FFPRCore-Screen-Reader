@@ -9,6 +9,13 @@ are installed in FFV and FFVI. The offline Storyline replay verified
 [FFII through the ending](docs/re/STORYLINE_AUDIT_20261203.md#final-fantasy-ii-palamecia-and-the-ending)
 and continues with FFIII.
 
+**December 11 FFV Ruins chest.** The chain room's treasure chest is
+reachable through the rightmost chain on the lower walkway. The former
+map bake omitted four native side-platform transfers. The scoped map
+correction restores those transfers and their return landings. Both
+approaches and the return passed offline, and the update is installed in FFV.
+[Diagnosis and replay](docs/re/FF5_LATE_STORYLINE_20261203.md#december-11-rift-ruins-side-chains).
+
 **December 11 FFV Rift greeting.** The map bake omitted the Rift's 52
 sliding sand areas. Native pushback reproduces both reported stalls.
 The router now uses those currents, and Autowalk yields to each slide
