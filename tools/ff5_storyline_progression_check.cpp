@@ -195,7 +195,7 @@ Planned follow_leg(const Journey& journey, Arrival origin, const Ff5Receipts& re
     return result;
 }
 
-bool walk_story(const Journey& journey)
+bool walk_story(const Journey& journey, BranchId branch = BranchId::Campaign)
 {
     Ff5Receipts receipts;
     receipts.fill(0);
@@ -204,7 +204,14 @@ bool walk_story(const Journey& journey)
     for (const int flag : journey.added_flags) {
         if (flag > 0 && static_cast<size_t>(flag) < receipts.size()) receipts[flag] = 1;
     }
-    const auto start_stage = ff5_stage(receipts, journey.start.map);
+    const auto selected_stage = [&](int map) {
+        if (branch == BranchId::Campaign) return ff5_stage(receipts, map);
+        const auto branches = ff5_branches(receipts, map);
+        const auto selected = std::find_if(branches.begin(), branches.end(),
+                                           [branch](const auto& option) { return option.id == branch; });
+        return selected == branches.end() ? Stage{} : selected->stage;
+    };
+    const auto start_stage = selected_stage(journey.start.map);
     if (!start_stage.objective || static_cast<int>(start_stage.objective->id) - static_cast<int>(ObjectiveId::Ff5Scenario) != journey.receipt)
         return false;
     if (journey.companion_guide) return ff5_local_guide(start_stage.objective->id, journey.start.map);
@@ -214,7 +221,7 @@ bool walk_story(const Journey& journey)
     std::set<std::tuple<int, int, int, int, int>> seen;
     for (int leg = 0; leg < 48; ++leg) {
         if (!seen.emplace(origin.map, origin.cell.layer, origin.cell.x, origin.cell.y, origin.vehicle).second) return false;
-        const auto stage = ff5_stage(receipts, origin.map);
+        const auto stage = selected_stage(origin.map);
         if (!stage.objective || stage.objective->id != start_stage.objective->id) return false;
         Ff5RouteContext context;
         context.retrieve_submarine = origin.map == 19 && origin.vehicle == 1 && journey.parked &&
@@ -1031,8 +1038,51 @@ void audit_antlion_rescue()
     }
 }
 
+void audit_branches()
+{
+    Ff5Receipts receipts;
+    receipts.fill(0);
+    std::fill_n(receipts.begin(), 140, 1);
+    BranchSelection selection;
+    const auto initial = ff5_branches(receipts, 19);
+    auto pick = selection.resolve(initial);
+    check(pick.total == 5 && pick.ordinal == 1 && selection.id == BranchId::Campaign,
+          "campaign is the default and all four late branches are available after recovering the airship");
+    pick = selection.resolve(initial, -1);
+    check(pick.ordinal == 5 && selection.id == BranchId::Rift,
+          "backward browse wraps to the Rift before the three optional tablets");
+    pick = selection.resolve(initial, -1);
+    check(pick.branch && selection.id == BranchId::IstoryFalls && pick.branch->stage.objective &&
+          static_cast<int>(pick.branch->stage.objective->id) == static_cast<int>(ObjectiveId::Ff5Scenario) + 141,
+          "Istory follows the earliest reachable airship upgrade prerequisite");
+
+    std::fill_n(receipts.begin(), 147, 1);
+    const auto upgraded = ff5_branches(receipts, 29);
+    pick = selection.resolve(upgraded);
+    check(pick.branch && selection.id == BranchId::IstoryFalls && pick.branch->stage.objective &&
+          static_cast<int>(pick.branch->stage.objective->id) == static_cast<int>(ObjectiveId::Ff5Scenario) + 149,
+          "the same branch skips the unfinished Trench when Cid has upgraded the airship");
+    receipts[150] = 1;
+    const auto finished = ff5_branches(receipts, 484);
+    pick = selection.resolve(finished);
+    check(pick.notice == L"Storyline destination complete" && selection.id == BranchId::Campaign,
+          "finishing a selected tablet retires its branch and selects the campaign");
+
+    check(walk_story({153, {19, {1,174,46}, 7}, {}, {999}, 142}, BranchId::Rift),
+          "the Rift route reaches its flight trigger without the Island Shrine tablet");
+    check(walk_story({149, {29, kFf5TrenchDive, 13}, {}, {999,1000}, 148}, BranchId::IstoryFalls),
+          "Istory is directly reachable underwater before the Great Sea Trench tablet");
+    check(walk_story({147, {29, kFf5IstorySurfacing, 13}, {}, {149,150,999,1000}}, BranchId::GreatSeaTrench),
+          "the Great Sea Trench remains reachable underwater after Istory");
+    check(walk_story({147, {484, {0,12,33}}, Arrival{29,kFf5IstorySurfacing,13}, {149,150,265,999}},
+                     BranchId::GreatSeaTrench), "the Trench branch leaves the Istory tablet room by its actual return");
+    check(walk_story({153, {474, {1,10,15}}, Arrival{29,kFf5TrenchDive,13}, {264,999,1000}, 150,
+                      false, {1,0,1}}, BranchId::Rift), "the Rift branch can leave the Trench while Istory is unfinished");
+}
+
 void audit_merged(int receipt)
 {
+    if (receipt == 0) audit_branches();
     if (receipt == 0 || receipt == 156) {
         audit_rift_chain_return();
         audit_rift_ruins_chest();

@@ -4,7 +4,9 @@
 #include "baked_map.h"
 #include <array>
 #include <optional>
+#include <span>
 #include <string_view>
+#include <vector>
 
 namespace field::storyline {
 // Native tree-opening receipts shared by Storyline and forest chest routing.
@@ -55,6 +57,18 @@ struct Stage {
     bool local_guide = false;
     std::wstring_view instruction{};
 };
+
+// Each branch keeps its identity through different native contacts, including
+// prerequisites that several branches share. Campaign is the existing default.
+enum class BranchId {
+    Campaign, Pyramid, IslandShrine, GreatSeaTrench, IstoryFalls, Rift,
+    Sabin, Terra, Cyan, Gau, Shadow, Relm, Strago, Mog, Umaro, Gogo, Locke, KefkasTower
+};
+struct Branch {
+    BranchId id;
+    std::wstring_view name_key; // native localized area or character message
+    Stage stage;
+};
 Stage ff1_stage(const Ff1Receipts& scenario, int origin_map);
 using Ff2Receipts = std::array<std::optional<int>, 101>;
 inline constexpr int kFirstFf2Keyword = 917;
@@ -76,7 +90,9 @@ inline constexpr baked_route::Cell kFf5TrenchDive{1,232,168};
 inline constexpr baked_route::Cell kFf5IstorySurfacing{1,57,66};
 inline constexpr auto kFf5RiftEntrance = static_cast<ObjectiveId>(static_cast<int>(ObjectiveId::Ff5Scenario) + 153);
 inline constexpr auto kFf5ForkTower = static_cast<ObjectiveId>(static_cast<int>(ObjectiveId::Ff5Scenario) + 143);
+inline constexpr auto kFf5TrenchEntrance = static_cast<ObjectiveId>(static_cast<int>(ObjectiveId::Ff5Scenario) + 147);
 Stage ff5_stage(const Ff5Receipts& scenario, int origin_map = 0);
+std::vector<Branch> ff5_branches(const Ff5Receipts& scenario, int origin_map);
 bool ff5_local_guide(ObjectiveId objective, int origin_map);
 bool ff5_ronka_ascent(ObjectiveId objective, int origin_map);
 using Ff6Receipts = std::array<std::optional<int>, 592>;
@@ -89,6 +105,19 @@ struct Selection {
     std::optional<ObjectiveId> stage, advice;
     bool prefer_advice = true;
     Objective resolve(const Objective& objective, const std::optional<Objective>& hint, bool cycle);
+};
+
+// Completed and currently unavailable branches remain in the snapshot so a
+// formerly selected branch can report why it left the playable choices.
+struct BranchSelection {
+    BranchId id = BranchId::Campaign;
+    struct Result {
+        const Branch* branch = nullptr;
+        int ordinal = 0;
+        int total = 0;
+        std::wstring_view notice{};
+    };
+    Result resolve(std::span<const Branch> branches, int direction = 0);
 };
 
 // The field caller has already applied Selection to the stage's objective.

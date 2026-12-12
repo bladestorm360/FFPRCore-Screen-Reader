@@ -196,6 +196,44 @@ Objective Selection::resolve(const Objective& objective, const std::optional<Obj
     return prefer_advice && hint ? *hint : objective;
 }
 
+BranchSelection::Result BranchSelection::resolve(std::span<const Branch> branches, int direction)
+{
+    Result result;
+    if (branches.empty()) return result;
+
+    int selected = 0;
+    for (const auto& branch : branches) {
+        if (branch.stage.objective) {
+            ++result.total;
+            if (branch.id == id) selected = result.total;
+        } else if (branch.id == id && id != BranchId::Campaign) {
+            result.notice = branch.stage.complete ? L"Storyline destination complete" :
+                                                   L"Destination is no longer available";
+        }
+    }
+    if (!selected && id != BranchId::Campaign && result.notice.empty())
+        result.notice = L"Destination is no longer available";
+    if (!result.total) {
+        id = BranchId::Campaign;
+        return result;
+    }
+
+    // A branch removed by a native receipt refreshes at the default choice.
+    // Forward and backward wrap across only the currently actionable choices.
+    if (!selected) selected = 1;
+    else if (direction > 0) selected = selected == result.total ? 1 : selected + 1;
+    else if (direction < 0) selected = selected == 1 ? result.total : selected - 1;
+    result.ordinal = selected;
+    for (const auto& branch : branches) {
+        if (branch.stage.objective && --selected == 0) {
+            id = branch.id;
+            result.branch = &branch;
+            break;
+        }
+    }
+    return result;
+}
+
 std::wstring_view selection_label_key(const Stage& selected, bool spoilers)
 {
     if (!selected.objective)
@@ -471,7 +509,7 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
             next.object_type = Type::GotoMap;
         }
     }
-    if (next.id == ff5_id(147) && origin_map == 19) {
+    if (next.id == ff5_id(147) && origin_map == 19 && !context.retrieve_submarine) {
         next.map = 19;
         next.contacts = {-1, -1, -1};
         next.kind = Kind::Spot;
@@ -505,7 +543,7 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
         next.kind = Kind::Spot;
         next.authored_spawn = baked_route::Cell{2,3,11};
     }
-    if (next.id == ff5_id(149)) {
+    if (next.id == ff5_id(149) || next.id == kFf5RiftEntrance) {
         if (origin_map == 474 || origin_map == 473) {
             next.map = origin_map;
             next.contacts = {3, -1, -1};
@@ -522,12 +560,12 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
             next.contacts = {63, -1, -1};
             next.kind = Kind::Infer;
             next.object_type = Type::Warp;
-        } else if (origin_map == 29) {
+        } else if (next.id == ff5_id(149) && origin_map == 29) {
             next.map = 29;
             next.contacts = {75, -1, -1};
             next.kind = Kind::Transition;
             next.object_type = Type::Warp;
-        } else if (origin_map == 620 || origin_map == 475) {
+        } else if (next.id == ff5_id(149) && (origin_map == 620 || origin_map == 475)) {
             next.map = 475;
             next.contacts = {2, -1, -1};
             next.kind = Kind::Transition;
@@ -546,7 +584,9 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
         next.kind = Kind::Transition;
         next.object_type = Type::Warp;
     }
-    if (next.id == kFf5RiftEntrance) {
+    if (next.id == kFf5RiftEntrance || next.id == ff5_id(147)) {
+        // Both purposes can start after the Istory tablet. Leave by the
+        // same native exit, then recover the vessel through the seabed cave.
         if (origin_map == 484 || origin_map == 620) {
             next.map = origin_map;
             next.contacts = {origin_map == 484 ? 12 : 63, -1, -1};
@@ -557,7 +597,7 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
             next.contacts = {origin_map == 475 ? 4 : 708, -1, -1};
             next.kind = Kind::Transition;
             next.object_type = Type::GotoMap;
-        } else if (origin_map == 29) {
+        } else if (next.id == kFf5RiftEntrance && origin_map == 29) {
             next.map = 29;
             next.contacts = {-1, -1, -1};
             next.kind = Kind::Spot;

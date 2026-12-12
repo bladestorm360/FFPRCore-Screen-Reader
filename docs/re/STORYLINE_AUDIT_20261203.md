@@ -1303,6 +1303,41 @@ completion, and spoiler-safe speech. Compare linear chapters and
 clues with the existing behavior. Close each game's branch coverage
 after all in-scope routes and prerequisite paths pass.
 
+#### December 12 branching checkpoint
+
+FFV's Merged World initializer enables the Rift at native receipt 139.
+Island Shrine receipt 142 enables Fork Tower. Fork Tower receipt 145
+exposes the Catapult upgrade, and receipt 146 enables the diving craft.
+The Great Sea Trench and Istory Falls check their own gargoyle and tablet
+receipts. Great Sea Trench uses world 29 event 76 and vestibule 624. Istory
+Falls uses world 29 event 75 and the cave through maps 620 and 475. Neither
+entrance waits for the other tablet. The main campaign remains the initial
+selection. Either underwater branch can follow the same reachable Shrine,
+Fork Tower and Catapult prerequisites without losing its own identity.
+
+The first production replay reached both underwater entrances out of order
+and reached the Rift with the Shrine tablet unfinished. It reproduced two
+missing returns when switching branches from inside the dungeons. The
+Trench branch now starts from Istory's actual return warp, and the Rift
+branch uses the actual exits on the way out of the Trench. The merged-world
+replay and the existing post-Bal campaign check pass. Branch browsing uses
+the existing destination keys and native localized names under Storyline
+spoilers. Save identity, automatic continuation and the full runtime delivery
+are still in progress.
+
+| FFVI reunion | Native state and sources verified so far |
+| --- | --- |
+| Sabin | Tzen 201 quake and rescue entry, 433/434 child and actual return. Full scene commits 312. [Tzen rescue](TZEN_RESCUE_20261104.md). |
+| Terra | Initial Mobliz sequence 316–320, then the Falcon-era hidden house 354–355 and full return 356. [Mobliz routes](MOBLIZ_PUZZLES_20261104.md). |
+| Cyan | Lola, reply, pigeon, Rust Rid and the rusted door before the return from the summit commits 365. [Cyan and Mt. Zozo](CYAN_ZOZO_GUIDANCE_20261104.md). |
+| Gau | The native battle join function writes 370 in the World of Ruin, separate from the earlier Dried Meat receipt 126. Confirming the World of Ruin encounter tile and exact party eligibility. |
+| Shadow | Waiting on the Floating Continent must end with actual receipt 298. Native Veldt cave rescue then commits 372. Colosseum result 0750 joins Shadow and sets 375 after a successful wager battle. Verify the supply and loss paths for the required wager. [Rescue route](VELDT_CAVE_GUIDANCE_20261104.md). |
+| Relm | After the cave rescue, receipt 373 or Shadow's completed inn rescue enables the appropriate native 0755 outcome leading to Jidoor. The full bookshelf scene after Owzer's battle joins Relm and sets 391. Verify all native inn contacts and which route bypasses them. [Owzer's Mansion](OWZERS_MANSION_20261103.md). |
+| Strago | Cultists' Tower's eight entrance contacts run the same 0776 reunion with active Relm. It sets 392 for either a free slot or reserve recruitment. [Cultists' Tower](CULTISTS_TOWER_20261103.md). |
+| Mog and Umaro | The later Narshe mine contact 319/18 joins Mog at 393. The frozen esper and cave are separate prerequisites. The actual Umaro recruitment requires active Mog and commits 398. [Yeti's Cave](YETI_CAVE_20261104.md). |
+| Gogo | The Zone Eater dungeon route ends on 507 with recruitment 410. Confirming the initial encounter region and native entry outcome. [Zone Eater crossings](ZONE_EATER_CROSSINGS_20261103.md). |
+| Locke | Phoenix Cave uses two parties. Native 0828 starts the final reunion in the cave and commits 408 after the complete Kohlingen return on map 262. [FFVI route evidence](FF6_STORY_NAVIGATION.md). |
+
 ## Galuf's World submarine return
 
 December 7 priority fix. After the Barrier Tower escape, the surfaced

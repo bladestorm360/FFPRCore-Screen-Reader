@@ -88,6 +88,16 @@ int g_nav_last_scanned_map_id = -1;
 uint64_t g_category_generation = 0; // event identity, including a return to the same enum
 Category g_current_category = Category::All;
 storyline::Selection g_storyline_selection;
+storyline::BranchSelection g_storyline_branch;
+
+struct StorylineView {
+    storyline::Stage stage;
+    storyline::BranchId branch = storyline::BranchId::Campaign;
+    std::wstring_view branch_name_key{};
+    int ordinal = 0;
+    int total = 0;
+    std::wstring_view notice{};
+};
 
 /// EnsureFieldContext: the player is on an active field map and no menu is open.
 bool ensure_field_context()
@@ -110,9 +120,10 @@ bool ensure_field_context()
     return true;
 }
 
-storyline::Stage storyline_stage(bool cycle = false)
+StorylineView storyline_view(int direction = 0, bool inspect = false)
 {
     storyline::Stage stage;
+    std::vector<storyline::Branch> branches;
     if (game::is(game::Id::FF1)) {
         storyline::Ff1Receipts receipts;
         map_state::read_scenario_flags(receipts);
@@ -138,9 +149,11 @@ storyline::Stage storyline_stage(bool cycle = false)
     } else if (game::is(game::Id::FF5)) {
         storyline::Ff5Receipts receipts;
         map_state::read_scenario_flags(receipts);
-        stage = storyline::ff5_stage(receipts, current_map_id());
+        const int map = current_map_id();
+        stage = storyline::ff5_stage(receipts, map);
         if (stage.objective)
-            stage.local_guide = storyline::ff5_local_guide(stage.objective->id, current_map_id());
+            stage.local_guide = storyline::ff5_local_guide(stage.objective->id, map);
+        branches = storyline::ff5_branches(receipts, map);
     } else if (game::is(game::Id::FF6)) {
         storyline::Ff6Receipts receipts;
         map_state::read_scenario_flags(receipts);
@@ -150,24 +163,55 @@ storyline::Stage storyline_stage(bool cycle = false)
             map_state::local_value(map, 1) : std::nullopt;
         stage = storyline::ff6_stage(receipts, map, meat, escort);
     }
-    if (!stage.objective) {
-        g_storyline_selection = {};
-        return stage;
+    if (!branches.empty()) {
+        auto selection = g_storyline_branch;
+        const auto choice = selection.resolve(branches, direction);
+        if (!inspect) g_storyline_branch = selection;
+        if (choice.branch)
+            return {choice.branch->stage, choice.branch->id, choice.branch->name_key,
+                    choice.ordinal, choice.total, choice.notice};
+        return {stage, storyline::BranchId::Campaign, {}, 0, 0, choice.notice};
     }
-    stage.objective = g_storyline_selection.resolve(*stage.objective, stage.advice, cycle);
-    return stage;
+    if (!stage.objective) {
+        if (!inspect) g_storyline_selection = {};
+        return {stage};
+    }
+    auto selection = g_storyline_selection;
+    stage.objective = selection.resolve(*stage.objective, stage.advice, direction != 0);
+    if (!inspect) g_storyline_selection = selection;
+    return {stage};
 }
 
-std::wstring storyline_label(const storyline::Stage& stage)
+std::wstring storyline_label(const StorylineView& view)
 {
-    return T(storyline::selection_label_key(stage, ui::prefs::storyline_spoilers_enabled()));
+    const bool spoilers = ui::prefs::storyline_spoilers_enabled();
+    std::wstring label;
+    if (spoilers && !view.branch_name_key.empty()) {
+        const std::wstring key{view.branch_name_key};
+        label = get_message(key);
+        if (label == key) label.clear();
+    }
+    if (label.empty()) label = T(storyline::selection_label_key(view.stage, spoilers));
+    if (view.total > 1)
+        label += L" " + TF(L"({0} of {1})", {std::to_wstring(view.ordinal), std::to_wstring(view.total)});
+    return label;
+}
+
+void announce_storyline(const StorylineView& view, speech::Timing timing = {}, std::wstring category = {})
+{
+    std::vector<std::wstring> messages;
+    if (!category.empty()) messages.push_back(std::move(category));
+    if (!view.notice.empty()) messages.push_back(T(view.notice));
+    messages.push_back(storyline_label(view));
+    ffpr::say_sequence(std::move(messages), true, timing);
 }
 
 void route_to_storyline(bool walking, double requested_at, bool automatic = false)
 {
-    const auto stage = storyline_stage();
+    const auto view = storyline_view();
+    const auto& stage = view.stage;
     const auto& objective = stage.objective;
-    if (!objective) { speak(storyline_label(stage)); return; }
+    if (!objective || !view.notice.empty()) { announce_storyline(view); return; }
     if (!stage.instruction.empty()) {
         readout::cancel();
         ffpr::fieldnav::autowalk::cancel();
@@ -197,7 +241,8 @@ void route_to_storyline(bool walking, double requested_at, bool automatic = fals
             return craft.map == 19 && craft.id == 7;
         });
     }
-    if (objective->id == storyline::kFf5RiftEntrance && map == 19 && current_vehicle().id <= 1) {
+    if ((objective->id == storyline::kFf5RiftEntrance || objective->id == storyline::kFf5TrenchEntrance) &&
+        map == 19 && current_vehicle().id <= 1) {
         // Completing Istory Falls can leave the airship in its underwater
         // form. Read the native saved vehicle records on this request only.
         const auto vehicles = saved_world_vehicles();
@@ -239,21 +284,22 @@ void route_to_storyline(bool walking, double requested_at, bool automatic = fals
         if (g_current_category == Category::Storyline) route_to_storyline(false, frame::now(), true);
     });
     baked_nav::request_storyline_guidance(std::move(candidates),
-        [generation = g_category_generation, id = objective->id, requested_at, token, automatic](PathInfo path) {
+        [generation = g_category_generation, branch = view.branch, id = objective->id, requested_at, token, automatic](PathInfo path) {
             if (!readout::current(token) || generation != g_category_generation ||
                 g_current_category != Category::Storyline || !ensure_field_context()) return;
-            const auto current = storyline_stage().objective;
-            if (!current || current->id != id) return;
+            const auto current = storyline_view(0, true);
+            if (current.branch != branch || !current.stage.objective || current.stage.objective->id != id) return;
             auto message = path.success && !path.description.empty() ? path.description :
                 (!path.reason.empty() ? path.reason : T(L"No path"));
             if (path.success && !path.guidance.empty()) message += L" " + path.guidance;
             const speech::Timing timing{speech::Feature::Directions, requested_at, requested_at};
             if (!path.warning.empty() && ui::prefs::mod_warnings_enabled()) ffpr::say_sequence({path.warning, message}, !automatic, timing);
             else ffpr::say(message, !automatic, timing);
-            readout::follow(path, token, [generation, id] {
+            readout::follow(path, token, [generation, branch, id] {
                 if (generation != g_category_generation || g_current_category != Category::Storyline) return;
-                const auto current = storyline_stage().objective;
-                if (current && current->id == id) route_to_storyline(false, frame::now(), true);
+                const auto current = storyline_view(0, true);
+                if (current.branch == branch && current.stage.objective && current.stage.objective->id == id)
+                    route_to_storyline(false, frame::now(), true);
             });
         }, ui::prefs::auto_route_readout());
 }
@@ -556,7 +602,7 @@ void request_continued_readout(const baked_nav::MapGoal& goal, TargetKind kind, 
 void announce_entity_only(speech::Timing timing = {})
 {
     if (!ensure_field_context()) return;
-    if (g_current_category == Category::Storyline) { ffpr::say(storyline_label(storyline_stage()), true, timing); return; }
+    if (g_current_category == Category::Storyline) { announce_storyline(storyline_view(), timing); return; }
     refresh_entities_if_needed();
 
     if (!scanner::current_entity()) {
@@ -584,7 +630,7 @@ void cycle(bool next)
         ffpr::fieldnav::autowalk::cancel(true);
         ++g_category_generation;
         baked_nav::clear_pending();
-        speak(storyline_label(storyline_stage(true)));
+        announce_storyline(storyline_view(next ? 1 : -1));
         return;
     }
     refresh_entities_if_needed();
@@ -639,8 +685,8 @@ void announce_category_change(double requested_at)
     if (g_current_category == Category::Storyline) {
         g_storyline_selection = {};
         clear_target();
-        ffpr::say_sequence({category_text, storyline_label(storyline_stage())}, true,
-            {speech::Feature::EntityCategory, requested_at, requested_at});
+        announce_storyline(storyline_view(), {speech::Feature::EntityCategory, requested_at, requested_at},
+                           std::move(category_text));
         return;
     }
 

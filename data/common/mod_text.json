@@ -461,6 +461,20 @@
     "th": "อัศวินมังกร",
     "pt": "Cavaleiro dragão"
   },
+  "Storyline destination complete": {
+    "en": "Storyline destination complete",
+    "ja": "ストーリーの目的を達成しました",
+    "fr": "Objectif de l’histoire atteint",
+    "it": "Obiettivo della storia completato",
+    "de": "Handlungsziel abgeschlossen",
+    "es": "Objetivo de la historia completado",
+    "ko": "이야기 목표를 완료했습니다",
+    "zht": "已完成劇情目標",
+    "zhc": "已完成剧情目标",
+    "ru": "Сюжетная цель выполнена",
+    "th": "บรรลุเป้าหมายเนื้อเรื่องแล้ว",
+    "pt": "Objetivo da história concluído"
+  },
   "Destination is no longer available": {
     "en": "Destination is no longer available",
     "ja": "目的地は利用できなくなりました",

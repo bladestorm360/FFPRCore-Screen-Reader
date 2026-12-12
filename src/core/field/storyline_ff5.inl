@@ -227,17 +227,30 @@ constexpr std::array kRift{
     ff5_event(159, L"Defeat Twintania", 553, 39),
     ff5_event(161, L"Face Exdeath and Neo Exdeath", 569, 3)
 };
+
+bool follows_merged_branch(BranchId branch, int receipt)
+{
+    switch (branch) {
+    case BranchId::Pyramid: return receipt <= 137;
+    case BranchId::IslandShrine: return receipt <= 142;
+    case BranchId::GreatSeaTrench: return receipt <= 148;
+    case BranchId::IstoryFalls: return receipt <= 150 && receipt != 147 && receipt != 148;
+    case BranchId::Rift: return receipt <= 139 || receipt == 153;
+    default: return true;
+    }
+}
 }
 
-Stage ff5_stage(const Ff5Receipts& scenario, int origin_map)
+static Stage ff5_stage_for(const Ff5Receipts& scenario, int origin_map, BranchId branch)
 {
     if (scenario[161] == 1) return {{}, {}, true};
     if (scenario[0] != 1 || !scenario[83] || !scenario[125] || !scenario[153]) return {};
     std::span<const Ff5Step> journey = kFirstWorld;
-    if (scenario[153] == 1) journey = kRift;
+    if (scenario[153] == 1 && (branch == BranchId::Campaign || branch == BranchId::Rift)) journey = kRift;
     else if (scenario[125] == 1) journey = kMergedWorld;
     else if (scenario[83] == 1) journey = kSecondWorld;
     for (const auto& step : journey) {
+        if (journey.data() == kMergedWorld.data() && !follows_merged_branch(branch, step.receipt)) continue;
         if (step.skip_after >= 0 && scenario[step.skip_after] == 1) continue;
         if (!scenario[step.receipt]) return {};
         if (scenario[step.receipt] == 1) continue;
@@ -388,6 +401,35 @@ Stage ff5_stage(const Ff5Receipts& scenario, int origin_map)
         return {step.target};
     }
     return {};
+}
+
+Stage ff5_stage(const Ff5Receipts& scenario, int origin_map)
+{
+    return ff5_stage_for(scenario, origin_map, BranchId::Campaign);
+}
+
+std::vector<Branch> ff5_branches(const Ff5Receipts& scenario, int origin_map)
+{
+    if (scenario[125] != 1 || scenario[133] != 1) return {};
+    std::vector<Branch> branches{{BranchId::Campaign, {}, ff5_stage(scenario, origin_map)}};
+    if (scenario[161] == 1) return branches;
+    const auto add = [&](BranchId id, std::wstring_view name_key, int receipt, bool available) {
+        Stage stage;
+        if (scenario[receipt] == 1) stage.complete = true;
+        else if (scenario[receipt] == 0 && available) stage = ff5_stage_for(scenario, origin_map, id);
+        branches.push_back({id, name_key, stage});
+    };
+    add(BranchId::Pyramid, L"MSG_MAP_NAME_67", 137, true);
+    const bool airship_restored = scenario[139] == 1;
+    add(BranchId::IslandShrine, L"MSG_MAP_NAME_64", 142, airship_restored);
+    add(BranchId::GreatSeaTrench, L"MSG_MAP_NAME_48", 148, airship_restored);
+    add(BranchId::IstoryFalls, L"MSG_MAP_NAME_71", 150, airship_restored);
+    add(BranchId::Rift, L"MSG_MAP_NAME_76", 161, airship_restored);
+    for (auto& branch : branches) {
+        if (branch.stage.objective)
+            branch.stage.local_guide = ff5_local_guide(branch.stage.objective->id, origin_map);
+    }
+    return branches;
 }
 
 bool ff5_ronka_ascent(ObjectiveId objective, int origin_map)
