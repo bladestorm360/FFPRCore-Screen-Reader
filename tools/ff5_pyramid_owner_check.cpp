@@ -45,12 +45,13 @@ int main(){
  check(routes==partial_routes&&spoken.back()==L"Story guidance is waiting for current game state.","a missing later snake receipt retires earlier candidate targets instead of publishing a partial unknown plan");snake->name=snake_name;
  fixture::missing_control=true;const auto corridor_routes=routes;explicit_step();check(routes==corridor_routes&&spoken.back()==L"Story guidance is waiting for current game state.","unknown flagless corridor receipt cannot skip the activation");fixture::missing_control=false;
  std::puts("Pyramid owner:timed floor");
- ff5::library::stop(false);scene(424,{1,12,16},{135,136});phase_test_time=20.;fixture::area.values[0]=0;
+ ff5::library::stop(false);scene(424,{1,12,16},{135,136});fixture::user.area_id=65;
+ phase_test_time=20.;fixture::area.values[0]=0;
  auto before_route=routes;explicit_step();check(routes==before_route&&spoken.back()==L"Wait for the floor to change.","lower entry never routes in the wrong native phase");
  const auto native_reads=fixture::native_control_reads;const auto interrupted=interruptions;int autowalk_cancel=0;actions::define("Autowalk.Cancel",[&]{++autowalk_cancel;});
  observe(1,20.11);
  check(ff5::library::phase_ready(1,424)&&interruptions==interrupted+1&&autowalk_cancel==1&&tasks.size()==1&&fixture::native_control_reads==native_reads,"settled phase1 cancels old route/autowalk and keeps one bounded watcher");
- pulse();drain();check(routes==before_route+1&&targets.front().goal.cell==field::baked_route::Cell{1,11,13},"fresh phase1 publishes the exact invariant hold waypoint");respond();
+ pulse();drain();check(routes==before_route+1&&!targets.empty()&&targets.front().goal.cell==field::baked_route::Cell{1,11,13},"fresh phase1 publishes the exact invariant hold waypoint");respond();
  check(beacon.has_value(),"fresh crossing retains only its own destination preview");
  position={1,11,13};const auto move_reads=fixture::native_control_reads;actions::run("GameModule.PuzzleGuideMove");
  check(!beacon&&tasks.size()==2&&fixture::native_control_reads==move_reads,"hold arrival cancels old crossing and schedules state refresh without actor scans");pulse();drain();check(spoken.back()==L"Wait for the floor to change.","invariant hold waits for the opposite phase");

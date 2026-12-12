@@ -2,7 +2,7 @@
 
 ## V1.2, December 11
 
-The owner confirmed completing FFV with the mod. Missing animation narration
+The owner confirmed completing FFI through FFV with the mod. Missing animation narration
 from the final Exdeath event through the ending and credits, and missing
 on-demand descriptions for Neo Exdeath's four target regions, remain in the
 [description queue](re/VISUAL_DESCRIPTIONS_20261119.md#queued-december-11-ffv-exdeath-finale-and-ending).
@@ -197,11 +197,10 @@ default branch and push permission. A separate GitHub CLI login is unnecessary.
    final Markdown and verify their content agrees.
 2. Set FILEVERSION/PRODUCTVERSION and both strings in src/version.rc, and kBuild in
    src/dllmain.cpp. Preserve native architecture and dependency versions.
-3. Run build.bat: imports/exports, all-six native-name checks, wiring and offline
-   regressions must pass. Run smoketest.bat: isolated proxy/boot/logger must pass.
-   Neither command launches a game. Gameplay confirmations remain separately recorded
-   in TESTING.md. The October 13 user accepts the confirmed transition-lag fix as good
-   enough and explicitly requests the V0.9 release; unreported cases remain unconfirmed.
+3. Run `build.bat` for the complete build and the offline regressions backed by
+   repository data. Run `smoketest.bat` for the isolated proxy, boot and logger
+   checks. Both run without a game installation. Gameplay confirmations are in
+   [TESTING.md](TESTING.md).
 4. Prepare a folder with the requested release name, containing the mod and all required
    runtime dependencies, notices and both README formats. Use the already-installed
    7-Zip through the complete-bundle command, substituting the requested version/name:
@@ -231,9 +230,20 @@ default branch and push permission. A separate GitHub CLI login is unnecessary.
    then verify the worktree is clean and the remote branch contains the final commit.
    Give the user a short release link and completion report.
 
-Build, smoke and packaging do not launch or control a game, deploy into game folders, or
-install/upgrade dependencies. Gameplay confirmations and untested cases stay distinct in
-TESTING.md. Use only the locked runtime files already present in the source tree.
+`build.bat` and `build_local.bat` use the checkout and a Windows C++ and Python
+toolchain. The DLL, offline regressions, smoke test and release packaging use
+the checked-in navigation data and locked runtime dependencies. They can run
+without Steam, game installations, UnityPy or reverse-engineering archives.
+`deploy.bat` installs the verified payload into the selected game folders.
+
+### Native research checks
+
+After building the mod and tests, run `build.bat --native-evidence` to revisit
+source assertions that require local IL2CPP exports, game assets, archived
+native analysis or installed game binaries. This command uses the same resource
+limits as the ordinary build. The all-six Storyline replay, route fixtures and
+catalog checks that use checked-in data run in the normal build. Keep game
+source and raw extraction inputs outside Git.
 
 ## Windows setup package
 

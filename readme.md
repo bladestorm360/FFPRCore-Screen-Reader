@@ -8,7 +8,7 @@ V1.2 improves Storyline, vehicle and dungeon routing, especially in FFV. Autowal
 
 ## Known Issues
 
-The player confirmed completing FFV with the mod. Many automatic animation cues are still missing or have not played in reported testing. In FFV this includes the final Exdeath event, battle and ending through the credits. Some dialogue speakers and battle targets, including Neo Exdeath's four target regions, are still missing on-demand sprite descriptions.
+The player confirmed completing FFI through FFV with the mod. Many automatic animation cues are still missing or have not played in reported testing. In FFV this includes the final Exdeath event, battle and ending through the credits. Some dialogue speakers and battle targets, including Neo Exdeath's four target regions, are still missing on-demand sprite descriptions.
 
 In FFV, the field Magic menu still displays the standard MP cost with a Gold Hairpin equipped. The mod reads the value the game shows. In battle the game displays the reduced cost and the mod reads that value.
 

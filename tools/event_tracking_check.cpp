@@ -50,8 +50,11 @@ int main() {
                     // publishes same-floor actions as events or objects.
                     const auto* destination=baked::submap_by_map_id(
                         object.dest_map_id==-1 ? object.map_id : object.dest_map_id);
-                    expect(object.event_type.empty()&&destination,
-                        "reviewed physical travel retains its baked destination or same-floor sentinel");
+                    const auto* floor=baked::submap_by_map_id(object.map_id);
+                    const bool branching=object.dest_map_id==0&&floor&&baked::branching_world_exit_at(
+                        baked::grids(*floor),object.entity_id,object.raw_name,object.cell.x,object.cell.y);
+                    expect(object.event_type.empty()&&(destination||branching),
+                        "reviewed physical travel retains its destination or its proved native branch");
                     if(object.redundant_return) {
                         ++scripted_returns;
                         expect(destination==source,"only returns to the occupied floor carry the list suppression flag");
@@ -82,6 +85,20 @@ int main() {
                 // one named event or the floors reached in a single play session.
                 for(const auto& floor:connected_floors(source,map,resolver))for(const auto& original:baked::grids(*floor.submap).objects) {
                     const auto object=resolver.effective(*floor.submap,original);
+                    if (number==5&&original.type==baked::ObjType::Entity) {
+                        const auto* chest=ff5_istory_b5::chest(number,floor.map_id,original.entity_id(),baked::object_identifier(original));
+                        if (chest) {
+                            const bool opened=istory_b5_opened(*floor.submap,resolver,*chest).value_or(false);
+                            const auto entry=std::find_if(objects.begin(),objects.end(),[&](const auto& row) {
+                                return row.map_id==floor.map_id&&row.entity_id==original.entity_id();
+                            });
+                            const bool selected=(original.entity_id()==chest->opened_actor)==opened;
+                            expect(selected ? entry!=objects.end()&&entry->type==baked::ObjType::TreasureBox&&
+                                              entry->cell==chest->cell&&entry->content_id==chest->content : entry==objects.end(),
+                                "Istory B5 projects the current chest actor once at its real placement");
+                            continue;
+                        }
+                    }
                     if(object.type==baked::ObjType::AnimEntity&&!(object.d&12)){
                         expect(!actual.contains(Identity{floor.map_id,static_cast<int>(object.type),object.layer,object.tx,object.ty,object.entity_id(),baked::str(object.group)}),
                             "decorative animation without an action/script remains excluded on every connected floor");
@@ -92,15 +109,29 @@ int main() {
                     if(!event||!resolver.active(*floor.submap,original)||resolver.consumed(*floor.submap,original))continue;
                     const auto& grid=baked::grids(*floor.submap);
                     if(object.tx>=grid.width||object.ty>=grid.height||object.tx+object.tw<=0||object.ty+object.th<=0)continue;
-                    if(const auto* arc=baked::world_exit_at(grid,object.entity_id(),baked::object_identifier(object),object.tx,object.ty);
-                       arc&&!(arc->d&baked::kAutomaticCurrent)) {
+                    const auto raw=baked::object_identifier(object);
+                    const auto* arc=baked::world_exit_at(grid,object.entity_id(),raw,object.tx,object.ty);
+                    const bool branching=baked::branching_world_exit_at(grid,object.entity_id(),raw,object.tx,object.ty);
+                    bool kuza_exit=false;
+                    if (number==5&&object.type==baked::ObjType::Event) {
+                        const auto* passage=ff5_kuza::passage(floor.map_id,object.entity_id());
+                        const auto sealed_destination=ff5_kuza::sealed_room_destination([&](int flag) {
+                            return resolver.scenario_value(flag);
+                        });
+                        kuza_exit=(passage&&object.a==passage->script)||
+                                  (ff5_kuza::sealed_room_exit(floor.map_id,object.entity_id())&&
+                                   object.a==ff5_kuza::sealed_room_script&&sealed_destination.value_or(0)>0);
+                    }
+                    if ((arc&&!(arc->d&baked::kAutomaticCurrent))||branching||kuza_exit) {
                         const bool present=world_exits.contains(Identity{floor.map_id,static_cast<int>(object.type),object.layer,object.tx,object.ty,object.entity_id(),baked::str(object.group)});
-                        if(!present&&failures<10)std::printf("Missing scripted exit root%d state%d source%d type%d id%d L%d (%d,%d) dest%d action%d script%d\n",map,state,floor.map_id,int(object.type),object.entity_id(),object.layer,object.tx,object.ty,arc->a,object.b,object.a);
+                        if(!present&&failures<10)std::printf("Missing scripted exit root%d state%d source%d type%d id%d L%d (%d,%d) dest%d action%d script%d\n",map,state,floor.map_id,int(object.type),object.entity_id(),object.layer,object.tx,object.ty,arc?arc->a:0,object.b,object.a);
                         expect(present,
                             "all active manual travel edges remain in the raw travel projection");
                         continue;
                     }
-                    expect(actual.contains(Identity{floor.map_id,static_cast<int>(object.type),object.layer,object.tx,object.ty,object.entity_id(),baked::str(object.group)}),
+                    const bool present=actual.contains(Identity{floor.map_id,static_cast<int>(object.type),object.layer,object.tx,object.ty,object.entity_id(),baked::str(object.group)});
+                    if(!present&&failures<10)std::printf("Missing event root%d state%d source%d type%d id%d L%d (%d,%d)\n",map,state,floor.map_id,int(object.type),object.entity_id(),object.layer,object.tx,object.ty);
+                    expect(present,
                         "all active scripted/actionable connected-floor events reach the projection");
                 }
             }

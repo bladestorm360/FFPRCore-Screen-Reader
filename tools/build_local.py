@@ -95,8 +95,8 @@ def main():
         executable = OUT / 'checks' / (name + '.exe')
         for index, arguments in enumerate(CHECK_CASES.get(name, [[]]), 1):
             run(f'{name}-{index}', [str(executable), *arguments], env)
-    run('native-names', python + ['tools/name_check.py'], env)
     dll = OUT / 'hid.dll'
+    run('imports-and-exports', python + ['tools/import_check.py', str(dll)], env)
     resources = verify_resources(dll)
     with dll.open('rb') as stream:
         sha256 = hashlib.file_digest(stream, 'sha256').hexdigest()

@@ -397,8 +397,11 @@ int verify_ff3()
     };
     size_t hint_count = 0;
     int count = 0;
-    for (; count < 90; ++count) {
-        const auto stage = ff3_stage(flags);
+    for (; count < static_cast<int>(flags.size()); ++count) {
+        // The Mini opening's receipt accompanies the native transfer into the
+        // grotto. The physical replay checks that transfer and its landing.
+        const int origin = flags[195] == 1 && flags[78] == 0 ? 238 : 0;
+        const auto stage = ff3_stage(flags, origin);
         if (!stage.objective) {
             check(stage.complete && flags[105] == 1, "only the Cloud of Darkness ending receipt completes FFIII");
             break;
@@ -414,7 +417,10 @@ int verify_ff3()
         const auto hint = std::find_if(hints.begin(), hints.end(), [receipt](const auto& candidate) {
             return candidate.receipt == receipt;
         });
-        if (hint == hints.end()) {
+        if (receipt == 199) {
+            check(stage.advice && stage.advice->id == ObjectiveId::Ff3GutscoAdvice,
+                  "the Molten Cave switch preserves the Salamander stage's optional clue");
+        } else if (hint == hints.end()) {
             check(!stage.advice, "FFIII only offers hints during their verified story stages");
         } else {
             ++hint_count;
@@ -487,10 +493,13 @@ int verify_ff3()
                                 route.path.reason.c_str(), route.path.error.c_str());
             }
         }
-        check(flags.at(static_cast<size_t>(receipt)) == 0, "FFIII replays each unsatisfied native receipt once");
+        const bool unsatisfied = flags.at(static_cast<size_t>(receipt)) == 0;
+        check(unsatisfied, "FFIII replays each unsatisfied native receipt once");
+        if (!unsatisfied) break;
         flags.at(static_cast<size_t>(receipt)) = 1;
     }
-    check(count >= 70 && count < 90, "FFIII story replay reaches a finite ending");
+    check(count >= 70 && flags[105] == 1 && ff3_stage(flags).complete,
+          "FFIII story replay reaches the native ending receipt");
     check(hint_count == hints.size(), "all five FFIII clues were exercised by the complete campaign replay");
     flags[105] = 0;
     for (int index = 79; index <= 105; ++index) flags[index] = 0;

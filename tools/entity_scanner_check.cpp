@@ -250,8 +250,10 @@ std::optional<int> ready_scenario_flag(int id) {
     return fixture::scenario_flags[static_cast<size_t>(id)];
 }
 }
-int main() {
+int main(int argc, char** argv) {
     std::setvbuf(stdout,nullptr,_IONBF,0);
+    const bool world_event_evidence=argc==2&&std::strcmp(argv[1],"--world-event-evidence")==0;
+    if (argc>1&&!world_event_evidence) return 2;
     using namespace field;
     int failures = 0;
     auto expect = [&](bool ok, const char* reason) { if (!ok) { ++failures; std::printf("FAIL %s\n", reason); } };
@@ -914,7 +916,7 @@ int main() {
         fixture::map=4;scanner::invalidate_map();expect(!scanner::current_entity(),"surfacing map change retires the marker");
         fixture::surface_target.reset();fixture::air_capture=false;fixture::capture_cells=false;fixture::pose={};fixture::selected_game=game::Id::FF2;
     }
-    {
+    if (world_event_evidence) {
         // Every real scripted world event from the IV/V/VI source inventory
         // passes the actual native-class detector chain, including Torna and
         // the underworld/airship action pads. Geometry/reachability is separately

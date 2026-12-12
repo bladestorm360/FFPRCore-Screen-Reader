@@ -41,7 +41,14 @@ int main(int argc,char** argv){
    const bool world_branch=baked::branching_world_exit_at(grid,source->entity_id(),fixture::talk.name,source->tx,source->ty);
    const bool transfer=!same_floor&&!current&&((grammar->s==L"contextual_transfer"&&!quicksand)||
        (grammar->s==L"contextual_conditional"&&(expected_exit||world_branch)));
+   fixture::captured_cell_layer=source->layer;
    auto native=convert(&fixture::object);
+   if (const auto* marker=ff5_boko_lap::checkpoint(fixture::map,fixture::talk.id); marker&&!before) {
+    expect(!native,"the off-route Boko checkpoint is hidden before native placement");
+    fixture::captured_cell_layer=marker->at.layer;
+    fixture::pose={float(marker->at.x),float(marker->at.y),0};
+    native=convert(&fixture::object);
+   }
    expect(native!=nullptr,"real reviewed event survives the actual native detector chain");
    if(native){
     expect(native->kind==(transfer?Kind::MapExit:Kind::Event),"native detector publishes the correct event/exit type");

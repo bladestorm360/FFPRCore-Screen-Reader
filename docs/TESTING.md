@@ -1,5 +1,11 @@
 # Playability and natural-play confirmation records
 
+## December 11 FFI–FFIV campaign completion
+
+The player confirmed completing all four games with the mod. The remaining
+audit for those games covers Storyline guidance only. The offline FFIV Troia
+result comes from a simulated post-scene state and remains a replay discrepancy.
+
 ## December 11 FFV ending
 
 The player confirmed completing FFV with the mod. They reported missing

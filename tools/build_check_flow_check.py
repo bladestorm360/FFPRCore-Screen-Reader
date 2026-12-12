@@ -1,26 +1,64 @@
-"""Execute actual batch guard structure with cheap stand-ins for its tools.
-
-This regression checks the canonical audit-check fragment without compiling or
-running the real tools. Success must visit every producer; a failure must stop
-at its exact producer. The full canonical build remains separately required.
-"""
+"""Exercise the logged build checks' failure guards with cheap stand-ins."""
+import json
 from pathlib import Path
-import json,re,subprocess
-ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'build_check/broader_audit_20261104';OUT.mkdir(parents=True,exist_ok=True)
-body=(ROOT/'build.bat').read_text(encoding='utf-8-sig');a=body.index('python tools\\modtext_puzzle_verbosity.py');b=body.index('"out\\checks\\puzzle_guide_check.exe"',a);fragment=body[a:b]
-lines=[];names=[]
-for line in fragment.splitlines():
- if line.startswith('python '):
-  name=re.search(r'build_check\\([^ >]+)',line).group(1);names.append(name);lines.append('call :producer '+str(len(names)))
- else:lines.append(line)
-assert len(names)>=30
-script='@echo off\nsetlocal\nset "fail=%~1"\n'+'\n'.join(lines)+'\nexit /b 0\n:producer\necho PRODUCER %~1\nif "%~1"=="%fail%" exit /b 1\nexit /b 0\n'
-p=OUT/'build_guard_fixture.bat';p.write_text(script,encoding='utf-8');results=[];errors=[]
-for fail in (0,1,len(names)//2,len(names)):
- r=subprocess.run(['cmd.exe','/d','/c','call',str(p),str(fail)],cwd=ROOT,capture_output=True,text=True,timeout=30)
- seen=[int(i)for i in re.findall(r'^PRODUCER (\d+)\s*$',r.stdout,re.M)];wanted=list(range(1,(fail or len(names))+1));ok=seen==wanted and r.returncode==int(fail!=0)
- results.append(dict(failed_producer=fail,expected_visits=len(wanted),actual_visits=seen,exit_code=r.returncode,passed=ok))
- if not ok:errors.append(fail)
-(OUT/'build_guard_flow_report.json').write_text(json.dumps(dict(producers=names,cases=results),indent=2)+'\n',encoding='utf-8')
-print(f'Canonical audit guard flow:{len(names)} producers/four paths/{len(errors)} failures;cheap stand-ins,no real build.')
+import re
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUT = ROOT / "build_check/broader_audit_20261104"
+OUTPUT.mkdir(parents=True, exist_ok=True)
+
+
+def guarded_producers(body):
+    lines = body.splitlines()
+    for index, line in enumerate(lines[:-1]):
+        if not line.startswith(('python ', '"out\\checks\\')):
+            continue
+        report = re.search(r'> build_check\\([^ >]+)', line)
+        if report is None:
+            continue
+        guard = lines[index + 1]
+        assert guard.startswith(('if errorlevel 1 ', 'if not "%errorlevel%"=="0" ')), line
+        end = lines.index(")", index + 2) + 1 if guard.endswith("(") else index + 2
+        yield report.group(1), lines[index + 1:end]
+
+
+def check_flow(name, body):
+    producers = list(guarded_producers(body))
+    assert producers, name
+    commands = ['@echo off', 'setlocal', 'set "fail=%~1"']
+    for index, (_, guards) in enumerate(producers, 1):
+        commands.extend((f"call :producer {index}", *guards))
+    commands.extend((
+        "exit /b 0",
+        ":producer",
+        "echo PRODUCER %~1",
+        'if "%~1"=="%fail%" exit /b 1',
+        "exit /b 0",
+    ))
+    fixture = OUTPUT / f"{name}_guard_fixture.bat"
+    fixture.write_text("\n".join(commands) + "\n", encoding="utf-8")
+    cases = []
+    for failure in (0, 1, len(producers) // 2, len(producers)):
+        result = subprocess.run(
+            ["cmd.exe", "/d", "/c", "call", str(fixture), str(failure)],
+            cwd=ROOT, capture_output=True, text=True, timeout=30,
+        )
+        observed = [int(value) for value in re.findall(r"^PRODUCER (\d+)\s*$", result.stdout, re.M)]
+        expected = list(range(1, (failure or len(producers)) + 1))
+        cases.append(dict(
+            failed_producer=failure, expected_visits=len(expected), actual_visits=len(observed),
+            exit_code=result.returncode, passed=observed == expected and result.returncode == int(failure != 0),
+        ))
+    return dict(producers=[report for report, _ in producers], cases=cases)
+
+
+default = (ROOT / "build.bat").read_text(encoding="utf-8-sig")
+start = default.index("echo Checking routes avoid unintended map transitions...")
+end = default.index("echo Build OK:", start)
+native = (ROOT / "tools/native_evidence_checks.bat").read_text(encoding="utf-8-sig")
+reports = {"build": check_flow("build", default[start:end]), "native_evidence": check_flow("native_evidence", native)}
+(OUTPUT / "build_guard_flow_report.json").write_text(json.dumps(reports, indent=2) + "\n", encoding="utf-8")
+errors = sum(not case["passed"] for report in reports.values() for case in report["cases"])
+print(f'Build guards: {len(reports["build"]["producers"])} build and {len(reports["native_evidence"]["producers"])} native evidence producers, {errors} failures.')
 raise SystemExit(bool(errors))
