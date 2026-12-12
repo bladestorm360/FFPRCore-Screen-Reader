@@ -6,11 +6,13 @@
 #include "../src/games/ff6/dream_train_maze.cpp"
 #include "../src/games/ff6/zone_eater_roof_model.cpp"
 #include "../src/games/ff6/sealed_gate_model.cpp"
+#include "guide_walk_fixture.h"
 // The planner fixture already uses owned raw names. Match the model fixture's
 // read-only label facade; names do not substitute for any route/state behavior.
 namespace field {std::wstring safe_event_label(const std::wstring& raw,const std::wstring&,int,int,int){return raw;}}
 namespace floating_fixture {
 using namespace field;using namespace baked_nav;
+int walked_tiles=0;
 void obstacles(RouteSnapshot& s){
  for(const auto& source:baked::grids(*s.submap).objects){
   if(source.type==baked::ObjType::PointIn||source.type==baked::ObjType::GotoMap||source.type==baked::ObjType::Warp||!s.state.active(*s.submap,source,true))continue;
@@ -46,7 +48,8 @@ bool follow(map_state::Flags& f,Cell& at,int id,bool guided=false){
   std::printf("Floating journey map%d stage%d from%d,%d,%d to%d leg%d success%d next%d trap%d %s %s\n",f.current_map_id,f.area[1].value_or(-1),at.layer,at.x,at.y,id,leg,p.path.success,p.path.next_map_id,p.path.required_trap,text::to_utf8(p.path.reason).c_str(),text::to_utf8(p.path.full_description).c_str());
   if(!p.path.success||p.path.required_trap)return false;
   if(guided&&p.goal.entity_id!=id){std::printf("FAIL authored guide chose%d rather than expected%d\n",p.goal.entity_id,id);return false;}
-  if(!p.path.next_map_id){for(const auto& phase:p.path.walk_phases)if(!phase.cells.empty())at=phase.cells.back();return true;}
+  if(!follow_guide_walk(p.path,at,walked_tiles))return false;
+  if(!p.path.next_map_id)return true;
   const auto receipt=p.pending.incoming_transition;if(!receipt)return false;
   f.current_map_id=receipt->destination;at=receipt->arrival;
   if(guided&&id<0&&f.current_map_id==p.goal.map_id){
@@ -69,7 +72,7 @@ int scenario(const json::Value& cases){
    apply(f,step.get(L"after"));if(const auto* pos=step.get(L"landing")){if(pos->arr.size()!=3)return 2;at={int(pos->arr[0].n),int(pos->arr[1].n),int(pos->arr[2].n)};}
   }
  }
- std::printf("Floating sequential cases:%zu cases/%d steps/%d failures/owner%d\n",cases.arr.size(),steps,failures,fixture::wrong_owner.load());return failures||fixture::wrong_owner?1:0;
+ std::printf("Floating sequential cases:%zu cases/%d steps/%d walked tiles/%d failures/owner%d\n",cases.arr.size(),steps,walked_tiles,failures,fixture::wrong_owner.load());return failures||fixture::wrong_owner?1:0;
 }
 
 int burning_house()
@@ -143,14 +146,17 @@ int burning_house()
   if(s.map_id==412&&f.scenario[274]==0) {
    // The first room's automatic urgency scene does not move the leader.
    constexpr Cell trigger{1,6,13};
-   if(!std::ranges::any_of(p.path.walk_phases,[&](const auto& phase) {
-    return baked_route::crosses_event(phase.cells,{trigger});
-   }))return 1;
-   at=trigger;
+   namespace walk=ffpr::fieldnav::autowalk;
+   walk::Route follower;
+   follower.set(p.path.walk_phases,p.path.map_width,p.path.map_height,p.path.wraps,p.path.loop_axes);
+   const auto first=follower.next(at);
+   if(first.result!=walk::Result::Move||first.x!=0||first.y!=1||first.next!=trigger)return 1;
+   at=first.next;
+   ++walked_tiles;
    f.scenario[274]=1;
    continue;
   }
-  at=end.cells.back();
+  if(!follow_guide_walk(p.path,at,walked_tiles))return 1;
   if(end.wait_for_npc) {
    bool advanced=false;
    for(size_t i=0;i<flame_moves.size();++i) {
@@ -168,7 +174,7 @@ int burning_house()
   if(!p.path.next_map_id) {
    if(s.map_id!=420||p.goal.map_id!=420||p.goal.entity_id!=1||at!=Cell{2,9,19}||
       !moved[0]||!moved[2]||transfers!=expected_maps.size()||fixture::wrong_owner.load())return 1;
-   std::printf("Burning House: %d production legs, six native transfers, flame wait/replan, exact boss trigger\n",leg);
+   std::printf("Burning House: %d production legs, %d walked tiles, six native transfers, flame wait/replan, exact boss trigger\n",leg,walked_tiles);
    return 0;
   }
   const auto receipt=p.pending.incoming_transition;

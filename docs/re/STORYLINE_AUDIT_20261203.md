@@ -138,6 +138,16 @@ Surgate verifies 148 native progress and re-entry states and 55 map
 transfers. All eleven route and controller checks passed. The separate
 FFV timed and cross-floor group and FFVI follower replays continue.
 
+The first FFVI group passes the Burning House, Esper Cave, Floating
+Continent, Darill's Tomb, Phoenix Cave, and Kefka's Tower. In the Burning
+House the walker reaches the urgency scene, waits at moving flames and
+continues after six exact native arrivals. The Phoenix and Tower tests
+stepped 859 and 964 tiles through their party-switch routes. The same
+group verifies the Lethe River, Gerad, Sealed Gate, Owzer's Mansion, and
+the Narshe light and Zone Eater roof routes. Ten checks and the separate
+Burning House case pass. The rest of the FFVI catalog and the remaining
+FFV routes are still in verification.
+
 ## Storyline audit scope and progress
 
 The remaining FFV routes were audited first at the owner's request. The

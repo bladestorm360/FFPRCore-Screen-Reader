@@ -2,11 +2,12 @@
 // Real Darill floors, water state, native turtle travel and story objectives.
 #define FFPR_ROUTE_FIXTURE_ONLY
 #include "route_worker_check.cpp"
+#include "guide_walk_fixture.h"
 int main(){
  using namespace field;using namespace baked_nav;std::setvbuf(stdout,nullptr,_IONBF,0);
  const auto read=[](const char* p){std::ifstream f(p,std::ios::binary);return std::string(std::istreambuf_iterator<char>(f),{});};
  const auto bytes=read("data/ff6/maps.bin");if(!baked::load(bytes.data(),bytes.size())||!json::parse(read("data/ff6/mapstate.json"),fixture::records))return 2;
- fixture::game_id=game::Id::FF6;g_loaded=g_prepared=true;int failures=0,transfers=0;
+ fixture::game_id=game::Id::FF6;g_loaded=g_prepared=true;int failures=0,transfers=0,walked=0;
  const auto expect=[&](bool ok,const char* why){if(!ok){++failures;std::printf("FAIL %s\n",why);}};
  struct Case{int map,point,progress,area,target_map,entity;const wchar_t* raw=nullptr;int memory=0;bool possible=true;};
  const std::vector<Case> cases{{456,1,0,0,458,1},{458,1,1,0,459,1},{459,1,2,0,463,24},{463,1,2,0,463,24},{463,1,3,0,463,1},{463,1,4,0,468,4},{465,1,4,1,468,4},{468,1,4,1,468,4},{468,1,5,1,468,5},{463,2,3,0,463,1},{465,1,4,1,457,-1},{463,1,2,0,464,-1},{463,1,4,0,465,-1},{463,1,4,0,463,22},{463,1,4,1,468,4},{463,4,4,1,468,4},
@@ -43,6 +44,7 @@ int main(){
    std::printf("Darill from%d point%d progress%d area%d to%d/%d leg%d map%d at%d,%d L%d: success%d next%d npc%d %s %s\n",test.map,test.point,test.progress,test.area,test.target_map,test.entity,leg,map,at.x,at.y,at.layer,p.path.success,p.path.next_map_id,p.path.npc_approach,text::to_utf8(p.path.reason).c_str(),text::to_utf8(p.path.full_description).c_str());
    if(!test.possible){expect(!p.path.success,"native closed-water/stone prerequisite remains a real gate");reached=!p.path.success;break;}
    expect(p.path.success&&!p.path.required_trap&&!p.path.npc_approach,"native objective uses actual gates/actors without trap or optional enemy");if(!p.path.success)break;
+   if(!follow_guide_walk(p.path,at,walked)){expect(false,"the tomb walker reaches the sluice, turtle, stairs or interaction stance");break;}
    if(!p.path.next_map_id){reached=true;break;}
    const auto receipt=p.pending.incoming_transition;expect(receipt.has_value(),"actual passage/turtle has an owned arrival");if(!receipt)break;
    if(map==463&&receipt->destination==463){if(receipt->entity_id==22||receipt->entity_id==23)f.area[1]=1;if(receipt->entity_id==20)f.area[1]=0;}
@@ -52,5 +54,5 @@ int main(){
  }
  json::Value recipes;expect(json::parse(read("data/ff6/puzzles.json"),recipes),"actual recipe loads");
  for(const auto& guide:recipes.get(L"story_guides")->arr)if(guide.get(L"id")->s==L"darills_tomb")for(const auto& rule:guide.get(L"rules")->arr)for(const auto& row:rule.get(L"targets")->arr)expect(covered.count({int(row.get(L"map")->n),int(row.get(L"entity")->n),row.get(L"raw")->s})!=0,"every actual recipe objective has a complete physical witness");
- expect(!fixture::wrong_owner,"native calls remain off the route worker");std::printf("Darill routes:%zu objectives/%d continuations/%d failures/owner%d\n",cases.size(),transfers,failures,fixture::wrong_owner.load());return failures?1:0;
+ expect(!fixture::wrong_owner,"native calls remain off the route worker");std::printf("Darill routes:%zu objectives/%d continuations/%d walked tiles/%d failures/owner%d\n",cases.size(),transfers,walked,failures,fixture::wrong_owner.load());return failures?1:0;
 }

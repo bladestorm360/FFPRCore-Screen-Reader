@@ -15,7 +15,9 @@ bool jump(map_state::Flags f,const baked::Object& arc,Cell landing){
  for(int side=0;side<4;++side){const Cell from{arc.layer,arc.tx+delta[side][0],arc.ty+delta[side][1]};if(!baked::walkable(baked::grids(*sm),from.layer,from.x,from.y,true))continue;
   RouteSnapshot s(map_state::Resolver(f,fixture::records));s.map_id=424;s.submap=sm;s.layer=from.layer;s.position=world_of_cell(*sm,from);s.locale=L"en";s.vehicle={true,1,baked::transport(1)->type,{}};s.vehicle_shortcuts=false;s.goal.map_id=424;s.goal.cell=landing;s.goal.avoid_other_events=true;s.goal.allow_scripted_crossings=true;s.kind=TargetKind::Spot;obstacles(s);
   Planned p;std::thread worker([&]{p=plan_snapshot(s);});worker.join();const auto r=p.pending.incoming_transition;
-  if(p.path.success&&r&&r->entity_id==arc.entity_id()&&r->arrival==landing&&!p.path.walk_phases.empty()&&p.path.walk_phases.back().manual_after){++legs;++manuals;return true;}
+  auto at=from;
+  if(p.path.success&&r&&r->entity_id==arc.entity_id()&&r->arrival==landing&&!p.path.walk_phases.empty()&&p.path.walk_phases.back().manual_after&&
+     follow_guide_walk(p.path,at,walked_tiles)){++legs;++manuals;return true;}
  }
  return false;
 }
@@ -25,7 +27,8 @@ std::optional<std::pair<int,int>> next(map_state::Flags& f,Cell& at){
   std::printf("Esper map%d from%d,%d,%d goal%d/%d success%d next%d trap%d unknown%d candidates%zu error%s reason%s\n",s.map_id,at.layer,at.x,at.y,result.goal.map_id,result.goal.entity_id,result.path.success,result.path.next_map_id,result.path.required_trap,advice.unknown,advice.targets.size(),text::to_utf8(result.path.error).c_str(),text::to_utf8(result.path.reason).c_str());
   if(!result.path.success||result.path.npc_approach)return {};++legs;if(result.path.required_trap)++falls;
   for(const auto& phase:result.path.walk_phases)if(phase.manual_after)++manuals;
-  if(!result.path.next_map_id){for(const auto& phase:result.path.walk_phases)if(!phase.cells.empty())at=phase.cells.back();return std::pair{result.goal.map_id,result.goal.entity_id};}
+  if(!follow_guide_walk(result.path,at,walked_tiles))return {};
+  if(!result.path.next_map_id)return std::pair{result.goal.map_id,result.goal.entity_id};
   auto receipt=result.pending.incoming_transition;if(!receipt)receipt=result.pending.incoming_trap;if(!receipt)return {};
   f.current_map_id=receipt->destination;at=receipt->arrival;f.local.fill(0);
  }
@@ -57,5 +60,5 @@ int main(){
  }
  for(int entity:{10,11,12}){const auto& grid=baked::grids(*baked::submap_by_map_id(426));std::vector<const baked::Object*> arcs;for(const auto& o:grid.objects)if(o.type==baked::ObjType::Warp&&o.entity_id()==entity)arcs.push_back(&o);check(arcs.size()==1&&arcs[0]->a==424,"each real return pit has exactly one destination");if(arcs.size()==1){auto land=entrance(424,arcs[0]->b);check(baked::walkable(baked::grids(*baked::submap_by_map_id(424)),land.layer,land.x,land.y,true),"post-fall eight-step landing is on real geometry");}}
  check(fixture::wrong_owner==0,"guide and route workers own no native API/pointer");
- std::printf("Esper:%d assertions/%d real legs/%d trap legs/%d manual phases/%d failures;representative owned poses,not actual movement/audible timing\n",cases,legs,falls,manuals,errors);return errors?1:0;
+ std::printf("Esper:%d assertions/%d real legs/%d walked tiles/%d trap legs/%d manual phases/%d failures\n",cases,legs,walked_tiles,falls,manuals,errors);return errors?1:0;
 }

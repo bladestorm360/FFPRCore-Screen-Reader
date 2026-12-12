@@ -3,6 +3,7 @@
 // and native-state metadata. This fixture never executes game implementation.
 #define main retained_multiparty_route_main
 #include "route_worker_check.cpp"
+#include "guide_walk_fixture.h"
 #undef main
 #include "../src/games/ff6/story_model.h"
 namespace field {std::wstring safe_event_label(const std::wstring& s,const std::wstring&,int,int,int){return s;}}
@@ -151,7 +152,7 @@ int main() {
                 if(object.entity_id()==41)flags.scenario[400]=0;
             }
         };
-        int cave_actions=0,cave_hops=0;
+        int cave_actions=0,cave_hops=0,cave_walked=0;
         std::array<std::set<std::tuple<int,int,int,int,int>>,2> cave_visited;
         for(int round=0;round<48&&flags.scenario[408]!=1;++round) {
             bool progress=false;
@@ -163,14 +164,17 @@ int main() {
                     }
                     const auto out=run(party.map,party.at,slot);
                     if(last_guide.finished||!out.path.success||out.path.blocking_party>=0||out.path.npc_approach)break;
+                    Pose walked=party;
+                    if(!follow_guide_walk(out.path,walked.at,cave_walked)) {
+                        expect(false,"the Phoenix walker reaches the planned plate, approach or exit");
+                        break;
+                    }
                     if(out.path.next_map_id>0) {
                         const auto receipt=out.pending.incoming_trap?out.pending.incoming_trap:out.pending.incoming_transition;
                         expect(receipt.has_value(),"each Phoenix transfer retains its exact native arrival");if(!receipt)break;
                         Pose after{receipt->destination,receipt->arrival};leave_cave_plate(party,after);party=after;++cave_hops;progress=true;continue;
                     }
-                    if(!out.path.walk_phases.empty()&&!out.path.walk_phases.back().cells.empty()) {
-                        Pose after{party.map,out.path.walk_phases.back().cells.back()};leave_cave_plate(party,after);party=after;
-                    }
+                    leave_cave_plate(party,walked);party=walked;
                     if(out.goal.entity_id<0) {
                         ++cave_actions;progress=true;break; // reviewed stop/leave waypoint; no native flag is invented
                     }
@@ -202,7 +206,7 @@ int main() {
             if(!progress){std::printf("Phoenix episode stalled round%d actions%d hops%d\n",round,cave_actions,cave_hops);break;}
         }
         expect(flags.scenario[408]==1,"two-party production guide reaches the native Phoenix reunion completion");
-        std::printf("Phoenix episode case%d actions%d hops%d final%d\n",cave_case,cave_actions,cave_hops,flags.scenario[408].value_or(-1));
+        std::printf("Phoenix episode case%d actions%d hops%d walked%d final%d\n",cave_case,cave_actions,cave_hops,cave_walked,flags.scenario[408].value_or(-1));
         }
         // Tower is an independent entrance fixture; preserve its already
         // qualified initial state rather than carrying cave-only puzzle state.
@@ -246,7 +250,7 @@ int main() {
                     if(object.type==baked::ObjType::SwitchEvent&&object.entity_id()==identity.second&&
                        Cell{object.layer,object.tx,object.ty}==before.at)flags.scenario[flag]=0;
         };
-        int actions=0,hops=0;
+        int actions=0,hops=0,tower_walked=0;
         std::array<std::set<std::tuple<int,int,int,int,int>>,3> visited;
         for(int round=0;round<24&&!flags.scenario[501].value_or(0);++round) {
             bool progress=false;
@@ -259,15 +263,18 @@ int main() {
                     const auto out=run(party.map,party.at,slot);
                     if(last_guide.finished)break;
                     if(!out.path.success||out.path.blocking_party>=0||out.path.npc_approach)break;
+                    Pose walked=party;
+                    if(!follow_guide_walk(out.path,walked.at,tower_walked)) {
+                        expect(false,"the Tower walker reaches the planned switch, approach or exit");
+                        break;
+                    }
                     if(out.path.next_map_id>0) {
                         const auto receipt=out.pending.incoming_trap?out.pending.incoming_trap:out.pending.incoming_transition;
                         expect(receipt.has_value(),"each guide transition carries its exact native arrival, including manual same-floor crossings");
                         if(!receipt)break;
                         Pose after{receipt->destination,receipt->arrival};release_plate(party,after);party=after;++hops;progress=true;continue;
                     }
-                    if(!out.path.walk_phases.empty()&&!out.path.walk_phases.back().cells.empty()) {
-                        Pose after{party.map,out.path.walk_phases.back().cells.back()};release_plate(party,after);party=after;
-                    }
+                    release_plate(party,walked);party=walked;
                     if(out.goal.entity_id<0) {++actions;progress=true;break;}
                     auto control=switches.find({out.goal.map_id,out.goal.entity_id});
                     expect(control!=switches.end(),"arrived Tower objective has a reviewed native effect");if(control==switches.end())break;
@@ -300,7 +307,7 @@ int main() {
             if(!progress){std::printf("Tower episode stalled round%d actions%d hops%d\n",round,actions,hops);break;}
         }
         expect(flags.scenario[501]==1,"three-party production guide reaches the native final-switch latch");
-        std::printf("Tower episode actions%d hops%d final%d\n",actions,hops,flags.scenario[501].value_or(-1));
+        std::printf("Tower episode actions%d hops%d walked%d final%d\n",actions,hops,tower_walked,flags.scenario[501].value_or(-1));
     });worker.join();
     expect(!fixture::wrong_owner,"complete multi-party model/route consumer uses no native API");
     std::printf("Multi-party guide routes: %d failures\n",failures);return failures?1:0;
