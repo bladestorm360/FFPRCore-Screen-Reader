@@ -14,6 +14,39 @@ defaults are unchanged. The README and its plain-text companion cover all
 three shortcuts. The existing Windows setup is compatible because the setup
 source and runtime dependency locks match V1.1.
 
+[V1.2 was published as Latest](https://github.com/bladestorm360/FFPRCore-Screen-Reader/releases/tag/v1.2)
+on December 12 at 02:05:57 UTC. Release 479078155 and the annotated tag
+`v1.2` resolve to source `28c07b39a712604e20b3e61e7990c43ea5ba94a9`.
+The release account helper reused the established Git credential. The
+authenticated draft and anonymous public downloads matched both archives.
+All eight earlier releases and their assets were preserved.
+
+| Asset | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Complete mod ZIP, 868189152 | 11,175,106 | `641216744522bd401f2f67771cbaf40dd4f6b5b73369ed71bc67a715a8861564` |
+| Windows setup ZIP, 868189151 | 26,931 | `08ff8d79638a3779affb64e4dcc4181eb703f2bf43b1ca8ad874567ab03b39c1` |
+
+All 299 targets compiled under the resource limits. A clean CMake
+configuration verified 642 source, resource and project paths inside the
+checkout. The default regression suite and 14 supplemental checks passed
+in a repository snapshot with no games or native research archives. The
+aggregate Storyline replay passed for all six games. The FFIII physical
+replay covered 391 production route legs. The separate FFIV Troia fixture
+remains a simulated-state discrepancy in the
+[playability record](TESTING.md#december-11-ffiffiv-campaign-completion).
+This release added no gameplay changes to address that fixture.
+
+The DLL is 29,826,560 bytes with SHA-256
+`b4883b3aa900e960cd3f374e593cbfdd9689c6907e8bd8c98dbf892bc68ab14a`.
+The isolated smoke test resolved all 47 exports. The complete bundle
+verified 28 files and 79 embedded resources. Defender 1.465.51.0 reported
+zero detections or changed hashes across both ZIPs and their contents,
+32 files in total. The exclusion query was protected and no local
+code-signing certificate was available. The installer passed 29 assertions
+against the local archive and again against the anonymous public Latest
+release. Both runs used disposable fixtures.
+Evidence is in `build_check/v12_20261211`.
+
 ## V1.1, November 28
 
 The release covers the current six-game mod and the separately packaged

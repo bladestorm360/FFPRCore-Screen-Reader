@@ -5,6 +5,8 @@
 The player confirmed completing all four games with the mod. The remaining
 audit for those games covers Storyline guidance only. The offline FFIV Troia
 result comes from a simulated post-scene state and remains a replay discrepancy.
+The default release suite passed all 75 FFIV Storyline objectives, and the
+release preparation made no gameplay changes for that discrepancy.
 
 ## December 11 FFV ending
 

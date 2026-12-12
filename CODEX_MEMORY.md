@@ -1,5 +1,12 @@
 # Native FFPR durable memory
 
+**V1.2 release, December 11.** Published and verified the two public archives.
+The standard build and tests use the checkout and the Windows development
+toolchain. The separate native research command uses local evidence when
+maintainers revisit game internals. The player completed FFI through FFV with
+the mod. FFV finale narration and Neo Exdeath sprite descriptions remain queued.
+[Release record](docs/release.md#v12-december-11).
+
 **First in the work queue.** Across all six games, Shift+G must start
 Autowalk for every puzzle guide that gives directions when Autowalk is
 enabled. Verify every directional step through the normal binding.
