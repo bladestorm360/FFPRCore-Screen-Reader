@@ -4884,6 +4884,90 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
         out.error = L"No path found";
         return false;
     }
+    if (here != there && goal_in.entry_point > 0) {
+        auto state = planning_state();
+        const bool arvis_return = game::is(game::Id::FF6) && goal_in.storyline &&
+            goal_in.map_id == 17 && goal_in.entity_id == 13 && goal_in.entry_point == 2;
+        const baked::Object* exit = nullptr;
+        if (arvis_return) {
+            // The cave's east exit puts the party on the bridge. The
+            // bridge changes layer before the ground-side door to Arvis.
+            const bool mines = here == baked::submap_by_map_id(317);
+            const bool bridge = here == baked::submap_by_map_id(3);
+            if (mines || bridge) {
+                const auto& objects = baked::grids(*here).objects;
+                const auto found = std::find_if(objects.begin(), objects.end(), [&](const auto& object) {
+                    return object.type == baked::ObjType::GotoMap &&
+                        (mines ? object.entity_id() == 1 && object.a == 3 && object.b == 14 :
+                            object.entity_id() == 188 && object.a == 17 && object.b == 2) && state.active(*here, object);
+                });
+                if (found != objects.end()) exit = &*found;
+            }
+        }
+        const auto* entry = exit ? exit : point_in(*there, goal_in.entry_point, state);
+        if (!entry) {
+            invalidate_active();
+            clear_pending();
+            out.error = L"No path found";
+            return true;
+        }
+        auto approach = goal_in;
+        const auto approach_kind = exit ? TargetKind::Transition : TargetKind::Spot;
+        if (exit) approach.map_id = planning_map_id();
+        approach.cell = {entry->layer, entry->tx, entry->ty};
+        approach.cells.clear();
+        approach.entity_id = exit ? exit->entity_id() : -1;
+        approach.raw_name = exit ? baked::object_identifier(*exit) : std::wstring{};
+        approach.examine = false;
+        approach.object_type = exit ? static_cast<int>(exit->type) : -1;
+        approach.entry_point = 0;
+        // Keep the same transition history while the planner proves the
+        // entrance leg. Retain the actual contact for map arrival and Autowalk.
+        if (g_pending && g_pending->valid && g_pending->goal.map_id == goal_in.map_id &&
+            g_pending->goal.entity_id == goal_in.entity_id && g_pending->goal.raw_name == goal_in.raw_name &&
+            g_pending->goal.entry_point == goal_in.entry_point) {
+            g_pending->goal = approach;
+            g_pending->kind = approach_kind;
+        }
+        const bool result = route_to_goal(map_handle, player, approach, approach_kind, name, out);
+        if (exit && result && out.success && !out.next_map_id && !out.npc_approach && out.blocking_party < 0) {
+            const auto* destination = baked::submap_by_map_id(exit->a);
+            const auto* arrival = destination ? point_in(*destination, exit->b, state) : nullptr;
+            if (!arrival || out.required_trap || out.walk_phases.empty() ||
+                out.walk_phases.back().manual_after || out.walk_phases.back().cells.empty() ||
+                out.walk_phases.back().cells.back().layer != exit->layer ||
+                !exit->contains(out.walk_phases.back().cells.back().x, out.walk_phases.back().cells.back().y)) {
+                invalidate_active();
+                clear_pending();
+                out = {};
+                out.error = L"No path found";
+                return true;
+            }
+            // A same-floor exit selection normally ends at the doorway.
+            // This Storyline leg needs its actual arrival to continue the walk.
+            auto& final = out.walk_phases.back();
+            const auto departure = final.cells.back();
+            final.action_after = TF(L"take the exit to {0}", {map_name_of(exit->a)});
+            fill_result(*here, out.walk_phases, out);
+            out.next_map_id = exit->a;
+            set_active(planning_map_id(), goal_in.cell, goal_in.map_id, out.walk_phases, out.next_map_id);
+            remember_destination(goal_in, kind, name);
+            if (g_pending) {
+                g_pending->incoming_trap.reset();
+                g_pending->incoming_transition = TrapVisit{here->first_map_id, exit->entity_id(), exit->a,
+                    exit->tx, exit->ty, departure, {arrival->layer, arrival->tx, arrival->ty}};
+            }
+        }
+        if (g_pending && g_pending->valid && result && out.next_map_id > 0) {
+            g_pending->goal = goal_in;
+            g_pending->kind = kind;
+            if (g_route_snapshot && g_route_snapshot->active.valid) {
+                g_route_snapshot->active.target = goal_in.cell;
+                g_route_snapshot->active.goal_map_id = goal_in.map_id;
+            }
+        }
+        return result;
+    }
     return hooks::guarded_r("BakedNav.RouteToGoal", false, [&] {
         if(try_blackjack_journey(goal_in,kind,name,out))return true;
         const int map_id = planning_map_id();
@@ -5244,7 +5328,8 @@ void remember_destination(const MapGoal& goal, TargetKind kind, const std::wstri
     if (!g_pending) g_pending = new Pending();
     const bool same = g_pending->goal.map_id == goal.map_id &&
         g_pending->goal.cell == goal.cell && g_pending->goal.entity_id == goal.entity_id &&g_pending->goal.raw_name==goal.raw_name &&
-        g_pending->goal.transportation_id==goal.transportation_id&&g_pending->goal.allow_world_transit==goal.allow_world_transit;
+        g_pending->goal.transportation_id==goal.transportation_id&&g_pending->goal.allow_world_transit==goal.allow_world_transit &&
+        g_pending->goal.entry_point == goal.entry_point;
     if (!same) {
         g_pending->completed_traps.clear(); g_pending->incoming_trap.reset();
         g_pending->completed_transitions.clear(); g_pending->incoming_transition.reset();

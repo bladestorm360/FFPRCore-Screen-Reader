@@ -135,7 +135,7 @@ the route. [Fork Tower Storyline details](FF5_FORK_TOWER_20261105.md#december-10
 | III | Main campaign verified offline from the opening through the Cloud of Darkness and ending receipt. The FFIII game directory is absent. |
 | IV | The production replay verifies the main campaign from the opening through Zeromus and the ending receipt. FFIV is absent from the installed library. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
-| VI | In progress. The opening through Moogle Defense, Figaro Castle and the approach to South Figaro Cave pass offline. [Current replay](#december-11-ffvi-narshe-to-figaro). |
+| VI | In progress. The opening through the Returners' Hideout and first raft, the scenario choices, and Banon's scenario through Arvis pass offline. [Current replay](#december-11-ffvi-mount-kolts-and-returners-progress). |
 
 For each game, identify the native active-objective producers. Where the
 game supplies no tracker, use its native event receipts and relevant
@@ -769,6 +769,63 @@ zero detections. The installed FFVI payload matched all 22 and preserved
 The evidence is under `build_check/ff6-figaro-interior-20261211`.
 The next replay continues from the South Figaro Cave guard to Mount Kolts
 and the Returners' Hideout.
+
+### December 11 FFVI Mount Kolts and Returners progress
+
+The production replay crosses South Figaro Cave from the guard's return
+pose, enters Mount Kolts from the world map, reaches the sighting and
+Vargas, and leaves the mountain for the Returners' Hideout. The old
+Storyline step asked for Banon while the escort guard still occupied the
+initial route. In the old replay, the planner identified the guard but
+could only finish the leg with a generic interaction instruction.
+
+The new step selects the actual guard on map 67, actor 27. His scene
+`Map_20081_1/sc_e_0056` records scenario 101 and room local 1. An old
+scenario receipt can persist when the room resets, so the live Storyline
+owner checks the room's own local before the first Banon conversation.
+Before entering the room, the route uses its native PointIn 1. The
+replay now exercises the guard's first approach and the re-entry case.
+
+The route reaches the second hideout guard after the three party
+conversations, continues to Banon's choice, and reaches the first raft
+from his acceptance scene. From there, the existing Lethe guide owns the
+raft choices and battle. The scenario room's native starting position
+reaches all three unfinished scenario contacts. Sabin's native world
+return (161,37) reaches the Imperial Camp introduction. Locke's start
+uses the existing South Figaro disguise guide. Banon's world return
+(93,42) reaches Narshe's south entrance, the guard trigger and the stone
+that opens the mine door. The light path's local route separately passes
+34 resume cases. The original failures and the production replays are in
+`build_check/ff6-returners-20261211`.
+
+The first replay from the north exit returned to the light room and left
+Narshe entirely. Separate production checks confirmed the mine's exit,
+the 26-step bridge crossing to the Ground rear door, and the room's
+approach to the final scene. The revised objective walks through both
+native exits and keeps Arvis selected. It supplies both arrival receipts
+to Autowalk. The full replay crosses from map 317 to the bridge at Upper
+(27,8), changes layer on the bridge, uses rear door 188 to PointIn 2, and
+reaches the closing scene. The focused replay passes 52 checks and 105
+production legs with zero failures and zero worker-native calls. The
+canonical build passed the six-game Storyline and browse checks and the
+navigation speech check. Smoke resolved all 47 exports. Defender scanned
+22 unchanged payload files with zero detections. The local FFVI install
+matched all 22 files and preserved 27 settings and save file states. The
+installed DLL SHA-256 is
+`98285e7879f71c325047770da36c1a0af082a505dc55c2bfad01b2ca8ff47380`.
+[Pixel Remaster rear-door walkthrough](https://gamefaqs.gamespot.com/pc/323473-final-fantasy-vi-pixel-remaster/faqs/79876/lethe-river-and-narshe-terra-edgar-and-banon).
+
+The next scenario replay starts from Sabin's verified Imperial Camp
+arrival. After the king's scene, `Map_20101_1/sc_e_0120_0` on map 76,
+actor 12, reaches Cyan's quarters and transfers to the camp. Its native
+continuation supplies receipt 90. The three successive encounters
+started by camp NPCs 95, 302 and 305 use `sc_e_0124` and supply receipts
+91 through 93. The local production replay reproduced the unavailable
+contact before those receipts and reached all four prerequisite contacts.
+Earlier in the camp, it also reproduced the failed route to the river
+after Kefka's first encounter. A second interaction with the relocated
+Kefka supplies receipt 87 and the subsequent route reaches the river
+contact. These cases still need to run through the full Storyline order.
 
 ### Queued December 10 branching Storyline
 

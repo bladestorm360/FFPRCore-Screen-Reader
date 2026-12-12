@@ -80,7 +80,8 @@ Stage ff5_stage(const Ff5Receipts& scenario, int origin_map = 0);
 bool ff5_local_guide(ObjectiveId objective, int origin_map);
 bool ff5_ronka_ascent(ObjectiveId objective, int origin_map);
 using Ff6Receipts = std::array<std::optional<int>, 592>;
-Stage ff6_stage(const Ff6Receipts& scenario, int origin_map, std::optional<bool> has_dried_meat = {});
+Stage ff6_stage(const Ff6Receipts& scenario, int origin_map, std::optional<bool> has_dried_meat = {},
+                std::optional<int> returners_escort_local = {});
 
 // The saved receipts select the quest. The player's browse selection can skip
 // advice without inventing a completion flag for an ordinary conversation.

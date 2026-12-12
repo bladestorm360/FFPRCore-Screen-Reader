@@ -26,6 +26,9 @@ bool selectable = true, transition = false, field_ready = true, battle = false;
 unity::Vec3 player_position;
 field::baked::Submap world{};
 field::VehicleState vehicle;
+std::vector<int> completed_story_flags;
+std::optional<int> escort_local;
+int escort_local_reads = 0;
 bool soundscape=true,beacons=false,combined=false;int beacon_requests=0;
 bool autowalk=false;
 bool walk_active=false;
@@ -153,9 +156,17 @@ std::wstring str(uint32_t) { return {}; }
 }
 namespace field::map_state {
 std::optional<int> area_value(int, int) { return {}; }
-std::optional<int> local_value(int, int) { return {}; }
+std::optional<int> local_value(int map, int key) {
+    if (map != 67 || key != 1) return {};
+    ++fixture::escort_local_reads;
+    return fixture::escort_local;
+}
 std::optional<bool> entity_hidden(int, int, const std::wstring&) { return {}; }
-void read_scenario_flags(std::span<std::optional<int>> flags) { std::fill(flags.begin(),flags.end(),std::nullopt); }
+void read_scenario_flags(std::span<std::optional<int>> flags) {
+    const auto& completed = fixture::completed_story_flags;
+    std::fill(flags.begin(), flags.end(), completed.empty() ? std::nullopt : std::optional{0});
+    for (const int receipt : completed) flags[receipt] = 1;
+}
 void read_keyword_flags(int, std::span<std::optional<bool>> flags) { std::fill(flags.begin(),flags.end(),std::nullopt); }
 std::optional<bool> has_dried_meat() { return {}; }
 }
@@ -499,6 +510,21 @@ int main() {
     fixture::entity->opened=true;
     field::navigate_to_entity();fixture::finish();
     expect(fixture::walk_requests==1 && fixture::puzzle_requests==2,"an opened chest keeps its normal directions path");
-    std::printf("Navigation speech: category/focus, route-aware floors, beacon and Castle Exdeath handoff: %d failures\n", failures);
+    fixture::game_id = game::Id::FF6;
+    fixture::map_id = 67;
+    fixture::completed_story_flags = {0,14,15,16,17,18,19,20,21,22,23,25,26,40,41,101};
+    fixture::escort_local = 0;
+    const auto closed_escort = field::storyline_stage().objective;
+    expect(closed_escort && closed_escort->map == 67 && closed_escort->contacts[0] == 27 && fixture::escort_local_reads == 1,
+           "Storyline uses the reset Returners room state to offer the guard again");
+    fixture::escort_local = 1;
+    const auto completed_escort = field::storyline_stage().objective;
+    expect(completed_escort && completed_escort->map == 71 && completed_escort->contacts[0] == 8 && fixture::escort_local_reads == 2,
+           "the local escort completion sends Storyline to Banon");
+    fixture::map_id = 71;
+    const auto outside_escort_room = field::storyline_stage().objective;
+    expect(outside_escort_room && outside_escort_room->map == 71 && fixture::escort_local_reads == 2,
+           "Storyline reads the escort local only while its owning room is active");
+    std::printf("Navigation speech: category/focus, route-aware floors, beacon, Castle Exdeath and Returners escort: %d failures\n", failures);
     return failures ? 1 : 0;
 }

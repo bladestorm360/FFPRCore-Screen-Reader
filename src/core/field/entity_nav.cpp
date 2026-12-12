@@ -144,8 +144,11 @@ storyline::Stage storyline_stage(bool cycle = false)
     } else if (game::is(game::Id::FF6)) {
         storyline::Ff6Receipts receipts;
         map_state::read_scenario_flags(receipts);
+        const int map = current_map_id();
         const auto meat = receipts[125] == 1 && receipts[126] == 0 ? map_state::has_dried_meat() : std::nullopt;
-        stage = storyline::ff6_stage(receipts, current_map_id(), meat);
+        const auto escort = map == 67 && receipts[101] == 1 && receipts[42] == 0 ?
+            map_state::local_value(map, 1) : std::nullopt;
+        stage = storyline::ff6_stage(receipts, map, meat, escort);
     }
     if (!stage.objective) {
         g_storyline_selection = {};

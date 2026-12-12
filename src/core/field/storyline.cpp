@@ -751,6 +751,17 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
             goal.allow_world_transit = !ronka_interior && !drakenvale_return && !quelb_return &&
                 !ff4_baronside_road && !ff4_magnetic_departure;
             goal.storyline = true;
+            // The two guards in the hideout depend on their own room locals.
+            // Narshe's guard trigger spans the road inside the south entrance.
+            // Retain the contact while the cross-map leg goes to its entrance.
+            if (next.id == ff6_id(101) || next.id == ff6_id(66)) goal.entry_point = 1;
+            if (next.id == ff6_id(46)) goal.entry_point = 5;
+            if (next.id == ff6_id(69)) {
+                // From the mines, the bridge reaches Arvis's rear door on
+                // Ground. The other door is on an isolated Upper walkway.
+                goal.entry_point = 2;
+                goal.allow_world_transit = false;
+            }
             if (next.id >= ff5_id(143) && next.id <= ff5_id(145) &&
                 ((origin_map >= 443 && origin_map <= 461) || (origin_map >= 648 && origin_map <= 651))) {
                 // Tower routes stay on their verified interior travel graph.

@@ -15,6 +15,7 @@ struct Arrival {
     int map;
     Cell cell;
     int vehicle = 1;
+    std::optional<int> local1 = {};
 };
 
 map_state::Flags scene_state(const Ff6Receipts& receipts, const Arrival& origin)
@@ -28,6 +29,7 @@ map_state::Flags scene_state(const Ff6Receipts& receipts, const Arrival& origin)
     std::copy(receipts.begin(), receipts.end(), flags.scenario.begin());
     if (receipts[0] == 1) flags.scenario[3 * 256 + 132] = 1; // Narshe's opening script sets this field marker.
     if (receipts[25] == 1) flags.scenario[3 * 256 + 206] = 1; // The Figaro escape sets this field marker.
+    if (origin.local1) flags.local[1] = *origin.local1;
     flags.current_map_id = origin.map;
     if (const auto* room = baked::submap_by_map_id(origin.map)) {
         const auto* row = fixture::records.get(baked::name_of(*room));
@@ -104,6 +106,8 @@ std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const
         const auto& transfer = leg.pending.incoming_transition;
         if (!transfer || transfer->random_transfer || transfer->destination != path.next_map_id || at != transfer->entry)
             return {};
+        if (leg.goal.entry_point > 0 && (leg.pending.goal.entity_id != leg.goal.entity_id ||
+            leg.pending.goal.entry_point != leg.goal.entry_point || leg.pending.kind != leg.kind)) return {};
         std::printf("  exit %d, arrival L%d,%d,%d\n", transfer->entity_id, transfer->arrival.layer,
                     transfer->arrival.x, transfer->arrival.y);
         pending = leg.pending;
@@ -112,6 +116,7 @@ std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const
         baked_nav::g_pending = nullptr;
         origin.map = transfer->destination;
         origin.cell = transfer->arrival;
+        origin.local1.reset();
     }
     return {};
 }
@@ -125,7 +130,7 @@ struct Chapter {
 
 bool advance(Ff6Receipts& receipts, Arrival& origin, const Chapter& chapter)
 {
-    const auto goal = ff6_stage(receipts, origin.map).objective;
+    const auto goal = ff6_stage(receipts, origin.map, {}, origin.local1).objective;
     const bool matches = goal && goal->map == chapter.map && goal->contacts[0] == chapter.actor &&
         int(goal->id) - int(ObjectiveId::Ff6Scenario) == chapter.receipt;
     if (!matches) {
@@ -192,13 +197,95 @@ void after_moogle_defense()
         Chapter{22,28,-1,{}},
         Chapter{23,30,27,Arrival{21,{1,28,26}}},
         Chapter{25,21,262,Arrival{1,{1,65,77},3}},
-        Chapter{26,328,1,{}}
+        Chapter{26,328,1,Arrival{328,{1,14,9}}},
+        Chapter{40,343,1,{}},
+        Chapter{41,343,2,Arrival{343,{1,20,34}}},
+        Chapter{101,67,27,Arrival{67,{1,23,19},1,1}},
+        Chapter{42,71,8,Arrival{68,{1,9,10}}},
+        Chapter{43,68,1,{}},
+        Chapter{44,67,32,{}},
+        Chapter{45,71,11,{}},
+        Chapter{46,67,29,Arrival{67,{1,10,22},1,1}},
+        Chapter{47,66,1,Arrival{72,{1,6,8}}}
     };
     for (const auto& chapter : chapters) {
         const bool reached = advance(receipts, origin, chapter);
-        exdeath_routes::check(reached, "FFVI reaches the next Figaro contact from the preceding scene");
+        exdeath_routes::check(reached, "FFVI reaches each Returners chapter contact from the preceding scene");
         if (!reached) return;
+        if (chapter.receipt == 101) {
+            const Arrival reentered{67,{1,10,27},1,0};
+            const auto repeat = ff6_stage(receipts, reentered.map, {}, reentered.local1).objective;
+            const bool escort = repeat && repeat->contacts[0] == 27 && replay(receipts, reentered, *repeat);
+            exdeath_routes::check(escort, "re-entry before Banon reaches the guard again if his room local reset");
+        }
     }
+    const auto river = ff6_stage(receipts, origin.map);
+    const auto raft = river.objective ? replay(receipts, origin, *river.objective) : std::nullopt;
+    exdeath_routes::check(raft && raft->map == 345 && ff6_stage(receipts, raft->map).local_guide,
+                          "Banon's acceptance reaches the first raft and hands off to the native Lethe guide");
+}
+
+void scenario_choice()
+{
+    Ff6Receipts receipts;
+    receipts.fill(0);
+    receipts[0] = receipts[50] = 1;
+    const Arrival choice{584,{1,16,9}};
+    constexpr std::array actors{62,58,61};
+    constexpr std::array completions{64,69,135};
+    for (size_t index = 0; index < actors.size(); ++index) {
+        const auto stage = ff6_stage(receipts, choice.map);
+        const bool offered = stage.objective && stage.objective->contacts[0] == actors[index] &&
+            replay(receipts, choice, *stage.objective).has_value();
+        exdeath_routes::check(offered, "the scenario room offers the next unfinished choice and reachable native actor");
+        if (!offered) return;
+        receipts[completions[index]] = 1;
+    }
+}
+
+void scenario_approaches()
+{
+    Ff6Receipts receipts;
+    receipts.fill(0);
+    constexpr int openings[]{0,1,2,3,4,5,6,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,
+                             24,25,26,40,41,101,42,43,44,45,46,47,48,50,51};
+    for (const int flag : openings) receipts[flag] = 1;
+    const Arrival locke{38,{1,47,43}};
+    const auto disguise = ff6_stage(receipts, locke.map);
+    exdeath_routes::check(disguise.local_guide && disguise.objective && disguise.objective->contacts[0] == 108,
+                          "Locke's native scenario arrival delegates the disguise sequence to the South Figaro guide");
+
+    receipts[64] = receipts[65] = 1;
+    Arrival banon{1,{1,93,42}};
+    const bool guards = advance(receipts, banon, {66,3,135,Arrival{3,{1,38,55}}});
+    exdeath_routes::check(guards,
+                          "Banon's native world-map arrival reaches the Narshe guard scene");
+    if (guards) {
+        const bool stone = advance(receipts, banon, {67,3,132,{}});
+        exdeath_routes::check(stone, "the Narshe guard scene leaves a walkable approach to the stone");
+        if (stone) {
+            banon.local1 = 1; // Twisting the stone opens the native door on this map visit.
+            const auto light = ff6_stage(receipts, banon.map).objective;
+            const auto reached = light ? replay(receipts, banon, *light) : std::nullopt;
+            exdeath_routes::check(reached && reached->map == 320 && ff6_stage(receipts, reached->map).local_guide,
+                                  "the opened mine door supplies the real light path entrance");
+            if (reached && reached->map == 320) {
+                // The light-path replay validates the puzzle and its north
+                // exit. Resume at that exit's PointIn 3 after its receipts.
+                receipts[68] = receipts[558] = receipts[559] = 1;
+                banon = {317,{1,7,25}};
+                const bool arvis = advance(receipts, banon, {69,17,13,Arrival{584,{1,16,9}}});
+                exdeath_routes::check(arvis, "the north exit from the light path reaches Arvis and completes Banon's scenario");
+            }
+        }
+    }
+
+    receipts[69] = receipts[103] = 1;
+    const Arrival sabin{1,{1,161,37}};
+    const auto doma = ff6_stage(receipts, sabin.map);
+    const auto camp = doma.objective ? replay(receipts, sabin, *doma.objective) : std::nullopt;
+    exdeath_routes::check(camp && camp->map == 350,
+                          "Sabin's native world-map arrival reaches the Imperial Camp scene");
 }
 
 void figaro_native_contacts()
@@ -279,7 +366,14 @@ int main()
     if (!baked::load(maps.data(), maps.size()) || !json::parse(read("data/ff6/mapstate.json"), fixture::records)) return 2;
     fixture::game_id = game::Id::FF6;
     baked_nav::g_loaded = baked_nav::g_prepared = true;
-    std::thread worker([] { narshe_opening(); after_moogle_defense(); figaro_native_contacts(); figaro_entrance_states(); });
+    std::thread worker([] {
+        narshe_opening();
+        after_moogle_defense();
+        figaro_native_contacts();
+        figaro_entrance_states();
+        scenario_choice();
+        scenario_approaches();
+    });
     worker.join();
     std::printf("FFVI Storyline: %d checks, %d production legs, %d failures, %d worker-native calls\n",
                 exdeath_routes::assertions, exdeath_routes::legs, exdeath_routes::failures, fixture::wrong_owner.load());

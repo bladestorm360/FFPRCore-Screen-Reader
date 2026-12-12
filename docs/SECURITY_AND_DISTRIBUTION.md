@@ -1925,6 +1925,13 @@ All 22 exact files matched after both the scan and installation. The
 27 protected file states matched before and after installation. Evidence
 is under `build_check/ff6-figaro-interior-20261211`.
 
+The FFVI Returners and Arvis follow-up used DLL SHA-256
+`98285e7879f71c325047770da36c1a0af082a505dc55c2bfad01b2ca8ff47380`.
+The smoke test resolved all 47 exports. Defender scanned all 22 exact
+files with zero detections and unchanged hashes. The installation
+matched those 22 files and preserved 27 protected file states. Evidence
+is under `build_check/ff6-returners-20261211`.
+
 ## Loading, privileges and build inputs
 
 The mod is an ordinary native x64 DLL using the game's established hid.dll

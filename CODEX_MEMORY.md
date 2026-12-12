@@ -24,12 +24,13 @@ specific path fixes are limited to Storyline. FFIV is absent from the
 game library.
 [Route evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-11-ffiv-through-zeromus).
 
-**December 11 FFVI Storyline.** The opening replay reaches Moogle Defense,
-then Figaro Castle and the South Figaro Cave guard. Storyline supplies the
-west-tower matron prerequisite and the native guest-room arrival. The
-focused build, smoke test, exact payload scan and local FFVI install passed.
-Continue from the cave guard to Mount Kolts and the Returners' Hideout.
-[Route and install evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-11-ffvi-figaro-castle-departure).
+**December 11 FFVI Storyline.** The opening, Figaro Castle, South Figaro
+Cave, Mount Kolts, the Returners' Hideout and Banon's scenario through
+Arvis pass offline. Navigation keeps the actual story contacts through
+the room entrances, including the rear door to Arvis's house. The 105-leg
+replay, shared regressions, smoke test, exact scan and FFVI install passed.
+Continue at Sabin's Imperial Camp and Doma sequence.
+[Route and install evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-11-ffvi-mount-kolts-and-returners-progress).
 
 **December 11 enemy status and Rift Dungeon.** Confirmed native applications
 announce Stop, Sleep and other visually verified enemy statuses across the

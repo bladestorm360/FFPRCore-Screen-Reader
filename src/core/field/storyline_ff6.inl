@@ -25,6 +25,8 @@ constexpr Ff6Step ff6_spot(int flag, std::wstring_view label, int map, baked_rou
 }
 
 constexpr auto kMoogleDefense = ff6_contact(14, L"Defend Terra with Locke and the moogles", 318, 9);
+constexpr auto kReturnersEscort = ff6_contact(101, L"Speak to the guard at the Returners' Hideout",
+    67, 27, Type::NPC, Kind::Interact, 42);
 constexpr auto kLethe = ff6_event(50, L"Ride the Lethe River and defeat Ultros", 345, 12);
 constexpr auto kLockeChoice = ff6_contact(51, L"Choose Locke's scenario", 584, 62);
 constexpr auto kBanonChoice = ff6_contact(65, L"Choose Banon and Terra's scenario", 584, 58);
@@ -88,6 +90,7 @@ constexpr std::array kReturners{
     ff6_contact(26, L"Ask the guard to open the cave to South Figaro", 328, 1),
     ff6_event(40, L"Find Vargas on Mount Kolts", 343, 1, 10),
     ff6_contact(41, L"Defeat Vargas and reunite with Sabin", 343, 2),
+    kReturnersEscort,
     ff6_contact(42, L"Meet Banon at the Returners' Hideout", 71, 8),
     ff6_contact(43, L"Speak to Locke about the Returners", 68, 1),
     ff6_contact(44, L"Speak to Sabin about Edgar", 67, 32),
@@ -260,7 +263,8 @@ Stage ff6_scenarios(const Ff6Receipts& scenario, int map)
 }
 }
 
-Stage ff6_stage(const Ff6Receipts& scenario, int origin_map, std::optional<bool> has_dried_meat)
+Stage ff6_stage(const Ff6Receipts& scenario, int origin_map, std::optional<bool> has_dried_meat,
+                std::optional<int> returners_escort_local)
 {
     if (scenario[591] == 1) return {{}, {}, true};
     if (scenario[0] != 1 || !scenario[50] || !scenario[136] || !scenario[297] || !scenario[473]) return {};
@@ -277,6 +281,10 @@ Stage ff6_stage(const Ff6Receipts& scenario, int origin_map, std::optional<bool>
         stage = ff6_scenarios(scenario, origin_map);
     } else if (scenario[14] == 1) {
         stage = ff6_next(scenario, kReturners);
+        // Re-entering this room can reset the guard's position before Banon.
+        // Repeat the escort only when the native room local confirms it.
+        if (stage.objective && stage.objective->id == ff6_id(42) && origin_map == 67 && returners_escort_local == 0)
+            stage = {kReturnersEscort.target};
     } else {
         stage = ff6_next(scenario, kNarsheOpening);
     }
