@@ -1953,6 +1953,13 @@ and unchanged hashes on the 22 exact files. The installation matched all
 22 and preserved 27 protected file states. Evidence is under
 `build_check/ff6-vector-factory-20261211`.
 
+The FFVI Maduin memory and Narshe follow-up used DLL SHA-256
+`561b23da99624f3d1f4e565484705b96b6c67361dcc7ba34d60458595a810b99`.
+The smoke test resolved all 47 exports. Defender reported zero detections
+and unchanged hashes on the 22 exact files. The installation matched all
+22 and preserved 27 protected file states. Evidence is under
+`build_check/ff6-esper-memory-20261211`.
+
 ## Loading, privileges and build inputs
 
 The mod is an ordinary native x64 DLL using the game's established hid.dll

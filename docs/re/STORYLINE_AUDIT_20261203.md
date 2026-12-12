@@ -135,7 +135,7 @@ the route. [Fork Tower Storyline details](FF5_FORK_TOWER_20261105.md#december-10
 | III | Main campaign verified offline from the opening through the Cloud of Darkness and ending receipt. The FFIII game directory is absent. |
 | IV | The production replay verifies the main campaign from the opening through Zeromus and the ending receipt. FFIV is absent from the installed library. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
-| VI | In progress. The opening, the three scenarios, the Narshe reunion and defense handoff, Opera House, Vector and the Magitek Factory pass offline. [Current replay](#december-11-ffvi-vector-and-the-factory-conveyors). |
+| VI | In progress. The opening, the three scenarios, Opera House, the Magitek Factory, Maduin's memory and the return to Narshe pass offline. [Current replay](#december-11-ffvi-maduins-memory). |
 
 For each game, identify the native active-objective producers. Where the
 game supplies no tracker, use its native event receipts and relevant
@@ -952,6 +952,41 @@ Installed DLL SHA-256
 `a874612fcb782711ac4777e3773b97fdbe81a3d5f94aec108eac587d8c1e0994`.
 Evidence is under `build_check/ff6-vector-factory-20261211`.
 The next replay begins at the first controllable scene in Maduin's memory.
+
+### December 11 FFVI Maduin's memory
+
+The mine-cart escape leads into a sequence with eight native progression
+receipts, 196 through 203. The former Storyline sequence offered only
+three of the contacts. The objective now follows the playable sequence
+using the ordinary NPC approaches and the later village gate. The guard
+conversation uses the two approaches that actually advance the scene.
+Receipt 203 retires the sequence for saves that have already completed it.
+
+The first production replay from the controllable arrival on map 156
+reported that Madeline was unavailable. The initializers for maps 155,
+156 and 160 stopped projecting when they encountered color effects.
+Archived code for the two effects at FFVI RVAs 2BC3A0 and 2B2AD0 resolves
+to the game's monochrome and color filter setters. These calls leave
+actor selection to the following native branches. The state compiler
+accepts the three exact source-fingerprinted calls and preserves the other
+556 records and all existing geometry. The corrected replay reaches all
+eight receipts from their preceding playable positions.
+
+The final memory scene returns the player to the Blackjack's Upper
+layer at (16,6). The replay reaches the flight control in two steps,
+continues from the native guest-flight position (22,93), and reaches
+Narshe through the south entrance. The guard's event takes the party to
+the elder's house, where the native scene records 207. The cumulative
+offline run passed 113 checks and 240 production route legs with zero
+failures and zero worker-native calls. The shared Storyline check passed
+131 ordered objectives, and the Imperial travel check passed 119
+assertions. Smoke verified all 47 exports. Defender reported zero
+detections across the 22 exact files, and the FFVI install verified
+every payload hash and preserved 27 protected file states.
+Installed DLL SHA-256
+`561b23da99624f3d1f4e565484705b96b6c67361dcc7ba34d60458595a810b99`.
+Evidence is under `build_check/ff6-esper-memory-20261211`. Continue
+from the elder's house after the report in Narshe.
 
 ### Queued December 10 branching Storyline
 

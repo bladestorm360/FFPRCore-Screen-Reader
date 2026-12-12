@@ -3574,10 +3574,13 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
                 req.terminal_goal = true;
             }
         }
-        // Authored chest itineraries use the same approach on the local
+        // Authored interaction itineraries use the same approach on the local
         // leg as the cross-floor distance calculation. Keep only approaches
         // the native interaction geometry actually allows.
-        if (kind == TargetKind::Interact && destination.object_type == int(baked::ObjType::TreasureBox) &&
+        const bool esper_memory_guard = game::is(game::Id::FF6) && destination.storyline &&
+            destination.map_id == 155 && destination.entity_id == 3 && destination.cell == Cell{1,32,11};
+        if (kind == TargetKind::Interact &&
+            (destination.object_type == int(baked::ObjType::TreasureBox) || esper_memory_guard) &&
             destination.map_id == planning_map_id() && destination.cell.x == target.x &&
             destination.cell.y == target.y && !destination.cells.empty()) {
             std::erase_if(goals.cells, [&](const Cell& cell) {

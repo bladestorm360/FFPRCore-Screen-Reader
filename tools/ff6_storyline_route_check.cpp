@@ -150,6 +150,12 @@ std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const
             (transfer->entity_id != 3 || transfer->destination != 3 || transfer->arrival != Cell{2,49,14})) return {};
         if (origin.map == 21 && receipts[142] == 1 && transfer->destination == 1 &&
             transfer->arrival != Cell{1,31,49}) return {};
+        if (origin.map == 119 && transfer->entity_id == 9 && transfer->destination == 1) {
+            // The guest crew boards the visible Blackjack after operating
+            // deck control 9. PointIn 1 alone would place them at Narshe.
+            if (transfer->arrival != Cell{1,22,93} || !final.manual_after) return {};
+            origin.vehicle = 4;
+        }
         if (leg.goal.entry_point > 0 && (leg.pending.goal.entity_id != leg.goal.entity_id ||
             leg.pending.goal.entry_point != leg.goal.entry_point || leg.pending.kind != leg.kind)) return {};
         std::printf("  exit %d, arrival L%d,%d,%d\n", transfer->entity_id, transfer->arrival.layer,
@@ -196,6 +202,22 @@ bool advance(Ff6Receipts& receipts, Arrival& origin, const Chapter& chapter)
     if (chapter.receipt == 20) --origin.cell.y; // Return one tile north after speaking with Kefka.
     if (chapter.receipt == 25) receipts[24] = 1; // The castle submerges during the escape.
     if (chapter.receipt == 184) origin.cell.x += 5; // Ifrit's blow drives the leader east before the battle.
+    if (chapter.receipt == 198) {
+        // The beastman accepts a north- or west-facing approach and Maduin
+        // follows the movement specified by that direction branch.
+        if (origin.cell != Cell{1,32,12} && origin.cell != Cell{1,33,11}) return false;
+        origin.cell.y -= 3;
+    }
+    if (chapter.receipt == 201) {
+        // Madeline's direction branch takes one step toward the middle
+        // before the shared two-step departure.
+        const int actor_x = 13;
+        if (origin.cell.x != actor_x) {
+            origin.cell.x = actor_x;
+            --origin.cell.y;
+        }
+        origin.cell.y -= 2;
+    }
     return true;
 }
 
@@ -505,6 +527,24 @@ void scenario_approaches()
         }
         const bool reached = advance(receipts, factory, chapter);
         exdeath_routes::check(reached, "the factory replay reaches the next real door or interaction");
+        if (!reached) return;
+    }
+    constexpr std::array memory_steps{
+        Chapter{196,155,32,Arrival{160,{1,17,20}}},
+        Chapter{197,160,5,Arrival{156,{1,9,13}}},
+        Chapter{198,155,3,{}},
+        Chapter{199,161,8,Arrival{160,{1,18,15}}},
+        Chapter{200,160,7,{}},
+        Chapter{201,160,6,{}},
+        Chapter{202,155,35,Arrival{161,{1,15,29}}},
+        // The player puppet changes coordinates on the same Upper layer
+        // reached through the native Blackjack PointIn 1.
+        Chapter{203,161,3,Arrival{119,{2,16,6}}},
+        Chapter{207,3,126,Arrival{14,{1,10,15}}}
+    };
+    for (const auto& chapter : memory_steps) {
+        const bool reached = advance(receipts, factory, chapter);
+        exdeath_routes::check(reached, "Maduin's memory reaches the next native scene from the previous playable position");
         if (!reached) return;
     }
 }

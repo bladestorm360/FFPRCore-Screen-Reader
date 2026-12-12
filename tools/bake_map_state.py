@@ -24,6 +24,11 @@ CATEGORIES = {**{f'ScenarioFlag{i+1}': i for i in range(4)},
 OPERATORS = {'＝': 0, '≠': 1, '＜': 2, '＞': 3, '≦': 4, '≧': 5, '←': 6}
 UNSET_POSITION = -2147483648
 PATROLS = json.loads((ROOT / 'tools/npc_route_positions.json').read_text(encoding='utf-8'))
+ESPER_FILTERS = {
+    'Map_20230': (13, '29769f577350ae9eaccf082768e4cde91a89cf2be4b9988bd58252c27c2ca43e'),
+    'Map_20231_1': (1, 'a31fd7c39591555b25333e13cb66b451e103a89bb2eedd5ce53bd00a0f6ec17e'),
+    'Map_20231_5': (1, 'f31b722080100a4edc07b2b316187bb4cf38e0e26340179b73577293884cde64'),
+}
 
 
 def puppet_navigation_effect(script, entry, region, positions=True):
@@ -88,6 +93,12 @@ def initializer_code(script,game,region):
     if balance_music:
         encoded = json.dumps(script['mnemonics'], sort_keys=True, separators=(',', ':'), ensure_ascii=False)
         assert hashlib.sha256(encoded.encode()).hexdigest() == '8da5c9351cd7a831b3ab4da1be5ed7aba4d00e208c2dde67d6f28579620017a5'
+    esper_filter_pc = -1
+    submap = script.get('submap', '')
+    if game == 'ff6' and submap in ESPER_FILTERS and script.get('name') == 'sc_' + submap.lower():
+        esper_filter_pc, expected = ESPER_FILTERS[submap]
+        encoded = json.dumps(script['mnemonics'], sort_keys=True, separators=(',', ':'), ensure_ascii=False)
+        assert hashlib.sha256(encoded.encode()).hexdigest() == expected
     # Exact train initializer: two optional ghost-membership branches converge
     # before its unconditional boss group. Native B5B680 reads jump address
     # iValues[3] and calls Main.JumpCommon. Keep membership unknown and use the
@@ -178,6 +189,10 @@ def initializer_code(script,game,region):
             # The Veldt check supplies only the following music choice.
             # All of its branches rejoin at 41 before any actor selection.
             code.append([3, 41])
+        elif index == esper_filter_pc and op == 'SysCall':
+            # SetEsperWorldFilter and RemoveMonochromeFilter only change the
+            # scene's presentation. Native branches select the map actors.
+            code.append([0])
         elif narshe_close and op=='SysCall' and (v.get('sValues')or[''])[0]=='近景１：表示':
             code.append([0])
         elif dream_alias and op=='SysCall'and(v.get('sValues')or[''])[0]in(
@@ -575,7 +590,10 @@ def build(game, initializers_only=False):
             for index,(a,b) in enumerate(zip(old,new)):
                 gps_projection = game == 'ff3' and key == 'Map_20301_1' and index == 1 and a == [9] and b == [0]
                 music_projection = game == 'ff6' and key == 'Map_10010' and index == 15 and a == [9] and b == [3, 41]
-                assert a==b or gps_projection or music_projection or a[0]==b[0]==10 and a[:3]==b[:3],(game,key,'unrelated initializer change')
+                esper_projection = (game == 'ff6' and key in ESPER_FILTERS and
+                                   index == ESPER_FILTERS[key][0] and a == [9] and b == [0])
+                assert (a == b or gps_projection or music_projection or esper_projection or
+                        a[0] == b[0] == 10 and a[:3] == b[:3]), (game, key, 'unrelated initializer change')
             changed+=old!=new;row['code']=new
         scripts=prior
         print(f'{game}: focused correction in {changed} initializer records; all authored metadata preserved')

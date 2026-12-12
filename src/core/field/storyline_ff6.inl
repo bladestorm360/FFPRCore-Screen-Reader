@@ -42,6 +42,7 @@ constexpr Objective kFeedGau{ff6_id(592), L"Give Gau Dried Meat on the Veldt", 1
     L"Win a battle on the Veldt. When Gau appears, use Dried Meat on him."};
 constexpr auto kNarsheDefense = ff6_contact(138, L"Protect Banon and defeat Kefka at Narshe", 19, 25);
 constexpr auto kOpera = ff6_contact(177, L"Perform at the Opera House and stop Ultros", 112, 21);
+constexpr std::wstring_view kMaduinMemory = L"Continue Maduin's memory";
 constexpr auto kSealedGate = ff6_event(225, L"Open the Sealed Gate", 162, 19, 18, 20);
 constexpr auto kPalace = ff6_event(258, L"Attend the Imperial Palace banquet", 165, 27);
 constexpr auto kBurningHouse = ff6_contact(275, L"Rescue Relm from the burning house", 180, 95);
@@ -184,9 +185,16 @@ constexpr std::array kBalanceJourney{
     ff6_contact(193, L"Operate the factory's emergency switch", 403, 3, Type::Entity),
     ff6_contact(194, L"Speak to Cid to start the mine cart escape", 404, 1),
     ff6_event(195, L"Reach the Blackjack after escaping the factory", 143, 54, 53, 55),
-    ff6_contact(196, L"Return to Terra with Maduin's magicite", 155, 32),
-    ff6_contact(199, L"Continue Maduin's memory at the gate", 161, 8),
-    ff6_contact(203, L"Speak to Terra after her memory returns", 161, 3),
+    // The Setzer reunion already takes the party to Terra. These receipts
+    // belong to playable scenes inside the memory before control returns.
+    ff6_contact(196, kMaduinMemory, 155, 32, Type::NPC, Kind::Interact, 203),
+    ff6_contact(197, kMaduinMemory, 160, 5, Type::NPC, Kind::Interact, 203),
+    ff6_contact(198, kMaduinMemory, 155, 3, Type::NPC, Kind::Interact, 203),
+    ff6_contact(199, kMaduinMemory, 161, 8, Type::NPC, Kind::Interact, 203),
+    Ff6Step{200, {ff6_id(200), kMaduinMemory, 160, {7, 21, -1}, Kind::Interact, Type::NPC}, 203},
+    ff6_contact(201, kMaduinMemory, 160, 6, Type::NPC, Kind::Interact, 203),
+    Ff6Step{202, {ff6_id(202), kMaduinMemory, 155, {35, 36, -1}, Kind::Infer, Type::Event}, 203},
+    ff6_contact(203, kMaduinMemory, 161, 3),
     ff6_event(207, L"Report to the Returners in Narshe", 3, 126, 127),
     kSealedGate,
     ff6_event(226, L"Leave the Sealed Gate and return to the Blackjack", 162, 15, 16, 17),
