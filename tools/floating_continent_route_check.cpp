@@ -71,11 +71,119 @@ int scenario(const json::Value& cases){
  }
  std::printf("Floating sequential cases:%zu cases/%d steps/%d failures/owner%d\n",cases.arr.size(),steps,failures,fixture::wrong_owner.load());return failures||fixture::wrong_owner?1:0;
 }
+
+int burning_house()
+{
+ auto f=flags();
+ f.current_map_id=412;
+ f.current_area_id=56;
+ f.scenario[271]=f.scenario[272]=f.scenario[273]=1;
+ f.scenario[286]=0;
+ Cell at{1,6,14};
+ constexpr std::array expected_maps{413,414,415,417,419,420};
+ struct FlameMove {int map,id;Cell before,after;};
+ constexpr std::array flame_moves{
+  FlameMove{413,1,{1,6,15},{1,7,15}},
+  FlameMove{413,3,{1,4,13},{1,5,13}},
+  FlameMove{414,1,{1,11,19},{1,11,20}},
+  FlameMove{414,2,{1,5,15},{1,4,15}},
+  FlameMove{414,3,{1,4,10},{1,5,10}},
+  FlameMove{414,4,{1,10,9},{1,10,10}},
+  FlameMove{415,2,{1,7,9},{1,7,10}},
+  FlameMove{417,2,{1,7,9},{1,7,10}}
+ };
+ std::array<bool,flame_moves.size()> moved{};
+ size_t transfers=0;
+ for(int leg=1;leg<=20;++leg) {
+  RouteSnapshot s(map_state::Resolver(f,fixture::records));
+  s.map_id=f.current_map_id;
+  s.submap=baked::submap_by_map_id(s.map_id);
+  s.layer=at.layer;
+  s.position=world_of_cell(*s.submap,at);
+  s.vehicle={true,1,baked::transport(1)->type,{}};
+  s.locale=L"en";
+  obstacles(s);
+  const auto& grid=baked::grids(*s.submap);
+  baked_route::Request movement;
+  movement.submap=s.submap;
+  for(size_t i=0;i<flame_moves.size();++i) {
+   const auto& move=flame_moves[i];
+   if(s.map_id!=move.map)continue;
+   // A legal one-tile movement observation stays within the native MoveArea
+   // and leaves the flame active for the next planner snapshot.
+   const auto actor=std::ranges::find_if(s.obstacles,[&](const auto& npc) {
+    return npc.npc && npc.id==move.id && npc.cell==move.before;
+   });
+   if(actor==s.obstacles.end())return 1;
+   actor->movement_known=actor->wanders=true;
+   if(!moved[i])continue;
+   if(!baked_route::edge_allowed(movement,grid,move.before,move.after) ||
+      !std::ranges::any_of(grid.objects,[&](const auto& area) {
+       return area.type==baked::ObjType::MoveArea && area.contains(move.after.x,move.after.y);
+      }))return 1;
+   actor->cell=move.after;
+  }
+  ffpr::ff6::story::Snapshot input;
+  input.map=s.map_id;input.flags=f;input.player=at;input.locale=L"en";
+  Planned p;
+  std::thread worker([&] {
+   auto advice=ffpr::ff6::story::plan(input);
+   if(advice.supported&&!advice.unknown&&!advice.finished&&!advice.targets.empty()) {
+    s.candidates=std::move(advice.targets);
+    p=plan_snapshot(s);
+   }
+  });
+  worker.join();
+  std::printf("Burning House map%d from%d,%d,%d leg%d success%d next%d %s %s\n",s.map_id,
+    at.layer,at.x,at.y,leg,p.path.success,p.path.next_map_id,text::to_utf8(p.path.reason).c_str(),
+    text::to_utf8(p.path.full_description).c_str());
+  if(!p.path.success||p.path.required_trap||p.path.walk_phases.empty())return 1;
+  const auto& end=p.path.walk_phases.back();
+  if(end.cells.empty())return 1;
+  if(s.map_id==412&&f.scenario[274]==0) {
+   // The first room's automatic urgency scene does not move the leader.
+   constexpr Cell trigger{1,6,13};
+   if(!std::ranges::any_of(p.path.walk_phases,[&](const auto& phase) {
+    return baked_route::crosses_event(phase.cells,{trigger});
+   }))return 1;
+   at=trigger;
+   f.scenario[274]=1;
+   continue;
+  }
+  at=end.cells.back();
+  if(end.wait_for_npc) {
+   bool advanced=false;
+   for(size_t i=0;i<flame_moves.size();++i) {
+    const auto& move=flame_moves[i];
+    if(moved[i] || s.map_id!=move.map || at.layer!=move.before.layer ||
+       std::abs(at.x-move.before.x)+std::abs(at.y-move.before.y)!=1)continue;
+    moved[i]=advanced=true;
+    std::printf("  observe flame%d move from %d,%d to %d,%d\n",move.id,
+                move.before.x,move.before.y,move.after.x,move.after.y);
+    break;
+   }
+   if(!advanced)return 1;
+   continue;
+  }
+  if(!p.path.next_map_id) {
+   if(s.map_id!=420||p.goal.map_id!=420||p.goal.entity_id!=1||at!=Cell{2,9,19}||
+      !moved[0]||!moved[2]||transfers!=expected_maps.size()||fixture::wrong_owner.load())return 1;
+   std::printf("Burning House: %d production legs, six native transfers, flame wait/replan, exact boss trigger\n",leg);
+   return 0;
+  }
+  const auto receipt=p.pending.incoming_transition;
+  if(!receipt||transfers>=expected_maps.size()||receipt->destination!=expected_maps[transfers++])return 1;
+  f.current_map_id=receipt->destination;
+  at=receipt->arrival;
+ }
+ return 1;
+}
 }
 int main(int argc,char** argv){using namespace floating_fixture;std::setvbuf(stdout,nullptr,_IONBF,0);
  const auto read=[](const char* p){std::ifstream f(p,std::ios::binary);return std::string(std::istreambuf_iterator<char>(f),{});};
  const auto bytes=read("data/ff6/maps.bin");if(!baked::load(bytes.data(),bytes.size())||!json::parse(read("data/ff6/mapstate.json"),fixture::records)||!json::parse(read("data/ff6/puzzles.json"),fixture::guide_recipes))return 2;
  fixture::game_id=game::Id::FF6;g_loaded=g_prepared=true;
+ if(argc==2&&std::string(argv[1])=="--burning-house")return burning_house();
  if(argc==1||(argc==2&&std::string(argv[1])!="--diagnostic")){json::Value cases;if(!json::parse(read(argc==1?"tools/floating_continent_cases.json":argv[1]),cases))return 2;return scenario(cases);}
  auto f=flags();for(Cell at:{Cell{2,4,19},Cell{2,4,9}})for(int id:{157,151,135,96,87,80,71,160})probe(f,at,id);
  f.scenario[287]=f.scenario[288]=1;for(int area=0;area<=4;++area){f.area[1]=area;for(int i=2;i<=6;++i)f.area[i]=1;for(int id:{135,96,87,80,71,160})probe(f,{2,4,19},id);}

@@ -1062,6 +1062,38 @@ and preserved 27 protected file states. Installed DLL SHA-256
 Evidence is under `build_check/ff6-palace-20261212`. Continue from the
 native town arrival after Strago's introduction.
 
+### December 12 FFVI Burning House and Floating Continent handoffs
+
+Storyline now reaches the Thamasa inn and the town contact that starts the
+rescue. The native contact writes receipt 273 and brings the party into
+the Burning House. That arrival hands off to the existing local guide.
+Returning through Strago's house after the rescue uses the exact doorway
+trigger for receipt 276. The approach to the Esper Cave likewise ends on
+its native trigger before the local guide takes over.
+
+The route after the cave reaches Kefka from General Leo's playable position.
+The following scene leaves the party on the world map beside the relocated
+Blackjack contact. Storyline first boards through that contact and waits for
+the deck. The flight control then starts the native Floating Continent trip.
+Completed rescue and flight receipts retire earlier objectives on old saves.
+
+The campaign fixture follows 299 production route legs from the opening
+through the Floating Continent arrival. It passes 143 checks with zero
+failures and zero worker-native calls. The Burning House replay passes
+12 legs and six native floor transfers. It waits for four moving flames
+in controlled snapshots, replans after each legal one-tile movement,
+and reaches the exact boss trigger. The Esper Cave passes 31 assertions
+and 29 route legs. The Floating Continent guide passes 66 steps across
+eight cases. These checks use the production router with owned snapshots.
+
+The 79 embedded resources and all 47 smoke exports passed. Defender
+reported zero detections across the 22 exact payload files. The installed
+FFVI payload matches all 22 hashes and preserves 27 protected file states.
+Installed DLL SHA-256 is
+`db8ba3e593af59b82808828fabc72e5af9322e984d747f6db8971a7fc68c4660`.
+Evidence is under `build_check/ff6-thamasa-20261212`. Continue through
+Solitary Island, Figaro's relocation, Darill's Tomb and Kefka's Tower.
+
 ### Queued December 10 branching Storyline
 
 Work follows the current six-game Storyline audit. Initial scope is the

@@ -46,7 +46,7 @@ constexpr std::wstring_view kMaduinMemory = L"Continue Maduin's memory";
 constexpr auto kImperialPost = ff6_event(217, L"Open the Sealed Gate", 162, 19, 18, 20);
 constexpr auto kSealedGate = ff6_spot(225, L"Open the Sealed Gate", 405, {1,6,12});
 constexpr auto kPalace = ff6_event(258, L"Attend the Imperial Palace banquet", 165, 27);
-constexpr auto kBurningHouse = ff6_contact(275, L"Rescue Relm from the burning house", 180, 95);
+constexpr auto kBurningHouse = ff6_spot(275, L"Rescue Relm from the burning house", 412, {1,6,14});
 constexpr auto kEsperCave = ff6_event(281, L"Find the espers in the cave west of Thamasa", 422, 12);
 constexpr auto kFloatingEntrance = ff6_contact(286, L"Fly to the Floating Continent", 119, 9, Type::Entity);
 constexpr auto kFloatingEscape = ff6_event(297, L"Defeat Ultima Weapon and escape the Floating Continent", 631, 11);
@@ -209,10 +209,13 @@ constexpr std::array kBalanceJourney{
     ff6_contact(268, L"Disembark with General Leo at Crescent Island", 623, 19),
     ff6_contact(271, L"Ask Strago about the espers in Thamasa", 185, 11),
     ff6_contact(272, L"Rest at the inn in Thamasa", 184, 11),
+    ff6_contact(273, kBurningHouse.target.label, 180, 95, Type::NPC, Kind::Interact, 275),
     kBurningHouse,
     ff6_event(276, L"Speak to Shadow after rescuing Relm", 185, 10),
     kEsperCave,
     ff6_contact(282, L"Confront Kefka in Thamasa", 180, 50),
+    Ff6Step{284, {ff6_id(284), kFloatingEntrance.target.label, 1, {216,-1,-1},
+                  Kind::Interact, Type::Entity, baked_route::Cell{1,249,127}}, 286},
     kFloatingEntrance,
     kFloatingEscape
 };

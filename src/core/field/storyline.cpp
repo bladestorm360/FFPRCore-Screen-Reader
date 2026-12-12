@@ -790,7 +790,8 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
             if (next.object_type == Type::Event &&
                 (next.id == Id::CrossBridge || next.id == ff5_id(121) || next.id == ff5_id(123) ||
                  next.id == ff5_id(124) || next.id == ff5_id(125) ||
-                 next.id == ff6_id(258))) goal.cells = {goal.cell};
+                 next.id == ff6_id(258) || next.id == ff6_id(276) ||
+                 next.id == ff6_id(281))) goal.cells = {goal.cell};
             targets.push_back({std::move(goal), next.kind, std::wstring(next.instruction)});
         }
     };

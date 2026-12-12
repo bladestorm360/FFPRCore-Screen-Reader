@@ -31,9 +31,15 @@ Vector, Magitek Factory, Maduin's memory and the return to Narshe also
 pass. The Sealed Gate, grounded Blackjack, Imperial Palace and Albrook
 voyage now connect to Strago's introduction in Thamasa. The cumulative
 288-leg replay, shared regressions, smoke test, exact scan and FFVI
-install passed. Continue from the native town arrival after Strago's
-introduction.
+install passed.
 [Route and install evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-12-ffvi-albrook-voyage-and-thamasa-arrival).
+
+**December 12 FFVI Storyline.** The Burning House, Thamasa aftermath,
+Esper Cave and the return to the Blackjack now connect to the Floating
+Continent. The campaign replay passes 299 route legs. The local guide
+replays and the exact FFVI build and installation checks passed. The
+next segment starts with the Floating Continent escape and Solitary Island.
+[Route and install evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-12-ffvi-burning-house-and-floating-continent-handoffs).
 
 **December 11 enemy status and Rift Dungeon.** Confirmed native applications
 announce Stop, Sleep and other visually verified enemy statuses across the

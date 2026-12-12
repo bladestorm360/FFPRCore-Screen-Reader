@@ -77,13 +77,16 @@ std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const
             if (origin.map == 21 && receipts[17] == 1 && receipts[20] == 0)
                 observations.npc_positions = imperial_party;
             if (origin.map == 395) observations.absent_npcs = absent_zozo_npcs;
-            const auto shiva_trigger = origin.map == 398 && target.goal.entity_id == 14 && receipts[184] == 1 ?
-                std::optional{Cell{1,12,9}} : std::nullopt;
+            std::optional<Cell> observed_target;
+            if (origin.map == 398 && target.goal.entity_id == 14 && receipts[184] == 1)
+                observed_target = Cell{1,12,9};
+            if (origin.map == 1 && target.goal.entity_id == 216 && receipts[282] == 1 && receipts[284] == 0)
+                observed_target = Cell{1,249,127};
             static constexpr std::array conveyor_blockers{42, 43, 60, 63};
             const std::span<const int> hidden_entities = origin.factory_conveyor_active ?
                 std::span<const int>(conveyor_blockers) : std::span<const int>{};
             leg = exdeath_routes::route(origin.map, origin.cell, state, target.goal, target.kind,
-                                        false, origin.vehicle, {}, shiva_trigger, {}, {}, 4, hidden_entities, observations);
+                                        false, origin.vehicle, {}, observed_target, {}, {}, 4, hidden_entities, observations);
             if (leg.path.success) break;
         }
         const auto& path = leg.path;
@@ -639,6 +642,46 @@ void scenario_approaches()
         exdeath_routes::check(reached, "the Albrook voyage reaches the next actual contact from the previous scene");
         if (!reached) return;
     }
+    constexpr std::array fire_steps{
+        Chapter{272,184,11,Arrival{180,{1,12,21}}},
+        Chapter{273,180,95,Arrival{412,{1,6,14}}}
+    };
+    for (const auto& chapter : fire_steps) {
+        const bool reached = advance(receipts, voyage, chapter);
+        exdeath_routes::check(reached, "the Thamasa fire sequence reaches its actual contact");
+        if (!reached) return;
+    }
+    exdeath_routes::check(ff6_stage(receipts, voyage.map).local_guide,
+                          "the fire scene transfers Storyline to the Burning House guide");
+
+    // The rescue continuation puts the player in Thamasa's storage room.
+    receipts[274] = receipts[275] = 1;
+    Arrival after_fire{186,{1,12,9}};
+    const bool shadow_scene = advance(receipts, after_fire, {276,185,10,Arrival{180,{1,27,17}}});
+    exdeath_routes::check(shadow_scene, "the Burning House aftermath reaches Shadow's native scene through the house");
+    if (!shadow_scene) return;
+    const auto esper = ff6_stage(receipts, after_fire.map);
+    const auto in_cave = esper.objective ? replay(receipts, after_fire, *esper.objective) : std::nullopt;
+    const bool cave_guide = in_cave && ff6_stage(receipts, in_cave->map).local_guide;
+    exdeath_routes::check(cave_guide, "the route reaches the native Esper Cave contact and guide");
+    if (!cave_guide) return;
+
+    // After the Esper Cave return scene, Leo's controllable body starts
+    // at the point occupied by the actor at the end of the choreography.
+    receipts[281] = 1;
+    Arrival after_espers{180,{1,22,23}};
+    constexpr std::array airship_steps{
+        Chapter{282,180,50,Arrival{1,{1,249,128}}},
+        Chapter{284,1,216,Arrival{119,{2,16,6}}},
+        Chapter{286,119,9,Arrival{431,{2,4,19}}}
+    };
+    for (const auto& chapter : airship_steps) {
+        const bool reached = advance(receipts, after_espers, chapter);
+        exdeath_routes::check(reached, "Thamasa returns to the real Blackjack contact and Floating Continent control");
+        if (!reached) return;
+    }
+    exdeath_routes::check(ff6_stage(receipts, after_espers.map).local_guide,
+                          "the actual Floating Continent arrival enters the local guide");
 }
 
 void figaro_native_contacts()
