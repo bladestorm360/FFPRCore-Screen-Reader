@@ -229,7 +229,7 @@ constexpr std::array kRuinJourney{
     ff6_contact(341, L"Operate the first sluice in Darill's Tomb", 458, 1, Type::Entity),
     ff6_contact(342, L"Raise the water in Darill's Tomb", 459, 1, Type::Entity),
     ff6_contact(343, L"Open the passage past the turtle", 463, 24, Type::Entity),
-    ff6_contact(345, L"Ride the turtle across the flooded chamber", 463, 1, Type::Entity),
+    ff6_contact(344, L"Raise the water in Darill's Tomb", 463, 1, Type::Entity, Kind::Interact, 352),
     ff6_contact(352, L"Defeat Dullahan at Darill's tombstone", 468, 4, Type::Entity),
     ff6_event(353, L"Follow Setzer to the Falcon", 468, 5),
     kTowerEntrance,
@@ -273,8 +273,9 @@ bool ff6_guide_for(Id id, int map)
     if (id == kSolitaryIsland.target.id) return map == 190 || in_range(map, 191, 193) || map == 597;
     if (id == kGerad.target.id)
         return in_range(map, 214, 251) || in_range(map, 435, 441) || in_range(map, 447, 454);
-    if (in_range(static_cast<int>(id), static_cast<int>(ff6_id(341)), static_cast<int>(ff6_id(353))))
-        return in_range(map, 456, 468);
+    // Storyline follows the required sluices and turtle crossing directly.
+    // The local guide also covers the optional epitaph and hidden treasure.
+    if (id == ff6_id(353)) return map == 577;
     if (id == kFinal.target.id) return in_range(map, 542, 571) || map == 590 || map == 595 || map == 596;
     return false;
 }

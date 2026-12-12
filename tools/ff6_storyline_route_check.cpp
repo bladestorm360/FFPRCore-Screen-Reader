@@ -18,6 +18,7 @@ struct Arrival {
     std::optional<int> local1 = {};
     bool factory_conveyor_active = false;
     std::optional<Cell> parked_blackjack = {};
+    bool tomb_turtle_crossed = false;
 };
 
 map_state::Flags scene_state(const Ff6Receipts& receipts, const Arrival& origin)
@@ -39,10 +40,12 @@ map_state::Flags scene_state(const Ff6Receipts& receipts, const Arrival& origin)
     if (receipts[226] == 1) flags.scenario[3 * 256 + 149] = 1;
     if (receipts[297] == 1) flags.scenario[950] = 1;
     if (receipts[306] == 1) flags.scenario[973] = 1;
+    if (receipts[353] == 1) flags.scenario[904] = 1;
     if (receipts[336] == 1) {
         flags.scenario[901] = receipts[337] == 0;
         flags.scenario[902] = receipts[337] == 1;
     }
+    if (origin.tomb_turtle_crossed && origin.map >= 456 && origin.map <= 468) flags.area[1] = 1;
     if (receipts[207] == 1 && receipts[225] == 0) {
         flags.party_terra = true;
         flags.active_party_members = 3;
@@ -214,6 +217,10 @@ std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const
             // deck control 9. PointIn 1 alone would place them at Narshe.
             if (transfer->arrival != Cell{1,22,93} || !final.manual_after) return {};
             origin.vehicle = 4;
+        }
+        if (origin.map == 463 && transfer->destination == 463) {
+            if (transfer->entity_id == 22 || transfer->entity_id == 23) origin.tomb_turtle_crossed = true;
+            if (transfer->entity_id == 20) origin.tomb_turtle_crossed = false;
         }
         if (leg.goal.entry_point > 0 && (leg.pending.goal.entity_id != leg.goal.entity_id ||
             leg.pending.goal.entry_point != leg.goal.entry_point || leg.pending.kind != leg.kind)) return {};
@@ -841,8 +848,8 @@ void ruin_entry()
     if (!tomb_opened) return;
     const auto first_sluice = ff6_stage(receipts,surfaced.map);
     const auto sluice = first_sluice.objective ? replay(receipts,surfaced,*first_sluice.objective) : std::nullopt;
-    exdeath_routes::check(sluice && sluice->map == 458 && ff6_stage(receipts,458).local_guide,
-        "the open tomb's native floors lead from the entrance to its first sluice and local guide");
+    exdeath_routes::check(sluice && sluice->map == 458,
+        "the open tomb's native floors lead from the entrance to its first sluice");
 }
 
 void ruin_figaro_exit_states()
@@ -864,6 +871,68 @@ void ruin_figaro_exit_states()
         exdeath_routes::check(east == (state == 0 ? 202 : 0) && west == (state == 1 ? 202 : 0),
             "all Ruin Figaro border exits use the actual relocation state");
     }
+}
+
+void ruin_tomb()
+{
+    Ff6Receipts receipts;
+    receipts.fill(0);
+    for (const int flag : {0,50,136,297,300,306,336,337,339,340,341}) receipts[flag] = 1;
+    Arrival tombstone{458,{1,7,11}};
+    // Each native sluice updates the subsequent routing. None requires the
+    // optional epitaph, its chest, or the lower-water receipt.
+    constexpr std::array tomb_steps{
+        Chapter{342,459,1,{}}, Chapter{343,463,24,{}},
+        Chapter{344,463,1,{}}, Chapter{352,468,4,{}}
+    };
+    for (const auto& chapter : tomb_steps) {
+        const bool reached = advance(receipts,tombstone,chapter);
+        exdeath_routes::check(reached,"the required sluices and turtle lead to Dullahan with optional tasks open");
+        if (!reached) return;
+    }
+    exdeath_routes::check(tombstone.tomb_turtle_crossed,
+        "the Dullahan route performs the native turtle crossing before the boss");
+    const auto follow_setzer = ff6_stage(receipts,tombstone.map);
+    const auto marker = follow_setzer.objective ? replay(receipts,tombstone,*follow_setzer.objective) : std::nullopt;
+    exdeath_routes::check(marker && marker->map == 468 && marker->cell == Cell{1,15,7},
+        "Dullahan's actual exit leads to Setzer's memory scene");
+
+    // Arrival in the memory is still before receipt 353. The moving
+    // contact and later poses belong to the independently replayed guide.
+    const auto memory = ff6_stage(receipts,577);
+    exdeath_routes::check(memory.local_guide && memory.objective && memory.objective->map == 468,
+        "Storyline hands off to the local guide throughout Setzer's memory");
+
+    // The two last keyframes of the first Falcon flight set its transform
+    // to x=-968,y=-968. Its native disembark command opens party selection.
+    const auto& world = *baked::submap_by_map_id(2);
+    const Cell flight_end = baked_nav::cell_of(world,{-968,-968,0},1);
+    receipts[353] = 1;
+    const Arrival falcon{2,flight_end,5,1};
+    const auto tower_stage = ff6_stage(receipts,falcon.map);
+    const auto pads = tower_stage.objective ? contacts(*tower_stage.objective,falcon.map) :
+        std::vector<baked_nav::GuideTarget>{};
+    bool reached_pad = false;
+    if (pads.size() == 1 && pads.front().goal.entity_id == 162) {
+        const auto& pad = pads.front();
+        const auto approach = exdeath_routes::route(falcon.map,falcon.cell,scene_state(receipts,falcon),
+                                                    pad.goal,pad.kind,false,falcon.vehicle);
+        const auto& phases = approach.path.walk_phases;
+        reached_pad = approach.path.success && !approach.path.required_trap && !phases.empty() &&
+            !phases.back().cells.empty() && phases.back().cells.back() == Cell{1,137,198} &&
+            phases.back().manual_after && phases.back().action_after == L"land";
+        std::printf("  Falcon tower approach %d steps, success %d, land %d\n", approach.path.step_count,
+                    approach.path.success, reached_pad);
+    }
+    exdeath_routes::check(flight_end == Cell{1,67,188} && reached_pad,
+        "the Falcon's first flight reaches the exact Tower pad and gives the landing action");
+    receipts[473] = 1;
+    const auto tower = ff6_stage(receipts,542);
+    exdeath_routes::check(tower.local_guide && tower.objective && tower.objective->map == 570,
+        "the native three-party drop resumes Storyline under the Tower guide");
+    receipts[591] = 1;
+    exdeath_routes::check(ff6_stage(receipts,570).complete,
+        "the native final battle receipt completes Storyline");
 }
 }
 
@@ -888,6 +957,7 @@ int main()
         scenario_approaches();
         ruin_entry();
         ruin_figaro_exit_states();
+        ruin_tomb();
     });
     worker.join();
     std::printf("FFVI Storyline: %d checks, %d production legs, %d failures, %d worker-native calls\n",

@@ -15,8 +15,8 @@ The December 11 follow-up is installed in FFVI. A guide first opened
 during a native choice now walks the next field leg when Autowalk is on.
 [Choice-entry evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-11-ffvi-guide-first-opened-during-a-choice).
 The [resumed queue](docs/re/STORYLINE_AUDIT_20261203.md#queue-resumed-after-v12)
-continues with the remaining guide and Storyline cases before the full
-FFVI navigation audit.
+continues with the remaining guide, branching Storyline, reported fixes,
+and description cases before the full FFVI navigation audit.
 
 **December 11 FFIV Storyline.** The complete production replay passes
 93 checks and 369 route legs from the opening through the ending. The
@@ -43,6 +43,10 @@ The Solitary Island and Figaro relocation update is also installed in
 FFVI. The campaign passes 321 physical route legs, including the
 Kohlingen relocation, Setzer and Darill's Tomb's first sluice.
 [Route and install evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-12-ffvi-solitary-island-and-figaro-relocation).
+The main campaign replay now reaches Dullahan, the Falcon's first flight,
+and Kefka's Tower. It completes FFVI's campaign route offline with 163
+checks over 341 route legs. The final FFVI update is installed.
+[Finale, replay and install](docs/re/STORYLINE_AUDIT_20261203.md#december-12-ffvi-darills-tomb-through-kefkas-tower).
 
 **December 11 enemy status and Rift Dungeon.** Confirmed native applications
 announce Stop, Sleep and other visually verified enemy statuses across the

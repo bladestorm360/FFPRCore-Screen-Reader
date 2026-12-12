@@ -11,7 +11,7 @@ in gameplay. The remaining FFI–IV audit is limited to Storyline.
 | Work | Resume point or completion evidence |
 | --- | --- |
 | Directional puzzle Autowalk | The 23 baseline checks pass. The native-choice entry fix is installed in FFVI. Continue the remaining directional and continuation cases below. |
-| Six-game Storyline | The [FFIV campaign route](#december-11-ffiv-through-zeromus) passes. Verify FFVI next. Include route-loop recovery and ordinary exit and event wording in the cases they affect. |
+| Six-game Storyline | The campaign route passes offline in all six titles within their assigned scope. The [FFVI finale](#december-12-ffvi-darills-tomb-through-kefkas-tower) closes the main campaign replay. Keep shared route-loop recovery and ordinary exit and event wording in the queued corrections below. |
 | Branching Storyline | Follow the [recorded FFV and FFVI plan](#queued-december-10-branching-storyline). Verify that a selected branch retains its identity through each required interaction and travel step. |
 | Reported navigation and menu issues | Review the [route handoffs](#queued-submarine-autowalk-handoffs), [vehicle landings](#queued-destination-aware-surfacing-and-landing), [FFV object reports](OBJECT_IDENTITIES.md#queued-december-8-ffv-quelb-well-label), [Catch results](BATTLE_FEEDBACK_20261023.md#queued-december-8-ffv-catch-outcomes) and [shield chooser](MENU_DETAILS.md#queued-december-11-ffv-shield-chooser-speech-during-opening). Credit already verified fixes where the code and route match the report. |
 | Visual descriptions | After the six-game Storyline pass, continue the [queued scene work](VISUAL_DESCRIPTIONS_20261119.md) and [all-six speaker review](VISUAL_DESCRIPTIONS_20261119.md#queued-speaker-sprite-coverage). Use the actual start of each animation. |
@@ -135,7 +135,7 @@ the route. [Fork Tower Storyline details](FF5_FORK_TOWER_20261105.md#december-10
 | III | Main campaign verified offline from the opening through the Cloud of Darkness and ending receipt. The FFIII game directory is absent. |
 | IV | The production replay verifies the main campaign from the opening through Zeromus and the ending receipt. FFIV is absent from the installed library. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
-| VI | In progress. The campaign through the Imperial Palace, Albrook voyage and first Thamasa visit passes offline. [Current replay](#december-12-ffvi-albrook-voyage-and-thamasa-arrival). |
+| VI | The main campaign passes offline from the opening through Kefka's Tower and the native victory receipt. [Finale and replay](#december-12-ffvi-darills-tomb-through-kefkas-tower). |
 
 For each game, identify the native active-objective producers. Where the
 game supplies no tracker, use its native event receipts and relevant
@@ -1124,6 +1124,40 @@ Installed DLL SHA-256 is
 `aa64823c03321eb183c115e04d8a7e7a304bf75eadd2ad48c9bef580b421763b`.
 Evidence is under `build_check/ff6-ruin-20261212`. Continue through the
 tomb, the Falcon's first flight and Kefka's Tower.
+
+### December 12 FFVI Darill's Tomb through Kefka's Tower
+
+At Darill's Tomb, the previous route selected the sluice's optional
+reset after the water was raised. It could also lead back through the
+turtle room after Dullahan's defeat. Storyline now selects the real
+second sluice, follows the raised-water passage and turtle to Dullahan,
+and advances to the tomb's exit scene after victory. The optional
+inscription puzzle remains available with Shift+G. In Setzer's memory,
+Storyline hands off to the local guide until the Falcon is usable.
+
+The replay follows the turtle's same-map landing and Dullahan's real
+interaction stance. The post-victory route reaches the exact step trigger
+in the boss room. The native first-flight trail's final position and
+movement layer put the Falcon at Ruin world tile (67,188). The replay
+flies 80 steps to the real Kefka's Tower landing tile at (137,198),
+verifies the landing instruction and resumes from the native staging
+room. At the three-party entrance, Storyline hands off to the local guide.
+Kefka's victory receipt closes the objective.
+
+The campaign replay passes 163 checks over 341 production route legs
+with zero native calls from the worker. Scripted scenes, battles and
+vehicle transfers use verified native receipts and ready positions in
+the replay. These cases were exercised offline.
+
+The separate tomb guide passes 28 objectives and 44 continuations. The
+Tower guide replays 27 actions and 58 native transitions through the final
+three-party switch. Shared Storyline and native Autowalk checks pass.
+The canonical build verified 79 embedded resources and all 47 proxy
+exports. Defender scanned all 22 exact payload files with zero detections
+and unchanged hashes. The FFVI install verified those 22 files and kept
+27 protected file states intact. The installed DLL SHA-256 is
+`fa5feab80545ecbf3717265d999c1bb432b2f2d8a6fbf04c6eca3d0f9ba7003c`.
+Receipts are under `build_check/ff6-falcon-20261212`.
 
 ### Queued December 10 branching Storyline
 
