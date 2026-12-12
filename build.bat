@@ -71,6 +71,11 @@ if not "%errorlevel%"=="0" (
     echo FFIV Storyline route replay FAILED - see build_check\ff4_storyline_route_report.txt
     exit /b 1
 )
+"out\checks\ff6_storyline_route_check.exe" > build_check\ff6_storyline_route_report.txt 2>&1
+if not "%errorlevel%"=="0" (
+    echo FFVI Storyline route replay FAILED - see build_check\ff6_storyline_route_report.txt
+    exit /b 1
+)
 "out\checks\cross_floor_npc_check.exe" > build_check\cross_floor_npc_report.txt 2>&1
 if not "%errorlevel%"=="0" (
     echo Cross-floor NPC guidance check FAILED - see build_check\cross_floor_npc_report.txt

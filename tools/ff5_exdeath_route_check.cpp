@@ -47,6 +47,7 @@ struct RouteObservations {
     std::span<const std::pair<int,Cell>> wandering_npcs;
     BrowseRoute* browse = nullptr;
     std::optional<bool> hovercraft_carried;
+    std::span<const std::pair<int,Cell>> npc_positions;
 };
 
 Planned route(int map, Cell start, const map_state::Flags& state,
@@ -109,6 +110,12 @@ Planned route(int map, Cell start, const map_state::Flags& state,
             obstacle.raw_name == snapshot.goal.raw_name)
             obstacle.cell = *observed_goal;
         obstacle.npc = object.type == baked::ObjType::NPC || object.type == baked::ObjType::ShopNPC;
+        if (obstacle.npc) for (const auto& [id, cell] : observations.npc_positions) {
+            if (obstacle.id != id) continue;
+            obstacle.cell = cell;
+            obstacle.movement_known = true;
+            break;
+        }
         if (obstacle.npc && observations.wandering_npc && obstacle.id == observations.wandering_npc->first) {
             obstacle.cell = observations.wandering_npc->second;
             obstacle.movement_known = obstacle.wanders = true;

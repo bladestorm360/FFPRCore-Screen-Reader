@@ -135,7 +135,7 @@ the route. [Fork Tower Storyline details](FF5_FORK_TOWER_20261105.md#december-10
 | III | Main campaign verified offline from the opening through the Cloud of Darkness and ending receipt. The FFIII game directory is absent. |
 | IV | The production replay verifies the main campaign from the opening through Zeromus and the ending receipt. FFIV is absent from the installed library. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
-| VI | In progress. The opening through the Moogle Defense handoff and the route to Edgar in Figaro Castle pass offline. [Current replay](#december-11-ffvi-narshe-to-figaro). |
+| VI | In progress. The opening through Moogle Defense, Figaro Castle and the approach to South Figaro Cave pass offline. [Current replay](#december-11-ffvi-narshe-to-figaro). |
 
 For each game, identify the native active-objective producers. Where the
 game supplies no tracker, use its native event receipts and relevant
@@ -739,8 +739,36 @@ all 47 exports. Defender recorded zero detections and stable hashes for
 the 22 staged files. The installed FFVI payload matched all 22 files and
 preserved 27 settings and save file states. The DLL SHA-256 is
 `b9a7ceb67b1f7e0a470832c7a40dfe7a372805d416dd4b91db51187bc324e804`.
-The receipts are under `build_check/ff6-figaro-20261211`. The next chapter
-starts with the west tower conversation from Edgar's first scene.
+The receipts are under `build_check/ff6-figaro-20261211`.
+
+### December 11 FFVI Figaro Castle departure
+
+Edgar's second conversation is available only after the west-tower
+matron's scene publishes receipt 16. Storyline now directs the player to
+that conversation first and skips it for existing saves beyond receipt 17.
+It identifies Edgar and the two Imperial guards by their actual roles.
+The guest-room step uses Ground (12,26), the finished map's PointIn 1
+from the courtyard door. The game starts the next scene on entry.
+
+The replay starts from the native pose after each scene. It checks the
+matron, Edgar, the two relocated guards and Kefka, Locke, the guest-room
+door, the progress conversation during the fire, and Edgar's escape. It
+then follows the Chocobo route from World of Balance (65,77) to the guard
+at South Figaro Cave. The opening and castle replays pass 32 checks and 52
+production route legs, including the two native states on either side of
+the matron's receipt and the actual Chocobo dismount before the cave.
+All six Storyline and browse regressions and 15 existing FFVI local guide
+replays passed. The regular build now includes this replay. The new
+phrases have all 12 game language entries.
+
+The canonical build verified 79 resources and the smoke test resolved
+47 exports. Defender scanned the exact 22 unchanged payload files with
+zero detections. The installed FFVI payload matched all 22 and preserved
+27 settings and save file states. Installed DLL SHA-256
+`2f3a6d7dfaa12c9e2ac45a010e4bd88c6b663624857b4c71c7a90aa857390043`.
+The evidence is under `build_check/ff6-figaro-interior-20261211`.
+The next replay continues from the South Figaro Cave guard to Mount Kolts
+and the Returners' Hideout.
 
 ### Queued December 10 branching Storyline
 

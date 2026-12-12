@@ -1918,6 +1918,13 @@ preflight snapshot. The installed DLL SHA-256 is
 The scanner receipts and install record are under
 `build_check/ff6-figaro-20261211`. No signing certificate was available.
 
+The subsequent FFVI Figaro Castle Storyline delivery uses DLL SHA-256
+`2f3a6d7dfaa12c9e2ac45a010e4bd88c6b663624857b4c71c7a90aa857390043`.
+The smoke test resolved all 47 exports and Defender found zero detections.
+All 22 exact files matched after both the scan and installation. The
+27 protected file states matched before and after installation. Evidence
+is under `build_check/ff6-figaro-interior-20261211`.
+
 ## Loading, privileges and build inputs
 
 The mod is an ordinary native x64 DLL using the game's established hid.dll

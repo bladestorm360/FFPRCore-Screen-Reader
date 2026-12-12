@@ -27,6 +27,7 @@ map_state::Flags scene_state(const Ff6Receipts& receipts, const Arrival& origin)
     flags.local.fill(0);
     std::copy(receipts.begin(), receipts.end(), flags.scenario.begin());
     if (receipts[0] == 1) flags.scenario[3 * 256 + 132] = 1; // Narshe's opening script sets this field marker.
+    if (receipts[25] == 1) flags.scenario[3 * 256 + 206] = 1; // The Figaro escape sets this field marker.
     flags.current_map_id = origin.map;
     if (const auto* room = baked::submap_by_map_id(origin.map)) {
         const auto* row = fixture::records.get(baked::name_of(*room));
@@ -49,6 +50,14 @@ std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const
         for (const auto& target : targets) {
             exdeath_routes::RouteObservations observations;
             observations.pending = &pending;
+            // These three actors walk in from their staging cells during
+            // the preceding event. Capture their displayed blocking poses.
+            static constexpr std::array imperial_party{
+                std::pair{277, Cell{1,29,27}}, std::pair{278, Cell{1,27,27}},
+                std::pair{279, Cell{1,28,28}}
+            };
+            if (origin.map == 21 && receipts[17] == 1 && receipts[20] == 0)
+                observations.npc_positions = imperial_party;
             leg = exdeath_routes::route(origin.map, origin.cell, state, target.goal, target.kind,
                                         false, origin.vehicle, {}, {}, {}, {}, 4, {}, observations);
             if (leg.path.success) break;
@@ -62,6 +71,14 @@ std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const
         const auto& final = path.walk_phases.back();
         if (final.cells.empty() || final.wait_for_npc) return {};
         const auto at = final.cells.back();
+        if (origin.vehicle == 3 && leg.goal.map_id == 328 && origin.map == 1) {
+            const auto dismount = std::find_if(path.walk_phases.begin(), path.walk_phases.end(), [](const auto& phase) {
+                return phase.vehicle_before == route_progress::VehicleAction::ConfirmLand &&
+                    phase.transportation_id == 3 && phase.action_cell && phase.movement_transportation_id == 0;
+            });
+            if (dismount == path.walk_phases.end() || final.movement_transportation_id != 0) return {};
+        }
+        if (final.movement_transportation_id >= 0) origin.vehicle = std::max(1, final.movement_transportation_id);
         if (!path.next_map_id) {
             if (baked::submap_by_map_id(origin.map) != baked::submap_by_map_id(leg.goal.map_id)) return {};
             const auto& action = final.arrival_interaction;
@@ -121,6 +138,8 @@ bool advance(Ff6Receipts& receipts, Arrival& origin, const Chapter& chapter)
     receipts[chapter.receipt] = 1;
     origin = chapter.scene_end.value_or(*reached);
     if (!origin.map) origin.map = reached->map;
+    if (chapter.receipt == 20) --origin.cell.y; // Return one tile north after speaking with Kefka.
+    if (chapter.receipt == 25) receipts[24] = 1; // The castle submerges during the escape.
     return true;
 }
 
@@ -162,8 +181,61 @@ void after_moogle_defense()
     std::fill_n(receipts.begin(), 15, std::optional{1});
     // The guard victory's final town continuation walks Terra to the exit.
     Arrival origin{3,{1,38,60}};
-    const bool reached = advance(receipts, origin, {15,34,19,{}});
-    exdeath_routes::check(reached, "the native Moogle Defense return can reach Edgar in Figaro Castle");
+    constexpr std::array chapters{
+        Chapter{15,34,19,Arrival{34,{1,10,21}}},
+        Chapter{16,27,23,Arrival{27,{2,8,18}}},
+        Chapter{17,34,18,Arrival{21,{1,28,22}}},
+        Chapter{18,21,277,{}},
+        Chapter{19,21,278,{}},
+        Chapter{20,21,279,{}},
+        Chapter{21,21,304,Arrival{21,{1,28,16}}},
+        Chapter{22,28,-1,{}},
+        Chapter{23,30,27,Arrival{21,{1,28,26}}},
+        Chapter{25,21,262,Arrival{1,{1,65,77},3}},
+        Chapter{26,328,1,{}}
+    };
+    for (const auto& chapter : chapters) {
+        const bool reached = advance(receipts, origin, chapter);
+        exdeath_routes::check(reached, "FFVI reaches the next Figaro contact from the preceding scene");
+        if (!reached) return;
+    }
+}
+
+void figaro_native_contacts()
+{
+    Ff6Receipts receipts;
+    receipts.fill(0);
+    std::fill_n(receipts.begin(), 16, std::optional{1});
+    const Arrival throne{34, {1,10,21}};
+    const auto* room = baked::submap_by_map_id(throne.map);
+    const auto& actors = baked::grids(*room).objects;
+    const auto edgar = std::find_if(actors.begin(), actors.end(), [](const auto& actor) {
+        return actor.type == baked::ObjType::NPC && actor.entity_id() == 18;
+    });
+    const auto shown = [&] {
+        map_state::Resolver state(scene_state(receipts, throne), fixture::records);
+        return edgar != actors.end() && state.active(*room, *edgar);
+    };
+    exdeath_routes::check(!shown(), "Edgar's second conversation is unavailable before the matron");
+    receipts[16] = 1;
+    exdeath_routes::check(shown(), "the matron's receipt enables the second conversation with Edgar");
+    receipts[16] = 0;
+    receipts[17] = 1;
+    const auto later_save = ff6_stage(receipts, 21).objective;
+    exdeath_routes::check(later_save && later_save->contacts[0] == 277,
+                          "an existing save past the second Edgar conversation skips the matron");
+
+    const auto* guest_room = baked::submap_by_map_id(28);
+    const auto& guest_actors = baked::grids(*guest_room).objects;
+    const auto point = std::find_if(guest_actors.begin(), guest_actors.end(), [](const auto& actor) {
+        return actor.type == baked::ObjType::PointIn && actor.a == 1;
+    });
+    std::fill_n(receipts.begin(), 22, std::optional{1});
+    const auto rest = ff6_stage(receipts, 21).objective;
+    const auto targets = rest ? contacts(*rest, 21) : std::vector<baked_nav::GuideTarget>{};
+    exdeath_routes::check(point != guest_actors.end() && targets.size() == 1 &&
+        targets.front().goal.cell == Cell{point->layer, point->tx, point->ty},
+        "the guest room Storyline destination uses the native door's arrival tile");
 }
 
 void figaro_entrance_states()
@@ -207,7 +279,7 @@ int main()
     if (!baked::load(maps.data(), maps.size()) || !json::parse(read("data/ff6/mapstate.json"), fixture::records)) return 2;
     fixture::game_id = game::Id::FF6;
     baked_nav::g_loaded = baked_nav::g_prepared = true;
-    std::thread worker([] { narshe_opening(); after_moogle_defense(); figaro_entrance_states(); });
+    std::thread worker([] { narshe_opening(); after_moogle_defense(); figaro_native_contacts(); figaro_entrance_states(); });
     worker.join();
     std::printf("FFVI Storyline: %d checks, %d production legs, %d failures, %d worker-native calls\n",
                 exdeath_routes::assertions, exdeath_routes::legs, exdeath_routes::failures, fixture::wrong_owner.load());

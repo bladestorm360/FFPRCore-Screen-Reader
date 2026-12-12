@@ -73,12 +73,16 @@ constexpr std::array kNarsheOpening{
 
 constexpr std::array kReturners{
     ff6_contact(15, L"Meet Edgar at Figaro Castle", 34, 19),
-    ff6_contact(17, L"Meet Kefka at Figaro Castle", 34, 18),
-    ff6_contact(18, L"Ask Kefka about the Imperial campaign", 21, 277),
-    ff6_contact(19, L"Ask Kefka about Figaro", 21, 278),
+    // The matron's scene enables Edgar's second throne room conversation.
+    ff6_contact(16, L"Speak to the matron in the west tower", 27, 23, Type::NPC, Kind::Interact, 17),
+    ff6_contact(17, L"Return to Edgar in the throne room", 34, 18),
+    ff6_contact(18, L"Speak to the first Imperial guard", 21, 277),
+    ff6_contact(19, L"Speak to the second Imperial guard", 21, 278),
     ff6_contact(20, L"Hear why Kefka has come", 21, 279),
     ff6_contact(21, L"Follow Locke to Terra's room", 21, 304),
-    ff6_spot(22, L"Enter Terra's guest room to rest", 28, {1, 103, 29}),
+    // The room initializer starts this scene on entry at PointIn 1. The
+    // route uses the cropped navigation grid used by the castle door.
+    ff6_spot(22, L"Enter Terra's guest room to rest", 28, {1, 12, 26}),
     ff6_contact(23, L"Respond to the fire at Figaro Castle", 30, 27),
     ff6_contact(25, L"Escape from Figaro Castle with Edgar", 21, 262),
     ff6_contact(26, L"Ask the guard to open the cave to South Figaro", 328, 1),
