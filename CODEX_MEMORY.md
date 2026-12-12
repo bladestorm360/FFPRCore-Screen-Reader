@@ -28,10 +28,11 @@ game library.
 Cave, Mount Kolts, the Returners' Hideout and all three scenarios pass
 offline. The Narshe reunion, Figaro relocation, Zozo, Jidoor, Opera House,
 Vector, Magitek Factory, Maduin's memory and the return to Narshe also
-pass. The cumulative 240-leg replay, shared regressions, smoke test,
-exact scan and FFVI install passed. Continue from the elder's house
-toward the Imperial Observation Post.
-[Route and install evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-11-ffvi-maduins-memory).
+pass. The return flight from Narshe and the Imperial Observation Post
+now lead to the Sealed Gate guide. The cumulative 249-leg replay,
+shared regressions, smoke test, exact scan and FFVI install passed.
+Continue from the native return after opening the Sealed Gate.
+[Route and install evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-12-ffvi-narshe-departure-and-sealed-gate-approach).
 
 **December 11 enemy status and Rift Dungeon.** Confirmed native applications
 announce Stop, Sleep and other visually verified enemy statuses across the

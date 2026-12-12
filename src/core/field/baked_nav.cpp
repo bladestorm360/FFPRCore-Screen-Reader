@@ -4895,7 +4895,22 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
             here == baked::submap_by_map_id(17) && goal_in.map_id == 23 && goal_in.entity_id == 1 &&
             goal_in.entry_point == 1 && state.scenario_value(138) == 1 && state.scenario_value(142) == 0;
         const baked::Object* exit = nullptr;
-        if (arvis_departure) {
+        const bool observation_post_departure = game::is(game::Id::FF6) && goal_in.storyline &&
+            goal_in.map_id == 162 && goal_in.entity_id == 19 && goal_in.entry_point == 1 &&
+            state.scenario_value(207) == 1 && state.scenario_value(217) == 0;
+        if (observation_post_departure && (here->first_map_id == 14 || here->first_map_id == 3)) {
+            // Leave the elder's house by its actual front door, then take
+            // the south road. The world leg can read the parked Blackjack
+            // after it loads. Keep the Observation Post as the destination.
+            const auto& objects = baked::grids(*here).objects;
+            const auto found = std::find_if(objects.begin(), objects.end(), [&](const auto& object) {
+                const bool departure = here->first_map_id == 14 ?
+                    object.type == baked::ObjType::GotoMap && object.entity_id() == 1 && object.a == 3 && object.b == 9 :
+                    baked::world_exit(object) && object.entity_id() == 329 && object.a == 1 && object.b == 1;
+                return departure && state.active(*here, object);
+            });
+            if (found != objects.end()) exit = &*found;
+        } else if (arvis_departure) {
             // The front door lands on the Upper street that leads out of
             // Narshe. The rear Ground door routes back into the house.
             const auto& objects = baked::grids(*here).objects;
@@ -4970,7 +4985,8 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
             if (g_pending) {
                 g_pending->incoming_trap.reset();
                 g_pending->incoming_transition = TrapVisit{here->first_map_id, exit->entity_id(), exit->a,
-                    exit->tx, exit->ty, departure, {arrival->layer, arrival->tx, arrival->ty}};
+                    exit->tx, exit->ty, departure,
+                    {destination->world ? 1 : arrival->layer, arrival->tx, arrival->ty}};
             }
         }
         if (g_pending && g_pending->valid && result && out.next_map_id > 0) {

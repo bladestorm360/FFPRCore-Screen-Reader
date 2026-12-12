@@ -17,6 +17,7 @@ struct Arrival {
     int vehicle = 1;
     std::optional<int> local1 = {};
     bool factory_conveyor_active = false;
+    std::optional<Cell> parked_blackjack = {};
 };
 
 map_state::Flags scene_state(const Ff6Receipts& receipts, const Arrival& origin)
@@ -35,6 +36,10 @@ map_state::Flags scene_state(const Ff6Receipts& receipts, const Arrival& origin)
     if (receipts[126] == 1 && receipts[135] == 0) flags.party_gau = true;
     if (receipts[521] == 1 && origin.map == 96) flags.scenario[3 * 256 + 142] = 1;
     if (receipts[178] == 1) flags.scenario[3 * 256 + 148] = 1;
+    if (receipts[207] == 1 && receipts[225] == 0) {
+        flags.party_terra = true;
+        flags.active_party_members = 3;
+    }
     if (origin.local1) flags.local[1] = *origin.local1;
     flags.current_map_id = origin.map;
     if (const auto* room = baked::submap_by_map_id(origin.map)) {
@@ -60,6 +65,8 @@ std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const
         for (const auto& target : targets) {
             exdeath_routes::RouteObservations observations;
             observations.pending = &pending;
+            if ((origin.map == 1 || origin.map == 119) && origin.parked_blackjack)
+                observations.additional_vehicle = exdeath_routes::ParkedVehicle{4, 1, *origin.parked_blackjack};
             // These three actors walk in from their staging cells during
             // the preceding event. Capture their displayed blocking poses.
             static constexpr std::array imperial_party{
@@ -101,6 +108,37 @@ std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const
         const auto& final = path.walk_phases.back();
         if (final.cells.empty() || final.wait_for_npc) return {};
         const auto at = final.cells.back();
+        using VehicleAction = route_progress::VehicleAction;
+        if (origin.map == 1 && origin.vehicle == 4) {
+            const auto landing = std::find_if(path.walk_phases.begin(), path.walk_phases.end(), [](const auto& phase) {
+                return phase.vehicle_before == VehicleAction::BackLand && phase.transportation_id == 4;
+            });
+            if (landing != path.walk_phases.end()) {
+                if (!landing->action_cell || landing->movement_transportation_id != 0) return {};
+                origin.parked_blackjack = *landing->action_cell;
+            }
+        }
+        if (origin.map == 1 && origin.vehicle == 1 && origin.parked_blackjack) {
+            const auto aboard = std::find_if(path.walk_phases.begin(), path.walk_phases.end(), [](const auto& phase) {
+                return phase.vehicle_before == VehicleAction::None && phase.transportation_id == 4 &&
+                    phase.movement_transportation_id == 4 && phase.action_cell && !phase.action_before.empty();
+            });
+            if (aboard != path.walk_phases.end()) {
+                // Boarding on the world map runs BJinboard and its deck
+                // continuation. Replan once that actual field is ready.
+                if (aboard == path.walk_phases.begin() || std::prev(aboard)->cells.empty() ||
+                    std::prev(aboard)->cells.back() != *aboard->action_cell) return {};
+                const auto* world = baked::submap_by_map_id(1);
+                const auto heading = baked_route::step_direction(*aboard->action_cell, *origin.parked_blackjack,
+                                                                  world->width, world->height);
+                if (*aboard->action_cell != *origin.parked_blackjack && heading != aboard->vehicle_direction) return {};
+                std::printf("  board the parked Blackjack, native deck arrival L2,14,6\n");
+                pending = leg.pending;
+                origin.map = 119;
+                origin.cell = {2,14,6};
+                continue;
+            }
+        }
         if (origin.vehicle == 3 && leg.goal.map_id == 328 && origin.map == 1) {
             const auto dismount = std::find_if(path.walk_phases.begin(), path.walk_phases.end(), [](const auto& phase) {
                 return phase.vehicle_before == route_progress::VehicleAction::ConfirmLand &&
@@ -148,6 +186,10 @@ std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const
             return {};
         if (origin.map == 17 && objective.map == 23 && objective.contacts[0] == 1 &&
             (transfer->entity_id != 3 || transfer->destination != 3 || transfer->arrival != Cell{2,49,14})) return {};
+        if (objective.map == 162 && objective.contacts[0] == 19 && origin.map == 14 &&
+            (transfer->entity_id != 1 || transfer->destination != 3 || transfer->arrival != Cell{1,18,24})) return {};
+        if (objective.map == 162 && objective.contacts[0] == 19 && origin.map == 3 &&
+            (transfer->entity_id != 329 || transfer->destination != 1 || transfer->arrival != Cell{1,84,34})) return {};
         if (origin.map == 21 && receipts[142] == 1 && transfer->destination == 1 &&
             transfer->arrival != Cell{1,31,49}) return {};
         if (origin.map == 119 && transfer->entity_id == 9 && transfer->destination == 1) {
@@ -199,6 +241,7 @@ bool advance(Ff6Receipts& receipts, Arrival& origin, const Chapter& chapter)
     origin = chapter.scene_end.value_or(*reached);
     if (!origin.map) origin.map = reached->map;
     if (origin.map == reached->map) origin.factory_conveyor_active = reached->factory_conveyor_active;
+    origin.parked_blackjack = reached->parked_blackjack;
     if (chapter.receipt == 20) --origin.cell.y; // Return one tile north after speaking with Kefka.
     if (chapter.receipt == 25) receipts[24] = 1; // The castle submerges during the escape.
     if (chapter.receipt == 184) origin.cell.x += 5; // Ifrit's blow drives the leader east before the battle.
@@ -540,13 +583,23 @@ void scenario_approaches()
         // The player puppet changes coordinates on the same Upper layer
         // reached through the native Blackjack PointIn 1.
         Chapter{203,161,3,Arrival{119,{2,16,6}}},
-        Chapter{207,3,126,Arrival{14,{1,10,15}}}
+        // The elder's scene enters at the Upper PointIn 1 and keeps
+        // that layer when it sets the final playable coordinates.
+        Chapter{207,3,126,Arrival{14,{2,10,15}}},
+        // From the west entrance, actor 19 is approached facing north.
+        // The native scene preserves that cell when returning control.
+        Chapter{217,162,19,{}}
     };
     for (const auto& chapter : memory_steps) {
         const bool reached = advance(receipts, factory, chapter);
         exdeath_routes::check(reached, "Maduin's memory reaches the next native scene from the previous playable position");
         if (!reached) return;
     }
+    const auto cave = ff6_stage(receipts, factory.map);
+    const auto at_cave = cave.objective ? replay(receipts, factory, *cave.objective) : std::nullopt;
+    exdeath_routes::check(at_cave && at_cave->map == 405 && at_cave->cell == Cell{1,6,12} &&
+        ff6_stage(receipts, 405).local_guide,
+        "after the Observation Post scene, Storyline reaches the first playable cave entrance and guide");
 }
 
 void figaro_native_contacts()

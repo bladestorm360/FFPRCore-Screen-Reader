@@ -1960,6 +1960,13 @@ and unchanged hashes on the 22 exact files. The installation matched all
 22 and preserved 27 protected file states. Evidence is under
 `build_check/ff6-esper-memory-20261211`.
 
+The FFVI Narshe departure and Sealed Gate approach used DLL SHA-256
+`cff1991e6f1fc3e33fd62703039b35899756340345f123edec946c56b1647b46`.
+Smoke resolved all 47 exports. Defender reported zero detections and
+unchanged hashes across 22 exact files. The installation matched all 22
+and preserved 27 protected file states. Evidence is under
+`build_check/ff6-sealed-gate-20261211`.
+
 ## Loading, privileges and build inputs
 
 The mod is an ordinary native x64 DLL using the game's established hid.dll

@@ -135,7 +135,7 @@ the route. [Fork Tower Storyline details](FF5_FORK_TOWER_20261105.md#december-10
 | III | Main campaign verified offline from the opening through the Cloud of Darkness and ending receipt. The FFIII game directory is absent. |
 | IV | The production replay verifies the main campaign from the opening through Zeromus and the ending receipt. FFIV is absent from the installed library. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
-| VI | In progress. The opening, the three scenarios, Opera House, the Magitek Factory, Maduin's memory and the return to Narshe pass offline. [Current replay](#december-11-ffvi-maduins-memory). |
+| VI | In progress. The campaign through the Sealed Gate entrance passes offline, including the opening, the three scenarios, Opera House, the Magitek Factory and Maduin's memory. [Current replay](#december-12-ffvi-narshe-departure-and-sealed-gate-approach). |
 
 For each game, identify the native active-objective producers. Where the
 game supplies no tracker, use its native event receipts and relevant
@@ -987,6 +987,31 @@ Installed DLL SHA-256
 `561b23da99624f3d1f4e565484705b96b6c67361dcc7ba34d60458595a810b99`.
 Evidence is under `build_check/ff6-esper-memory-20261211`. Continue
 from the elder's house after the report in Narshe.
+
+### December 12 FFVI Narshe departure and Sealed Gate approach
+
+After the briefing, Storyline stalled in the elder's house. The
+Observation Post and Narshe are on separate walking regions of the
+World of Balance. Storyline now retains the Observation Post while
+leaving through the elder's front door and the real south road. The
+arrival receipt uses the world movement layer so the next route can
+read the parked Blackjack. The replay boards the aircraft, reaches its
+controls on the Upper deck, takes off, lands, and enters the post.
+
+The first post scene writes 217 and removes its approach triggers.
+Storyline now tracks that scene separately and advances to the native
+cave entrance. The replay crosses the post, takes its east exit and
+enters the cave at Ground (6,12). The indoor puzzle guide takes over
+from that arrival. The production replay passed 115 checks and 249 legs
+with zero failures and zero worker-native calls. The separate inner
+cave replay verified 37 physical journeys and six continuations.
+The guide runtime, native Autowalk input and shared Storyline checks
+passed. Smoke verified 47 exports. Defender reported zero detections in
+the 22 exact payload files, and the FFVI install matched all hashes and
+preserved 27 protected file states. Installed DLL SHA-256
+`cff1991e6f1fc3e33fd62703039b35899756340345f123edec946c56b1647b46`.
+Evidence is under `build_check/ff6-sealed-gate-20261211`. Continue
+from the native return after opening the Sealed Gate.
 
 ### Queued December 10 branching Storyline
 

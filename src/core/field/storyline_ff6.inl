@@ -43,7 +43,8 @@ constexpr Objective kFeedGau{ff6_id(592), L"Give Gau Dried Meat on the Veldt", 1
 constexpr auto kNarsheDefense = ff6_contact(138, L"Protect Banon and defeat Kefka at Narshe", 19, 25);
 constexpr auto kOpera = ff6_contact(177, L"Perform at the Opera House and stop Ultros", 112, 21);
 constexpr std::wstring_view kMaduinMemory = L"Continue Maduin's memory";
-constexpr auto kSealedGate = ff6_event(225, L"Open the Sealed Gate", 162, 19, 18, 20);
+constexpr auto kImperialPost = ff6_event(217, L"Open the Sealed Gate", 162, 19, 18, 20);
+constexpr auto kSealedGate = ff6_spot(225, L"Open the Sealed Gate", 405, {1,6,12});
 constexpr auto kPalace = ff6_event(258, L"Attend the Imperial Palace banquet", 165, 27);
 constexpr auto kBurningHouse = ff6_contact(275, L"Rescue Relm from the burning house", 180, 95);
 constexpr auto kEsperCave = ff6_event(281, L"Find the espers in the cave west of Thamasa", 422, 12);
@@ -196,6 +197,7 @@ constexpr std::array kBalanceJourney{
     Ff6Step{202, {ff6_id(202), kMaduinMemory, 155, {35, 36, -1}, Kind::Infer, Type::Event}, 203},
     ff6_contact(203, kMaduinMemory, 161, 3),
     ff6_event(207, L"Report to the Returners in Narshe", 3, 126, 127),
+    Ff6Step{217, kImperialPost.target, 225},
     kSealedGate,
     ff6_event(226, L"Leave the Sealed Gate and return to the Blackjack", 162, 15, 16, 17),
     kPalace,
@@ -257,6 +259,7 @@ bool ff6_guide_for(Id id, int map)
     if (id == kNarsheDefense.target.id) return map == 19;
     if (id == kOpera.target.id) return in_range(map, 112, 118) || map == 576;
     if (id == ff6_id(523) || id == ff6_id(183)) return map == 143;
+    if (id == kImperialPost.target.id) return map == 162;
     if (id == kSealedGate.target.id) return in_range(map, 405, 411);
     if (id == kPalace.target.id) return in_range(map, 165, 179);
     if (id == kBurningHouse.target.id) return in_range(map, 412, 420);

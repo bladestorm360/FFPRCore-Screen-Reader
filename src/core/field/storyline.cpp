@@ -767,6 +767,7 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
             // Take the front entrance before the local guide reads them.
             if (next.id == ff6_id(142) || next.id == ff6_id(523) || regrouping) goal.entry_point = 1;
             if (next.id == ff6_id(183) || next.id == ff6_id(186)) goal.entry_point = 1;
+            if (next.id == ff6_id(217)) goal.entry_point = 1;
             if (next.id == ff6_id(198) && goal.cell == baked_route::Cell{1,32,11}) {
                 // Only the north- and west-facing branches advance the scene.
                 goal.cells = {{1,32,12}, {1,33,11}};
