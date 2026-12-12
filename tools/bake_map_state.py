@@ -84,6 +84,10 @@ def initializer_code(script,game,region):
     if invincible_cabin:
         encoded = json.dumps(script['mnemonics'], sort_keys=True, separators=(',', ':'), ensure_ascii=False)
         assert hashlib.sha256(encoded.encode()).hexdigest() == 'db96467e495c670f942bbbe2ef2fce31b4536692e88ab5d1710fcbbefe388114'
+    balance_music = game == 'ff6' and (script.get('submap'), script.get('name')) == ('Map_10010', 'sc_map_10010')
+    if balance_music:
+        encoded = json.dumps(script['mnemonics'], sort_keys=True, separators=(',', ':'), ensure_ascii=False)
+        assert hashlib.sha256(encoded.encode()).hexdigest() == '8da5c9351cd7a831b3ab4da1be5ed7aba4d00e208c2dde67d6f28579620017a5'
     # Exact train initializer: two optional ghost-membership branches converge
     # before its unconditional boss group. Native B5B680 reads jump address
     # iValues[3] and calls Main.JumpCommon. Keep membership unknown and use the
@@ -166,6 +170,10 @@ def initializer_code(script,game,region):
             # Current.SetGpsTargetInvincible selects the map display marker.
             # The actor groups are selected separately by scenario receipt 83.
             code.append([0])
+        elif balance_music and index == 15 and op == 'SysCall':
+            # The Veldt check supplies only the following music choice.
+            # All of its branches rejoin at 41 before any actor selection.
+            code.append([3, 41])
         elif narshe_close and op=='SysCall' and (v.get('sValues')or[''])[0]=='近景１：表示':
             code.append([0])
         elif dream_alias and op=='SysCall'and(v.get('sValues')or[''])[0]in(
@@ -544,7 +552,8 @@ def build(game, initializers_only=False):
             assert row.get('entry',0)==generated.get('entry',0)and len(old)==len(new),(game,key,'initializer layout changed')
             for index,(a,b) in enumerate(zip(old,new)):
                 gps_projection = game == 'ff3' and key == 'Map_20301_1' and index == 1 and a == [9] and b == [0]
-                assert a==b or gps_projection or a[0]==b[0]==10 and a[:3]==b[:3],(game,key,'unrelated initializer change')
+                music_projection = game == 'ff6' and key == 'Map_10010' and index == 15 and a == [9] and b == [3, 41]
+                assert a==b or gps_projection or music_projection or a[0]==b[0]==10 and a[:3]==b[:3],(game,key,'unrelated initializer change')
             changed+=old!=new;row['code']=new
         scripts=prior
         print(f'{game}: focused correction in {changed} initializer records; all authored metadata preserved')

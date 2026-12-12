@@ -1909,6 +1909,15 @@ The current follow-up was already installed when the requirement arrived; its
 exact final installed payload was then checked before this handoff. This record
 does not certify previous releases or universal scanner acceptance.
 
+December 11 FFVI Storyline delivery through the entrance to Figaro Castle.
+The smoke host resolved all 47 exports. Defender reported zero detections
+and unchanged hashes for the 22 staged files. The installed files matched
+the manifest and 27 saved and configuration file states matched the
+preflight snapshot. The installed DLL SHA-256 is
+`b9a7ceb67b1f7e0a470832c7a40dfe7a372805d416dd4b91db51187bc324e804`.
+The scanner receipts and install record are under
+`build_check/ff6-figaro-20261211`. No signing certificate was available.
+
 ## Loading, privileges and build inputs
 
 The mod is an ordinary native x64 DLL using the game's established hid.dll

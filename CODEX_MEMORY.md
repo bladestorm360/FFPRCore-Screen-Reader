@@ -21,8 +21,14 @@ FFVI navigation audit.
 **December 11 FFIV Storyline.** The complete production replay passes
 93 checks and 369 route legs from the opening through the ending. The
 specific path fixes are limited to Storyline. FFIV is absent from the
-game library. FFVI Storyline is next.
+game library.
 [Route evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-11-ffiv-through-zeromus).
+
+**December 11 FFVI Storyline.** The opening replay reaches Moogle Defense.
+After the defense, the corrected world map route reaches Edgar at Figaro.
+The focused build, smoke test, exact payload scan and local FFVI install
+passed. Continue the audit from Edgar's first conversation.
+[Route and install evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-11-ffvi-narshe-to-figaro).
 
 **December 11 enemy status and Rift Dungeon.** Confirmed native applications
 announce Stop, Sleep and other visually verified enemy statuses across the

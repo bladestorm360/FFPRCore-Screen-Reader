@@ -135,7 +135,7 @@ the route. [Fork Tower Storyline details](FF5_FORK_TOWER_20261105.md#december-10
 | III | Main campaign verified offline from the opening through the Cloud of Darkness and ending receipt. The FFIII game directory is absent. |
 | IV | The production replay verifies the main campaign from the opening through Zeromus and the ending receipt. FFIV is absent from the installed library. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
-| VI | Queued after IV. |
+| VI | In progress. The opening through the Moogle Defense handoff and the route to Edgar in Figaro Castle pass offline. [Current replay](#december-11-ffvi-narshe-to-figaro). |
 
 For each game, identify the native active-objective producers. Where the
 game supplies no tracker, use its native event receipts and relevant
@@ -713,6 +713,34 @@ with 79 FFIV objectives. FFIV puzzle routes passed 30 episodes and 51
 production legs. The shared browse replay also passed. The real game
 owns battles, scenes, and save writes. FFIV cannot be deployed without
 its game installation.
+
+### December 11 FFVI Narshe to Figaro
+
+The first replay starts at the playable Narshe arrival in Magitek armor,
+Ground (38,49). It drives the four exterior contacts, the mine guard
+line, Ymir, Arvis and the escape to the Moogle Defense. The mine's native
+entry uses map IDs 323 and 324. Storyline refers to shared map assets as
+632 and 633. The replay checks the actual map asset, actor and contact
+cell so a native alias does not count as a different room.
+
+After the defense, the game returns to Narshe Ground (38,60). From the
+world exit at (84,34), the planner could not reach Figaro. The World of
+Balance initializer's Veldt check only chooses music. Every branch rejoins
+at operation 41 before selecting the map actors. The navigation bake now
+continues at that join. Figaro's surfaces and gates still use the native
+story conditions, including the two genuine world entrances.
+
+The corrected replay passed 18 checks and 24 production legs,
+including the direct route from the Narshe departure to Edgar's actual
+throne-room interaction and the entrance's open, submerged and reopened
+states. All-game Storyline, browse and FFVI defense checks also passed.
+The canonical build verified 79 resources, and the smoke host resolved
+all 47 exports. Defender recorded zero detections and stable hashes for
+the 22 staged files. The installed FFVI payload matched all 22 files and
+preserved 27 settings and save file states. The DLL SHA-256 is
+`b9a7ceb67b1f7e0a470832c7a40dfe7a372805d416dd4b91db51187bc324e804`.
+The receipts are under `build_check/ff6-figaro-20261211`. The next chapter
+starts with the west tower conversation from Edgar's first scene.
 
 ### Queued December 10 branching Storyline
 
