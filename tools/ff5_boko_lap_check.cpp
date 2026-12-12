@@ -3,6 +3,7 @@
 #include "ff5_exdeath_route_check.cpp"
 #undef main
 #include "../src/games/ff5/boko_lap.h"
+#include "guide_walk_fixture.h"
 
 namespace {
 using namespace field;
@@ -45,6 +46,7 @@ Planned lap_leg(const baked::Submap& map, const map_state::Flags& state, Cell or
 
 int verify()
 {
+    int walked = 0;
     const auto* map = baked::submap_by_map_id(world);
     if (!map) return 2;
     for (int layout : {0,1}) {
@@ -88,9 +90,9 @@ int verify()
                     progress.scenario[activation_flag(layout)+1+i] = snapshot.receipts[i];
                 const auto result = lap_leg(*map,progress,origin.at,target);
                 const auto& p = result.path;
+                auto at = origin.at;
                 const bool complete = p.success && !p.next_map_id && !p.required_trap && !p.event_on_route &&
-                      p.step_count > 0 && !p.walk_phases.empty() && !p.walk_phases.back().cells.empty() &&
-                      p.walk_phases.back().cells.back() == destination.at &&
+                      p.step_count > 0 && follow_guide_walk(p,at,walked) && at == destination.at &&
                       std::all_of(p.walk_phases.begin(),p.walk_phases.end(),[](const auto& phase) {
                           return phase.vehicle_before == route_progress::VehicleAction::None &&
                               (phase.movement_transportation_id < 0 || phase.movement_transportation_id == mount);
@@ -116,8 +118,8 @@ int verify()
         snapshot.receipts[3].reset();
         check(!plan(snapshot).finished, "an unreadable receipt never completes the lap");
     }
-    std::printf("FFV Boko lap: %d assertions, %d production route legs, %d failures\n",
-                exdeath_routes::assertions,exdeath_routes::legs,exdeath_routes::failures);
+    std::printf("FFV Boko lap: %d assertions, %d production route legs, %d walked tiles, %d failures\n",
+                exdeath_routes::assertions,exdeath_routes::legs,walked,exdeath_routes::failures);
     return fixture::wrong_owner || exdeath_routes::failures ? 1 : 0;
 }
 }

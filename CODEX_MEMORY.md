@@ -15,9 +15,9 @@ The December 11 follow-up is installed in FFVI. A guide first opened
 during a native choice now walks the next field leg when Autowalk is on.
 [Choice-entry evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-11-ffvi-guide-first-opened-during-a-choice).
 The December 12 update keeps the walking request through an already active
-guide's native keyword, Magic or item menu. FFI–IV physical route replays
-passed. The verified shared update is installed in FFV and FFVI, and their
-remaining guide route replays continue.
+guide's native keyword, Magic or item menu. FFI–V guide replays passed,
+including the FFV timed guides. The shared update is installed in FFV and
+FFVI. The remaining FFVI guide replays continue.
 [Movement and menu evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-12-directional-guides-and-native-menu-handoffs).
 The [resumed queue](docs/re/STORYLINE_AUDIT_20261203.md#queue-resumed-after-v12)
 continues with the remaining guide, branching Storyline, reported fixes,

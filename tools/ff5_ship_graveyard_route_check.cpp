@@ -2,6 +2,7 @@
 #define main retained_exdeath_route_main
 #include "ff5_exdeath_route_check.cpp"
 #undef main
+#include "guide_walk_fixture.h"
 
 namespace ship_graveyard {
 using namespace field;
@@ -50,7 +51,7 @@ int verify() {
 
     int map = 211;
     Cell at{1,11,25};
-    int stairs = 0, jumps = 0;
+    int stairs = 0, jumps = 0, walked = 0;
     struct Stage { int map, entity, receipt; Cell after; };
     const Stage stages[] = {{213,7,26,{1,7,16}},{220,9,27,{1,8,15}},
                             {211,17,28,{1,46,48}},{211,109,29,{1,47,19}}};
@@ -72,15 +73,19 @@ int verify() {
                             stage.map,stage.entity,result.path.error.c_str(),result.path.reason.c_str());
                 return 4;
             }
+            const auto origin=at;
+            if (!follow_guide_walk(result.path,at,walked)) {
+                std::printf("Guide walker stopped at map %d, %d,%d\n",map,at.x,at.y);
+                return 4;
+            }
             const auto& incoming = result.pending.incoming_transition;
             if (!incoming) {
                 reached = map == stage.map;
-                if (!result.path.walk_phases.empty() && !result.path.walk_phases.back().cells.empty())
-                    approach = result.path.walk_phases.back().cells.back();
+                approach = at;
                 break;
             }
             if (incoming->destination == map) {
-                if (incoming->arrival == at) return 5;
+                if (incoming->arrival == origin) return 5;
                 ++jumps;
             } else {
                 ++stairs;
@@ -103,8 +108,8 @@ int verify() {
     state.scenario[29] = 1;
     check(advice(211,{1,47,19}).finished,"only the encounter callback completes the guide");
     crossing({1,47,33},{1,47,23},"after the encounter the native north jump returns to the exit side");
-    std::printf("Ship Graveyard production: %d assertions, %d legs, %d stairs, %d jumps, %d failures\n",
-                exdeath_routes::assertions,exdeath_routes::legs,stairs,jumps,exdeath_routes::failures);
+    std::printf("Ship Graveyard production: %d assertions, %d legs, %d stairs, %d jumps, %d walked tiles, %d failures\n",
+                exdeath_routes::assertions,exdeath_routes::legs,stairs,jumps,walked,exdeath_routes::failures);
     return fixture::wrong_owner || exdeath_routes::failures ? 3 : 0;
 }
 }

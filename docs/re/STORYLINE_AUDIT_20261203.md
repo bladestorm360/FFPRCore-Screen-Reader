@@ -10,7 +10,7 @@ in gameplay. The remaining FFI–IV audit is limited to Storyline.
 
 | Work | Resume point or completion evidence |
 | --- | --- |
-| Directional puzzle Autowalk | FFI–IV physical route replays pass. The native menu handoff fixes are installed in FFV and FFVI. Continue the remaining FFV and FFVI physical replays below. |
+| Directional puzzle Autowalk | FFI–V physical route replays pass. The native menu handoff fixes are installed in FFV and FFVI. Continue the remaining FFVI guide replays below. |
 | Six-game Storyline | The campaign route passes offline in all six titles within their assigned scope. The [FFVI finale](#december-12-ffvi-darills-tomb-through-kefkas-tower) closes the main campaign replay. Keep shared route-loop recovery and ordinary exit and event wording in the queued corrections below. |
 | Branching Storyline | Follow the [recorded FFV and FFVI plan](#queued-december-10-branching-storyline). Verify that a selected branch retains its identity through each required interaction and travel step. |
 | Reported navigation and menu issues | Review the [route handoffs](#queued-submarine-autowalk-handoffs), [vehicle landings](#queued-destination-aware-surfacing-and-landing), [FFV object reports](OBJECT_IDENTITIES.md#queued-december-8-ffv-quelb-well-label), [Catch results](BATTLE_FEEDBACK_20261023.md#queued-december-8-ffv-catch-outcomes) and [shield chooser](MENU_DETAILS.md#queued-december-11-ffv-shield-chooser-speech-during-opening). Credit already verified fixes where the code and route match the report. |
@@ -145,8 +145,18 @@ continues after six exact native arrivals. The Phoenix and Tower tests
 stepped 859 and 964 tiles through their party-switch routes. The same
 group verifies the Lethe River, Gerad, Sealed Gate, Owzer's Mansion, and
 the Narshe light and Zone Eater roof routes. Ten checks and the separate
-Burning House case pass. The rest of the FFVI catalog and the remaining
-FFV routes are still in verification.
+Burning House case pass. The rest of the FFVI catalog is in verification.
+
+The final FFV group passes all fourteen checks. It covers Karnak's timed
+chest and exit routes, the Ship Graveyard jumps, the three Great Sea Trench
+switches and tablet transfer, Jachol's moving skull switch, the Pyramid's
+timed floor and treasure routes, both native Boko checkpoint layouts, the
+Castle Exdeath passages, and the Library and Fire Ship puzzles. The Fire
+Ship replay exercises 2,959 production legs and 18,300 walked tiles. The
+Library tests verify 441 native-shaped layout states and 1,008 walked
+tiles. The separate native-owner tests pass the deadline, cancellation,
+interaction and map-return cases. These FFV tests complete the directional
+guide verification for the shipped catalog.
 
 ## Storyline audit scope and progress
 

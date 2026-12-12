@@ -462,7 +462,8 @@ bool journey(map_state::Flags& f,Cell& at,int expected_map,int expected_id){
   std::printf("Pyramid guide map%d from%d,%d,%d ->%d/%d success%d next%d trap%d %s %s\n",f.current_map_id,at.layer,at.x,at.y,p.goal.map_id,p.goal.entity_id,p.path.success,p.path.next_map_id,p.path.required_trap,text::to_utf8(p.path.reason).c_str(),text::to_utf8(p.path.full_description).c_str());
   if(!p.path.success||p.path.required_trap||(expected_map!=-2&&p.goal.map_id!=expected_map)||(expected_id!=-2&&p.goal.entity_id!=expected_id))return false;
   chosen_id=p.goal.entity_id;chosen_map=p.goal.map_id;
-  if(!p.path.next_map_id){for(const auto& phase:p.path.walk_phases)if(!phase.cells.empty())at=phase.cells.back();return true;}
+  if(!follow_guide_walk(p.path,at,walked_tiles))return false;
+  if(!p.path.next_map_id)return true;
   const auto receipt=p.pending.incoming_transition;if(!receipt)return false;
   if(receipt->map_id==411)for(int bit:{378,379,380,387})f.scenario[size_t(bit)]=0;
   if(receipt->map_id==415)for(int bit=381;bit<=386;++bit)f.scenario[size_t(bit)]=0;
@@ -522,7 +523,7 @@ int full_check(){auto f=floating_fixture::flags();f.scenario.fill(0);f.scenario[
  sixth_floor_chest_routes();
  upper_treasure_routes();
  sliding_room_routes();
- check(fixture::wrong_owner==0,"all Pyramid policy and planner work uses owned state");std::printf("Pyramid:%d assertions/%d failures;full native phase timing remains a separate owner check\n",checks,errors);return errors||fixture::wrong_owner?1:0;
+ check(fixture::wrong_owner==0,"all Pyramid policy and planner work uses owned state");std::printf("Pyramid:%d assertions/%d walked tiles/%d failures;full native phase timing remains a separate owner check\n",checks,walked_tiles,errors);return errors||fixture::wrong_owner?1:0;
 }
 }
 int main(int argc,char** argv){using namespace pyramid_fixture;std::setvbuf(stdout,nullptr,_IONBF,0);const auto read=[](const char* p){std::ifstream f(p,std::ios::binary);return std::string(std::istreambuf_iterator<char>(f),{});};const auto bytes=read("data/ff5/maps.bin");if(!baked::load(bytes.data(),bytes.size())||!json::parse(read("data/ff5/mapstate.json"),fixture::records)||!json::parse(read("data/ff5/puzzles.json"),fixture::guide_recipes))return 2;

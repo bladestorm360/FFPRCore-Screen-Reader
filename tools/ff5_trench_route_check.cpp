@@ -2,12 +2,14 @@
 #define main retained_exdeath_route_main
 #include "ff5_exdeath_route_check.cpp"
 #undef main
+#include "guide_walk_fixture.h"
 
 namespace trench {
 using namespace field;
 using namespace baked_nav;
 using exdeath_routes::check;
 using exdeath_routes::route;
+int walked = 0;
 
 map_state::Flags flags(int map, int mask, bool skull, bool open = false) {
     auto state = exdeath_routes::flags(map,0,0);
@@ -29,11 +31,23 @@ ff5::library::Plan advice(int map, Cell at, const map_state::Flags& state,
     return ff5::mechanics::plan(snapshot,fixture::guide_recipes);
 }
 
-bool guided(int map, Cell at, const map_state::Flags& state, const GuideTarget& target) {
-    const auto result = route(map,at,state,target.goal,target.kind);
-    if (!result.path.success) std::printf("Map %d at %d,%d to %d/%d: %ls / %ls\n",map,at.x,at.y,
-                                         target.goal.map_id,target.goal.entity_id,result.path.error.c_str(),result.path.reason.c_str());
-    return result.path.success && !result.path.required_trap;
+bool guided(int map, Cell at, map_state::Flags state, const GuideTarget& target) {
+    for (int leg = 0; leg < 4; ++leg) {
+        state.current_map_id = map;
+        const auto result = route(map,at,state,target.goal,target.kind);
+        if (result.path.required_trap || !follow_guide_walk(result.path,at,walked)) {
+            std::printf("Map %d at %d,%d to %d/%d: %ls / %ls\n",map,at.x,at.y,
+                        target.goal.map_id,target.goal.entity_id,result.path.error.c_str(),result.path.reason.c_str());
+            return false;
+        }
+        if (!result.path.next_map_id) return map == target.goal.map_id;
+        const auto& arrival = result.pending.incoming_transition;
+        if (!arrival) return false;
+        map = arrival->destination;
+        at = arrival->arrival;
+        if (map == 474) state.area[0] = 0;
+    }
+    return false;
 }
 
 bool actor_active(int map, int entity, const map_state::Flags& state) {
@@ -122,8 +136,8 @@ int verify() {
     check(actor_active(466,20,optional),"the optional side chest retains its own barrier");
     optional.area[1] = 1;
     check(!actor_active(466,20,optional),"one native interaction opens the optional side chest route");
-    std::printf("Great Sea Trench: %d assertions, %d route legs, %d failures\n",exdeath_routes::assertions,
-                exdeath_routes::legs,exdeath_routes::failures);
+    std::printf("Great Sea Trench: %d assertions, %d route legs, %d walked tiles, %d failures\n",exdeath_routes::assertions,
+                exdeath_routes::legs,walked,exdeath_routes::failures);
     return fixture::wrong_owner || exdeath_routes::failures ? 3 : 0;
 }
 }

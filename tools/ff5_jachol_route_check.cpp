@@ -180,7 +180,8 @@ bool journey(map_state::Flags& f,Cell& at,int expected,std::optional<Cell> skull
   if(skull&&s.map_id==284){s.obstacles.erase(std::remove_if(s.obstacles.begin(),s.obstacles.end(),[](const auto& o){return o.id==8;}),s.obstacles.end());NativeObstacle o;o.type=int(baked::ObjType::Entity);o.id=8;o.cell=*skull;o.raw_name=p.targets.front().goal.raw_name;o.collision=1;s.obstacles.push_back(o);}
   Planned got;std::thread worker([&]{got=plan_snapshot(s);});worker.join();std::printf("Jachol guide map%d from%d,%d,%d selected%d success%d next%d %s %s\n",f.current_map_id,at.layer,at.x,at.y,got.goal.entity_id,got.path.success,got.path.next_map_id,text::to_utf8(got.path.reason).c_str(),text::to_utf8(got.path.full_description).c_str());
   if(!got.path.success||got.path.required_trap||got.goal.entity_id!=expected)return false;
-  if(!got.path.next_map_id){for(const auto& phase:got.path.walk_phases)if(!phase.cells.empty())at=phase.cells.back();return true;}
+  if(!follow_guide_walk(got.path,at,walked_tiles))return false;
+  if(!got.path.next_map_id)return true;
   if(!got.pending.incoming_transition)return false;f.current_map_id=got.pending.incoming_transition->destination;at=got.pending.incoming_transition->arrival;f.local.fill(0);
  }return false;
 }
@@ -204,4 +205,4 @@ int main(){using namespace jachol_fixture;std::setvbuf(stdout,nullptr,_IONBF,0);
  check(journey(f,at,11),"second-floor arrival reaches its actual scripted chest");f.scenario[435]=1;check(journey(f,at,5),"scripted chest receipt leads to the next real chest");f.treasure[105]=1;check(journey(f,at,6),"first treasure receipt leads to the remaining chest");f.treasure[106]=1;check(journey(f,at,10)&&advice(f,at).finish_map==1,"all actual chest receipts lead to the native first-world climb");f.scenario[125]=1;check(advice(f,at).finish_map==173,"later-world climb retains the full Bal basement return");
  auto unknown=f;unknown.scenario[435].reset();check(advice(unknown,at).unknown,"missing chest receipt cannot skip its operation");check(fixture::wrong_owner==0,"Jachol model/routes stay on owned worker data");
  door_open=false;verify_escape(f);verify_town_currents(f);
- std::printf("Jachol %d checks/%d failures\n",checks,errors);return errors||fixture::wrong_owner?1:0;}
+ std::printf("Jachol %d checks/%d walked tiles/%d failures\n",checks,walked_tiles,errors);return errors||fixture::wrong_owner?1:0;}

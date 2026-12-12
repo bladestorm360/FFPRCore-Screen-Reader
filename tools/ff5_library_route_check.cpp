@@ -6,9 +6,10 @@
 // Source-bearing comparison programs remain external to every Git tree.
 #define FFPR_LIBRARY_PRODUCTION_CHECK
 #include "ff5_library_policy_check.cpp"
+#include "guide_walk_fixture.h"
 #include <chrono>
 namespace {
-int failures=0,cases=0;
+int failures=0,cases=0,walked=0;
 struct Witness {const char* name;int map,target_map,entity;std::vector<int> completed;bool gated;};
 const std::vector<Witness> witnesses{
  {"initial shelf",275,275,20,{},true},
@@ -48,6 +49,7 @@ void witness(const Witness& spec){
    gated=!path.success&&path.reason==T(L"Story gated");
    if(!expected_gate||!gated)std::printf("FAIL %s from%d L%d %d,%d to%d/%d NPC%d: %ls / %ls\n",name,map,at.layer,at.x,at.y,target_map,entity,path.npc_approach,path.reason.c_str(),path.error.c_str());break;
   }
+  if(!follow_guide_walk(path,at,walked))break;
   if(map==target_map){reached=true;break;}
   const auto receipt=snapshot.pending.incoming_transition?snapshot.pending.incoming_transition:snapshot.pending.incoming_trap;if(!receipt)break;
   {SnapshotScope scope(snapshot);note_trap_start(receipt->map_id,receipt->entry);record_map_arrival(receipt->destination,receipt->arrival);pending=snapshot.pending;}
@@ -137,7 +139,8 @@ bool directions(const char* label, journey::Node& node, int target_map, int id, 
    for(const auto& op:ops)if(op.object&&op.id==phase.arrival_interaction->entity_id&&op.cell==phase.arrival_interaction->cell){actual=&op;break;}
    if(!actual||!phase.manual_after||phase.arrival_direction<0)return false;
   }
-  const auto end=phase.cells.back();
+  auto end=node.state.at;
+  if(!follow_guide_walk(route.path,end,walked))return false;
   if(hop==0&&occupied_shelf>=0&&(!actual||actual->id!=occupied_shelf||
       phase.cells.size()!=3||end!=node.state.at))return false;
   if(!phase.manual_after&&node.map==target_map&&(!actual||actual->object==&*target)&&
@@ -269,5 +272,5 @@ int main(int argc,char**argv){
  for(const auto& spec:witnesses)witness(spec);
  bool backslash=false;std::thread ordinary([&]{backslash=backslash_witnesses();});ordinary.join();
  int native_result=2;std::thread worker([&]{native_result=policy::compile(physical_witnesses);});worker.join();
- std::printf("FFV Library witnesses: %d cases, failures%d backslash%d native%d owner%d\n",cases,failures,backslash,native_result,fixture::wrong_owner.load());return failures||!backslash||native_result||fixture::wrong_owner?1:0;
+ std::printf("FFV Library witnesses: %d cases, %d walked tiles, failures%d backslash%d native%d owner%d\n",cases,walked,failures,backslash,native_result,fixture::wrong_owner.load());return failures||!backslash||native_result||fixture::wrong_owner?1:0;
 }

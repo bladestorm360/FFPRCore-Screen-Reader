@@ -2,6 +2,7 @@
 #define main retained_exdeath_route_main
 #include "ff5_exdeath_route_check.cpp"
 #undef main
+#include "guide_walk_fixture.h"
 
 namespace karnak_routes {
 using namespace field;
@@ -40,6 +41,7 @@ ff5::library::Plan advice(int map, Cell at, const map_state::Flags& state,
 
 struct Position { int map; Cell cell; };
 constexpr Position timer_start{102,{1,4,7}};
+int walked_tiles=0;
 
 // Feed each exact native landing back to the production planner.
 int traverse(Position from, const MapGoal& goal, TargetKind kind, Position& finish,
@@ -50,11 +52,12 @@ int traverse(Position from, const MapGoal& goal, TargetKind kind, Position& fini
         auto leg = route(from.map,from.cell,states,goal,kind);
         if (!leg.path.success || leg.path.walk_phases.empty()) return -1;
         steps += leg.path.step_count + (leg.path.next_map_id ? 4 : 0);
+        if (!follow_guide_walk(leg.path,from.cell,walked_tiles)) return -1;
         if (!leg.path.next_map_id) {
             const auto& last = leg.path.walk_phases.back();
             if (from.map != goal.map_id || last.cells.empty() ||
                 (require_facing && (last.arrival_direction < 0 || last.manual_after))) return -1;
-            finish = {from.map,last.cells.back()};
+            finish = from;
             return steps;
         }
         const auto& hop = leg.pending.incoming_transition;
@@ -218,8 +221,8 @@ int verify() {
     check(!advice(1,{2,83,78},flags(1,1,true,true,true)).supported,"ordinary world entry never activates the castle recipe");
     check(advice(102,{1,4,7},flags(102,0),{}, {false,true}).targets.empty(),"Navigation toggle independently controls the timed route");
     verify_loot();
-    std::printf("Karnak production: %d assertions, %d route legs, %d stairs, %d failures\n",
-                exdeath_routes::assertions,exdeath_routes::legs,stair_legs,exdeath_routes::failures);
+    std::printf("Karnak production: %d assertions, %d route legs, %d stairs, %d walked tiles, %d failures\n",
+                exdeath_routes::assertions,exdeath_routes::legs,stair_legs,walked_tiles,exdeath_routes::failures);
     return fixture::wrong_owner || exdeath_routes::failures ? 5 : 0;
 }
 

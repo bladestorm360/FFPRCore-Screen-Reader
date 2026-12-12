@@ -3,9 +3,10 @@
 #include "ff5_fire_ship_policy_check.cpp"
 #undef main
 #include "../src/games/ff5/mechanics_model.cpp"
+#include "guide_walk_fixture.h"
 namespace ship_routes {
 using namespace ship_policy;
-int assertions=0,errors=0,legs=0,cells=0;
+int assertions=0,errors=0,legs=0,cells=0,walked=0;
 void check(bool v,const char* why){++assertions;if(!v){++errors;if(errors<12)std::printf("FAIL %s\n",why);}}
 ff5::library::Plan advice(int mask,Cell at,int map=270,std::wstring id={}){ff5::mechanics::Snapshot s;s.flags=flags(mask);s.map=map;s.player=at;s.guide_id=id;s.locale=L"en";return ff5::mechanics::plan(s,fixture::guide_recipes);}
 struct Opened { bool side_room=false, gloves=false, boss_defeated=false; };
@@ -43,11 +44,13 @@ bool finish_walk(int map,Cell at,const GuideTarget& goal,Opened opened={},
    return false;
   }
   const auto& phase=result.path.walk_phases.back();
+  auto endpoint=at;
+  if(!follow_guide_walk(result.path,endpoint,walked))return false;
   if(!result.path.next_map_id){
    if(!result.active->key_approach){
     if(map!=goal.goal.map_id||phase.cells.empty()||
-       (goal.kind==TargetKind::Transition&&phase.cells.back()!=goal.goal.cell))return false;
-    if(arrival)*arrival={phase.cells.back(),mask,opened};
+       (goal.kind==TargetKind::Transition&&endpoint!=goal.goal.cell))return false;
+    if(arrival)*arrival={endpoint,mask,opened};
     return true;
    }
    if(map==271&&!opened.boss_defeated&&result.path.event_on_route&&
@@ -65,7 +68,7 @@ bool finish_walk(int map,Cell at,const GuideTarget& goal,Opened opened={},
    if(map==256&&(goal.goal.map_id==259||side_door)&&!opened.side_room){
     if (phase.arrival_direction < 0 || !phase.arrival_interaction || phase.arrival_interaction->entity_id != 13)
         return false;
-    opened.side_room=true;at=phase.cells.back();continue;
+    opened.side_room=true;at=endpoint;continue;
    }
    if(map!=270||at.layer!=1||at.x<0||at.y<0||at.x>=width||at.y>=height)return false;
    const auto* guide=fixture::guide_recipes.get(L"fire_ship_guide");
@@ -76,14 +79,14 @@ bool finish_walk(int map,Cell at,const GuideTarget& goal,Opened opened={},
    }
    if(!rows||rows->arr[mask].s.size()!=width*height)return false;
    const auto code=std::string_view(alphabet).find(static_cast<char>(rows->arr[mask].s[at.y*width+at.x]));
-   if(code==0||code>32||phase.cells.back()!=stand(static_cast<int>(code)))return false;
+   if(code==0||code>32||endpoint!=stand(static_cast<int>(code)))return false;
    const int direction=static_cast<int>((code - 1) % 4);
    constexpr int controls[]{21,19,20,23,24,26,25,22};
    if (phase.arrival_direction != direction || !phase.arrival_interaction ||
        phase.arrival_interaction->entity_id != controls[(code - 1) / 4]) return false;
    const auto& effect=facts.get(L"transitions")->arr[mask*32+code-1];
    mask=static_cast<int>(effect.get(L"after")->n);
-   at=phase.cells.back();
+   at=endpoint;
    const auto* player=effect.get(L"player");
    if(player->type==json::Value::Type::Array)at={int(player->arr[2].n),int(player->arr[0].n),int(player->arr[1].n)};
    continue;
@@ -315,7 +318,7 @@ bool verify(){
  check(!advice(0,{1,5,5},269).supported,"ordinary adjacent room cannot start or advertise an unowned guide");
  verify_pathfinder();
  verify_ship_returns();
- std::printf("Ship production:%d assertions/%d physical legs/%d cell observations/%d failures\n",assertions,legs,cells,errors);return !errors;
+ std::printf("Ship production:%d assertions/%d physical legs/%d cell observations/%d walked tiles/%d failures\n",assertions,legs,cells,walked,errors);return !errors;
 }
 }
 int main(){using namespace ship_routes;std::setvbuf(stdout,nullptr,_IONBF,0);const auto read=[](const char* p){std::ifstream f(p,std::ios::binary);return std::string(std::istreambuf_iterator<char>(f),{});};const auto bytes=read("data/ff5/maps.bin");if(!baked::load(bytes.data(),bytes.size())||!json::parse(read("data/ff5/mapstate.json"),fixture::records)||!json::parse(read("data/ff5/puzzles.json"),fixture::guide_recipes)||!json::parse(read("../tools/puzzle_audit_20261030/broader_audit_20261104/ff5_FireShip_Context/physical_facts.json"),facts))return 2;fixture::game_id=game::Id::FF5;g_loaded=g_prepared=true;room=baked::submap_by_map_id(270);consumer=verify;int result=2;std::thread worker([&]{result=compile();});worker.join();return result;}
