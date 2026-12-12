@@ -31,6 +31,7 @@ map_state::Flags scene_state(const Ff4Receipts& receipts, int map)
     for (size_t i = 0; i < receipts.size(); ++i) flags.scenario[i] = receipts[i];
     flags.ff4_door_keys = receipts[31] == 1 ? 1U : 0U;
     flags.scenario[107] = receipts[33]; // The Enterprise boarding continuation also records this receipt.
+    flags.scenario[256 + 27] = receipts[38]; // The Earth Crystal audience also sets ScenarioFlag2/27.
     flags.current_map_id = map;
     const auto* room = baked::submap_by_map_id(map);
     const auto* record = room ? fixture::records.get(baked::name_of(*room)) : nullptr;
@@ -337,6 +338,38 @@ void opening()
         if (!reached) break;
     }
 }
+
+void zot_contact_visibility()
+{
+    Ff4Receipts receipts;
+    receipts.fill(0);
+    for (auto flag : {0,14,21,32,33,38}) receipts[flag]=1;
+    const Objective objective{static_cast<ObjectiveId>(int(ObjectiveId::Ff4Scenario)+39),
+                              L"Travel to the Tower of Zot with Kain", 1, {135,-1,-1},
+                              TargetKind::Interact, baked::ObjType::Entity};
+    const Arrival after_audience{98,{0,6,17}};
+    const auto targets=contacts(objective,after_audience.map);
+    exdeath_routes::check(!targets.empty(),"the Zot objective resolves its exact authored world contact");
+    if(targets.empty()) return;
+    const auto& target=targets.front();
+    const auto reached=replay(receipts,after_audience,objective);
+    exdeath_routes::check(reached&&reached->map==1&&reached->vehicle==1,
+                          "from the actual Troia audience the route reaches the world contact on foot");
+
+    constexpr int hidden_actor[]{135};
+    const auto missing=exdeath_routes::route(1,{1,40,70},scene_state(receipts,1),target.goal,target.kind,
+                                            false,1,{},{},{},{},4,hidden_actor);
+    exdeath_routes::check(!missing.path.success,
+                          "the current world must observe Kain's contact before it supplies directions");
+    for(const auto completed : {false,true}) {
+        receipts[38]=completed?1:0;
+        receipts[39]=completed?1:0;
+        const auto gated=exdeath_routes::route(after_audience.map,after_audience.cell,
+                                               scene_state(receipts,after_audience.map),target.goal,target.kind);
+        exdeath_routes::check(!gated.path.success,
+                              "an earlier or completed story state cannot project the Zot contact remotely");
+    }
+}
 }
 
 int main()
@@ -350,7 +383,7 @@ int main()
     if (!baked::load(maps.data(),maps.size()) || !json::parse(read("data/ff4/mapstate.json"),fixture::records)) return 2;
     fixture::game_id = game::Id::FF4;
     baked_nav::g_loaded = baked_nav::g_prepared = true;
-    std::thread worker(opening);
+    std::thread worker([] { opening(); zot_contact_visibility(); });
     worker.join();
     std::printf("FFIV Storyline: %d checks, %d production legs, %d failures, %d worker-native calls\n",
                 exdeath_routes::assertions,exdeath_routes::legs,exdeath_routes::failures,fixture::wrong_owner.load());

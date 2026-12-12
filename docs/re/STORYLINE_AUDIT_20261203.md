@@ -133,7 +133,7 @@ the route. [Fork Tower Storyline details](FF5_FORK_TOWER_20261105.md#december-10
 | I | Main campaign verified offline from the opening through Chaos. Local installation awaits the FF1 game directory. |
 | II | Main campaign verified offline from the opening through the final Emperor and the ending receipt. The FFII game directory is absent. |
 | III | Main campaign verified offline from the opening through the Cloud of Darkness and ending receipt. The FFIII game directory is absent. |
-| IV | The opening through the Dark Elf, Earth Crystal pickup and native Magnetic Cavern exit was replayed. Audit paused at the Black Chocobo return from the cave. |
+| IV | The replay verifies the opening through the Magnetic Cavern exit and separately verifies Troia through the Magus Sisters. The native Black Chocobo return and the remainder after the Magus Sisters are still open. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
 | VI | Queued after IV. |
 
@@ -610,6 +610,30 @@ The earlier FFV campaign stays outside the audit scope. Animation and
 speaker-description audits remain behind the six-game Storyline audit.
 The FFV Istory Falls priority fix was [verified and installed](FF5_ISTORY_FALLS_20261105.md#december-10-merged-world-approach)
 before this checkpoint.
+
+### December 11 FFIV Troia to the Tower of Zot
+
+The native `Map_20111_2/sc_e_0039` audience sets ScenarioFlag1/38 and
+ScenarioFlag2/27. During that chapter, `Map_10010/sc_map_10010` hides the
+Enterprise and then loads the Kain encounter group `ev_e_0040`. The copied
+state projector cannot resolve the vehicle command. It previously treated
+Kain's contact as unavailable while routing from inside Troia.
+
+The Storyline worker now accepts that exact remote contact only between
+the audience and the Tower arrival receipts. The world map's ready actor
+observation still determines whether the contact is available on arrival.
+The replay leaves the crystal room through the main gate, arrives at
+Overworld Ground (40,69), and faces actor 135 from (41,69). The encounter
+sequence reaches map 202 and returns control at (18,24). The continued
+replay walks the actual tower stairs to the Magus Sisters on map 206.
+
+The focused check passed 45 assertions and 177 route legs, including the
+route from the audience, the missing-actor case, and the cases before and
+after the encounter. The earlier Magnetic Cavern leg still needs its
+native Black Chocobo return. The current replay's free-flight segment
+remains provisional, so it is excluded from completion evidence. FFIV
+is absent from the configured game library. The bounded results are in
+`build_check/queue_20261211`.
 
 ### Queued December 10 branching Storyline
 

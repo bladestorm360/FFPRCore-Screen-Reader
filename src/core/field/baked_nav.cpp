@@ -4936,6 +4936,13 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
         std::vector<Cell> remote_npc_cells;
         if (goal.entity_id >= 0 && goal.transportation_id<=0) {
             auto state = planning_state();
+            // While leaving Troia, the world initializer's Enterprise hide
+            // call is opaque to the map projection. The very next native
+            // command loads Kain's specific contact. Once the world actually
+            // loads, the ordinary current-floor observation owns the actor.
+            const bool zot_departure = game::is(game::Id::FF4) && goal.storyline &&
+                goal.map_id == 1 && goal.entity_id == 135 && there != here &&
+                state.scenario_value(38) == 1 && state.scenario_value(39) == 0 && !state.known(*there);
             bool active = false,matched=false,all_consumed=true, npc_identity=false;
             if (istory_chest && goal.cell == istory_chest->cell) {
                 const auto opened = istory_b5_opened(*there,state,*istory_chest);
@@ -4970,7 +4977,10 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
                     const int title=static_cast<int>(game::current());
                     const bool projected_contact=there==here&&(air_transitions::saronia_entry(title,goal.map_id,object)||
                         air_transitions::rift_entry(title,goal.map_id,object)||ff5_catapult_pad(object));
-                    active |= (projected_contact?planning_object_active(*there,object):state.active(*there,object))&&!used;
+                    const bool zot_contact = zot_departure && object.type == baked::ObjType::Entity &&
+                        baked::str(object.group) == L"ev_e_0040";
+                    const bool visible = projected_contact ? planning_object_active(*there,object) : state.active(*there,object);
+                    active |= (visible || zot_contact) && !used;
                 }
             // A ready current native instance is authoritative if a remote initializer
             // cannot be projected. Other-floor targets must have known active state.
