@@ -521,6 +521,10 @@ def build(game, initializers_only=False):
     for key,selectors in transport_selectors.items():
         if key not in scripts:scripts[key]={'entry':0,'code':[],'initializer_unknown':True}
         scripts[key]['transport']=selectors['transport']
+    if game == 'ff4':
+        # Storyline needs the west tower's area when it separates the
+        # departure from Castle Baron from the vehicle leg to Agart.
+        scripts.setdefault('Map_20011_9', {'entry': 0, 'code': [], 'initializer_unknown': True})
     for key,record in scripts.items(): record.update(metadata.get(key,{}))
     if game == 'ff4':
         for key, guards in dwarven_guards(by_sub, bounds).items():

@@ -65,7 +65,7 @@ using Ff3Receipts = std::array<std::optional<int>, 352>;
 Stage ff3_stage(const Ff3Receipts& scenario, int origin_map = 0,
                 std::optional<int> unei_joined = {});
 // Tower of Babel's Lugae lock records slot 17 in ScenarioFlag2.
-using Ff4Receipts = std::array<std::optional<int>, 274>;
+using Ff4Receipts = std::array<std::optional<int>, 279>;
 Stage ff4_stage(const Ff4Receipts& scenario);
 // The Forest of Moore's second tree opens on ScenarioFlag2 slot 182.
 using Ff5Receipts = std::array<std::optional<int>, 439>;

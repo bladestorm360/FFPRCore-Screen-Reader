@@ -683,6 +683,14 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
         next.kind = Kind::Transition;
         next.object_type = Type::GotoMap;
     }
+    if (ff4_receipt == 51 && origin_map == 1) {
+        // The native shore entrance lets world routing prove the Enterprise
+        // pickup, hovercraft landing, and final on-foot step before the cave.
+        next.map = 1;
+        next.contacts = {68, -1, -1};
+        next.kind = Kind::Transition;
+        next.object_type = Type::GotoMap;
+    }
     const bool on_moon = origin_map == 3 || (origin_map >= 152 && origin_map <= 154) ||
                          origin_map == 161 || (origin_map >= 291 && origin_map <= 317);
     if ((ff4_receipt == 69 || ff4_receipt == 70) && origin_map > 0 && !on_moon) {

@@ -46,6 +46,7 @@ struct RouteObservations {
     std::optional<ParkedVehicle> second_vehicle;
     std::span<const std::pair<int,Cell>> wandering_npcs;
     BrowseRoute* browse = nullptr;
+    std::optional<bool> hovercraft_carried;
 };
 
 Planned route(int map, Cell start, const map_state::Flags& state,
@@ -62,6 +63,7 @@ Planned route(int map, Cell start, const map_state::Flags& state,
     snapshot.vehicle = {true, vehicle, baked::transport(vehicle)->type, {}};
     snapshot.auto_groups.assign(observations.auto_groups.begin(), observations.auto_groups.end());
     if (observations.pending) snapshot.pending = *observations.pending;
+    snapshot.hovercraft_carried = observations.hovercraft_carried;
     snapshot.vehicle_shortcuts = goal.storyline;
     snapshot.locale = L"en";
     snapshot.kind = kind;

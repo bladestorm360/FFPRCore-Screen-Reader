@@ -11,7 +11,7 @@ in gameplay. The remaining FFI–IV audit is limited to Storyline.
 | Work | Resume point or completion evidence |
 | --- | --- |
 | Directional puzzle Autowalk | The 23 baseline checks pass. The native-choice entry fix is installed in FFVI. Continue the remaining directional and continuation cases below. |
-| Six-game Storyline | Continue from the [FFIV Magnetic Cavern checkpoint](#december-10-owner-checkpoint), then verify FFVI. Include route-loop recovery and ordinary exit and event wording in the cases they affect. |
+| Six-game Storyline | Continue from the [FFIV upper Tower of Babel](#december-11-ffiv-magnetic-cavern-return-and-underworld), then verify FFVI. Include route-loop recovery and ordinary exit and event wording in the cases they affect. |
 | Branching Storyline | Follow the [recorded FFV and FFVI plan](#queued-december-10-branching-storyline). Verify that a selected branch retains its identity through each required interaction and travel step. |
 | Reported navigation and menu issues | Review the [route handoffs](#queued-submarine-autowalk-handoffs), [vehicle landings](#queued-destination-aware-surfacing-and-landing), [FFV object reports](OBJECT_IDENTITIES.md#queued-december-8-ffv-quelb-well-label), [Catch results](BATTLE_FEEDBACK_20261023.md#queued-december-8-ffv-catch-outcomes) and [shield chooser](MENU_DETAILS.md#queued-december-11-ffv-shield-chooser-speech-during-opening). Credit already verified fixes where the code and route match the report. |
 | Visual descriptions | After the six-game Storyline pass, continue the [queued scene work](VISUAL_DESCRIPTIONS_20261119.md) and [all-six speaker review](VISUAL_DESCRIPTIONS_20261119.md#queued-speaker-sprite-coverage). Use the actual start of each animation. |
@@ -133,7 +133,7 @@ the route. [Fork Tower Storyline details](FF5_FORK_TOWER_20261105.md#december-10
 | I | Main campaign verified offline from the opening through Chaos. Local installation awaits the FF1 game directory. |
 | II | Main campaign verified offline from the opening through the final Emperor and the ending receipt. The FFII game directory is absent. |
 | III | Main campaign verified offline from the opening through the Cloud of Darkness and ending receipt. The FFIII game directory is absent. |
-| IV | The replay verifies the opening through the Magnetic Cavern exit and separately verifies Troia through the Magus Sisters. The native Black Chocobo return and the remainder after the Magus Sisters are still open. |
+| IV | The replay verifies the opening through Edge's parents, including the Black Chocobo return, the Dwarven Base passage, and the hovercraft approach to the Cave of Eblan. Rubicante and the remainder are in progress. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
 | VI | Queued after IV. |
 
@@ -629,18 +629,55 @@ replay walks the actual tower stairs to the Magus Sisters on map 206.
 
 The focused check passed 45 assertions and 177 route legs, including the
 route from the audience, the missing-actor case, and the cases before and
-after the encounter. The earlier Magnetic Cavern leg still needs its
-native Black Chocobo return. The current replay's free-flight segment
-remains provisional, so it is excluded from completion evidence. FFIV
+after the encounter. This checkpoint still used a provisional free-flight
+segment at Magnetic Cavern, excluded from its completion evidence. FFIV
 is absent from the configured game library. The bounded results are in
 `build_check/queue_20261211`.
 
+### December 11 FFIV Magnetic Cavern return and Underworld
+
+Model 7's world takeoff runs `Map_10010/sc_bchoco_0001`. It flies the party
+back to the Black Chocobo Forest under native control. The earlier replay
+incorrectly supplied a 66-cell flight leg after boarding. Storyline now
+ends the route at the observed mount. The next directions request after
+the native return starts at the party's actual position. The
+offline replay uses the authored world approach to the forest at (46,41)
+and walks all the way to Edward. The recorded return establishes the
+outdoor arrival and subsequent travel on foot. The live landing cell
+remains owned by the game. [Recorded FFIV Pixel Remaster return](https://www.youtube.com/watch?v=6frFDnXHKwU&t=16272s).
+
+After Barbariccia, the party returns to the west tower of Castle Baron.
+Its exit works. The west tower 1F record was missing native area 4, so
+Storyline could not split the castle departure from the onward vehicle
+journey. The added area metadata leaves initializer state unknown. The
+replay takes the courtyard exit, boards the Enterprise, reaches the
+Agart well, and flies into the Underworld through the crater.
+
+At Dwarven Castle, the front gate returns to the wrong side for the
+approach to the Tower of Babel. The soldier on map 125 runs
+`sc_s_20151_2`, sets ScenarioFlag2/22, and opens the back passage.
+Storyline routes to the soldier while the passage is closed. It then
+walks through the Dwarven Base and out at Underworld (101,90). The
+continued replay reaches Dr. Lugae, uses his key at the cannon room,
+reaches Yang, leaves the tower, and speaks to the Baron engineers.
+The game-owned prerequisites match the documented castle route.
+[Dwarven Castle walkthrough](https://gamefaqs.gamespot.com/pc/323467-final-fantasy-iv-pixel-remaster/faqs/79579/dwarven-castle-and-dwarven-base).
+
+The Cave of Eblan objective now selects the actual world entrance before
+the indoor contact. This gives the existing vehicle planner the shore
+approach it needs. From the upgraded Enterprise, the replay picks up the
+hovercraft at its observed position, drops it near Eblan, lands and
+boards the hovercraft, then enters the cave on foot. The route reaches
+Edge and continues through his parents' encounter. The next check must
+observe Rubicante at the position assigned by that scene. The expanded
+run reached 254 production legs with zero worker-native calls. FFIV is
+absent from the installed library. [Cave of Eblan approach](https://www.soloplayguide.com/games/final-fantasy-iv-pixel-remaster/guide/24-cave-of-eblan).
+
 ### Queued December 10 branching Storyline
 
-Plan for the owner's broader restart. The current route audit stays
-paused at its recorded checkpoint. Initial scope is the four tablet
-routes in FFV's Merged World, their prerequisites, and character
-recruitment in FFVI's World of Ruin.
+Work follows the current six-game Storyline audit. Initial scope is the
+four tablet routes in FFV's Merged World, their prerequisites, and
+character recruitment in FFVI's World of Ruin.
 
 **Selection and directions.** Use the existing Storyline destination
 keys on keyboard and controller to browse eligible unfinished branches.
@@ -1041,6 +1078,12 @@ one-way traps, recovery when one candidate loops, and bounded termination
 when every branch cycles. Exercise both directions and browse readouts for
 Storyline and ordinary destinations through the shared code. Preserve the
 existing audit pause and keep this item queued for pickup.
+
+December 11 resume. The trap and ordinary transition guards report “No
+safe route found” and retain both repeat flags in diagnostics. The trap,
+transition, Bal, submarine, Istory Falls and Pyramid route checks pass.
+They cover state changes and deliberate one-way drops. Keep the exact Bal
+origin and destination from the report in the remaining route audit.
 
 ## Queued false warp prompts
 

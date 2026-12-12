@@ -5920,6 +5920,7 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     if (snapshot.map_id == snapshot.goal.map_id && (!result.path.success || result.path.event_on_route))
         prepare_library_passage(snapshot, result.path);
     if (snapshot.map_id == 1) prepare_magnetic_cavern_prefix(snapshot, result.path);
+    finish_magnetic_cavern_return_at_boarding(snapshot, result.path);
     if (ff5_phoenix_target(snapshot.goal,snapshot.kind)) prepare_ff5_phoenix_prefix(snapshot,result.path);
     // From the west wing the closed book passage can still prevent the route.
     // Keep the standard unreachable readout when the passage blocks the way.

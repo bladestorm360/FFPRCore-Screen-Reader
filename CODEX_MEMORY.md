@@ -18,6 +18,12 @@ The [resumed queue](docs/re/STORYLINE_AUDIT_20261203.md#queue-resumed-after-v12)
 continues with the remaining guide and Storyline cases before the full
 FFVI navigation audit.
 
+**December 11 FFIV Storyline.** The native Black Chocobo return, the
+Castle Baron departure, Dwarven Base passage, and the Cave of Eblan
+hovercraft approach pass offline. The audit continues at Rubicante.
+FFIV is absent from the game library.
+[Route evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-11-ffiv-magnetic-cavern-return-and-underworld).
+
 **December 11 enemy status and Rift Dungeon.** Confirmed native applications
 announce Stop, Sleep and other visually verified enemy statuses across the
 six games. The seven visible Dungeon NPCs use spoiler-free sprite labels.

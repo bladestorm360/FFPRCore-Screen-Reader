@@ -78,3 +78,39 @@ void prepare_magnetic_cavern_prefix(RouteSnapshot& snapshot, PathInfo& path)
     snapshot.pending.incoming_trap.reset();
     snapshot.pending.incoming_transition = std::move(arrival);
 }
+
+void finish_magnetic_cavern_return_at_boarding(RouteSnapshot& snapshot, PathInfo& path)
+{
+    if (!game::is(game::Id::FF4) || snapshot.map_id != 1 || !snapshot.goal.storyline ||
+        !path.success || !path.next_map_id || snapshot.state.scenario_value(98) != 1 ||
+        snapshot.state.scenario_value(38) != 0) return;
+    const auto& goal = snapshot.goal;
+    if (!((goal.map_id == 100 && goal.entity_id == 10) || (goal.map_id == 98 && goal.entity_id == 36))) return;
+
+    // Model 7 invokes sc_bchoco_0001 when boarded in the world. Keep the
+    // measured foot approach. The game flies back to the forest and restores
+    // control there, so later directions need the actual return position.
+    const auto& phases = path.walk_phases;
+    const auto boarding = std::find_if(phases.begin(), phases.end(), [](const Phase& phase) {
+        return phase.vehicle_before == route_progress::VehicleAction::ConfirmBoard &&
+            phase.transportation_id == 7 && !phase.action_before.empty();
+    });
+    if (boarding == phases.end() || boarding == phases.begin() || !boarding->action_cell) return;
+    const auto& foot = *std::prev(boarding);
+    if (foot.cells.empty() || foot.cells.back() != *boarding->action_cell || foot.manual_after ||
+        foot.movement_transportation_id != 0) return;
+    std::vector<Phase> approach(phases.begin(), boarding);
+    approach.back().arrival_direction = boarding->vehicle_direction;
+    approach.back().action_after = boarding->action_before;
+    approach.back().manual_after = true;
+    const auto& map = *snapshot.submap;
+    const auto live = live_blockers(map, baked::grids(map), {});
+    path = {};
+    fill_result(map, approach, path);
+    path.event_on_route = event_on_route(approach.back().cells, live.triggers);
+    set_active(snapshot.map_id, goal.cell, goal.map_id, approach, 0);
+    snapshot.active.key_approach = true;
+    remember_destination(goal, snapshot.kind, snapshot.name);
+    snapshot.pending.incoming_trap.reset();
+    snapshot.pending.incoming_transition.reset();
+}

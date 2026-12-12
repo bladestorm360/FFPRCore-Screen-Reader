@@ -80,6 +80,7 @@ constexpr std::array kFf4Journey{
     ff4_contact(44, L"Use the Magma Rock in the Agart well", 109, 3, Type::Entity),
     ff4_contact(45, L"Fly the Enterprise down into the underworld", 1, 1030, Type::TransportationEventAction, Kind::Infer),
     ff4_event(46, L"Defend the Crystal in the Dwarven Castle", 120, 17),
+    ff4_contact(278, L"Speak to the soldier.", 125, 17, Type::NPC, Kind::Interact, 47),
     ff4_event(47, L"Defeat Dr. Lugae in the Tower of Babel", 225, 6),
     ff4_contact(273, L"Use Dr. Lugae's Key at the cannon room", 220, 28, Type::Entity, Kind::Interact, 48),
     ff4_event(48, L"Stop the super cannon with Yang", 221, 2),
