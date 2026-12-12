@@ -92,6 +92,11 @@ DLL SHA-256 is
 Evidence is under `build_check/queue_20261211`. Gameplay timing remains
 separate from the offline controller and route replays.
 
+The wider FFV and FFVI guide replays exposed an outdated Gerad fixture.
+Restoring the native Solitary Island completion receipt let the replay
+follow the authentic Gerad route through 28 map continuations. The default
+build now runs that case. [Gerad verification](GERAD_PASSAGE_20261104.md#december-11-guide-replay).
+
 ## Storyline audit scope and progress
 
 The remaining FFV routes were audited first at the owner's request. The

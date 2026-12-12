@@ -615,6 +615,11 @@ if errorlevel 1 exit /b 1
 if errorlevel 1 exit /b 1
 "out\checks\mobliz_route_check.exe" > build_check\mobliz_route_report.txt 2>&1
 if not "%errorlevel%"=="0" exit /b 1
+"out\checks\gerad_route_check.exe" > build_check\gerad_route_report.txt 2>&1
+if not "%errorlevel%"=="0" (
+    echo Gerad route check FAILED - see build_check\gerad_route_report.txt
+    exit /b 1
+)
 "out\checks\palace_route_check.exe" > build_check\palace_route_report.txt 2>&1
 if not "%errorlevel%"=="0" exit /b 1
 "out\checks\ff6_story_check.exe" > build_check\ff6_story_report.txt 2>&1

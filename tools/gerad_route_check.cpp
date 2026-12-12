@@ -8,7 +8,19 @@ using namespace floating_fixture;
 int assertions=0,failures=0,hops=0;
 void expect(bool ok,const char* text){++assertions;if(!ok){++failures;std::printf("FAIL %s\n",text);}}
 void context(map_state::Flags& f){const auto* room=baked::submap_by_map_id(f.current_map_id);const auto* row=fixture::records.get(baked::str(room->name));if(const auto* area=row?row->get(L"area_id"):nullptr)f.current_area_id=int(area->n);}
-map_state::Flags flags(int map,int stage=332){auto f=floating_fixture::flags();f.scenario.fill(0);f.current_map_id=map;f.scenario[297]=1;for(int i=322;i<=stage;++i)f.scenario[size_t(i)]=1;f.scenario[575]=f.scenario[576]=stage>=328;context(f);return f;}
+map_state::Flags flags(int map,int stage=332) {
+ auto f=floating_fixture::flags();
+ f.scenario.fill(0);
+ f.current_map_id=map;
+ f.scenario[297]=1;
+ // The raft's final arrival ends Solitary Island's shared world-map guide
+ // before the party can reach Nikeah for the Gerad sequence.
+ f.scenario[306]=1;
+ for(int i=322;i<=stage;++i)f.scenario[size_t(i)]=1;
+ f.scenario[575]=f.scenario[576]=stage>=328;
+ context(f);
+ return f;
+}
 Cell entrance(int map,int point){for(const auto&o:baked::grids(*baked::submap_by_map_id(map)).objects)if(o.type==baked::ObjType::PointIn&&o.a==point)return{o.layer,o.tx,o.ty};std::abort();}
 ffpr::ff6::story::Plan model(const map_state::Flags& f,Cell at){ffpr::ff6::story::Snapshot s;s.map=f.current_map_id;s.flags=f;s.player=at;s.locale=L"en";return ffpr::ff6::story::plan(s);}
 Planned route(map_state::Flags f,Cell from,Cell to,bool npc=false,int pose=9){
@@ -48,6 +60,17 @@ int main(){using namespace gerad_fixture;std::setvbuf(stdout,nullptr,_IONBF,0);c
  {auto f=flags(217,321);Cell at=entrance(217,1);for(auto [id,receipt]:{std::pair{3,322},std::pair{2,323},std::pair{1,324},std::pair{4,325}}){expect(walk_guide(f,at,id),"each actual bandit is reachable");f.scenario[size_t(receipt)]=1;}f.scenario[326]=1;expect(walk_guide(f,at,-1),"departure uses the real pub-to-town entrance");f.scenario[327]=1;expect(walk_guide(f,at,1),"first Gerad talk follows crew departure");f.local[1]=1;auto p=model(f,at);expect(p.targets.empty()&&p.note.find(L"Wait for Gerad")!=std::wstring::npos,"first follow waits for575");f.scenario[575]=1;expect(walk_guide(f,at,72),"native reload resumes the visible alternate actor");f.local[1]=2;p=model(f,at);expect(p.targets.empty()&&p.note.find(L"Wait for Gerad")!=std::wstring::npos,"second follow waits for576");f.scenario[576]=1;expect(walk_guide(f,at,72),"final conversation uses the stopped dock pose");f.scenario[328]=1;at={2,14,58};expect(walk_guide(f,at,6),"first ferry boarding follows Gerad's final scene");}
  {auto f=flags(246,329);auto at=entrance(246,2);expect(walk_guide(f,at,11),"South Figaro arrival reaches Gerad at the inn");f.scenario[330]=1;expect(walk_guide(f,at,6),"inn conversation leads through the world to cave Siegfried");f.scenario[331]=1;expect(walk_guide(f,at,-1),"Siegfried leads to the native turtle entry scene");expect(f.scenario[332]==1,"actual449-to448 continuation owns332");expect(walk_guide(f,at,1),"crossing reaches fleeing Siegfried");f.scenario[333]=1;expect(walk_guide(f,at,14),"cave exit reaches castle jail");f.scenario[334]=1;expect(walk_guide(f,at,1),"jail passage reaches the engine room");f.scenario[335]=1;expect(walk_guide(f,at,6),"Tentacles completion leads to surfacing");expect(model(f,at).finish_on_scenario==336,"only surfacing arms final336");}
  {auto f=flags(218,329);auto p=model(f,entrance(218,2));expect(p.targets.size()==1&&p.targets[0].goal.entity_id==5&&p.targets[0].instruction.find(L"second option")!=std::wstring::npos,"repeat ferry uses the second choice");f.scenario[329].reset();expect(model(f,entrance(218,2)).unknown,"unknown first ferry cannot skip boarding");}
+ {
+  const Cell inn_world_exit{1,113,96};
+  auto f=flags(2,330);
+  auto p=model(f,inn_world_exit);
+  expect(!p.targets.empty()&&p.targets.front().goal.map_id==452&&p.targets.front().goal.entity_id==6,
+         "completed island voyage lets the Gerad route select cave Siegfried on the shared world map");
+  f.scenario[306]=0;
+  p=model(f,inn_world_exit);
+  expect(!p.targets.empty()&&p.targets.front().goal.map_id==191&&p.targets.front().goal.entity_id==7,
+         "unfinished island voyage retains the Cid guide on the shared world map");
+ }
  expect(fixture::wrong_owner==0,"workers own no native API or pointer");
  std::printf("Gerad:%d assertions/%d continuations/%d failures/owner%d\n",assertions,hops,failures,fixture::wrong_owner.load());return failures||fixture::wrong_owner?1:0;
 }

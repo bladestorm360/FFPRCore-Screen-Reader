@@ -1,5 +1,20 @@
 # Gerad, the turtle crossing and Figaro Castle
 
+## December 11 guide replay
+
+The broader guide regression selected Cid on the World of Ruin map after
+Gerad's inn conversation. The fixture entered Nikeah without the native
+Solitary Island voyage receipt. The final raft scene sets receipt 306
+before either Gerad route can begin. The replay now carries that receipt
+and checks that the Cid guide still takes precedence while the voyage is
+unfinished. The checked-in route data and production guide stay the same.
+
+The default build now runs the whole Gerad replay. It passed 52 assertions
+and 28 production continuations, from the pub through the turtle crossing,
+engine room and surfacing. The Imperial Palace regression passed 36
+assertions and 66 route legs. The build guard check passed with the new
+route check included. Reports are in `build_check/queue_20261211`.
+
 This finite broader-audit capability covers18 logical/18 physical discoveries:
 nine remaining Figaro Castle identities, two later South Figaro Cave controls
 and seven connected Nikeah identities. Eight early castle interactions and the
