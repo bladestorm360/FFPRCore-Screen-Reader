@@ -412,19 +412,22 @@ std::vector<Branch> ff5_branches(const Ff5Receipts& scenario, int origin_map)
 {
     if (scenario[125] != 1 || scenario[133] != 1) return {};
     std::vector<Branch> branches{{BranchId::Campaign, {}, ff5_stage(scenario, origin_map)}};
-    if (scenario[161] == 1) return branches;
-    const auto add = [&](BranchId id, std::wstring_view name_key, int receipt, bool available) {
+    if (scenario[161] == 1) {
+        branches.push_back({BranchId::Rift, L"MSG_MAP_NAME_76", branches.front().stage});
+        return branches;
+    }
+    const auto add = [&](BranchId id, std::wstring_view name_key, int receipt, bool available, bool on_site) {
         Stage stage;
         if (scenario[receipt] == 1) stage.complete = true;
         else if (scenario[receipt] == 0 && available) stage = ff5_stage_for(scenario, origin_map, id);
-        branches.push_back({id, name_key, stage});
+        branches.push_back({id, name_key, stage, on_site});
     };
-    add(BranchId::Pyramid, L"MSG_MAP_NAME_67", 137, true);
+    add(BranchId::Pyramid, L"MSG_MAP_NAME_67", 137, true, origin_map >= 410 && origin_map <= 426);
     const bool airship_restored = scenario[139] == 1;
-    add(BranchId::IslandShrine, L"MSG_MAP_NAME_64", 142, airship_restored);
-    add(BranchId::GreatSeaTrench, L"MSG_MAP_NAME_48", 148, airship_restored);
-    add(BranchId::IstoryFalls, L"MSG_MAP_NAME_71", 150, airship_restored);
-    add(BranchId::Rift, L"MSG_MAP_NAME_76", 161, airship_restored);
+    add(BranchId::IslandShrine, L"MSG_MAP_NAME_64", 142, airship_restored, origin_map >= 427 && origin_map <= 442);
+    add(BranchId::GreatSeaTrench, L"MSG_MAP_NAME_48", 148, airship_restored, origin_map >= 462 && origin_map <= 474);
+    add(BranchId::IstoryFalls, L"MSG_MAP_NAME_71", 150, airship_restored, origin_map >= 476 && origin_map <= 484);
+    add(BranchId::Rift, L"MSG_MAP_NAME_76", 161, airship_restored, scenario[153] == 1);
     for (auto& branch : branches) {
         if (branch.stage.objective)
             branch.stage.local_guide = ff5_local_guide(branch.stage.objective->id, origin_map);

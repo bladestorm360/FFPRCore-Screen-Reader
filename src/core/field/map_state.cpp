@@ -171,6 +171,7 @@ std::optional<unsigned> active_party_roles(void* user,std::optional<int>* member
         if(status==1)roles|=16u;
         if(status==3)roles|=32u;
         if(status==11)roles|=64u;
+        if(status==9)roles|=128u;
         ++members;
     }
     // Native BranchByNumOfMember iterates the same current corps and counts
@@ -268,7 +269,8 @@ void read_scenario_flags(std::span<std::optional<int>> flags)
         copy_flags(ref::rd<void*>(storage, fScenario), flags);
 }
 
-std::optional<bool> has_dried_meat()
+namespace {
+std::optional<bool> has_ff6_item(int content)
 {
     if (!game::is(game::Id::FF6) || !frame::on_main_thread() ||
         !ffpr::system::is_field_navigation_ready() || fKeyItems.get() < 0 ||
@@ -278,13 +280,46 @@ std::optional<bool> has_dried_meat()
     auto* items = ref::rd<void*>(user, fKeyItems);
     const int count = unity::dict_count(items);
     if (!items || count < 0 || count > 4096) return {};
-    // Content 24 is the installed Mobliz item shop's Dried Meat entry.
-    auto* meat = unity::dict_reference(items, 24);
-    if (!meat) return false;
-    if (!kKeyItem.is(meat) || !ref::rd<void*>(meat, fKeyItemSave) ||
-        ref::call<int32_t>(mKeyContentId, meat) != 24) return {};
-    const int quantity = ref::call<int32_t>(mKeyCount, meat);
+    auto* item = unity::dict_reference(items, content);
+    if (!item) return false;
+    if (!kKeyItem.is(item) || !ref::rd<void*>(item, fKeyItemSave) ||
+        ref::call<int32_t>(mKeyContentId, item) != content) return {};
+    const int quantity = ref::call<int32_t>(mKeyCount, item);
     return quantity >= 0 ? std::optional<bool>(quantity > 0) : std::nullopt;
+}
+}
+
+std::optional<bool> has_dried_meat()
+{
+    return has_ff6_item(24);
+}
+
+Ff6ReunionState ff6_reunion_state(int origin_map, bool need_party, bool need_weapon)
+{
+    Ff6ReunionState state;
+    if (!game::is(game::Id::FF6) || !frame::on_main_thread() ||
+        !ffpr::system::is_field_navigation_ready()) return state;
+    if (need_party) {
+        auto* user = il2cpp::read_static_ptr(kLockeUser.get(), "instance");
+        if (const auto roles = active_party_roles(user, &state.active_members)) {
+            state.mog_active = (*roles & 64u) != 0;
+            state.relm_active = (*roles & 128u) != 0;
+        }
+    }
+    if (need_weapon) {
+        state.has_ichigeki = has_ff6_item(135);
+        auto* storage = il2cpp::read_static_ptr(kStorage.get(), "instance");
+        if (storage && fTreasure.get() >= 0)
+            if (auto* words = flag_words(ref::rd<void*>(storage, fTreasure))) {
+                constexpr int chest = 185;
+                const uint32_t word = unity::array_value<uint32_t>(words, chest >> 5);
+                state.ichigeki_chest_open = ((word >> (chest & 31)) & 1u) != 0;
+            }
+    }
+    // These conversations require the native area-local reset on re-entry.
+    if ((origin_map >= 305 && origin_map <= 311) || (origin_map >= 207 && origin_map <= 213))
+        state.area_one = area_value(origin_map, 1);
+    return state;
 }
 namespace {
 struct NativeKeywords { void* items; int size; };

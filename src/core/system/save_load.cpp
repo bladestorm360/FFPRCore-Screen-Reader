@@ -33,6 +33,7 @@ ref::Class kSaveList{"Last.UI.KeyInput", "SaveListController"};
 ref::Class kSaveContentKey{"Last.UI.KeyInput", "SaveContentController"};
 ref::Class kSaveContentTouch{"Last.UI.Touch", "SaveContentController"};
 ref::Class kSaveSlotData{"Last.Management", "SaveSlotData"};
+ref::Class kSaveSlotManager{"Last.Management", "SaveSlotManager", game::kFF5 | game::kFF6};
 ref::Class kOwnedCharacter{"Last.Data.User", "OwnedCharacterData"};
 ref::Class kMenuManager{"Last.UI", "MenuManager"};
 
@@ -48,6 +49,7 @@ ref::Field fSaveListCursor{kSaveList, "selectCursor"};
 ref::Field fSaveListContents{kSaveList, "contentList"};
 ref::Field fScriptSaveView{kScriptSave, "view"};
 ref::Field fScriptSavePopup{kScriptSaveView, "savePopup"};
+ref::Field fCurrentSlot{kSaveSlotManager, "<CurrentSlotId>k__BackingField"};
 
 ref::Method mScriptSaveOpen{kScriptSave, "Open", 2};
 ref::Method mScriptSaveClose{kScriptSave, "Close", 0};
@@ -424,6 +426,18 @@ core::Install s_install{"SaveLoad", &install, 100};
 
 // SaveLoadMenuState.ShouldSuppress
 bool save_load_should_suppress() { return save_load_active() && g_in_confirmation; }
+
+std::optional<int> current_storyline_save_slot()
+{
+    if (!game::in(game::kFF5 | game::kFF6) || !frame::on_main_thread() ||
+        !is_field_navigation_ready() || input_transition_blocked() || fCurrentSlot.get() < 0) return {};
+    // Slot is assigned after a successful native load. Browsing a highlighted
+    // slot does not change it. Read the initialized singleton without creating it.
+    auto* owner = il2cpp::read_static_ptr(kSaveSlotManager.get(), "instance");
+    if (!owner) return {};
+    const int slot = ref::rd<int>(owner, fCurrentSlot);
+    return slot >= 0 && slot <= 22 ? std::optional{slot} : std::nullopt;
+}
 
 // SaveListController_SetActive_Patch.ShouldReadSaveSlot: a real in-game save/load/quick-save menu
 // is open (MenuManager.IsOpen, reliably false during a map load's scene construction), or the

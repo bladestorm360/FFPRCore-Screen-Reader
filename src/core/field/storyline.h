@@ -8,6 +8,8 @@
 #include <string_view>
 #include <vector>
 
+namespace field::map_state { struct Ff6ReunionState; }
+
 namespace field::storyline {
 // Native tree-opening receipts shared by Storyline and forest chest routing.
 inline constexpr int kForestFirstTreeOpened = 256 + 181;
@@ -45,6 +47,7 @@ struct Objective {
     std::optional<baked_route::Cell> authored_spawn{};
     std::wstring_view instruction{};
     int transportation_id = 0;
+    bool operator==(const Objective&) const = default;
 };
 
 std::optional<Objective> cornelia_objective(const CorneliaProgress& progress);
@@ -68,6 +71,7 @@ struct Branch {
     BranchId id;
     std::wstring_view name_key; // native localized area or character message
     Stage stage;
+    bool visible_location = false;
 };
 Stage ff1_stage(const Ff1Receipts& scenario, int origin_map);
 using Ff2Receipts = std::array<std::optional<int>, 101>;
@@ -98,6 +102,8 @@ bool ff5_ronka_ascent(ObjectiveId objective, int origin_map);
 using Ff6Receipts = std::array<std::optional<int>, 592>;
 Stage ff6_stage(const Ff6Receipts& scenario, int origin_map, std::optional<bool> has_dried_meat = {},
                 std::optional<int> returners_escort_local = {});
+std::vector<Branch> ff6_branches(const Ff6Receipts& scenario, int origin_map,
+                                 const map_state::Ff6ReunionState& state);
 
 // The saved receipts select the quest. The player's browse selection can skip
 // advice without inventing a completion flag for an ordinary conversation.

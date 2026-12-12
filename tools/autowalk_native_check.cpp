@@ -268,7 +268,12 @@ bool walk_edge(void*,void*,const baked_route::Cell&,const baked_route::Cell& to,
 void clear_preview_destination(const MapGoal&) {}
 unity::Vec3 world_of(void*,const baked_route::Cell& cell){return {cell.x*16.f,-cell.y*16.f,0};}
 bool walk_precision_edge(void*,void*,const route_progress::PrecisionPoint&,const route_progress::PrecisionPoint&){++fixture::precision_queries;return fixture::edge_open;}
-void remember_destination(const MapGoal&,TargetKind,const std::wstring&){}void clear_pending(bool){++fixture::cleaned;}void cancel_requests(){++fixture::cleaned;}void request_route(MapGoal goal,TargetKind,std::wstring,std::function<void(PathInfo)> callback,bool){fixture::last_requested=std::move(goal);++fixture::requests;fixture::route_results.push_back(std::move(callback));} }
+void remember_destination(const MapGoal&,TargetKind,const std::wstring&){}void clear_pending(bool){++fixture::cleaned;}void cancel_requests(){++fixture::cleaned;}void request_route(MapGoal goal,TargetKind,std::wstring,std::function<void(PathInfo)> callback,bool){fixture::last_requested=std::move(goal);++fixture::requests;fixture::route_results.push_back(std::move(callback));}
+void request_storyline_guidance(std::vector<GuideTarget>, std::function<void(PathInfo)> callback, bool) {
+    ++fixture::requests;
+    fixture::route_results.push_back(std::move(callback));
+}
+}
 }
 namespace modtext {std::wstring T(std::wstring_view s){return std::wstring(s);}std::wstring TF(std::wstring_view s,std::initializer_list<std::wstring>a){return text::format(s,a);} }
 namespace ffpr {void say(std::wstring_view value,bool){fixture::spoken.emplace_back(value);} }
@@ -1786,5 +1791,25 @@ int main(){
  check_ff5_ruins_chain_confirm(expect);
  check_door_continuation(expect);
  check_route_refresh(expect);
+ {
+    fixture::map_id=91;fixture::cell={1,2,1};fixture::controller.mode=0;
+    fixture::ready=fixture::focus=fixture::edge_open=true;fixture::player.moving=false;
+    fixture::vehicle={};fixture::auto_walk=true;fixture::step();
+    field::PathInfo chosen;
+    chosen.success=true;chosen.step_count=1;chosen.guidance_index=1;
+    chosen.walk_phases.resize(1);chosen.walk_phases.front().cells={{1,2,1},{1,3,1}};
+    const std::vector<field::baked_nav::GuideTarget> candidates{
+        {{91,{1,1,1}},field::TargetKind::Spot,L"First action"},
+        {{91,{1,3,1}},field::TargetKind::Spot,L"Selected action"}};
+    a::request_storyline(candidates);
+    auto result=fixture::route_results.back();
+    result(chosen);
+    const auto axis=a::d_InputAxis(nullptr,nullptr);
+    expect(a::active()&&axis.x==1&&axis.y==0,"Storyline Autowalk uses the planner's reachable second candidate");
+    fixture::cell={1,3,1};fixture::step();a::d_InputAxis(nullptr,nullptr);
+    expect(!a::active()&&fixture::spoken.back()==L"Selected action","arrival speaks the selected native action");
+    a::request_storyline(candidates);auto obsolete=fixture::route_results.back();a::cancel();obsolete(chosen);
+    expect(!a::active(),"a cancelled Storyline candidate cannot start movement when its result arrives");
+ }
  std::printf("Autowalk native input, vehicle waits and route refresh: %d failures\n",failures);return failures?1:0;
 }

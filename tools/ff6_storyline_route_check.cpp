@@ -936,6 +936,106 @@ void ruin_tomb()
 }
 }
 
+namespace {
+void ruin_branches()
+{
+    using exdeath_routes::check;
+    Ff6Receipts receipts;
+    receipts.fill(0);
+    for (const auto receipt : {0,50,68,136,297,306}) receipts[receipt] = 1;
+    map_state::Ff6ReunionState state;
+    state.active_members = 3;
+    const auto branch = [&](BranchId id, int map) {
+        const auto options = ff6_branches(receipts, map, state);
+        const auto found = std::find_if(options.begin(), options.end(), [id](const auto& entry) { return entry.id == id; });
+        return found == options.end() ? Stage{} : found->stage;
+    };
+    check(branch(BranchId::Sabin, 2).objective && branch(BranchId::Terra, 2).objective,
+          "early World of Ruin offers the two initial reunion journeys before the Falcon");
+    check(!branch(BranchId::Locke, 2).objective && !branch(BranchId::KefkasTower, 2).objective,
+          "the two native Falcon landing contacts require the Falcon");
+    for (const auto receipt : {336,337,339,340,341,342,343,344,352,353}) receipts[receipt] = 1;
+    const Arrival falcon{2,{1,67,188},5};
+    for (const auto& [id, expected] : {std::pair{BranchId::Sabin,201}, {BranchId::Terra,207},
+                                    {BranchId::Cyan,278}, {BranchId::Relm,488}, {BranchId::Strago,488},
+                                    {BranchId::Mog,3}, {BranchId::Umaro,3}}) {
+        const auto stage = branch(id, falcon.map);
+        const auto reached = stage.objective ? replay(receipts, falcon, *stage.objective) : std::nullopt;
+        check(reached && reached->map == expected, "the Falcon reaches the branch's real first recruitment action");
+    }
+    // The World of Ruin's first mine room is the alias 637. Recompute the
+    // same selected branch at each arrival, then reach Mog's real talk stance.
+    std::optional<Arrival> mine;
+    for (const auto& [map, next] : {std::pair{3,637}, {637,318}, {318,319}}) {
+        const auto stage = branch(BranchId::Mog, map);
+        const auto reached = stage.objective ? replay(receipts, mine.value_or(falcon), *stage.objective) : std::nullopt;
+        const auto* room = reached ? baked::submap_by_map_id(reached->map) : nullptr;
+        if (!room) break;
+        const auto& objects = baked::grids(*room).objects;
+        const auto door = std::find_if(objects.begin(), objects.end(), [&](const auto& object) {
+            return object.type == baked::ObjType::GotoMap && object.a == next &&
+                   object.entity_id() == stage.objective->contacts[0] &&
+                   object.contains(reached->cell.x, reached->cell.y);
+        });
+        if (door == objects.end()) break;
+        const auto* following = baked::submap_by_map_id(next);
+        const auto& entrances = baked::grids(*following).objects;
+        const auto point = std::find_if(entrances.begin(), entrances.end(), [&](const auto& object) {
+            return object.type == baked::ObjType::PointIn && object.a == door->b;
+        });
+        if (point == entrances.end()) break;
+        mine = Arrival{next,{point->layer,point->tx,point->ty}};
+    }
+    const auto in_mine = branch(BranchId::Mog, 319);
+    const auto joined_mog = mine && mine->map == 319 && in_mine.objective ? replay(receipts, *mine, *in_mine.objective) : std::nullopt;
+    check(joined_mog && joined_mog->map == 319, "Mog's branch reaches the actual mine actor from all three native approaches");
+    check(!branch(BranchId::Shadow, 2).objective, "Shadow cannot be recruited if he was left on the Floating Continent");
+    receipts[298] = 1;
+    const auto shadow = branch(BranchId::Shadow, 2);
+    const auto rescued = shadow.objective ? replay(receipts, falcon, *shadow.objective) : std::nullopt;
+    check(rescued && rescued->map == 488, "a saved Shadow first routes to the actual Veldt cave trigger");
+    const auto relm = branch(BranchId::Relm, 2);
+    const auto house = relm.objective ? replay(receipts, falcon, *relm.objective) : std::nullopt;
+    check(house && house->map == 442, "Relm's Jidoor entrance is available when Shadow was saved");
+    for (const auto id : {BranchId::Gau, BranchId::Gogo, BranchId::Locke, BranchId::KefkasTower}) {
+        const auto stage = branch(id, falcon.map);
+        const auto targets = stage.objective ? contacts(*stage.objective, falcon.map) : std::vector<baked_nav::GuideTarget>{};
+        bool arrived = false;
+        for (const auto& target : targets) {
+            const auto approach = exdeath_routes::route(falcon.map, falcon.cell, scene_state(receipts, falcon),
+                                                        target.goal, target.kind, false, falcon.vehicle);
+            const auto& phases = approach.path.walk_phases;
+            std::printf("  branch %d contact %d: %d steps, success %d | %s\n", static_cast<int>(id),
+                        target.goal.entity_id, approach.path.step_count, approach.path.success,
+                        text::to_utf8(approach.path.reason).c_str());
+            if (!approach.path.success || phases.empty() || phases.back().cells.empty() ||
+                phases.back().cells.back() != target.goal.cell) continue;
+            const auto& last = phases.back();
+            std::printf("  final vehicle %d, movement %d, action %s\n", last.transportation_id,
+                        last.movement_transportation_id, text::to_utf8(last.action_after).c_str());
+            if (id == BranchId::Gau || id == BranchId::Gogo) {
+                const int foot = baked::attribute(baked::grids(*baked::submap_by_map_id(2)),
+                                                  target.goal.cell.x, target.goal.cell.y);
+                arrived = (foot == (id == BranchId::Gau ? 32 : 28)) && last.movement_transportation_id <= 1;
+            } else {
+                arrived = last.manual_after && last.action_after == L"land";
+            }
+            if (arrived) break;
+        }
+        check(arrived, "the Falcon reaches the verified field or landing input for Gau, Gogo, Locke or Kefka");
+    }
+    receipts[393] = receipts[391] = 1;
+    state.active_members = 4;
+    state.mog_active = state.relm_active = false;
+    check(!branch(BranchId::Umaro, 2).instruction.empty() && !branch(BranchId::Strago, 2).instruction.empty() &&
+          !branch(BranchId::Gau, 2).instruction.empty(), "the three native active-party gates give the pending action");
+    state.mog_active = state.relm_active = true;
+    receipts[370] = 1;
+    check(branch(BranchId::Umaro, 20).local_guide && branch(BranchId::Strago, 476).instruction.empty() &&
+          branch(BranchId::Gau, 2).complete, "a native join removes its choice while other prerequisites advance");
+}
+}
+
 int main()
 {
     std::setvbuf(stdout, nullptr, _IONBF, 0);
@@ -958,6 +1058,7 @@ int main()
         ruin_entry();
         ruin_figaro_exit_states();
         ruin_tomb();
+        ruin_branches();
     });
     worker.join();
     std::printf("FFVI Storyline: %d checks, %d production legs, %d failures, %d worker-native calls\n",

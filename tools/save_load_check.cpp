@@ -23,6 +23,8 @@ struct Node {
 using List = std::vector<void*>;
 Node manager;
 bool menu_open = false;
+game::Id game_id = game::Id::FF5;
+bool field_ready = true, transition_blocked = false, owner_thread = true;
 int singleton_calls = 0, native_calls = 0;
 void* popup_owner = nullptr;
 std::map<std::string, bool> states;
@@ -48,11 +50,13 @@ void publish_popup() {
 }
 }
 namespace core { Install::Install(const char* n,int(*f)(),int o,uint8_t g):name(n),fn(f),order(o),games(g){} }
+namespace game { Id current() { return fixture::game_id; } }
 namespace ref {
 Class::Class(const char*n,const char*c,uint8_t g,const char*a):ns(n),name(c),games(g),assembly(a){}
 Method::Method(Class&c,const char*n,int a):cls(c),name(n),argc(a){}
 Field::Field(Class&c,const char*n,const char*a):cls(c),name(n),alt(a){}
 bool Class::is(void* p) { return p != nullptr; }
+il2cpp::Class* Class::get() { return reinterpret_cast<il2cpp::Class*>(this); }
 int32_t Field::get() {
     const std::string n = name;
     if (n == "view") return offsetof(fixture::Node,view);
@@ -61,6 +65,7 @@ int32_t Field::get() {
     if (n == "contentList") return offsetof(fixture::Node,rows);
     if (n == "messageText") return offsetof(fixture::Node,message);
     if (n == "titleText") return offsetof(fixture::Node,title);
+    if (n == "<CurrentSlotId>k__BackingField") return offsetof(fixture::Node,index);
     return -1;
 }
 void* instance(Class&) { ++fixture::singleton_calls; return &fixture::manager; }
@@ -101,7 +106,12 @@ std::wstring text_field(void* p,const char* n) { return visible(p) ? static_cast
 std::wstring pair(void* p,const char* a,const char* b) { auto x=text_field(p,a),y=text_field(p,b); return x.empty()||y.empty()?L"":x+L" "+y; }
 }
 namespace ffpr { void say(std::wstring_view s,bool) { fixture::spoken.emplace_back(s); } }
-namespace frame { void next_frame(Task t,const char*) { fixture::delayed.push_back(std::move(t)); } }
+namespace frame { bool on_main_thread() { return fixture::owner_thread; } void next_frame(Task t,const char*) { fixture::delayed.push_back(std::move(t)); } }
+namespace il2cpp { void* read_static_ptr(Class*, const char*) { return &fixture::manager; } }
+namespace ffpr::system {
+bool is_field_navigation_ready() { return fixture::field_ready; }
+bool input_transition_blocked() { return fixture::transition_blocked; }
+}
 namespace ui {
 int cursor_index(void* p) { return p ? static_cast<fixture::Node*>(p)->index : -1; }
 std::wstring menu_position(const std::wstring& s,int i,int n) { return s+L" ("+std::to_wstring(i+1)+L" of "+std::to_wstring(n)+L")"; }
@@ -136,6 +146,16 @@ int main() {
     s::o_SaveListSetActive=&list_active;
     s::o_TitleLoadSetPopupActive=s::o_MenuLoadSetPopupActive=s::o_MenuSaveSetPopupActive=s::o_InterruptionSetEnablePopup=&popup_active;
     s::o_InterruptionInitComplite=&phase;
+    for (auto id : {game::Id::FF5, game::Id::FF6}) {
+        game_id=id; manager.index=22;
+        expect(s::current_storyline_save_slot()==22&&singleton_calls==0,"Storyline reads the published native slot without discovering a singleton");
+        transition_blocked=true;
+        expect(!s::current_storyline_save_slot(),"slot observation waits until the load has returned to field control");
+        transition_blocked=false; owner_thread=false;
+        expect(!s::current_storyline_save_slot(),"worker threads cannot inspect save identity");
+        owner_thread=true; manager.index=23;
+        expect(!s::current_storyline_save_slot(),"native slot identity rejects an out-of-range index");
+    }
     for (int game=1;game<=6;++game) {
         Node owner,view,list,cursor,row,row_view,empty,empty_view,popup,message,title,other;
         List rows{&row,&empty}; owner.view=&view;view.popup=&popup;list.cursor=&cursor;list.rows=&rows;

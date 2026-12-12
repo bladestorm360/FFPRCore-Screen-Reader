@@ -304,8 +304,10 @@ void vehicle_pad_terminal(Phase& phase,const baked::Object* pad) {
     phase.manual_after=true; // native vehicle action/landing owns activation
     const bool xezat_fleet = game::is(game::Id::FF5) && planning_map_id() == 12 &&
         pad->a == 390 && pad->entity_id() == 71;
-    const bool kefkas_tower = game::is(game::Id::FF6) && planning_map_id() == 2 && pad->a == 994;
-    if ((game::is(game::Id::FF2) && pad->a == 134) || ff5_catapult_pad(*pad) || xezat_fleet || kefkas_tower)
+    // Both Falcon sites call the native landing script from their approach pads.
+    const bool falcon_landing = game::is(game::Id::FF6) && planning_map_id() == 2 &&
+        (pad->a == 820 || pad->a == 994);
+    if ((game::is(game::Id::FF2) && pad->a == 134) || ff5_catapult_pad(*pad) || xezat_fleet || falcon_landing)
         phase.action_after = T(L"land");
 }
 /// The goals for `target` under the player's movement rules now (baked_router.h goals_for).

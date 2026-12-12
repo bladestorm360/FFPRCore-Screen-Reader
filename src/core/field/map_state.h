@@ -88,6 +88,13 @@ std::optional<bool> keyword_learned(int content_id);
 void read_keyword_flags(int first_content_id, std::span<std::optional<bool>> flags);
 // Explicit FFVI guide read of the normal inventory entry used to recruit Gau.
 std::optional<bool> has_dried_meat();
+struct Ff6ReunionState {
+    std::optional<int> active_members, area_one;
+    std::optional<bool> relm_active, mog_active, has_ichigeki, ichigeki_chest_open;
+};
+// Explicit Storyline request. Read only the native values needed by eligible
+// reunion branches and copy them before any route work goes to the worker.
+Ff6ReunionState ff6_reunion_state(int origin_map, bool need_party, bool need_weapon);
 // FFIII explicit guide requests only:401 Mini/402 Frog;0 none,1 all,2 mixed.
 // Uses the same bounded active-member ownership as the navigation Mini predicate.
 std::optional<int> party_condition_state(int condition_type);

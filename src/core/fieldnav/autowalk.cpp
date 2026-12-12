@@ -102,6 +102,7 @@ Transition g_transition;
 int g_map = 0, g_next_map = 0, g_width = 0, g_height = 0;
 Route* g_route = nullptr;
 field::baked_nav::MapGoal* g_goal = nullptr;
+std::wstring g_storyline_arrival_instruction;
 field::TargetKind g_kind = field::TargetKind::Spot;
 std::wstring* g_name = nullptr;
 double g_progress_at = 0;
@@ -392,9 +393,12 @@ void finish_arrival(Result result, std::wstring instruction, bool faced, bool pr
     // for the next directions or Autowalk request.
     const bool forest_tree = prerequisite && g_has_goal && g_keep_destination &&
         game::is(game::Id::FF5) && (g_map == 377 || g_map == 379);
+    auto storyline_instruction = result != Result::Action && !prerequisite && g_next_map == 0 ?
+        std::move(g_storyline_arrival_instruction) : std::wstring{};
     stop_walk(false, depth_change || forest_tree);
     if (result == Result::Action) ffpr::say(T(L"Autowalk stopped") + L", " + instruction);
     else ffpr::say(T(L"Arrived") + (faced || instruction.empty() ? L"" : L", " + instruction), false);
+    if (!storyline_instruction.empty()) ffpr::say(storyline_instruction, false);
     if (guide_arrival) {
         const auto generation = g_walk_generation;
         frame::next_frame([generation, guide_arrival] {
@@ -953,6 +957,7 @@ static void stop_walk(bool announce, bool keep_pending)
     g_interaction_approach.reset();
     g_field_action_wait.reset();
     g_step_contact.reset();
+    g_storyline_arrival_instruction.clear();
     g_timed_step.reset();
     g_crossing_window.reset();
     g_last_prerequisite.reset();
@@ -1053,6 +1058,30 @@ void start(const field::PathInfo& path, const field::baked_nav::MapGoal* goal, f
     ffpr::say(T(L"Autowalk started"));
     if (!path.warning.empty() && ui::prefs::mod_warnings_enabled()) ffpr::say(path.warning, false);
     begin(path);
+}
+
+void request_storyline(std::vector<field::baked_nav::GuideTarget> candidates)
+{
+    cancel();
+    if (!context_ok() || candidates.empty()) return;
+    actions::run("PuzzleGuide.YieldToAutowalk");
+    g_planning = true;
+    g_keep_destination = true;
+    const auto generation = g_walk_generation;
+    auto goals = candidates;
+    field::baked_nav::request_storyline_guidance(std::move(candidates),
+        [generation, goals = std::move(goals)](field::PathInfo path) {
+            if (!g_planning || generation != g_walk_generation || !context_ok()) return;
+            g_planning = false;
+            const int index = path.guidance_index;
+            if (!path.success || index < 0 || static_cast<size_t>(index) >= goals.size()) {
+                start(path);
+                return;
+            }
+            const auto& selected = goals[index];
+            start(path, &selected.goal, selected.kind);
+            if (active()) g_storyline_arrival_instruction = selected.instruction;
+        }, true);
 }
 bool start_timed_step(const field::PathInfo& path, std::function<std::optional<bool>(double)> window,
                       std::function<void()> sent)

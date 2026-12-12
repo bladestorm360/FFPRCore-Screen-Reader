@@ -27,6 +27,8 @@ unity::Vec3 player_position;
 field::baked::Submap world{};
 field::VehicleState vehicle;
 std::vector<int> completed_story_flags;
+std::optional<int> save_slot;
+std::map<std::string, int> selected_by_save;
 std::optional<int> escort_local;
 int escort_local_reads = 0;
 bool soundscape=true,beacons=false,combined=false;int beacon_requests=0;
@@ -109,13 +111,18 @@ namespace settings { bool get_bool(const char* key, bool def) {
     if(std::strcmp(key,ui::prefs::kAutowalk)==0)return fixture::autowalk;
     return def;
 }
-int get_int(const char*, int fallback) { return fallback; }
+int get_int(const char* key, int fallback) {
+    const auto found = fixture::selected_by_save.find(key);
+    return found == fixture::selected_by_save.end() ? fallback : found->second;
 }
-namespace ffpr::fieldnav::autowalk { bool active() { return fixture::walk_active; } bool stop_requested() { return false; } void cancel(bool) { if (fixture::walk_active) ++fixture::walk_stops; fixture::walk_active=false; } void request(field::baked_nav::MapGoal, field::TargetKind, std::wstring, bool) { ++fixture::walk_requests; } }
+void set_int(const char* key, int value) { fixture::selected_by_save[key] = value; }
+}
+namespace ffpr::fieldnav::autowalk { bool active() { return fixture::walk_active; } bool stop_requested() { return false; } void cancel(bool) { if (fixture::walk_active) ++fixture::walk_stops; fixture::walk_active=false; } void request(field::baked_nav::MapGoal, field::TargetKind, std::wstring, bool) { ++fixture::walk_requests; } void request_storyline(std::vector<field::baked_nav::GuideTarget>) { ++fixture::walk_requests; } }
 namespace ffpr::fieldnav::audio_loops { void restart_beacon() { ++fixture::beacon_requests; } }
 namespace ffpr::system {
 bool is_field_navigation_ready() { return fixture::field_ready && !fixture::battle; }
 bool input_transition_blocked() { return fixture::transition; }
+std::optional<int> current_storyline_save_slot() { return fixture::save_slot; }
 }
 namespace field::cache {
 void* get_or_refresh(ref::Class& type) { ++fixture::cache_reads; return std::strcmp(type.name, "FieldPlayerController") == 0 ? &fixture::controller : reinterpret_cast<void*>(1); }
@@ -169,6 +176,7 @@ void read_scenario_flags(std::span<std::optional<int>> flags) {
 }
 void read_keyword_flags(int, std::span<std::optional<bool>> flags) { std::fill(flags.begin(),flags.end(),std::nullopt); }
 std::optional<bool> has_dried_meat() { return {}; }
+Ff6ReunionState ff6_reunion_state(int, bool, bool) { return {}; }
 }
 namespace field::scanner {
 void remember_selection() {} void clear_selection() {}
@@ -514,17 +522,44 @@ int main() {
     fixture::map_id = 67;
     fixture::completed_story_flags = {0,14,15,16,17,18,19,20,21,22,23,25,26,40,41,101};
     fixture::escort_local = 0;
-    const auto closed_escort = field::storyline_stage().objective;
+    const auto closed_escort = field::storyline_view().stage.objective;
     expect(closed_escort && closed_escort->map == 67 && closed_escort->contacts[0] == 27 && fixture::escort_local_reads == 1,
            "Storyline uses the reset Returners room state to offer the guard again");
     fixture::escort_local = 1;
-    const auto completed_escort = field::storyline_stage().objective;
+    const auto completed_escort = field::storyline_view().stage.objective;
     expect(completed_escort && completed_escort->map == 71 && completed_escort->contacts[0] == 8 && fixture::escort_local_reads == 2,
            "the local escort completion sends Storyline to Banon");
     fixture::map_id = 71;
-    const auto outside_escort_room = field::storyline_stage().objective;
+    const auto outside_escort_room = field::storyline_view().stage.objective;
     expect(outside_escort_room && outside_escort_room->map == 71 && fixture::escort_local_reads == 2,
            "Storyline reads the escort local only while its owning room is active");
-    std::printf("Navigation speech: category/focus, route-aware floors, beacon, Castle Exdeath and Returners escort: %d failures\n", failures);
+    fixture::game_id = game::Id::FF5;
+    fixture::map_id = 19;
+    fixture::save_slot = 1;
+    fixture::completed_story_flags.clear();
+    for (const int receipt : {0,83,125,127,129,130,131,132,133,134,136,137,138,139})
+        fixture::completed_story_flags.push_back(receipt);
+    field::g_current_category = fixture::category = field::Category::Storyline;
+    field::announce_entity_only();
+    expect(fixture::output.back().parts == std::vector<std::wstring>{L"Destination (1 of 5)"},
+           "branching starts on the current campaign and hides future names by default");
+    field::cycle(false);
+    expect(field::g_storyline_branch.id == field::storyline::BranchId::Rift &&
+           fixture::output.back().parts == std::vector<std::wstring>{L"Destination (5 of 5)"},
+           "the actual previous-destination command wraps to the final branch and speaks its position");
+    fixture::save_slot = 2;
+    expect(field::storyline_view().branch == field::storyline::BranchId::Campaign,
+           "loading another slot starts on its own selection");
+    fixture::save_slot = 1;
+    expect(field::storyline_view().branch == field::storyline::BranchId::Rift,
+           "loading the same slot restores its still-playable branch");
+    field::cycle(false);
+    expect(field::g_storyline_branch.id == field::storyline::BranchId::IstoryFalls,
+           "moving backward keeps distinct branches with a shared prerequisite");
+    fixture::completed_story_flags.push_back(150);
+    field::announce_entity_only();
+    expect(fixture::output.back().parts == std::vector<std::wstring>{L"Storyline destination complete", L"Destination (1 of 4)"},
+           "a native receipt announces the selected branch's completion and the refreshed default");
+    std::printf("Navigation speech: category/focus, route-aware floors, beacon and Storyline selection: %d failures\n", failures);
     return failures ? 1 : 0;
 }

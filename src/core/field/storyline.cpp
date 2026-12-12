@@ -2,6 +2,7 @@
 #include "storyline.h"
 #include "ff5_flight.h"
 #include "baked_map.h"
+#include "map_state.h"
 #include <algorithm>
 #include <span>
 
@@ -183,6 +184,7 @@ Stage ff1_stage(const Ff1Receipts& scenario, int origin_map)
 #include "storyline_ff4.inl"
 #include "storyline_ff5.inl"
 #include "storyline_ff6.inl"
+#include "storyline_ff6_branches.inl"
 
 Objective Selection::resolve(const Objective& objective, const std::optional<Objective>& hint, bool cycle)
 {
@@ -754,7 +756,7 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
         next.contacts = {-1, -1, -1};
         next.authored_spawn = baked_route::Cell{entry->layer, entry->tx, entry->ty};
     }
-    if (next.kind == Kind::Spot && next.contacts[0] < 0 && next.authored_spawn) {
+    if ((next.kind == Kind::Spot || next.kind == Kind::GroundSpot) && next.contacts[0] < 0 && next.authored_spawn) {
         baked_nav::MapGoal goal;
         goal.map_id = next.map;
         goal.cell = *next.authored_spawn;
@@ -767,7 +769,7 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
                 goal.transportation_id = next.transportation_id;
             else goal.cells = {goal.cell};
         }
-        targets.push_back({std::move(goal), Kind::Spot, std::wstring(next.instruction)});
+        targets.push_back({std::move(goal), next.kind, std::wstring(next.instruction)});
         return targets;
     }
     const bool semitt_sergeant = next.id == static_cast<Id>(static_cast<int>(Id::Ff2Scenario) + 12);

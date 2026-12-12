@@ -1330,13 +1330,52 @@ are still in progress.
 | Sabin | Tzen 201 quake and rescue entry, 433/434 child and actual return. Full scene commits 312. [Tzen rescue](TZEN_RESCUE_20261104.md). |
 | Terra | Initial Mobliz sequence 316–320, then the Falcon-era hidden house 354–355 and full return 356. [Mobliz routes](MOBLIZ_PUZZLES_20261104.md). |
 | Cyan | Lola, reply, pigeon, Rust Rid and the rusted door before the return from the summit commits 365. [Cyan and Mt. Zozo](CYAN_ZOZO_GUIDANCE_20261104.md). |
-| Gau | The native battle join function writes 370 in the World of Ruin, separate from the earlier Dried Meat receipt 126. Confirming the World of Ruin encounter tile and exact party eligibility. |
-| Shadow | Waiting on the Floating Continent must end with actual receipt 298. Native Veldt cave rescue then commits 372. Colosseum result 0750 joins Shadow and sets 375 after a successful wager battle. Verify the supply and loss paths for the required wager. [Rescue route](VELDT_CAVE_GUIDANCE_20261104.md). |
-| Relm | After the cave rescue, receipt 373 or Shadow's completed inn rescue enables the appropriate native 0755 outcome leading to Jidoor. The full bookshelf scene after Owzer's battle joins Relm and sets 391. Verify all native inn contacts and which route bypasses them. [Owzer's Mansion](OWZERS_MANSION_20261103.md). |
+| Gau | The native battle join function writes 370 in the World of Ruin, separate from the earlier Dried Meat receipt 126. Ground (217,84) on world 2 is in encounter region 297 with Veldt terrain 32. The reunion needs an opening in the active party. |
+| Shadow | Waiting on the Floating Continent must end with actual receipt 298. Native Veldt cave rescue then commits 372. The Coliseum chooses encounter 1021 for wager content 135 while 372 is set and 375 is clear. The cave chest is 491/9, treasure receipt 185. Coliseum result script 0750 joins Shadow and sets 375. [Rescue route](VELDT_CAVE_GUIDANCE_20261104.md). |
+| Relm | Saving Shadow on the Floating Continent enables Owzer's Mansion directly. Otherwise rescue receipt 373 enables the native 0755 conversation with Thamasa's innkeeper on 305/46 after a real area exit and re-entry clears area-local 1. The full bookshelf scene after Owzer's battle joins Relm and sets 391. [Owzer's Mansion](OWZERS_MANSION_20261103.md). |
 | Strago | Cultists' Tower's eight entrance contacts run the same 0776 reunion with active Relm. It sets 392 for either a free slot or reserve recruitment. [Cultists' Tower](CULTISTS_TOWER_20261103.md). |
 | Mog and Umaro | The later Narshe mine contact 319/18 joins Mog at 393. The frozen esper and cave are separate prerequisites. The actual Umaro recruitment requires active Mog and commits 398. [Yeti's Cave](YETI_CAVE_20261104.md). |
-| Gogo | The Zone Eater dungeon route ends on 507 with recruitment 410. Confirming the initial encounter region and native entry outcome. [Zone Eater crossings](ZONE_EATER_CROSSINGS_20261103.md). |
-| Locke | Phoenix Cave uses two parties. Native 0828 starts the final reunion in the cave and commits 408 after the complete Kohlingen return on map 262. [FFVI route evidence](FF6_STORY_NAVIGATION.md). |
+| Gogo | Ground (237,50) on world 2 is in region 267, which selects set 454 with native Zone Eater encounter 336. The Zone Eater dungeon route ends on 507 with recruitment 410. [Zone Eater crossings](ZONE_EATER_CROSSINGS_20261103.md). |
+| Locke | Native Phoenix Cave landing script 0792 uses the world 2 descent pads, then stages two parties on the Falcon and enters map 497. Native 0828 starts the final reunion in the cave and commits 408 after the complete Kohlingen return on map 262. [FFVI route evidence](FF6_STORY_NAVIGATION.md). |
+
+The FFVI location tracker stores world map and area identifiers, vehicle and
+GPS markers. No native active quest list was found. Branch state uses the native
+scene receipts. FFV and FFVI assign `SaveSlotManager.CurrentSlotId` after a
+successful load. The mod reads the initialized slot on the ready field owner
+and stores the branch in the existing per-game mod settings for that slot.
+Branch changes retire obsolete route work. Receipt and map changes recheck
+the selected branch after field readiness. The slot reader and browse flow
+have separate offline cases in the save and navigation speech checks.
+
+The first FFVI replay reached Tzen, Mobliz, Maranda, the Veldt cave and
+Jidoor from the Falcon's first world position. It recorded two rejected
+Mog approaches and one rejected world route or landing assertion. The Narshe
+mine initializer requires the earlier light-path receipt 68 before enabling
+Mog's later contact. The first replay save omitted that earlier receipt.
+
+**Owner stop checkpoint.** The replay now includes receipt 68. The current
+FFVI offline report has 182 assertions and 364 production route legs. It
+reaches Gau's and Gogo's encounter tiles on foot, and reaches the actual
+Falcon pads for Phoenix Cave and Kefka's Tower with the landing instruction.
+The three failed assertions share one unresolved route. From the Falcon's
+first-flight position on world 2, the planner cannot reach Narshe's late
+entrance for Mog, which is also the first prerequisite for Umaro. Native
+Narshe 3 uses exit 201 to the ruined mine copy 637, then exit 3 to 318 and
+exit 4 to 319/18. Explicitly staging those contacts still fails before
+reaching the first one. Resume by proving the world landing and the actual
+Narshe entry, then follow those mine transitions individually. The blocked
+replay is retained in `build_check/ff6_storyline_route_report.txt` with its
+limits in `build_check/ff6-branch-native-handoffs-job.json`.
+
+The existing six-game linear Storyline replay passed. FFV's merged-world
+regression replay passed all 242 route legs. The new save-slot, destination
+browse and Autowalk input cases are authored and awaiting execution. A
+production candidate was built earlier in this checkpoint, but it failed
+the required FFVI route check and the source has since changed. Neither game
+was redeployed. Finish the remaining branch replay cases and the final
+delivery checks before installing. Leave the reported navigation, menu and
+battle issues and the description work in their recorded order. The full
+FFVI navigation audit still follows the existing queue.
 
 ## Galuf's World submarine return
 

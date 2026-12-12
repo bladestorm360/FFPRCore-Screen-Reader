@@ -41,6 +41,7 @@
 #include "../log.h"
 #include "../modtext.h"
 #include "../say.h"
+#include "../system/system.h"
 #include "../text.h"
 #include <algorithm>
 #include <array>
@@ -89,6 +90,7 @@ uint64_t g_category_generation = 0; // event identity, including a return to the
 Category g_current_category = Category::All;
 storyline::Selection g_storyline_selection;
 storyline::BranchSelection g_storyline_branch;
+std::optional<int> g_storyline_save_slot;
 
 struct StorylineView {
     storyline::Stage stage;
@@ -97,10 +99,29 @@ struct StorylineView {
     int ordinal = 0;
     int total = 0;
     std::wstring_view notice{};
+    bool visible_location = false;
 };
 
+struct StorylineRoute {
+    storyline::BranchId branch;
+    storyline::Objective objective;
+    bool walking;
+    bool local_guide;
+    uint64_t readout_token = 0;
+    int origin_map = 0;
+    int contact_map = 0;
+};
+std::optional<StorylineRoute> g_storyline_route;
+
+void retire_storyline_route()
+{
+    if (g_storyline_route && g_storyline_route->local_guide)
+        actions::run("PuzzleGuide.YieldToAutowalk");
+    g_storyline_route.reset();
+}
+
 /// EnsureFieldContext: the player is on an active field map and no menu is open.
-bool ensure_field_context()
+bool ensure_field_context(bool report_missing = true)
 {
     if (!queries::is("GameStatePatches.IsFieldNavigationReady") ||
         queries::is("GameStatePatches.IsInputTransitionBlocked") ||
@@ -109,12 +130,12 @@ bool ensure_field_context()
 
     void* map = cache::get_or_refresh(r::kFieldMap);
     if (!map || !unity::active_in_hierarchy(map)) {
-        speak(T(L"Not on map"));
+        if (report_missing) speak(T(L"Not on map"));
         return false;
     }
     void* pc = cache::get_or_refresh(r::kFieldPlayerController);
     if (!pc || !ref::rd<void*>(pc, r::fFieldPlayer)) {
-        speak(T(L"Not on map"));
+        if (report_missing) speak(T(L"Not on map"));
         return false;
     }
     return true;
@@ -162,15 +183,40 @@ StorylineView storyline_view(int direction = 0, bool inspect = false)
         const auto escort = map == 67 && receipts[101] == 1 && receipts[42] == 0 ?
             map_state::local_value(map, 1) : std::nullopt;
         stage = storyline::ff6_stage(receipts, map, meat, escort);
+        if (receipts[297] == 1 && receipts[306] == 1) {
+            const bool falcon = receipts[353] == 1 && receipts[591] == 0;
+            const bool need_party = falcon && (receipts[370] == 0 ||
+                (receipts[391] == 1 && receipts[392] == 0) || (receipts[393] == 1 && receipts[398] == 0));
+            const bool need_weapon = falcon && receipts[298] == 1 && receipts[372] == 1 && receipts[375] == 0;
+            branches = storyline::ff6_branches(receipts, map, map_state::ff6_reunion_state(map, need_party, need_weapon));
+        }
     }
+    const auto slot = !branches.empty() || g_storyline_save_slot ?
+        ffpr::system::current_storyline_save_slot() : std::nullopt;
     if (!branches.empty()) {
+        const auto key = slot && *slot > 0 ? "StorylineDestinationSlot" + std::to_string(*slot) : std::string{};
         auto selection = g_storyline_branch;
+        if (slot && slot != g_storyline_save_slot) {
+            int preferred = key.empty() ? 0 : settings::get_int(key.c_str(), 0);
+            if (preferred < 0 || preferred > static_cast<int>(storyline::BranchId::KefkasTower)) preferred = 0;
+            selection.id = static_cast<storyline::BranchId>(preferred);
+        }
+        const auto previous = selection.id;
         const auto choice = selection.resolve(branches, direction);
-        if (!inspect) g_storyline_branch = selection;
+        if (!inspect) {
+            g_storyline_branch = selection;
+            if (slot) g_storyline_save_slot = slot;
+            if (!key.empty() && selection.id != previous)
+                settings::set_int(key.c_str(), static_cast<int>(selection.id));
+        }
         if (choice.branch)
             return {choice.branch->stage, choice.branch->id, choice.branch->name_key,
-                    choice.ordinal, choice.total, choice.notice};
+                    choice.ordinal, choice.total, choice.notice, choice.branch->visible_location};
         return {stage, storyline::BranchId::Campaign, {}, 0, 0, choice.notice};
+    }
+    if (!inspect && slot && slot != g_storyline_save_slot) {
+        g_storyline_branch = {};
+        g_storyline_save_slot.reset();
     }
     if (!stage.objective) {
         if (!inspect) g_storyline_selection = {};
@@ -186,12 +232,12 @@ std::wstring storyline_label(const StorylineView& view)
 {
     const bool spoilers = ui::prefs::storyline_spoilers_enabled();
     std::wstring label;
-    if (spoilers && !view.branch_name_key.empty()) {
+    if ((spoilers || view.visible_location) && !view.branch_name_key.empty()) {
         const std::wstring key{view.branch_name_key};
         label = get_message(key);
         if (label == key) label.clear();
     }
-    if (label.empty()) label = T(storyline::selection_label_key(view.stage, spoilers));
+    if (label.empty()) label = T(storyline::selection_label_key(view.stage, spoilers && view.branch_name_key.empty()));
     if (view.total > 1)
         label += L" " + TF(L"({0} of {1})", {std::to_wstring(view.ordinal), std::to_wstring(view.total)});
     return label;
@@ -202,15 +248,55 @@ void announce_storyline(const StorylineView& view, speech::Timing timing = {}, s
     std::vector<std::wstring> messages;
     if (!category.empty()) messages.push_back(std::move(category));
     if (!view.notice.empty()) messages.push_back(T(view.notice));
-    messages.push_back(storyline_label(view));
+    if (view.notice.empty() || !view.stage.complete) messages.push_back(storyline_label(view));
     ffpr::say_sequence(std::move(messages), true, timing);
 }
 
-void route_to_storyline(bool walking, double requested_at, bool automatic = false)
+void route_to_storyline(bool walking, double requested_at, bool automatic = false);
+
+void review_storyline_on_field_return()
+{
+    if (g_current_category != Category::Storyline || g_storyline_branch.id == storyline::BranchId::Campaign)
+        return;
+    frame::cancel_label("Storyline.FieldReturn");
+    frame::every_frame([generation = g_category_generation] {
+        if (generation != g_category_generation || g_current_category != Category::Storyline) return false;
+        if (!ensure_field_context(false)) return true;
+        const auto previous_slot = g_storyline_save_slot;
+        const auto view = storyline_view();
+        // A different loaded slot can legally have the same named branch.
+        // Restore that selection while retiring movement owned by the old save.
+        if (previous_slot != g_storyline_save_slot) {
+            if (g_storyline_route && g_storyline_route->walking) ffpr::fieldnav::autowalk::cancel();
+            readout::cancel();
+            baked_nav::clear_pending();
+            retire_storyline_route();
+        }
+        if (!view.notice.empty()) {
+            if (g_storyline_route && g_storyline_route->walking) ffpr::fieldnav::autowalk::cancel();
+            retire_storyline_route();
+            if (view.stage.complete) ffpr::say(T(view.notice), false);
+            else ffpr::say_sequence({T(view.notice), storyline_label(view)}, false);
+        } else if (g_storyline_route && view.branch == g_storyline_route->branch && view.stage.objective &&
+                   (*view.stage.objective != g_storyline_route->objective ||
+                    view.stage.local_guide != g_storyline_route->local_guide ||
+                    (g_storyline_route->contact_map == g_storyline_route->origin_map &&
+                     current_map_id() != g_storyline_route->origin_map))) {
+            const auto route = *g_storyline_route;
+            const bool active = route.walking ? ui::prefs::autowalk_enabled() && ffpr::fieldnav::autowalk::active() :
+                ui::prefs::auto_route_readout() && readout::current(route.readout_token);
+            if (active) route_to_storyline(route.walking, frame::now(), true);
+        }
+        return false;
+    }, "Storyline.FieldReturn", 120);
+}
+
+void route_to_storyline(bool walking, double requested_at, bool automatic)
 {
     const auto view = storyline_view();
     const auto& stage = view.stage;
     const auto& objective = stage.objective;
+    g_storyline_route.reset();
     if (!objective || !view.notice.empty()) { announce_storyline(view); return; }
     if (!stage.instruction.empty()) {
         readout::cancel();
@@ -218,6 +304,8 @@ void route_to_storyline(bool walking, double requested_at, bool automatic = fals
         speak(T(stage.instruction));
         return;
     }
+    if (view.branch != storyline::BranchId::Campaign)
+        g_storyline_route = StorylineRoute{view.branch, *objective, walking, stage.local_guide, 0, current_map_id()};
     if (stage.local_guide && actions::defined("GameModule.PuzzleGuide")) {
         readout::cancel();
         actions::run("GameModule.PuzzleGuide");
@@ -266,9 +354,16 @@ void route_to_storyline(bool walking, double requested_at, bool automatic = fals
     }
     auto candidates = storyline::contacts(*objective, map, route_context);
     if (candidates.empty()) { speak(T(L"Navigation map data unavailable")); return; }
+    if (g_storyline_route) g_storyline_route->contact_map = candidates.front().goal.map_id;
 
     if (walking) {
         readout::cancel();
+        if (g_storyline_route) {
+            for (auto& candidate : candidates)
+                if (!candidate.instruction.empty()) candidate.instruction = T(candidate.instruction);
+            ffpr::fieldnav::autowalk::request_storyline(std::move(candidates));
+            return;
+        }
         auto target = std::move(candidates.front());
         // Continuing a walk speaks directions. Keep the title on the
         // selection channel so a saved route cannot replay it later.
@@ -283,6 +378,7 @@ void route_to_storyline(bool walking, double requested_at, bool automatic = fals
     const auto token = readout::begin([] {
         if (g_current_category == Category::Storyline) route_to_storyline(false, frame::now(), true);
     });
+    if (g_storyline_route) g_storyline_route->readout_token = token;
     baked_nav::request_storyline_guidance(std::move(candidates),
         [generation = g_category_generation, branch = view.branch, id = objective->id, requested_at, token, automatic](PathInfo path) {
             if (!readout::current(token) || generation != g_category_generation ||
@@ -547,7 +643,7 @@ void navigate_to_entity()
 {
     if (!ensure_field_context()) return;
     baked_nav::cancel_browse_route();
-    if (ffpr::fieldnav::autowalk::stop_requested()) return;
+    if (ffpr::fieldnav::autowalk::stop_requested()) { retire_storyline_route(); return; }
     const double requested_at=frame::now();
     if (g_current_category == Category::Storyline) {
         route_to_storyline(ui::prefs::autowalk_enabled(), requested_at);
@@ -627,6 +723,7 @@ void cycle(bool next)
     baked_nav::cancel_browse_route();
     if (!ffpr::fieldnav::autowalk::active()) baked_nav::cancel_requests();
     if (g_current_category == Category::Storyline) {
+        retire_storyline_route();
         ffpr::fieldnav::autowalk::cancel(true);
         ++g_category_generation;
         baked_nav::clear_pending();
@@ -674,6 +771,7 @@ Category adjacent_category(Category from, bool next)
 
 void announce_category_change(double requested_at)
 {
+    retire_storyline_route();
     if (game::is(game::Id::FF5) && current_map_id() == pyramid_routes::timed_floor)
         actions::run("GameModule.PyramidChestSelectionChanged");
     readout::cancel();
@@ -820,6 +918,7 @@ int install()
     actions::define("Mod.CyclePreviousCategory", [] { category_previous(); });
     actions::define("Mod.ResetToAllCategory", [] { category_reset_to_all(); });
     actions::define("Mod.AnnounceCurrentMap", [] { announce_current_map(); });
+    actions::define("Storyline.FieldReturned", [] { review_storyline_on_field_return(); });
 
     // The toggles store the setting; the scanner reads the filter settings live, so the
     // reactions only re-apply the list as FF1's setters did.
@@ -886,7 +985,10 @@ int install()
         frame::cancel_label("BakedNav.ContinuePending");
         baked_nav::invalidate();
     });
-    events::on(events::Kind::BattleEnd, [] { scanner::refresh_state(); });
+    events::on(events::Kind::BattleEnd, [] {
+        scanner::refresh_state();
+        review_storyline_on_field_return();
+    });
     events::on(events::Kind::MapChanging, [] {
         ++g_category_generation;
         scanner::cancel_navigation_work();
@@ -897,6 +999,9 @@ int install()
         if (scene_name() == L"Title") {
             readout::cancel();
             g_storyline_selection = {};
+            g_storyline_branch = {};
+            g_storyline_save_slot.reset();
+            g_storyline_route.reset();
             scanner::clear_selection();
             scanner::invalidate_map(); baked_nav::clear_pending(true); baked_nav::invalidate();
         }

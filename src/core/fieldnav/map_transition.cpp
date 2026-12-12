@@ -167,7 +167,10 @@ void check_map_transition()
             ::field::scanner::needs_scan(current_map_id)) ::field::request_rescan();
         g_script_refresh = false;
         g_gimmick_refresh = false;
-        if (action_return) autowalk::field_action_returned(current_map_id);
+        if (action_return) {
+            autowalk::field_action_returned(current_map_id);
+            actions::run("Storyline.FieldReturned");
+        }
         route_readout::field_returned(action_return);
         return;
     }
@@ -183,6 +186,7 @@ void check_map_transition()
     events::fire(events::Kind::MapChanged);
     ::field::request_rescan();
     route_readout::field_returned(false);
+    actions::run("Storyline.FieldReturned");
 
     std::wstring map_name = queries::text("MapNameResolver.GetCurrentMapName");
     if (map_name.empty() || map_name == T(L"Unknown"))
