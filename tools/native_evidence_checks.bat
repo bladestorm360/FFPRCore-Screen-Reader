@@ -570,6 +570,7 @@ for %%G in (ff1 ff2 ff3 ff4 ff5 ff6) do (
         exit /b 1
     )
 )
+echo Checking every game-code name against each game's dump.cs...
 python tools\name_check.py
 if not "%errorlevel%"=="0" (
     echo Name check FAILED - see build_check\name_report.txt

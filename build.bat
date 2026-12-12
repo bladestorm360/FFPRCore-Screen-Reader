@@ -160,7 +160,7 @@ if not "%errorlevel%"=="0" (
     exit /b 1
 )
 
-echo Checking the baked-map router against FF2 and FF1 routes known from the dumps...
+echo Checking FFII and FFI routes using the checked-in map data...
 "out\checks\cursor_handoff_check.exe" > build_check\cursor_handoff_report.txt 2>&1
 if not "%errorlevel%"=="0" (
     echo Cursor handoff check FAILED - see build_check\cursor_handoff_report.txt
@@ -798,7 +798,6 @@ if not "%errorlevel%"=="0" (
     exit /b 1
 )
 
-echo Checking every game-code name against each game's dump.cs...
 "out\checks\navigation_groups_check.exe" > build_check\navigation_groups_report.txt 2>&1
 if not "%errorlevel%"=="0" (
     echo Navigation groups check FAILED - see build_check\navigation_groups_report.txt
