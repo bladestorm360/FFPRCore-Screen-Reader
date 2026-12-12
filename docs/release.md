@@ -181,6 +181,16 @@ Use the existing user-owned repository, branch and named remote. Check the workt
 remote ownership/visibility, existing tags/releases and current project instructions
 first. Preserve existing work/history and do not silently replace a published release.
 
+Use the [release account tool](../tools/github_release_account.py) for GitHub
+release actions. It asks Git's existing credential helper for the same
+account used to push this repository and provides it only to the GitHub CLI
+process that needs it. Run `python -B tools/github_release_account.py check`
+before staging a release. When GitHub CLI is outside PATH, supply its
+installed location with `--gh` before the command name. Use `inventory` to
+record earlier releases and assets. The tool checks the owner, repository ID,
+default branch and push permission. A separate GitHub CLI login is unnecessary.
+[GitHub CLI environment documentation](https://cli.github.com/manual/gh_help_environment).
+
 1. Update the user-authorized player README from the actual keyboard/controller bindings.
    Keep the individual FF1-FF5 mods' concise Purpose, Known Issues, Install, Keys and
    Credits layout. Include I to describe mod-menu settings. Generate ReadMe.txt from the
@@ -210,11 +220,12 @@ first. Preserve existing work/history and do not silently replace a published re
    commercial game investigation data remain ignored; distribute the ZIP as a release
    asset. Verify the pushed source commit and create/push an annotated vX.X tag at it.
 8. Write concise release notes with installation instructions, README link and ZIP
-   checksum. Create the GitHub release as a draft with the verified tag and attached ZIP.
-   Check the draft's tag, title and asset name/size; download the uploaded ZIP into an
-   ignored local verification directory and compare its SHA256 to the local archive.
-   Publish the verified draft and check the public release URL and asset. If publication
-   fails, preserve the verified local package and report the exact remaining step.
+   checksum. Use the release account tool's `draft` command with the verified tag,
+   title, notes file and one `--asset` per verified ZIP. Check the draft's tag,
+   title, asset names, sizes and digests with `view`. Use `download` to verify each
+   uploaded ZIP's SHA-256 in an ignored local directory. Use `publish` only after
+   those checks pass. Check the public release URL and download hashes anonymously.
+   If publication fails, preserve the verified package and report the exact step.
 9. Record the release URL, tag/source commit, final hashes and verification here and link
    the current record from CODEX_MEMORY.md. Commit/push any final documentation record,
    then verify the worktree is clean and the remote branch contains the final commit.
