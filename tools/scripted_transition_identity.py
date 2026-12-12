@@ -63,18 +63,38 @@ def _sha(value):
                                     separators=(',',':')).encode()).hexdigest()
 
 def figaro_world_departures(game, obj, script):
-    """The perimeter pads share one ordinary exit with two native arrivals."""
+    """Match native Figaro borders and the Ruin cellar's two real doors."""
     props = obj['props']
     entity = props.get('entity_id', -1)
-    if game != 'ff6' or obj['submap'] != 'Map_20050' or props.get('script_id') != 1179:
+    if game != 'ff6':
         return ()
+    submap, script_id = obj['submap'], props.get('script_id')
+    if submap == 'Map_20371_1' and script_id in (1203, 1204):
+        name, digest, editor_id, point = {
+            1203: ('sc_e_0273_0', '4349dc90d53caa7dd719651f81cfe7a0a64e5ce76af0f949ce317780f5eab235', 20, 3),
+            1204: ('sc_e_0276_0', 'b2859ee4afb8306eb0b63a84d962feb68a6328e6030c36b18e696e01e1203e17', 21, 2),
+        }[script_id]
+        assert (obj['id'], obj['type_name'], obj['group'], entity, props['action_id']) == (
+            editor_id, 'Event', 'entity_default', 0, 2)
+        assert script['name'] == name and _sha(script['mnemonics']) == digest
+        # These copies are on the playable Ruin cellar. Both branches of
+        # their optional scene selection lead to the same Ruin exterior.
+        return ((247, point),)
+    borders = {
+        ('Map_20050', 1179): (344, 545, 'sc_e_0279_0',
+            'b3f13d50c990c2021f24851573a72cc5e1153e58f4ab2d64e8407ba1cfdaaace', (1, 2), (1, 38)),
+        ('Map_20370', 1192): (52, 253, 'sc_e_0674_0',
+            '8f3bfab99947d07452b5812eb24ec521bde31a43d2caf524fae96b6cbe93738f', (2, 8), (2, 28)),
+    }
+    if (border := borders.get((submap, script_id))) is None:
+        return ()
+    first, last, name, digest, original, relocated = border
     assert (obj['type_name'], obj['group'], obj['name'], props['action_id']) == (
         'Event', 'entity_default', 'フィガロ城からのGotoMap　', 2)
-    assert 344 <= entity <= 545
-    assert script['name'] == 'sc_e_0279_0'
-    assert _sha(script['mnemonics']) == 'b3f13d50c990c2021f24851573a72cc5e1153e58f4ab2d64e8407ba1cfdaaace'
+    assert first <= entity <= last
+    assert script['name'] == name and _sha(script['mnemonics']) == digest
     # Resolver::active selects the arrival by the native relocation receipt.
-    return (1, 2), (1, 38)
+    return original, relocated
 
 def kuza_transfers(game, obj, script, scripts):
     if game != 'ff5' or not script:

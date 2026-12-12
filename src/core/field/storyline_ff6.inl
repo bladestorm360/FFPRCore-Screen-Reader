@@ -223,6 +223,7 @@ constexpr std::array kBalanceJourney{
 constexpr std::array kRuinJourney{
     kSolitaryIsland,
     kGerad,
+    ff6_contact(337, L"Take Figaro Castle to Kohlingen", 249, 5, Type::NPC, Kind::Interact, 353),
     ff6_contact(339, L"Recruit Setzer in Kohlingen", 263, 1),
     ff6_event(340, L"Enter Darill's Tomb with Setzer", 455, 17),
     ff6_contact(341, L"Operate the first sluice in Darill's Tomb", 458, 1, Type::Entity),

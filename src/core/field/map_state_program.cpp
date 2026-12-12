@@ -216,6 +216,13 @@ bool Resolver::active(const baked::Submap& sm, const baked::Object& object, bool
         // arrival point after the quartermaster moves the castle.
         if (scenario_value(142) != (object.b == 38 ? 1 : 0)) return false;
     }
+    if (baked::game_number() == 6 && sm.first_map_id == 247 && baked::world_exit(object) &&
+        object.a == 2 && object.entity_id() >= 52 && object.entity_id() <= 253 &&
+        (object.b == 8 || object.b == 28) && baked::str(object.name) == L"フィガロ城からのGotoMap　") {
+        // The Ruin border's own relocation receipt selects the two desert
+        // exits. The eastern exit cannot lead to western Kohlingen on foot.
+        if (scenario_value(337) != (object.b == 28 ? 1 : 0)) return false;
+    }
     if (baked::game_number() == 5) {
         if (const auto* marker = ff5_boko_lap::source(sm.first_map_id,object)) {
             const auto layout = scenario_value(ff5_boko_lap::layout_flag);

@@ -37,9 +37,12 @@ install passed.
 **December 12 FFVI Storyline.** The Burning House, Thamasa aftermath,
 Esper Cave and the return to the Blackjack now connect to the Floating
 Continent. The campaign replay passes 299 route legs. The local guide
-replays and the exact FFVI build and installation checks passed. The
-next segment starts with the Floating Continent escape and Solitary Island.
+replays and the exact FFVI build and installation checks passed.
 [Route and install evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-12-ffvi-burning-house-and-floating-continent-handoffs).
+The Solitary Island and Figaro relocation update is also installed in
+FFVI. The campaign passes 321 physical route legs, including the
+Kohlingen relocation, Setzer and Darill's Tomb's first sluice.
+[Route and install evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-12-ffvi-solitary-island-and-figaro-relocation).
 
 **December 11 enemy status and Rift Dungeon.** Confirmed native applications
 announce Stop, Sleep and other visually verified enemy statuses across the

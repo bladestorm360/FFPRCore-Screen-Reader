@@ -37,6 +37,12 @@ map_state::Flags scene_state(const Ff6Receipts& receipts, const Arrival& origin)
     if (receipts[521] == 1 && origin.map == 96) flags.scenario[3 * 256 + 142] = 1;
     if (receipts[178] == 1) flags.scenario[3 * 256 + 148] = 1;
     if (receipts[226] == 1) flags.scenario[3 * 256 + 149] = 1;
+    if (receipts[297] == 1) flags.scenario[950] = 1;
+    if (receipts[306] == 1) flags.scenario[973] = 1;
+    if (receipts[336] == 1) {
+        flags.scenario[901] = receipts[337] == 0;
+        flags.scenario[902] = receipts[337] == 1;
+    }
     if (receipts[207] == 1 && receipts[225] == 0) {
         flags.party_terra = true;
         flags.active_party_members = 3;
@@ -196,6 +202,11 @@ std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const
             (transfer->entity_id != 329 || transfer->destination != 1 || transfer->arrival != Cell{1,84,34})) return {};
         if (origin.map == 21 && receipts[142] == 1 && transfer->destination == 1 &&
             transfer->arrival != Cell{1,31,49}) return {};
+        if (objective.map == 263 && origin.map == 248 && receipts[297] == 1 &&
+            (transfer->destination != 247 || transfer->entity_id != 0 ||
+             (transfer->arrival != Cell{1,28,40} && transfer->arrival != Cell{1,28,31}))) return {};
+        if (objective.map == 263 && origin.map == 247 && receipts[337] == 1 &&
+            (transfer->destination != 2 || transfer->arrival != Cell{1,53,59})) return {};
         if (origin.map == 124 && receipts[226] == 1 && receipts[282] == 0 && transfer->destination == 1 &&
             (transfer->entity_id != 1 || transfer->arrival != Cell{1,83,239})) return {};
         if (origin.map == 119 && transfer->entity_id == 9 && transfer->destination == 1) {
@@ -781,6 +792,79 @@ void blackjack_cargo_exit_states()
         }
     }
 }
+
+void ruin_entry()
+{
+    Ff6Receipts receipts;
+    receipts.fill(0);
+    for (const int flag : {0,50,136,286,297,300}) receipts[flag] = 1;
+    // The island cutscene's playable Celes position is relative to the
+    // same cabin crop used by the other native routes in this room.
+    const Arrival cabin{191,{1,9,10}};
+    const auto island = ff6_stage(receipts,cabin.map);
+    const auto cid = island.objective ? replay(receipts,cabin,*island.objective) : std::nullopt;
+    exdeath_routes::check(island.local_guide && cid && cid->map == 191,
+        "the Floating Continent escape reaches the first native cabin contact and guide");
+
+    // Both raft outcomes use the same final world landing. The local
+    // Solitary Island fixture verifies their different cabin and cliff legs.
+    receipts[306] = 1;
+    const Arrival mainland{2,{1,146,212}};
+    const auto gerad = ff6_stage(receipts,mainland.map);
+    const auto pub = gerad.objective ? replay(receipts,mainland,*gerad.objective) : std::nullopt;
+    exdeath_routes::check(pub && pub->map == 217 && ff6_stage(receipts,217).local_guide,
+        "the raft's landing reaches the genuine Nikeah pub and Gerad guide on foot");
+
+    // The local Gerad fixture independently reaches the engine control.
+    // The surfacing continuation then sets the leader at native 9,34.
+    for (int flag = 322; flag <= 336; ++flag) receipts[flag] = 1;
+    Arrival surfaced{249,{2,9,12}};
+    const auto before = ff6_stage(receipts,surfaced.map);
+    if (before.objective && before.objective->map == 263) {
+        const auto skipped_relocation = replay(receipts,surfaced,*before.objective);
+        std::printf("  unrelocated Figaro direct Setzer route %d\n", bool(skipped_relocation));
+    }
+    const auto return_to_castle = before.objective ? replay(receipts,{2,{1,82,86}},*before.objective) : std::nullopt;
+    exdeath_routes::check(return_to_castle && return_to_castle->map == 249,
+        "a player outside Figaro can re-enter the Ruin castle and reach the quartermaster");
+    const bool relocated = advance(receipts,surfaced,{337,249,5,Arrival{249,{2,9,12}}});
+    exdeath_routes::check(relocated,"after surfacing, Storyline reaches the quartermaster's Kohlingen choice");
+    if (!relocated) return;
+    receipts[338] = 0;
+    const bool met_setzer = advance(receipts,surfaced,{339,263,1,Arrival{262,{2,16,25}}});
+    exdeath_routes::check(met_setzer,
+        "the relocated castle exits on the Kohlingen side and reaches Setzer in the pub");
+    if (!met_setzer) return;
+    const bool tomb_opened = advance(receipts,surfaced,{340,455,17,{}});
+    exdeath_routes::check(tomb_opened && surfaced.cell == Cell{1,14,11},
+        "Setzer's recruitment leads to the actual Darill's Tomb entrance trigger");
+    if (!tomb_opened) return;
+    const auto first_sluice = ff6_stage(receipts,surfaced.map);
+    const auto sluice = first_sluice.objective ? replay(receipts,surfaced,*first_sluice.objective) : std::nullopt;
+    exdeath_routes::check(sluice && sluice->map == 458 && ff6_stage(receipts,458).local_guide,
+        "the open tomb's native floors lead from the entrance to its first sluice and local guide");
+}
+
+void ruin_figaro_exit_states()
+{
+    const auto* exterior = baked::submap_by_map_id(247);
+    const auto& objects = baked::grids(*exterior).objects;
+    for (const std::optional<int> state : {std::optional<int>{}, std::optional{0}, std::optional{1}}) {
+        Ff6Receipts receipts;
+        receipts.fill(0);
+        receipts[297] = receipts[336] = 1;
+        receipts[337] = state;
+        map_state::Resolver resolver(scene_state(receipts,{247,{1,28,42}}),fixture::records);
+        int east = 0, west = 0;
+        for (const auto& object : objects) {
+            if (!baked::world_exit(object) || object.a != 2 || !resolver.active(*exterior,object)) continue;
+            east += object.b == 8;
+            west += object.b == 28;
+        }
+        exdeath_routes::check(east == (state == 0 ? 202 : 0) && west == (state == 1 ? 202 : 0),
+            "all Ruin Figaro border exits use the actual relocation state");
+    }
+}
 }
 
 int main()
@@ -802,6 +886,8 @@ int main()
         blackjack_cargo_exit_states();
         scenario_choice();
         scenario_approaches();
+        ruin_entry();
+        ruin_figaro_exit_states();
     });
     worker.join();
     std::printf("FFVI Storyline: %d checks, %d production legs, %d failures, %d worker-native calls\n",

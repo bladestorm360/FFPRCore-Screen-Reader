@@ -1094,6 +1094,37 @@ Installed DLL SHA-256 is
 Evidence is under `build_check/ff6-thamasa-20261212`. Continue through
 Solitary Island, Figaro's relocation, Darill's Tomb and Kefka's Tower.
 
+### December 12 FFVI Solitary Island and Figaro relocation
+
+The production replay reaches Cid from Celes's first playable cabin
+position and reaches the Nikeah pub from the final raft landing. The
+prior Storyline tried to reach Setzer directly after Figaro surfaced.
+Its basement exit also led to the World of Balance castle. The replay
+followed that incorrect transition to the old world map and reproduced
+the missing path. The eastern World of Ruin exit has no walking route
+to Kohlingen. The castle's relocated exit reaches both town entrances.
+
+Storyline now directs the player to the quartermaster's native Kohlingen
+choice. The two World of Ruin basement doors lead to their real exterior
+arrivals. All 202 exterior exit tiles follow native relocation receipt
+337. The World of Ruin initializer's Veldt query selects music and sound.
+The offline map projection skips that sound choice so it can read the
+actual castle entrance positions. The native game still runs the query.
+
+The replay re-enters the castle from the eastern desert, reaches the
+quartermaster, follows the western exit to Setzer and continues through
+the real Darill's Tomb entrance to the first sluice. All 153 checks and
+321 production route legs pass with zero worker-native calls. The data
+comparison preserves every room's collision, transportation and native
+actors. The Gerad guide passes 52 assertions and 28 real continuations.
+The normal build verifies 79 resources and all 47 smoke exports.
+Defender reports zero detections across 22 exact files, and the FFVI
+installation verifies those hashes and preserves 27 file states.
+Installed DLL SHA-256 is
+`aa64823c03321eb183c115e04d8a7e7a304bf75eadd2ad48c9bef580b421763b`.
+Evidence is under `build_check/ff6-ruin-20261212`. Continue through the
+tomb, the Falcon's first flight and Kefka's Tower.
+
 ### Queued December 10 branching Storyline
 
 Work follows the current six-game Storyline audit. Initial scope is the

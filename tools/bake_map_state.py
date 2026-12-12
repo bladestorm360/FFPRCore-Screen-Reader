@@ -94,6 +94,10 @@ def initializer_code(script,game,region):
     if balance_music:
         encoded = json.dumps(script['mnemonics'], sort_keys=True, separators=(',', ':'), ensure_ascii=False)
         assert hashlib.sha256(encoded.encode()).hexdigest() == '8da5c9351cd7a831b3ab4da1be5ed7aba4d00e208c2dde67d6f28579620017a5'
+    ruin_music = game == 'ff6' and (script.get('submap'), script.get('name')) == ('Map_10020', 'sc_map_10020')
+    if ruin_music:
+        encoded = json.dumps(script['mnemonics'], sort_keys=True, separators=(',', ':'), ensure_ascii=False)
+        assert hashlib.sha256(encoded.encode()).hexdigest() == 'aa8ca6167003ff96800dfe950d609a263e67f232bb4cb554406ad7c698c10d0d'
     black_sky = game == 'ff6' and (script.get('submap'), script.get('name')) == ('Map_20170', 'sc_map_20170')
     if black_sky:
         encoded = json.dumps(script['mnemonics'], sort_keys=True, separators=(',', ':'), ensure_ascii=False)
@@ -194,6 +198,10 @@ def initializer_code(script,game,region):
             # The Veldt check supplies only the following music choice.
             # All of its branches rejoin at 41 before any actor selection.
             code.append([3, 41])
+        elif ruin_music and index == 3 and op == 'SysCall':
+            # The Veldt query writes a script local used only for sound.
+            # These branches reunite at 39 before the Figaro entrances.
+            code.append([3, 39])
         elif index == esper_filter_pc and op == 'SysCall':
             # SetEsperWorldFilter and RemoveMonochromeFilter only change the
             # scene's presentation. Native branches select the map actors.
@@ -601,7 +609,9 @@ def build(game, initializers_only=False):
             assert row.get('entry',0)==generated.get('entry',0)and len(old)==len(new),(game,key,'initializer layout changed')
             for index,(a,b) in enumerate(zip(old,new)):
                 gps_projection = game == 'ff3' and key == 'Map_20301_1' and index == 1 and a == [9] and b == [0]
-                music_projection = game == 'ff6' and key == 'Map_10010' and index == 15 and a == [9] and b == [3, 41]
+                music_projection = game == 'ff6' and a == [9] and (
+                    (key == 'Map_10010' and index == 15 and b == [3, 41]) or
+                    (key == 'Map_10020' and index == 3 and b == [3, 39]))
                 esper_projection = (game == 'ff6' and key in ESPER_FILTERS and
                                    index == ESPER_FILTERS[key][0] and a == [9] and b == [0])
                 sky_projection = game == 'ff6' and key == 'Map_20170' and index == 8 and a == [9] and b == [0]
