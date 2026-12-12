@@ -1939,6 +1939,13 @@ and unchanged hashes on the 22 exact files. The installation matched all
 22 and preserved 27 protected file states. Evidence is under
 `build_check/ff6-sabin-20261211`.
 
+The FFVI Narshe to Opera House follow-up used DLL SHA-256
+`86b751747cc6436535e57b592b7371ce0292db453d741d2d889de7e47d3684ee`.
+The smoke test resolved all 47 exports. Defender reported zero detections
+and unchanged hashes on the 22 exact files. The installation matched all
+22 and preserved 27 protected file states. Evidence is under
+`build_check/ff6-narshe-opera-20261211`.
+
 ## Loading, privileges and build inputs
 
 The mod is an ordinary native x64 DLL using the game's established hid.dll

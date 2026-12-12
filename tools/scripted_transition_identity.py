@@ -61,6 +61,20 @@ def _sha(value):
     return hashlib.sha256(json.dumps(value,sort_keys=True,ensure_ascii=False,
                                     separators=(',',':')).encode()).hexdigest()
 
+def figaro_world_departures(game, obj, script):
+    """The perimeter pads share one ordinary exit with two native arrivals."""
+    props = obj['props']
+    entity = props.get('entity_id', -1)
+    if game != 'ff6' or obj['submap'] != 'Map_20050' or props.get('script_id') != 1179:
+        return ()
+    assert (obj['type_name'], obj['group'], obj['name'], props['action_id']) == (
+        'Event', 'entity_default', 'フィガロ城からのGotoMap　', 2)
+    assert 344 <= entity <= 545
+    assert script['name'] == 'sc_e_0279_0'
+    assert _sha(script['mnemonics']) == 'b3f13d50c990c2021f24851573a72cc5e1153e58f4ab2d64e8407ba1cfdaaace'
+    # Resolver::active selects the arrival by the native relocation receipt.
+    return (1, 2), (1, 38)
+
 def kuza_transfers(game, obj, script, scripts):
     if game != 'ff5' or not script:
         return ()

@@ -98,6 +98,10 @@ def initializer_code(script,game,region):
     zozo_magicite=game=='ff6'and(script.get('submap'),script.get('name'))==('Map_30511_12','sc_map_30511_12')
     if zozo_magicite:
         assert hashlib.sha256(json.dumps(script['mnemonics'],sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()=='00b9688aafee3a32b79437df50d7f9a376c93c3889b5b9c45ad60db71f4fdf00'
+    arvis_party = game == 'ff6' and (script.get('submap'), script.get('name')) == ('Map_20011_14', 'sc_map_20011_14')
+    if arvis_party:
+        encoded = json.dumps(script['mnemonics'], sort_keys=True, separators=(',', ':'), ensure_ascii=False)
+        assert hashlib.sha256(encoded.encode()).hexdigest() == '965245e738effc57ce57adcd3a2774c66e72cd32dff55bbeef62504acf57ecde'
     kolts=game=='ff6'and(script.get('submap'),script.get('name'))==('Map_30360','sc_map_30360')
     if kolts:
         assert hashlib.sha256(json.dumps(script['mnemonics'],sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()=='87ea43f9eb0b5dfa72d29ac812c8f75505007d22b68c020eca8922fe3e0b84f3'
@@ -269,6 +273,24 @@ def initializer_code(script,game,region):
         code[28]=[3,len(code)]
         code.extend([[10,slot,actor,-2,UNSET_POSITION,UNSET_POSITION]for slot,actor in enumerate((44,30,29,28,27,26))])
         code.extend([[11,0],[6]])
+    if arvis_party:
+        # After the Narshe defense, this tail only adds party members who
+        # stayed behind. Preserve their possible physical poses, while
+        # leaving their availability to the observed party. An unknown party
+        # cannot resurrect the earlier Imperial locks over both house exits.
+        assert len(code) == 96 and code[34] == [9] and code[65] == [0]
+        code[34] = [3, len(code)]
+        branch = len(code)
+        code.append([2, 0, 155, 0, -1, 1, 0])
+        groups_before_zozo = ((262, 31), (263, 30), (264, 29), (265, 28), (266, 27), (267, 26))
+        groups_after_zozo = ((310, 25), (311, 24), (312, 23), (267, 26))
+        for groups in (groups_before_zozo, groups_after_zozo):
+            if groups == groups_after_zozo:
+                code[branch][-1] = len(code)
+            for slot, (event, actor) in enumerate(groups):
+                code.append([1, f'ev_e_{event:04d}'])
+                code.append([10, slot, actor, -2, UNSET_POSITION, UNSET_POSITION])
+            code.extend([[11, 0], [3, 65]])
     if game=='ff5':
         import pyramid_state
         code=pyramid_state.extend(script,game,region,code)

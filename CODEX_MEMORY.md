@@ -25,11 +25,12 @@ game library.
 [Route evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-11-ffiv-through-zeromus).
 
 **December 11 FFVI Storyline.** The opening, Figaro Castle, South Figaro
-Cave, Mount Kolts, the Returners' Hideout, Banon's scenario through Arvis
-and Sabin's scenario through the Nikeah ferry pass offline. The cumulative
-145-leg replay, shared regressions, smoke test, exact scan and FFVI install
-passed. Continue at the Narshe reunion after all three scenarios.
-[Route and install evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-11-ffvi-sabin-through-nikeah).
+Cave, Mount Kolts, the Returners' Hideout and all three scenarios pass
+offline. The Narshe reunion, Figaro relocation, Zozo and Jidoor now lead
+to the Opera House. The cumulative 196-leg replay, shared regressions,
+smoke test, exact scan and FFVI install passed. Continue from the
+Blackjack after the opera through Vector and the Magitek Factory.
+[Route and install evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-11-ffvi-narshe-reunion-and-figaro-relocation).
 
 **December 11 enemy status and Rift Dungeon.** Confirmed native applications
 announce Stop, Sleep and other visually verified enemy statuses across the

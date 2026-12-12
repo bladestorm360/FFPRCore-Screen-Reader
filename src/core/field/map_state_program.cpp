@@ -209,6 +209,13 @@ bool Resolver::sunk_walse_tower_entrance(int source_map, int entity, int destina
 
 bool Resolver::active(const baked::Submap& sm, const baked::Object& object, bool obstacle)
 {
+    if (baked::game_number() == 6 && sm.first_map_id == 21 && object.type == baked::ObjType::Warp &&
+        object.a == 1 && object.entity_id() >= 344 && object.entity_id() <= 545 &&
+        (object.b == 2 || object.b == 38) && baked::str(object.name) == L"フィガロ城からのGotoMap　") {
+        // One native script owns the whole exterior border. It changes the
+        // arrival point after the quartermaster moves the castle.
+        if (scenario_value(142) != (object.b == 38 ? 1 : 0)) return false;
+    }
     if (baked::game_number() == 5) {
         if (const auto* marker = ff5_boko_lap::source(sm.first_map_id,object)) {
             const auto layout = scenario_value(ff5_boko_lap::layout_flag);

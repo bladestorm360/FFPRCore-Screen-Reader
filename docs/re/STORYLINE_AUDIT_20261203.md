@@ -135,7 +135,7 @@ the route. [Fork Tower Storyline details](FF5_FORK_TOWER_20261105.md#december-10
 | III | Main campaign verified offline from the opening through the Cloud of Darkness and ending receipt. The FFIII game directory is absent. |
 | IV | The production replay verifies the main campaign from the opening through Zeromus and the ending receipt. FFIV is absent from the installed library. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
-| VI | In progress. The opening through the Returners' Hideout and first raft, Banon's scenario through Arvis, and Sabin's scenario through the Nikeah ferry pass offline. [Current replay](#december-11-ffvi-sabin-through-nikeah). |
+| VI | In progress. The opening, the three scenarios, the Narshe reunion and defense handoff, and the resumed campaign through the Opera House entrance pass offline. [Current replay](#december-11-ffvi-narshe-reunion-and-figaro-relocation). |
 
 For each game, identify the native active-objective producers. Where the
 game supplies no tracker, use its native event receipts and relevant
@@ -855,6 +855,58 @@ detections. The FFVI installation verified all 22 files and preserved
 Evidence is under `build_check/ff6-sabin-20261211`.
 The next campaign replay begins at the Narshe cliffs meeting after the
 scenario reunion.
+
+### December 11 FFVI Narshe reunion and Figaro relocation
+
+The reunion arrives on the Narshe cliffs. The replay reaches the native
+party-formation interaction and hands control to the defense guide. The
+defense victory sets receipt 138 and returns control in Arvis's house.
+The original route from there to the Figaro quartermaster failed because
+an unsupported party check made the earlier Imperial door locks appear
+possible. The corrected projection keeps the current chapter's party
+NPCs as possible obstacles and leaves their availability to the observed
+actors. The original sets for earlier chapters stay separate.
+
+After restoring the house doors, the replay exposed a second error. The
+rear door could send Storyline back into the house. Storyline now walks
+nine steps to the front door, reaches Narshe's Upper street at PointIn 12,
+and follows the actual front gate and world entrance through both Figaro
+basement floors to the quartermaster. It retains that contact through
+each door. [Pixel Remaster route corroboration](https://gamefaqs.gamespot.com/pc/323473-final-fantasy-vi-pixel-remaster/faqs/79876/narshe-and-figaro-in-search-of-terra).
+
+The next replay reproduced an incorrect world arrival after the move.
+The castle edge used PointIn 2 on both sides. The verified native
+departure script selects PointIn 38 after receipt 142. The bake now
+represents both arrivals and the planner selects the active one. The
+comparison covers all 638 geometry and transport records. The only
+changed route objects are the 202 perimeter pads. The replay leaves
+Figaro on the Kohlingen side and reaches Dadaluma, Ramuh and the four
+magicite pickups in order.
+
+The six companions share a single native regrouping scene. The active
+party determines who is still standing in the room. Storyline offers
+the room entrance from elsewhere in the tower and uses the companions
+observed after the room loads. The replay gets to Gau with one party and
+to Celes with another, including a repeat approach from the tower. It
+then follows the native return to the foot of Zozo, the Jidoor meetings,
+the letter and the Opera House entrance. The Opera phase checks also
+passed separately.
+
+The cumulative replay passes 89 checks and 196 production legs with
+zero failures or worker-native calls. The shared Storyline and navigation
+speech checks passed. The standard build verified 79 resources and all
+47 smoke exports. Defender found zero detections across the 22 exact
+payload files. The FFVI install matched all 22 and preserved 27 protected
+file states. Its DLL SHA-256 is
+`86b751747cc6436535e57b592b7371ce0292db453d741d2d889de7e47d3684ee`.
+Evidence is under `build_check/ff6-narshe-opera-20261211`.
+The next replay starts from the native arrival aboard the Blackjack
+after the opera.
+
+The World of Balance castle entrance itself also moves. Its re-entry
+geometry after receipt 142 needs a separate check in the full FFVI
+navigation audit. The current Storyline replay is testing the playable
+departure from the relocated castle.
 
 ### Queued December 10 branching Storyline
 

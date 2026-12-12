@@ -733,7 +733,14 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
     const bool semitt_sergeant = next.id == static_cast<Id>(static_cast<int>(Id::Ff2Scenario) + 12);
     const auto append_contacts = [&](int map_id,const baked::Submap& floor) {
         const auto& floor_objects = baked::grids(floor).objects;
-        for (const int entity : next.contacts) {
+        // The same regrouping scene is available from any of the six
+        // characters who are outside the active party. The current room's
+        // observed actors determine which approaches are available.
+        static constexpr std::array zozo_regrouping{26, 27, 28, 29, 30, 44};
+        const bool regrouping = next.id == ff6_id(155);
+        const std::span<const int> entities = regrouping ? std::span<const int>(zozo_regrouping) :
+            std::span<const int>(next.contacts);
+        for (const int entity : entities) {
             if (entity < 0) continue;
             const auto match = std::find_if(floor_objects.begin(), floor_objects.end(), [entity, &next, semitt_sergeant](const auto& object) {
                 if (object.entity_id() != entity || object.type != next.object_type) return false;
@@ -756,6 +763,7 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
             // Retain the contact while the cross-map leg goes to its entrance.
             if (next.id == ff6_id(101) || next.id == ff6_id(66)) goal.entry_point = 1;
             if (next.id == ff6_id(46)) goal.entry_point = 5;
+            if (next.id == ff6_id(142) || regrouping) goal.entry_point = 1;
             if (next.id == ff6_id(69)) {
                 // From the mines, the bridge reaches Arvis's rear door on
                 // Ground. The other door is on an isolated Upper walkway.

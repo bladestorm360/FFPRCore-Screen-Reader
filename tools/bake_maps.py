@@ -66,7 +66,7 @@ import struct
 import sys
 from audit_event_labels import trap_identifier
 from scripted_transition_identity import destination as reviewed_transition_destination, entry_flags as reviewed_transition_entry_flags, conditional_destinations as reviewed_conditional_destinations
-from scripted_transition_identity import kuza_transfers, quelb_entrances
+from scripted_transition_identity import figaro_world_departures, kuza_transfers, quelb_entrances
 from submarine_entrances import reviewed as reviewed_submarine_entrance
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -488,6 +488,15 @@ def bake_game(game, out_dir, check=False):
             and row.get('object_id') == o['id'] for row in arrival_overrides)
         if sid and (t in ("Event", "RandomEvent", "Entity", "AnimEntity") or reviewed_npc_crossing):
             s = shared_trap_script(o, script_names.get(sid, ""))
+            if departures := figaro_world_departures(game, o, s):
+                for target, point in departures:
+                    arc = dict(o, type_name='Warp', props={
+                        'entity_id': o['props']['entity_id'], 'map_id': target,
+                        'point_id': point, 'step_on': 1 | (1 << 16),
+                    })
+                    by_sub[o['submap']].append(arc)
+                    warps += 1
+                continue
             if entrances := quelb_entrances(game, o, s):
                 for target, point, mask in entrances:
                     arc = dict(o, type_name='Warp', props={

@@ -43,7 +43,8 @@ map_state::Flags scene_state(const Ff6Receipts& receipts, const Arrival& origin)
     return flags;
 }
 
-std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const Objective& objective)
+std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const Objective& objective,
+                              std::span<const int> absent_zozo_npcs = {})
 {
     std::set<std::tuple<int,int,int,int>> visited;
     baked_nav::Pending pending;
@@ -64,6 +65,7 @@ std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const
             };
             if (origin.map == 21 && receipts[17] == 1 && receipts[20] == 0)
                 observations.npc_positions = imperial_party;
+            if (origin.map == 395) observations.absent_npcs = absent_zozo_npcs;
             leg = exdeath_routes::route(origin.map, origin.cell, state, target.goal, target.kind,
                                         false, origin.vehicle, {}, {}, {}, {}, 4, {}, observations);
             if (leg.path.success) break;
@@ -110,6 +112,10 @@ std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const
         const auto& transfer = leg.pending.incoming_transition;
         if (!transfer || transfer->random_transfer || transfer->destination != path.next_map_id || at != transfer->entry)
             return {};
+        if (origin.map == 17 && objective.map == 23 && objective.contacts[0] == 1 &&
+            (transfer->entity_id != 3 || transfer->destination != 3 || transfer->arrival != Cell{2,49,14})) return {};
+        if (origin.map == 21 && receipts[142] == 1 && transfer->destination == 1 &&
+            transfer->arrival != Cell{1,31,49}) return {};
         if (leg.goal.entry_point > 0 && (leg.pending.goal.entity_id != leg.goal.entity_id ||
             leg.pending.goal.entry_point != leg.goal.entry_point || leg.pending.kind != leg.kind)) return {};
         std::printf("  exit %d, arrival L%d,%d,%d\n", transfer->entity_id, transfer->arrival.layer,
@@ -142,7 +148,9 @@ bool advance(Ff6Receipts& receipts, Arrival& origin, const Chapter& chapter)
                     chapter.map, chapter.actor, goal ? goal->map : 0, goal ? goal->contacts[0] : -1);
         return false;
     }
-    const auto reached = replay(receipts, origin, *goal);
+    static constexpr std::array zozo_active_party{27, 28, 30, 44};
+    const auto reached = chapter.receipt == 155 ? replay(receipts, origin, *goal, zozo_active_party) :
+        replay(receipts, origin, *goal);
     if (!reached) return false;
     receipts[chapter.receipt] = 1;
     origin = chapter.scene_end.value_or(*reached);
@@ -353,6 +361,52 @@ void scenario_approaches()
     sabin = {96,{2,24,11}};
     const bool ferry = advance(receipts, sabin, {135,96,6,{}});
     exdeath_routes::check(ferry, "the native Nikeah arrival reaches the sailor and offers the ferry");
+    if (!ferry) return;
+
+    // All three scenarios are complete. The reunion script resumes in
+    // Narshe after the meeting and supplies the next campaign receipt.
+    receipts[136] = 1;
+    Arrival balance{19,{1,20,9}};
+    const bool formed = advance(receipts, balance, {137,19,23,Arrival{19,{1,20,9}}});
+    const auto defense = ff6_stage(receipts, balance.map);
+    exdeath_routes::check(formed && defense.local_guide && defense.objective && defense.objective->contacts[0] == 25,
+                          "the reunion reaches party formation and hands off to the Narshe defense guide");
+    if (!formed) return;
+
+    // The defense replay owns the battle phases. Its native victory script
+    // transfers the party back into Arvis's house at PointIn 3.
+    receipts[138] = 1;
+    balance = {17,{1,12,18}};
+    constexpr std::array balance_start{
+        Chapter{142,23,1,Arrival{23,{2,9,12}}},
+        Chapter{148,383,141,{}},
+        Chapter{149,395,1,Arrival{395,{1,17,15}}},
+        Chapter{150,395,21,Arrival{395,{1,17,15}}},
+        Chapter{151,395,22,{}},
+        Chapter{152,395,23,{}},
+        Chapter{153,395,24,{}},
+        Chapter{155,395,26,Arrival{383,{1,57,45}}},
+        Chapter{156,611,7,{}},
+        Chapter{157,611,1,Arrival{611,{1,25,23}}}
+    };
+    for (const auto& chapter : balance_start) {
+        if (chapter.receipt == 155) {
+            const auto regroup = ff6_stage(receipts, balance.map).objective;
+            static constexpr std::array other_party{26, 27, 28, 29};
+            const bool different_group = regroup && replay(receipts, balance, *regroup, other_party);
+            exdeath_routes::check(different_group, "the party can regroup when Gau and three other contacts are off the map");
+            const Arrival tower{383,{1,30,22}};
+            const bool from_tower = regroup && replay(receipts, tower, *regroup, other_party);
+            exdeath_routes::check(from_tower, "regrouping retains the room entrance and switches to an observed contact after loading");
+        }
+        const bool reached = advance(receipts, balance, chapter);
+        exdeath_routes::check(reached, "the resumed Balance campaign reaches the next native contact from the preceding scene");
+        if (!reached) return;
+    }
+    const auto opera = ff6_stage(receipts, balance.map);
+    const auto theater = opera.objective ? replay(receipts, balance, *opera.objective) : std::nullopt;
+    exdeath_routes::check(theater && theater->map == 112 && ff6_stage(receipts, theater->map).local_guide,
+                          "the Impresario's letter leads to the real Opera House guide entrance");
 }
 
 void figaro_native_contacts()

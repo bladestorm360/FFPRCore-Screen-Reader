@@ -4888,8 +4888,20 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
         auto state = planning_state();
         const bool arvis_return = game::is(game::Id::FF6) && goal_in.storyline &&
             goal_in.map_id == 17 && goal_in.entity_id == 13 && goal_in.entry_point == 2;
+        const bool arvis_departure = game::is(game::Id::FF6) && goal_in.storyline &&
+            here == baked::submap_by_map_id(17) && goal_in.map_id == 23 && goal_in.entity_id == 1 &&
+            goal_in.entry_point == 1 && state.scenario_value(138) == 1 && state.scenario_value(142) == 0;
         const baked::Object* exit = nullptr;
-        if (arvis_return) {
+        if (arvis_departure) {
+            // The front door lands on the Upper street that leads out of
+            // Narshe. The rear Ground door routes back into the house.
+            const auto& objects = baked::grids(*here).objects;
+            const auto found = std::find_if(objects.begin(), objects.end(), [&](const auto& object) {
+                return object.type == baked::ObjType::GotoMap && object.entity_id() == 3 &&
+                    object.a == 3 && object.b == 12 && state.active(*here, object);
+            });
+            if (found != objects.end()) exit = &*found;
+        } else if (arvis_return) {
             // The cave's east exit puts the party on the bridge. The
             // bridge changes layer before the ground-side door to Arvis.
             const bool mines = here == baked::submap_by_map_id(317);
