@@ -134,12 +134,18 @@ namespace speech {void request_load(){}}
 namespace sound {void initialize(){}}
 namespace log_ {void write(const char*,...) {}}
 
+// This fixture has no visible enemy condition catalog. native_cues_check
+// exercises the real confirmed-application owner with the game-specific entries.
+namespace data { const json::Value& game_json(const char*) { static const json::Value empty; return empty; } }
+namespace ffpr::battle::enemy_status { void announce_confirmed_application(void*, void*, void*) { std::abort(); } }
+
 namespace events{void on(Kind kind,Handler handler){fixture::event_handlers[kind].push_back(std::move(handler));}}
 namespace dedup{bool text(const char*,std::wstring_view,Scope){return true;}void reset(const char*){}}
 
 namespace ffpr::battle::rendered {void damage(void*,bool,std::function<void(int)>f){if(fixture::defer_digits){const int digits=fixture::drawn;fixture::digit_callbacks.push_back([f=std::move(f),digits]{f(digits);});}else f(fixture::drawn);}void hit_count(void*){}}
 namespace ffpr::battle {
 ref::Class kBattleEnemyData{"Last.Battle","BattleEnemyData"};
+bool battle_presentation_ready() { return true; }
 void observe_ff5_old_appearance(void*){}
 void retire_ff5_old_appearance(void*){}
 void reset_ff5_old_appearance(){}
