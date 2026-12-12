@@ -689,6 +689,40 @@ int main(){
     auto second_raft=std::move(fixture::route);
     if(second_raft)second_raft(raft_leg);
     expect(fixture::walking&&fixture::walk_entity==1,"ready arrival automatically walks to the second raft");
+
+    auto next_raft_leg=raft_leg;
+    next_raft_leg.step_count=2;
+    next_raft_leg.walk_phases.front().cells={{1,14,13},{1,14,14},{1,14,15}};
+    for (const bool autowalk_enabled : {false, true}) {
+        stop(false);
+        fixture::map=345;
+        fixture::walk_enabled=autowalk_enabled;
+        fixture::ready=false;
+        fixture::choice=true;
+        actions::run("GameModule.PuzzleGuide");
+        expect(!fixture::walking&&fixture::speech.back()==L"Choose the first option.",
+            "starting the guide at the first raft leaves the native choice to the player");
+        const auto routes_before_landing=fixture::requests;
+        fixture::choice=false;
+        events::fire(events::Kind::MapChanging);
+        fixture::map=346;
+        fixture::owner_cell={1,14,13};
+        events::fire(events::Kind::MapChanged);
+        expect(fixture::step&&fixture::step()&&fixture::requests==routes_before_landing,
+            "starting at a choice does not plan until the next field is ready");
+        fixture::ready=true;
+        if(fixture::step)fixture::step();
+        fixture::flush();
+        if(fixture::route) {
+            auto route=std::move(fixture::route);
+            route(next_raft_leg);
+        }
+        expect(autowalk_enabled
+            ? fixture::requests==routes_before_landing+1&&fixture::walking&&fixture::walk_entity==1&&
+                fixture::walk_cells==next_raft_leg.walk_phases.front().cells
+            : fixture::requests==routes_before_landing&&!fixture::walking,
+            "a guide first opened in a native choice follows the next field leg only with Autowalk enabled");
+    }
     stop(false);fixture::walk_enabled=false;
     expect(fixture::wrong_owner==0,"worker owns no native API, pointer, speech or map-name operation");
     std::printf("FF6 story runtime: %d failures\n",failures);return failures?1:0;

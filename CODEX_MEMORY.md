@@ -11,10 +11,12 @@ the mod. FFV finale narration and Neo Exdeath sprite descriptions remain queued.
 Autowalk for every puzzle guide that gives directions when Autowalk is
 enabled. Verify every directional step through the normal binding.
 [Acceptance criteria](docs/re/STORYLINE_AUDIT_20261203.md#first-in-the-work-queue--autowalk-for-every-directional-puzzle-guide).
-The December 10 payload passed offline and the puzzle guidance fixes
-are installed in FFV and FFVI. The offline Storyline replay verified
-[FFII through the ending](docs/re/STORYLINE_AUDIT_20261203.md#final-fantasy-ii-palamecia-and-the-ending)
-and continues with FFIII.
+The December 11 follow-up is installed in FFVI. A guide first opened
+during a native choice now walks the next field leg when Autowalk is on.
+[Choice-entry evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-11-ffvi-guide-first-opened-during-a-choice).
+The [resumed queue](docs/re/STORYLINE_AUDIT_20261203.md#queue-resumed-after-v12)
+continues with the remaining guide and Storyline cases before the full
+FFVI navigation audit.
 
 **December 11 enemy status and Rift Dungeon.** Confirmed native applications
 announce Stop, Sleep and other visually verified enemy statuses across the

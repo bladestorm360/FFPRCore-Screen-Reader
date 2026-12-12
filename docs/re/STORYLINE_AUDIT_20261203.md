@@ -1,5 +1,28 @@
 # Storyline route audit across the six Pixel Remasters
 
+## Queue resumed after V1.2
+
+The owner asked to complete the existing queue, then start the full FFVI
+navigation audit. The first active item is directional puzzle Autowalk.
+The release tag `v1.2` is the resume baseline. Its aggregate Storyline
+replay passed in all six titles. FFI through FFV have also been completed
+in gameplay. The remaining FFI–IV audit is limited to Storyline.
+
+| Work | Resume point or completion evidence |
+| --- | --- |
+| Directional puzzle Autowalk | The 23 baseline checks pass. The native-choice entry fix is installed in FFVI. Continue the remaining directional and continuation cases below. |
+| Six-game Storyline | Continue from the [FFIV Magnetic Cavern checkpoint](#december-10-owner-checkpoint), then verify FFVI. Include route-loop recovery and ordinary exit and event wording in the cases they affect. |
+| Branching Storyline | Follow the [recorded FFV and FFVI plan](#queued-december-10-branching-storyline). Verify that a selected branch retains its identity through each required interaction and travel step. |
+| Reported navigation and menu issues | Review the [route handoffs](#queued-submarine-autowalk-handoffs), [vehicle landings](#queued-destination-aware-surfacing-and-landing), [FFV object reports](OBJECT_IDENTITIES.md#queued-december-8-ffv-quelb-well-label), [Catch results](BATTLE_FEEDBACK_20261023.md#queued-december-8-ffv-catch-outcomes) and [shield chooser](MENU_DETAILS.md#queued-december-11-ffv-shield-chooser-speech-during-opening). Credit already verified fixes where the code and route match the report. |
+| Visual descriptions | After the six-game Storyline pass, continue the [queued scene work](VISUAL_DESCRIPTIONS_20261119.md) and [all-six speaker review](VISUAL_DESCRIPTIONS_20261119.md#queued-speaker-sprite-coverage). Use the actual start of each animation. |
+| Full FFVI navigation audit | Begin after the existing queue clears. Exercise all supported destinations, cross-map approaches, vehicle states, progression gates and the corresponding input handoffs. |
+
+Each checkpoint records the reproduced case, production-entry verification
+and local installation where applicable. The first pass uses existing
+guide and pathfinder checks to identify coverage gaps before expanding the
+fixtures. Coverage and effort for the full FFVI audit follow the route
+inventory for that audit.
+
 ## First in the work queue — Autowalk for every directional puzzle guide
 
 December 7 owner priority. Across all six Pixel Remasters, every puzzle
@@ -42,6 +65,32 @@ process exit. The offline Storyline audit resumed at Palamecia.
 The later bridge report passes both the real restoration route and the
 Storyline guide's Autowalk handoff offline on the same verified payload.
 [Bridge replay](FF5_EXDEATH_20261105.md#december-10-storyline-autowalk-at-the-bridge).
+
+### December 11 FFVI guide first opened during a choice
+
+The resume baseline passes 23 guide, route and native input checks. The
+Lethe route replay reaches the first raft on map 345 and gives a two-step
+walk to the second raft from the native landing at Ground (14,13) on
+map 346. The previous controller test first enabled the guide before
+walking to the initial raft. Starting it directly at that raft's native
+choice lost the walking intent and skipped the next route request. The
+added controller regression reproduces the failure with Autowalk enabled.
+
+Lethe, Serpent Trench and Imperial Palace now keep walking intent when
+the player requests the guide during a native choice and Autowalk is on.
+They still speak the choice and leave the game's input in the player's
+hands. Field readiness owns the next route request. The regression also
+checks the Autowalk-off case and the exact published Lethe movement.
+
+The focused build passed all seven checks, including keyboard bindings,
+native Autowalk, the Lethe routes and both of the other choice controllers.
+Smoke verified all 47 proxy exports. Defender scanned the 22 exact payload
+files with zero detections and unchanged hashes. The FFVI installation
+matched all 22 files and preserved 27 protected file states. The installed
+DLL SHA-256 is
+`0f64327a86b2fbae56f76b60764f3cb8b568f0d63d9df7e38b17596dabe7cd47`.
+Evidence is under `build_check/queue_20261211`. Gameplay timing remains
+separate from the offline controller and route replays.
 
 ## Storyline audit scope and progress
 
