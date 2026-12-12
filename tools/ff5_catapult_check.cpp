@@ -4,10 +4,11 @@
 #define FFPR_ROUTE_FIXTURE_ONLY
 #include "route_worker_check.cpp"
 #include "../src/games/ff5/catapult_model.h"
+#include "guide_walk_fixture.h"
 #include <sstream>
 namespace catapult_check {
 using namespace field;using namespace baked_nav;
-json::Value programs,puzzles;int failures=0,episodes=0,operations=0,poses=0,book_routes=0;
+json::Value programs,puzzles;int failures=0,episodes=0,operations=0,poses=0,book_routes=0,walked=0;
 struct State {map_state::Flags flags;map_state::Selection actors;Cell at{1,18,22};};
 const wchar_t* scripts[]={L"sc_e_0224_1",L"sc_e_0224_2",L"sc_e_0224_3",L"sc_e_0224_4",L"sc_e_0224_5"};
 void check(bool pass,const char* why){if(!pass&&++failures<25)std::printf("FAIL Catapult %s\n",why);}
@@ -56,7 +57,8 @@ bool episode(State n){++episodes;std::set<std::wstring> visited;
    std::printf("Catapult stopped at L%d %d,%d receipts",n.at.layer,n.at.x,n.at.y);for(int b:ff5::catapult::flags)std::printf(" %d",n.flags.scenario[b].value_or(-1));
    std::printf(" targets");for(const auto& t:advice.targets)std::printf(" %d",t.goal.entity_id);std::printf(" reason %ls\n",result.path.reason.c_str());return false;}
   const auto& goal=advice.targets[size_t(result.path.guidance_index)].goal;size_t i=0;while(i<5&&ff5::catapult::controls(293)[i].id!=goal.entity_id)++i;
-  const auto& phase=result.path.walk_phases.back();if(phase.cells.empty())return false;n.at=phase.cells.back();
+  if(!follow_guide_walk(result.path,n.at,walked))return false;
+  const auto& phase=result.path.walk_phases.back();
   if(goal.entity_id==17){check(!goal.examine&&n.at==Cell{1,18,12},"entry transit stops at the exact native rest contact");check(effect(n,L"sc_e_0432",2,false),"native No response returns control without invented progress");++operations;continue;}
   if(i==5){check(false,"native control identity");return false;}
   const int face=phase.arrival_direction;check(i!=3||face==0||face==2,"book approached from a native working direction");
@@ -109,5 +111,5 @@ int main(){std::setvbuf(stdout,nullptr,_IONBF,0);using namespace catapult_check;
  const auto read=[](const char* path){std::ifstream f(path,std::ios::binary);return std::string(std::istreambuf_iterator<char>(f),{});};const auto bytes=read("data/ff5/maps.bin");
  if(!baked::load(bytes.data(),bytes.size())||!json::parse(read("data/ff5/mapstate.json"),fixture::records)||!json::parse(read("data/ff5/puzzles.json"),puzzles)||!json::parse(read("../tools/ff5_catapult_20261101/puzzle_programs.json"),programs))return 2;
  fixture::game_id=game::Id::FF5;g_loaded=g_prepared=true;std::thread worker([]{verify();});worker.join();
- std::printf("Catapult: %d native-prefix/re-entry episodes/%d actual operations/%d relocated-book profiles/%d ordinary book routes and browse checks; failures%d worker-native%d\n",episodes,operations,poses,book_routes,failures,fixture::wrong_owner.load());return failures||fixture::wrong_owner?1:0;
+ std::printf("Catapult: %d native-prefix/re-entry episodes/%d actual operations/%d relocated-book profiles/%d ordinary book routes and browse checks/%d walked tiles; failures%d worker-native%d\n",episodes,operations,poses,book_routes,walked,failures,fixture::wrong_owner.load());return failures||fixture::wrong_owner?1:0;
 }

@@ -4,9 +4,10 @@
 #include "floating_continent_route_check.cpp"
 #undef main
 #include "../src/games/ff5/mechanics_model.cpp"
+#include "guide_walk_fixture.h"
 namespace gogo_fixture {
 using namespace floating_fixture;
-int cases=0,errors=0,legs=0;
+int cases=0,errors=0,legs=0,walked=0;
 void check(bool ok,const char* why){++cases;if(!ok){++errors;std::printf("FAIL %s\n",why);}}
 ff5::library::Plan advice(const map_state::Flags& f,Cell at,field::puzzle_policy::Policy policy={}){ff5::mechanics::Snapshot s;s.map=f.current_map_id;s.flags=f;s.player=at;s.locale=L"en";s.policy=policy;return ff5::mechanics::plan(s,fixture::guide_recipes);}
 bool journey(map_state::Flags& f,Cell& at,int map,int entity){
@@ -15,7 +16,8 @@ bool journey(map_state::Flags& f,Cell& at,int map,int entity){
   if(!p.path.success){std::printf("Gogo map%d from%d,%d,%d target%d/%d success%d reason%s error%s %s\n",s.map_id,at.layer,at.x,at.y,map,entity,p.path.success,text::to_utf8(p.path.reason).c_str(),text::to_utf8(p.path.error).c_str(),text::to_utf8(p.path.full_description).c_str());
    SnapshotScope view(s);const auto* room=baked::submap_by_map_id(map);const auto goals=goals_for(*room,s.goal.cell,s.kind);std::printf("Exact goal count%zu at%d,%d,%d kind%d\n",goals.cells.size(),s.goal.cell.layer,s.goal.cell.x,s.goal.cell.y,int(s.kind));for(const auto c:goals.cells)std::printf("Goal %d,%d,%d\n",c.layer,c.x,c.y);
    return false;}
-  if(!p.path.next_map_id){for(const auto& phase:p.path.walk_phases)if(!phase.cells.empty())at=phase.cells.back();return f.current_map_id==map;}
+  if(!follow_guide_walk(p.path,at,walked))return false;
+  if(!p.path.next_map_id)return f.current_map_id==map;
   if(!p.pending.incoming_transition&&!p.pending.incoming_trap)return false;const auto crossing=p.pending.incoming_transition?p.pending.incoming_transition:p.pending.incoming_trap;
   // required_trap describes the whole planned journey,including later
   // floors. Validate this leg only when its actual incoming receipt is a trap.
@@ -34,5 +36,5 @@ int main(){using namespace gogo_fixture;std::setvbuf(stdout,nullptr,_IONBF,0);co
  f.scenario[166].reset();check(advice(f,{0,10,9}).unknown,"unknown native job receipt cannot finish or expose an exit");f.scenario[166]=0;f.scenario[347].reset();check(advice(f,{0,10,9}).unknown,"unknown air receipt cannot skip the real reset control");
  f.scenario[166]=1;const auto leave=advice(f,{0,10,9});check(!leave.finished&&leave.finish_map==622&&leave.puzzle_types==2&&leave.targets.front().goal.map_id==485,"real Mime receipt retains the full Other-owned return instead of finishing in the tower");
  f.current_map_id=622;f.scenario[347]=0;check(!advice(f,{1,9,10}).supported,"safe outside-room air reset cannot restart a completed battle puzzle");
- check(fixture::wrong_owner==0,"all route and rule work uses owned data");std::printf("Gogo:%d assertions/%d route legs/%d failures\n",cases,legs,errors);return errors||fixture::wrong_owner?1:0;
+ check(fixture::wrong_owner==0,"all route and rule work uses owned data");std::printf("Gogo:%d assertions/%d route legs/%d walked tiles/%d failures\n",cases,legs,walked,errors);return errors||fixture::wrong_owner?1:0;
 }

@@ -602,6 +602,13 @@ readout only controls spoken route continuation. FFIV's Troia contact
 underfoot uses a separately routed adjacent tile before routing back onto
 the switch.
 
+When an active guide repeats an instruction during a native menu, Shift+G
+keeps the current Autowalk preference for the next field leg. The native
+menu owns the choice, spell or item use. The guide requests movement when
+the game returns field control and the applicable receipt is available.
+Disabling Autowalk clears the pending walk.
+[Menu handoff replays and installation](STORYLINE_AUDIT_20261203.md#december-12-directional-guides-and-native-menu-handoffs).
+
 FFV continues to use Karnak's existing deadline and the Castle Exdeath
 passage's exact single-input release. Jachol and the Pyramid use the
 settled phase observation. FFVI uses its established roof, Sealed Gate

@@ -129,6 +129,15 @@ saves, and 27 for FFVI. The installed DLL SHA-256 is
 Evidence is under `build_check/shift-g-physical-20261212`. The remaining
 FFV and FFVI guide routes still need physical follower verification.
 
+The next FFV replay group passes the Shifting Sands, Gohn, the Istory
+flower quest and Sunken Tower of Walse. It also passes Surgate's book
+placement and wrong-shelf recovery, Ghido's stone puzzle, and the Catapult
+clue puzzle. The pathfinder produced 1,567 legs for the two desert
+layouts and 575 for air, the battle approach, and the exit at Walse.
+Surgate verifies 148 native progress and re-entry states and 55 map
+transfers. All eleven route and controller checks passed. The separate
+FFV timed and cross-floor group and FFVI follower replays continue.
+
 ## Storyline audit scope and progress
 
 The remaining FFV routes were audited first at the owner's request. The

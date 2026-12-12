@@ -3,10 +3,11 @@
 #define FFPR_ROUTE_FIXTURE_ONLY
 #include "route_worker_check.cpp"
 #include "../src/games/ff5/stone_model.h"
+#include "guide_walk_fixture.h"
 #include <sstream>
 namespace stone_check {
 using namespace field;using namespace baked_nav;
-json::Value programs,puzzles;int failures=0,episodes=0,operations=0,hops=0,resets=0;
+json::Value programs,puzzles;int failures=0,episodes=0,operations=0,hops=0,resets=0,walked=0;
 struct State {map_state::Flags flags;map_state::Selection actors;int map=371;Cell at{0,9,13};};
 std::array<int,2> return_counts{};
 void check(bool pass,const char* why){if(!pass&&++failures<30)std::printf("FAIL Ghido %s\n",why);}
@@ -45,11 +46,12 @@ bool advance(State& n,const ff5::library::Plan& advice,const Planned& route){
    for(const auto& o:baked::grids(*sm).objects)if((o.type==baked::ObjType::GotoMap||(o.type==baked::ObjType::Warp&&(o.d&255)==1))&&active(n,o)&&o.layer==at.layer&&o.contains(at.x,at.y)){exit=&o;break;}
    if(exit)break;
   }if(exit)break;}
+ if(!follow_guide_walk(route.path,n.at,walked))return false;
  if(exit){const int old=n.map,id=exit->entity_id(),destination=exit->a,point=exit->b;
-  if(destination<370||destination>373||!enter(n,destination,point))return false;++hops;
+  if(n.at.layer!=exit->layer||!exit->contains(n.at.x,n.at.y)||destination<370||destination>373||!enter(n,destination,point))return false;++hops;
   if(old==370&&(id==29||id==30)){if(!effect(n,id==29?L"sc_e_0252_9":L"sc_e_0252_7"))return false;++resets;++return_counts[id==29?1:0];}return true;
  }
- n.at=route.path.walk_phases.back().cells.back();const auto& goal=advice.targets[size_t(route.path.guidance_index)].goal;
+ const auto& goal=advice.targets[size_t(route.path.guidance_index)].goal;
  if(goal.map_id!=n.map)return false;if(goal.entity_id<0)return true;
  const auto* name=n.map==371?chest_script(goal.entity_id):n.map==370&&goal.entity_id==15?L"sc_e_0254":n.map==372&&goal.entity_id==15?L"sc_e_0255":nullptr;
  if(!name)return false;++operations;return effect(n,name);
@@ -88,4 +90,4 @@ void verify(){
 int main(){std::setvbuf(stdout,nullptr,_IONBF,0);using namespace stone_check;const auto read=[](const char* p){std::ifstream f(p,std::ios::binary);return std::string(std::istreambuf_iterator<char>(f),{});};const auto bytes=read("data/ff5/maps.bin");
  if(!baked::load(bytes.data(),bytes.size())||!json::parse(read("data/ff5/mapstate.json"),fixture::records)||!json::parse(read("data/ff5/puzzles.json"),puzzles)||!json::parse(read("../tools/ff5_stone_20261102/comparison_programs.json"),programs))return 2;
  fixture::game_id=game::Id::FF5;g_loaded=g_prepared=true;std::thread worker([]{verify();});worker.join();
- std::printf("Ghido: %d complete/resumed episodes/%d manual operations/%d native hops/%d return resets; failures%d worker-native%d\n",episodes,operations,hops,resets,failures,fixture::wrong_owner.load());return failures||fixture::wrong_owner?1:0;}
+ std::printf("Ghido: %d complete/resumed episodes/%d manual operations/%d native hops/%d return resets/%d walked tiles; failures%d worker-native%d\n",episodes,operations,hops,resets,walked,failures,fixture::wrong_owner.load());return failures||fixture::wrong_owner?1:0;}

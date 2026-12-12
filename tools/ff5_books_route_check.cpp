@@ -3,10 +3,11 @@
 #define FFPR_ROUTE_FIXTURE_ONLY
 #include "route_worker_check.cpp"
 #include "../src/games/ff5/book_model.h"
+#include "guide_walk_fixture.h"
 #include <sstream>
 namespace books_check {
 using namespace field;using namespace baked_nav;
-json::Value programs,puzzles;int failures=0,episodes=0,operations=0,hops=0,resets=0,shelf_contacts=0,wrong_choices=0;
+json::Value programs,puzzles;int failures=0,episodes=0,operations=0,hops=0,resets=0,shelf_contacts=0,wrong_choices=0,walked=0;
 const wchar_t* pickups[]={L"sc_e_0241",L"sc_e_0383",L"sc_e_0385"};
 const wchar_t* shelves[]={L"sc_e_0382",L"sc_e_0384",L"sc_e_0386"};
 struct State {map_state::Flags flags;map_state::Selection actors;int map=160;Cell at{1,12,17};};
@@ -39,8 +40,9 @@ bool advance(State& n,const ff5::library::Plan& advice,const Planned& route,bool
  if(!route.path.success||route.path.npc_approach||route.path.guidance_index<0||route.path.walk_phases.empty())return false;
  const auto* sm=baked::submap_by_map_id(n.map);const baked::Object* exit=nullptr;
  for(const auto& phase:route.path.walk_phases){for(Cell at:phase.cells){if(at==n.at)continue;for(const auto& o:baked::grids(*sm).objects)if(o.type==baked::ObjType::GotoMap&&active(n,o)&&o.layer==at.layer&&o.contains(at.x,at.y)){exit=&o;break;}if(exit)break;}if(exit)break;}
- if(exit){const int old=n.map;if(!enter(n,exit->a,exit->b))return false;++hops;if(old==159&&n.map==160)++resets;return true;}
- const auto& goal=advice.targets[size_t(route.path.guidance_index)].goal;n.at=route.path.walk_phases.back().cells.back();if(goal.map_id!=n.map)return false;if(goal.entity_id<0)return true;
+ if(!follow_guide_walk(route.path,n.at,walked))return false;
+ if(exit){const int old=n.map;if(n.at.layer!=exit->layer||!exit->contains(n.at.x,n.at.y)||!enter(n,exit->a,exit->b))return false;++hops;if(old==159&&n.map==160)++resets;return true;}
+ const auto& goal=advice.targets[size_t(route.path.guidance_index)].goal;if(goal.map_id!=n.map)return false;if(goal.entity_id<0)return true;
  const auto* name=script(goal.entity_id);if(!name)return false;const int face=route.path.walk_phases.back().arrival_direction;
  if(goal.entity_id!=20&&(goal.entity_id<17||goal.entity_id>19)){check(face==0,"native shelf accepts only north-facing interaction");++shelf_contacts;}
  ++operations;if(!effect(n,name,yes))return false;if(goal.entity_id==20)n.at={1,22,15};return true;
@@ -78,4 +80,4 @@ void verify(){
 int main(){std::setvbuf(stdout,nullptr,_IONBF,0);using namespace books_check;const auto read=[](const char* p){std::ifstream f(p,std::ios::binary);return std::string(std::istreambuf_iterator<char>(f),{});};const auto bytes=read("data/ff5/maps.bin");
  if(!baked::load(bytes.data(),bytes.size())||!json::parse(read("data/ff5/mapstate.json"),fixture::records)||!json::parse(read("data/ff5/puzzles.json"),puzzles)||!json::parse(read("../tools/ff5_surgate_20261102/comparison_programs.json"),programs))return 2;
  fixture::game_id=game::Id::FF5;g_loaded=g_prepared=true;std::thread worker([]{verify();});worker.join();
- std::printf("Surgate: %d complete/resumed episodes/%d manual operations/%d shelf contacts/%d wrong choices/%d native hops/%d resets; failures%d worker-native%d\n",episodes,operations,shelf_contacts,wrong_choices,hops,resets,failures,fixture::wrong_owner.load());return failures||fixture::wrong_owner?1:0;}
+ std::printf("Surgate: %d complete/resumed episodes/%d manual operations/%d shelf contacts/%d wrong choices/%d native hops/%d resets/%d walked tiles; failures%d worker-native%d\n",episodes,operations,shelf_contacts,wrong_choices,hops,resets,walked,failures,fixture::wrong_owner.load());return failures||fixture::wrong_owner?1:0;}

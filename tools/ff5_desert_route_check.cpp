@@ -4,9 +4,10 @@
 #undef main
 #include "../src/games/ff5/mechanics_model.cpp"
 #include "../src/core/field/puzzle_entry_notice.h"
+#include "guide_walk_fixture.h"
 namespace desert_routes {
 using namespace desert_policy;
-int assertions=0,errors=0,legs=0;
+int assertions=0,errors=0,legs=0,walked=0;
 void check(bool v,const char* why){++assertions;if(!v){++errors;if(errors<12)std::printf("FAIL %s\n",why);}}
 ff5::library::Plan advice(map_state::Flags f,Cell at,field::puzzle_policy::Policy policy={}){ff5::mechanics::Snapshot s;s.flags=f;s.map=286;s.player=at;s.locale=L"en";s.policy=policy;return ff5::mechanics::plan(s,fixture::guide_recipes);}
 Planned route(map_state::Flags f,Cell at,const field::baked_nav::GuideTarget& target){RouteSnapshot s(map_state::Resolver(f,fixture::records));s.map_id=286;s.submap=room;s.layer=at.layer;s.position=world_of_cell(*room,at);s.vehicle={true,1,baked::transport(1)->type,{}};s.vehicle_shortcuts=false;s.locale=L"en";s.candidates={target};
@@ -19,7 +20,8 @@ bool verify(int later,const std::string& row){
   const auto& t=p.targets.front();check(index(t.goal.cell)==next[at]&&t.goal.avoid_other_events&&!t.goal.allow_scripted_crossings,"guide selects the independent first automatic entry");
   const auto r=route(flags(later),cell(at),t);check(r.path.success&&!r.path.required_trap&&!r.path.npc_approach,"actual strict route reaches every authored current entry");
   if(!r.path.success){std::printf("No route layout%d at%d,%d ->%d,%d: %ls / %ls\n",later,at%64,at/64,t.goal.cell.x,t.goal.cell.y,r.path.error.c_str(),r.path.reason.c_str());return false;}
-  check(!r.path.walk_phases.empty()&&r.path.walk_phases.back().cells.back()==t.goal.cell,"strict leg stops exactly at its real entry");
+  auto pose=cell(at);
+  check(follow_guide_walk(r.path,pose,walked)&&pose==t.goal.cell,"the walker stops exactly at the real current entry");
   for(const auto& phase:r.path.walk_phases)for(size_t i=0;i+1<phase.cells.size();++i){const int c=index(phase.cells[i]);check(c>=0&&!directions[c]&&scripted[c]<0,"no unrelated automatic current can precede the guide goal");}
   if(next[at]!=58*64+49){int end=next[at];std::set<int> seen;while(directions[end]||scripted[end]>=0){if(!seen.insert(end).second)return false;if(scripted[end]>=0)end=scripted[end];else{const int d=direction(directions[end]);constexpr int delta[]{-64,1,64,-1};end+=delta[d];}}check(desert_policy::distance[end]<desert_policy::distance[at],"every guided native carry strictly advances toward the south exit");}
  }
@@ -40,7 +42,7 @@ bool verify(int later,const std::string& row){
  auto missing=flags(0);missing.scenario[63].reset();check(advice(missing,north).unknown,"unknown current layout cancels advice");check(advice(flags(0),north,{false,true}).targets.empty(),"completed encounter never leaks Navigation with it disabled");
  const auto notice=[&](map_state::Flags state,puzzle_policy::Policy policy){return puzzle_guide::entry_guide_available(fixture::guide_recipes,286,true,[&](int bit){return state.scenario[bit];},policy);};
  check(notice(flags(0),{true,false})&&!notice(flags(0),{false,true}),"entry notice respects completed encounter and independent navigation toggle");f.scenario[58]=1;check(notice(f,{false,true})&&!notice(f,{false,false}),"eligible encounter keeps Minimal entry notice and both-off remains silent");
- std::printf("Desert production:%d assertions/%d physical route legs/%d failures\n",assertions,legs,errors);return !errors;
+ std::printf("Desert production:%d assertions/%d physical route legs/%d walked tiles/%d failures\n",assertions,legs,walked,errors);return !errors;
 }
 }
 int main(){using namespace desert_routes;std::setvbuf(stdout,nullptr,_IONBF,0);const auto read=[](const char* p){std::ifstream f(p,std::ios::binary);return std::string(std::istreambuf_iterator<char>(f),{});};const auto bytes=read("data/ff5/maps.bin");if(!baked::load(bytes.data(),bytes.size())||!json::parse(read("data/ff5/mapstate.json"),fixture::records)||!json::parse(read("data/ff5/puzzles.json"),fixture::guide_recipes)||!json::parse(read("docs/re/ff5_desert_native_20261105.json"),proof))return 2;fixture::game_id=game::Id::FF5;g_loaded=g_prepared=true;room=baked::submap_by_map_id(286);consumer=verify;int result=2;std::thread worker([&]{result=compile();});worker.join();std::printf("Desert complete production:%d assertions/%d physical route legs/%d failures\n",assertions,legs,errors);return result;}
