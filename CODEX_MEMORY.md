@@ -7,21 +7,19 @@ maintainers revisit game internals. The player completed FFI through FFV with
 the mod. FFV finale narration and Neo Exdeath sprite descriptions remain queued.
 [Release record](docs/release.md#v12-december-11).
 
-**First in the work queue.** Across all six games, Shift+G must start
-Autowalk for every puzzle guide that gives directions when Autowalk is
-enabled. Verify every directional step through the normal binding.
+**Directional puzzle Autowalk.** Across all six games, Shift+G must start
+Autowalk for verified guide directions when Autowalk is enabled.
 [Acceptance criteria](docs/re/STORYLINE_AUDIT_20261203.md#first-in-the-work-queue--autowalk-for-every-directional-puzzle-guide).
 The December 11 follow-up is installed in FFVI. A guide first opened
 during a native choice now walks the next field leg when Autowalk is on.
 [Choice-entry evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-11-ffvi-guide-first-opened-during-a-choice).
 The December 12 update keeps the walking request through an already active
-guide's native keyword, Magic or item menu. FFI–V guide replays passed,
-including the FFV timed guides. The shared update is installed in FFV and
-FFVI. The remaining FFVI guide replays continue.
+guide's native keyword, Magic or item menu. The all-six guide replays
+passed offline. The shared update is installed in FFV and FFVI.
 [Movement and menu evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-12-directional-guides-and-native-menu-handoffs).
 The [resumed queue](docs/re/STORYLINE_AUDIT_20261203.md#queue-resumed-after-v12)
-continues with the remaining guide, branching Storyline, reported fixes,
-and description cases before the full FFVI navigation audit.
+continues with branching Storyline, reported fixes, and description cases
+before the full FFVI navigation audit.
 
 **December 11 FFIV Storyline.** The complete production replay passes
 93 checks and 369 route legs from the opening through the ending. The

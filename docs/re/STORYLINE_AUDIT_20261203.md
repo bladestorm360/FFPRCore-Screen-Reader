@@ -3,14 +3,14 @@
 ## Queue resumed after V1.2
 
 The owner asked to complete the existing queue, then start the full FFVI
-navigation audit. The first active item is directional puzzle Autowalk.
+navigation audit. The active item is branching Storyline.
 The release tag `v1.2` is the resume baseline. Its aggregate Storyline
 replay passed in all six titles. FFI through FFV have also been completed
 in gameplay. The remaining FFI–IV audit is limited to Storyline.
 
 | Work | Resume point or completion evidence |
 | --- | --- |
-| Directional puzzle Autowalk | FFI–V physical route replays pass. The native menu handoff fixes are installed in FFV and FFVI. Continue the remaining FFVI guide replays below. |
+| Directional puzzle Autowalk | The shipped guide catalog passed the all-six offline verification. The native menu handoff fixes are installed in FFV and FFVI. [Movement and menu evidence](#december-12-directional-guides-and-native-menu-handoffs). |
 | Six-game Storyline | The campaign route passes offline in all six titles within their assigned scope. The [FFVI finale](#december-12-ffvi-darills-tomb-through-kefkas-tower) closes the main campaign replay. Keep shared route-loop recovery and ordinary exit and event wording in the queued corrections below. |
 | Branching Storyline | Follow the [recorded FFV and FFVI plan](#queued-december-10-branching-storyline). Verify that a selected branch retains its identity through each required interaction and travel step. |
 | Reported navigation and menu issues | Review the [route handoffs](#queued-submarine-autowalk-handoffs), [vehicle landings](#queued-destination-aware-surfacing-and-landing), [FFV object reports](OBJECT_IDENTITIES.md#queued-december-8-ffv-quelb-well-label), [Catch results](BATTLE_FEEDBACK_20261023.md#queued-december-8-ffv-catch-outcomes) and [shield chooser](MENU_DETAILS.md#queued-december-11-ffv-shield-chooser-speech-during-opening). Credit already verified fixes where the code and route match the report. |
@@ -157,6 +157,19 @@ Library tests verify 441 native-shaped layout states and 1,008 walked
 tiles. The separate native-owner tests pass the deadline, cancellation,
 interaction and map-return cases. These FFV tests complete the directional
 guide verification for the shipped catalog.
+
+The closing FFVI group passes all 22 checks. It covers the remaining
+guide routes and operation receipts, including both Narshe defenses, both
+Opera episodes, the Phantom and Dream Trains, the Zone Eater crossings,
+Maranda and Mt. Zozo, the clock reward, Ancient Castle, Ebot's Rock,
+South Figaro, Solitary Island, the Imperial Palace, Mobliz, Serpent Trench,
+Vector, the Yeti Cave, Tzen and Mount Kolts. The model check confirms
+709 physical identities. The native input and owner checks confirm the
+normal Shift+G request, ready-state handoffs and authored timing windows.
+The route replays and follower tests confirm the matching map contacts and
+movement against the shipped data. Runtime audiovisual timing remains a
+gameplay measurement. Directional guide verification is closed offline
+with the FFV and FFVI update installed.
 
 ## Storyline audit scope and progress
 
