@@ -20,6 +20,7 @@ struct Arrival {
     std::optional<Cell> black_chocobo;
     bool hovercraft_carried = false;
     std::optional<Cell> falcon;
+    std::optional<exdeath_routes::ParkedVehicle> whale;
 };
 
 map_state::Flags scene_state(const Ff4Receipts& receipts, int map)
@@ -35,6 +36,8 @@ map_state::Flags scene_state(const Ff4Receipts& receipts, int map)
     flags.scenario[107] = receipts[33]; // The Enterprise boarding continuation also records this receipt.
     flags.scenario[256 + 27] = receipts[38]; // The Earth Crystal audience also sets ScenarioFlag2/27.
     flags.scenario[3 * 256 + 161] = receipts[39] == 1 && receipts[43] != 1 ? 1 : 0;
+    flags.scenario[3 * 256 + 179] = receipts[69];
+    flags.scenario[3 * 256 + 180] = receipts[66] == 1 && receipts[68] == 0 ? 1 : 0;
     flags.current_map_id = map;
     const auto* room = baked::submap_by_map_id(map);
     const auto* record = room ? fixture::records.get(baked::name_of(*room)) : nullptr;
@@ -160,6 +163,34 @@ std::optional<Arrival> magnetic_cavern_handoff(const baked_nav::Planned& leg, Ar
     return origin;
 }
 
+std::optional<Arrival> whale_cabin_handoff(const baked_nav::Planned& leg, Arrival origin,
+                                          const map_state::Flags& flags)
+{
+    if (!origin.whale || leg.path.next_map_id || leg.path.walk_phases.empty() || origin.whale->map != origin.map)
+        return {};
+    const int cabin_map = origin.map == 1 && leg.goal.map_id == 357 && leg.goal.entity_id == 1 ? 357 :
+        origin.map == 3 && leg.goal.map_id == 161 && leg.goal.entity_id == 14 ? 161 : 0;
+    if (!cabin_map) return {};
+    const auto& phase = leg.path.walk_phases.back();
+    if (!phase.manual_after || phase.cells.empty()) return {};
+    const auto at = phase.cells.back();
+    const bool board = origin.vehicle == 1 && phase.action_after.find(L"board the ") != std::wstring::npos &&
+        std::abs(at.x - origin.whale->cell.x) + std::abs(at.y - origin.whale->cell.y) <= 1;
+    const bool land = origin.vehicle == origin.whale->id && phase.movement_transportation_id == origin.whale->id &&
+        phase.action_after == L"land";
+    if (!board && !land) return {};
+    const auto* cabin = baked::submap_by_map_id(cabin_map);
+    map_state::Resolver resolver(flags, fixture::records);
+    const auto* entered = cabin ? baked_nav::point_in(*cabin, 1, resolver) : nullptr;
+    if (!entered) return {};
+    origin.map = cabin_map;
+    origin.cell = {entered->layer, entered->tx, entered->ty};
+    origin.vehicle = 1;
+    std::printf("  native Lunar Whale cabin arrival %d/L%d,%d,%d\n", origin.map,
+                origin.cell.layer, origin.cell.x, origin.cell.y);
+    return origin;
+}
+
 std::optional<Arrival> replay(Ff4Receipts& receipts, Arrival origin, const Objective& objective)
 {
     std::set<std::tuple<int,int,int,int,int,int,bool,bool>> visited;
@@ -182,7 +213,9 @@ std::optional<Arrival> replay(Ff4Receipts& receipts, Arrival origin, const Objec
             if (receipts[50] == 1) observations.hovercraft_carried = origin.hovercraft_carried;
             if (origin.hovercraft && origin.vehicle != 2 && !origin.hovercraft_carried)
                 observations.additional_vehicle = exdeath_routes::ParkedVehicle{2,1,*origin.hovercraft};
-            if (origin.map == 2 && origin.falcon && origin.vehicle != falcon_model)
+            if (origin.whale && origin.vehicle != origin.whale->id)
+                observations.second_vehicle = origin.whale;
+            else if (origin.map == 2 && origin.falcon && origin.vehicle != falcon_model)
                 observations.second_vehicle = exdeath_routes::ParkedVehicle{falcon_model,2,*origin.falcon};
             else if (origin.enterprise && origin.vehicle != enterprise_model)
                 observations.second_vehicle = exdeath_routes::ParkedVehicle{enterprise_model,1,*origin.enterprise};
@@ -224,6 +257,10 @@ std::optional<Arrival> replay(Ff4Receipts& receipts, Arrival origin, const Objec
         if (origin.map == 2) for (const auto& phase : path.walk_phases) {
             if (phase.movement_transportation_id == falcon_model && !phase.cells.empty()) origin.falcon = phase.cells.back();
         }
+        if (origin.whale && origin.whale->map == origin.map) for (const auto& phase : path.walk_phases) {
+            if (phase.movement_transportation_id == origin.whale->id && !phase.cells.empty())
+                origin.whale->cell = phase.cells.back();
+        }
         if (origin.map == 1 && receipts[98] == 1 && origin.black_chocobo &&
             (int(objective.id) - int(ObjectiveId::Ff4Scenario) == 37 ||
              int(objective.id) - int(ObjectiveId::Ff4Scenario) == 38) &&
@@ -233,6 +270,11 @@ std::optional<Arrival> replay(Ff4Receipts& receipts, Arrival origin, const Objec
         if (const auto onward = magnetic_cavern_handoff(leg,origin,state)) {
             pending = leg.pending;
             origin = *onward;
+            continue;
+        }
+        if (const auto cabin = whale_cabin_handoff(leg, origin, state)) {
+            pending = leg.pending;
+            origin = *cabin;
             continue;
         }
         if (origin.map == 1 && leg.goal.map_id == 1 && leg.goal.entity_id == 68) {
@@ -287,8 +329,12 @@ std::optional<Arrival> replay(Ff4Receipts& receipts, Arrival origin, const Objec
                         leg.goal.entity_id, leg.goal.cell.layer, leg.goal.cell.x, leg.goal.cell.y,
                         cell.layer, cell.x, cell.y, action ? action->entity_id : -1);
             if (objective.kind == TargetKind::Interact) {
+                // The surface crystal's baked warp represents the scripted
+                // travel. The interaction still belongs to its native actor.
+                const auto native_type = origin.map == 357 && leg.goal.entity_id == 1 ?
+                    baked::ObjType::AnimEntity : objective.object_type;
                 if (!action || action->entity_id != leg.goal.entity_id || action->cell != leg.goal.cell ||
-                    action->object_type != int(objective.object_type)) return {};
+                    action->object_type != int(native_type)) return {};
             } else if (cell != leg.goal.cell && (!action || action->entity_id != leg.goal.entity_id)) {
                 return {};
             }
@@ -343,13 +389,17 @@ bool advance(Ff4Receipts& receipts, Arrival& origin, const Chapter& chapter)
     if (!origin.enterprise) origin.enterprise = reached->enterprise;
     if (!origin.black_chocobo) origin.black_chocobo = reached->black_chocobo;
     if (!origin.falcon) origin.falcon = reached->falcon;
+    if (!origin.whale) origin.whale = reached->whale;
     if (chapter.receipt == 1) origin.cell.y += 2; // Cecil follows Rosa two tiles south.
     // The Underworld arrival dismounts the party and removes the Enterprise.
     if (chapter.receipt == 45) origin.enterprise.reset();
+    if (chapter.receipt == 64) origin.whale = exdeath_routes::ParkedVehicle{5,1,{1,156,186}};
+    if (chapter.receipt == 108 || chapter.receipt == 68)
+        origin.whale = exdeath_routes::ParkedVehicle{11,3,origin.cell};
     return true;
 }
 
-void opening()
+void campaign()
 {
     Ff4Receipts receipts;
     receipts.fill(0);
@@ -365,7 +415,7 @@ void opening()
     if (advance(receipts,origin,departure)) receipts[4] = 1;
     exdeath_routes::check(receipts[5] == 1,"Cecil's rest is followed by the real castle departure scene");
     if (receipts[5] != 1) return;
-    constexpr std::array waterway{
+    constexpr std::array chapters{
         Chapter{6,162,22,Arrival{162,{0,34,5}}},
         Chapter{7,67,33,Arrival{1,{1,108,106}}},
         Chapter{8,32,40,Arrival{34,{0,24,8}}},
@@ -425,18 +475,30 @@ void opening()
         Chapter{56,120,16,Arrival{120,{0,11,6}}},
         Chapter{57,126,11,Arrival{126,{0,12,7},1,{}, {}, {},false,Cell{1,112,88}}},
         Chapter{58,268,6,{}},
+        Chapter{257,269,9,{}},
+        Chapter{266,274,32,{}},
+        Chapter{270,289,10,{}},
         Chapter{59,290,4,{}},
         Chapter{60,289,5,Arrival{289,{0,16,7}}},
         Chapter{61,268,5,Arrival{268,{0,13,10}}},
         Chapter{62,120,15,Arrival{126,{0,12,7},1,{}, {}, {},false,Cell{1,112,88}}},
         Chapter{63,2,52,Arrival{1,{1,111,199},9}},
-        Chapter{64,57,45,Arrival{1,{1,158,186}}}
+        Chapter{64,57,45,Arrival{1,{1,158,186}}},
+        Chapter{108,357,1,Arrival{3,{1,59,11},11}},
+        Chapter{65,153,12,Arrival{153,{0,15,13}}},
+        Chapter{66,161,14,Arrival{243,{1,15,9}}},
+        Chapter{67,248,5,Arrival{248,{1,7,15}}},
+        Chapter{68,249,3,Arrival{3,{1,13,51}}},
+        Chapter{69,154,13,Arrival{296,{0,22,17}}},
+        Chapter{70,317,3,{}}
     };
-    for (const auto& chapter : waterway) {
+    for (const auto& chapter : chapters) {
         const bool reached = advance(receipts,origin,chapter);
         exdeath_routes::check(reached,"FFIV continues from the preceding native scene to the next contact");
         if (!reached) break;
     }
+    exdeath_routes::check(ff4_stage(receipts).complete,
+                          "the native ending receipt retires the final Storyline objective");
 }
 
 void zot_contact_visibility()
@@ -522,6 +584,28 @@ void dwarven_passage_selection()
     exdeath_routes::check(past && past->map == 210 && past->contacts[0] == 10,
                           "a save past Dr. Lugae stays past the passage prerequisite");
 }
+
+void sealed_door_selection()
+{
+    Ff4Receipts receipts;
+    receipts.fill(1);
+    receipts[257] = receipts[266] = receipts[270] = receipts[59] = receipts[60] = receipts[70] = 0;
+    constexpr std::array doors{Chapter{257,269,9,{}}, Chapter{266,274,32,{}}, Chapter{270,289,10,{}}};
+    for (const auto& door : doors) {
+        const auto active = ff4_stage(receipts).objective;
+        exdeath_routes::check(active && active->map == door.map && active->contacts[0] == door.actor,
+                              "Sealed Cavern follows the next mandatory closed door");
+        receipts[door.receipt] = 1;
+    }
+    const auto crystal = ff4_stage(receipts).objective;
+    exdeath_routes::check(crystal && crystal->map == 290 && crystal->contacts[0] == 4,
+                          "the third opened door resumes the Dark Crystal objective");
+    receipts[257] = receipts[266] = receipts[270] = 0;
+    receipts[59] = 1;
+    const auto return_route = ff4_stage(receipts).objective;
+    exdeath_routes::check(return_route && return_route->map == 289 && return_route->contacts[0] == 5,
+                          "a collected Dark Crystal retires the door objectives on existing saves");
+}
 }
 
 int main()
@@ -535,7 +619,13 @@ int main()
     if (!baked::load(maps.data(),maps.size()) || !json::parse(read("data/ff4/mapstate.json"),fixture::records)) return 2;
     fixture::game_id = game::Id::FF4;
     baked_nav::g_loaded = baked_nav::g_prepared = true;
-    std::thread worker([] { opening(); zot_contact_visibility(); baron_west_tower_exit(); dwarven_passage_selection(); });
+    std::thread worker([] {
+        campaign();
+        zot_contact_visibility();
+        baron_west_tower_exit();
+        dwarven_passage_selection();
+        sealed_door_selection();
+    });
     worker.join();
     std::printf("FFIV Storyline: %d checks, %d production legs, %d failures, %d worker-native calls\n",
                 exdeath_routes::assertions,exdeath_routes::legs,exdeath_routes::failures,fixture::wrong_owner.load());

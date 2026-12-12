@@ -11,7 +11,7 @@ in gameplay. The remaining FFI–IV audit is limited to Storyline.
 | Work | Resume point or completion evidence |
 | --- | --- |
 | Directional puzzle Autowalk | The 23 baseline checks pass. The native-choice entry fix is installed in FFVI. Continue the remaining directional and continuation cases below. |
-| Six-game Storyline | Continue from the [FFIV upper Tower of Babel](#december-11-ffiv-magnetic-cavern-return-and-underworld), then verify FFVI. Include route-loop recovery and ordinary exit and event wording in the cases they affect. |
+| Six-game Storyline | The [FFIV campaign route](#december-11-ffiv-through-zeromus) passes. Verify FFVI next. Include route-loop recovery and ordinary exit and event wording in the cases they affect. |
 | Branching Storyline | Follow the [recorded FFV and FFVI plan](#queued-december-10-branching-storyline). Verify that a selected branch retains its identity through each required interaction and travel step. |
 | Reported navigation and menu issues | Review the [route handoffs](#queued-submarine-autowalk-handoffs), [vehicle landings](#queued-destination-aware-surfacing-and-landing), [FFV object reports](OBJECT_IDENTITIES.md#queued-december-8-ffv-quelb-well-label), [Catch results](BATTLE_FEEDBACK_20261023.md#queued-december-8-ffv-catch-outcomes) and [shield chooser](MENU_DETAILS.md#queued-december-11-ffv-shield-chooser-speech-during-opening). Credit already verified fixes where the code and route match the report. |
 | Visual descriptions | After the six-game Storyline pass, continue the [queued scene work](VISUAL_DESCRIPTIONS_20261119.md) and [all-six speaker review](VISUAL_DESCRIPTIONS_20261119.md#queued-speaker-sprite-coverage). Use the actual start of each animation. |
@@ -133,7 +133,7 @@ the route. [Fork Tower Storyline details](FF5_FORK_TOWER_20261105.md#december-10
 | I | Main campaign verified offline from the opening through Chaos. Local installation awaits the FF1 game directory. |
 | II | Main campaign verified offline from the opening through the final Emperor and the ending receipt. The FFII game directory is absent. |
 | III | Main campaign verified offline from the opening through the Cloud of Darkness and ending receipt. The FFIII game directory is absent. |
-| IV | The replay verifies the opening through Edge's parents, including the Black Chocobo return, the Dwarven Base passage, and the hovercraft approach to the Cave of Eblan. Rubicante and the remainder are in progress. |
+| IV | The production replay verifies the main campaign from the opening through Zeromus and the ending receipt. FFIV is absent from the installed library. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
 | VI | Queued after IV. |
 
@@ -672,6 +672,47 @@ Edge and continues through his parents' encounter. The next check must
 observe Rubicante at the position assigned by that scene. The expanded
 run reached 254 production legs with zero worker-native calls. FFIV is
 absent from the installed library. [Cave of Eblan approach](https://www.soloplayguide.com/games/final-fantasy-iv-pixel-remaster/guide/24-cave-of-eblan).
+
+### December 11 FFIV Sealed Cavern and the Lunar Whale
+
+The replay observes Rubicante where the parents' scene places him, then
+follows the party through the lower tower, out aboard the Falcon, and
+back to King Giott and Cid. The Sealed Cavern route reaches the front door
+and uses Luca's Necklace. From that native pose, the old next objective
+could not reach the Dark Crystal because three door battles interrupt the
+route.
+
+Storyline now routes to the required door contacts in sequence. The doors
+are map 269 actor 9, map 274 actor 32, and map 289 actor 10. Their victory
+scripts set ScenarioFlag2 slots 1, 10 and 14 respectively. The game owns
+each battle and its completion flag. The routes leave the side-room doors
+available through ordinary navigation. An already collected crystal skips
+all three prerequisites. [Sealed Cavern walkthrough](https://gamefaqs.gamespot.com/pc/323467-final-fantasy-iv-pixel-remaster/faqs/79579/sealed-cavern).
+
+The production replay completed 80 checks and 320 route legs with zero
+failures and zero worker-native calls. It crosses the native ropes, reaches
+the crystal, returns through the Demon Wall and Kain scenes, and follows
+the Falcon's drill to the surface. It ends this checkpoint at the raising
+of the Lunar Whale. The Moon, Giant of Babel and final boss are the remaining
+FFIV route checks. FFIV is absent from the installed library.
+
+### December 11 FFIV through Zeromus
+
+The complete FFIV production replay passes 93 checks and 369 route legs
+with zero worker-native calls. From Mysidia it boards the observed Lunar
+Whale, operates the crystal through its native actor, lands on the Moon,
+and reaches the Crystal Palace through the real Lunar Path entrances.
+The return replay uses the parked Moon craft and its own cabin crystal.
+It follows the Giant of Babel through the CPU, the native Moon return,
+the Crystal Palace entrance to the Lunar Subterrane, and the final route
+to Zeromus. The ending receipt closes Storyline.
+
+The build's default checks now include the full FFIV route replay using
+the repository's navigation data. All six games' Storyline checks passed
+with 79 FFIV objectives. FFIV puzzle routes passed 30 episodes and 51
+production legs. The shared browse replay also passed. The real game
+owns battles, scenes, and save writes. FFIV cannot be deployed without
+its game installation.
 
 ### Queued December 10 branching Storyline
 

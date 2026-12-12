@@ -18,11 +18,11 @@ The [resumed queue](docs/re/STORYLINE_AUDIT_20261203.md#queue-resumed-after-v12)
 continues with the remaining guide and Storyline cases before the full
 FFVI navigation audit.
 
-**December 11 FFIV Storyline.** The native Black Chocobo return, the
-Castle Baron departure, Dwarven Base passage, and the Cave of Eblan
-hovercraft approach pass offline. The audit continues at Rubicante.
-FFIV is absent from the game library.
-[Route evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-11-ffiv-magnetic-cavern-return-and-underworld).
+**December 11 FFIV Storyline.** The complete production replay passes
+93 checks and 369 route legs from the opening through the ending. The
+specific path fixes are limited to Storyline. FFIV is absent from the
+game library. FFVI Storyline is next.
+[Route evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-11-ffiv-through-zeromus).
 
 **December 11 enemy status and Rift Dungeon.** Confirmed native applications
 announce Stop, Sleep and other visually verified enemy statuses across the
