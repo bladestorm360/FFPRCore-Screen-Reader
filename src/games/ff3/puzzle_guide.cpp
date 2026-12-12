@@ -190,7 +190,13 @@ bool repeatable(){return active()&&!queries::is("BattleStateHelper.IsInBattle")&
     (menu_state::any_active()||queries::is("MessageChoice.IsOpen")||queries::is("MessageWindowPatches.IsInDialogue"));}
 void next() {
     if(!ui::prefs::navigation_puzzle_guidance()){stop(false);ffpr::say(T(L"Navigation puzzle guidance is off"),true);return;}
-    if(repeatable()&&!ready()){if(!owned_line.empty())ffpr::say(presented_line(),true);return;}
+    if(repeatable()&&!ready()){
+        // The native spell or item menu owns the transformation. Refresh the
+        // walking intent now and let its ready receipt request the next leg.
+        follow_walk=ui::prefs::autowalk_enabled();
+        if(!owned_line.empty())ffpr::say(presented_line(),true);
+        return;
+    }
     if(!ready())return;
     if(!load()){ffpr::say(T(L"Navigation data is loading"),true);return;}
     if(!active()) {current=family_at(field::current_map_id());last=Action::Loading;receipt=-1;mini.reset();frog.reset();++epoch;}

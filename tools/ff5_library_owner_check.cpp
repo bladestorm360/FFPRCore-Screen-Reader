@@ -552,7 +552,28 @@ int FFPR_LIBRARY_OWNER_MAIN(){
  check(queries::is("GameModule.PuzzleGuideActive")&&routes==before_chest_route+1,
        "an explicit guide request can pick up from the live Trench switch state");
  actions::run("GameModule.PuzzleGuidePolicyChanged");publish={};
- auto_walk=false;
+ automatic_readout=false;
+ for(const bool keep_autowalk:{true,false}) {
+  auto_walk=false;flags({});native_scene(160);
+  actions::run("GameModule.PuzzleGuide");drain();respond(0,0,1);
+  check(!walk_active&&!targets.empty()&&targets.front().goal.entity_id==17,"Surgate starts with manual directions to the first book");
+  menu=true;ready=false;auto_walk=true;
+  const int before_book_repeat=routes;
+  actions::run("GameModule.PuzzleGuide");pulse();drain();
+  check(!walk_active&&routes==before_book_repeat,"requesting Autowalk during the book interaction preserves native menu input");
+  if(!keep_autowalk){auto_walk=false;actions::run("GameModule.AutowalkDisabled");}
+  flags({524});native_scene(160);menu=false;ready=true;
+  event(events::Kind::MenuClosed);pulse();drain();
+  if(keep_autowalk) {
+   check(routes==before_book_repeat+1&&!targets.empty()&&targets.front().goal.entity_id==21,
+         "native book receipt selects the shelf after menu readiness");
+   if(publish)respond(0,0,1);
+   check(walk_active&&walking_goal&&walking_goal->entity_id==21,"Surgate resumes Autowalk when requested while the native book menu was open");
+  } else {
+   check(routes==before_book_repeat&&!walk_active,"disabling Autowalk cancels the pending walk before native menu close");
+  }
+  actions::run("GameModule.StopPuzzleGuide");
+ }
  automatic_readout=true;full_readout=false;route_legs=3;
  check(fixture::wrong_owner==0,"no native read or speech on layout worker");
  std::printf("FFV native guide owner: %d cases/%d failures; bounded controls, no blocked-frame/movement scans, cancellation/repeat/preview/native completion verified\n",cases,fixture::failures);return fixture::failures?1:0;

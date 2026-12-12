@@ -5,10 +5,11 @@
 #include "route_worker_check.cpp"
 #undef main
 #include "ordinary_interaction_fixtures.h"
+#include "guide_walk_fixture.h"
 int main() {
     using namespace field;using namespace baked_nav;
     std::setvbuf(stdout,nullptr,_IONBF,0);
-    int failures=0,controls=0,maze_starts=0,control_entrances=0,reward_routes=0,guardian_stops=0;
+    int failures=0,controls=0,maze_starts=0,control_entrances=0,reward_routes=0,guardian_stops=0,walked=0;
     const auto expect=[&](bool pass,const char* why){if(!pass){++failures;std::printf("FAIL %s\n",why);}};
     const auto read=[](const std::string& name){std::ifstream f(name,std::ios::binary);return std::string(std::istreambuf_iterator<char>(f),{});};
     for(int game=1;game<=6;++game) {
@@ -76,6 +77,9 @@ int main() {
                 snapshot.goal.map_id=95;snapshot.goal.cell={int(goal.get(L"layer")->n),int(goal.get(L"x")->n),int(goal.get(L"y")->n)};
                 const auto result=plan_snapshot(snapshot);
                 expect(result.path.success,"production planner reaches the true maze endpoint from each real intermediate teleport arrival");if(!result.path.success)break;
+                const bool walked_to_pad=follow_guide_walk(result.path,at,walked);
+                expect(walked_to_pad,"the production walker reaches the exact maze transfer tile");
+                if(!walked_to_pad)break;
                 const auto transfer=result.pending.incoming_trap?result.pending.incoming_trap:result.pending.incoming_transition;
                 expect(result.path.next_map_id>0&&transfer.has_value(),"each maze leg retains its actual native map/arrival receipt");if(!transfer||result.path.next_map_id<=0)break;
                 map=transfer->destination;at=transfer->arrival;++hops;
@@ -109,7 +113,9 @@ int main() {
                     if(!plan.path.success||plan.path.walk_phases.empty())break;
                     for(const auto& phase:plan.path.walk_phases)for(const auto cell:phase.cells)
                         expect(cell!=Cell{0,29,28},"reward route never steps onto the automatic1F return pad");
-                    pose=plan.path.walk_phases.back().cells.back();
+                    const bool walked_to_contact=follow_guide_walk(plan.path,pose,walked);
+                    expect(walked_to_contact,"the production walker reaches the guardian or reward approach");
+                    if(!walked_to_contact)break;
                     if(plan.path.npc_approach) {
                         int guardian=-1;
                         for(const auto& actor:s.obstacles)if(actor.npc&&(actor.id==19||actor.id==21)&&actor.cell.layer==pose.layer&&
@@ -129,6 +135,6 @@ int main() {
     expect(controls==89&&maze_starts>1&&control_entrances==18,"active and retired controls, eighteen entrance approaches and multiple real maze resumes are covered");
     expect(reward_routes==maze_starts*4&&guardian_stops>0,"all four actual guardian progress profiles reach the trial reward");
     expect(fixture::wrong_owner==0,"data-only route work performs no native worker read");
-    std::printf("Static route check: %d controls, %d additional entrance approaches, %d maze resumes, %d reward routes, %d guardian handoffs, %d failures\n",controls,control_entrances,maze_starts,reward_routes,guardian_stops,failures);
+    std::printf("Static route check: %d controls, %d additional entrance approaches, %d maze resumes, %d reward routes, %d guardian handoffs, %d walked tiles, %d failures\n",controls,control_entrances,maze_starts,reward_routes,guardian_stops,walked,failures);
     return failures?1:0;
 }

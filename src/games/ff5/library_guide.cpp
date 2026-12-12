@@ -47,6 +47,7 @@ int finish_map=0,finish_source=0;bool finish_departed=false;
 unsigned finish_types=0;
 bool observe_waypoint_arrival=true;
 bool follow_walk=false,windowed_walk=false;
+bool walk_after_event=false;
 bool follow_karnak=false;
 bool karnak_replan=false;
 std::optional<field::baked_nav::MapGoal> pyramid_chest;
@@ -122,7 +123,7 @@ void stop(bool announce) {
  stop_timed_phase();
  const bool was=active;active=pending=resume_readout=false;++context;work.cancel();retire();instruction.clear();rule_id.clear();
  if((follow_walk||follow_karnak)&&autowalk::following_guide())autowalk::cancel();
- follow_walk=windowed_walk=false;
+ follow_walk=windowed_walk=walk_after_event=false;
  follow_karnak=karnak_replan=false;karnak_chest_receipt=karnak_story_receipt=-1;
  if(exdeath_auto_chest&&autowalk::following_guide())autowalk::cancel();
  exdeath_auto_chest.reset();exdeath_landing.reset();exdeath_manual_cue.reset();
@@ -531,7 +532,9 @@ void schedule() {
  frame::every_frame([]{
   if(!active||!pending)return false;
   if(!ready()||((follow_walk||(exdeath_auto_chest&&!exdeath_landing))&&autowalk::following_guide()))return true;
-  pending=false;refresh(false,std::exchange(resume_readout,false));return false;
+  const bool walk_requested=std::exchange(walk_after_event,false)&&ui::prefs::autowalk_enabled();
+  if(walk_requested)follow_walk=true;
+  pending=false;refresh(walk_requested,std::exchange(resume_readout,false));return false;
  },"FF5.Library.Ready",INT_MAX);
 }
 void invalidate(){if(!active||(follow_karnak&&autowalk::following_guide()))return;++context;work.interrupt();schedule();}
@@ -574,8 +577,15 @@ void watch_timed_phase(int map,std::optional<int> initial)
 }
 void next() {
  if(!enabled()){stop(false);ffpr::say(T(field::puzzle_policy::disabled_key(kind())),true);return;}
- if(during_event()&&!ready()){if(!instruction.empty())ffpr::say(instruction,true);return;}
+ if(during_event()&&!ready()){
+  // Keep the explicit walk request for the native-ready continuation, which
+  // chooses the appropriate regular, timed or Karnak route from live state.
+  walk_after_event=ui::prefs::autowalk_enabled()&&!follow_walk&&!follow_karnak&&!exdeath_auto_chest;
+  if(!instruction.empty())ffpr::say(instruction,true);
+  return;
+ }
  if(ready()){
+  walk_after_event=false;
   if(exdeath_auto_chest&&autowalk::following_guide()){autowalk::cancel(true);stop(false);return;}
   if(follow_walk&&autowalk::following_guide()){
    if(!instruction.empty())ffpr::say(instruction,true);
@@ -648,6 +658,7 @@ int install() {
  actions::define("GameModule.GuidedWalkReturnedAfterBattle",[]{if(follow_karnak)replan_karnak();else if(follow_walk)invalidate();});
  actions::define("GameModule.GuidedWalkCancelled",[]{if(exdeath_auto_chest||pyramid_chest)stop(false);else follow_walk=windowed_walk=false;});
  actions::define("GameModule.AutowalkDisabled",[]{
+  walk_after_event=false;
   if(exdeath_auto_chest){exdeath_auto_chest.reset();exdeath_landing.reset();resume_readout=true;invalidate();return;}
   if(!follow_walk&&!follow_karnak)return;
   follow_walk=windowed_walk=follow_karnak=false;

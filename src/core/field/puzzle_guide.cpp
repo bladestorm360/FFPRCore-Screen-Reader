@@ -333,7 +333,13 @@ void announce_step(bool interrupt, bool requested = false)
 void start_or_repeat()
 {
     if(!policy().any()){ffpr::say(T(L"Puzzle guidance is off"),true);return;}
-    if(can_repeat_during_event()){announce_step(true, true);return;}
+    if(can_repeat_during_event()){
+        // Native choices keep input. Their ready receipt advances the guide
+        // using the Autowalk preference from this explicit request.
+        g_follow_walk=ui::prefs::autowalk_enabled();
+        announce_step(true, true);
+        return;
+    }
     if(!field_ready()) {
         if(!queries::is("GameModule.PuzzleGuideDuringEvent")&&!queries::is("GameModule.PuzzleGuideReadyDuringEvent")&&
            !queries::is("GameModule.PuzzleGuideRepeatDuringEvent"))return;

@@ -10,7 +10,7 @@ in gameplay. The remaining FFI–IV audit is limited to Storyline.
 
 | Work | Resume point or completion evidence |
 | --- | --- |
-| Directional puzzle Autowalk | The 23 baseline checks pass. The native-choice entry fix is installed in FFVI. Continue the remaining directional and continuation cases below. |
+| Directional puzzle Autowalk | FFI–IV physical route replays pass. The native menu handoff fixes are installed in FFV and FFVI. Continue the remaining FFV and FFVI physical replays below. |
 | Six-game Storyline | The campaign route passes offline in all six titles within their assigned scope. The [FFVI finale](#december-12-ffvi-darills-tomb-through-kefkas-tower) closes the main campaign replay. Keep shared route-loop recovery and ordinary exit and event wording in the queued corrections below. |
 | Branching Storyline | Follow the [recorded FFV and FFVI plan](#queued-december-10-branching-storyline). Verify that a selected branch retains its identity through each required interaction and travel step. |
 | Reported navigation and menu issues | Review the [route handoffs](#queued-submarine-autowalk-handoffs), [vehicle landings](#queued-destination-aware-surfacing-and-landing), [FFV object reports](OBJECT_IDENTITIES.md#queued-december-8-ffv-quelb-well-label), [Catch results](BATTLE_FEEDBACK_20261023.md#queued-december-8-ffv-catch-outcomes) and [shield chooser](MENU_DETAILS.md#queued-december-11-ffv-shield-chooser-speech-during-opening). Credit already verified fixes where the code and route match the report. |
@@ -96,6 +96,38 @@ The wider FFV and FFVI guide replays exposed an outdated Gerad fixture.
 Restoring the native Solitary Island completion receipt let the replay
 follow the authentic Gerad route through 28 map continuations. The default
 build now runs that case. [Gerad verification](GERAD_PASSAGE_20261104.md#december-11-guide-replay).
+
+### December 12 directional guides and native menu handoffs
+
+The physical replays now advance the production walker with its input
+axes. They apply the next scripted receipt after the walker reaches the
+required tile or interaction stance. FFI passes 96 Slab and Citadel
+route legs, plus every Citadel maze entrance and guardian state. FFII
+passes 154 legs, including the patrol refresh and the handoff at Cid.
+FFIII passes 222 form-guide legs and the 484-step chocobo circuit.
+FFIV passes 51 legs, including the return onto Troia's underfoot switch.
+
+The previous controllers lost a fresh walking request during Fynn's
+keyword menu, the Nepto Mini menu and the Surgate book interaction when
+the guide was already active. With automatic readout off, the next
+field route never started. The new regressions require zero movement
+while the native menu owns input, then check the exact next destination
+after the game returns control. FFV also checks canceling the pending
+walk by switching Autowalk off before the menu closes.
+
+The shared authored controller restores the request after the keyword
+receipt. FFIII carries it through the native spell or item menu. FFV uses
+the existing field-ready refresh to choose the regular, timed or Karnak
+route with the current native state. The six focused checks pass, including
+all 47 authored directional starts, 95 FFIII controller cases and 255 FFV
+owner cases. The build verified 79 embedded resources and all 47 proxy
+exports. Defender scanned 22 exact payload files with zero detections and
+unchanged hashes. Each of the FFV and FFVI installations matches all 22
+files. The installer preserved 34 protected FFV file states, including its
+saves, and 27 for FFVI. The installed DLL SHA-256 is
+`3f36d46c7d5ee70ae96bba5f1d2581307286b15bbcb69f79fe41c6739bc2324d`.
+Evidence is under `build_check/shift-g-physical-20261212`. The remaining
+FFV and FFVI guide routes still need physical follower verification.
 
 ## Storyline audit scope and progress
 

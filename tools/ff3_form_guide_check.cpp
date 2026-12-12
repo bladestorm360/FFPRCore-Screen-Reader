@@ -213,6 +213,19 @@ int main() {
         walking=false;command("GameModule.GuidedWalkArrived");
     }
     expect(!ff3::chocobo_circuit::active&&spoken.back()==L"Chocobo circuit recorded","Sensed return waypoint and native receipt complete all fourteen legs");
+    map=169;vehicle=1;mini=0;flags.clear();walk_enabled=false;
+    command("GameModule.PuzzleGuide");
+    expect(ff3::puzzles::last==Action::CastMini&&!walking,"a fresh manual form request waits at the game's Magic menu");
+    menu=blocked=true;walk_enabled=true;
+    const int before_menu_repeat=requests;
+    command("GameModule.PuzzleGuide");
+    expect(requests==before_menu_repeat&&!walking,"the native Magic menu repeat retains input ownership");
+    mini=1;menu=blocked=false;
+    emit_fixture_event(events::Kind::MenuClosed);flush();
+    expect(requests==before_menu_repeat+1&&goal.entity_id==8,"Autowalk requested during Mini starts the opening approach when field control returns");
+    if(requests==before_menu_repeat+1)callbacks.back()(leg);
+    expect(walking&&walk_goal.entity_id==8,"walking intent survives the native spell menu with automatic readout off");
+    command("GameModule.StopPuzzleGuide");
     std::printf("FFIII form guide: %d controller/menu/cancel/receipt/circuit cases, %d failures\n",cases,failures);
     return failures?1:0;
 }

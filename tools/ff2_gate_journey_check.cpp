@@ -4,8 +4,9 @@
 #define FFPR_ROUTE_FIXTURE_ONLY
 #include "route_worker_check.cpp"
 #include "ordinary_interaction_fixtures.h"
+#include "guide_walk_fixture.h"
 namespace {
-int failures=0,episodes=0,legs=0,patrol_refreshes=0,story_handoffs=0;
+int failures=0,episodes=0,legs=0,patrol_refreshes=0,story_handoffs=0,walked=0;
 void episode(const char* name,const char* recipe_id,int map,std::initializer_list<int> completed,std::initializer_list<int> learned={},std::optional<field::baked_route::Cell> native_pose={}) {
     using namespace field;using namespace baked_nav;
     map_state::Flags flags;flags.scenario.fill(0);flags.treasure.fill(0);flags.global.fill(0);flags.local.fill(0);flags.area.fill(0);
@@ -54,11 +55,15 @@ void episode(const char* name,const char* recipe_id,int map,std::initializer_lis
             if(!route.path.success||route.path.walk_phases.empty()) {
                 std::printf("FAIL %s receipt%d word%d from%d L%d %d,%d to%d/%d: %ls / %ls\n",name,receipt,word!=nullptr,map,at.layer,at.x,at.y,goal.map_id,goal.entity_id,route.path.reason.c_str(),route.path.error.c_str());break;
             }
+            if(!follow_guide_walk(route.path,at,walked)) {
+                std::printf("FAIL %s receipt%d follower stopped at map%d L%d %d,%d\n",name,receipt,map,at.layer,at.x,at.y);
+                break;
+            }
             if(route.path.npc_approach) {
                 // Area/step1 soldiers really wander; encounter0179 does not hide
                 // them. Replay a legal one-tile capture update, retaining every
                 // soldier as a solid actor. Never turn a wait prefix into arrival.
-                const auto end=route.path.walk_phases.back().cells.back();bool refreshed=false;
+                const auto end=at;bool refreshed=false;
                 if(map==21&&!route.path.walk_phases.back().wait_for_npc&&flags.scenario[75]==1&&flags.scenario[76]!=1) {
                     const bool cid=std::any_of(snapshot.obstacles.begin(),snapshot.obstacles.end(),[&](const auto& o){return o.npc&&o.id==30&&std::abs(o.cell.x-end.x)+std::abs(o.cell.y-end.y)==1;});
                     if(cid) {
@@ -78,7 +83,7 @@ void episode(const char* name,const char* recipe_id,int map,std::initializer_lis
                             Cell next{seen.cell.layer,home->tx+delta.x,home->ty+delta.y};
                             if(next==seen.cell||next==end||!baked::walkable(grids,next.layer,next.x,next.y,false))continue;
                             if(std::any_of(snapshot.obstacles.begin(),snapshot.obstacles.end(),[&](const auto& o){return o.id!=seen.id&&o.cell==next;}))continue;
-                            patrol_poses[{map,seen.id}]=next;at=end;pending={};++patrol_refreshes;refreshed=true;break;
+                            patrol_poses[{map,seen.id}]=next;pending={};++patrol_refreshes;refreshed=true;break;
                         }
                         if(refreshed)break;
                     }
@@ -86,7 +91,7 @@ void episode(const char* name,const char* recipe_id,int map,std::initializer_lis
                 if(refreshed)continue;
                 std::printf("FAIL %s unhandled NPC prefix from%d end%d,%d wait%d\n",name,map,end.x,end.y,route.path.walk_phases.back().wait_for_npc);break;
             }
-            if(map==goal.map_id){at=route.path.walk_phases.back().cells.back();reached=true;break;}
+            if(map==goal.map_id){reached=true;break;}
             const auto arrival=route.pending.incoming_transition?route.pending.incoming_transition:route.pending.incoming_trap;
             if(!arrival){std::printf("FAIL %s missing actual arrival from%d next%d\n",name,map,route.path.next_map_id);break;}
             pending=route.pending;
@@ -145,6 +150,6 @@ int main() {
     episode("Coliseum finished","coliseum_escape",195,{47,48,49,50});
     episode("Fynn mirror","fynn_mirror",41,{51,52,71,72});
     episode("Fynn mirror finished","fynn_mirror",41,{73});
-    std::printf("FF2 gate journeys: %d complete episodes/%d production legs, %d legal patrol refreshes/%d native story handoffs, failures%d owner%d\n",episodes,legs,patrol_refreshes,story_handoffs,failures,fixture::wrong_owner.load());
+    std::printf("FF2 gate journeys: %d complete episodes/%d production legs/%d walked tiles, %d legal patrol refreshes/%d native story handoffs, failures%d owner%d\n",episodes,legs,walked,patrol_refreshes,story_handoffs,failures,fixture::wrong_owner.load());
     return failures||fixture::wrong_owner?1:0;
 }

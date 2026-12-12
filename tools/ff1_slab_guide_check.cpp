@@ -4,8 +4,9 @@
 #define FFPR_ROUTE_FIXTURE_ONLY
 #include "route_worker_check.cpp"
 #include "ordinary_interaction_fixtures.h"
+#include "guide_walk_fixture.h"
 namespace {
-int episodes=0,legs=0,failures=0;
+int episodes=0,legs=0,failures=0,walked=0;
 void replay(int map,field::baked_route::Cell at,int complete) {
     using namespace field;using namespace baked_nav;
     map_state::Flags flags;flags.scenario.fill(0);flags.global.fill(0);flags.local.fill(0);flags.area.fill(0);flags.treasure.fill(0);
@@ -45,7 +46,11 @@ void replay(int map,field::baked_route::Cell at,int complete) {
             if(!route.path.success||route.path.walk_phases.empty()) {
                 std::printf("FAIL slab receipt%d from%d L%d %d,%d to%d/%d: %ls / %ls\n",receipt,map,at.layer,at.x,at.y,goal.map_id,goal.entity_id,route.path.reason.c_str(),route.path.error.c_str());break;
             }
-            if(map==goal.map_id) {at=route.path.walk_phases.back().cells.back();reached=true;break;}
+            if(!follow_guide_walk(route.path,at,walked)) {
+                std::printf("FAIL slab receipt%d follower stopped at map%d L%d %d,%d\n",receipt,map,at.layer,at.x,at.y);
+                break;
+            }
+            if(map==goal.map_id) {reached=true;break;}
             const auto arrival=route.pending.incoming_transition?route.pending.incoming_transition:route.pending.incoming_trap;
             if(!arrival){std::printf("FAIL slab missing native arrival from%d next%d\n",map,route.path.next_map_id);break;}
             pending=route.pending;
@@ -109,6 +114,6 @@ int main() {
     replay(93,{2,23,33},15);
     source.goal=goal;source.kind=TargetKind::Interact;source.cancelled=[]{return true;};
     Planned retired;std::thread obsolete([&]{retired=plan_snapshot(source);});obsolete.join();
-    std::printf("Slab guides: %d episodes/%d production legs, failures%d, cancelled%d, owner%d\n",episodes,legs,failures,!retired.path.success,fixture::wrong_owner.load());
+    std::printf("Slab guides: %d episodes/%d production legs/%d walked tiles, failures%d, cancelled%d, owner%d\n",episodes,legs,walked,failures,!retired.path.success,fixture::wrong_owner.load());
     return whole.found&&!ordinary.found&&exit.found&&approach.found&&!failures&&!retired.path.success&&fixture::wrong_owner==0?0:1;
 }

@@ -3,9 +3,11 @@
 #define FFPR_ROUTE_FIXTURE_ONLY
 #include "route_worker_check.cpp"
 #include "../src/games/ff3/puzzle_model.cpp"
+#include "guide_walk_fixture.h"
 namespace {
-int failures=0,episodes=0,legs=0,forms=0;
+int failures=0,episodes=0,legs=0,forms=0,walked=0;
 json::Value guide_data;
+
 void episode(const char* name,ff3::puzzles::Family family,int map,std::initializer_list<int> completed,int initial_form,int voice_pose=0) {
     using namespace field;using namespace baked_nav;using namespace ff3::puzzles;
     map_state::Flags flags;flags.scenario.fill(0);flags.treasure.fill(0);flags.global.fill(0);flags.local.fill(0);flags.area.fill(0);
@@ -53,7 +55,11 @@ void episode(const char* name,ff3::puzzles::Family family,int map,std::initializ
             if(!route.path.success||route.path.walk_phases.empty()||route.path.npc_approach) {
                 std::printf("FAIL %s action%d from%d L%d %d,%d to%d/%d NPC%d: %ls / %ls\n",name,int(decision.action),map,at.layer,at.x,at.y,goal.map_id,goal.entity_id,route.path.npc_approach,route.path.reason.c_str(),route.path.error.c_str());break;
             }
-            if(map==goal.map_id){at=route.path.walk_phases.back().cells.back();reached=true;break;}
+            if(!follow_guide_walk(route.path,at,walked)) {
+                std::printf("FAIL %s action%d walker stopped at map%d L%d %d,%d\n",name,int(decision.action),map,at.layer,at.x,at.y);
+                break;
+            }
+            if(map==goal.map_id){reached=true;break;}
             const auto arrival=route.pending.incoming_transition?route.pending.incoming_transition:route.pending.incoming_trap;
             if(!arrival){std::printf("FAIL %s missing actual arrival map%d next%d\n",name,map,route.path.next_map_id);break;}
             pending=route.pending;
@@ -129,6 +135,6 @@ int main() {
     episode("Magic cave recovery",Family::MagicCircle,239,{76,77,195},0);
     episode("Magic upgrade floor",Family::MagicCircle,241,{76,77,195},1);
     episode("Magic finished",Family::MagicCircle,131,{78},0);
-    std::printf("FFIII puzzle journeys: %d complete episodes/%d production legs, %d form operations, failures%d owner%d\n",episodes,legs,forms,failures,fixture::wrong_owner.load());
+    std::printf("FFIII puzzle journeys: %d complete episodes/%d production legs/%d walked tiles, %d form operations, failures%d owner%d\n",episodes,legs,walked,forms,failures,fixture::wrong_owner.load());
     return failures||fixture::wrong_owner?1:0;
 }

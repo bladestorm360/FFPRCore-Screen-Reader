@@ -3,9 +3,10 @@
 #define FFPR_ROUTE_FIXTURE_ONLY
 #include "route_worker_check.cpp"
 #include "ordinary_interaction_fixtures.h"
+#include "guide_walk_fixture.h"
 #include <clocale>
 namespace {
-int failures=0,episodes=0,legs=0;json::Value guides;
+int failures=0,episodes=0,legs=0,walked=0;json::Value guides;
 void observe(field::baked_nav::RouteSnapshot& snapshot,int live_contact=-1) {
  using namespace field;using namespace baked_nav;
  for(const auto& original:baked::grids(*snapshot.submap).objects) {
@@ -70,7 +71,9 @@ void episode(const char* label,const wchar_t* id,int map,std::initializer_list<i
        off.path.walk_phases.front().cells.size()!=2||!(off.path.walk_phases.front().cells.front()==at)) {
      std::printf("FAIL %s has no safe one-step staging tile\n",label);break;
     }
-    at=off.path.walk_phases.front().cells.back();
+    if(!follow_guide_walk(off.path,at,walked)) {
+     std::printf("FAIL %s cannot walk off the underfoot switch\n",label);break;
+    }
     snapshot.position=world_of_cell(*snapshot.submap,at);
     snapshot.goal=contact;snapshot.candidates.clear();
     std::thread step_back([&]{route=plan_snapshot(snapshot);});step_back.join();++legs;
@@ -81,8 +84,11 @@ void episode(const char* label,const wchar_t* id,int map,std::initializer_list<i
    if(!route.path.success||route.path.walk_phases.empty()||route.path.npc_approach) {
     std::printf("FAIL %s bit%d from%d L%d %d,%d to%d/%d NPC%d: %ls / %ls\n",label,bit,map,at.layer,at.x,at.y,goal.map_id,goal.entity_id,route.path.npc_approach,route.path.reason.c_str(),route.path.error.c_str());break;
    }
+   if(!follow_guide_walk(route.path,at,walked)) {
+    std::printf("FAIL %s bit%d follower stopped at map%d L%d %d,%d\n",label,bit,map,at.layer,at.x,at.y);
+    break;
+   }
    if(map==goal.map_id){
-    at=route.path.walk_phases.back().cells.back();
     reached=goal.examine||at==expected;
     if(treasury)std::printf("Treasury bit%d: contact%d, %d steps, reload%d\n",bit,route.goal.entity_id,route.path.step_count,reloaded);
     if(!reached)std::printf("FAIL %s bit%d stopped short of the contact at %d,%d\n",label,bit,at.x,at.y);
@@ -250,5 +256,5 @@ int main(){
  key_door(24,67,318,272,1u,{30,31});
  key_door(220,28,221,273,4u,{47});
  key_door(268,6,269,58,2u,{56,57});
- std::printf("FFIV puzzle journeys: %d episodes/%d production legs, failures%d owner%d\n",episodes,legs,failures,fixture::wrong_owner.load());return failures||fixture::wrong_owner?1:0;
+ std::printf("FFIV puzzle journeys: %d episodes/%d production legs/%d walked tiles, failures%d owner%d\n",episodes,legs,walked,failures,fixture::wrong_owner.load());return failures||fixture::wrong_owner?1:0;
 }

@@ -323,7 +323,25 @@ int main(){
     const auto pair_speech=fixture::spoken.size();start_or_repeat();
     expect(fixture::spoken.size()==pair_speech+1&&fixture::word_reads==pair_words&&fixture::requests==pair_requests,
         "two-term keyword-menu repeat remains owned information with zero route or learned-word reads");
+    fixture::autowalk=true;
+    fixture::automatic_readout=false;
+    actions::run("PuzzleGuide.Next");
+    expect(fixture::requests==pair_requests&&!fixture::walking,"requesting Autowalk in the native keyword menu leaves native input alone");
+    fixture::words[930]=fixture::words[931]=true;
+    actions::run("PuzzleGuide.FieldReturned");
+    expect(fixture::requests==pair_requests,"the keyword receipt waits until the field returns");
+    fixture::keyword=fixture::blocked=false;
+    actions::run("PuzzleGuide.FieldReturned");
+    expect(fixture::requests==pair_requests+1&&fixture::goal.entity_id==22,"the keyword menu repeat starts the path to Fynn's sealed wall when the field returns");
+    auto wall=info;
+    wall.step_count=1;
+    wall.walk_phases.resize(1);
+    wall.walk_phases.front().cells={{0,15,27},{0,15,26}};
+    if(fixture::requests==pair_requests+1)fixture::route(wall);
+    expect(fixture::walking&&fixture::walk_goal.entity_id==22,"the ready keyword continuation enters the walker with automatic readout off");
     stop();fixture::keyword=fixture::blocked=false;
+    fixture::autowalk=false;
+    fixture::automatic_readout=true;
     fixture::flags[56]=1;fixture::words[924]={};fixture::words[930]={};fixture::words[931]={};
     const auto end_words=fixture::word_reads;start_or_repeat();
     expect(!active()&&fixture::spoken.back()==L"Puzzle guide finished"&&fixture::word_reads==end_words,
