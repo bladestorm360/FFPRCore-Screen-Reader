@@ -36,6 +36,7 @@ map_state::Flags scene_state(const Ff6Receipts& receipts, const Arrival& origin)
     if (receipts[126] == 1 && receipts[135] == 0) flags.party_gau = true;
     if (receipts[521] == 1 && origin.map == 96) flags.scenario[3 * 256 + 142] = 1;
     if (receipts[178] == 1) flags.scenario[3 * 256 + 148] = 1;
+    if (receipts[226] == 1) flags.scenario[3 * 256 + 149] = 1;
     if (receipts[207] == 1 && receipts[225] == 0) {
         flags.party_terra = true;
         flags.active_party_members = 3;
@@ -192,6 +193,8 @@ std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const
             (transfer->entity_id != 329 || transfer->destination != 1 || transfer->arrival != Cell{1,84,34})) return {};
         if (origin.map == 21 && receipts[142] == 1 && transfer->destination == 1 &&
             transfer->arrival != Cell{1,31,49}) return {};
+        if (origin.map == 124 && receipts[226] == 1 && receipts[282] == 0 && transfer->destination == 1 &&
+            (transfer->entity_id != 1 || transfer->arrival != Cell{1,83,239})) return {};
         if (origin.map == 119 && transfer->entity_id == 9 && transfer->destination == 1) {
             // The guest crew boards the visible Blackjack after operating
             // deck control 9. PointIn 1 alone would place them at Narshe.
@@ -597,9 +600,45 @@ void scenario_approaches()
     }
     const auto cave = ff6_stage(receipts, factory.map);
     const auto at_cave = cave.objective ? replay(receipts, factory, *cave.objective) : std::nullopt;
-    exdeath_routes::check(at_cave && at_cave->map == 405 && at_cave->cell == Cell{1,6,12} &&
-        ff6_stage(receipts, 405).local_guide,
+    const bool reaches_gate_guide = at_cave && at_cave->map == 405 && at_cave->cell == Cell{1,6,12} &&
+        ff6_stage(receipts, 405).local_guide;
+    exdeath_routes::check(reaches_gate_guide,
         "after the Observation Post scene, Storyline reaches the first playable cave entrance and guide");
+    if (!reaches_gate_guide) return;
+
+    // The Sealed Gate guide's independently replayed inner route finishes
+    // at the final trigger. Its cutscene returns to PointIn 2 before 225.
+    receipts[225] = 1;
+    Arrival after_gate{411,{1,10,13}};
+    const bool reaches_deck = advance(receipts, after_gate, {226,162,15,Arrival{119,{2,16,6}}});
+    exdeath_routes::check(reaches_deck, "Sealed Gate exit reaches the native scene that brings the party back to the Blackjack");
+    if (!reaches_deck) return;
+
+    const auto palace = ff6_stage(receipts, after_gate.map);
+    const auto invited = palace.objective ? replay(receipts, after_gate, *palace.objective) : std::nullopt;
+    const bool reaches_palace = invited && invited->map == 165 && ff6_stage(receipts, 165).local_guide;
+    exdeath_routes::check(reaches_palace,
+        "the grounded Blackjack's cargo door reaches the Imperial Palace invitation");
+    if (!reaches_palace) return;
+
+    // The Palace guide's inner replay reaches this reward trigger. The
+    // native reward scene leaves the leader there after writing 258.
+    receipts[257] = receipts[258] = 1;
+    Arrival voyage{166,{1,20,9}};
+    constexpr std::array voyage_steps{
+        Chapter{263,131,5,Arrival{131,{2,15,15},1,1}},
+        Chapter{264,130,9,Arrival{130,{2,9,13}}},
+        Chapter{265,131,5,Arrival{623,{2,13,11}}},
+        Chapter{266,623,16,Arrival{623,{2,15,11}}},
+        Chapter{267,623,3,{}},
+        Chapter{268,623,19,Arrival{1,{1,232,150}}},
+        Chapter{271,185,11,Arrival{180,{1,29,15}}}
+    };
+    for (const auto& chapter : voyage_steps) {
+        const bool reached = advance(receipts, voyage, chapter);
+        exdeath_routes::check(reached, "the Albrook voyage reaches the next actual contact from the previous scene");
+        if (!reached) return;
+    }
 }
 
 void figaro_native_contacts()
@@ -667,6 +706,38 @@ void figaro_entrance_states()
     verify(1, 0, false);
     verify(1, 1, true);
 }
+
+void blackjack_cargo_exit_states()
+{
+    constexpr Arrival cargo{124,{1,12,8}};
+    struct Phase {
+        int opera, factory, returned, thamasa, exit_point;
+    };
+    constexpr std::array phases{
+        Phase{0,0,0,0,0}, Phase{1,0,0,0,23}, Phase{1,1,0,0,0},
+        Phase{1,1,1,0,42}, Phase{1,1,1,1,0}
+    };
+    for (const auto& phase : phases) {
+        Ff6Receipts receipts;
+        receipts.fill(0);
+        receipts[178] = phase.opera;
+        receipts[194] = phase.factory;
+        receipts[226] = phase.returned;
+        receipts[282] = phase.thamasa;
+        for (const auto& [point, cell] : std::array{std::pair{23, Cell{1,137,203}}, std::pair{42, Cell{1,83,239}}}) {
+            baked_nav::MapGoal goal;
+            goal.map_id = 1;
+            goal.cell = cell;
+            const auto leg = exdeath_routes::route(cargo.map, cargo.cell, scene_state(receipts, cargo),
+                                                   goal, TargetKind::Spot);
+            const auto& transfer = leg.pending.incoming_transition;
+            const bool reached = leg.path.success && !leg.path.required_trap && transfer &&
+                transfer->entity_id == 1 && transfer->destination == 1 && transfer->arrival == cell;
+            exdeath_routes::check(reached == (phase.exit_point == point),
+                "the Blackjack cargo door follows its native flight and landing branches");
+        }
+    }
+}
 }
 
 int main()
@@ -685,6 +756,7 @@ int main()
         after_moogle_defense();
         figaro_native_contacts();
         figaro_entrance_states();
+        blackjack_cargo_exit_states();
         scenario_choice();
         scenario_approaches();
     });

@@ -203,6 +203,7 @@ constexpr std::array kBalanceJourney{
     kPalace,
     ff6_contact(263, L"Meet General Leo at the Albrook docks", 131, 5),
     ff6_contact(264, L"Rest at the Albrook inn before departure", 130, 9, Type::ShopNPC),
+    ff6_contact(265, L"Board General Leo's ship", 131, 5),
     ff6_contact(266, L"Speak to Terra during the voyage", 623, 16),
     ff6_contact(267, L"Speak to General Leo near Crescent Island", 623, 3),
     ff6_contact(268, L"Disembark with General Leo at Crescent Island", 623, 19),

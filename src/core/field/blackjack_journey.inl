@@ -15,7 +15,15 @@ bool try_blackjack_journey(const MapGoal& goal,TargetKind kind,const std::wstrin
     for(const auto& object:baked::grids(*snapshot.submap).objects)
         if(object.type==baked::ObjType::Warp&&(object.d&baked::kBlackjackSavedFlight)&&
            snapshot.state.active(*snapshot.submap,object)&&!snapshot.state.consumed(*snapshot.submap,object))flight=&object;
-    if(!flight)return true;
+    if(!flight) {
+        // After the Sealed Gate, the grounded Blackjack's cabin stairs
+        // lead to a native cargo exit. They have no active flight control.
+        if (snapshot.state.scenario_value(226) == 1 && snapshot.state.scenario_value(282) == 0) {
+            out = {};
+            return false;
+        }
+        return true;
+    }
     const auto owned=snapshot.state.treasure_value(903),continent=snapshot.state.scenario_value(284);
     if(!owned)return true;
     const bool guest=*owned==0;

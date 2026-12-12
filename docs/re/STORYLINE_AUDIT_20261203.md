@@ -135,7 +135,7 @@ the route. [Fork Tower Storyline details](FF5_FORK_TOWER_20261105.md#december-10
 | III | Main campaign verified offline from the opening through the Cloud of Darkness and ending receipt. The FFIII game directory is absent. |
 | IV | The production replay verifies the main campaign from the opening through Zeromus and the ending receipt. FFIV is absent from the installed library. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
-| VI | In progress. The campaign through the Sealed Gate entrance passes offline, including the opening, the three scenarios, Opera House, the Magitek Factory and Maduin's memory. [Current replay](#december-12-ffvi-narshe-departure-and-sealed-gate-approach). |
+| VI | In progress. The campaign through the Imperial Palace, Albrook voyage and first Thamasa visit passes offline. [Current replay](#december-12-ffvi-albrook-voyage-and-thamasa-arrival). |
 
 For each game, identify the native active-objective producers. Where the
 game supplies no tracker, use its native event receipts and relevant
@@ -1012,6 +1012,55 @@ preserved 27 protected file states. Installed DLL SHA-256
 `cff1991e6f1fc3e33fd62703039b35899756340345f123edec946c56b1647b46`.
 Evidence is under `build_check/ff6-sealed-gate-20261211`. Continue
 from the native return after opening the Sealed Gate.
+
+### December 12 FFVI grounded Blackjack and Imperial Palace
+
+The replay leaves the cave through its shortcut and reaches the native
+return scene at the Observation Post. That scene puts the party back
+on the grounded Blackjack. The route stalled on the deck before the
+cargo stairs. The native black-sky effect at RVA 28A4B0 changes the
+background. The next native instruction loads the cabin entrance.
+The focused initializer projection preserves that group selection.
+
+The cargo door has two native world arrivals. Its original arrival is
+available after the opera and before the factory is finished. The
+crash-site arrival is available after returning from the Sealed Gate
+and before finishing the Thamasa confrontation. The other verified
+branches show a closed-door message and leave the party aboard.
+Both arrivals retain their native guards. The bake preserves all
+638 geometry and transport records.
+
+The production replay takes the cabin stairs, exits at World Ground
+(83,239), walks to Vector, and enters the Palace. It steps onto the
+actual escort trigger at Upper (8,18). The earlier inferred approach
+stopped one tile short. The Palace guide takes over at the actual
+entrance. The cumulative run passed 127 checks and 270 production legs,
+including the cargo door's open and closed variants, with zero failures
+and zero worker-native calls. The existing Palace guide replay reaches
+all 24 soldier contacts, the banquet scenes and the final reward.
+Evidence is under `build_check/ff6-palace-20261212`.
+
+### December 12 FFVI Albrook voyage and Thamasa arrival
+
+The reward scene returns control at the Imperial Palace. The replay
+leaves the Palace, reaches Leo at Albrook, and reaches the innkeeper
+for the overnight scene. After that scene Leo is still the relevant
+contact at the dock. Speaking to him boards the ship and writes native
+receipt 265. Storyline now offers that contact before asking the player
+to speak to Terra aboard the ship. The new objective uses all 12
+supported languages.
+
+The replay reaches both ship conversations and disembarks through the
+native Crescent Island event. From the landing it enters Thamasa and
+reaches Strago through his actual house entrance. The cumulative run
+passed 134 checks and 288 production legs with zero failures and zero
+worker-native calls. The Palace replay passed 36 assertions and 66 route
+legs. Smoke verified 47 exports. Defender reported zero detections
+across 22 exact payload files, and the FFVI install matched all hashes
+and preserved 27 protected file states. Installed DLL SHA-256
+`98a9fe6ce3a3e632f6812d88a5969e22a0f65a3b41a10850c2df7d7d6ab18169`.
+Evidence is under `build_check/ff6-palace-20261212`. Continue from the
+native town arrival after Strago's introduction.
 
 ### Queued December 10 branching Storyline
 

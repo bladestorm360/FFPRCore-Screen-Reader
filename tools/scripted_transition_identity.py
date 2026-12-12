@@ -12,6 +12,7 @@ import phantom_train_exits
 import south_figaro_passages
 import serpent_passages
 import vector_passages
+import blackjack_passage
 
 _reviews={(r['game'],r['submap'],r['group'],r['id'],r.get('object_type',2)):r
           for r in WORLD_EVENT_REVIEWS if (r['label'] in
@@ -34,7 +35,6 @@ def entry_flags(game,obj):
     if game == 'ff5' and (obj['submap'], obj['id']) in _METEORITE_TRANSFERS:
         return 1 << 29
     if game=='ff6':
-        import blackjack_passage
         if flags:=blackjack_passage.entry_flags(obj):return flags
     if game=='ff6'and(flags:=serpent_passages.entry_flags(obj)):return flags
     if game=='ff6'and(flags:=phantom_train_exits.entry_flags(obj)):return flags
@@ -45,6 +45,7 @@ def entry_flags(game,obj):
     return 1<<18 if row and row.get('vehicle_entry')=='submarine'else 0
 
 def conditional_destinations(game,obj,script):
+    if game=='ff6' and (variants:=blackjack_passage.cargo_variants(obj,script)):return variants
     if game=='ff6'and(variants:=vector_passages.variants(obj,script)):return variants
     row=_reviews.get((int(game.removeprefix('ff')),obj['submap'],obj['group'],obj['id'],obj['type']))
     if not row or row.get('review_grammar')!='contextual_conditional':return []
@@ -290,7 +291,6 @@ def destination(game,obj,script_name,scripts,parents):
         import late_opera_passage
         if passage:=late_opera_passage.destination(obj,script_name,scripts):return passage
     if n==6:
-        import blackjack_passage
         if passage:=blackjack_passage.destination(obj,script_name,scripts):return passage
     if n==6 and(passage:=vector_passages.destination(obj,script_name,scripts)):return passage
     if n==6 and(passage:=serpent_passages.destination(obj,script_name,scripts)):return passage

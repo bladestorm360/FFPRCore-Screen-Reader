@@ -2673,6 +2673,20 @@
     "pt": "Descanse na pousada de Albrook antes de partir",
     "zhc": "出发前在阿尔布鲁克旅馆休息"
   },
+  "Board General Leo's ship": {
+    "en": "Board General Leo's ship",
+    "ja": "レオ将軍の船に乗る",
+    "fr": "Embarquer sur le navire du général Leo",
+    "it": "Sali a bordo della nave del generale Leo",
+    "de": "Geh an Bord von General Leos Schiff",
+    "es": "Embarca en el barco del general Leo",
+    "ko": "레오 장군의 배에 타기",
+    "zht": "登上雷歐將軍的船",
+    "ru": "Поднимитесь на борт корабля генерала Лео",
+    "th": "ขึ้นเรือของนายพลลีโอ",
+    "pt": "Embarque no navio do general Leo",
+    "zhc": "登上雷欧将军的船"
+  },
   "Speak to Terra during the voyage": {
     "en": "Speak to Terra during the voyage",
     "ja": "航海中にティナと話す",

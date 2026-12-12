@@ -1967,6 +1967,13 @@ unchanged hashes across 22 exact files. The installation matched all 22
 and preserved 27 protected file states. Evidence is under
 `build_check/ff6-sealed-gate-20261211`.
 
+The FFVI grounded Blackjack, Palace and Albrook voyage update used DLL
+SHA-256 `98a9fe6ce3a3e632f6812d88a5969e22a0f65a3b41a10850c2df7d7d6ab18169`.
+Smoke resolved all 47 exports. Defender reported zero detections and
+unchanged hashes across 22 exact files. The installation matched all 22
+and preserved 27 protected file states. Evidence is under
+`build_check/ff6-palace-20261212`.
+
 ## Loading, privileges and build inputs
 
 The mod is an ordinary native x64 DLL using the game's established hid.dll

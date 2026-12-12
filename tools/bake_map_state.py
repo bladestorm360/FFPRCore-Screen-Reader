@@ -13,6 +13,7 @@ import hashlib
 import bake_maps
 import bake_walk_open_doors
 import phantom_train_exits
+import blackjack_passage
 
 ROOT = pathlib.Path(__file__).absolute().parents[1]
 DUMP = ROOT.parent / 'tools' / 'mapdump'
@@ -93,6 +94,10 @@ def initializer_code(script,game,region):
     if balance_music:
         encoded = json.dumps(script['mnemonics'], sort_keys=True, separators=(',', ':'), ensure_ascii=False)
         assert hashlib.sha256(encoded.encode()).hexdigest() == '8da5c9351cd7a831b3ab4da1be5ed7aba4d00e208c2dde67d6f28579620017a5'
+    black_sky = game == 'ff6' and (script.get('submap'), script.get('name')) == ('Map_20170', 'sc_map_20170')
+    if black_sky:
+        encoded = json.dumps(script['mnemonics'], sort_keys=True, separators=(',', ':'), ensure_ascii=False)
+        assert hashlib.sha256(encoded.encode()).hexdigest() == '9ebdfdaeaa572ceacb326446c2625f188c4319575185545320395d894ca0823b'
     esper_filter_pc = -1
     submap = script.get('submap', '')
     if game == 'ff6' and submap in ESPER_FILTERS and script.get('name') == 'sc_' + submap.lower():
@@ -192,6 +197,10 @@ def initializer_code(script,game,region):
         elif index == esper_filter_pc and op == 'SysCall':
             # SetEsperWorldFilter and RemoveMonochromeFilter only change the
             # scene's presentation. Native branches select the map actors.
+            code.append([0])
+        elif black_sky and index == 8 and op == 'SysCall':
+            # The native black-sky selection switches the distant scenery.
+            # The next command activates the house stairs and cabin doors.
             code.append([0])
         elif narshe_close and op=='SysCall' and (v.get('sValues')or[''])[0]=='近景１：表示':
             code.append([0])
@@ -412,6 +421,9 @@ def entry_guard(script, game, destination=None):
             target=(m.get('operands')or{}).get('iValues',[])[:2]
             nodes[pc]=[1,'@action']if target==list(destination)else[6]
             empty_exit|=nodes[pc]==[6]
+        elif destination is not None and game == 'ff6' and op == 'Msg' and blackjack_passage.cargo_denial(script, pc):
+            # These exact messages leave the cargo door shut.
+            nodes[pc]=[6];empty_exit=True
         elif op in ('Exit','Return'):
             nodes[pc]=[6];empty_exit=True
         elif game=='ff3' and op=='SysCall' and (m.get('operands') or {}).get('sValues',[''])[0]=='状態異常：小人かどうか':
@@ -592,7 +604,8 @@ def build(game, initializers_only=False):
                 music_projection = game == 'ff6' and key == 'Map_10010' and index == 15 and a == [9] and b == [3, 41]
                 esper_projection = (game == 'ff6' and key in ESPER_FILTERS and
                                    index == ESPER_FILTERS[key][0] and a == [9] and b == [0])
-                assert (a == b or gps_projection or music_projection or esper_projection or
+                sky_projection = game == 'ff6' and key == 'Map_20170' and index == 8 and a == [9] and b == [0]
+                assert (a == b or gps_projection or music_projection or esper_projection or sky_projection or
                         a[0] == b[0] == 10 and a[:3] == b[:3]), (game, key, 'unrelated initializer change')
             changed+=old!=new;row['code']=new
         scripts=prior

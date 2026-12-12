@@ -28,11 +28,12 @@ game library.
 Cave, Mount Kolts, the Returners' Hideout and all three scenarios pass
 offline. The Narshe reunion, Figaro relocation, Zozo, Jidoor, Opera House,
 Vector, Magitek Factory, Maduin's memory and the return to Narshe also
-pass. The return flight from Narshe and the Imperial Observation Post
-now lead to the Sealed Gate guide. The cumulative 249-leg replay,
-shared regressions, smoke test, exact scan and FFVI install passed.
-Continue from the native return after opening the Sealed Gate.
-[Route and install evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-12-ffvi-narshe-departure-and-sealed-gate-approach).
+pass. The Sealed Gate, grounded Blackjack, Imperial Palace and Albrook
+voyage now connect to Strago's introduction in Thamasa. The cumulative
+288-leg replay, shared regressions, smoke test, exact scan and FFVI
+install passed. Continue from the native town arrival after Strago's
+introduction.
+[Route and install evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-12-ffvi-albrook-voyage-and-thamasa-arrival).
 
 **December 11 enemy status and Rift Dungeon.** Confirmed native applications
 announce Stop, Sleep and other visually verified enemy statuses across the
