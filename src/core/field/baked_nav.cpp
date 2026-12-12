@@ -4897,6 +4897,8 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
         const bool arvis_departure = game::is(game::Id::FF6) && goal_in.storyline &&
             here == baked::submap_by_map_id(17) && goal_in.map_id == 23 && goal_in.entity_id == 1 &&
             goal_in.entry_point == 1 && state.scenario_value(138) == 1 && state.scenario_value(142) == 0;
+        const bool narshe_cliff_approach = game::is(game::Id::FF6) && goal_in.storyline &&
+            goal_in.map_id == 18 && goal_in.entry_point == 1 && state.scenario_value(353) == 1;
         const baked::Object* exit = nullptr;
         const bool observation_post_departure = game::is(game::Id::FF6) && goal_in.storyline &&
             goal_in.map_id == 162 && goal_in.entity_id == 19 && goal_in.entry_point == 1 &&
@@ -4911,6 +4913,18 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
                     object.type == baked::ObjType::GotoMap && object.entity_id() == 1 && object.a == 3 && object.b == 9 :
                     baked::world_exit(object) && object.entity_id() == 329 && object.a == 1 && object.b == 1;
                 return departure && state.active(*here, object);
+            });
+            if (found != objects.end()) exit = &*found;
+        } else if (narshe_cliff_approach && (here->first_map_id == 3 || here->first_map_id == 17)) {
+            // From the mine bridge, Arvis's rear door enters an isolated
+            // side of town. Leave through his front door, then walk to the
+            // northern trail instead of projecting a shortcut through shops.
+            const bool arvis_house = here->first_map_id == 17;
+            const auto& objects = baked::grids(*here).objects;
+            const auto found = std::find_if(objects.begin(), objects.end(), [&](const auto& object) {
+                return object.type == baked::ObjType::GotoMap && object.entity_id() == (arvis_house ? 3 : 66) &&
+                    object.a == (arvis_house ? 3 : 18) && object.b == (arvis_house ? 12 : 1) &&
+                    state.active(*here, object);
             });
             if (found != objects.end()) exit = &*found;
         } else if (arvis_departure) {

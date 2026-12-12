@@ -152,12 +152,17 @@ def initializer_code(script,game,region):
                   'Map_30531_3':'1be931bbe6004867e64639bddac40624562199dd9523929a54bab0a648989eff',
                   'Map_30531_4':'567a6da0029a32706186d2937a52b24a7dfdc88b8a8941cb87d18a97d795d5a0'}
         assert hashlib.sha256(json.dumps(script['mnemonics'],sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()==expected[script['submap']]
-    narshe_close = game=='ff6' and (script.get('submap'),script.get('name'))==('Map_20010','sc_map_20010')
+    narshe_views = {
+        ('Map_20010','sc_map_20010'): 'f52d6466569c28a5c73cd86a6c761112f3f19ff3dd205202dc342797f8cfcc1d',
+        ('Map_20020','sc_map_20020'): '02aba13f5cb45667bcf81c51dda12e1fa513924ed8e98203b93dbbb1ab09f6d5',
+    }
+    narshe_close = narshe_views.get((script.get('submap'),script.get('name'))) if game=='ff6' else None
     if narshe_close:
         # Exact CloseView1 display: message82 -> FieldController/MainViewMapRenderer
         # -> MapMultipleScroll.Show (scenery activation/particle/color only).
-        # It does not make the following six lock visibility branches unknown.
-        assert hashlib.sha256(json.dumps(script['mnemonics'],sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()=='f52d6466569c28a5c73cd86a6c761112f3f19ff3dd205202dc342797f8cfcc1d'
+        # Retain the town's lock visibility branches and the northern mine's
+        # already selected late-world exits.
+        assert hashlib.sha256(json.dumps(script['mnemonics'],sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()==narshe_close
     floating = game=='ff6' and (script.get('submap'),script.get('name'))==('Map_30600','sc_map_30600')
     if floating:
         # Three exact backdrop calls only show/hide scenery1/2. SetupShadowTimer

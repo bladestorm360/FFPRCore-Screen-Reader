@@ -942,7 +942,8 @@ void ruin_branches()
     using exdeath_routes::check;
     Ff6Receipts receipts;
     receipts.fill(0);
-    for (const auto receipt : {0,50,68,136,297,306}) receipts[receipt] = 1;
+    for (const auto receipt : {0,1,2,3,4,5,6,9,10,11,12,13,14,50,66,67,68,69,136,137,138,
+                                147,154,158,203,207,297,306}) receipts[receipt] = 1;
     map_state::Ff6ReunionState state;
     state.active_members = 3;
     const auto branch = [&](BranchId id, int map) {
@@ -957,38 +958,27 @@ void ruin_branches()
     for (const auto receipt : {336,337,339,340,341,342,343,344,352,353}) receipts[receipt] = 1;
     const Arrival falcon{2,{1,67,188},5};
     for (const auto& [id, expected] : {std::pair{BranchId::Sabin,201}, {BranchId::Terra,207},
-                                    {BranchId::Cyan,278}, {BranchId::Relm,488}, {BranchId::Strago,488},
-                                    {BranchId::Mog,3}, {BranchId::Umaro,3}}) {
+                                    {BranchId::Cyan,278}, {BranchId::Relm,488}, {BranchId::Strago,488}}) {
         const auto stage = branch(id, falcon.map);
         const auto reached = stage.objective ? replay(receipts, falcon, *stage.objective) : std::nullopt;
         check(reached && reached->map == expected, "the Falcon reaches the branch's real first recruitment action");
     }
-    // The World of Ruin's first mine room is the alias 637. Recompute the
-    // same selected branch at each arrival, then reach Mog's real talk stance.
-    std::optional<Arrival> mine;
-    for (const auto& [map, next] : {std::pair{3,637}, {637,318}, {318,319}}) {
-        const auto stage = branch(BranchId::Mog, map);
-        const auto reached = stage.objective ? replay(receipts, mine.value_or(falcon), *stage.objective) : std::nullopt;
-        const auto* room = reached ? baked::submap_by_map_id(reached->map) : nullptr;
-        if (!room) break;
-        const auto& objects = baked::grids(*room).objects;
-        const auto door = std::find_if(objects.begin(), objects.end(), [&](const auto& object) {
-            return object.type == baked::ObjType::GotoMap && object.a == next &&
-                   object.entity_id() == stage.objective->contacts[0] &&
-                   object.contains(reached->cell.x, reached->cell.y);
-        });
-        if (door == objects.end()) break;
-        const auto* following = baked::submap_by_map_id(next);
-        const auto& entrances = baked::grids(*following).objects;
-        const auto point = std::find_if(entrances.begin(), entrances.end(), [&](const auto& object) {
-            return object.type == baked::ObjType::PointIn && object.a == door->b;
-        });
-        if (point == entrances.end()) break;
-        mine = Arrival{next,{point->layer,point->tx,point->ty}};
-    }
-    const auto in_mine = branch(BranchId::Mog, 319);
-    const auto joined_mog = mine && mine->map == 319 && in_mine.objective ? replay(receipts, *mine, *in_mine.objective) : std::nullopt;
-    check(joined_mog && joined_mog->map == 319, "Mog's branch reaches the actual mine actor from all three native approaches");
+    const auto follow_reunion = [&](BranchId id, Arrival origin, std::initializer_list<int> next_maps) {
+        for (const int next_map : next_maps) {
+            const auto stage = branch(id, origin.map);
+            const auto reached = stage.objective ? replay(receipts, origin, *stage.objective) : std::nullopt;
+            if (!reached || reached->map != next_map || reached->vehicle > 1) return std::optional<Arrival>{};
+            origin = *reached;
+        }
+        return std::optional{origin};
+    };
+    // Both branches must traverse the same real entrances and end at the
+    // approach from which Confirm can interact with Mog's visible actor.
+    const auto joined_mog = follow_reunion(BranchId::Mog, falcon, {3,637,318,319,319});
+    const auto umaro_needs_mog = follow_reunion(BranchId::Umaro, falcon, {3,637,318,319,319});
+    check(joined_mog && joined_mog->cell == Cell{1,30,11}, "Mog is reachable from the first Falcon flight");
+    check(umaro_needs_mog && umaro_needs_mog->cell == Cell{1,30,11},
+        "Umaro stays selected while guiding to the real Mog recruitment action");
     check(!branch(BranchId::Shadow, 2).objective, "Shadow cannot be recruited if he was left on the Floating Continent");
     receipts[298] = 1;
     const auto shadow = branch(BranchId::Shadow, 2);
@@ -1030,6 +1020,19 @@ void ruin_branches()
     check(!branch(BranchId::Umaro, 2).instruction.empty() && !branch(BranchId::Strago, 2).instruction.empty() &&
           !branch(BranchId::Gau, 2).instruction.empty(), "the three native active-party gates give the pending action");
     state.mog_active = state.relm_active = true;
+    const auto from_air = follow_reunion(BranchId::Umaro, falcon, {3,18,19,20});
+    const auto from_mog = joined_mog ? follow_reunion(BranchId::Umaro, *joined_mog, {3,18,19,20}) : std::nullopt;
+    check(from_air && from_air->cell == Cell{1,35,30}, "Umaro reaches the real north-cliff arrival from the Falcon");
+    check(from_mog && from_mog->cell == Cell{1,35,30}, "Umaro reaches the real north-cliff arrival from Mog's cave");
+    const auto esper = from_air ? follow_reunion(BranchId::Umaro, *from_air, {20}) : std::nullopt;
+    check(esper && esper->cell == Cell{1,19,14}, "Umaro hands off at the frozen esper's native battle trigger");
+    receipts[395] = 1;
+    const auto jump = branch(BranchId::Umaro, 20);
+    check(jump.local_guide && jump.objective && jump.objective->contacts[0] == 26,
+        "defeating the frozen esper hands off to the real Yeti's Cave entry choice");
+    receipts[398] = 1;
+    check(branch(BranchId::Umaro, 496).complete, "Umaro stays available until his native join receipt");
+    receipts[398] = 0;
     receipts[370] = 1;
     check(branch(BranchId::Umaro, 20).local_guide && branch(BranchId::Strago, 476).instruction.empty() &&
           branch(BranchId::Gau, 2).complete, "a native join removes its choice while other prerequisites advance");

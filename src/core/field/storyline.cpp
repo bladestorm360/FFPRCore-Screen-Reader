@@ -762,6 +762,9 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
         goal.cell = *next.authored_spawn;
         goal.allow_world_transit = !ff1_tower_inside;
         goal.storyline = true;
+        // Umaro's approach uses the street entrance to the northern mines.
+        // Preserve the target while the local planner proves the town exits.
+        if (next.id == ff6_id(398) && next.map == 18) goal.entry_point = 1;
         if (next.transportation_id > 0) {
             // Bind to the observed craft on its owning map. From an interior,
             // the authored spawn identifies the onward world for the exit leg.

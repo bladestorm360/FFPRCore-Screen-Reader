@@ -18,6 +18,9 @@ constexpr std::array kCyanReunion{
     ff6_event(365, kFindCyan, 474, 16)
 };
 constexpr auto kFindMog = ff6_contact(393, L"Find Mog in the Narshe mines", 319, 18);
+constexpr std::wstring_view kFindYeti = L"Enter the Yeti's Cave";
+constexpr baked_route::Cell kNarsheSouthEntry{1,38,61};
+constexpr baked_route::Cell kNarsheMineBridge{2,27,8};
 constexpr auto kSaveSabin = ff6_event(309, L"Help with the rescue in Tzen", 201, 54, 55);
 constexpr auto kFindGau = Objective{ff6_id(370), L"Find Gau on the Veldt", 2, {-1, -1, -1},
     Kind::GroundSpot, Type::PointIn, baked_route::Cell{1,217,84},
@@ -31,12 +34,35 @@ constexpr auto kEnterPhoenix = Objective{ff6_id(408), L"Fly to Phoenix Cave", 2,
 Stage ff6_mog_reunion(int map)
 {
     if (map == 319) return {kFindMog.target};
-    // The late entrance uses the ruined map copy. Preserve the actual
-    // room-to-room transfers before requesting the restored NPC contact.
-    int floor = 3, exit = 201;
-    if (map == 637 || map == 317) { floor = map; exit = 3; }
-    if (map == 318) { floor = map; exit = 4; }
-    return {ff6_contact(393, kFindMog.target.label, floor, exit, Type::GotoMap, Kind::Transition).target};
+    // Plan to each native arrival so the router can certify the transfer and
+    // Autowalk can resume after the field becomes ready on the next map.
+    if (map == 318) return {ff6_spot(393, kFindMog.target.label, 319, {1,30,24}).target};
+    if (in_range(map, 317, 322) || in_range(map, 637, 639))
+        return {ff6_spot(393, kFindMog.target.label, 318, {1,19,37}).target};
+    if (in_range(map, 3, 20) || in_range(map, 323, 327) || in_range(map, 632, 636))
+        return {ff6_spot(393, kFindMog.target.label, 637, {1,48,60}).target};
+    return {ff6_spot(393, kFindMog.target.label, 3, kNarsheSouthEntry).target};
+}
+
+Stage ff6_yeti_reunion(const Ff6Receipts& scenario, int map, bool active_mog)
+{
+    constexpr std::wstring_view bring_mog = L"Bring Mog in the active party before talking to the yeti.";
+    const auto stage = [&](Objective target, bool local_guide = false) {
+        return Stage{target, {}, false, local_guide, active_mog ? std::wstring_view{} : bring_mog};
+    };
+    if (map == 20 || in_range(map, 493, 496)) {
+        return stage(scenario[395] == 0 ? ff6_event(395, kFindYeti, 20, 1).target :
+            ff6_contact(398, kFindYeti, 20, 26, Type::Event).target, true);
+    }
+    // The western mine's bridge exit and the northern cliff entrances use
+    // different layers and arrival points. Replan at the native handoffs.
+    if (map == 19) return stage(ff6_spot(398, kFindYeti, 20, {1,35,30}).target);
+    if (map == 18 || in_range(map, 323, 327) || in_range(map, 632, 636))
+        return stage(ff6_spot(398, kFindYeti, 19, {1,19,39}).target);
+    if (in_range(map, 3, 17)) return stage(ff6_spot(398, kFindYeti, 18, {1,26,51}).target);
+    if (in_range(map, 317, 322) || in_range(map, 637, 639))
+        return stage(ff6_spot(398, kFindYeti, 3, kNarsheMineBridge).target);
+    return stage(ff6_spot(398, kFindYeti, 3, kNarsheSouthEntry).target);
 }
 
 Stage ff6_veldt_rescue(const Ff6Receipts& scenario, int completion)
@@ -138,11 +164,7 @@ std::vector<Branch> ff6_branches(const Ff6Receipts& scenario, int map,
     add(BranchId::Umaro, L"MSG_CHAR_NAME_14", 398, falcon, [&] {
         if (scenario[393] == 0) return ff6_mog_reunion(map);
         if (scenario[393] != 1 || !state.mog_active) return Stage{};
-        const auto entrance = scenario[395] == 0 ? ff6_event(395, L"Enter the Yeti's Cave", 20, 1).target :
-            ff6_contact(398, L"Enter the Yeti's Cave", 20, 26, Type::Event).target;
-        return Stage{entrance, {}, false,
-                     map == 20 || in_range(map, 493, 496), state.mog_active == false ?
-                     L"Bring Mog in the active party before talking to the yeti." : L""};
+        return ff6_yeti_reunion(scenario, map, *state.mog_active);
     });
     add(BranchId::Gogo, L"MSG_CHAR_NAME_13", 410, falcon, [&] {
         if (in_range(map, 500, 507))

@@ -1377,6 +1377,47 @@ delivery checks before installing. Leave the reported navigation, menu and
 battle issues and the description work in their recorded order. The full
 FFVI navigation audit still follows the existing queue.
 
+#### December 12 Narshe recruitment routes
+
+The completed FFVI campaign audit covers the main Storyline through Kefka and
+the authored directional guides through the ending. The reunion routes are
+additional optional Storyline destinations. This follow-up covers Mog and Umaro.
+
+Mog and the prerequisite leg of Umaro's branch enter Narshe through the real
+Falcon landing and town arrival. The western route takes the World of Ruin
+mine copy and its actual room entrances to Mog's interaction. The branch
+checks the game's join receipt before advancing. A later replay save carries
+the main-story receipts that retire the opening patrols and moogle defense.
+
+The northern mine initializer selects its World of Ruin exits before showing
+the foreground scenery. Its projection used to discard those exits at the
+scenery call. The source-pinned Narshe author now models that display-only
+operation the same way as the reviewed town initializer. The late cave exits,
+their native layers and arrival points carry the route across the northern
+mine loop. From the western mine bridge, the route crosses Arvis's house
+from its rear entrance to its front door, then follows the walkable street
+to the northern trail. The cliff arrival hands off to the existing Yeti's
+Cave guide for the frozen esper, jump, lower-cave interaction and recruitment.
+[Pixel Remaster northern mine walkthrough](https://vorxu.com/final-fantasy-6-pixel-remaster/walkthrough/esper-world-and-narshe-cliffs)
+
+The FFVI replay passed 186 assertions and 415 production route requests
+with zero failures or worker-native calls. It reaches Mog's real interaction
+with either branch selected, then reaches the cliff from the Falcon and from
+Mog's post-conversation position. The Yeti's Cave replay passed 24 assertions.
+The six Narshe door tests passed all 93 cases. The six-game Storyline,
+save-slot, navigation speech and native Autowalk checks also passed. The data
+comparison confirmed a single scenery projection change.
+
+The build verified 79 embedded resources and the smoke test resolved all 47
+exports. Defender reported zero detections across 22 exact candidate files.
+The local account could not verify scanner exclusions and has no signing
+certificate. The FFVI installation matched all payload hashes and preserved
+27 recorded file states. Installed SHA-256
+`45917ba3493e1f89a45ff8138c12f09f8c86ffa95f6e9f545abeb5f25a3d49b3`.
+Local evidence is in `build_check/ff6-narshe-recruitment-20261212`. FFVI was
+closed during installation. Gameplay confirmation remains open. Other queue
+items and the wider destination audit retain their pickup order.
+
 ## Galuf's World submarine return
 
 December 7 priority fix. After the Barrier Tower escape, the surfaced

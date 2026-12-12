@@ -19,7 +19,7 @@ passed offline. The shared update is installed in FFV and FFVI.
 [Movement and menu evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-12-directional-guides-and-native-menu-handoffs).
 The [resumed queue](docs/re/STORYLINE_AUDIT_20261203.md#queue-resumed-after-v12)
 continues with branching Storyline, reported fixes, and description cases
-before the full FFVI navigation audit.
+before the remaining FFVI destination-by-destination checks.
 
 **December 11 FFIV Storyline.** The complete production replay passes
 93 checks and 369 route legs from the opening through the ending. The
@@ -50,6 +50,10 @@ The main campaign replay now reaches Dullahan, the Falcon's first flight,
 and Kefka's Tower. It completes FFVI's campaign route offline with 163
 checks over 341 route legs. The final FFVI update is installed.
 [Finale, replay and install](docs/re/STORYLINE_AUDIT_20261203.md#december-12-ffvi-darills-tomb-through-kefkas-tower).
+The two optional Narshe recruitment routes are now verified and installed in
+FFVI. Mog is reachable from the Falcon, and Umaro's route continues through
+the northern mines from town or Mog's cave.
+[Route replay and install](docs/re/STORYLINE_AUDIT_20261203.md#december-12-narshe-recruitment-routes).
 
 **December 11 enemy status and Rift Dungeon.** Confirmed native applications
 announce Stop, Sleep and other visually verified enemy statuses across the
