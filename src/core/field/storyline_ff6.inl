@@ -167,9 +167,16 @@ constexpr std::array kBalanceJourney{
     ff6_contact(157, L"Read the Impresario's letter", 611, 1, Type::AnimEntity),
     kOpera,
     ff6_contact(178, L"Win Setzer's help aboard the Blackjack", 120, 9),
-    ff6_contact(180, L"Talk to the Returner to get into the factory", 145, 3),
+    // The house's optional healing encounter uses 180. The old man by
+    // the crates opens the guard bypass and the crate itself commits 523.
+    ff6_contact(523, L"Talk to the Returner to get into the factory", 143, 61, Type::NPC, Kind::Interact, 183),
     ff6_event(183, L"Follow Kefka into the Magitek Factory", 397, 32, 31, 33),
     ff6_contact(184, L"Defeat Ifrit and Shiva", 398, 13),
+    ff6_contact(185, L"Speak to Ifrit", 398, 13, Type::NPC, Kind::Interact, 186),
+    // The statue-like sprite has no action. The victory continuation moves
+    // its interaction to the visible sprite at the third entry marker.
+    Ff6Step{186, {ff6_id(186), L"Speak to Shiva", 398, {14, -1, -1}, Kind::Interact,
+        Type::Entity, baked_route::Cell{1,12,9}}, 188},
     ff6_contact(189, L"Take Ifrit's magicite", 398, 11, Type::AnimEntity),
     ff6_contact(190, L"Take Shiva's magicite", 398, 1, Type::AnimEntity),
     ff6_contact(191, L"Defeat Number 024", 402, 1),
@@ -218,6 +225,9 @@ Stage ff6_next(const Ff6Receipts& scenario, std::span<const Ff6Step> steps)
 {
     for (const auto& step : steps) {
         if (step.skip_after >= 0 && scenario[step.skip_after] == 1) continue;
+        // The second conversation creates both magicite pickups. Talking
+        // to Shiva first uses victory receipt 188 and never writes 185.
+        if (step.target.id == ff6_id(185) && scenario[188] == 1) continue;
         if (!scenario[step.receipt]) return {};
         if (scenario[step.receipt] == 0) return {step.target};
     }
@@ -238,7 +248,7 @@ bool ff6_guide_for(Id id, int map)
     if (id == kTrench.target.id) return in_range(map, 377, 382) || map == 96;
     if (id == kNarsheDefense.target.id) return map == 19;
     if (id == kOpera.target.id) return in_range(map, 112, 118) || map == 576;
-    if (id == ff6_id(180)) return map == 143;
+    if (id == ff6_id(523) || id == ff6_id(183)) return map == 143;
     if (id == kSealedGate.target.id) return in_range(map, 405, 411);
     if (id == kPalace.target.id) return in_range(map, 165, 179);
     if (id == kBurningHouse.target.id) return in_range(map, 412, 420);

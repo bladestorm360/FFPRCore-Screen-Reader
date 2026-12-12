@@ -2449,6 +2449,20 @@
     "pt": "Siga Kefka para dentro da Fábrica Magitek",
     "zhc": "跟随凯夫卡进入魔导工厂"
   },
+  "Activate the conveyor": {
+    "en": "Activate the conveyor",
+    "ja": "ベルトコンベアを動かす",
+    "fr": "Activer le tapis roulant",
+    "it": "Attiva il nastro trasportatore",
+    "de": "Aktiviere das Förderband",
+    "es": "Activa la cinta transportadora",
+    "ko": "컨베이어 벨트 작동시키기",
+    "zht": "啟動輸送帶",
+    "ru": "Запустить конвейер",
+    "th": "เปิดสายพานลำเลียง",
+    "pt": "Ative a esteira transportadora",
+    "zhc": "启动传送带"
+  },
   "Defeat Ifrit and Shiva": {
     "en": "Defeat Ifrit and Shiva",
     "ja": "イフリートとシヴァを倒す",
@@ -2462,6 +2476,34 @@
     "th": "ปราบอิฟริตกับชีวา",
     "pt": "Derrote Ifrit e Shiva",
     "zhc": "打倒伊弗利特和希瓦"
+  },
+  "Speak to Ifrit": {
+    "en": "Speak to Ifrit",
+    "ja": "イフリートに話しかける",
+    "fr": "Parler à Ifrit",
+    "it": "Parla con Ifrit",
+    "de": "Sprich mit Ifrit",
+    "es": "Habla con Ifrit",
+    "ko": "이프리트에게 말 걸기",
+    "zht": "和伊弗利特交談",
+    "ru": "Поговорить с Ифритом",
+    "th": "คุยกับอิฟริต",
+    "pt": "Fale com Ifrit",
+    "zhc": "与伊弗利特交谈"
+  },
+  "Speak to Shiva": {
+    "en": "Speak to Shiva",
+    "ja": "シヴァに話しかける",
+    "fr": "Parler à Shiva",
+    "it": "Parla con Shiva",
+    "de": "Sprich mit Shiva",
+    "es": "Habla con Shiva",
+    "ko": "시바에게 말 걸기",
+    "zht": "和希瓦交談",
+    "ru": "Поговорить с Шивой",
+    "th": "คุยกับชีวา",
+    "pt": "Fale com Shiva",
+    "zhc": "与希瓦交谈"
   },
   "Take Ifrit's magicite": {
     "en": "Take Ifrit's magicite",

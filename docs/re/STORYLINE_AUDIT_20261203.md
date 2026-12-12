@@ -135,7 +135,7 @@ the route. [Fork Tower Storyline details](FF5_FORK_TOWER_20261105.md#december-10
 | III | Main campaign verified offline from the opening through the Cloud of Darkness and ending receipt. The FFIII game directory is absent. |
 | IV | The production replay verifies the main campaign from the opening through Zeromus and the ending receipt. FFIV is absent from the installed library. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
-| VI | In progress. The opening, the three scenarios, the Narshe reunion and defense handoff, and the resumed campaign through the Opera House entrance pass offline. [Current replay](#december-11-ffvi-narshe-reunion-and-figaro-relocation). |
+| VI | In progress. The opening, the three scenarios, the Narshe reunion and defense handoff, Opera House, Vector and the Magitek Factory pass offline. [Current replay](#december-11-ffvi-vector-and-the-factory-conveyors). |
 
 For each game, identify the native active-objective producers. Where the
 game supplies no tracker, use its native event receipts and relevant
@@ -907,6 +907,51 @@ The World of Balance castle entrance itself also moves. Its re-entry
 geometry after receipt 142 needs a separate check in the full FFVI
 navigation audit. The current Storyline replay is testing the playable
 departure from the relocated castle.
+
+### December 11 FFVI Vector and the factory conveyors
+
+The continuation after the opera puts the party aboard the Blackjack.
+The replay reaches Setzer from that arrival. The next native scene starts
+the party on foot on the southern continent. The old Storyline stage
+pointed to the optional healer and depended on receipt 180. The factory
+route instead enters Vector at PointIn 1 and hands off to the existing
+guard-distraction guide. That guide reaches the man by the crates and
+uses the real bypass. Native receipt 523 records the crate landing.
+[Pixel Remaster route walkthrough](https://gamefaqs.gamespot.com/pc/323473-final-fantasy-vi-pixel-remaster/faqs/79876/vector-and-the-magitek-factory).
+
+The existing guide remains active at that landing. The replay crosses
+Vector to the actual factory entrance and arrives on the first floor
+at PointIn 1. The first floor had no route across the moving platform
+beside the ladder landing. Entity 42 runs the source-qualified player
+movement to Ground `(20,45)`. With that link the production route
+descends the ladder, boards the moving platform and reaches the first
+entrance to the next floor. It keeps the Kefka scene selected through
+both same-floor movements and the floor transfer.
+
+The first replay past the platform then stopped at the second floor's
+conveyor. Two controls there run the same native action. That action
+opens the way by hiding the controls and collision actors and starting
+the two eastbound belts. The replay reaches an available control and
+retains the Kefka scene while the game performs the action. It follows
+the belts in their native direction and uses the real landing at the
+end of the second conveyor. Autowalk uses its existing native script
+receipt to resume after the control interaction.
+
+The victory over Ifrit and Shiva enables two conversations before the
+magicite appears. Storyline reaches Ifrit and Shiva's real interaction
+at the visible sprite, and accepts either native conversation order.
+The replay then reaches both pickups, Number 024, the research switches,
+Cid, and Setzer at the end of the mine-cart escape. The delivery replay
+passed 104 checks and 225 production legs with zero failures and zero
+worker-native calls. The factory passage check passed 58 assertions
+across all 12 manual arcs. The shared Storyline, Autowalk and navigation
+speech checks passed. Smoke verified all 47 exports, and Defender
+reported zero detections across the 22 exact payload files. The FFVI
+install matched every payload hash and preserved 27 protected file states.
+Installed DLL SHA-256
+`a874612fcb782711ac4777e3773b97fdbe81a3d5f94aec108eac587d8c1e0994`.
+Evidence is under `build_check/ff6-vector-factory-20261211`.
+The next replay begins at the first controllable scene in Maduin's memory.
 
 ### Queued December 10 branching Storyline
 

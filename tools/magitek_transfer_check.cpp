@@ -21,7 +21,7 @@ int main(){using namespace magitek;int failures=0,cases=0,arcs=0,approaches=0;st
  for(int map:{396,643,397}){const auto* room=baked::submap_by_map_id(map);const auto& grid=baked::grids(*room);
   for(const auto& arc:grid.objects){
    if(arc.type!=baked::ObjType::Warp)continue;const int id=arc.entity_id();
-   if(!(map==396&&(id==46||id==57||id==33||id==31||id==29))&&!(map==643&&(id==57||id==33||id==29))&&!(map==397&&id==62))continue;
+   if(!(map==396&&(id==46||id==57||id==33||id==31||id==29||id==42))&&!(map==643&&(id==57||id==33||id==29))&&!(map==397&&id==62))continue;
    ++arcs;const baked::Object* source=nullptr,*arrival=nullptr;
    for(const auto&o:grid.objects){if(o.type!=baked::ObjType::Warp&&o.type!=baked::ObjType::PointIn&&o.entity_id()==id&&baked::object_identifier(o)==baked::object_identifier(arc))source=&o;if(o.type==baked::ObjType::PointIn&&o.a==arc.b)arrival=&o;}
    expect(source&&arrival,"one actual native control and landing resolve",map,id);if(!source||!arrival)continue;
@@ -55,5 +55,5 @@ int main(){using namespace magitek;int failures=0,cases=0,arcs=0,approaches=0;st
   for(Cell goal:{Cell{1,10,45},Cell{1,11,13},Cell{1,11,18},Cell{2,14,51}}){auto s=capture(map,entry,goal);Planned result;std::thread worker([&]{result=plan_snapshot(s);});worker.join();
    std::printf("Factory map%d from%d,%d,%d to%d,%d,%d walk%d known%d success%d next%d reason%s\n",map,entry.layer,entry.x,entry.y,goal.layer,goal.x,goal.y,baked::walkable(grid,goal.layer,goal.x,goal.y,true),s.state.known(*room),result.path.success,result.path.next_map_id,text::to_utf8(result.path.reason).c_str());
   }
- }expect(arcs==11,"all authored native links are covered",0,0);std::printf("Factory:%d arcs/%d approaches/%d assertions/%d failures/owner%d\n",arcs,approaches,cases,failures,fixture::wrong_owner.load());return failures||fixture::wrong_owner?1:0;
+ }expect(arcs==12,"all authored native links are covered",0,0);std::printf("Factory:%d arcs/%d approaches/%d assertions/%d failures/owner%d\n",arcs,approaches,cases,failures,fixture::wrong_owner.load());return failures||fixture::wrong_owner?1:0;
 }

@@ -763,7 +763,10 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
             // Retain the contact while the cross-map leg goes to its entrance.
             if (next.id == ff6_id(101) || next.id == ff6_id(66)) goal.entry_point = 1;
             if (next.id == ff6_id(46)) goal.entry_point = 5;
-            if (next.id == ff6_id(142) || regrouping) goal.entry_point = 1;
+            // Vector's guard and crate actors depend on current-room locals.
+            // Take the front entrance before the local guide reads them.
+            if (next.id == ff6_id(142) || next.id == ff6_id(523) || regrouping) goal.entry_point = 1;
+            if (next.id == ff6_id(183) || next.id == ff6_id(186)) goal.entry_point = 1;
             if (next.id == ff6_id(69)) {
                 // From the mines, the bridge reaches Arvis's rear door on
                 // Ground. The other door is on an isolated Upper walkway.

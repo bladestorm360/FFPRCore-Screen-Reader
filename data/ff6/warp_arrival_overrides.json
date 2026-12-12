@@ -4412,5 +4412,29 @@
     "interaction_travel": true,
     "ordinary_travel": true,
     "evidence": "Only after native434:full repeat landing SetPos66,39 Ground plus three South steps;Move operand2 is speed. No access through the first boss arena. docs/re/LATE_OPERA_DRAGON_20261104.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 42,
+    "object_id": 137,
+    "same_map": true,
+    "interaction_travel": true,
+    "ordinary_travel": false,
+    "approach_mask": 8,
+    "destination_map": 396,
+    "original_point": 0,
+    "continuation": "sc_e_0382",
+    "continuation_sha256": "427b09e577c141d3c1b0333d4e7f41084f1e238c78e332192b491f8a2fe7359c",
+    "arrival_cell": [
+      20,
+      45,
+      1
+    ],
+    "arrival_baked_cell": [
+      20,
+      45,
+      1
+    ],
+    "evidence": "Exact factory player movement/relative layer and physical approach side; native local writes are visual flap receipts and remain native-owned. docs/re/MAGITEK_PASSAGES_20261104.md"
   }
 ]

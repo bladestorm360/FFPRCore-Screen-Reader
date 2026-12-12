@@ -16,6 +16,7 @@ struct Arrival {
     Cell cell;
     int vehicle = 1;
     std::optional<int> local1 = {};
+    bool factory_conveyor_active = false;
 };
 
 map_state::Flags scene_state(const Ff6Receipts& receipts, const Arrival& origin)
@@ -33,6 +34,7 @@ map_state::Flags scene_state(const Ff6Receipts& receipts, const Arrival& origin)
     if (receipts[125] == 1 && receipts[126] == 0) flags.scenario[3 * 256 + 171] = 1;
     if (receipts[126] == 1 && receipts[135] == 0) flags.party_gau = true;
     if (receipts[521] == 1 && origin.map == 96) flags.scenario[3 * 256 + 142] = 1;
+    if (receipts[178] == 1) flags.scenario[3 * 256 + 148] = 1;
     if (origin.local1) flags.local[1] = *origin.local1;
     flags.current_map_id = origin.map;
     if (const auto* room = baked::submap_by_map_id(origin.map)) {
@@ -46,10 +48,11 @@ map_state::Flags scene_state(const Ff6Receipts& receipts, const Arrival& origin)
 std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const Objective& objective,
                               std::span<const int> absent_zozo_npcs = {})
 {
-    std::set<std::tuple<int,int,int,int>> visited;
+    std::set<std::tuple<int,int,int,int,bool>> visited;
     baked_nav::Pending pending;
     for (int count = 0; count < 24; ++count) {
-        if (!visited.emplace(origin.map, origin.cell.layer, origin.cell.x, origin.cell.y).second) return {};
+        if (!visited.emplace(origin.map, origin.cell.layer, origin.cell.x, origin.cell.y,
+                             origin.factory_conveyor_active).second) return {};
         const auto state = scene_state(receipts, origin);
         const auto targets = contacts(objective, origin.map);
         if (targets.empty() || !baked::submap_by_map_id(origin.map)) return {};
@@ -66,8 +69,13 @@ std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const
             if (origin.map == 21 && receipts[17] == 1 && receipts[20] == 0)
                 observations.npc_positions = imperial_party;
             if (origin.map == 395) observations.absent_npcs = absent_zozo_npcs;
+            const auto shiva_trigger = origin.map == 398 && target.goal.entity_id == 14 && receipts[184] == 1 ?
+                std::optional{Cell{1,12,9}} : std::nullopt;
+            static constexpr std::array conveyor_blockers{42, 43, 60, 63};
+            const std::span<const int> hidden_entities = origin.factory_conveyor_active ?
+                std::span<const int>(conveyor_blockers) : std::span<const int>{};
             leg = exdeath_routes::route(origin.map, origin.cell, state, target.goal, target.kind,
-                                        false, origin.vehicle, {}, {}, {}, {}, 4, {}, observations);
+                                        false, origin.vehicle, {}, shiva_trigger, {}, {}, 4, hidden_entities, observations);
             if (leg.path.success) break;
         }
         const auto& path = leg.path;
@@ -76,6 +84,20 @@ std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const
                     origin.cell.x, origin.cell.y, path.next_map_id, path.step_count,
                     text::to_utf8(path.reason).c_str(), text::to_utf8(path.error).c_str());
         if (!path.success || path.required_trap || path.walk_phases.empty()) return {};
+        if (origin.factory_conveyor_active) {
+            for (const auto& phase : path.walk_phases) {
+                for (size_t index = 1; index < phase.cells.size(); ++index) {
+                    const auto from = phase.cells[index - 1];
+                    const bool on_belt = from.layer == 1 && ((from.x == 23 && (from.y == 17 || from.y == 18)) ||
+                        (from.y == 17 && from.x >= 29 && from.x <= 39));
+                    if (on_belt && phase.cells[index] != Cell{1,from.x + 1,from.y}) {
+                        std::printf("  attempted to leave the eastbound conveyor from L%d,%d,%d in another direction\n",
+                                    from.layer, from.x, from.y);
+                        return {};
+                    }
+                }
+            }
+        }
         const auto& final = path.walk_phases.back();
         if (final.cells.empty() || final.wait_for_npc) return {};
         const auto at = final.cells.back();
@@ -93,6 +115,18 @@ std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const
             std::printf("  contact %d at L%d,%d,%d, approach L%d,%d,%d, interaction %d\n",
                         leg.goal.entity_id, leg.goal.cell.layer, leg.goal.cell.x, leg.goal.cell.y,
                         at.layer, at.x, at.y, action ? action->entity_id : -1);
+            if (origin.map == 397 && !origin.factory_conveyor_active && action && action->continue_route &&
+                final.field_action_script == L"sc_e_0389" && (action->entity_id == 42 || action->entity_id == 43)) {
+                // The selected native interaction hides both controls and
+                // both collision actors and starts the two eastbound belts.
+                origin.cell = at;
+                origin.factory_conveyor_active = true;
+                pending = leg.pending;
+                std::printf("  native conveyor control %d, retain contact %d\n", action->entity_id, pending.goal.entity_id);
+                if (!pending.valid || pending.goal.map_id != 397 || pending.goal.entity_id != leg.goal.entity_id)
+                    return {};
+                continue;
+            }
             if (objective.kind == TargetKind::Interact) {
                 if (!action || action->entity_id != leg.goal.entity_id || action->cell != leg.goal.cell ||
                     action->object_type != int(objective.object_type)) return {};
@@ -122,8 +156,11 @@ std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const
                     transfer->arrival.x, transfer->arrival.y);
         pending = leg.pending;
         baked_nav::g_pending = &pending;
+        if (final.manual_after && transfer->destination == origin.map)
+            baked_nav::note_trap_start(origin.map, transfer->entry);
         baked_nav::record_map_arrival(transfer->destination, transfer->arrival);
         baked_nav::g_pending = nullptr;
+        if (origin.map != transfer->destination) origin.factory_conveyor_active = false;
         origin.map = transfer->destination;
         origin.cell = transfer->arrival;
         origin.local1.reset();
@@ -155,8 +192,10 @@ bool advance(Ff6Receipts& receipts, Arrival& origin, const Chapter& chapter)
     receipts[chapter.receipt] = 1;
     origin = chapter.scene_end.value_or(*reached);
     if (!origin.map) origin.map = reached->map;
+    if (origin.map == reached->map) origin.factory_conveyor_active = reached->factory_conveyor_active;
     if (chapter.receipt == 20) --origin.cell.y; // Return one tile north after speaking with Kefka.
     if (chapter.receipt == 25) receipts[24] = 1; // The castle submerges during the escape.
+    if (chapter.receipt == 184) origin.cell.x += 5; // Ifrit's blow drives the leader east before the battle.
     return true;
 }
 
@@ -407,6 +446,67 @@ void scenario_approaches()
     const auto theater = opera.objective ? replay(receipts, balance, *opera.objective) : std::nullopt;
     exdeath_routes::check(theater && theater->map == 112 && ff6_stage(receipts, theater->map).local_guide,
                           "the Impresario's letter leads to the real Opera House guide entrance");
+    if (!theater || theater->map != 112) return;
+
+    // The separate Opera replay ends with Ultros defeated and the native
+    // continuation moving the party onto the Blackjack's deck.
+    receipts[177] = 1;
+    Arrival factory{120,{1,10,14}};
+    const bool setzer = advance(receipts, factory, {178,120,9,Arrival{1,{1,137,203}}});
+    exdeath_routes::check(setzer, "the real post-Opera arrival reaches Setzer and continues to the Empire");
+    if (!setzer) return;
+
+    const auto infiltration = ff6_stage(receipts, factory.map);
+    const auto crate_guide = infiltration.objective ? replay(receipts, factory, *infiltration.objective) : std::nullopt;
+    const bool old_man = crate_guide && crate_guide->map == 143 && ff6_stage(receipts, 143).local_guide;
+    exdeath_routes::check(old_man && receipts[180] == 0,
+                          "the continental route reaches the Vector guide with the optional healer untouched");
+    if (!old_man) return;
+
+    // The Vector guide replay separately reaches the old man, exercises
+    // native Yes and the usable crate. Its landing grants receipt 523.
+    receipts[523] = 1;
+    factory = {143,{1,57,34},1,1};
+    const auto after_crate = ff6_stage(receipts, factory.map);
+    const auto first_floor = after_crate.objective ? replay(receipts, factory, {
+        after_crate.objective->id, L"Enter the Magitek Factory", 396, {-1},
+        TargetKind::Spot, baked::ObjType::PointIn, Cell{1,28,8}}) : std::nullopt;
+    const bool entered = after_crate.local_guide && first_floor && first_floor->map == 396;
+    exdeath_routes::check(entered, "the guide remains active at the crate landing and uses the real factory entrance");
+    if (!entered) return;
+    factory = *first_floor;
+    constexpr std::array factory_steps{
+        Chapter{183,397,32,Arrival{397,{1,39,31}}},
+        Chapter{184,398,13,{}},
+        Chapter{185,398,13,{}},
+        Chapter{186,398,14,{}},
+        Chapter{189,398,11,{}},
+        Chapter{190,398,1,{}},
+        Chapter{191,402,1,{}},
+        Chapter{192,403,7,Arrival{403,{0,13,15}}},
+        Chapter{193,403,3,Arrival{404,{1,12,10}}},
+        Chapter{194,404,1,Arrival{143,{1,56,13}}},
+        Chapter{195,143,54,Arrival{156,{1,12,13}}}
+    };
+    for (const auto& chapter : factory_steps) {
+        if (chapter.receipt == 185) {
+            auto shiva_first = receipts;
+            auto authored = receipts;
+            authored[185] = 1;
+            const auto shiva = ff6_stage(authored, factory.map).objective;
+            const auto first = shiva ? replay(shiva_first, factory, *shiva) : std::nullopt;
+            shiva_first[187] = 1;
+            const auto ifrit = ff6_stage(shiva_first, factory.map).objective;
+            const auto second = first && ifrit ? replay(shiva_first, *first, *ifrit) : std::nullopt;
+            shiva_first[188] = 1;
+            const auto pickup = ff6_stage(shiva_first, factory.map).objective;
+            exdeath_routes::check(second && pickup && pickup->contacts[0] == 11 && replay(shiva_first, *second, *pickup),
+                                  "talking to Shiva first reaches the same available magicite after Ifrit's farewell");
+        }
+        const bool reached = advance(receipts, factory, chapter);
+        exdeath_routes::check(reached, "the factory replay reaches the next real door or interaction");
+        if (!reached) return;
+    }
 }
 
 void figaro_native_contacts()

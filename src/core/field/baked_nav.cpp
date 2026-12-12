@@ -5709,6 +5709,7 @@ void annotate_selected_interaction(const RouteSnapshot& snapshot, PathInfo& path
 }
 
 #include "forest_chest_routes.inl"
+#include "ff6_factory_conveyor.inl"
 
 void prepare_istory_spike_chest(RouteSnapshot& snapshot, PathInfo& path)
 {
@@ -6010,6 +6011,7 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     prepare_baron_gate_prefix(snapshot,result.path);
     prepare_pirate_cave_prefix(snapshot,result.path);
     prepare_ronka_switch_prefix(snapshot, result.path);
+    prepare_ff6_factory_conveyor(snapshot, result.path);
     prepare_fire_ship_prefix(snapshot, result.path);
     prepare_ghido_return(snapshot, result.path);
     prepare_pyramid_fall_exit(snapshot, result.path);

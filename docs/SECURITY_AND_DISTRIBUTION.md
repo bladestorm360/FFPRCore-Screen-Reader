@@ -1946,6 +1946,13 @@ and unchanged hashes on the 22 exact files. The installation matched all
 22 and preserved 27 protected file states. Evidence is under
 `build_check/ff6-narshe-opera-20261211`.
 
+The FFVI Vector and Magitek Factory follow-up used DLL SHA-256
+`a874612fcb782711ac4777e3773b97fdbe81a3d5f94aec108eac587d8c1e0994`.
+The smoke test resolved all 47 exports. Defender reported zero detections
+and unchanged hashes on the 22 exact files. The installation matched all
+22 and preserved 27 protected file states. Evidence is under
+`build_check/ff6-vector-factory-20261211`.
+
 ## Loading, privileges and build inputs
 
 The mod is an ordinary native x64 DLL using the game's established hid.dll

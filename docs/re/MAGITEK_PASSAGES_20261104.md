@@ -79,3 +79,19 @@ All work is Sol-only and capped at2GB aggregate/25%CPU/one worker. No game was
 launched, controlled or probed; no Main DLL was installed. After final combined
 delivery, natural factory progression should confirm the ladder/jump actions
 and resumed directions. No early gameplay test is requested.
+
+## December 11 first-floor platform and second-floor conveyor
+
+The campaign replay from Vector exposed another first-floor crossing.
+After the ladder, the player can board the lower platform with entity 42.
+Its native movement ends at Ground (20,45) on the same floor. The author
+pins the exact script and adds the matching manual passage and arrival.
+The earlier eleven crossings remain covered. The new pair is the only
+change to the factory object tables and collision and transport data match.
+
+Upstairs, either native conveyor control can hide the four blocking
+actors and start the belts. Storyline can route to the available control
+as a prerequisite to the Kefka scene. The existing Autowalk action
+receipt owns continuation after the interaction. The production replay
+follows the belts east and reaches the real exit to the next section.
+[Campaign checkpoint](STORYLINE_AUDIT_20261203.md#december-11-ffvi-vector-and-the-factory-conveyors).

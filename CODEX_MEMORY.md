@@ -26,11 +26,11 @@ game library.
 
 **December 11 FFVI Storyline.** The opening, Figaro Castle, South Figaro
 Cave, Mount Kolts, the Returners' Hideout and all three scenarios pass
-offline. The Narshe reunion, Figaro relocation, Zozo and Jidoor now lead
-to the Opera House. The cumulative 196-leg replay, shared regressions,
-smoke test, exact scan and FFVI install passed. Continue from the
-Blackjack after the opera through Vector and the Magitek Factory.
-[Route and install evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-11-ffvi-narshe-reunion-and-figaro-relocation).
+offline. The Narshe reunion, Figaro relocation, Zozo, Jidoor, Opera House,
+Vector and the Magitek Factory also pass. The cumulative 225-leg replay,
+shared regressions, smoke test, exact scan and FFVI install passed.
+Continue from the first controllable scene in Maduin's memory.
+[Route and install evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-11-ffvi-vector-and-the-factory-conveyors).
 
 **December 11 enemy status and Rift Dungeon.** Confirmed native applications
 announce Stop, Sleep and other visually verified enemy statuses across the

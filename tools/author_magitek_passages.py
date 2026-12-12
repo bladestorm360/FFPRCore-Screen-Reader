@@ -11,7 +11,7 @@ def author(o):
  import bake_maps
  from check_scripted_bakes import decode
  proof=json.loads((ROOT/'docs/re/magitek_passages_native_20261104.json').read_text(encoding='utf-8'));maps,_=decode(ROOT/'data/ff6/maps.bin');infos=json.loads((o.DUMP/'ff6_submaps.json').read_text(encoding='utf-8'));rows=[]
- for map_id,ids in((396,(46,57,33,31,29)),(643,(57,33,29)),(397,(62,))):
+ for map_id,ids in((396,(46,57,33,31,29,42)),(643,(57,33,29)),(397,(62,))):
   room=o.MAPS[map_id]['map_name'];data=maps[room];width,height=data['shape'][1:3];grid=[]
   for packed in data['grids'][:3]:
    cells=[]
