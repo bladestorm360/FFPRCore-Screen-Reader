@@ -34,7 +34,7 @@ constexpr auto kSabinChoice = ff6_contact(103, L"Choose Sabin's scenario", 584, 
 constexpr auto kLightPath = ff6_event(68, L"Follow the light through the Narshe mines", 320, 17);
 constexpr auto kTrain = ff6_event(123, L"Board and stop the Phantom Train", 355, 1);
 constexpr auto kTrainExit = ff6_contact(124, L"Speak to Cyan to leave the Phantom Train", 372, 1);
-constexpr auto kTrench = ff6_event(135, L"Find the helmet and take the Serpent Trench to Nikeah", 378, 5);
+constexpr auto kTrench = ff6_event(521, L"Find the helmet and take the Serpent Trench to Nikeah", 378, 5);
 constexpr Objective kBuyMeat{ff6_id(126), L"Buy Dried Meat in Mobliz", 87, {14, -1, -1},
     Kind::Interact, Type::NPC, {}, L"Buy Dried Meat from the item shop."};
 constexpr Objective kFeedGau{ff6_id(592), L"Give Gau Dried Meat on the Veldt", 1, {-1, -1, -1},
@@ -127,8 +127,15 @@ constexpr std::array kSabinCamp{
     ff6_event(84, L"Approach General Leo's camp", 350, 25),
     ff6_event(85, L"Follow Kefka through the Imperial camp", 350, 29),
     ff6_contact(86, L"Confront Kefka in the camp", 350, 30),
+    ff6_contact(87, L"Confront Kefka again", 350, 30, Type::NPC, Kind::Interact, 88),
     ff6_event(88, L"Follow Kefka toward the river", 350, 38),
     ff6_event(89, L"Reach the king of Doma", 76, 1),
+    // The quarters return Cyan to the camp. Three encounters there precede
+    // the later opportunity for Sabin to help him.
+    ff6_event(90, L"Enter Cyan's quarters", 76, 12),
+    ff6_contact(91, L"Speak to the Imperial soldiers", 350, 95),
+    ff6_contact(92, L"Speak to the Imperial soldiers", 350, 302),
+    ff6_contact(93, L"Speak to the Imperial soldiers", 350, 305),
     ff6_event(94, L"Help Cyan fight the Imperial soldiers", 350, 77, 78, 102),
     ff6_event(95, L"Escape in Magitek armor with Cyan", 350, 81, 82),
     ff6_event(96, L"Break through the Imperial camp exit", 350, 85),
@@ -139,7 +146,10 @@ constexpr std::array kSabinVeldt{
     ff6_event(124, L"Approach Baren Falls", 375, 43, 42, 44),
     ff6_event(125, L"Jump down Baren Falls", 375, 27, 26, 28),
     Ff6Step{126, kBuyMeat},
-    kTrench
+    kTrench,
+    // The water route ends at the docks. The sailor's native departure
+    // scene then completes Sabin's scenario with a separate receipt.
+    ff6_contact(135, L"Take the ferry from Nikeah", 96, 6)
 };
 
 constexpr std::array kBalanceJourney{

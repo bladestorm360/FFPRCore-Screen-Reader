@@ -135,7 +135,7 @@ the route. [Fork Tower Storyline details](FF5_FORK_TOWER_20261105.md#december-10
 | III | Main campaign verified offline from the opening through the Cloud of Darkness and ending receipt. The FFIII game directory is absent. |
 | IV | The production replay verifies the main campaign from the opening through Zeromus and the ending receipt. FFIV is absent from the installed library. |
 | V | Remaining campaign from Castle Bal to the ending replayed offline and installed. Earlier destinations remain outside this pass. [FFV route audit](FF5_LATE_STORYLINE_20261203.md) |
-| VI | In progress. The opening through the Returners' Hideout and first raft, the scenario choices, and Banon's scenario through Arvis pass offline. [Current replay](#december-11-ffvi-mount-kolts-and-returners-progress). |
+| VI | In progress. The opening through the Returners' Hideout and first raft, Banon's scenario through Arvis, and Sabin's scenario through the Nikeah ferry pass offline. [Current replay](#december-11-ffvi-sabin-through-nikeah). |
 
 For each game, identify the native active-objective producers. Where the
 game supplies no tracker, use its native event receipts and relevant
@@ -825,7 +825,36 @@ contact before those receipts and reached all four prerequisite contacts.
 Earlier in the camp, it also reproduced the failed route to the river
 after Kefka's first encounter. A second interaction with the relocated
 Kefka supplies receipt 87 and the subsequent route reaches the river
-contact. These cases still need to run through the full Storyline order.
+contact. The full scenario replay exercises these steps in order.
+
+### December 11 FFVI Sabin through Nikeah
+
+The Storyline replay now reaches both Kefka encounters, the river,
+Doma's king and Cyan's quarters, the three required Imperial guard
+interactions, and the escape. It then crosses the forest to the train,
+reaches Cyan on the platform after the separately verified train
+sequence, and follows both Baren Falls scenes to Mobliz. With Dried Meat,
+the same route reaches a real Veldt encounter tile for Gau. His native
+recruitment then makes the Crescent Mountain approach available.
+
+The Serpent Trench gives receipt 521 on reaching the Nikeah docks. The
+sailor at map 96, actor 6, starts the separate ferry scene that gives
+receipt 135. Storyline switches from the Trench route to the ferry on
+arrival and completes Sabin's scenario on departure. The optional pub
+visit has its own receipt and the sailor is reachable without it.
+
+The combined FFVI fixture passes 75 checks and 145 production route legs
+with zero failures and zero worker-native calls. The separate Crescent
+fixture verifies 28 assertions and 11 local route legs. The full Phantom
+Train fixture and native choice controller were replayed earlier in this
+audit. The canonical build verified 79 resources and the smoke test
+resolved all 47 exports. Defender scanned the 22 exact files without
+detections. The FFVI installation verified all 22 files and preserved
+27 protected file states. Its DLL SHA-256 is
+`e579d2d4d103c05179a06fd500e889273577220375ab6bd40d852fd2e507e78d`.
+Evidence is under `build_check/ff6-sabin-20261211`.
+The next campaign replay begins at the Narshe cliffs meeting after the
+scenario reunion.
 
 ### Queued December 10 branching Storyline
 

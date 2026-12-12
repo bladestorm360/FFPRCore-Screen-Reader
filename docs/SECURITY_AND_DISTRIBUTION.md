@@ -1932,6 +1932,13 @@ files with zero detections and unchanged hashes. The installation
 matched those 22 files and preserved 27 protected file states. Evidence
 is under `build_check/ff6-returners-20261211`.
 
+The FFVI Sabin and Nikeah follow-up used DLL SHA-256
+`e579d2d4d103c05179a06fd500e889273577220375ab6bd40d852fd2e507e78d`.
+The smoke test resolved all 47 exports. Defender reported zero detections
+and unchanged hashes on the 22 exact files. The installation matched all
+22 and preserved 27 protected file states. Evidence is under
+`build_check/ff6-sabin-20261211`.
+
 ## Loading, privileges and build inputs
 
 The mod is an ordinary native x64 DLL using the game's established hid.dll

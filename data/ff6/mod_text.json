@@ -2085,6 +2085,20 @@
     "pt": "Enfrente Kefka no acampamento",
     "zhc": "在营地与凯夫卡对峙"
   },
+  "Confront Kefka again": {
+    "en": "Confront Kefka again",
+    "ja": "再びケフカと対決する",
+    "fr": "Affronter de nouveau Kefka",
+    "it": "Affronta di nuovo Kefka",
+    "de": "Stelle Kefka erneut",
+    "es": "Enfréntate de nuevo a Kefka",
+    "ko": "케프카와 다시 맞서기",
+    "zht": "再次與凱夫卡對峙",
+    "ru": "Снова сразиться с Кефкой",
+    "th": "เผชิญหน้ากับเคฟกาอีกครั้ง",
+    "pt": "Enfrente Kefka novamente",
+    "zhc": "再次与凯夫卡对峙"
+  },
   "Follow Kefka toward the river": {
     "en": "Follow Kefka toward the river",
     "ja": "川に向かうケフカを追う",
@@ -2112,6 +2126,48 @@
     "th": "ไปหากษัตริย์แห่งโดมา",
     "pt": "Vá até o rei de Doma",
     "zhc": "前往多玛国王所在处"
+  },
+  "Enter Cyan's quarters": {
+    "en": "Enter Cyan's quarters",
+    "ja": "カイエンの部屋に入る",
+    "fr": "Entrer dans les quartiers de Cyan",
+    "it": "Entra negli alloggi di Cyan",
+    "de": "Betritt Cyans Quartier",
+    "es": "Entra en los aposentos de Cyan",
+    "ko": "카이엔의 방에 들어가기",
+    "zht": "進入凱嚴的房間",
+    "ru": "Войти в покои Сайана",
+    "th": "เข้าไปในห้องของไซแอน",
+    "pt": "Entre nos aposentos de Cyan",
+    "zhc": "进入凯严的房间"
+  },
+  "Speak to the Imperial soldiers": {
+    "en": "Speak to the Imperial soldiers",
+    "ja": "帝国兵に話しかける",
+    "fr": "Parler aux soldats impériaux",
+    "it": "Parla con i soldati imperiali",
+    "de": "Sprich mit den Soldaten des Imperiums",
+    "es": "Habla con los soldados imperiales",
+    "ko": "제국군 병사들과 대화하기",
+    "zht": "與帝國士兵交談",
+    "ru": "Поговорить с солдатами Империи",
+    "th": "คุยกับทหารจักรวรรดิ",
+    "pt": "Fale com os soldados imperiais",
+    "zhc": "与帝国士兵交谈"
+  },
+  "Take the ferry from Nikeah": {
+    "en": "Take the ferry from Nikeah",
+    "ja": "ニケアから連絡船に乗る",
+    "fr": "Prendre le bateau à Nikeah",
+    "it": "Prendi il traghetto da Nikeah",
+    "de": "Nimm die Fähre ab Nikeah",
+    "es": "Toma el ferry desde Nikeah",
+    "ko": "니케아에서 연락선 타기",
+    "zht": "從尼凱亞搭船出發",
+    "ru": "Сесть на паром в Никеа",
+    "th": "ขึ้นเรือโดยสารจากนิเคีย",
+    "pt": "Pegue a balsa em Nikeah",
+    "zhc": "从尼凯亚乘船出发"
   },
   "Help Cyan fight the Imperial soldiers": {
     "en": "Help Cyan fight the Imperial soldiers",

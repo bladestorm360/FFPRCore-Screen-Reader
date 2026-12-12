@@ -29,6 +29,10 @@ map_state::Flags scene_state(const Ff6Receipts& receipts, const Arrival& origin)
     std::copy(receipts.begin(), receipts.end(), flags.scenario.begin());
     if (receipts[0] == 1) flags.scenario[3 * 256 + 132] = 1; // Narshe's opening script sets this field marker.
     if (receipts[25] == 1) flags.scenario[3 * 256 + 206] = 1; // The Figaro escape sets this field marker.
+    if (receipts[123] == 1 && origin.map == 372) flags.scenario[3 * 256 + 168] = 1;
+    if (receipts[125] == 1 && receipts[126] == 0) flags.scenario[3 * 256 + 171] = 1;
+    if (receipts[126] == 1 && receipts[135] == 0) flags.party_gau = true;
+    if (receipts[521] == 1 && origin.map == 96) flags.scenario[3 * 256 + 142] = 1;
     if (origin.local1) flags.local[1] = *origin.local1;
     flags.current_map_id = origin.map;
     if (const auto* room = baked::submap_by_map_id(origin.map)) {
@@ -281,11 +285,74 @@ void scenario_approaches()
     }
 
     receipts[69] = receipts[103] = 1;
-    const Arrival sabin{1,{1,161,37}};
-    const auto doma = ff6_stage(receipts, sabin.map);
-    const auto camp = doma.objective ? replay(receipts, sabin, *doma.objective) : std::nullopt;
-    exdeath_routes::check(camp && camp->map == 350,
-                          "Sabin's native world-map arrival reaches the Imperial Camp scene");
+    Arrival sabin{1,{1,161,37}};
+    constexpr std::array camp{
+        Chapter{72,350,13,Arrival{75,{1,33,49}}},
+        Chapter{81,75,69,Arrival{350,{1,36,3}}},
+        Chapter{84,350,25,Arrival{350,{1,39,22}}},
+        Chapter{85,350,29,Arrival{350,{1,36,22}}},
+        Chapter{86,350,30,{}},
+        Chapter{87,350,30,{}},
+        Chapter{88,350,38,Arrival{75,{2,28,19}}},
+        Chapter{89,76,1,Arrival{83,{2,10,13}}},
+        Chapter{90,76,12,Arrival{350,{1,9,28}}},
+        Chapter{91,350,95,{}},
+        Chapter{92,350,302,{}},
+        Chapter{93,350,305,Arrival{350,{1,14,30}}},
+        Chapter{94,350,77,{}},
+        Chapter{95,350,81,Arrival{350,{1,36,30}}},
+        Chapter{96,350,85,{}},
+        Chapter{97,350,88,Arrival{1,{1,179,71}}}
+    };
+    for (const auto& chapter : camp) {
+        const bool reached = advance(receipts, sabin, chapter);
+        exdeath_routes::check(reached, "Sabin's scenario reaches the next native Imperial Camp or Doma contact");
+        if (!reached) return;
+    }
+    const auto train = ff6_stage(receipts, sabin.map);
+    const auto board = train.objective ? replay(receipts, sabin, *train.objective) : std::nullopt;
+    exdeath_routes::check(board && board->map == 355 && ff6_stage(receipts, board->map).local_guide,
+                          "the escape through the forest reaches the real Phantom Train boarding scene");
+    if (!board || board->map != 355) return;
+    // The existing train journey replay verifies its local sequence. Resume
+    // at the native platform with the victory and arrival receipts.
+    receipts[123] = 1;
+    const Arrival platform{372,{2,13,9}};
+    const auto cyan = ff6_stage(receipts, platform.map).objective;
+    const auto farewell = cyan ? replay(receipts, platform, *cyan) : std::nullopt;
+    exdeath_routes::check(farewell && farewell->map == 372, "the train arrival reaches Cyan's departure scene");
+    if (!farewell) return;
+    sabin = {1,{1,178,94}};
+    const bool falls = advance(receipts, sabin, {124,375,43,Arrival{375,{1,13,10}}});
+    exdeath_routes::check(falls, "the forest's world return reaches the Baren Falls introduction");
+    if (!falls) return;
+    const bool jumped = advance(receipts, sabin, {125,375,27,Arrival{376,{1,17,13}}});
+    exdeath_routes::check(jumped, "the introduction leaves an approach to the Baren Falls jump scene");
+    if (!jumped) return;
+    const auto buy = ff6_stage(receipts, sabin.map, false).objective;
+    const auto shop = buy ? replay(receipts, sabin, *buy) : std::nullopt;
+    exdeath_routes::check(shop && shop->map == 87, "the Baren Falls landing reaches the actual Mobliz item shop");
+    if (!shop || shop->map != 87) return;
+    const auto offer = ff6_stage(receipts, shop->map, true).objective;
+    const auto veldt = offer ? replay(receipts, *shop, *offer) : std::nullopt;
+    const auto* world = baked::submap_by_map_id(1);
+    exdeath_routes::check(veldt && veldt->map == 1 &&
+        baked::attribute(baked::grids(*world), veldt->cell.x, veldt->cell.y) == 31,
+        "with dried meat, the item shop departure reaches an actual Veldt encounter area for Gau");
+    if (!veldt || veldt->map != 1) return;
+    receipts[126] = 1; // The native Veldt encounter recruits Gau after using the meat.
+    const auto helmet = ff6_stage(receipts, veldt->map).objective;
+    const auto crescent = helmet ? replay(receipts, *veldt, *helmet) : std::nullopt;
+    exdeath_routes::check(crescent && crescent->map == 378 && ff6_stage(receipts, crescent->map).local_guide,
+                          "Gau's recruitment reaches the actual Crescent Mountain guide entrance");
+    if (!crescent || crescent->map != 378) return;
+
+    // The existing Crescent replay owns the helmet and timed crossings.
+    // The native arrival scene at Nikeah supplies 521 before the ferry.
+    receipts[133] = receipts[521] = 1;
+    sabin = {96,{2,24,11}};
+    const bool ferry = advance(receipts, sabin, {135,96,6,{}});
+    exdeath_routes::check(ferry, "the native Nikeah arrival reaches the sailor and offers the ferry");
 }
 
 void figaro_native_contacts()
