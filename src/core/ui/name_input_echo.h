@@ -1,27 +1,43 @@
 #pragma once
-#include <algorithm>
 #include <string>
+#include <string_view>
 
 namespace ui::name_input {
-// Unity KeyCode values; derive speech from what the native edit actually did.
-// Repeated equal letters remain separate key occurrences, never text-deduped.
-inline std::wstring echo(const std::wstring& before,const std::wstring& after,int old_caret,int caret,int key) {
-    if(before.size()>128||after.size()>128)return {};
-    if(key==8 && after.size()<before.size()) {
-        size_t prefix=0,suffix=0;
-        while(prefix<after.size()&&before[prefix]==after[prefix])++prefix;
-        while(suffix<after.size()-prefix&&before[before.size()-1-suffix]==after[after.size()-1-suffix])++suffix;
-        return before.substr(prefix,before.size()-prefix-suffix);
+inline constexpr size_t max_name_length = 128;
+inline constexpr int backspace = 8, delete_forward = 127, up = 273, left = 276;
+struct Caret { int anchor, focus; };
+
+inline bool observed_key(int key) { return key == backspace || key == delete_forward || (key >= up && key <= left); }
+
+inline std::wstring characters(std::wstring_view text, size_t first, size_t last)
+{
+    const auto high = [](wchar_t value) { return value >= 0xD800 && value <= 0xDBFF; };
+    const auto low = [](wchar_t value) { return value >= 0xDC00 && value <= 0xDFFF; };
+    // A Unity caret is expressed in UTF-16 units. Preserve both halves of
+    // a surrogate pair even when a native movement crosses only one unit.
+    if (first > 0 && low(text[first]) && high(text[first - 1])) --first;
+    if (last < text.size() && high(text[last - 1]) && low(text[last])) ++last;
+    return std::wstring(text.substr(first, last - first));
+}
+
+inline std::wstring echo(std::wstring_view before, std::wstring_view after, Caret old, Caret current, int key)
+{
+    const auto valid = [](int offset, size_t length) { return offset >= 0 && static_cast<size_t>(offset) <= length; };
+    if (before.size() > max_name_length || after.size() > max_name_length ||
+        !valid(old.focus, before.size()) || !valid(old.anchor, before.size()) ||
+        !valid(current.focus, after.size())) return {};
+    if (key == backspace || key == delete_forward) {
+        if (after.size() >= before.size()) return {};
+        const int start = old.anchor != old.focus ? (old.anchor < old.focus ? old.anchor : old.focus) :
+            key == backspace ? current.focus : old.focus;
+        const auto first = static_cast<size_t>(start);
+        const auto last = first + before.size() - after.size();
+        if (last > before.size() || after.substr(0, first) != before.substr(0, first) ||
+            after.substr(first) != before.substr(last)) return {};
+        return characters(before, first, last);
     }
-    if(before!=after||caret==old_caret||caret<0||caret>static_cast<int>(after.size()))return {};
-    if(key<273||key>276)return {};
-    int at=caret<old_caret?caret:old_caret;
-    at=std::clamp(at,0,static_cast<int>(after.size()));
-    if(at>=static_cast<int>(after.size()))return {};
-    size_t first=static_cast<size_t>(at),last=first+1;
-    // Never speak half a UTF-16 surrogate pair on Windows.
-    if(after[first]>=0xDC00&&after[first]<=0xDFFF&&first&&after[first-1]>=0xD800&&after[first-1]<=0xDBFF)--first;
-    if(after[last-1]>=0xD800&&after[last-1]<=0xDBFF&&last<after.size()&&after[last]>=0xDC00&&after[last]<=0xDFFF)++last;
-    return after.substr(first,last-first);
+    if (key < up || key > left || before != after || current.focus == old.focus) return {};
+    const size_t crossed = current.focus < old.focus ? current.focus : current.focus - 1;
+    return characters(after,crossed,crossed + 1);
 }
 }

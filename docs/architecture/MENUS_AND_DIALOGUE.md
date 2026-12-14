@@ -80,12 +80,14 @@ adds native SelectEquipContent/UseEquipSelectInit observation to Battle.Item.
 Its rendered equipment row shares I/Autodetail and context with ordinary Items;
 native Tab equipment replacement and item usability remain game-owned.
 
-October23 adds UI.NameInput/order117 in core/ui/name_input.cpp. All-six native
-KeyboardManager.ShowKeyboard opens Last.UI.KeyInput.InputPopup; its tracked
-Unity InputField.KeyPressed supplies actual before/after text/caret edits.
-Arrows speak crossed letters; Backspace speaks removed text. Deselect/scene/title
-retire the owner. No polling or replacement input is added. Bounded text copying,
-localization, native signatures and verification are in the
+UI.NameInput at order 117 covers the shared keyboard input and direct
+character naming popups in all six games. The existing popup reader announces
+the actual prefilled text in the active Unity field with the opening prompt.
+Native InputField.KeyPressed supplies before-and-after text and caret
+positions. Arrows speak the character crossed. Backspace and Delete speak
+what was removed. Native deselection, scene changes and title entry retire
+the owner. Bounded text copying, localization, native signatures and
+verification are in the
 [follow-up contract](../re/NAVIGATION_FOLLOWUPS_2026_10_23.md).
 
 Current audit: October22. Implemented source families below supplement the historical

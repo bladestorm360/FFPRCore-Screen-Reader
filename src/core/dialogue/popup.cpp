@@ -17,6 +17,7 @@
 #include <unordered_set>
 #include "dialogue/dialogue.h"
 #include "system/cursor_event.h"
+#include "ui/name_input.h"
 
 namespace ffpr::dialogue {
 namespace {
@@ -354,12 +355,16 @@ void popup_open(void* p)
         return;
     }
     if (kInputPopup.is(p)) {
-        handle_popup_detected("InputPopup", p, nullptr, [](void* q) { return read_description(q, fInputDesc); });
+        handle_popup_detected("InputPopup", p, nullptr, [](void* q) {
+            return ui::name_input::opening_line(q, read_description(q, fInputDesc));
+        });
         return;
     }
     if (kChangeNamePopup.is(p)) {
         ++g_change_name_popup_opens;
-        handle_popup_detected("ChangeNamePopup", p, nullptr, [](void* q) { return read_description(q, fChangeNameDesc); });
+        handle_popup_detected("ChangeNamePopup", p, nullptr, [](void* q) {
+            return ui::name_input::opening_line(q, read_description(q, fChangeNameDesc));
+        });
         return;
     }
     if (kTouchCommonPopup.is(p)) {
@@ -460,6 +465,7 @@ void d_PopupClose(void* self, const void* mi)
 {
     o_PopupClose(self, mi);
     hooks::guarded("Popup.Close", [&] {
+        ui::name_input::popup_closed(self);
         // Closing an older/parent popup must not retire the newly focused reader.
         if (!popup_state::active_popup() || popup_state::active_popup() == self) popup_close();
     });

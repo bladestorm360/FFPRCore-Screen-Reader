@@ -54,7 +54,9 @@ struct PopupWindow {
     int* cursor = nullptr;
     std::vector<PopupCommand*>* commands = nullptr;
     std::vector<void*> texts;
+    std::wstring* description = nullptr;
 };
+const char* naming_popup = nullptr;
 std::vector<PopupCommand*>* command_list = nullptr;
 frame::Step popup_ready;
 bool popup_active = false;
@@ -145,7 +147,7 @@ namespace ui { int cursor_index(void* cursor) { return *static_cast<int*>(cursor
 namespace ffpr::fieldnav::location_message { bool should_announce_fade_message(std::wstring_view) { return true; } }
 namespace ref {
 Class::Class(const char* n, const char* c, uint8_t g, const char* a) : ns(n), name(c), games(g), assembly(a) {}
-bool Class::is(void*) { return std::strcmp(name, "JobChangePopup") == 0; }
+bool Class::is(void*) { return std::strcmp(name, fixture::naming_popup ? fixture::naming_popup : "JobChangePopup") == 0; }
 Field::Field(Class& c, const char* n, const char* a) : cls(c), name(n), alt(a) {}
 Method::Method(Class& c, const char* n, int a) : cls(c), name(n), argc(a) {}
 int32_t Field::get() {
@@ -157,6 +159,7 @@ int32_t Field::get() {
     if (std::strcmp(name, "executionData") == 0) return offsetof(fixture::StoryWindow, execution);
     if (std::strcmp(name, "selectCursor") == 0) return offsetof(fixture::PopupWindow, cursor);
     if (std::strcmp(name, "commandList") == 0) return offsetof(fixture::PopupWindow, commands);
+    if (std::strcmp(name, "descriptionText") == 0) return offsetof(fixture::PopupWindow, description);
     if (std::strcmp(name, "text") == 0) return offsetof(fixture::PopupCommand, text);
     return offsetof(fixture::StoryData, messages);
 }
@@ -198,6 +201,10 @@ void* field(void* value, const char* name) {
 bool visible(void* value) { return value != nullptr; }
 std::wstring text(void* value) { return ref::str(value); }
 std::wstring text_field(void*, const char*) { return {}; }
+}
+namespace ui::name_input {
+std::wstring opening_line(void*, std::wstring description) { return description + L" Terra"; }
+void popup_closed(void*) {}
 }
 namespace ui::modal_keys {
 void seed() {} void sample() {} bool pressed(int key) { return key == fixture::pressed; } bool held(int) { return false; }
@@ -451,6 +458,26 @@ int main() {
             "reopening uses the actual cursor instead of a fixed No default");
         popup_close();
         fixture::command_list = nullptr;
+    }
+    {
+        using namespace ffpr::dialogue;
+        fixture::PopupWindow popup;
+        std::wstring prompt = L"Enter a name.";
+        popup.description = &prompt;
+        for (const auto* kind : {"InputPopup","ChangeNamePopup"}) {
+            fixture::naming_popup = kind;
+            for (int opening = 0; opening < 2; ++opening) {
+                fixture::output.clear();
+                popup_open(&popup);
+                expect(fixture::popup_ready() && fixture::output.empty(), "name entry waits for the rendered popup");
+                expect(!fixture::popup_ready(), "the popup produces one opening announcement");
+                fixture::drain();
+                expect(fixture::output.size()==1 && fixture::output[0].text=="Enter a name. Terra",
+                       "the native popup sends the prompt and field name as a single reentry announcement");
+                popup_close();
+            }
+        }
+        fixture::naming_popup = nullptr;
     }
     std::printf("Speech request to fake SDK: cold %.3f ms, worst warm %.3f ms; 2,000 blocked-SDK publications %.3f ms, latest output %.3f ms; %d failures\n",
         cold_ms,worst_warm,publish_ms,busy_ms,failures);

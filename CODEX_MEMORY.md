@@ -1,5 +1,12 @@
 # Native FFPR durable memory
 
+**December 14 shared name-entry speech.** Both native naming popup types
+announce the existing editable text on entry. Arrows speak the crossed
+character. Backspace and Delete speak what was removed. The native edit
+and rendered popup replays passed. FFI through FFIV are absent from the
+local Steam library.
+[Ownership and verification](docs/re/NAVIGATION_FOLLOWUPS_2026_10_23.md#native-name-entry-and-battle-parts).
+
 **December 14 FFVI opening and Figaro visuals.** The opening, Narshe
 guard pursuit and Moogle defense aftermath, Edgar's first audience, and
 the High Priestess flashback have 89 scene cues. The source and timing

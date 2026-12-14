@@ -146,20 +146,28 @@ The shared cue path applies to all six games. Translation remains centralized.
 
 ## Native name entry and battle parts
 
-UI.NameInput/order117 observes all-six KeyboardManager.ShowKeyboard ->
-Last.UI.KeyInput.InputPopup.Open -> tracked UnityEngine.UI.InputField.KeyPressed.
-Native KeyPressed returns an int32 EditState; its original return is preserved.
-Arrow KeyCodes273–276 speak the actual crossed UTF16 letter; Backspace8 speaks
-only the native removed text. Repeated equal letters each speak. Native selection
-removal speaks the removed selection; surrogate pairs stay intact. A removed
-space uses the existing localized “space” key. No automatic “deleted” prefix.
+UI.NameInput at order 117 observes both keyboard popup routes. The native
+KeyboardManager opens `Last.UI.KeyInput.InputPopup`. Direct name entry opens
+`Last.UI.KeyInput.ChangeNamePopup` and activates the control through
+`OpenCallback`. Both own a Unity `InputField`. This covers the starting name
+screens in FFI, FFII and FFIII, Namingway in FFIV, and the naming and
+renaming screens in FFVI. The shared hooks also resolve in FFV.
 
-Only the active tracked field is read. Deselect, scene and Title retire identity;
-speech Off suppresses echo. Text copies reject lengths above128 before allocation,
-using shared ref::rd_str_bounded; party fallback uses the same helper with16384.
-There is no key polling, injected text, new keyboard mode or retained worker pointer.
-Native metadata/disassembly locators are in the external event-trigger evidence.
-Core source: ui/name_input.cpp/name_input_echo.h; refs.h/.cpp.
+The rendered popup reader combines its existing prompt with the active field's
+actual value. A placeholder alone adds nothing. Reopening the popup makes a
+fresh announcement. Native KeyPressed returns the original EditState. Arrows
+read the character crossed. Backspace and forward Delete read the text actually
+removed, including a selection or successive equal characters. Surrogate
+pairs stay intact and a single space uses the localized “space” key.
+
+Only the tracked input field is read. Exact popup close, native deselection,
+scene changes and title entry retire its identity. Speech Off suppresses
+echo. Text copies reject lengths above 128 before allocation. The game owns
+caret movement, field editing, input and focus. Shared owner logic lives in
+`src/core/ui/name_input.cpp`. The native type and method shapes match in all
+six dumps. FFVI's entry paths call the shared popup producer from both
+`InputPopup.Open` and `ChangeNamePopup.OpenCallback`. The popup and edit
+fixtures exercise both paths and the rendered announcement offline.
 
 battle/enemy_parts qualifies current BattleEnemyData.MonsterMaster.get_Id plus
 its current message key, so form changes cannot inherit a stale qualifier.
