@@ -534,6 +534,28 @@ int main() {
     const auto outside_escort_room = field::storyline_view().stage.objective;
     expect(outside_escort_room && outside_escort_room->map == 71 && fixture::escort_local_reads == 2,
            "Storyline reads the escort local only while its owning room is active");
+    fixture::map_id = 584;
+    fixture::completed_story_flags = {0,50};
+    field::g_storyline_branch = {};
+    const auto scenario_first = field::storyline_view();
+    expect(field::storyline_label(scenario_first) == L"Choose Locke's scenario (1 of 3)",
+           "the native scenario room speaks the first named choice with spoilers off");
+    const auto scenario_second = field::storyline_view(1);
+    expect(field::storyline_label(scenario_second) == L"Choose Banon and Terra's scenario (2 of 3)",
+           "browsing retains a distinct destination and public name for Banon and Terra");
+    const auto scenario_third = field::storyline_view(1);
+    expect(field::storyline_label(scenario_third) == L"Choose Sabin's scenario (3 of 3)",
+           "browsing reaches the third scenario as its own destination");
+    fixture::storyline_spoilers = true;
+    expect(field::storyline_label(scenario_third) == L"Choose Sabin's scenario (3 of 3)",
+           "public scenario labels are independent of spoiler settings");
+    fixture::storyline_spoilers = false;
+    fixture::completed_story_flags.push_back(135);
+    const auto remaining = field::storyline_view();
+    expect(remaining.total == 2 && remaining.notice == L"Storyline destination complete",
+           "completing the selected scenario removes only that choice");
+    field::g_storyline_branch = {};
+    field::g_storyline_save_slot.reset();
     fixture::game_id = game::Id::FF5;
     fixture::map_id = 19;
     fixture::save_slot = 1;

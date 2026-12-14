@@ -13,7 +13,7 @@ SPECS=[
  (179,28,'sc_e_0047','sc_e_0047',None,'Speak to the mother and learn {0}. Repeat the guide after learning it.'),
  (184,32,'sc_e_0049','sc_e_0049',43,'Examine the pendant.'),
  (180,6,'sc_e_0050','sc_e_0050',44,'Ask the wyvern about {0} to receive its egg.'),
- (187,34,'sc_e_0051','sc_e_0051_1',45,'Follow the safe stairs past the B3 pitfall, then defeat the guardian.'),
+ (187,34,'sc_e_0051','sc_e_0051_1',45,'Follow the safe stairs past the B3 pitfall.'),
  (187,41,'sc_e_0052','sc_e_0052',46,'Use {0} at the Life Spring.')]
 
 def main():

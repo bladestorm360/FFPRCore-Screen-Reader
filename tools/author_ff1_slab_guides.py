@@ -15,7 +15,7 @@ SPECS=[(78,'sc_e_0016','sc_e_0016_2',16,'Defeat the guardian.'),
        (78,'sc_e_0020','sc_e_0020',20,'Examine the stone slab to use the rod.'),
        (115,'sc_e_0039','sc_e_0039',37,'Examine the stone slab to play the Lute.'),
        (93,'sc_e_0046','sc_e_0046',44,'Speak to the elder to begin the trial.'),
-       (95,'sc_e_0047','sc_e_0047',45,'Open the chest after the battle.')]
+       (95,'sc_e_0047','sc_e_0047',45,'Open the chest.')]
 def main():
     maps={int(r['id']):r for r in csv.DictReader((DUMP/'ff1_master/map.txt').open(encoding='utf-8-sig'))}
     names={int(r['id']):r['script_name'] for r in csv.DictReader((DUMP/'ff1_master/script.txt').open(encoding='utf-8-sig'))}

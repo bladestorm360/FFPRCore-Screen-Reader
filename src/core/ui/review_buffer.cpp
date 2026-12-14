@@ -245,6 +245,13 @@ void details() {
     if (!active()) return;
     if (!g_options.details_action.empty()) { actions::run(g_options.details_action.c_str()); return; }
     if (pending_action(&details)) return;
+    if (g_domain == Domain::Status) {
+        const auto appearance = queries::text("Status.SpriteDetails");
+        if (!appearance.empty()) {
+            ffpr::say_parts({g_full_details, appearance}, false);
+            return;
+        }
+    }
     if (g_options.brief) {
         // Explicit I/West repeats the automatic current-phase summary, regardless
         // of cursor position or automatic-summary/Autodetail preferences.

@@ -74,6 +74,46 @@
     Cue{game::Id::FF6, 3, 353, 73, L"sc_e_0018_4", L"Narshe cliff closes cue", CueTrigger::CueAnim, {}, {}, 0, 1.5, CueEvidence::TileFrame},
     Cue{game::Id::FF6, 3, -1001, 86, L"sc_e_0018_4", L"Narshe Terra crosses town cue", CueTrigger::Move, {}, {}, 0, 0, CueEvidence::PlayerDraw},
 
+    // The first two shadow actors have authored routes as the mountainside
+    // fades back in. The summit sighting and confrontation use puppet tracks.
+    Cue{game::Id::FF6, 334, 0, 3, L"sc_e_0052", L"Kolts first shadow cue", CueTrigger::FadeIn},
+    Cue{game::Id::FF6, 334, 0, 3, L"sc_e_0053", L"Kolts second shadow cue", CueTrigger::FadeIn},
+    Cue{game::Id::FF6, 343, 2, 15, L"sc_e_0054", L"Kolts figure jumps ledges cue", CueTrigger::Lerp, L"mo_ff6_n044_c00"},
+    Cue{game::Id::FF6, 343, 0, 21, L"sc_e_0054", L"Kolts party moves toward figure cue", CueTrigger::Move, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 343, 2, 36, L"sc_e_0054", L"Kolts figure blocks trail cue", CueTrigger::Move, L"mo_ff6_n044_c00"},
+    Cue{game::Id::FF6, 343, 2, 48, L"sc_e_0055", L"Kolts Vargas leaps cue", CueTrigger::Lerp, L"mo_ff6_n044_c00"},
+    Cue{game::Id::FF6, 343, -5, 64, L"sc_e_0055", L"Kolts party knocked back cue", CueTrigger::Lerp, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 343, -2, 100, L"sc_e_0055", L"Kolts Locke raises hand cue", CueTrigger::CueAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+
+    // The battle returns to a separate field script before the brothers talk.
+    Cue{game::Id::FF6, 343, 0, 3, L"sc_e_0055_1", L"Kolts after battle cue", CueTrigger::FadeIn},
+    Cue{game::Id::FF6, 343, -5, 80, L"sc_e_0055_1", L"Kolts Edgar gets up cue", CueTrigger::Move, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 343, -6, 92, L"sc_e_0055_1", L"Kolts Sabin startles cue", CueTrigger::PlayAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 343, -2, 107, L"sc_e_0055_1", L"Kolts Locke gets up cue", CueTrigger::Lerp, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 343, -1, 122, L"sc_e_0055_1", L"Kolts Terra gets up cue", CueTrigger::Lerp, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 343, -6, 136, L"sc_e_0055_1", L"Kolts Sabin folds arms cue", CueTrigger::PlayAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 343, -6, 150, L"sc_e_0055_1", L"Kolts Sabin laughs cue", CueTrigger::PlayAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 343, -5, 185, L"sc_e_0055_1", L"Kolts Edgar looks around cue", CueTrigger::PlayAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 343, -6, 217, L"sc_e_0055_1", L"Kolts Sabin raises arms cue", CueTrigger::CueAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 343, -6, 252, L"sc_e_0055_1", L"Kolts brothers nod cue", CueTrigger::PlayAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 343, -1, 278, L"sc_e_0055_1", L"Kolts party regroups cue", CueTrigger::Lerp, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+
+    // Both continuations of Banon's decision stage the wounded messenger.
+    Cue{game::Id::FF6, 67, 6, 148, L"sc_e_0062_1", L"Returners wounded messenger enters cue", CueTrigger::Lerp, L"mo_ff6_n029_c00", {}, 0, 3},
+    Cue{game::Id::FF6, 67, 6, 158, L"sc_e_0062_1", L"Returners wounded messenger falls cue", CueTrigger::CueAnim, L"mo_ff6_n029_c00"},
+    Cue{game::Id::FF6, 67, 39, 186, L"sc_e_0062_1", L"Returners gather around messenger cue", CueTrigger::Lerp, L"mo_ff6_p017"},
+    Cue{game::Id::FF6, 67, 40, 276, L"sc_e_0062_1", L"Returners Locke moves away cue", CueTrigger::Move, L"mo_ff6_p002"},
+    Cue{game::Id::FF6, 67, 41, 299, L"sc_e_0062_1", L"Returners Edgar frets cue", CueTrigger::PlayAnim, L"mo_ff6_p005"},
+    Cue{game::Id::FF6, 67, 6, 459, L"sc_e_0062_2", L"Returners wounded messenger enters cue", CueTrigger::Lerp, L"mo_ff6_n029_c00"},
+    Cue{game::Id::FF6, 67, 6, 475, L"sc_e_0062_2", L"Returners wounded messenger falls cue", CueTrigger::CueAnim, L"mo_ff6_n029_c00"},
+    Cue{game::Id::FF6, 67, 39, 544, L"sc_e_0062_2", L"Returners gather around messenger cue", CueTrigger::Lerp, L"mo_ff6_p017"},
+    Cue{game::Id::FF6, 67, 40, 608, L"sc_e_0062_2", L"Returners Locke moves away cue", CueTrigger::Move, L"mo_ff6_p002"},
+    Cue{game::Id::FF6, 67, 41, 641, L"sc_e_0062_2", L"Returners Edgar frets cue", CueTrigger::PlayAnim, L"mo_ff6_p005"},
+
+    // The river's other fights load directly. Only Ultros has a field actor
+    // that approaches the raft while the party is still on the map.
+    Cue{game::Id::FF6, 347, 6, 157, L"sc_e_0143_1", L"Lethe Ultros approaches cue", CueTrigger::MoveTo, L"mo_ff6_n041_c00"},
+
     // First audience in the throne room. Each row describes a visible beat;
     // closely spaced or synchronized gestures belong to the same beat.
     Cue{game::Id::FF6, 34, -1001, 69, L"sc_e_0026", L"Figaro first audience approach cue", CueTrigger::Route, {}, {}, 0, 1.0, CueEvidence::PlayerDraw},

@@ -29,6 +29,11 @@ template<> int32_t list_value<int32_t>(void* value, int index) {
 #include "../src/core/dialogue/popup.cpp"
 #undef s_install
 #undef install
+#define install install_choice_fixture
+#define s_install choice_installation_fixture
+#include "../src/core/dialogue/message_choice.cpp"
+#undef s_install
+#undef install
 namespace fixture {
 struct Output { std::string text; bool interrupt; double at; };
 std::vector<Output> output;
@@ -49,6 +54,12 @@ struct DialogueWindow {
     int page = 0;
 };
 std::wstring dialogue_cue;
+game::Id game_id = game::Id::FF4;
+struct ChoiceWindow {int* cursor; std::vector<std::wstring>* rows; bool visible = true;};
+void multiple_show(void* self,const void*) {*static_cast<ChoiceWindow*>(self)->cursor = 0;}
+void select_show(void* self,int32_t index,const void*) {*static_cast<ChoiceWindow*>(self)->cursor = index;}
+void choice_enable(void*,bool,const void*) {}
+void choice_close(void*,const void*) {}
 struct PopupCommand { std::wstring* text = nullptr; };
 struct PopupWindow {
     int* cursor = nullptr;
@@ -131,7 +142,7 @@ int every_frame(Step step, const char*, int) { fixture::popup_ready = std::move(
 void after_seconds(double, Task, const char*) { ++fixture::delayed; }
 void after_frames(int, Task, const char*) { ++fixture::delayed; }
 }
-namespace game { Id current() { return Id::FF4; } }
+namespace game { Id current() { return fixture::game_id; } }
 namespace events {
 void on(Kind kind, Handler action) { if (kind == Kind::MapChanging) fixture::clear_story = std::move(action); }
 void fire(Kind) {}
@@ -143,11 +154,12 @@ void set_active(const char*, bool active) { fixture::popup_active = active; }
 void reset(const char*) { fixture::popup_active = false; }
 }
 namespace cursor { const CursorEvent& current() { static CursorEvent event; return event; } void add_suppressor(const char*) {} }
-namespace ui { int cursor_index(void* cursor) { return *static_cast<int*>(cursor); } }
+namespace ui { int cursor_index(void* cursor) { return cursor ? *static_cast<int*>(cursor) : -1; }
+std::wstring menu_position(const std::wstring& line,int,int) {return line;} }
 namespace ffpr::fieldnav::location_message { bool should_announce_fade_message(std::wstring_view) { return true; } }
 namespace ref {
 Class::Class(const char* n, const char* c, uint8_t g, const char* a) : ns(n), name(c), games(g), assembly(a) {}
-bool Class::is(void*) { return std::strcmp(name, fixture::naming_popup ? fixture::naming_popup : "JobChangePopup") == 0; }
+bool Class::is(void*) { return std::strcmp(name,"MessageSelectController")==0 || std::strcmp(name,"MessageMultipleController")==0 || std::strcmp(name, fixture::naming_popup ? fixture::naming_popup : "JobChangePopup") == 0; }
 Field::Field(Class& c, const char* n, const char* a) : cls(c), name(n), alt(a) {}
 Method::Method(Class& c, const char* n, int a) : cls(c), name(n), argc(a) {}
 int32_t Field::get() {
@@ -157,6 +169,7 @@ int32_t Field::get() {
     if (std::strcmp(name, "currentPageNumber") == 0) return offsetof(fixture::DialogueWindow, page);
     if (std::strcmp(name, "targetIndex") == 0) return offsetof(fixture::StoryWindow, index);
     if (std::strcmp(name, "executionData") == 0) return offsetof(fixture::StoryWindow, execution);
+    if (std::strcmp(name, "contentList") == 0) return offsetof(fixture::ChoiceWindow, rows);
     if (std::strcmp(name, "selectCursor") == 0) return offsetof(fixture::PopupWindow, cursor);
     if (std::strcmp(name, "commandList") == 0) return offsetof(fixture::PopupWindow, commands);
     if (std::strcmp(name, "descriptionText") == 0) return offsetof(fixture::PopupWindow, description);
@@ -194,13 +207,15 @@ std::wstring ui_text(void* value) { return ref::str(value); }
 }
 namespace displayed {
 void* field(void* value, const char* name) {
+    if (std::strcmp(name, "view") == 0) return value;
     if (std::strcmp(name, "commandList") == 0) return static_cast<fixture::PopupWindow*>(value)->commands;
     if (std::strcmp(name, "text") == 0) return static_cast<fixture::PopupCommand*>(value)->text;
     return nullptr;
 }
 bool visible(void* value) { return value != nullptr; }
 std::wstring text(void* value) { return ref::str(value); }
-std::wstring text_field(void*, const char*) { return {}; }
+std::wstring text_field(void* value, const char*) { return ref::str(value); }
+bool container_visible(void* value) { return value && static_cast<fixture::ChoiceWindow*>(value)->visible; }
 }
 namespace ui::name_input {
 std::wstring opening_line(void*, std::wstring description) { return description + L" Terra"; }
@@ -235,6 +250,47 @@ int main() {
     int failures=0;
     auto expect=[&](bool ok,const char* reason) { if(!ok) { ++failures; std::printf("FAIL %s\n",reason); } };
     speech::init();
+    {
+        using namespace ffpr::dialogue;
+        g_select.installed = g_multiple.installed = true;
+        o_select_show = o_select_focus = &fixture::select_show;
+        o_multiple_show = &fixture::multiple_show;
+        o_multiple_focus = &fixture::select_show;
+        o_select_close = o_multiple_close = &fixture::choice_close;
+        o_multiple_enable = &fixture::choice_enable;
+        int index = 0;
+        fixture::StoryLines fork{L"Straight", L"Left", L"Right"};
+        fixture::ChoiceWindow native{&index,&fork};
+        auto speak_due = [&] {
+            auto read = std::move(fixture::popup_ready);
+            fixture::popup_ready = {};
+            if (read && read()) fixture::popup_ready = std::move(read);
+            fixture::drain();
+        };
+        d_multiple_show(&native,nullptr);speak_due();
+        expect(g_owner == &native && fixture::output.size() == 1 && fixture::output.back().text == "Straight" && !fixture::output.back().interrupt,
+               "native scripted choice opens with its first option after the question");
+        d_multiple_focus(&native,1,nullptr);speak_due();
+        expect(fixture::output.size() == 2 && fixture::output.back().text == "Left", "native arrow focus owns one updated line");
+        d_multiple_close(&native,nullptr);d_multiple_show(&native,nullptr);speak_due();
+        expect(fixture::output.size() == 3 && fixture::output.back().text == "Straight", "re-entering announces the same first option");
+        d_multiple_enable(&native,false,nullptr);
+        expect(g_owner == nullptr, "disabling the native popup releases guide ownership");
+        fixture::StoryLines yes_no{L"Yes",L"No"};native.rows=&yes_no;
+        d_select_show(&native,1,nullptr);speak_due();
+        expect(fixture::output.size() == 4 && fixture::output.back().text == "No", "ordinary confirmation uses its actual native default selection");
+        native.visible=false;d_select_show(&native,0,nullptr);speak_due();
+        expect(fixture::output.size() == 4 && fixture::popup_ready, "hidden choice waits for ready rendering");
+        auto stale=fixture::popup_ready;d_select_close(&native,nullptr);native.visible=true;
+        expect(stale && !stale() && g_owner == nullptr, "closing the popup invalidates pending speech and guide ownership");
+        fixture::output.clear();fixture::timing.clear();
+    }
+    fixture::game_id = game::Id::FF6;
+    expect(ffpr::dialogue::clean_message(L"Select the technique, then press \u2190, \u2192, \u2190 and Confirm!") ==
+           L"Select the technique, then press Left, Right, Left and Confirm!", "visible tutorial arrows speak their directions");
+    expect(ffpr::dialogue::clean_message(L"3. On the command entry screen, input \u2190, \u2192, then \u2190 again.") ==
+           L"3. On the command entry screen, input Left, Right, then Left again.", "numbered tutorial line keeps its wording and speaks each arrow");
+    fixture::game_id = game::Id::FF4;
     double start=fixture::now();
     ui::confirmation::open(L"First question?", [] {
         ui::confirmation::open(L"Second question?", [] {});

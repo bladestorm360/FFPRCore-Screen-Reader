@@ -69,9 +69,13 @@ void handle_item_details_key()
 {
     if(queries::is("Warehouse.IsActive")){actions::run("Warehouse.ReadDetails");return;}
     if (queries::is("ReviewBuffer.IsActive")) { actions::run("ReviewBuffer.Details"); return; }
+    if (queries::is("EquipMenuState.CanReviewEquipped")) { actions::run("EquipMenuState.ReviewEquipped"); return; }
     if (queries::is("MapPanels.IsActive")) { actions::run("MapPanels.ReadDetails");return; }
     if (queries::is("EventItemSelectState.IsActive")) {actions::run("EventItemSelect.ReadDetails");return;}
     if (ffpr::dialogue::read_dialogue_appearance()) return;
+    if (const auto sequence = queries::text("FF6.BlitzInput.Details"); !sequence.empty()) {
+        ffpr::say(sequence, true); return;
+    }
     // Exact native row focus takes precedence over the item/spell that opened
     // its target panel. All MP levels follow the selected row's short layout.
     if (const auto row = queries::text("CharacterRow.Details"); !row.empty()) {

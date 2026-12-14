@@ -15,12 +15,19 @@
 #include "../src/core/ui/character_row.cpp"
 #include "../src/core/ui/review_buffer.cpp"
 #include "../src/games/ff6/ability_espers.cpp"
+namespace unity {
+template<> int32_t list_value<int32_t>(void* value,int index) {
+    return (*static_cast<std::vector<int32_t>*>(value))[index];
+}
+}
+#include "../src/games/ff6/blitz_input.cpp"
 namespace fixture {
 struct Node {std::array<void*,128> fields{};int command=0,kind=0,id=0,hp=0,max_hp=0,mp=0;bool alive=true,active=true,enabled=true,owned=true,focused=true;float alpha=1,r=1,g=1,b=1;Node* parent=nullptr;void* sprite=nullptr;std::wstring value;};
 using List=std::vector<void*>;
 std::map<std::string,int> offsets;std::vector<std::wstring> spoken;std::map<std::string,void*> owners;
 std::map<std::string,void*> extra_methods;
 std::map<std::string,std::wstring> guards;
+std::vector<int32_t> blitz_commands;
 std::map<std::string,std::function<std::wstring()>> text_queries;
 std::map<std::string,actions::Fn> party_actions;
 std::map<events::Kind,std::vector<events::Handler>> status_events;
@@ -66,7 +73,8 @@ void*transform(void*p){fixture::native();return p;}void*parent(void*p){fixture::
 std::wstring ui_text(void*p){fixture::native();return static_cast<fixture::Node*>(p)->value;}
 std::vector<void*>texts(void*p,bool){fixture::native();auto* list=p?static_cast<fixture::List*>(fixture::get(*static_cast<fixture::Node*>(p),"texts")):nullptr;return list?*list:fixture::List{};}std::vector<void*>components_in_children(void*,ref::Class&,bool){return {};}
 void*get_component_in_children(void*p,ref::Class&,bool){fixture::native();return p?fixture::get(*static_cast<fixture::Node*>(p),"child_renderer"):nullptr;}
-int list_count(void*p){fixture::native();return p?static_cast<int>(static_cast<fixture::List*>(p)->size()):0;}void*list_at(void*p,int i){fixture::native();return p&&i>=0&&i<list_count(p)?(*static_cast<fixture::List*>(p))[i]:nullptr;}
+std::wstring name(void* p){return p?static_cast<fixture::Node*>(p)->value:L"";}
+int list_count(void*p){fixture::native();if(p==&fixture::blitz_commands)return static_cast<int>(fixture::blitz_commands.size());return p?static_cast<int>(static_cast<fixture::List*>(p)->size()):0;}void*list_at(void*p,int i){fixture::native();return p&&i>=0&&i<list_count(p)?(*static_cast<fixture::List*>(p))[i]:nullptr;}
 }
 namespace unity {int array_length(void*p){return list_count(p);}void*array_at(void*p,int i){return list_at(p,i);}}
 namespace unity {bool enumerate_bounded(void*p,std::vector<void*>&out,int bound){fixture::native();out.clear();if(!p||list_count(p)>bound)return false;out=*static_cast<fixture::List*>(p);return true;}}
@@ -74,6 +82,7 @@ namespace displayed {std::wstring conditions(void*p){return p&&visible(p)?static
 namespace displayed {std::wstring condition_appearance(void*){return {};}}
 namespace hooks {bool attach_raw(ref::Method&,void*,void**){return false;}void note_fault(const char*){std::abort();}}
 namespace game {Id current(){return fixture::game;}}
+namespace ref {void* instance(Class& type){return fixture::owners[type.name];}}
 namespace field::cache {void*get(ref::Class&c){return fixture::owners[c.name];}void register_object(ref::Class&c,void*p){fixture::owners[c.name]=p;}}
 namespace ffpr::battle {ref::Class kBattlePlayerData{"Last.Battle","BattlePlayerData"};bool in_battle(){return fixture::battle_active;}void*player_owned_character(void*p){return displayed::field(p,"owned");}int character_id(void*p){return p?static_cast<fixture::Node*>(p)->id:0;}void*current_actor(){return fixture::input_actor;}std::wstring character_name(void*p){return p?static_cast<fixture::Node*>(p)->value:std::wstring();}std::wstring unit_name(void*p){return p?static_cast<fixture::Node*>(p)->value:std::wstring();}
 void* unit_info(void*p){return displayed::field(p,"info");}
@@ -98,10 +107,14 @@ namespace ffpr::battle::boss_visuals {
 std::optional<int> fixture_pull;
 std::optional<int> atomos_pull_percent(void*){return fixture_pull;}
 }
+namespace ffpr::battle {
+bool battle_presentation_ready(){return fixture::battle_active;}
+std::wstring visible_doom_countdown(void* function){return displayed::text_field(function,"shownDoomDigits");}
+}
 namespace sound {void initialize(){}}
 namespace ffpr::ff6 {bool auto_detail(){return fixture::autodetail;}void set_ability_focus(void*,const std::wstring&,const std::wstring&){} }
 namespace ffpr {void say(std::wstring_view v,bool){fixture::spoken.emplace_back(v);}void say_parts(std::vector<std::wstring>v,bool){fixture::spoken.push_back(text::join(v,L". "));}void say_sequence(std::vector<std::wstring>v,bool b){say_parts(std::move(v),b);}}
-namespace modtext {std::wstring T(std::wstring_view v){
+namespace modtext {bool has(std::wstring_view key){return key.starts_with(L"Field appearance mo_");}std::wstring T(std::wstring_view v){
     if (fixture::game == game::Id::FF2 && v == L"Venom") return L"Poison";
     return std::wstring(v);
 }std::wstring TF(std::wstring_view v,std::initializer_list<std::wstring>a){
@@ -110,15 +123,56 @@ namespace modtext {std::wstring T(std::wstring_view v){
 namespace ui {int state_tag(void*p,ref::Field&){fixture::native();return p?static_cast<fixture::Node*>(p)->command:-1;}std::wstring menu_position(const std::wstring&s,int,int){return s;}int cursor_index(void*p){return p?static_cast<fixture::Node*>(p)->id:-1;}}
 namespace actions {void define(const char*name,Fn fn){fixture::party_actions[name]=std::move(fn);}bool run(const char*){return false;}}
 namespace queries {void define(const char*,std::function<bool()>){} }
-namespace queries {void define_text(const char* name,std::function<std::wstring()> fn){fixture::text_queries[name]=std::move(fn);}}
+namespace queries {
+void define_text(const char* name,std::function<std::wstring()> fn){fixture::text_queries[name]=std::move(fn);}
+std::wstring text(const char* name){auto it=fixture::text_queries.find(name);return it==fixture::text_queries.end()?std::wstring{}:it->second();}
+}
 namespace ffpr::system {bool is_main_menu_state(){return fixture::main_menu;}}
 namespace events {void on(Kind kind,Handler fn){fixture::status_events[kind].push_back(std::move(fn));} }
 namespace menu_state {bool is_active(const char* name){return fixture::active_menus.contains(name);}}
 namespace input {void add_binding(Key key,Mod,Context context,const char*action,const char*){if(context==Context::BattleParty)fixture::party_keys[key]=action;}}
+namespace input {std::wstring left_trigger_label(){return L"LT";}std::wstring right_trigger_label(){return L"RT";}}
 namespace settings {bool get_bool(const char*,bool){return fixture::autodetail;}int get_int(const char*,int d){return d;}}
 namespace dedup {bool text(const char*k,std::wstring_view v,Scope){if(fixture::guards[k]==v)return false;fixture::guards[k]=v;return true;}void reset(const char*k){fixture::guards.erase(k);}}
 namespace log_ {void write(const char*,...){} }
 int main(){using namespace fixture;background::prepare();int failed=0;auto expect=[&](bool ok,const char*s){if(!ok){++failed;std::printf("FAIL %s\n",s);}};
+ {
+  Node manager,menu,info,bar,image_controller,key,key_view,confirm_text=make_text(L"Enter"),arrow=image(),diagonal=image();
+  std::array<Node,4> icons;
+  List icon_list{&icons[0],&icons[1],&icons[2],&icons[3]};
+  blitz_commands={0,4,7,8};
+  owners["BattleUIManager"]=&manager;set(manager,"controller",&menu);set(menu,"infomationController",&info);
+  set(menu,"commandInputController",&bar);set(info,"currentSpecialCommandIdList",&blitz_commands);
+  set(bar,"commandImageController",&image_controller);set(image_controller,"iconsList",&icon_list);
+  for(auto& icon:icons){set(icon,"<IsEnable>k__BackingField",reinterpret_cast<void*>(1));set(icon,"upArrowImage",&arrow);set(icon,"diagonalArrowImage",&diagonal);}
+  set(icons[3],"keyIconController",&key);set(key,"view",&key_view);set(key_view,"keyText",&confirm_text);
+  ffpr::ff6::install_blitz_input();
+  const auto read=[] {return queries::text("FF6.BlitzInput.Details");};
+  info.command=4;expect(read().empty(),"move list does not expose undisplayed inputs");
+  info.command=9;expect(read()==L"Blitz input: Left, Right, Down-Left, Enter","Blitz reads the visible arrows and native keyboard label in order");
+  confirm_text.value=L"Space";expect(read().ends_with(L"Space"),"Blitz reads the live remapped confirmation label");
+  Node button=image();List button_graphics{&button};
+  set(key_view,"keyText",nullptr);set(key_view,"iconImageList",&button_graphics);
+  expect(read().ends_with(L"Confirm"),"a visible graphical button speaks its native confirm action");
+  button.active=false;expect(!read().ends_with(L"Confirm"),"hidden button graphics supply no instruction");
+  bar.active=false;expect(read().empty(),"closed Blitz prompt retires its details");
+  bar.active=true;battle_active=false;expect(read().empty(),"Blitz details require a ready battle");
+  battle_active=true;owners.erase("BattleUIManager");
+ }
+ {
+  Node thumb,texture,character,content,portrait=image();
+  portrait.sprite=&thumb;thumb.sprite=&texture;
+  set(content,"menuCharacterController",&character);set(character,"characterImageView",&portrait);
+  extra_methods["get_texture"]=reinterpret_cast<void*>(&fixture::sprite);
+  for(int title=1;title<=6;++title) {
+    const auto id=std::to_wstring(title);
+    texture.value=L"sactx-128x128-MO_FF"+id+L"_P001-abc";
+    expect(displayed::character_sprite_description(&content)==L"Field appearance mo_ff"+id+L"_p001","Status sprite uses the visible outfit atlas across all six games");
+  }
+  portrait.active=false;
+  expect(displayed::character_sprite_description(&content).empty(),"a covered Status sprite supplies no appearance");
+  extra_methods.erase("get_texture");
+ }
  {
   Node spell, view, icon, name=make_text(L"Cure"), cost=make_text(L"4");
   set(spell,"view",&view);set(view,"iconText",&icon);set(icon,"nameText",&name);set(view,"valueText",&cost);

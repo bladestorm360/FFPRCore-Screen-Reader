@@ -17,6 +17,7 @@
 #include "../ui/review_buffer.h"
 #include "../ui/preferences.h"
 #include "../field/capture_budget.h"
+#include "../system/system.h"
 #include <climits>
 #include <memory>
 
@@ -30,6 +31,7 @@ ref::Method mEquipWindowSetActive{kEquipmentWindowController, "SetActive", 1};
 ref::Class  kEquipmentInfoWindowController{"Last.UI.KeyInput", "EquipmentInfoWindowController"};
 ref::Field  fEquipInfoContentList{kEquipmentInfoWindowController, "contentList"};
 ref::Method mEquipInfoSelectContent{kEquipmentInfoWindowController, "SelectContent", 1};
+ref::Method mEquipInfoUpdateView{kEquipmentInfoWindowController, "UpdateView", 1};
 
 ref::Class  kEquipmentSelectWindowController{"Last.UI.KeyInput", "EquipmentSelectWindowController"};
 ref::Field  fEquipSelectContentDataList{kEquipmentSelectWindowController, "contentDataList"};
@@ -137,6 +139,66 @@ constexpr int STATE_COMMAND = 1;   // Command bar (Equip/Optimal/Remove All)
 
 // Restore the native shop when returning from its equipment submenu.
 bool g_entered_from_shop = false;
+void* g_equipped_review = nullptr;
+
+void clear_equipped_review()
+{
+    if (ui::review::owns(g_equipped_review)) ui::review::clear();
+    g_equipped_review = nullptr;
+}
+
+std::wstring equipment_slot_text(void* view)
+{
+    auto name = displayed::text_field(displayed::field(view, "equipTextView"), "nameText");
+    if (name.empty()) return {};
+    // Native localized labels include empty slots and visible qualifications.
+    std::vector<std::wstring> labels{displayed::text_field(view, "partText"),
+                                    displayed::text_field(view, "optionText")};
+    if (game::in(game::kFF5 | game::kFF6)) labels.push_back(displayed::text_field(view, "bothHandsText"));
+    auto label = text::join(labels, L" ");
+    return label.empty() ? name : std::move(label) + L": " + name;
+}
+
+void* equipped_review_source()
+{
+    if (!system::is_main_menu_state()) return nullptr;
+    void* window = field::cache::get(kEquipmentWindowController);
+    if (!displayed::container_visible(window) || ui::state_tag(window, fEquipWindowStateMachine) != STATE_COMMAND)
+        return nullptr;
+    void* info = displayed::field(window, "infoWindowController");
+    return displayed::container_visible(displayed::field(info, "view")) ? info : nullptr;
+}
+
+void review_equipped_items()
+{
+    void* info = equipped_review_source();
+    if (!info) return;
+    void* list = ref::rd<void*>(info, fEquipInfoContentList);
+    const int count = unity::list_count(list);
+    if (count < 1 || count > 8) return;
+    std::vector<std::wstring> rows;
+    for (int i = 0; i < count; ++i) {
+        auto slot = equipment_slot_text(unity::list_at(list, i));
+        if (!slot.empty()) rows.push_back(std::move(slot));
+    }
+    if (rows.empty()) return;
+    const auto name = displayed::text_field(displayed::field(info, "view"), "nameText");
+    ui::review::Options options;
+    options.domain = ui::review::Domain::Information;
+    options.announce = ui::prefs::auto_detail_enabled();
+    g_equipped_review = info;
+    if (!options.announce) ffpr::say_parts({name, rows.front()}, true);
+    ui::review::show(info, name, std::move(rows), std::move(options));
+}
+
+using EquipViewUpdate = void (*)(void*, int32_t, const void*);
+EquipViewUpdate o_EquipInfoUpdateView;
+void d_EquipInfoUpdateView(void* self, int32_t index, const void* mi)
+{
+    // A native character or equipment refresh invalidates the old snapshot.
+    if (self == g_equipped_review) clear_equipped_review();
+    o_EquipInfoUpdateView(self, index, mi);
+}
 
 void set_equip_active(bool active)
 {
@@ -191,6 +253,7 @@ InfoSelectContent_t o_EquipInfoSelectContent;
 void d_EquipInfoSelectContent(void* self, void* cursor, const void* mi)
 {
     if (kEquipmentInfoWindowController.is(self) && displayed::container_visible(displayed::field(self, "view"))) {
+        clear_equipped_review();
         g_focus = Focus::Slot;
         clear_comparison(); // before nested native stat updates; slot view has no deltas
     }
@@ -200,17 +263,8 @@ void d_EquipInfoSelectContent(void* self, void* cursor, const void* mi)
         void* list = ref::rd<void*>(self, fEquipInfoContentList);
         const int index = ui::cursor_index(cursor);
         if (index < 0 || index >= unity::list_count(list)) return;
-        void* view = unity::list_at(list, index);
-        auto name = displayed::text_field(displayed::field(view, "equipTextView"), "nameText");
+        auto name = equipment_slot_text(unity::list_at(list, index));
         if (name.empty()) return;
-        // Native localized labels and qualifications are part of the slot readout
-        // even with Autodetail off. Hidden qualifications must not be inferred.
-        std::vector<std::wstring> labels{displayed::text_field(view, "partText"),
-                                         displayed::text_field(view, "optionText")};
-        if (game::is(game::Id::FF5) || game::is(game::Id::FF6))
-            labels.push_back(displayed::text_field(view, "bothHandsText"));
-        auto label = text::join(labels, L" ");
-        if (!label.empty()) name = std::move(label) + L": " + name;
         g_focus = Focus::Slot;
         clear_comparison();
         activate_equip_menu();
@@ -238,6 +292,7 @@ void d_EquipWindowSetActive(void* self, bool is_active, const void* mi)
         if (is_active) field::cache::register_object(kEquipmentWindowController, self);
         else if (field::cache::get(kEquipmentWindowController) == self) field::cache::clear(kEquipmentWindowController);
         if (is_active) return;
+        clear_equipped_review();
         g_focus = Focus::None;
         clear_comparison();
         bool restore_shop = g_entered_from_shop;   // captured before the reset clears it
@@ -254,6 +309,7 @@ SelectSelectContent_t o_EquipSelectSelectContent;
 void d_EquipSelectSelectContent(void* self, void* cursor, int32_t type, const void* mi)
 {
     if (kEquipmentSelectWindowController.is(self) && displayed::container_visible(displayed::field(self, "view"))) {
+        clear_equipped_review();
         g_focus = Focus::Candidate;
         clear_comparison();
     }
@@ -325,6 +381,8 @@ int install()
     queries::define("EquipMenuState.IsActive", [] { return detail::equip_menu_active(); });
     queries::define("EquipMenuState.EnteredFromShop", [] { return g_entered_from_shop; });
     queries::define("EquipMenuState.ShouldSuppress", [] { return should_suppress(); });
+    queries::define("EquipMenuState.CanReviewEquipped", [] { return equipped_review_source() != nullptr; });
+    actions::define("EquipMenuState.ReviewEquipped", &review_equipped_items);
     actions::define("EquipMenuState.ClearState", [] { clear_state(); });
     actions::define("EquipMenuState.ResetState", [] { clear_state(); });
     actions::define("EquipDetailsAnnouncer.AnnounceCurrentItemDetails", [] { announce_current_item_details(); });
@@ -335,6 +393,7 @@ int install()
 
     int n = 0;
     n += hooks::attach(mEquipInfoSelectContent, &d_EquipInfoSelectContent, &o_EquipInfoSelectContent) ? 1 : 0;
+    n += hooks::attach(mEquipInfoUpdateView, &d_EquipInfoUpdateView, &o_EquipInfoUpdateView) ? 1 : 0;
     n += hooks::attach(mEquipWindowSetActive, &d_EquipWindowSetActive, &o_EquipWindowSetActive) ? 1 : 0;
     n += hooks::attach(mEquipSelectSelectContent, &d_EquipSelectSelectContent, &o_EquipSelectSelectContent) ? 1 : 0;
     n += hooks::attach(mEquipCommandSetFocus, &d_EquipCommandSetFocus, &o_EquipCommandSetFocus) ? 1 : 0;

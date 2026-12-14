@@ -23,7 +23,7 @@ int main(){using namespace lethe_fixture;std::setvbuf(stdout,nullptr,_IONBF,0);c
  f.current_map_id=348;f.local.fill(0);f.local[1]=1;at={1,6,13};
  check(route(f,at,1),"full0064_2 landing6,13 after tutorial reaches the actual final raft");
  check(route(f,entry(348),1),"ordinary final-rest entrance reaches its native raft trigger");
- auto p=advice(f,at);check(p.targets.front().instruction.find(L"Banon")!=std::wstring::npos&&p.finish_on_scenario==50,"final instruction retains native protect-Banon objective and full50 readiness");
+ auto p=advice(f,at);check(!p.targets.empty()&&p.targets.front().instruction==L"Board the raft."&&p.finish_on_scenario==50,"final leg routes to the raft with no battle instructions and retains full completion readiness");
  check(advice(f,at,{false,true}).targets.empty(),"Navigation off independently withholds the raft route");check(!advice(f,at,{true,false}).targets.empty(),"Other guidance off preserves the navigation choice puzzle");
  f.scenario[50].reset();check(advice(f,at).unknown,"unknown final50 cannot certify a complete journey");f.scenario[50]=1;check(advice(f,at).finished,"actual full50 is the only persistent completion");f.scenario[50]=0;f.scenario[47]=0;check(!advice(f,at).supported,"unrecruited Banon cannot expose an early raft solution");f.scenario[47].reset();check(advice(f,at).unknown,"unknown eligibility never becomes an early route");
  check(!ffpr::ff6::story::supported_map(347),"movie-only river route is owned by its actual choice UI rather than a free foot route");check(fixture::wrong_owner==0,"all model/planner work stays on owned state");std::printf("Lethe:%d assertions/%d failures\n",cases,errors);return errors||fixture::wrong_owner?1:0;

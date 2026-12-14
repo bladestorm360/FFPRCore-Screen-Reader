@@ -622,3 +622,7 @@ Kuza's healing pot can be visible to the entity scanner at its staging
 coordinate. The attendant places it in the hall when asked, and leaving
 the castle resets that state. Pathfinder omits the staged copy and uses
 the positioned pot's actual interaction once the attendant places it.
+
+## Returners' Hideout decision
+
+Banon's map 66 actor 1 represents all three appearances of the decision prompt. The same localized actor translation supplies the NPC list and the interaction announcement.

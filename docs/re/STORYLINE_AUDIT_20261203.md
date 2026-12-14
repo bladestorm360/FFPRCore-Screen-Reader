@@ -1921,3 +1921,7 @@ escape trigger. The follow-on replay started at the native submarine
 landing and verified the next destination. Ten production route checks
 passed with zero unresolved contacts and zero owner-only calls on the
 route worker. These checks ran offline against the FFV delivery map data.
+
+### December 14 FFVI scenario selection
+
+Storyline on the native scenario-selection map offers Locke, Banon and Terra, and Sabin as independent destinations. Their names are available with either spoiler setting because the player can already see the scenario choices. Each branch points to the actual scenario actor and uses its own completion receipt. Completed actors leave the active list. Unknown completion state does not grant access, and later reuse of the map does not bring back the scenario list. Outside the room, the game's chosen scenario owns Storyline progression.

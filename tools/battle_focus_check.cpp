@@ -294,7 +294,7 @@ namespace field::cache {void*get(ref::Class&c){return fixture::owners[c.name];}v
 namespace actions {void define(const char*,Fn){}bool run(const char* action){fixture::detail_action=action;return true;}}
 namespace queries {void define(const char*n,std::function<bool()> f){fixture::queries[n]=std::move(f);}void define_text(const char*,std::function<std::wstring()>){ }bool is(const char*n){auto f=fixture::queries.find(n);return f!=fixture::queries.end()&&f->second();}std::wstring text(const char*){return {};}}
 namespace events {void on(Kind k,Handler f){fixture::events[k].push_back(std::move(f));}void fire(Kind k){for(auto& f:fixture::events[k])f();}}
-namespace cursor {void add_suppressor(const char*){}}
+namespace cursor {const CursorEvent& current(){static CursorEvent value;return value;}void add_suppressor(const char*){}}
 namespace log_ {void write(const char*,...){}}
 namespace ffpr::system {void clear_other_menu_states(const std::string&){}bool is_field_state(){return false;}bool is_main_menu_state(){return true;}std::wstring ability_command_name(int){return L"Use";}void announce_command(const std::wstring&s,int,int){ffpr::say(s);}}
 namespace ffpr::system {
@@ -671,10 +671,16 @@ int main(){using namespace fixture;namespace b=ffpr::battle;int failures=0;auto 
   ones.data=&five;ones.index=1;five.name=L"Battle_Common_DamageNumber_5";
   tens.data=&two;tens.index=-1;two.name=L"Battle_Common_DamageNumber_2";
   functions.assign({&blink,&doom});
+  for (int title = 1; title <= 6; ++title) {
+      fixture::game = static_cast<game::Id>(title);
+      expect(b::visible_doom_countdown(&doom)==L"25", "party status can decode both visible Doom digits in every title");
+  }
+  fixture::game = game::Id::FF6;
   b::announce_acting_character_appearance();
   expect(spoken.back()==L"Character appearance mo_ff6_n050_c00 Status appearance blink Status appearance doom 25",
          "a drawn Blink copy and left-to-right Doom glyphs extend the visible description");
   renderer.visible=false;doom_view.visible=false;
+  expect(b::visible_doom_countdown(&doom).empty(), "a hidden Doom view exposes no countdown");
   b::announce_acting_character_appearance();
   expect(spoken.back()==L"Status appearance blink","the visible Blink body remains available in an original-body gap");
   renderer.visible=true;copy_renderer.visible=false;doom_view.visible=true;tens.visible=false;
@@ -956,18 +962,19 @@ int main(){using namespace fixture;namespace b=ffpr::battle;int failures=0;auto 
  for(int n=1;n<=6;++n){fixture::game=static_cast<game::Id>(n);auto value=ffpr::system::read_from_controller(&save,&save_data,1);expect(value==L"Quick Save, 03/02/2026, 13:58, Cecil, Lv. 12, Underground Waterway, South Entrance, Time 03:03. Party: Cecil, Tellah","all-six save slot reader preserves displayed fields and full-party exception across holes");}
  save_view.texts["emptyText"]=L"Save data is corrupted.";expect(ffpr::system::read_from_controller(&save,&save_data,0)==L"Quick Save: Save data is corrupted.","corrupted save row excludes stale hidden details and party");save_view.texts.erase("emptyText");save_view.texts.erase("charaNameText");save_view.texts.erase("levelText");auto slot=ffpr::system::read_from_controller(&save,&save_data,1);expect(slot.find(L"Lv.")==slot.npos&&slot.find(L"Underground Waterway")!=slot.npos,"missing rendered leader and level do not hide quicksave location or invent values");
  Node choice,choice_cursor,choice_row,choice_view;List choices{&choice_row};choice.cursor=&choice_cursor;choice.list=&choices;choice_row.view=&choice_view;choice_view.texts["text"]=L"Take the wheel";
- ffpr::dialogue::o_show=[](void*,int32_t,const void*){};ffpr::dialogue::o_close=&phase;spoken.clear();ffpr::dialogue::d_show(&choice,0,nullptr);frame::run_tick();expect(spoken.size()==1&&spoken[0].find(L"Take the wheel")==0,"native dialogue choice announces default focus after text population");spoken.clear();ffpr::dialogue::d_show(&choice,0,nullptr);ffpr::dialogue::d_close(&choice,nullptr);frame::run_tick();expect(spoken.empty(),"choice close cancels pending initial focus");
+ ffpr::dialogue::g_select.installed=true;ffpr::dialogue::o_select_show=[](void*,int32_t,const void*){};ffpr::dialogue::o_select_close=&phase;spoken.clear();ffpr::dialogue::d_select_show(&choice,0,nullptr);frame::run_tick();expect(spoken.size()==1&&spoken[0].find(L"Take the wheel")==0,"native dialogue choice announces default focus after text population");spoken.clear();ffpr::dialogue::d_select_show(&choice,0,nullptr);ffpr::dialogue::d_select_close(&choice,nullptr);frame::run_tick();expect(spoken.empty(),"choice close cancels pending initial focus");
  ffpr::dialogue::choice_install();
+ ffpr::dialogue::g_select.installed=true;
  expect(!queries::is("MessageChoice.IsOpen"),"native choice starts closed");
  for(auto boundary:{events::Kind::MapChanging,events::Kind::BattleEntering,events::Kind::TitleScreen}) {
-  spoken.clear();ffpr::dialogue::d_show(&choice,0,nullptr);
+  spoken.clear();ffpr::dialogue::d_select_show(&choice,0,nullptr);
   expect(queries::is("MessageChoice.IsOpen"),"actual native Show publishes only its owned open flag");
   events::fire(boundary);frame::run_tick();
   expect(!queries::is("MessageChoice.IsOpen")&&spoken.empty(),"map/battle/title boundary retires the choice and stale initial speech without a native read");
  }
- ffpr::dialogue::d_show(&choice,0,nullptr);events::fire(events::Kind::SceneLoaded);
+ ffpr::dialogue::d_select_show(&choice,0,nullptr);events::fire(events::Kind::SceneLoaded);
  expect(queries::is("MessageChoice.IsOpen"),"unrelated additive scene load preserves native choice ownership");
- ffpr::dialogue::d_close(&choice,nullptr);expect(!queries::is("MessageChoice.IsOpen"),"actual native Close retires choice ownership");
+ ffpr::dialogue::d_select_close(&choice,nullptr);expect(!queries::is("MessageChoice.IsOpen"),"actual native Close retires choice ownership");
  {
      b::o_SetCommandData=+[](void*,void*,void*,void*,const void*){};
      fixture::Node actor,owner;actor.name=L"Maria";actor.index=7;

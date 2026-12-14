@@ -29557,142 +29557,6 @@
       "evidence": "docs/re/LATE_OPERA_DRAGON_20261104.md"
     },
     {
-      "id": "mt_kolts_vargas",
-      "maps": [
-        334,
-        335,
-        336,
-        337,
-        338,
-        339,
-        340,
-        341,
-        342,
-        343
-      ],
-      "introduction": "",
-      "when": [],
-      "rules": [
-        {
-          "when": [
-            [
-              "scenario",
-              40,
-              "eq",
-              0
-            ]
-          ],
-          "targets": [
-            {
-              "map": 343,
-              "entity": 1,
-              "raw": "sc_e_0054:バルカスの気配3",
-              "group": "ev_e_0054",
-              "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
-              "avoid_other_events": true,
-              "allow_scripted_crossings": true,
-              "allow_world_transit": false
-            },
-            {
-              "map": 343,
-              "entity": 10,
-              "raw": "sc_e_0054:バルカスの気配3",
-              "group": "ev_e_0054",
-              "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
-              "avoid_other_events": true,
-              "allow_scripted_crossings": true,
-              "allow_world_transit": false
-            }
-          ]
-        },
-        {
-          "when": [],
-          "targets": [
-            {
-              "map": 343,
-              "entity": 2,
-              "raw": "sc_e_0055:バルカス",
-              "group": "ev_e_0054",
-              "kind": "interact",
-              "text": "Fight {0}. When Sabin fights alone, use Raging Fist from Blitz: Left, Right, Left, then Confirm.",
-              "avoid_other_events": true,
-              "allow_scripted_crossings": true,
-              "allow_world_transit": false
-            }
-          ],
-          "finish_on_scenario": 41
-        }
-      ],
-      "complete": "No pending objective is available here. Continue through the opened passage and request guidance again.",
-      "first_match": true,
-      "select_when": [
-        [
-          "scenario",
-          297,
-          "eq",
-          0
-        ]
-      ],
-      "complete_scenario": 41,
-      "finish_on_completion": true,
-      "source_script_hashes": {
-        "Map_20060/sc_e_0051": "d0996a56b82162d51c65fd28c2e84869764a4687fe72cb33e8cd4922e15226cb",
-        "Map_20061_1/sc_e_0050": "efc00f3f4bf5ff6b934d2d89509077c55d4c16207bca6734983f0b2c81cd6405",
-        "Map_20081_1/sc_e_0056": "4687219f2af2150365eef3edf9b6c14302dc6e4c0fc82259d61d7f10b02b641b",
-        "Map_20081_1/sc_e_0059": "d58a126c6ada45ffbcd3d3c048a1fd15b17a044f534ffbb52e9f5f5887e8de51",
-        "Map_20081_2/sc_e_0057_1": "34b75020f3a58e0317b33f4e60bc8d4b404a45c79afc0da08606286158a9f43d",
-        "Map_20081_2/sc_e_0058": "509795271b9a5b8fea342b1cf6170744e6774ebb78351aa8b40bf764f438f9b9",
-        "Map_20081_5/sc_e_0057": "796390ff6bbb75af4603ad4012fa6b37626372a808c19b501cd1c647b191c99a",
-        "Map_20081_5/sc_e_0060": "3e1c30eea7bd8973eba56a8a49bf00634680082dcb2e37653c50db3366654d2e",
-        "Map_30040/sc_e_0052": "4fafb79cc95acf63bd661a1743b361c3bf2dc0ee2312b5c5ecc363dcaea53ba9",
-        "Map_30040/sc_e_0053": "2901300652ffe0e9824d2fb3b82ebf03a3f10c0532b3eeea26f37eb6c9a7d44f",
-        "Map_30040/sc_e_0607_5": "67b1a3e54ac180c165b23f6ee0474d9dd2149d04ef695146fddeedba8b24a0aa",
-        "Map_30040/sc_e_1032_11": "4cfe6089976fe5d882fc3c16591092c09cec3d4c27572847cdfcf7e68c49a7ed",
-        "Map_30040/sc_e_1072": "0cd33f0d2e74258e8aba7c1198cc8be4f263805ca47ec8a13a97e1b634d97488",
-        "Map_30040/sc_map_30040": "d449f0d26c99748f002a1e738c5e583248c91be76bcc45d9b63fd69448247858",
-        "Map_30041_1/sc_e_1072_0": "d2ea4dedb12ae070ea688b043e57d9fb1a3058043cdcb44ca11af43c3c886d33",
-        "Map_30041_1/sc_map_30041_1": "9157aea709d2c74605fc21108a7c288396e3c9a76005df65e6ad5ae53b1ac357",
-        "Map_30041_2/sc_e_0052_0": "f3612633a76eb32ad36a72e74a430beadd954d0b572168b9a026d0b5a5021c17",
-        "Map_30041_2/sc_map_30041_2": "9157aea709d2c74605fc21108a7c288396e3c9a76005df65e6ad5ae53b1ac357",
-        "Map_30041_3/sc_map_30041_3": "731f9ef0c32555c43cb9c69567778a51cae5f05a02b6fb132c850c7797087a57",
-        "Map_30041_5/sc_e_0053_0": "c0c46ac2748844720529ca5a78a08c2bf1f8fafcd38b8f14b1021a56b6ca82ac",
-        "Map_30041_5/sc_e_0280_1": "962b4e9080460d454d213e47df6741d1b179e762788005b2d1c4af50c1d0231f",
-        "Map_30041_5/sc_map_30041_5": "9157aea709d2c74605fc21108a7c288396e3c9a76005df65e6ad5ae53b1ac357",
-        "Map_30041_6/sc_e_0009": "5859572c0f38138c015e6939c73ab85837f2b02767b94f130b80b5345d321263",
-        "Map_30041_6/sc_map_30041_6": "f8e91af04b0cc8a5945b4915083f0e1b0ab82ef09983ccd4419ab0b1ed1d43ae",
-        "Map_30360/sc_e_0054": "f9ec3574e007f1079200fd27a9c760e5baa31f0a46b92d94045b3d07ea25a3f4",
-        "Map_30360/sc_e_0055": "b0f68413ab5e69815068efff122f6d32a254923e99a6ec6eb43e85ab8a3d2d83",
-        "Map_30360/sc_e_0055_1": "817db935fab84daa1abb54d91b9174ab362bfa7cd02dc8dc2e058295ca31c361",
-        "Map_30360/sc_map_30360": "87ea43f9eb0b5dfa72d29ac812c8f75505007d22b68c020eca8922fe3e0b84f3",
-        "Map_20060/sc_e_0046_0": "085c1aa74cbf4416e5ff67382283485e4f0c167c5871c857eddbddab8eee4956",
-        "Map_20060/sc_map_20060": "a255a820143894b83ce33871f654dda515d1b038381e43a2eb2e5498b39bbfaf",
-        "Map_20061_1/sc_e_0046": "63796cf9f0aa173e8bd70016cbe4f195fabff9cbae26f8d3120f0e69289b1ad4",
-        "Map_20061_1/sc_e_0047": "e6fad1079ecc758960d100be825bce363e02dc4d4fbb7f0da460bdf335f63d1f",
-        "Map_20061_1/sc_e_0048": "059d6e6627e2437f4d4847e676c21e1e6c4121e05f9169abdc2927b3ad540bf5",
-        "Map_20061_1/sc_e_0049": "050b4a2017a904aabc51b0e4e7af09927cef280a933797121d0afd750be127af",
-        "Map_20061_1/sc_e_0136": "f495ce63bb1ae784a302b949c2a15f2b11dc792ef261708c698ebcbe8f504719",
-        "Map_20061_1/sc_e_0137": "f495ce63bb1ae784a302b949c2a15f2b11dc792ef261708c698ebcbe8f504719",
-        "Map_20061_1/sc_e_0138": "f495ce63bb1ae784a302b949c2a15f2b11dc792ef261708c698ebcbe8f504719",
-        "Map_20061_1/sc_map_20061_1": "d870dad40c60e327a56be95b2184638f5f15cb23f2e32aa97ac45e8b2b37e100",
-        "Map_20081_1/sc_e_0061": "6972ccf21bb509acc68783e809827ec4456aa370c5aa49e80200d78dff4aa558",
-        "Map_20081_1/sc_e_0062_1": "9dc2863d3387f2578913a73ee883dd770ba17b43b4646e1f08d990aef5fcc1ad",
-        "Map_20081_1/sc_e_0062_2": "6b443ddc72d7ff56f53b4a1f5b390297bc4d0543287b936f2a52f8694f674d30",
-        "Map_20081_1/sc_e_1036": "eb8bc6862fbccbe7a1e253d5826f299b8ea4e6ad3980d8ccafb3d9599a34c2a7",
-        "Map_20081_1/sc_e_1037": "53347dcea6af65ac8cb205eac406050a5b955ae8e889063afcfe56b7bfd7e414",
-        "Map_20081_1/sc_map_20081_1": "967e4e3bf4d451dbbcb0d30a413f40c140e2c07dcc2a0ea677be59f4c11870a4",
-        "Map_20081_1/sc_npc_20081_1_2": "17194efe3162c6fb12fe94041b38e985d76747b24d851bd88ecb6601f9908550",
-        "Map_20081_2/sc_e_1108": "4f9024052cb8d113d1f048c31af89380097e95a60850cedf58c1dd8312894ea1",
-        "Map_20081_2/sc_map_20081_2": "586114b0eaafe7e37c17d34677dd6a70321d4fbdad1db2e923cf964e7a79172a",
-        "Map_20081_2/sc_npc_20081_2_1": "062d4ae9c705a488188e04c2c221a94ce7da319cf938cf0aae0b75dbf58d110c",
-        "Map_20081_5/sc_e_0009": "5859572c0f38138c015e6939c73ab85837f2b02767b94f130b80b5345d321263",
-        "Map_20081_5/sc_map_20081_5": "656c565817674251e854817c237e8d8adf7857d2eb2b18fce26e039154b7ee75",
-        "Map_20081_5/sc_npc_20081_5_1": "af3acee2efeefc08ec23833d8aec39d4a8e6d50f5503d6bfaa5620357b71f3a4"
-      },
-      "evidence": "docs/re/MT_KOLTS_VARGAS_20261104.md"
-    },
-    {
       "id": "lethe_river",
       "maps": [
         345,
@@ -29718,7 +29582,7 @@
               "raw": "sc_e_0063(sc_e_0268を統合)",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Board the raft. Choose the first option at the fork.",
+              "text": "Board the raft.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -29742,7 +29606,7 @@
               "raw": "sc_e_0064:再びイカダに",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Board the raft. At the next fork, choose the second option.",
+              "text": "Board the raft.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -29766,7 +29630,7 @@
               "raw": "sc_e_0143:イカダ",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Board the raft, then win the battle. Keep Banon alive.",
+              "text": "Board the raft.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -29811,7 +29675,7 @@
   ],
   "guidance_types": {
     "zozo_clock": {
-      "kind": "other",
+      "kind": "navigation",
       "maps": [
         386,
         387
@@ -29826,7 +29690,7 @@
       ]
     },
     "terra_defense": {
-      "kind": "navigation",
+      "kind": "other",
       "maps": [
         318
       ]
@@ -29841,6 +29705,9 @@
     },
     "kefkas_tower": {
       "kind": "navigation",
+      "other": [
+        "Fight {0}."
+      ],
       "maps": [
         542,
         543,
@@ -29880,10 +29747,11 @@
     "opera": {
       "kind": "navigation",
       "other": [
-        "Follow performance cues."
-      ],
-      "additional": [
-        "other"
+        "Follow performance cues.",
+        "Talk to {0}.",
+        "Read {0}.",
+        "Enter the stage.",
+        "Fight {0}."
       ],
       "maps": [
         112,
@@ -29898,6 +29766,10 @@
     },
     "narshe_chase": {
       "kind": "navigation",
+      "other": [
+        "Open the Treasure Chest.",
+        "Talk to {0} to rescue Mog."
+      ],
       "maps": [
         3,
         16,
@@ -29912,13 +29784,16 @@
       ]
     },
     "narshe_battle": {
-      "kind": "navigation",
+      "kind": "other",
       "maps": [
         19
       ]
     },
     "burning_house": {
       "kind": "navigation",
+      "other": [
+        "Fight {0}."
+      ],
       "maps": [
         412,
         413,
@@ -29933,6 +29808,9 @@
     },
     "phantom_train": {
       "kind": "navigation",
+      "other": [
+        "Fight {0}."
+      ],
       "maps": [
         355,
         356,
@@ -29997,9 +29875,6 @@
     },
     "darills_tomb": {
       "kind": "navigation",
-      "other": [
-        "Examine the gravestone. Choose Yes, then options 4, 1, 2, 1."
-      ],
       "maps": [
         456,
         457,
@@ -30019,6 +29894,9 @@
     },
     "owzers_mansion": {
       "kind": "navigation",
+      "other": [
+        "Fight {0}."
+      ],
       "maps": [
         442,
         443,
@@ -30028,22 +29906,14 @@
       ]
     },
     "lola_reply": {
-      "kind": "navigation",
-      "other": [
-        "Choose the first option to read the letter, then the first option to deliver the reply.",
-        "Choose the first option."
-      ],
+      "kind": "other",
       "maps": [
         274,
         278
       ]
     },
     "cyan_zozo": {
-      "kind": "navigation",
-      "other": [
-        "Choose the first option to buy Rust Rid for 1000 gil.",
-        "Deliver Lola’s reply to the pigeon in Maranda, then return to Zozo."
-      ],
+      "kind": "other",
       "maps": [
         383,
         384,
@@ -30068,7 +29938,7 @@
       ]
     },
     "zozo_clock_reward": {
-      "kind": "other",
+      "kind": "navigation",
       "maps": [
         386,
         387
@@ -30097,9 +29967,7 @@
     "ebots_rock": {
       "kind": "navigation",
       "other": [
-        "Bring Strago in the active party before feeding the chest.",
-        "Choose the first option to feed at least 22 coral at once.",
-        "Choose the second option to keep the coral, then request guidance again."
+        "Fight {0}."
       ],
       "maps": [
         539,
@@ -30114,7 +29982,8 @@
         "Choose the second option.",
         "Choose the second option. Use Steal against {0} to take the merchant disguise, then request guidance after battle.",
         "Use Steal against {0} to take the merchant disguise, then request guidance after battle.",
-        "Use Steal against {0} to take the soldier disguise, then request guidance after battle."
+        "Use Steal against {0} to take the soldier disguise, then request guidance after battle.",
+        "Fight {0}."
       ],
       "maps": [
         1,
@@ -30156,12 +30025,7 @@
       ]
     },
     "solitary_island": {
-      "kind": "navigation",
-      "other": [
-        "Catch this fish, then return to Cid.",
-        "Give Cid every fish you are carrying.",
-        "Talk to Cid to refresh the fish."
-      ],
+      "kind": "other",
       "maps": [
         190,
         191,
@@ -30173,6 +30037,9 @@
     },
     "gerad_passage": {
       "kind": "navigation",
+      "other": [
+        "Fight {0}."
+      ],
       "maps": [
         2,
         214,
@@ -30236,9 +30103,6 @@
         "Talk to {0}. Request guidance at each choice.",
         "Continue to {0}. Request guidance at each choice."
       ],
-      "additional": [
-        "other"
-      ],
       "maps": [
         165,
         166,
@@ -30297,10 +30161,7 @@
       ]
     },
     "esper_cave": {
-      "kind": "navigation",
-      "other": [
-        "Fight {0}. When Relm joins, use Sketch on the enemy."
-      ],
+      "kind": "other",
       "maps": [
         421,
         422,
@@ -30323,8 +30184,7 @@
     "dream_reunion": {
       "kind": "navigation",
       "other": [
-        "Bring Cyan in a full four-character active party.",
-        "Move one step north into the bed, then choose the first option to rest."
+        "Defeat {0}. Contact starts this encounter; request guidance again after battle."
       ],
       "maps": [
         300,
@@ -30333,17 +30193,14 @@
       ]
     },
     "dream_armor": {
-      "kind": "navigation",
+      "kind": "other",
       "maps": [
         528,
         529
       ]
     },
     "dream_doma": {
-      "kind": "navigation",
-      "other": [
-        "Fight the boss. When it vanishes, knock out and revive allies one at a time until it returns. Keep one ally alive. Attack the boss when it returns; repeat if needed."
-      ],
+      "kind": "other",
       "maps": [
         530,
         531,
@@ -30368,6 +30225,7 @@
     "yeti_cave": {
       "kind": "navigation",
       "other": [
+        "Defeat {0}. Contact starts this encounter; request guidance again after battle.",
         "Choose the first option to take the magicite, then win the battle.",
         "Bring Mog in the active party before talking to the yeti."
       ],
@@ -30388,7 +30246,7 @@
       ]
     },
     "late_opera_dragon": {
-      "kind": "navigation",
+      "kind": "other",
       "maps": [
         290,
         291,
@@ -30396,24 +30254,6 @@
         293,
         294,
         295
-      ]
-    },
-    "mt_kolts_vargas": {
-      "kind": "navigation",
-      "other": [
-        "Fight {0}. When Sabin fights alone, use Raging Fist from Blitz: Left, Right, Left, then Confirm."
-      ],
-      "maps": [
-        334,
-        335,
-        336,
-        337,
-        338,
-        339,
-        340,
-        341,
-        342,
-        343
       ]
     },
     "lethe_river": {

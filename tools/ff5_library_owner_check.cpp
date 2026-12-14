@@ -79,7 +79,7 @@ int get_int(const char* key,int fallback){const std::string_view name=key;return
 bool get_bool(const char* key,bool fallback){
  const std::string_view name=key;
  if(name==ui::prefs::kNavigationPuzzleGuidance)return owner::nav_guidance;
- if(name==ui::prefs::kOtherPuzzleGuidance)return owner::other_guidance;
+ if(name=="OtherPuzzleGuidance")return owner::other_guidance;
  if(name==ui::prefs::kAutowalk)return owner::auto_walk;
  if(name==ui::prefs::kAutoInteract)return owner::auto_interact;
  if(name==ui::prefs::kAutoRouteReadout)return owner::automatic_readout;
@@ -297,14 +297,12 @@ int FFPR_LIBRARY_OWNER_MAIN(){
  const auto librarian_reads=fixture::native_control_reads;actions::run("GameModule.PuzzleGuide");drain();check(fixture::native_control_reads==librarian_reads+1&&!targets.empty()&&targets.front().goal.entity_id==20,"complete arrangement observes only wall58 before the librarian action");respond();
  final_wall->own_hidden=true;actions::run("GameModule.FieldStateChanged");pulse();drain();check(spoken.back()==L"Puzzle guide finished"&&!queries::is("GameModule.PuzzleGuideActive"),"actual native wall receipt completes Surgate and retires preview");
  native_scene(159);fixture::controls.clear();const auto outside_reads=fixture::native_control_reads;actions::run("GameModule.PuzzleGuide");drain();check(spoken.back()==L"Puzzle guide finished"&&fixture::native_control_reads==outside_reads,"completed corridor retires all earlier actor dependencies");
- ff5::library::stop(false);flags({});native_scene(293);actions::run("GameModule.PuzzleGuide");drain();auto held_type_route=publish;
- other_guidance=false;actions::run("GameModule.PuzzleGuidePolicyChanged");const auto quiet=spoken.size();
- if(held_type_route){field::PathInfo p;p.success=true;p.guidance_index=0;p.guidance=L"Stale clue";held_type_route(p);}
- check(!ff5::library::active&&spoken.size()==quiet,"non-navigation toggle quietly retires held Catapult work");
- const int old_calls=fixture::native_control_reads,old_routes=routes;actions::run("GameModule.PuzzleGuide");
- check(fixture::native_control_reads==old_calls&&routes==old_routes&&spoken.back()==L"Non-navigation puzzle guidance is off","disabled clue solution does not scan actors or route");
+ ff5::library::stop(false);flags({});native_scene(293);other_guidance=false;
+ actions::run("GameModule.PuzzleGuide");drain();
+ check(!targets.empty() && queries::is("GameModule.PuzzleGuideActive"),"Catapult clue destinations still unlock access to the chest without the old Other setting");
+ respond();
  nav_guidance=false;other_guidance=true;native_scene(272);actions::run("GameModule.PuzzleGuide");
- check(!ff5::library::active&&spoken.back()==L"Navigation puzzle guidance is off","library maze has independent navigation ownership");
+ check(!ff5::library::active&&spoken.back()==L"Navigation puzzle guidance is off","library maze respects the navigation setting");
  nav_guidance=other_guidance=true;
  auto_walk=true;karnak_time=600;flags({42,43,46,353});native_scene(102);position={1,4,7};
  fixture::storage.treasure=&fixture::treasure_flags;fixture::treasure_flags.bits=&fixture::treasure;

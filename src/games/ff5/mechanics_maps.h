@@ -47,16 +47,16 @@ case 400:return 1u;
 case 401:return 1u;
 case 473:return 1u;
 case 474:return 1u;
-case 485:return 2u;
-case 486:return 2u;
-case 487:return 2u;
-case 488:return 2u;
-case 489:return 2u;
-case 490:return 2u;
-case 491:return 2u;
-case 492:return 2u;
-case 493:return 2u;
-case 494:return 2u;
+case 485:return 1u;
+case 486:return 1u;
+case 487:return 1u;
+case 488:return 1u;
+case 489:return 1u;
+case 490:return 1u;
+case 491:return 1u;
+case 492:return 1u;
+case 493:return 1u;
+case 494:return 1u;
 default:return 0;}}
 inline unsigned context_types(int map,std::wstring_view guide){
 if(map==1&&guide==L"istory_flowers")return 1u;

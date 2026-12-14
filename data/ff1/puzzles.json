@@ -39,7 +39,7 @@
           "x": 27,
           "y": 29,
           "examine": true,
-          "text": "Open the chest after the battle.",
+          "text": "Open the chest.",
           "done_scenario": 45
         }
       ],
@@ -127,7 +127,7 @@
       ]
     },
     "earth_rod_slab": {
-      "kind": "navigation",
+      "kind": "other",
       "maps": [
         78,
         81,

@@ -14,6 +14,7 @@ namespace ui::character_row {
 namespace {
 ref::Class kOverviewBase{"Serial.Template.UI", "StatusWindowControllerBase"};
 ref::Field fOverviewState{kOverviewBase, "stateMachine"};
+ref::Field fOverviewCommand{kOverviewBase, "callerCommandId"};
 ref::Class kOverviewInput{"Serial.Template.UI.KeyInput", "StatusWindowControllerBase"};
 ref::Field fOverviewCursor{kOverviewInput, "selectCursor"};
 ref::Field fOverviewTargetCursor{kOverviewInput, "targetSelectCursor"};
@@ -54,7 +55,12 @@ void clear() { g_content = g_cursor = g_window = nullptr; }
 std::wstring details()
 {
     if (!focused()) return {};
-    const auto charges = displayed::charge_lines(displayed::field(g_content, "view"));
+    auto charges = displayed::charge_lines(displayed::field(g_content, "view"));
+    constexpr int kStatusCommand = 4;
+    if (g_window && ref::rd<int32_t>(g_window, fOverviewCommand) == kStatusCommand) {
+        auto appearance = displayed::character_sprite_description(g_content);
+        if (!appearance.empty()) charges.push_back(std::move(appearance));
+    }
     // Focus speech already owns name/vitals/overview. Details are just the
     // optional MP tail, also used after that line by Autodetail.
     return text::join(charges, L", ");

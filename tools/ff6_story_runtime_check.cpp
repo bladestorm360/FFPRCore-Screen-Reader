@@ -31,7 +31,7 @@ RoofManager* roof_instance=nullptr;RoofName roof_name;
 std::vector<void*> roof_names{&roof_name};
 int timer_originals=0,string_reads=0;
 bool focused=true,mod_menu=false;
-bool choice=false,dialogue=false,battle=false;int state_reads=0,scalar_reads=0;
+bool choice=false,three_choices=false,dialogue=false,battle=false;int state_reads=0,scalar_reads=0;
 struct DoorLocals {char header[32]{};int values[8]{};};
 struct DoorStorage {int map=445;void* values=nullptr;};
 DoorLocals door_locals;DoorStorage door_storage;DoorStorage* door_instance=nullptr;
@@ -102,7 +102,7 @@ bool run(const char*n){fixture::native();if(auto at=fixture::actions.find(n);at!
 }
 namespace queries {
 void define(const char* n,std::function<bool()> f){fixture::queries[n]=std::move(f);}
-bool is(const char*n){fixture::native();if(std::string(n)=="GameStatePatches.IsFieldNavigationReady")return fixture::ready;if(std::string(n)=="ModMenu.IsOpen")return fixture::mod_menu;if(std::string(n)=="MessageChoice.IsOpen")return fixture::choice;if(std::string(n)=="MessageWindowPatches.IsInDialogue")return fixture::dialogue;if(auto at=fixture::queries.find(n);at!=fixture::queries.end())return at->second();return false;}
+bool is(const char*n){fixture::native();if(std::string(n)=="GameStatePatches.IsFieldNavigationReady")return fixture::ready;if(std::string(n)=="ModMenu.IsOpen")return fixture::mod_menu;if(std::string(n)=="MessageChoice.IsOpen")return fixture::choice;if(std::string(n)=="MessageChoice.HasThreeOptions")return fixture::three_choices;if(std::string(n)=="MessageWindowPatches.IsInDialogue")return fixture::dialogue;if(auto at=fixture::queries.find(n);at!=fixture::queries.end())return at->second();return false;}
 }
 namespace menu_state {bool any_active(){fixture::native();return false;} }
 namespace ffpr::system {bool input_transition_blocked(){return !fixture::ready;}bool is_field_navigation_ready(){return fixture::ready;}}
@@ -135,7 +135,7 @@ namespace settings {
 bool get_bool(const char* key,bool v) {
     const std::string name(key);
     if(name==ui::prefs::kNavigationPuzzleGuidance)return fixture::nav_guidance;
-    if(name==ui::prefs::kOtherPuzzleGuidance)return fixture::other_guidance;
+    if(name=="OtherPuzzleGuidance")return fixture::other_guidance;
     if(name==ui::prefs::kAutowalk)return fixture::walk_enabled;
     return v;
 }
@@ -675,30 +675,46 @@ int main(){
         for(int mid:{491,2,311,rescue==372?180:310,311}){events::fire(events::Kind::MapChanging);fixture::map=mid;events::fire(events::Kind::MapChanged);expect(fixture::step&&fixture::step()&&g_active,"cave battle/voyage/dream stages and visit926 cannot finish the rescue");}
         fixture::flags.scenario[size_t(rescue)]=1;expect(fixture::step&&fixture::step()&&g_active,"cave rescue receipt still waits for the complete native return");fixture::ready=true;expect(!fixture::step()&&!g_active,"full ready branch-specific inn return completes the entire cave journey");fixture::finish_scenario=-1;
     }
-    stop(false);fixture::map=343;fixture::ready=true;fixture::finish_scenario=41;fixture::flags.scenario[41]=0;next(true);fixture::flush();fixture::ready=false;events::fire(events::Kind::BattleEntering);events::fire(events::Kind::BattleEnd);
+    stop(false);g_storyline_route=true;fixture::map=343;fixture::ready=true;fixture::finish_scenario=41;fixture::flags.scenario[41]=0;next(true);fixture::flush();fixture::ready=false;events::fire(events::Kind::BattleEntering);events::fire(events::Kind::BattleEnd);
     expect(fixture::step&&fixture::step()&&g_active,"Vargas battle ending is not full recruitment completion");fixture::flags.scenario[41]=1;expect(fixture::step&&fixture::step()&&g_active,"41 still waits for the final native Sabin membership call");fixture::ready=true;expect(!fixture::step()&&!g_active,"full ready41 finishes the mountain and mandatory Blitz episode");fixture::finish_scenario=-1;
     stop(false);fixture::map=293;fixture::ready=true;fixture::finish_scenario=434;fixture::flags.scenario[434]=0;next(true);fixture::flush();fixture::ready=false;events::fire(events::Kind::BattleEntering);fixture::map=292;events::fire(events::Kind::MapChanged);events::fire(events::Kind::BattleEnd);
     expect(fixture::step&&fixture::step()&&g_active,"late Opera's boss arena is not final completion");events::fire(events::Kind::MapChanging);fixture::map=290;events::fire(events::Kind::MapChanged);fixture::flags.scenario[434]=1;expect(fixture::step&&fixture::step()&&g_active,"early434 cannot finish before the full outside scene and autosave");fixture::ready=true;expect(!fixture::step()&&!g_active,"only full ready outside434 finishes the later Opera sequence");fixture::finish_scenario=-1;
+    g_storyline_route=false;
     // Actual Lethe choices use the existing native open scalar. No worker,
     // actor/cursor/party snapshot or new hook is required during the movie.
     stop(false);queries::define("BattleStateHelper.IsInBattle",[]{return fixture::battle;});fixture::map=345;fixture::choice=true;fixture::ready=false;fixture::flags.scenario[50]=0;
     const auto lethe_reads=fixture::state_reads,lethe_routes=fixture::requests,lethe_scalars=fixture::scalar_reads;
-    expect(queries::is("GameModule.HasPuzzleGuide")&&queries::is("GameModule.PuzzleGuideReadyDuringEvent")&&fixture::scalar_reads==lethe_scalars,"actual initial raft choice advertises direct help with no completion read");
-    const auto lethe_lines=fixture::speech.size();next(true);next(true);
-    expect(fixture::speech.size()==lethe_lines+2&&fixture::speech.back()==L"Choose the first option."&&fixture::scalar_reads==lethe_scalars+2,"Yes/Straight repeats each explicit request and reads only one completion bit per request");
-    expect(fixture::state_reads==lethe_reads&&fixture::requests==lethe_routes&&fixture::jobs.empty()&&g_active&&g_finish_on_scenario==50,"native raft choice performs no snapshot/worker/route and arms only full50 completion");
+    const auto lethe_lines=fixture::speech.size();
+    next(true);
+    expect(!queries::is("GameModule.PuzzleGuideReadyDuringEvent")&&fixture::speech.size()==lethe_lines&&fixture::scalar_reads==lethe_scalars,
+           "the raft confirmation publishes no guide text");
+    fixture::three_choices=true;
+    expect(queries::is("GameModule.HasPuzzleGuide")&&queries::is("GameModule.PuzzleGuideReadyDuringEvent")&&fixture::scalar_reads==lethe_scalars,
+           "the first fork advertises help without inspecting story progression");
+    next(true);next(true);
+    expect(fixture::speech.size()==lethe_lines+2&&fixture::speech.back()==L"Lethe first fork choice"&&fixture::scalar_reads==lethe_scalars+2,
+           "first fork repeats only its current direction with one completion bit per request");
+    expect(fixture::state_reads==lethe_reads&&fixture::requests==lethe_routes&&fixture::jobs.empty()&&g_active&&g_finish_on_scenario==50,
+           "river choice performs no snapshot, worker or route and arms only full50 completion");
+    fixture::three_choices=false;
     fixture::choice=false;events::fire(events::Kind::MapChanging);fixture::map=347;fixture::choice=true;next(true);
-    expect(fixture::speech.back()==L"Choose the second option.","second river chooses Left instead of the Up loop");
+    expect(fixture::speech.back()==L"Lethe second fork choice","second river chooses Left instead of the Up loop");
     fixture::nav_guidance=false;fixture::other_guidance=true;const auto disabled_reads=fixture::scalar_reads;next(true);
-    expect(!g_active&&fixture::scalar_reads==disabled_reads&&fixture::speech.back()==L"Navigation puzzle guidance is off","disabled navigation cannot expose the raft answer or read completion");
-    fixture::nav_guidance=true;fixture::other_guidance=false;next(true);expect(g_active&&fixture::speech.back()==L"Choose the second option.","non-navigation setting remains independent of raft navigation");fixture::other_guidance=true;
-    fixture::battle=true;expect(!lethe_choice_option(),"battle context cannot inherit a river choice");fixture::battle=false;
+    expect(!g_active&&fixture::scalar_reads==disabled_reads&&fixture::speech.back()==L"Puzzle guidance is off","disabled navigation cannot expose the raft answer or read completion");
+    fixture::nav_guidance=true;fixture::other_guidance=false;next(true);expect(g_active&&fixture::speech.back()==L"Lethe second fork choice","non-navigation setting remains independent of raft navigation");fixture::other_guidance=true;
+    fixture::battle=true;expect(!river_fork_map(),"battle context cannot inherit a river choice");fixture::battle=false;
     fixture::choice=false;const auto waiting=fixture::speech.size();const auto waiting_reads=fixture::scalar_reads;next(true);
     expect(fixture::speech.size()==waiting&&fixture::scalar_reads==waiting_reads&&fixture::jobs.empty(),"blocked river motion without an actual choice produces no stale answer or work");
     events::fire(events::Kind::MapChanging);fixture::map=584;events::fire(events::Kind::MapChanged);expect(fixture::step&&fixture::step()&&g_active,"scenario arrival alone cannot finish the raft before50");fixture::flags.scenario[50]=1;
     expect(fixture::step&&fixture::step()&&g_active,"even full50 waits for the remaining native message/autosave");fixture::ready=true;expect(!fixture::step()&&!g_active&&fixture::speech.back()==L"Puzzle guide finished","only ready50 at scenario selection finishes the complete raft journey");
-    fixture::map=347;fixture::choice=true;fixture::ready=false;next(true);expect(!g_active&&fixture::speech.back()==L"Choose the second option.","completed replay offers its current choice without arming a premature finish");fixture::flags.scenario[50].reset();next(true);expect(!g_active,"unknown completion cannot arm a full-journey completion");
+    fixture::map=347;fixture::choice=true;fixture::ready=false;next(true);expect(!g_active&&fixture::speech.back()==L"Lethe second fork choice","completed replay offers its current choice without arming a premature finish");fixture::flags.scenario[50].reset();next(true);expect(!g_active,"unknown completion cannot arm a full-journey completion");
     fixture::map=346;const auto tutorial_lines=fixture::speech.size();const auto tutorial_reads=fixture::scalar_reads;next(true);expect(fixture::speech.size()==tutorial_lines&&fixture::scalar_reads==tutorial_reads&&!queries::is("GameModule.PuzzleGuideReadyDuringEvent"),"save-point tutorial choices on rest floors are not intercepted by raft help");fixture::choice=false;fixture::ready=true;
+    fixture::map=66;fixture::ready=false;fixture::choice=true;
+    const auto question_speech=fixture::speech.size();const auto question_reads=fixture::scalar_reads;
+    next(true);
+    expect(!queries::is("GameModule.PuzzleGuideReadyDuringEvent")&&fixture::speech.size()==question_speech&&fixture::scalar_reads==question_reads,
+           "an ordinary story decision exposes no guide hint or hidden state");
+    fixture::choice=false;fixture::ready=true;
     stop(false);fixture::map=345;fixture::walk_enabled=true;fixture::flags.scenario[50]=0;
     actions::run("GameModule.PuzzleGuide");fixture::flush();
     field::PathInfo raft_leg;raft_leg.success=true;raft_leg.guidance_index=0;raft_leg.step_count=1;
@@ -706,7 +722,7 @@ int main(){
     auto first_raft=std::move(fixture::route);
     if(first_raft)first_raft(raft_leg);
     expect(fixture::walking&&fixture::walk_entity==12,"the initial guide walks to the exact first raft");
-    fixture::walking=false;fixture::choice=true;fixture::ready=false;
+    fixture::walking=false;fixture::choice=true;fixture::three_choices=true;fixture::ready=false;
     const auto route_requests=fixture::requests;
     actions::run("GameModule.PuzzleGuide");
     expect(g_follow_walk&&fixture::requests==route_requests&&!fixture::walking,
@@ -729,9 +745,9 @@ int main(){
         fixture::map=345;
         fixture::walk_enabled=autowalk_enabled;
         fixture::ready=false;
-        fixture::choice=true;
+        fixture::choice=true;fixture::three_choices=true;
         actions::run("GameModule.PuzzleGuide");
-        expect(!fixture::walking&&fixture::speech.back()==L"Choose the first option.",
+        expect(!fixture::walking&&fixture::speech.back()==L"Lethe first fork choice",
             "starting the guide at the first raft leaves the native choice to the player");
         const auto routes_before_landing=fixture::requests;
         fixture::choice=false;

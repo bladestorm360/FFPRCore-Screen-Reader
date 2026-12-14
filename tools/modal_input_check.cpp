@@ -148,7 +148,6 @@ int main()
         {ui::prefs::kPathfindingFilterMode, L"Navigation"},
         {ui::prefs::kPuzzleGuideVerbosity, L"Navigation"},
         {ui::prefs::kNavigationPuzzleGuidance, L"Navigation"},
-        {ui::prefs::kOtherPuzzleGuidance, L"Navigation"},
         {ui::prefs::kMapExitFilter, L"Navigation"},
         {ui::prefs::kToLayerFilter, L"Navigation"},
         {ui::prefs::kStickClickNormalization, L"Navigation"},
@@ -521,18 +520,16 @@ int main()
         auto find_name=[&](const wchar_t* name) {const auto& items=ui::mod_menu::st().items;for(size_t n=0;n<items.size();++n)if(items[n].name==name)return int(n);return -1;};
         auto focus=[&](int n){auto& s=ui::mod_menu::st();s.index=n;s.page=s.items[n].parent;};
         expect(!ui::prefs::puzzle_guide_verbose(),"all-six unset guide verbosity defaults to Minimal");
-        expect(ui::prefs::navigation_puzzle_guidance()&&ui::prefs::other_puzzle_guidance(),"all-six missing type preferences preserve both guide kinds");
-        const auto nav_key=ui::prefs::kNavigationPuzzleGuidance,other_key=ui::prefs::kOtherPuzzleGuidance;
-        expect(find_key(nav_key)>=0&&find_key(other_key)>=0,"all-six Navigation menu contains both independent type toggles");
+        const auto nav_key=ui::prefs::kNavigationPuzzleGuidance;
+        expect(ui::prefs::navigation_puzzle_guidance(),"navigation puzzle guidance defaults to enabled");
+        fixture::values["OtherPuzzleGuidance"]=1;
+        expect(find_key(nav_key)>=0&&find_key("OtherPuzzleGuidance")==-1,
+               "legacy answer setting has no control in any game's Navigation menu");
         focus(find_key(nav_key));ui::mod_menu::adjust_current_item(-1);
-        expect(!ui::prefs::navigation_puzzle_guidance()&&ui::prefs::other_puzzle_guidance(),"navigation toggle preserves non-navigation guidance");
         ui::mod_menu::initialize();
-        expect(!ui::prefs::navigation_puzzle_guidance()&&ui::prefs::other_puzzle_guidance(),"type settings survive a menu rebuild");
-        focus(find_key(other_key));ui::mod_menu::adjust_current_item(-1);
-        expect(!ui::prefs::navigation_puzzle_guidance()&&!ui::prefs::other_puzzle_guidance(),"both guide types can be disabled together");
+        expect(!ui::prefs::navigation_puzzle_guidance(),"navigation toggle persists even with the old answer setting saved");
         focus(find_key(nav_key));ui::mod_menu::adjust_current_item(1);
-        expect(ui::prefs::navigation_puzzle_guidance()&&!ui::prefs::other_puzzle_guidance(),"navigation guidance can remain enabled alone");
-        focus(find_key(other_key));ui::mod_menu::adjust_current_item(1);
+        expect(ui::prefs::navigation_puzzle_guidance(),"navigation guidance can be restored");
         const int guide_verbosity=find_key(ui::prefs::kPuzzleGuideVerbosity);
         expect(guide_verbosity>=0,"all-six Navigation menu exposes guide verbosity");
         focus(guide_verbosity);ui::mod_menu::adjust_current_item(1);

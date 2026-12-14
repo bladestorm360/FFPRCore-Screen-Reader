@@ -257,7 +257,6 @@ bool ff6_guide_for(Id id, int map)
 {
     if (id == kMoogleDefense.target.id) return map == 318;
     if (id == kLethe.target.id) return map == 345 || map == 346 || map == 348;
-    if (id == ff6_id(40) || id == ff6_id(41)) return in_range(map, 334, 343);
     if (in_range(static_cast<int>(id), static_cast<int>(ff6_id(54)), static_cast<int>(ff6_id(64))))
         return in_range(map, 38, 65) || in_range(map, 626, 630);
     if (id == kLightPath.target.id || id == ff6_id(69)) return map == 320;
@@ -284,12 +283,7 @@ bool ff6_guide_for(Id id, int map)
 
 Stage ff6_scenarios(const Ff6Receipts& scenario, int map)
 {
-    if (map == 584) {
-        if (scenario[64] == 0) return {kLockeChoice.target};
-        if (scenario[69] == 0) return {kBanonChoice.target};
-        if (scenario[135] == 0) return {kSabinChoice.target};
-        return {};
-    }
+    if (map == 584) return {}; // Storyline presents the unfinished scenario contacts as peers.
     // Native selection flags are independent and persist after that branch.
     // A completed branch cannot claim the origin of the next one.
     if (scenario[51] == 1 && scenario[64] == 0) return ff6_next(scenario, kLockeScenario);

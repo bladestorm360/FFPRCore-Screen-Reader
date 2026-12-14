@@ -43,10 +43,10 @@ ref::Method mPropertyId{kShader, "PropertyToID", 1}, mColorAt{kMaterial, "GetCol
 ref::Method mFloatAt{kMaterial, "GetFloatImpl", 1}, mSharedMaterial{kEffectRenderer, "get_sharedMaterial", 0};
 ref::Class kBlink{"Last.Battle", "BlinkConditionFunction"};
 ref::Field fBlinkBodies{kBlink, "copied"};
-ref::Class kDoom{"Last.Battle", "DoomConditionFunction", game::kFF4 | game::kFF5 | game::kFF6};
+ref::Class kDoom{"Last.Battle", "DoomConditionFunction"};
 ref::Field fDoomView{kDoom, "doomCountEntityView"};
-ref::Class kDoomEx{"Last.Battle", "DoomExConditionFunction", game::kFF4 | game::kFF5 | game::kFF6},
-           kDoomEquipment{"Last.Battle", "DoomEquipmentConditionFunction", game::kFF5 | game::kFF6},
+ref::Class kDoomEx{"Last.Battle", "DoomExConditionFunction"},
+           kDoomEquipment{"Last.Battle", "DoomEquipmentConditionFunction", game::kFF3 | game::kFF5 | game::kFF6},
            kDoomZombie{"Last.Battle", "DoomZonbieConditionFunction", game::kFF6}; // native spelling
 ref::Field fDoomExView{kDoomEx, "doomCountEntityView"}, fDoomEquipmentView{kDoomEquipment, "doomCountEntityView"},
            fDoomZombieView{kDoomZombie, "doomCountEntityView"};
@@ -153,7 +153,7 @@ void* doom_view(void* function)
     return nullptr;
 }
 
-std::wstring doom_description(void* view, int& work)
+std::wstring doom_digits(void* view, int& work)
 {
     if (!displayed::container_visible(view)) return {};
     auto* transform = unity::transform(view);
@@ -182,7 +182,7 @@ std::wstring doom_description(void* view, int& work)
         if (index && digits[index - 1].x == digits[index].x) return {};
         value.push_back(digits[index].value);
     }
-    return TF(L"Status appearance doom {0}", {value});
+    return value;
 }
 
 bool freeze_is_drawn(void* renderer)
@@ -256,7 +256,10 @@ void add_function_appearances(void* entity, void* info, void* body, int& work, s
                 detail = T(key);
             }
         } else if (!doom) {
-            if (auto* view = doom_view(function)) detail = doom_description(view, work);
+            if (auto* view = doom_view(function)) {
+                const auto digits = doom_digits(view, work);
+                if (!digits.empty()) detail = TF(L"Status appearance doom {0}", {digits});
+            }
             doom = !detail.empty();
         }
         if (!detail.empty()) details.push_back(std::move(detail));
@@ -386,7 +389,7 @@ bool status_function_drawn(void* function, void* entity, void* body, int type, i
         if (kVanish.is(function)) return transparency_key(function, renderer, true) != nullptr;
         return kTranslucent.is(function) && transparency_key(function, renderer, false);
     case 404: case 609:
-        return displayed::renderer_visible(renderer) && !doom_description(doom_view(function), work).empty();
+        return displayed::renderer_visible(renderer) && !doom_digits(doom_view(function), work).empty();
     case 409:
         return kFloat.is(function) && float_is_drawn(entity, renderer);
     case 603:
@@ -394,6 +397,12 @@ bool status_function_drawn(void* function, void* entity, void* body, int type, i
     default:
         return false;
     }
+}
+
+std::wstring visible_doom_countdown(void* function)
+{
+    int work = 3;
+    return doom_digits(doom_view(function), work);
 }
 
 std::wstring visible_status_appearance(void* entity, void* info)

@@ -91,7 +91,7 @@
           "x": 28,
           "y": 8,
           "examine": true,
-          "text": "Follow the safe stairs past the B3 pitfall, then defeat the guardian.",
+          "text": "Follow the safe stairs past the B3 pitfall.",
           "allow_world_transit": true,
           "done_scenario": 45
         },
@@ -326,7 +326,7 @@
           "x": 13,
           "y": 18,
           "examine": true,
-          "text": "Use {0} at the guard, or ask about {1} and defeat him.",
+          "text": "Show {0} to the guard.",
           "arg": "modtext:FF2 item Pass",
           "arg2": "modtext:FF2 keyword Wild Rose",
           "done_scenario": 33
@@ -446,7 +446,7 @@
       ]
     },
     "kashuan_sunfire": {
-      "kind": "navigation",
+      "kind": "other",
       "maps": [
         149,
         150,
@@ -490,7 +490,7 @@
       ]
     },
     "coliseum_escape": {
-      "kind": "navigation",
+      "kind": "other",
       "maps": [
         191,
         192,

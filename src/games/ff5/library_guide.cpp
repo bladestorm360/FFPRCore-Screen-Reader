@@ -78,11 +78,11 @@ std::optional<int> boko_bank(int map) {
 bool supports(int map){return supported(map)||catapult::supported(map)||stone::supported(map)||book::supported(map)||pyramid::supported(map)||jachol::supported(map)||rule_types(map)||boko_bank(map).has_value();}
 field::puzzle_policy::Kind kind() {
  const auto types=finish_departed&&finish_map==field::current_map_id()&&finish_types?finish_types:rule_types(field::current_map_id());if(types==2)return field::puzzle_policy::Kind::Other;if(types==3)return field::puzzle_policy::Kind::Unknown;
- return book::supported(field::current_map_id())||catapult::supported(field::current_map_id())?
-  field::puzzle_policy::Kind::Other:field::puzzle_policy::Kind::Navigation;
+ return field::puzzle_policy::Kind::Navigation;
 }
-bool enabled(){if(pyramid_chest&&field::current_map_id()==pyramid_timed_map)return true;const field::puzzle_policy::Policy policy{ui::prefs::navigation_puzzle_guidance(),ui::prefs::other_puzzle_guidance()};return rule_types(field::current_map_id())==3?policy.any():policy.allows(kind());}
-bool publication_enabled(unsigned types){return types?field::puzzle_policy::Policy{ui::prefs::navigation_puzzle_guidance(),ui::prefs::other_puzzle_guidance()}.allows_mask(types):enabled();}
+field::puzzle_policy::Policy policy(){return field::puzzle_policy::navigation_only(ui::prefs::navigation_puzzle_guidance());}
+bool enabled(){if(pyramid_chest&&field::current_map_id()==pyramid_timed_map)return true;return rule_types(field::current_map_id())==3?policy().any():policy().allows(kind());}
+bool publication_enabled(unsigned types){return types?policy().allows_mask(types):enabled();}
 bool ready(){return !menu_state::any_active()&&!queries::is("ModMenu.IsOpen")&&!queries::is("GameStatePatches.IsInputTransitionBlocked")&&
  queries::is("GameStatePatches.IsFieldNavigationReady")&&!queries::is("BattleStateHelper.IsInBattle");}
 std::optional<int> current_timed_phase(int map,std::optional<int> skull_active)
@@ -151,7 +151,7 @@ CurrentSnapshot capture_current(){
   return s;
  }
  if(rule_types(field::current_map_id())){
-  mechanics::Snapshot s;s.map=field::current_map_id();s.flags=field::map_state::snapshot();s.locale=modtext::lang();s.policy={ui::prefs::navigation_puzzle_guidance(),ui::prefs::other_puzzle_guidance()};s.guide_id=rule_id;
+  mechanics::Snapshot s;s.map=field::current_map_id();s.flags=field::map_state::snapshot();s.locale=modtext::lang();s.policy=policy();s.guide_id=rule_id;
   if(!field::baked_nav::player_cell(field::map_handle(),field::player(),s.player))s.map=0;
   if(karnak::is_castle(s.map) && s.flags.scenario[42]==1 && s.flags.scenario[43]==1 &&
      s.flags.scenario[46]==1 && s.flags.scenario[47]==0) {

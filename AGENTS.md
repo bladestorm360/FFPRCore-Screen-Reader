@@ -19,6 +19,14 @@ In-game spoilers are allowed only through an explicit, enabled spoiler mode.
 For objectives the player can reach now, fix missing map data or mechanics
 and keep any reachable prerequisite directions spoiler-free by default.
 
+Owner update, December 14. Puzzle Guide covers navigation puzzles. With spoilers
+off, give the current direction or interaction and route to generically named
+treasure chests. Reserve item contents, rewards, dialogue outcomes and hidden
+puzzle details for an explicitly enabled spoiler mode. If no applicable mode
+exists, omit the detail. Native options still speak as displayed. On the Lethe
+River, only the actual fork pop-ups qualify for a guide hint, and that hint
+gives the current direction only.
+
 ## Battle animation descriptions
 
 Owner update, December 4. Reserve additional battle animation narration for

@@ -290,3 +290,11 @@ The regression reproduced the outgoing command and duplicate first row in the
 prior source. The current consumer replay passes preload and command ownership
 in all six games and both FFVI list callback orders, return, browsing, rapid
 back-out and close. Audible confirmation remains open.
+
+## December 14 equipment, Status and Blitz review
+
+On the native Equip command bar, I opens an Information buffer for the current character. It copies the visible equipment slots, including empty slots and visible hand labels. With Autodetail on, opening reads every slot. With it off, opening reads the first slot and the arrows review each line. The equipment info window's UpdateView, the selection screens and closing Equip retire the old snapshot. I in equipment comparisons still follows the focused item panel.
+
+Status overview and details can describe the current character using the rendered image's packed atlas. The existing catalog supplies the description for that sprite. For FFVI Blitz, I reads the rows from the visible command-entry renderer in native list order. It uses actual key labels when the game draws them and localized directions for arrow sprites. The dialogue reader also speaks the directions represented by arrow glyphs in the two native tutorial prompts.
+
+All six battle status readers include the Doom count when its renderer draws the countdown digits. The renderer-backed read is shared with battle appearance and keeps the Doom status label when only that condition is known.

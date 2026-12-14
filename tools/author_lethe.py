@@ -2,9 +2,7 @@
 from pathlib import Path
 import hashlib,json,sys
 R=Path(__file__).resolve().parents[1]
-BOARD='Board the raft. Choose the first option at the fork.'
-LOOP='Board the raft. At the next fork, choose the second option.'
-BOSS='Board the raft, then win the battle. Keep Banon alive.'
+BOARD='Board the raft.'
 def author(o):
  proof=json.loads((R/'docs/re/lethe_native_20261104.json').read_text(encoding='utf-8'));assert proof['scope_tag']=='ff6_Lethe'
  for name,wanted in proof.get('mechanic_sources',{}).items():assert hashlib.sha256((R.parent/'tools/mapdump/ff6_master'/name).read_bytes()).hexdigest()==wanted
@@ -16,7 +14,7 @@ def author(o):
  assert s[29]['mnemonic']=='ChangeMap'and s[29]['operands']['iValues'][:2]==[348,1]
  final=o.SCRIPTS['Map_40012','sc_e_0065_2']['mnemonics'];assert final[17]['mnemonic']=='SetFlag'and final[17]['operands']['iValues'][0]==50
  c,f,r,t=o.condition,o.flag,o.rule,o.target
- rules=[r([c('map',0,mid)],t(mid,e,text,'entity_default'))for mid,e,text in((345,12,BOARD),(346,1,LOOP),(348,1,BOSS))]
+ rules=[r([c('map',0,mid)],t(mid,e,text,'entity_default'))for mid,e,text in((345,12,BOARD),(346,1,BOARD),(348,1,BOARD))]
  for row in rules:
   row['finish_on_scenario']=50
   for goal in row['targets']:goal.update(avoid_other_events=True,allow_scripted_crossings=True,allow_world_transit=False)

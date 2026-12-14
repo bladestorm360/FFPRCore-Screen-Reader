@@ -927,7 +927,8 @@ int main()
             (!cue.text.starts_with(L"Narshe ") && !cue.text.starts_with(L"Figaro first audience ") &&
              !cue.text.starts_with(L"Figaro brothers ") && !cue.text.starts_with(L"Figaro brother ") &&
              !cue.text.starts_with(L"Figaro Edgar ") && !cue.text.starts_with(L"Figaro Kefka ") &&
-             !cue.text.starts_with(L"Figaro fire ") &&
+             !cue.text.starts_with(L"Figaro fire ") && !cue.text.starts_with(L"Kolts ") &&
+             !cue.text.starts_with(L"Returners ") && !cue.text.starts_with(L"Lethe ") &&
              cue.text != L"Figaro priestess memory return cue")) continue;
         ++opening_cues;
         const auto before = spoken_cues.size();
@@ -968,7 +969,7 @@ int main()
                    "every opening cue has a nonempty localized line");
         }
     }
-    expect(opening_cues == 105, "the scene replay exercises every reviewed FFVI opening and Figaro animation cue");
+    expect(opening_cues == 135, "the scene replay exercises the reviewed FFVI opening through Ultros's approach");
 
     int shared_rooms = 0;
     for (const auto& cue : cues) {

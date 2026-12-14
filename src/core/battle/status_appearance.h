@@ -6,6 +6,8 @@ namespace ffpr::battle {
 // Manual appearance input on the ready battle owner. Reads the selected
 // body's attached presentation and returns owned localized prose.
 std::wstring visible_status_appearance(void* entity, void* unit_info);
+// Digits drawn above the actor by this exact native condition function.
+std::wstring visible_doom_countdown(void* function);
 // Read bounded native presentation from the enemy status owner's ready frame.
 bool status_effect_drawn(void* effect, void* body, int asset, int& work);
 bool status_function_drawn(void* function, void* entity, void* body, int type, int& work);

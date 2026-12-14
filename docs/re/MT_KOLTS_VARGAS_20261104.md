@@ -63,3 +63,7 @@ canonical guard checks pass. Initial failures are retained.42 FFVI recipes/105
 global purpose classifications;all41 earlier guides/catalogs/geometry/native
 actors/masters/arrivals and unrelated state are preserved. One exact initializer
 pose changes. No live frame/audible timing claim from capped offline fixtures.
+
+## December 14 Storyline and visual descriptions
+
+Storyline routes directly to the sighting and then to Vargas after the native receipt relocates him. The Puzzle Guide no longer offers the combat solution. Native Blitz instructions and the rendered input bar remain available to speech. The sighting scripts, the confrontation, Sabin's entry and the aftermath have cues bound to observed actor motion or synchronization before an exact visible dialogue page.

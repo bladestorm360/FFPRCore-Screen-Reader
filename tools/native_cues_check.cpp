@@ -446,6 +446,12 @@ int main(){
     spoken.clear();reenter();flush();spoilers=true;reenter();flush();spoilers=false;
     expect(spoken==std::vector<std::wstring>{L"Interact: Figaro Soldier", L"Interact: Figaro Soldier"},
            "the Figaro fire event announces the soldier who initiates it");
+    fixture::map_id=66;
+    raw=L"ev_e_0062:バナンと話してリターナーへ協力するかどうか選択";object.words=L"Event 0062";
+    integer(property,"<EntityId>k__BackingField",1);integer(property,"<ScriptId>k__BackingField",91);
+    spoken.clear();reenter();flush();spoilers=true;reenter();flush();spoilers=false;reenter();flush();
+    expect(spoken==std::vector<std::wstring>{L"Interact: Banon",L"Interact: Banon",L"Interact: Banon"},
+           "all three entries to Banon's decision name the same native NPC");
     fixture::game=game::Id::FF5;fixture::map_id=205;load(5);
     raw=L"ウィングラプター";object.kind="Object";
     integer(property,"<ObjectType>k__BackingField",static_cast<int>(field::baked::ObjType::AnimEntity));

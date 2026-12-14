@@ -66,12 +66,14 @@ struct Stage {
 enum class BranchId {
     Campaign, Pyramid, IslandShrine, GreatSeaTrench, IstoryFalls, Rift,
     Sabin, Terra, Cyan, Gau, Shadow, Relm, Strago, Mog, Umaro, Gogo, Locke, KefkasTower,
-    RescueLenna, RecoverAirship, ForkTower, RescueCid
+    RescueLenna, RecoverAirship, ForkTower, RescueCid,
+    LockeScenario, BanonScenario, SabinScenario
 };
 struct Branch {
     BranchId id;
     std::wstring_view name_key; // native message ID or mod text key
     Stage stage;
+    bool public_name = false;
 };
 Stage ff1_stage(const Ff1Receipts& scenario, int origin_map);
 using Ff2Receipts = std::array<std::optional<int>, 101>;

@@ -64,7 +64,7 @@ namespace events {void on(Kind kind,Handler fn){fixture::handlers[kind]=std::mov
 namespace frame {int every_frame(Step s,const char*,int){fixture::step=std::move(s);return 1;} void cancel_label(const char*){fixture::step={};} }
 namespace ffpr {void say(std::wstring_view s,bool interrupt){fixture::spoken.emplace_back(s);fixture::interruptions.push_back(interrupt);} void say_sequence(std::vector<std::wstring> parts,bool interrupt){for(auto& s:parts){fixture::spoken.push_back(std::move(s));fixture::interruptions.push_back(interrupt);interrupt=false;}} }
 namespace modtext {std::wstring T(std::wstring_view s){return s==L"FF2 keyword Wyverns"?L"Wyverns":s==L"FF2 item Wyvern Egg"?L"Wyvern Egg":std::wstring(s);} std::wstring TF(std::wstring_view s,std::initializer_list<std::wstring> args){auto out=std::wstring(s);int i=0;for(const auto& a:args){auto token=L"{"+std::to_wstring(i++)+L"}";auto at=out.find(token);if(at!=out.npos)out.replace(at,token.size(),a);}return out;} }
-namespace settings {bool get_bool(const char* key,bool v){return std::string(key)==ui::prefs::kNavigationPuzzleGuidance?fixture::nav_guidance:std::string(key)==ui::prefs::kOtherPuzzleGuidance?fixture::other_guidance:std::string(key)==ui::prefs::kAutoRouteReadout?fixture::automatic_readout:std::string(key)==ui::prefs::kAutowalk?fixture::autowalk:v;} int get_int(const char* key,int v){return std::string(key)==ui::prefs::kPuzzleGuideVerbosity&&fixture::verbosity>=0?fixture::verbosity:v;} }
+namespace settings {bool get_bool(const char* key,bool v){return std::string(key)==ui::prefs::kNavigationPuzzleGuidance?fixture::nav_guidance:std::string(key)=="OtherPuzzleGuidance"?fixture::other_guidance:std::string(key)==ui::prefs::kAutoRouteReadout?fixture::automatic_readout:std::string(key)==ui::prefs::kAutowalk?fixture::autowalk:v;} int get_int(const char* key,int v){return std::string(key)==ui::prefs::kPuzzleGuideVerbosity&&fixture::verbosity>=0?fixture::verbosity:v;} }
 namespace ffpr::fieldnav::autowalk {
 bool following_guide(){return fixture::walking;}
 void cancel(bool){fixture::walking=false;}
@@ -155,7 +155,7 @@ int main(){
     for(int map:{334,343,290,295}) {
         fixture::flags[297]=map<300?1:0;
         fixture::map=map;fixture::spoken.clear();on_map_changed();
-        expect(fixture::step&&!fixture::step()&&fixture::spoken==std::vector<std::wstring>{L"Puzzle guide active"},"current Mt. Kolts and later Opera story entries retain Minimal notice");
+        expect(fixture::step&&!fixture::step()&&fixture::spoken.empty(),"ordinary Mt. Kolts and the optional Opera dragon advertise no puzzle solution");
     }
     load_game(5);fixture::module_has=true;fixture::map=424;
     for(int state:{0,1,-1}) {
@@ -179,10 +179,10 @@ int main(){
     expect(fixture::step&&!fixture::step()&&fixture::spoken.empty(),"Istory transit context never creates a blanket world-map entry notice");
     for(int map:{485,490,494})for(int state:{0,1,-1}) {
         fixture::map=map;fixture::nav_guidance=false;fixture::other_guidance=true;fixture::flags[166]=state<0?std::optional<int>{}:std::optional<int>{state};fixture::spoken.clear();on_map_changed();
-        expect(fixture::step&&!fixture::step()&&(state==0?fixture::spoken==std::vector<std::wstring>{L"Puzzle guide active"}:fixture::spoken.empty()),"Gogo entry notice requires known unfinished166 and Other ownership independently from Navigation");
+        expect(fixture::step&&!fixture::step()&&fixture::spoken.empty(),"a saved legacy preference cannot advertise the Gogo battle guide");
     }
     fixture::map=494;fixture::flags[166]=0;fixture::nav_guidance=true;fixture::other_guidance=false;fixture::spoken.clear();on_map_changed();
-    expect(fixture::step&&!fixture::step()&&fixture::spoken.empty(),"Other disable independently suppresses the Gogo entry notice");
+    expect(fixture::step&&!fixture::step()&&fixture::spoken==std::vector<std::wstring>{L"Puzzle guide active"},"the air-reset and tower exit navigation still advertise with the old Other setting off");
     fixture::nav_guidance=fixture::other_guidance=true;fixture::module_has=false;
     for(int game=1;game<=6;++game) {
         load_game(game);
@@ -197,6 +197,13 @@ int main(){
                 fixture::cell=s.cell;--fixture::cell.x;
                 fixture::flags.clear();fixture::words.clear();fixture::local=0;fixture::hidden=false;
                 if(s.before_scenario>=0)fixture::flags[s.before_scenario]=0;
+                const auto before_request=fixture::requests;
+                if(!enabled(p,s)) {
+                    announce_step(true);
+                    expect(fixture::requests==before_request, "withheld battle or walkthrough step cannot request a route");
+                    actions::run("PuzzleGuide.Stop");
+                    continue;
+                }
                 fixture::autowalk=true;
                 actions::run("PuzzleGuide.Next");
                 field::PathInfo leg;
@@ -240,7 +247,7 @@ int main(){
             }
         }
     }
-    expect(controls==45,"all active static control operations are exercised");
+    expect(controls==23,"all active static navigation control operations are exercised");
     const std::array<std::vector<int>,6> ordinary_maps{{
         {115}, {21,41,118}, {43,153,305,306,336}, {4,5,16,24,25,29,42,47,84,109,125,220,268}, {256}, {162,472,478,488,491}
     }};
@@ -277,29 +284,13 @@ int main(){
     start_or_repeat();expect(fixture::module_guides==roof_delegates+1&&fixture::flag_reads==roof_reads,"roof readiness delegates during animation without native progress reads");
     fixture::module_ready=false;expect(!queries::is("PuzzleGuide.CanRepeatDuringEvent"),"ordinary FFVI field guides do not inherit the pending-ready exception");
     fixture::module_has=fixture::module_active=fixture::blocked=false;
-    load_game(4);fixture::map=100;start_or_repeat();fixture::route(info);
-    expect(active()&&fixture::goal.entity_id==22,"Magnetic Cave opens at the actual Twin Harp owner");
-    fixture::native_menu=fixture::blocked=true;const int ff4_reads=fixture::flag_reads,ff4_requests=fixture::requests;
-    const auto ff4_speech=fixture::spoken.size();start_or_repeat();
-    expect(queries::is("PuzzleGuide.CanRepeatDuringEvent")&&fixture::spoken.size()==ff4_speech+1&&fixture::flag_reads==ff4_reads&&fixture::requests==ff4_requests,
-        "FFIV item/equipment-menu repeat uses owned text with zero native observation or route work");
-    stop();fixture::native_menu=fixture::blocked=false;
-    expect(!active(),"FFIV menu cancellation retires the guide");
-    load_game(4);fixture::map=192;fixture::flags[34]=1;start_or_repeat();
-    expect(active()&&g_step==1&&fixture::goal.entity_id==5,"magnetic cave first encounter uses actual pre-harp boss5");
-    auto pre_harp=fixture::route;fixture::blocked=true;fixture::map=100;on_map_changed();
-    const int harp_requests=fixture::requests;expect(fixture::step&&fixture::step()&&fixture::requests==harp_requests,"automatic harp detour remains blocked without new routes or early step advancement");
-    fixture::flags[97]=1;fixture::map=201;fixture::blocked=false;on_map_changed();
-    if(fixture::step)fixture::step();
-    expect(active()&&g_step==2&&fixture::goal.entity_id==4,"native harp97 and actual return advance to re-equipped boss4");
-    const auto harp_speech=fixture::spoken.size();pre_harp(info);expect(fixture::spoken.size()==harp_speech,"pre-harp route publication cannot overwrite the new operation");
-    fixture::flags[36]=1;start_or_repeat();expect(active()&&g_step==3&&fixture::goal.entity_id==3,"native victory advances to the actual animated crystal");
-    fixture::flags[98]=1;on_move();expect(!active(),"magnetic guide ends at crystal98, not battle36");
-    for(const auto map:{191}) {
-        load_game(2);fixture::map=map;const int requests=fixture::requests;
-        start_or_repeat();
-        expect(!active()&&fixture::requests==requests&&fixture::spoken.back()==L"Story gated",
-            "additional FFII guides respect native party/story availability before requesting a route");
+    for(const auto [game,map]:{std::pair{4,100},{4,192},{2,191},{2,43},{1,78},{6,343}}) {
+        load_game(game);fixture::map=map;
+        const int requests=fixture::requests;
+        fixture::spoken.clear();start_or_repeat();
+        expect(!active()&&fixture::requests==requests&&
+               fixture::spoken==std::vector<std::wstring>{L"No puzzle guide for this map"},
+               "ordinary quest and battle walkthrough phases have no Puzzle Guide entry");
     }
     load_game(2);fixture::map=179;fixture::flags[41]=fixture::flags[42]=1;start_or_repeat();
     fixture::route(info); // the ready instruction is published with its asynchronous route
@@ -313,39 +304,6 @@ int main(){
     expect(fixture::requests==word_requests&&fixture::flag_reads==word_flags&&fixture::word_reads==word_reads,
         "keyword-menu repeat does not route, read flags or scan native learned words");
     stop();expect(!active(),"Ctrl+G cancels while the native keyword menu blocks the field");fixture::keyword=fixture::blocked=false;
-    load_game(2);fixture::map=43;const auto gated_requests=fixture::requests;start_or_repeat();
-    expect(!active()&&fixture::requests==gated_requests&&fixture::spoken.back()==L"Story gated",
-        "Fynn guide does not target an absent boss/queen before the native retaking episode");
-    fixture::flags[51]=fixture::flags[52]=1;fixture::words[924]=true;start_or_repeat();fixture::route(info);
-    expect(active()&&g_step==2&&fixture::spoken.back().find(L"Ask about FF2 keyword Mysidia and learn FF2 keyword Mask")!=std::wstring::npos,
-        "Fynn resolves both owned Ask/Learn arguments and skips the completed boss and first word");
-    fixture::keyword=fixture::blocked=true;const int pair_words=fixture::word_reads,pair_requests=fixture::requests;
-    const auto pair_speech=fixture::spoken.size();start_or_repeat();
-    expect(fixture::spoken.size()==pair_speech+1&&fixture::word_reads==pair_words&&fixture::requests==pair_requests,
-        "two-term keyword-menu repeat remains owned information with zero route or learned-word reads");
-    fixture::autowalk=true;
-    fixture::automatic_readout=false;
-    actions::run("PuzzleGuide.Next");
-    expect(fixture::requests==pair_requests&&!fixture::walking,"requesting Autowalk in the native keyword menu leaves native input alone");
-    fixture::words[930]=fixture::words[931]=true;
-    actions::run("PuzzleGuide.FieldReturned");
-    expect(fixture::requests==pair_requests,"the keyword receipt waits until the field returns");
-    fixture::keyword=fixture::blocked=false;
-    actions::run("PuzzleGuide.FieldReturned");
-    expect(fixture::requests==pair_requests+1&&fixture::goal.entity_id==22,"the keyword menu repeat starts the path to Fynn's sealed wall when the field returns");
-    auto wall=info;
-    wall.step_count=1;
-    wall.walk_phases.resize(1);
-    wall.walk_phases.front().cells={{0,15,27},{0,15,26}};
-    if(fixture::requests==pair_requests+1)fixture::route(wall);
-    expect(fixture::walking&&fixture::walk_goal.entity_id==22,"the ready keyword continuation enters the walker with automatic readout off");
-    stop();fixture::keyword=fixture::blocked=false;
-    fixture::autowalk=false;
-    fixture::automatic_readout=true;
-    fixture::flags[56]=1;fixture::words[924]={};fixture::words[930]={};fixture::words[931]={};
-    const auto end_words=fixture::word_reads;start_or_repeat();
-    expect(!active()&&fixture::spoken.back()==L"Puzzle guide finished"&&fixture::word_reads==end_words,
-        "native opened-wall end receipt certifies the completed family without rereading unavailable prerequisite words");
     load_game(1);fixture::map=93;start_or_repeat();
     expect(active()&&g_step==0&&fixture::goal.entity_id==8,"fresh Citadel visit guides the actual elder before the maze");stop();
     load_game(1);fixture::map=94;fixture::flags[44]=1;start_or_repeat();
@@ -372,16 +330,6 @@ int main(){
         expect(!active()&&fixture::requests==requests&&fixture::spoken.back()==L"Puzzle guide finished",
             "completed reward persists on every trial floor without inventory or earlier elder state");
     }
-    load_game(1);fixture::map=95;fixture::flags[44]=1;start_or_repeat();
-    expect(active()&&g_step==2&&fixture::goal.entity_id==9,"fresh guide on3F resumes directly at the unopened reward chest");stop();
-    load_game(1);fixture::map=78;
-    for(int flag:{16,17,18,19})fixture::flags[flag]=1;
-    start_or_repeat();
-    expect(active()&&g_step==4&&fixture::goal.entity_id==52&&fixture::goal.allow_world_transit,
-        "Rod guide skips all four native prerequisite receipts on a resumed slab visit");stop();
-    load_game(1);fixture::map=78;fixture::flags[16]=1;start_or_repeat();
-    expect(active()&&g_step==1&&fixture::goal.entity_id==22,
-        "Vampire victory alone cannot skip the actual Ruby chest acquisition");stop();
     load_game(4);fixture::map=102;fixture::cell={0,12,11};
     const std::array<int,4> treasury_switches{41,43,45,44};
     const std::array<int,4> treasury_receipts{274,275,276,279};
@@ -424,33 +372,15 @@ int main(){
     expect(!active()&&fixture::spoken.back()==L"Puzzle guide finished","actual432 and normal field readiness finish the complete castle objective");const auto castle_end=fixture::spoken.size();castle_route(info);expect(fixture::spoken.size()==castle_end,"finished castle rejects a stale route callback");
     for(int map:{517,518,519}){load_game(6);fixture::map=map;fixture::flags[432]=1;const int requests=fixture::requests;start_or_repeat();expect(!active()&&fixture::requests==requests,"completed castle receipt persists on every supported floor");}
     load_game(6);fixture::map=519;fixture::flags[429]=1;start_or_repeat();expect(active()&&g_step==0&&fixture::goal.map_id==517&&fixture::goal.entity_id==2,"entering the final chamber without the enabling statue guides its real prerequisite");stop();
-    load_game(6);fixture::map=387;fixture::storage_map=387;fixture::local=3;
-    start_or_repeat();expect(active()&&g_step==0&&fixture::goal.map_id==386&&fixture::goal.entity_id==11,"Zozo selects actual solution clock and does not borrow the clue room's local3");stop();
-    load_game(6);fixture::map=387;fixture::storage_map=387;start_or_repeat();
-    expect(active()&&g_step==0,"real Zozo guide owns its current instruction");
-    const auto pending_choice=fixture::route;
-    fixture::blocked=true;fixture::choice=true;fixture::module_has=true;
-    const int choice_requests=fixture::requests,choice_flags=fixture::flag_reads,choice_modules=fixture::module_guides;
-    auto spoken_count=fixture::spoken.size();start_or_repeat();
-    expect(fixture::spoken.size()==spoken_count+1&&fixture::spoken.back().find(L"Set the clock to 6:10:50")!=std::wstring::npos,"Shift+G repeats the owned answer while the native choice blocks the field");
-    expect(fixture::requests==choice_requests&&fixture::flag_reads==choice_flags&&fixture::module_guides==choice_modules,"choice repeat performs zero route/native-state work and cannot misroute to Opera");
-    fixture::blocked=false;start_or_repeat();fixture::blocked=true;
-    expect(fixture::requests==choice_requests&&fixture::flag_reads==choice_flags,"owned native choice outranks a still-ready field flag and performs no puzzle capture");
-    fixture::choice=false;fixture::dialogue=true;start_or_repeat();
-    expect(fixture::requests==choice_requests&&fixture::flag_reads==choice_flags,"dialogue repeat also uses only owned authored text");
-    fixture::dialogue=false;spoken_count=fixture::spoken.size();start_or_repeat();
-    expect(fixture::spoken.size()==spoken_count,"ordinary loading cannot repeat or restart guidance");
-    stop();expect(!active()&&fixture::spoken.back()==L"Puzzle guide stopped","Ctrl+G retires a static guide during a blocked native scene");
-    fixture::blocked=false;fixture::module_has=false;spoken_count=fixture::spoken.size();pending_choice(info);
-    expect(fixture::spoken.size()==spoken_count,"blocked-scene cancellation rejects later ready route callbacks");
-    fixture::module_active=true;fixture::blocked=true;const int stops=fixture::module_stops;stop();
-    expect(fixture::module_stops==stops+1&&!fixture::module_active,"module-owned guide cancellation also dispatches during blocked scenes");
-    fixture::blocked=false;
-    load_game(6);fixture::map=387;fixture::module_active=true;const int old_module_stops=fixture::module_stops;
+    load_game(6);fixture::map=517;fixture::module_active=true;const int old_module_stops=fixture::module_stops;
     start_or_repeat();
-    expect(active()&&!fixture::module_active&&fixture::module_stops==old_module_stops+1,"starting a static guide retires a prior module continuation");
+    expect(active()&&!fixture::module_active&&fixture::module_stops==old_module_stops+1,
+        "starting a navigation guide retires a prior module continuation");
+    const auto retired_route=fixture::route;
     fixture::module_active=true;fixture::blocked=true;stop();
-    expect(!active()&&!fixture::module_active,"one blocked-scene cancel retires both guide owners if integration left overlapping state");fixture::blocked=false;
+    expect(!active()&&!fixture::module_active,"one blocked-scene cancel retires both guide owners");
+    fixture::blocked=false;const auto retired_speech=fixture::spoken.size();retired_route(info);
+    expect(fixture::spoken.size()==retired_speech,"blocked-scene cancellation rejects later ready route callbacks");
     fixture::map=466;fixture::module_active=fixture::module_has=fixture::module_repeat=true;fixture::ready=false;
     const int repeat_reads=fixture::flag_reads,repeat_requests=fixture::requests,repeat_dispatches=fixture::module_guides;
     expect(queries::is("PuzzleGuide.CanRepeatDuringEvent"),"native epitaph choices permit the module's owned instruction repeat");start_or_repeat();
@@ -476,7 +406,7 @@ int main(){
             fixture::map=n==3?169:284; // native form and Jachol guide owners
             fixture::module_has=true;
         } else {
-            const auto& recipe=static_recipes.front();
+            const auto& recipe=static_recipes[n==6?1:0];
             fixture::map=static_cast<int>(recipe.get(L"maps")->arr.front().n);
             if(const auto* prerequisite=recipe.get(L"requires_scenario"))fixture::flags[static_cast<int>(prerequisite->n)]=1;
         }
@@ -493,7 +423,7 @@ int main(){
     load_game(6);fixture::map=1;fixture::flags.clear();fixture::spoken.clear();on_map_changed();
     expect(fixture::step&&!fixture::step()&&fixture::spoken.empty(),"registered shared world map stays silent when its story guide is not selected");
     fixture::flags[50]=fixture::flags[51]=1;on_map_changed();
-    expect(fixture::step&&!fixture::step()&&fixture::spoken==std::vector<std::wstring>{L"Puzzle guide active"},"selected FFVI world episode advertises its guide using real selection flags");
+    expect(fixture::step&&!fixture::step()&&fixture::spoken==std::vector<std::wstring>{L"Puzzle guide active"},"known South Figaro infiltration keeps its navigation entry from the world map");
     fixture::spoken.clear();fixture::flags[51].reset();on_map_changed();
     expect(fixture::step&&!fixture::step()&&fixture::spoken.empty(),"unknown story selection cannot advertise the optional shared-map episode");
     load_game(6);fixture::module_active=fixture::module_has=false;fixture::flags[47]=1;
@@ -504,7 +434,11 @@ int main(){
         fixture::hidden=false;fixture::local=0;
         const auto& static_recipes=fixture::puzzles.get(L"puzzles")->arr;
         if(static_recipes.empty())continue;
-        const auto& row=static_recipes.front();
+        const auto active_recipe=std::find_if(static_recipes.begin(),static_recipes.end(),[](const auto& value) {
+            return field::puzzle_policy::kind(fixture::puzzles,value.get(L"id")->s)==field::puzzle_policy::Kind::Navigation;
+        });
+        if(active_recipe==static_recipes.end())continue;
+        const auto& row=*active_recipe;
         fixture::map=int(row.get(L"maps")->arr.front().n);
         if(const auto* start=row.get(L"requires_scenario"))fixture::flags[int(start->n)]=1;
         const auto type=field::puzzle_policy::kind(fixture::puzzles,row.get(L"id")->s);
@@ -530,7 +464,7 @@ int main(){
     walking.step_count=1;
     walking.walk_phases.emplace_back();
     walking.walk_phases.back().cells={{1,1,1},{1,2,1}};
-    for(const auto [game,map]:{std::pair{1,93},{2,185},{4,102},{6,386}}) {
+    for(const auto [game,map]:{std::pair{1,93},{2,185},{4,102},{6,517}}) {
         policy_changed();load_game(game);fixture::map=map;
         if(game==4)fixture::flags[271]=1;
         if(game==2)for(int flag=41;flag<=45;++flag)fixture::flags[flag]=1;

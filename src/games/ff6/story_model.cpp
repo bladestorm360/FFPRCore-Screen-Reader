@@ -115,7 +115,6 @@ std::optional<Target> target(const json::Value& row) {
 }
 bool supported_map(int map) {
     if(map==345||map==346||map==348)return true;
-    if(map>=334&&map<=343)return true;
     if(map>=290&&map<=295)return true;
     if(map==311||(map>=488&&map<=492))return true;
     if(map==274||map==278||(map>=383&&map<=395)||(map>=469&&map<=475))return true;
@@ -154,7 +153,7 @@ Plan plan(const Snapshot& state) {
             Plan disabled;disabled.map=state.map;disabled.supported=true;
             disabled.note=T(field::puzzle_policy::disabled_key(kind));return disabled;
         };
-        if(!field::puzzle_policy::any_enabled(root,id,state.guidance))return blocked(base);
+        if(!field::puzzle_policy::any_enabled(root,id,state.guidance))continue;
         const auto qualified=[&](Plan result) {
             result.puzzle_types=field::puzzle_policy::mask(base);return result;
         };

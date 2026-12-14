@@ -50,6 +50,7 @@ worker_job::Owner g_work;
 uint64_t g_context=0;
 bool g_active=false,g_refresh=false,g_party_cleanup=false;
 bool g_follow_walk=false;
+bool g_storyline_route=false;
 std::optional<field::baked_route::Cell> g_walk_endpoint,g_timed_origin;
 int g_finish_on_exit=0;
 std::vector<int> g_finish_through;
@@ -62,7 +63,10 @@ constexpr size_t kPartySwitching = 2 * 256 + 45;
 std::optional<field::baked_nav::MapGoal> g_last_goal;
 std::wstring g_repeat_instruction;
 unsigned g_repeat_types=0;
-field::puzzle_policy::Policy policy(){return {ui::prefs::navigation_puzzle_guidance(),ui::prefs::other_puzzle_guidance()};}
+field::puzzle_policy::Policy policy(){
+    if(g_storyline_route)return {true,true};
+    return field::puzzle_policy::navigation_only(ui::prefs::navigation_puzzle_guidance());
+}
 bool repeat_solution_goal(const field::baked_nav::MapGoal& goal) {
     return (goal.map_id==466&&goal.entity_id==0)||(goal.map_id==386&&goal.entity_id==11)||(goal.map_id==408&&goal.entity_id==34)||
         ((goal.map_id==431||goal.map_id==631)&&(goal.entity_id==155||goal.entity_id==11))||
@@ -80,13 +84,13 @@ bool epitaph_repeat_available() {
         !queries::is("BattleStateHelper.IsInBattle")&&
         (queries::is("MessageChoice.IsOpen")||queries::is("MessageWindowPatches.IsInDialogue"));
 }
-int lethe_choice_option() {
-    // Complete345/347 source has only these raft choices. Existing native
-    // MessageChoice ownership clears its scalar on close/map/battle/title;
-    // no new hook,pointer,cursor scan or per-frame observer is introduced.
-    const int map=field::current_map_id();
-    if((map!=345&&map!=347)||!queries::is("MessageChoice.IsOpen")||queries::is("BattleStateHelper.IsInBattle"))return 0;
-    return map==345?1:2; // Yes/Straight;Left exits the Up loop on347.
+int river_fork_map() {
+    if (!queries::is("MessageChoice.IsOpen") || queries::is("BattleStateHelper.IsInBattle")) return 0;
+    const int map = field::current_map_id();
+    // The first fork has three options. A two-option window on that map is
+    // the boarding confirmation. Only actual river navigation owns a hint.
+    if (map == 345 && queries::is("MessageChoice.HasThreeOptions")) return map;
+    return map == 347 ? map : 0;
 }
 std::array<std::optional<field::baked_nav::MapGoal>,3> g_party_goals;
 struct RoofPending {
@@ -313,14 +317,16 @@ void next(bool explicit_request) {
     const auto walk_after_choice = [explicit_request] {
         return (explicit_request || (g_active && g_follow_walk)) && ui::prefs::autowalk_enabled();
     };
-    if(const int option=lethe_choice_option()) {
-        if(!ui::prefs::navigation_puzzle_guidance()){stop(false);ffpr::say(T(L"Navigation puzzle guidance is off"),explicit_request);return;}
-        // One explicit single-bit read arms the first journey only. Replayed
-        // native choices remain answerable without a premature completion.
-        const auto completed=field::map_state::scenario_flag(50);
-        const bool continue_walk=walk_after_choice();stop(false);
-        if(completed==0){g_active=true;g_follow_walk=continue_walk;g_finish_on_scenario=50;}
-        ffpr::say(T(option==1?L"Choose the first option.":L"Choose the second option."),explicit_request);return;
+    if (const int map = river_fork_map()) {
+        if (!explicit_request) return;
+        // Only an explicit request reads the journey bit. The popup keeps
+        // the cursor, and no field work starts until native control returns.
+        const auto completed = field::map_state::scenario_flag(50);
+        const bool continue_walk = walk_after_choice();
+        stop(false);
+        if (completed == 0) {g_active = true; g_follow_walk = continue_walk; g_finish_on_scenario = 50;}
+        ffpr::say(T(map == 347 ? L"Lethe second fork choice" : L"Lethe first fork choice"), true);
+        return;
     }
     if(serpent::choice_available()) {
         auto instruction=serpent::choice_instruction();
@@ -371,11 +377,6 @@ void next(bool explicit_request) {
             g_roof_pending->armed=true;release_roof(explicit_request);return;
         }
         g_roof_pending.reset();g_roof_resume=false;
-    }
-    if(queries::is("GameModule.PuzzleGuideDuringEvent")) {
-        if(!ui::prefs::other_puzzle_guidance()){stop(false);if(explicit_request)ffpr::say(T(L"Non-navigation puzzle guidance is off"),true);return;}
-        g_active=true;++g_context;g_work.cancel();retire_preview();
-        actions::run("Opera.Guide");return;
     }
     if(!ready())return;
     const double requested_at=frame::now();
@@ -535,7 +536,14 @@ void d_party(void* self,int32_t slot,const void* mi) {
 }
 int install() {
     actions::define("GameModule.PuzzleGuidePolicyChanged",[]{stop(false);});
-    actions::define("GameModule.PuzzleGuide",[]{hooks::guarded("FF6.StoryGuide.Next",[]{next(true);});});
+    actions::define("GameModule.PuzzleGuide",[]{hooks::guarded("FF6.StoryGuide.Next",[]{
+        if(g_storyline_route)stop(false);
+        g_storyline_route=false;next(true);
+    });});
+    actions::define("GameModule.StorylineRoute",[]{hooks::guarded("FF6.StoryGuide.StorylineRoute",[]{
+        if(!g_storyline_route)stop(false);
+        g_storyline_route=true;next(true);
+    });});
     actions::define("GameModule.StopPuzzleGuide",[]{stop(true);});
     actions::define("GameModule.GuidedWalkArrived",[]{
         if(!g_follow_walk||!g_walk_endpoint)return;
@@ -556,10 +564,10 @@ int install() {
     actions::define("GameModule.FieldStateChanged",[]{
         if(g_active){++g_context;g_work.interrupt();schedule_refresh();}
     });
-    queries::define("GameModule.HasPuzzleGuide",[]{return lethe_choice_option()!=0||serpent::choice_available()||palace::choice_available()||queries::is("GameModule.PuzzleGuideDuringEvent")||supported_map(field::current_map_id());});
+    queries::define("GameModule.HasPuzzleGuide",[]{return river_fork_map()!=0||serpent::choice_available()||palace::choice_available()||supported_map(field::current_map_id());});
     queries::define("GameModule.PuzzleGuideActive",[]{return g_active;});
-    queries::define("GameModule.PuzzleGuideRepeatDuringEvent",[]{return epitaph_repeat_available();});
-    queries::define("GameModule.PuzzleGuideReadyDuringEvent",[]{return lethe_choice_option()!=0||serpent::choice_available()||palace::choice_available()||(g_active&&g_roof_pending.has_value());});
+    queries::define("GameModule.PuzzleGuideRepeatDuringEvent",[]{return !g_storyline_route&&epitaph_repeat_available();});
+    queries::define("GameModule.PuzzleGuideReadyDuringEvent",[]{return river_fork_map()!=0||serpent::choice_available()||palace::choice_available()||(g_active&&g_roof_pending.has_value());});
     events::on(events::Kind::MapChanging,[]{++g_context;g_work.interrupt();g_walk_endpoint.reset();g_roof_pending.reset();g_roof_resume=false;g_repeat_instruction.clear();cancel_owzer();});
     events::on(events::Kind::BattleEntering,[]{++g_context;g_work.interrupt();g_finish_on_exit=0;g_finish_through.clear();g_check_exit=false;g_roof_pending.reset();g_roof_resume=false;cancel_owzer();});
     events::on(events::Kind::BattleEnd,[]{if(g_active)schedule_refresh();});

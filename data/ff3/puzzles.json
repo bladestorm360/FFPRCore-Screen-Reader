@@ -465,6 +465,9 @@
   "guidance_types": {
     "nepto_forms": {
       "kind": "navigation",
+      "other": [
+        "Defeat the guardian."
+      ],
       "maps": [
         169,
         170,
@@ -475,6 +478,9 @@
     },
     "owen_forms": {
       "kind": "navigation",
+      "other": [
+        "Defeat the guardian."
+      ],
       "maps": [
         174,
         175,
@@ -519,6 +525,10 @@
     },
     "lake_forms": {
       "kind": "navigation",
+      "other": [
+        "Defeat the guardian.",
+        "Speak to the dwarf."
+      ],
       "maps": [
         84,
         85,

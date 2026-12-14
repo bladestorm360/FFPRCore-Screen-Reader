@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include <string_view>
 #include <optional>
 #include <vector>
 
@@ -16,6 +17,8 @@ bool renderer_visible(void* renderer);
 /// A rendered UI Image with a live sprite (for digit/icon reconstruction).
 bool image_visible(void* component);
 void* image_sprite(void* component);
+std::wstring sprite_atlas_art(void* sprite, std::wstring_view prefix);
+std::wstring character_sprite_description(void* status_content);
 /// Accessible type equivalent for a rendered UI_Common_Icon equipment sprite.
 std::wstring equipment_icon(void* image);
 std::wstring text(void* text_component);

@@ -47,9 +47,18 @@ std::wstring clean_message(const std::wstring& message)
         if (c == L'\n' || c == L'\r') c = L' ';
     std::wstring out;
     out.reserve(clean.size());
+    // FFVI's displayed Blitz tutorial uses literal arrow glyphs. Some
+    // screen readers skip them at normal punctuation levels.
+    const bool speak_directions = game::is(game::Id::FF6);
+    constexpr std::wstring_view arrows = L"\u2190\u2196\u2191\u2197\u2192\u2198\u2193\u2199";
+    constexpr const wchar_t* directions[] = {
+        L"Left", L"Up-Left", L"Up", L"Up-Right", L"Right", L"Down-Right", L"Down", L"Down-Left"
+    };
     for (wchar_t c : clean) {
         if (c == L' ' && !out.empty() && out.back() == L' ') continue;
-        out.push_back(c);
+        const auto arrow = speak_directions ? arrows.find(c) : std::wstring_view::npos;
+        if (arrow == std::wstring_view::npos) out.push_back(c);
+        else out += T(directions[arrow]);
     }
     return text::trim(out);
 }

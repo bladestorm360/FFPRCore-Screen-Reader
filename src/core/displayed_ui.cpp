@@ -16,6 +16,8 @@ ref::Class kImage{"UnityEngine.UI", "Image"};
 ref::Field fFill{kImage, "m_FillAmount"};
 ref::Field fImageType{kImage, "m_Type"};
 ref::Method mSprite{kImage, "get_overrideSprite", 0};
+ref::Class kSprite{"UnityEngine", "Sprite"};
+ref::Method mSpriteTexture{kSprite, "get_texture", 0};
 ref::Class kGraphic{"UnityEngine.UI", "Graphic"};
 ref::Method mCanvasRenderer{kGraphic, "get_canvasRenderer", 0};
 ref::Method mColor{kGraphic, "get_color", 0};
@@ -125,6 +127,41 @@ bool image_visible(void* component)
     return kImage.is(component) && visible(component) && unity::alive(ref::call<void*>(mSprite, component));
 }
 void* image_sprite(void* component) { return image_visible(component) ? ref::call<void*>(mSprite, component) : nullptr; }
+
+std::wstring sprite_atlas_art(void* sprite, std::wstring_view prefix)
+{
+    if (!unity::alive(sprite)) return {};
+    // The packed atlas name carries the outfit. Individual sprite names
+    // are reused for the same poses across characters and jobs.
+    const auto texture = unity::name(ref::call<void*>(mSpriteTexture, sprite));
+    if (texture.size() > 128 || !texture.starts_with(L"sactx-")) return {};
+    const auto start = texture.find(prefix);
+    if (start == std::wstring::npos) return {};
+    const auto end = texture.find(L'-', start + 1);
+    if (end == std::wstring::npos || end - start > 49) return {};
+    auto art = texture.substr(start + 1, end - start - 1);
+    for (wchar_t& c : art) {
+        if (c >= L'A' && c <= L'Z') c += L'a' - L'A';
+        if (!((c >= L'a' && c <= L'z') || (c >= L'0' && c <= L'9') || c == L'_')) return {};
+    }
+    return art;
+}
+
+std::wstring character_sprite_description(void* status_content)
+{
+    if (!container_visible(status_content)) return {};
+    void* controller = field(status_content, "menuCharacterController");
+    void* sprite = image_sprite(field(controller, "characterImageView"));
+    for (const auto [prefix, label] : {std::pair{L"-MO_FF", L"Field appearance "},
+                                      std::pair{L"-BC_FF", L"Character appearance "}}) {
+        const auto art = sprite_atlas_art(sprite, prefix);
+        if (art.empty()) continue;
+        const auto key = label + art;
+        if (modtext::has(key)) return T(key);
+    }
+    return {};
+}
+
 std::wstring text_field(void* view, const char* name) { return text(field(view, name)); }
 
 std::vector<std::wstring> texts(void* root)

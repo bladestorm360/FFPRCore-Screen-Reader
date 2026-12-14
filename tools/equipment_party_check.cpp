@@ -87,7 +87,8 @@ namespace hooks {bool attach_raw(ref::Method&m,void* detour,void** original){
  fixture::idle_hooks[m.cls.name]=detour;*original=reinterpret_cast<void*>(&fixture::native_idle);return true;
 }void note_fault(const char*){std::abort();}}
 namespace actions {void define(const char*n,Fn f){fixture::actions[n]=std::move(f);}bool run(const char*n){auto i=fixture::actions.find(n);if(i==fixture::actions.end())return false;i->second();return true;}bool defined(const char*n){return fixture::actions.count(n)!=0;}}
-namespace queries {void define(const char*,std::function<bool()>){}void define_text(const char*,std::function<std::wstring()>){}bool is(const char*n){return std::string(n)=="GameStatePatches.IsFieldPlayerState";} }
+namespace ffpr::system {bool is_main_menu_state(){return true;}}
+namespace queries {std::wstring text(const char*){return {};}void define(const char*,std::function<bool()>){}void define_text(const char*,std::function<std::wstring()>){}bool is(const char*n){return std::string(n)=="GameStatePatches.IsFieldPlayerState";} }
 namespace events {void on(Kind,Handler){} }
 namespace settings {bool get_bool(const char*k,bool d){auto i=fixture::bools.find(k);return i==fixture::bools.end()?d:i->second;}int get_int(const char*k,int d){return std::string(k)=="StatDeltaMode"?fixture::delta:d;} }
 namespace game {Id current(){return fixture::game;}const Flags&flags(){static Flags f;return f;} }
@@ -165,6 +166,24 @@ int main(){background::prepare();using namespace fixture;using namespace ffpr::m
  slot_view.parent=&info;icon.parent=&slot_view;slot_view.fields["equipTextView"]=&icon;icon.text["nameText"]=L"Dagger";slot_label.parent=&slot_view;slot_option.parent=&slot_view;slot_both.parent=&slot_view;slot_label.name=L"R. Hand";slot_view.fields["partText"]=&slot_label;slot_view.fields["optionText"]=&slot_option;slot_view.fields["bothHandsText"]=&slot_both;info.list=&slots;info.view=&info;select.view=&select;candidate.name=L"Spear";Node candidate_view,candidate_row;candidate_row.view=&candidate_view;cursor.parent=&candidate_row;candidate_view.text["countText"]=L"4";select.list=&candidates;select.fields["statusController"]=&status;
  row.view=&stat;stat.text={{"categoryText",L"Attack"},{"beforValueText",L"26"},{"afterValueText",L"30"}};status.list=&stats;status.view=&status_view;desc.view=&desc_view;desc_view.description=&panel;panel.name=L"Attack +7 Accuracy +65";window.fields={{"statusController",&status},{"descriptionController",&desc},{"infoWindowController",&info},{"selectWindowController",&select}};
  d_EquipWindowSetActive(&window,true,nullptr);
+ {
+  Node other_slot,other_icon;other_slot.fields["equipTextView"]=&other_icon;
+  other_slot.text["partText"]=L"L. Hand";other_icon.text["nameText"]=L"Empty";
+  slots.push_back(&other_slot);info.text["nameText"]=L"Banon";window.state=1;
+  o_EquipInfoUpdateView=&fixture::equipment_page;
+  for(int n=1;n<=6;++n){fixture::game=static_cast<game::Id>(n);for(bool auto_detail:{false,true}){
+   bools["AutoDetail"]=auto_detail;spoken.clear();
+   expect(equipped_review_source()==&info,"visible Equip command phase supplies the active party member");
+   actions::run("EquipMenuState.ReviewEquipped");tick();
+   expect(ui::review::active()&&contains(L"R. Hand: Dagger")&&contains(L"L. Hand: Empty")==auto_detail,
+          "I opens the equipped slots buffer and Autodetail controls the full read");
+   spoken.clear();ui::review::last();expect(contains(L"L. Hand: Empty"),"empty native slot is browsable");
+   d_EquipInfoUpdateView(&info,1,nullptr);expect(!ui::review::active(),"character change retires equipped snapshot");
+  }}
+  info.active=false;expect(!equipped_review_source(),"hidden equipment view cannot open the buffer");info.active=true;
+  window.state=2;expect(!equipped_review_source(),"item selection keeps its own detail command");window.state=0;
+  slots.pop_back();
+ }
  for(int n=1;n<=6;++n){fixture::game=static_cast<game::Id>(n);for(bool auto_detail:{false,true}){bools["AutoDetail"]=auto_detail;spoken.clear();d_EquipInfoSelectContent(&info,&cursor,nullptr);tick();expect(spoken.size()==1&&spoken[0]==(auto_detail?L"R. Hand: Dagger. Attack +7 Accuracy +65":L"R. Hand: Dagger"),"slot speaks visible label, name and optional current info panel");spoken.clear();d_difference(&status,nullptr,nullptr,0,nullptr);tick();expect(spoken.empty()&&!ui::review::active(),"slot native stat updates never create or speak comparison deltas");panel.name=L"Attack +11 Accuracy +55";spoken.clear();d_EquipSelectSelectContent(&select,&cursor,0,nullptr);tick();expect(spoken[0]==L"Spear, 4"&&contains(L"Attack 26 to 30")==auto_detail,"candidate Autodetail controls full comparison only");spoken.clear();ui::review::next();expect(contains(L"Attack 26 to 30"),"arrows review assembled comparisons");panel.name=L"A metal-tipped spear.";spoken.clear();ui::review::details();expect(spoken.size()==1&&spoken[0]==panel.name,"I reads live toggled description, independently of comparison buffer");panel.name=L"Attack +7 Accuracy +65";}}
  for(int n=1;n<=6;++n){fixture::game=static_cast<game::Id>(n);for(bool autodetail:{false,true}){bools["AutoDetail"]=autodetail;
   const std::wstring labels[]{L"R. Hand",L"L. Hand",L"Arms",L"Head",L"Body"};

@@ -2056,5 +2056,33 @@
     "ru": "Отравление",
     "th": "ยาพิษ",
     "pt": "Envenenamento"
+  },
+  "Follow the safe stairs past the B3 pitfall.": {
+    "en": "Follow the safe stairs past the B3 pitfall.",
+    "ja": "地下3階の落とし穴を避けて安全な階段を進んでください。",
+    "fr": "Suivez les escaliers sûrs en évitant la fosse du troisième sous-sol.",
+    "it": "Segui le scale sicure evitando la trappola al terzo sotterraneo.",
+    "de": "Nimm die sicheren Treppen an der Fallgrube im dritten Untergeschoss vorbei.",
+    "es": "Sigue las escaleras seguras evitando la trampa del tercer sótano.",
+    "ko": "지하 3층의 함정을 피해 안전한 계단을 따라가세요.",
+    "zht": "沿安全樓梯避開地下3樓的陷阱。",
+    "zhc": "沿安全楼梯避开地下3楼的陷阱。",
+    "ru": "Идите по безопасным лестницам в обход ямы на третьем подземном этаже.",
+    "th": "หลบหลุมกับดักที่ชั้นใต้ดิน 3 แล้วใช้บันไดที่ปลอดภัย",
+    "pt": "Siga pelas escadas seguras evitando o alçapão do terceiro subsolo."
+  },
+  "Show {0} to the guard.": {
+    "en": "Show {0} to the guard.",
+    "ja": "衛兵に{0}を見せてください。",
+    "fr": "Montrez {0} au garde.",
+    "it": "Mostra {0} alla guardia.",
+    "de": "Zeige der Wache {0}.",
+    "es": "Muéstrale {0} al guardia.",
+    "ko": "경비병에게 {0}을 보여 주세요.",
+    "zht": "向守衛出示{0}。",
+    "zhc": "向守卫出示{0}。",
+    "ru": "Покажите страже {0}.",
+    "th": "แสดง {0} ให้ทหารยามดู",
+    "pt": "Mostre {0} ao guarda."
   }
 }

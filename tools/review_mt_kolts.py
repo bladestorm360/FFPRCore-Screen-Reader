@@ -17,7 +17,7 @@ def main():
   for row in d['candidates']:
    if row['area_names_en']!=['Mt. Kolts']:continue
    locator=row['submap']+'/'+row['script'];assert row['script']=='sc_e_0054'and row['entity']in(1,10);sha=d['script_facts'][locator]['sha256'];assert proof['source_script_hashes'][locator]==sha
-   authored[identity(row)]=dict(game='ff6',**{k:row[k]for k in('submap','group','entity','raw','script')},script_sha256=sha,disposition='guided sightings and mandatory combat mechanic',guides=['mt_kolts_vargas'],reason='Both native sightings set40 and hide after their staged movement. The connected mandatory436 Vargas encounter requires Sabin’s Blitz ability132;the native visible tutorial specifies Raging Fist and Left/Right/Left/Confirm. Guidance covers the mountain approach,actual moving boss and full ready41 recruitment;the sighting is not completion or a new travel gate. Other-off blocks only the combat instruction,without skipping the earlier navigation stage.',evidence='docs/re/MT_KOLTS_VARGAS_20261104.md;51 exact field scripts/164 actors/three exact battle and AI assets,production routes/native-owner readiness.')
+   authored[identity(row)]=dict(game='ff6',**{k:row[k]for k in('submap','group','entity','raw','script')},script_sha256=sha,disposition='ordinary storyline event',guides=[],reason='The sightings and Vargas confrontation are scripted storyline events. The Puzzle Guide covers navigation puzzles only.',evidence='docs/re/MT_KOLTS_VARGAS_20261104.md;51 exact field scripts/164 actors/three exact battle and AI assets,production routes/native-owner readiness.')
  assert len(authored)==2
  for role,name in{'objects':'ff6_objects.jsonl','scripts':'ff6_scripts.jsonl','maps':'ff6_master/map.txt','script_master':'ff6_master/script.txt','areas':'ff6_master/area.txt','english_names':'ff6_master/system_en.txt'}.items():
   with(R.parent/'tools/mapdump'/name).open('rb')as f:assert hashlib.file_digest(f,'sha256').hexdigest()==sources[role]
@@ -29,5 +29,5 @@ def main():
  new['decisions'].extend(v for k,v in authored.items()if k not in seen)
  if '--check'in sys.argv:assert new==old
  else:p.write_text(json.dumps(new,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
- print('Mt. Kolts:two exact sightings/full mandatory Blitz/recruitment;no native geometry/gate change.')
+ print('Mt. Kolts:two exact sightings remain ordinary Storyline progression; no native geometry or gate change.')
 if __name__=='__main__':main()

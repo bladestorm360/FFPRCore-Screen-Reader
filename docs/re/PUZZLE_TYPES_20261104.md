@@ -1,5 +1,11 @@
 # Independent puzzle guidance controls
 
+## December 14 navigation and spoiler policy
+
+Puzzle Guide serves navigation puzzles only. It gives the next direction or interaction needed for traversal and can route to a generically labeled chest before access closes. Default guidance keeps item names, rewards, dialogue outcomes, hidden interactions and optional puzzle explanations private. A spoiler detail requires the relevant explicit spoiler setting. If a guide has no such setting, keep the detail out of its text. A request for navigation guidance is permission to give the immediate navigation action only. Ordinary speech still reads options and results as the game shows them.
+
+Authored guide steps and translations carry this rule. Verify new guides under the default settings, including their route announcements, entry notices and choice repeats. Archived `Other` classifications can describe excluded content or support existing Storyline routes. They do not activate a Puzzle Guide or supply answers in a native popup. The prior two-toggle design below is historical.
+
 Owner addition, November4: keep building solutions for navigation, choice and
 other map/story puzzles during the all-six audit. F8 → Navigation now offers
 **Navigation puzzle guidance** and **Non-navigation puzzle guidance**. Both

@@ -186,6 +186,11 @@ int install()
     queries::define("StatusNavigationTracker.IsNavigationActive", [] { return tracker().is_navigation_active; });
     queries::define("StatusNavigationTracker.ValidateState", [] { return tracker().validate_state(); });
     queries::define("StatusNavigationTracker.IsActive", [] { return tracker().validate_state(); });
+    queries::define_text("Status.SpriteDetails", [] {
+        auto& state = tracker();
+        if (!state.validate_state() || !ui::review::owns(state.active_controller)) return std::wstring{};
+        return displayed::character_sprite_description(displayed::field(state.active_controller, "statusController"));
+    });
     return n;
 }
 core::Install s_install{"Status.DisplayedDetails", &install, 121};

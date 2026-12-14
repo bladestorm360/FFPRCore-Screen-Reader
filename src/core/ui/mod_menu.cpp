@@ -200,8 +200,6 @@ void initialize()
     v.push_back(header(L"Navigation"));
     v.push_back(toggle(L"Navigation puzzle guidance",p::kNavigationPuzzleGuidance,p::kNavigationPuzzleGuidanceDefault,
                        L"Navigation puzzle guidance is on",L"Navigation puzzle guidance is off"));
-    v.push_back(toggle(L"Non-navigation puzzle guidance",p::kOtherPuzzleGuidance,p::kOtherPuzzleGuidanceDefault,
-                       L"Non-navigation puzzle guidance is on",L"Non-navigation puzzle guidance is off"));
     v.push_back(enumeration(L"Puzzle guide verbosity",{L"Minimal",L"Verbose"},p::kPuzzleGuideVerbosity,
                            p::kPuzzleGuideVerbosityDefault,p::kPuzzleGuideVerbosityMax,L"Puzzle guide verbosity help"));
     if (game::is(game::Id::FF5) && queries::is("FF5.KarnakEscape.Active")) {

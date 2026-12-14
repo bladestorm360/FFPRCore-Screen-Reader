@@ -21,6 +21,7 @@ namespace r = ::field::r;
 
 ref::Class kManager{"Last.Message", "MessageWindowManager"};
 ref::Field fFieldWindow{kManager, "fieldWindowController"};
+ref::Field fBattleWindow{kManager, "battleWindowController"};
 ref::Field fCurrentWindow{kManager, "currentWindowController"};
 ref::Class kWindow{"Last.Message", "MessageWindowController"};
 ref::Field fView{kWindow, "view"};
@@ -63,11 +64,12 @@ ref::Method mSprite{kRenderer, "get_sprite", 0};
 ref::Class kSprite{"UnityEngine", "Sprite"};
 ref::Method mTexture{kSprite, "get_texture", 0};
 
-std::wstring field_message_key()
+std::wstring field_message_key(bool battle_windows = false)
 {
     auto* manager = ref::instance(kManager);
     auto* window = ref::rd<void*>(manager, fCurrentWindow);
-    if (!window || window != ref::rd<void*>(manager, fFieldWindow) ||
+    if (!window || (window != ref::rd<void*>(manager, fFieldWindow) &&
+        (!battle_windows || window != ref::rd<void*>(manager, fBattleWindow))) ||
         !displayed::visible(ref::rd<void*>(ref::rd<void*>(window, fView), fMessageText))) return {};
     // The six installed SetContent implementations have one native caller.
     // MessageWindowClient.Play records the corresponding ID before setting content.
@@ -455,6 +457,7 @@ constexpr StagedCue staged_cues[] = {
     {game::Id::FF5, 164, L"sc_e_0236", L"E0236_00_164_a_03", L"Quelb meal recovery cue"},
     {game::Id::FF5, 164, L"sc_e_0236", L"E0236_00_164_a_04", L"Quelb meal dessert cue"},
     {game::Id::FF6, 378, L"sc_e_0246", L"E0246_00_378_a_01", L"Gau bends forward cue", 15, L"mo_ff6_p012", L"dying_00"},
+    {game::Id::FF6, 343, L"sc_e_0055", L"E0055_00_343_a_01", L"Kolts Vargas confronts party cue", 2, L"mo_ff6_n044_c00", {}, true},
     {game::Id::FF6, 425, L"sc_e_0546", L"E0546_00_425_a_03", L"Locke statue cue", 205, L"mo_ff6_p002", L"dying_00"},
     {game::Id::FF6, 545, L"sc_e_1023", L"E1023_00_542_a_01", L"Strago stoops cue", 16, L"mo_ff6_p008", L"dying_00"},
     {game::Id::FF6, 555, L"sc_e_1020", L"E1020_00_542_a_04", L"Celes bandana cue", 30, L"mo_ff6_p007", L"dying_00"},
@@ -484,13 +487,25 @@ std::wstring staged_cue(void* controller, const StagedCue& cue)
 std::wstring ready_battle_cue()
 {
     if (!game::is(game::Id::FF6) || !battle::battle_presentation_ready()) return {};
-    // The scripted exchanges use Msg window 0, the same visible window as
-    // field dialogue, with the ready battle's Integrator as their owner.
-    const auto message = field_message_key();
+    // Exact dialogue pages follow each scripted battle effect. Both the
+    // field-style dialogue and battle popup have visible native text.
+    const auto message = field_message_key(true);
     struct Cue { std::wstring_view message, script, text; };
     static constexpr Cue cues[] = {
         // The preceding SyncBattleEffect waits for Edgar's 2043 animation.
         {L"E0036_01_021_b_01", L"sc_b_0036", L"Figaro battle Edgar jumps cue"},
+        // Each page follows a native SyncBattleEffect in Vargas's encounter.
+        {L"E0055_02_343_b_02", L"sc_b_0055", L"Kolts battle Sabin enters cue"},
+        {L"E0055_02_343_b_03", L"sc_b_0055", L"Kolts battle party turns cue"},
+        {L"E0055_02_343_b_10", L"sc_b_0055", L"Kolts battle wind clears party cue"},
+        // Ultros's retreat and the on-raft aftermath have native effect
+        // synchronization immediately before these message pages.
+        {L"E0065_01_347_b_15", L"sc_b_0065", L"Lethe Ultros dives cue"},
+        {L"E0065_01_347_b_17", L"sc_b_0065", L"Lethe party checks river cue"},
+        {L"E0065_01_347_b_19", L"sc_b_0065", L"Lethe Terra struggles cue"},
+        {L"E0065_01_347_b_21", L"sc_b_0065", L"Lethe Edgar pulls Terra back cue"},
+        {L"E0065_01_347_b_25", L"sc_b_0065", L"Lethe Sabin dives cue"},
+        {L"E0065_01_347_b_30", L"sc_b_0065", L"Lethe river splash cue"},
         {L"E0460_01_606_b_04", L"sc_b_0460_1", L"Kefka wags finger cue"},
         {L"E0547_01_425_b_10", L"sc_b_0547", L"Relm joins Ultros scene cue"},
         {L"E0555_05_180_b_03", L"sc_b_0555_2", L"Kefka turns forward cue"},

@@ -93,3 +93,11 @@ responsiveness claim. Three exact decisions close:one guided raft and two
 ordinary save tutorials.1380 logical/1412 physical reviewed;432 remain
 (347V,85VI). The broader continuation review and final delivery stay active.
 Exact frozen reports and hashes:build_check/broader_audit_20261104/lethe_completion.json.
+
+## December 14 native choices and visual timing
+
+The raft and Banon event scripts use the string-array choice path. The common dialogue choice reader now follows both the native Yes/No controller and the multiple-option controller. Show publishes the actual initial focus, arrows read the changed visible row, and Close or disabling the native controller retires ownership. Timed Opera lyric pop-ups use the same common reader. Their native action prompts and outcomes retain their own hooks.
+
+Shift+G gives the current direction only at the two actual fork pop-ups. The first fork is the three-option popup on map 345. The second is the two-option popup on map 347. Native confirmations and save-point tutorials retain their ordinary choice speech. Field routing leads to the current raft. The four river maps contain no treasure chests or branching item awards.
+
+The movie branches enter ordinary encounters without a field enemy actor. Ultros has a staged sprite on the last river map. His approach cue requires movement and the visible field sprite before the fight. The battle retreat and raft aftermath use the visible dialogue pages following the scripted effect synchronization. The source is the exact 474 formation and its battle script, extracted outside the repository. Source and fixture verification are separate from in-game audio confirmation.

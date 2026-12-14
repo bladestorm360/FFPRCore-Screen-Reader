@@ -1149,3 +1149,7 @@ save-load checks passed. The isolated smoke check resolved and forwarded
 47 exports. Defender reported no threats for the 22 unchanged payload
 files. The scanned candidate is staged while the player continues in FFVI.
 The local evidence is under `build_check/scene-dispatch-20261214`.
+
+### December 14 Mt. Kolts, Returners and Lethe
+
+Mt. Kolts has field cues for the sightings, confrontation and aftermath, and battle cues for Sabin's entrance and the party's removal. Both Returners continuations describe the wounded messenger entering, collapsing and the characters moving in response. The Lethe field cue follows Ultros's visible approach. The river battle cues follow his scripted retreat and the rafting party's actions, with ordinary attack names coming from native battle speech. Offline source verification matched 30 field timing bindings and nine synchronized battle pages against the native instructions and 12 speech catalogs for these additions. Runtime audio confirmation is a separate check.

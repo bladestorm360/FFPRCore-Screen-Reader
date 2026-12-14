@@ -440,7 +440,7 @@ python tools\modtext_ff5_exdeath.py --check > build_check\modtext_ff5_exdeath_re
 if errorlevel 1 exit /b 1
 python tools\review_lethe.py --check > build_check\review_lethe_report.txt 2>&1
 if errorlevel 1 exit /b 1
-python tools\modtext_mt_kolts.py --check > build_check\modtext_mt_kolts_report.txt 2>&1
+python tools\review_mt_kolts.py --check > build_check\review_mt_kolts_report.txt 2>&1
 if errorlevel 1 exit /b 1
 python tools\modtext_late_opera.py --check > build_check\modtext_late_opera_report.txt 2>&1
 if errorlevel 1 exit /b 1

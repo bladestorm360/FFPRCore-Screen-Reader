@@ -5,6 +5,7 @@
 #include "party_status.h"
 #include "battle_util.h"
 #include "boss_visuals.h"
+#include "status_appearance.h"
 #include "../displayed_ui.h"
 #include "../il2cpp.h"
 #include "../modtext.h"
@@ -60,6 +61,7 @@ std::vector<std::wstring> current_lines(void* player, void* view)
     int count = 0;
     const bool ff5 = game::is(game::Id::FF5);
     bool old_checked = false;
+    size_t doom_line = kTotalLimit + 1;
     auto add = [&](void* condition) {
         if (!condition) return;
         const int type = condition_type(condition);
@@ -79,10 +81,25 @@ std::vector<std::wstring> current_lines(void* player, void* view)
         // Existing localized native names/fallbacks exclude unnamed bookkeeping
         // conditions. Identity, never localized text, coalesces stacked entries.
         auto name = condition_name(condition);
-        if (!name.empty()) lines.push_back(std::move(name));
+        if (!name.empty()) {
+            if (type == 404 || type == 609) doom_line = lines.size();
+            lines.push_back(std::move(name));
+        }
     };
     for (int i = 0; i < nc; ++i) add(unity::list_at(current, i));
-    for (int i = 0; i < nf; ++i) add(function_condition(unity::list_at(functions, i)));
+    std::wstring countdown;
+    for (int i = 0; i < nf; ++i) {
+        void* function = unity::list_at(functions, i);
+        void* condition = function_condition(function);
+        add(condition);
+        const int type = condition ? condition_type(condition) : 0;
+        if (countdown.empty() && (type == 404 || type == 609)) countdown = visible_doom_countdown(function);
+    }
+    if (!countdown.empty()) {
+        auto label = TF(L"Doom countdown {0}", {countdown});
+        if (doom_line < lines.size()) lines[doom_line] = std::move(label);
+        else lines.push_back(std::move(label));
+    }
     if (const auto percent = boss_visuals::atomos_pull_percent(player))
         lines.push_back(TF(L"BossVisual.AtomosPullPercent", {std::to_wstring(*percent)}));
     return lines;

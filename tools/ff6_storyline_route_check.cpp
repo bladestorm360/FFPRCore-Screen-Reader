@@ -380,14 +380,34 @@ void scenario_choice()
     const Arrival choice{584,{1,16,9}};
     constexpr std::array actors{62,58,61};
     constexpr std::array completions{64,69,135};
-    for (size_t index = 0; index < actors.size(); ++index) {
-        const auto stage = ff6_stage(receipts, choice.map);
-        const bool offered = stage.objective && stage.objective->contacts[0] == actors[index] &&
-            replay(receipts, choice, *stage.objective).has_value();
-        exdeath_routes::check(offered, "the scenario room offers the next unfinished choice and reachable native actor");
-        if (!offered) return;
-        receipts[completions[index]] = 1;
+    constexpr std::array ids{BranchId::LockeScenario, BranchId::BanonScenario, BranchId::SabinScenario};
+    for (unsigned completed = 0; completed < 8; ++completed) {
+        for (size_t index = 0; index < completions.size(); ++index)
+            receipts[completions[index]] = (completed >> index) & 1;
+        const auto branches = ff6_branches(receipts, choice.map, {});
+        exdeath_routes::check(branches.size() == actors.size(), "scenario selection retains each independent branch record");
+        if (branches.size() != actors.size()) return;
+        for (size_t index = 0; index < actors.size(); ++index) {
+            const auto& branch = branches[index];
+            const bool done = (completed >> index) & 1;
+            exdeath_routes::check(branch.id == ids[index] && branch.public_name && !branch.name_key.empty(),
+                                  "a scenario is named independently of spoiler mode");
+            if (done) {
+                exdeath_routes::check(branch.stage.complete && !branch.stage.objective, "the native receipt retires only its own scenario");
+            } else {
+                const auto& goal = branch.stage.objective;
+                exdeath_routes::check(goal && goal->contacts[0] == actors[index] && replay(receipts, choice, *goal),
+                                      "each remaining branch reaches its real contact in every completion order");
+            }
+        }
     }
+    receipts[64].reset();
+    const auto unknown = ff6_branches(receipts, choice.map, {});
+    exdeath_routes::check(!unknown.empty() && !unknown.front().stage.objective && !unknown.front().stage.complete,
+                          "unknown completion does not offer a potentially hidden actor");
+    receipts[136] = 1;
+    exdeath_routes::check(ff6_branches(receipts, choice.map, {}).empty(), "later reuse of the room does not present the scenarios");
+
 }
 
 void scenario_approaches()

@@ -15,6 +15,8 @@ struct Policy {
         return kind==Kind::Navigation?navigation:kind==Kind::Other?other:navigation&&other;
     }
 };
+// The player-facing guide only publishes classified navigation mechanics.
+inline Policy navigation_only(bool enabled) { return {enabled, false}; }
 inline Kind decode(std::wstring_view value) {
     return value==L"navigation"?Kind::Navigation:value==L"other"?Kind::Other:Kind::Unknown;
 }

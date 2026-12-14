@@ -2252,8 +2252,17 @@ int verify_ff6()
     flags[0] = 1;
     int count = select(3, 50);
     check(count >= 30, "FFVI opening and Returners' Hideout include intervening milestones");
-    const auto locke = ff6_stage(flags, 584).objective;
-    check(locke && receipt(*locke) == 51, "scenario selection recommends Locke first");
+    const auto scenarios = ff6_branches(flags, 584, {});
+    check(scenarios.size() == 3 && std::all_of(scenarios.begin(), scenarios.end(), [](const auto& branch) {
+        return branch.stage.objective && branch.public_name;
+    }), "scenario selection exposes each unfinished scenario as a named destination");
+    BranchSelection scenario_selection;
+    const auto first = scenario_selection.resolve(scenarios);
+    const auto second = scenario_selection.resolve(scenarios, 1);
+    const auto third = scenario_selection.resolve(scenarios, 1);
+    check(first.branch && first.branch->id == BranchId::LockeScenario && second.branch &&
+          second.branch->id == BranchId::BanonScenario && third.branch && third.branch->id == BranchId::SabinScenario,
+          "Storyline cycles all three native scenario contacts");
     flags[103] = 1;
     const auto sabin = ff6_stage(flags, 350).objective;
     check(sabin && receipt(*sabin) == 72, "a player-picked Sabin scenario overrides the recommended order");
@@ -2271,8 +2280,10 @@ int verify_ff6()
     const auto light_ready = ff6_stage(flags, 320);
     check(light_ready.objective && light_ready.local_guide, "the native light path uses existing local guidance");
     count += select(320, 69);
-    const auto pending = ff6_stage(flags, 584).objective;
-    check(pending && receipt(*pending) == 51, "scenario selection only recommends unfinished scenarios");
+    const auto pending = ff6_branches(flags, 584, {});
+    const auto selected = scenario_selection.resolve(pending);
+    check(pending.size() == 3 && selected.total == 1 && selected.branch && selected.branch->id == BranchId::LockeScenario,
+          "returning from two scenarios leaves only the remaining native contact");
     flags[51] = 1;
     count += select(38, 64);
     flags[136] = 1;

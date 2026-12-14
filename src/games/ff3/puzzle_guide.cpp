@@ -13,6 +13,7 @@
 #include "../../core/field/baked_nav.h"
 #include "../../core/field/field_api.h"
 #include "../../core/field/map_state.h"
+#include "../../core/field/puzzle_policy.h"
 #include "../../core/field/scene_events.h"
 #include "../../core/fieldnav/autowalk.h"
 #include "../../core/fieldnav/route_readout.h"
@@ -23,7 +24,7 @@ namespace {
 namespace readout = ffpr::fieldnav::route_readout;
 namespace autowalk = ffpr::fieldnav::autowalk;
 readout::Guide guide_readout;
-struct Entry {std::wstring id,text,arg;int step=0;bool manual=false;field::baked_nav::MapGoal goal;};
+struct Entry {std::wstring id,text,arg;int step=0;bool manual=false,navigation=false;field::baked_nav::MapGoal goal;};
 struct Definition {Family family=Family::None;int count=0;std::vector<Entry> actions;};
 std::vector<Definition> definitions;
 bool loaded=false,pending=false,follow_walk=false;
@@ -54,7 +55,8 @@ bool load() {
     if(loaded)return !definitions.empty();
     if(!data::game_data_ready())return false;
     loaded=true;
-    const auto* rows=data::game_json("puzzles").get(L"form_guides");
+    const auto& catalog=data::game_json("puzzles");
+    const auto* rows=catalog.get(L"form_guides");
     if(!rows||rows->type!=json::Value::Type::Array||rows->arr.size()!=6)return false;
     for(const auto& row:rows->arr) {
         const auto* id=row.get(L"id");const auto* actions=row.get(L"actions");
@@ -68,6 +70,7 @@ bool load() {
             Entry entry;
             if(const auto* v=action.get(L"id"))entry.id=v->s;
             if(const auto* v=action.get(L"text"))entry.text=v->s;
+            entry.navigation=field::puzzle_policy::kind(catalog,id->s,entry.text)==field::puzzle_policy::Kind::Navigation;
             if(const auto* v=action.get(L"arg"))entry.arg=v->s;
             if(const auto* v=action.get(L"step"))entry.step=static_cast<int>(v->n);
             if(const auto* v=action.get(L"manual_only"))entry.manual=v->b;
@@ -125,6 +128,11 @@ void refresh(bool explicit_request, bool repeat_route = false) {
     const Definition* definition=nullptr;const Entry* entry=nullptr;
     for(const auto& row:definitions)if(row.family==current){definition=&row;for(const auto& candidate:row.actions)if(candidate.id==action_id(decision.action)){entry=&candidate;break;}break;}
     if(!definition||!entry){stop(false);ffpr::say(T(L"Navigation data is loading"),explicit_request);return;}
+    if(!entry->navigation){
+        owned_step=owned_count=0;owned_line.clear();
+        if(explicit_request)ffpr::say(T(L"No puzzle guide for this map"),true);
+        return;
+    }
     const auto argument=entry->arg.rfind(L"modtext:",0)==0?T(entry->arg.substr(8)):entry->arg;
     auto instruction=entry->arg.empty()?T(entry->text):TF(entry->text,{argument});
     if((decision.action==Action::CastMini&&snapshot.mini==2)||(decision.action==Action::CastFrog&&snapshot.frog==2))

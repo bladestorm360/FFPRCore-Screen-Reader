@@ -461,18 +461,17 @@ int main(){
         Snapshot s;s.locale=L"en";s.map=466;s.flags.scenario.fill(0);s.flags.treasure.fill(0);s.flags.area.fill(0);s.flags.local.fill(0);s.flags.global.fill(0);
         for(int bit:{341,342,346,347,348,349})s.flags.scenario[bit]=1;
         s.guidance={true,false};auto p=plan(s);
-        expect(p.targets.empty()&&p.note==L"Non-navigation puzzle guidance is off"&&!p.finished,"a disabled epitaph answer cannot fall through to the next unsolved stage");
+        expect(p.targets.size()==1&&p.targets[0].instruction.find(L"4, 1, 2, 1")!=std::wstring::npos&&p.puzzle_types==1,
+               "the epitaph combination unlocks a passage and stays in navigation");
         s.guidance={false,true};p=plan(s);
-        expect(p.targets.size()==1&&p.targets[0].instruction.find(L"4, 1, 2, 1")!=std::wstring::npos&&p.puzzle_types==2,"epitaph solution remains available independently of navigation hints");
-        s.flags.scenario[350]=1;p=plan(s);
-        expect(p.targets.empty()&&p.note==L"Navigation puzzle guidance is off","after a real answer receipt, the disabled traversal stage stays withheld");
-        s.guidance={true,false};p=plan(s);
-        expect(!p.targets.empty()&&p.puzzle_types==1,"a player who solves the answer manually can resume enabled traversal");
-        s.map=113;s.flags.scenario.fill(0);for(int bit:{157,158,159,165})s.flags.scenario[bit]=1;
-        p=plan(s);expect(!p.targets.empty()&&p.puzzle_types==1,"Opera letter and catwalk guidance survives disabling lyric solutions");
-        s.guidance={false,true};p=plan(s);expect(p.targets.empty()&&p.note==L"Navigation puzzle guidance is off","Opera cannot skip disabled navigation to a later story stage");
+        expect(p.targets.empty(),"the old Other type cannot publish the tomb traversal");
+        s.flags.scenario[350]=1;s.guidance={true,false};p=plan(s);
+        expect(!p.targets.empty()&&p.puzzle_types==1,"the native answer receipt advances to traversal");
+        s.map=115;s.flags.scenario.fill(0);for(int bit:{157,158,159,165,166,167})s.flags.scenario[bit]=1;
+        p=plan(s);expect(!p.targets.empty()&&p.puzzle_types==1,"Opera catwalk guidance survives removing lyric solutions");
+        s.guidance={false,false};p=plan(s);expect(p.targets.empty(),"Opera cannot skip disabled navigation to a later story stage");
         s.map=386;s.guidance={true,false};s.flags.scenario.fill(0);p=plan(s);
-        expect(p.targets.empty()&&p.note==L"Non-navigation puzzle guidance is off","clock solution is classified independently from its route directions");
+        expect(!p.targets.empty()&&p.puzzle_types==1,"clock solution unlocks traversal to its treasure");
         s.guidance={false,false};s.cancelled=[] {return false;};p=plan(s);
         expect(p.targets.empty()&&p.note==L"Puzzle guidance is off","disabled types produce no worker target or timing plan");
     });type_worker.join();

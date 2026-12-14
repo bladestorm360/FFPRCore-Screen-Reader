@@ -80,7 +80,7 @@ uint64_t g_context = 0;
 uint64_t g_entry_context = 0;
 bool g_follow_walk = false;
 std::optional<baked_route::Cell> g_switch_staging;
-puzzle_policy::Policy policy(){return {ui::prefs::navigation_puzzle_guidance(),ui::prefs::other_puzzle_guidance()};}
+puzzle_policy::Policy policy(){return puzzle_policy::navigation_only(ui::prefs::navigation_puzzle_guidance());}
 bool enabled(const Puzzle& p,const Step& step) {
     return policy().allows(puzzle_policy::kind(data::game_json("puzzles"),p.id,step.text));
 }
@@ -333,7 +333,9 @@ void announce_step(bool interrupt, bool requested = false)
 void start_or_repeat()
 {
     if(!policy().any()){ffpr::say(T(L"Puzzle guidance is off"),true);return;}
-    if(can_repeat_during_event()){
+    const bool native_choice = game::is(game::Id::FF6) && queries::is("MessageChoice.IsOpen") &&
+        queries::is("GameModule.PuzzleGuideReadyDuringEvent");
+    if(!native_choice && can_repeat_during_event()){
         // Native choices keep input. Their ready receipt advances the guide
         // using the Autowalk preference from this explicit request.
         g_follow_walk=ui::prefs::autowalk_enabled();
@@ -364,9 +366,7 @@ void start_or_repeat()
             for (int m : p.maps) here = here || m == map_id;
             for (const Step& s : p.steps) here = here || s.map_id == map_id;
             if (!here) continue;
-            if(!puzzle_policy::any_enabled(data::game_json("puzzles"),p.id,policy())) {
-                ffpr::say(T(puzzle_policy::disabled_key(puzzle_policy::kind(data::game_json("puzzles"),p.id))),true);return;
-            }
+            if(!puzzle_policy::any_enabled(data::game_json("puzzles"),p.id,policy())) continue;
             if(p.done_scenario>=0&&map_state::scenario_flag(p.done_scenario)==1){ffpr::say(T(L"Puzzle guide finished"),true);return;}
             if(p.requires_scenario>=0) {
                 const auto allowed=map_state::scenario_flag(p.requires_scenario);
@@ -541,7 +541,6 @@ void on_map_changed()
 int install()
 {
     actions::define("Settings.Changed.NavigationPuzzleGuidance",[]{policy_changed();});
-    actions::define("Settings.Changed.OtherPuzzleGuidance",[]{policy_changed();});
     actions::define("PuzzleGuide.Next", [] { hooks::guarded("PuzzleGuide.Next", [] { start_or_repeat(); }); });
     actions::define("PuzzleGuide.Stop", [] { hooks::guarded("PuzzleGuide.Stop", [] { stop(); }); });
     actions::define("PuzzleGuide.YieldToAutowalk", [] { stop(false); });

@@ -610,6 +610,25 @@ int main()
     require(cue() == L"Figaro battle Edgar jumps cue", "Locke's first page follows the completed jump");
     id.value = L"E0036_01_021_b_02";
     require(cue().empty(), "Edgar's jump does not repeat on the next battle caption");
+    battle_script.value = L"sc_b_0055";
+    for (const auto [page, line] : {std::pair{L"E0055_02_343_b_02", L"Kolts battle Sabin enters cue"},
+                                   std::pair{L"E0055_02_343_b_03", L"Kolts battle party turns cue"},
+                                   std::pair{L"E0055_02_343_b_10", L"Kolts battle wind clears party cue"}}) {
+        id.value = page;
+        require(cue() == line, "Vargas's exact rendered battle page describes the preceding completed effect");
+    }
+    battle_script.value = L"sc_b_0065";
+    for (const auto [page, line] : {std::pair{L"E0065_01_347_b_15", L"Lethe Ultros dives cue"},
+                                   std::pair{L"E0065_01_347_b_17", L"Lethe party checks river cue"},
+                                   std::pair{L"E0065_01_347_b_19", L"Lethe Terra struggles cue"},
+                                   std::pair{L"E0065_01_347_b_21", L"Lethe Edgar pulls Terra back cue"},
+                                   std::pair{L"E0065_01_347_b_25", L"Lethe Sabin dives cue"},
+                                   std::pair{L"E0065_01_347_b_30", L"Lethe river splash cue"}}) {
+        id.value = page;
+        require(cue() == line, "river battle page describes its exact synchronized action");
+    }
+    id.value = L"E0065_01_347_b_16";
+    require(cue().empty(), "Ultros's second splash line does not repeat the dive");
     battle_script.value = L"sc_b_0460_1";
     id.value = L"E0460_01_606_b_05";
     require(cue().empty(), "the next page stays native");

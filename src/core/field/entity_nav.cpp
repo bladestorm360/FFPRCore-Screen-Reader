@@ -100,6 +100,7 @@ struct StorylineView {
     int total = 0;
     std::wstring_view notice{};
     int branch_number = 0;
+    bool public_branch_name = false;
 };
 
 struct StorylineRoute {
@@ -183,7 +184,9 @@ StorylineView storyline_view(int direction = 0, bool inspect = false)
         const auto escort = map == 67 && receipts[101] == 1 && receipts[42] == 0 ?
             map_state::local_value(map, 1) : std::nullopt;
         stage = storyline::ff6_stage(receipts, map, meat, escort);
-        if (receipts[297] == 1 && receipts[306] == 1) {
+        if (map == 584) {
+            branches = storyline::ff6_branches(receipts, map, {});
+        } else if (receipts[297] == 1 && receipts[306] == 1) {
             const bool falcon = receipts[353] == 1 && receipts[591] == 0;
             const bool need_party = falcon && (receipts[370] == 0 ||
                 (receipts[391] == 1 && receipts[392] == 0) || (receipts[393] == 1 && receipts[398] == 0));
@@ -198,7 +201,7 @@ StorylineView storyline_view(int direction = 0, bool inspect = false)
         auto selection = g_storyline_branch;
         if (slot && slot != g_storyline_save_slot) {
             int preferred = key.empty() ? 0 : settings::get_int(key.c_str(), 0);
-            if (preferred < 0 || preferred > static_cast<int>(storyline::BranchId::RescueCid)) preferred = 0;
+            if (preferred < 0 || preferred > static_cast<int>(storyline::BranchId::SabinScenario)) preferred = 0;
             selection.id = static_cast<storyline::BranchId>(preferred);
         }
         const auto previous = selection.id;
@@ -214,7 +217,7 @@ StorylineView storyline_view(int direction = 0, bool inspect = false)
         }
         if (choice.branch)
             return {choice.branch->stage, choice.branch->id, choice.branch->name_key,
-                    choice.ordinal, choice.total, choice.notice, choice.branch_number};
+                    choice.ordinal, choice.total, choice.notice, choice.branch_number, choice.branch->public_name};
         return {stage, storyline::BranchId::Campaign, {}, 0, 0, choice.notice};
     }
     if (!inspect && slot && slot != g_storyline_save_slot) {
@@ -235,7 +238,7 @@ std::wstring storyline_label(const StorylineView& view)
 {
     const bool spoilers = ui::prefs::storyline_spoilers_enabled();
     std::wstring label;
-    if (spoilers && !view.branch_name_key.empty()) {
+    if ((spoilers || view.public_branch_name) && !view.branch_name_key.empty()) {
         if (view.branch_name_key.starts_with(L"MSG_")) {
             label = get_message(std::wstring{view.branch_name_key});
             if (label == view.branch_name_key) label.clear();
@@ -319,7 +322,7 @@ void route_to_storyline(bool walking, double requested_at, bool automatic)
         g_storyline_route = StorylineRoute{view.branch, *objective, walking, stage.local_guide, 0, current_map_id()};
     if (stage.local_guide && actions::defined("GameModule.PuzzleGuide")) {
         readout::cancel();
-        actions::run("GameModule.PuzzleGuide");
+        if (!actions::run("GameModule.StorylineRoute")) actions::run("GameModule.PuzzleGuide");
         return;
     }
     const int map = current_map_id();

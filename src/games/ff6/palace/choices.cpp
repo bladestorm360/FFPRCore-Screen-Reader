@@ -86,31 +86,24 @@ void map_ready(){clear();const int map=field::current_map_id();g_watch=map==176|
 }
 bool choice_available() {
     return g_available&&g_watch&&!g_battle&&g_question.valid&&frame::on_main_thread()&&
-        identify(g_question)!=Kind::None&&queries::is("MessageChoice.IsOpen");
+        identify(g_question)==Kind::FinishTour&&queries::is("MessageChoice.IsOpen");
 }
-bool choice_enabled(){return identify(g_question)==Kind::FinishTour?ui::prefs::navigation_puzzle_guidance():ui::prefs::other_puzzle_guidance();}
+bool choice_enabled(){return ui::prefs::navigation_puzzle_guidance();}
 std::wstring choice_instruction() {
     if(!choice_available())return {};
-    if(!choice_enabled())return T(identify(g_question)==Kind::FinishTour?L"Navigation puzzle guidance is off":L"Non-navigation puzzle guidance is off");
-    State state;const auto kind=identify(g_question);
+    if(!choice_enabled())return T(L"Navigation puzzle guidance is off");
+    State state;
     // These small observations happen only on an explicit puzzle request.
     // No full flags/party/actor capture, native pointer retention or polling.
-    if(kind==Kind::Ask||kind==Kind::More)
-        for(int i=1;i<=3;++i)state.local[static_cast<size_t>(i)]=field::map_state::local_value(177,i);
-    else if(kind==Kind::Recall)state.local[4]=field::map_state::local_value(177,4);
-    else if(kind==Kind::Resume) {
-        if(const auto bit=field::map_state::scenario_flag(256))state.break_done=*bit==1;
-    } else if(kind==Kind::FinishTour) {
-        bool missing=false,unfinished=false;
-        for(int flag=230;flag<=253;++flag) {
-            const auto bit=field::map_state::scenario_flag(flag);
-            if(!bit)missing=true;
-            else if(*bit==0){unfinished=true;break;}
-            else if(*bit!=1)missing=true;
-        }
-        if(unfinished)state.tour_done=false;
-        else if(!missing)state.tour_done=true;
+    bool missing=false,unfinished=false;
+    for(int flag=230;flag<=253;++flag) {
+        const auto bit=field::map_state::scenario_flag(flag);
+        if(!bit)missing=true;
+        else if(*bit==0){unfinished=true;break;}
+        else if(*bit!=1)missing=true;
     }
+    if(unfinished)state.tour_done=false;
+    else if(!missing)state.tour_done=true;
     const int selected=answer(g_question,state).option;
     if(selected==1)return T(L"Choose the first option.");
     if(selected==2)return T(L"Choose the second option.");

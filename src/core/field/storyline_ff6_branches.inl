@@ -109,6 +109,22 @@ Stage ff6_relm_reunion(const Ff6Receipts& scenario, int map, const map_state::Ff
 std::vector<Branch> ff6_branches(const Ff6Receipts& scenario, int map,
                                  const map_state::Ff6ReunionState& state)
 {
+    if (map == 584 && scenario[0] == 1 && scenario[50] == 1 && scenario[136] == 0 && scenario[297] == 0) {
+        // The three actors are visible choices in this room. Keep their names
+        // readable in either spoiler setting and retire each on its own receipt.
+        std::vector<Branch> choices;
+        choices.reserve(3);
+        const auto add_choice = [&](BranchId id, const Objective& objective, int receipt) {
+            Stage stage;
+            if (scenario[receipt] == 0) stage.objective = objective;
+            stage.complete = scenario[receipt] == 1;
+            choices.push_back({id, objective.label, stage, true});
+        };
+        add_choice(BranchId::LockeScenario, kLockeChoice.target, 64);
+        add_choice(BranchId::BanonScenario, kBanonChoice.target, 69);
+        add_choice(BranchId::SabinScenario, kSabinChoice.target, 135);
+        return choices;
+    }
     if (scenario[297] != 1 || scenario[306] != 1) return {};
     const auto campaign = ff6_stage(scenario, map);
     std::vector<Branch> branches{{BranchId::Campaign, {}, campaign}};

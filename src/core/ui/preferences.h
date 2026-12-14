@@ -57,8 +57,7 @@ inline constexpr int kRouteLegsDefault = 3, kRouteLegsMin = 1, kRouteLegsMax = 1
 inline constexpr const char* kBeaconWithDirections = "BeaconWithDirections";
 inline constexpr const char* kPuzzleGuideVerbosity = "PuzzleGuideVerbosity";
 inline constexpr const char* kNavigationPuzzleGuidance = "NavigationPuzzleGuidance";
-inline constexpr const char* kOtherPuzzleGuidance = "OtherPuzzleGuidance";
-inline constexpr bool kNavigationPuzzleGuidanceDefault = true, kOtherPuzzleGuidanceDefault = true;
+inline constexpr bool kNavigationPuzzleGuidanceDefault = true;
 inline constexpr int kPuzzleGuideMinimal = 0, kPuzzleGuideVerbose = 1;
 inline constexpr int kPuzzleGuideVerbosityDefault = kPuzzleGuideMinimal;
 inline constexpr int kPuzzleGuideVerbosityMax = kPuzzleGuideVerbose;
@@ -185,7 +184,6 @@ inline bool beacon_with_directions_enabled() { return settings::get_bool(kBeacon
 inline int puzzle_guide_verbosity() { return std::clamp(settings::get_int(kPuzzleGuideVerbosity, kPuzzleGuideVerbosityDefault), kPuzzleGuideMinimal, kPuzzleGuideVerbosityMax); }
 inline bool puzzle_guide_verbose() { return puzzle_guide_verbosity() == kPuzzleGuideVerbose; }
 inline bool navigation_puzzle_guidance() { return settings::get_bool(kNavigationPuzzleGuidance,kNavigationPuzzleGuidanceDefault); }
-inline bool other_puzzle_guidance() { return settings::get_bool(kOtherPuzzleGuidance,kOtherPuzzleGuidanceDefault); }
 inline bool auto_detail_enabled() { return settings::get_bool(kAutoDetail, kAutoDetailDefault); }
 inline bool visual_descriptions_enabled() { return settings::get_bool(kVisualDescriptions, kVisualDescriptionsDefault); }
 inline bool result_notifications_once_enabled() { return settings::get_bool(kResultNotificationsOnce, kResultNotificationsOnceDefault); }

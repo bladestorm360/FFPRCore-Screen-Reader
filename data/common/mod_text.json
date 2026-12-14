@@ -26525,5 +26525,19 @@
     "ru": "Особые места",
     "th": "สถานที่พิเศษ",
     "pt": "Locais especiais"
+  },
+  "Doom countdown {0}": {
+    "en": "Doom countdown {0}",
+    "ja": "死の宣告、残り{0}",
+    "fr": "Glas, compte à rebours : {0}",
+    "it": "Sentenza, conto alla rovescia: {0}",
+    "de": "Todesurteil, Countdown {0}",
+    "es": "Condena, cuenta atrás: {0}",
+    "ko": "죽음의 선고, 남은 수치 {0}",
+    "zht": "死亡宣告，倒數{0}",
+    "zhc": "死亡宣告，倒数{0}",
+    "ru": "Приговор, отсчёт: {0}",
+    "th": "คำสาปมรณะ นับถอยหลัง {0}",
+    "pt": "Condenação, contagem regressiva: {0}"
   }
 }

@@ -5276,7 +5276,7 @@
       ]
     },
     "gogo_sunken_tower": {
-      "kind": "other",
+      "kind": "navigation",
       "maps": [
         485,
         486,
@@ -5386,7 +5386,7 @@
       ]
     },
     "catapult_clues": {
-      "kind": "other",
+      "kind": "navigation",
       "maps": [
         293
       ]
@@ -5401,7 +5401,7 @@
       ]
     },
     "surgate_books": {
-      "kind": "other",
+      "kind": "navigation",
       "maps": [
         159,
         160
