@@ -4,7 +4,7 @@
 
 **Puzzle Guide spoiler policy.** Guide only navigation puzzles. With spoilers off, provide the immediate direction or interaction and generic treasure destinations. Keep dialogue outcomes, hidden mechanics, puzzle rewards and treasure contents out of the guide. A deliberate opt-in is required before revealing any such detail. Ordinary visible choice speech remains available. [Authoring policy](docs/re/PUZZLE_TYPES_20261104.md#december-14-navigation-and-spoiler-policy).
 
-**FFVI scenario selection.** Storyline lists each available native scenario by its visible name, including with spoilers off. [Scenario selection and route evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-14-ffvi-scenario-selection).
+**FFVI scenario selection.** Storyline lists each available native scenario by its visible name, including with spoilers off. The verified build was installed in FFVI and FFV. [Scenario selection and route evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-14-ffvi-scenario-selection).
 
 **December 14 Item menu handoff.** Command speech follows native ownership
 during list transitions. Each list entry speaks the first focused row once.

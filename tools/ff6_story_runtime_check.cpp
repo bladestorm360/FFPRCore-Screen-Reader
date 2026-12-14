@@ -208,7 +208,7 @@ namespace ffpr::ff6::story {
 bool supported_map(int map){if(map>=334&&map<=343)return true;if(map>=290&&map<=295)return true;if(map==311||(map>=488&&map<=492))return true;return map==274||map==278||map==383||map==472||map==474||map==475||map==201||map==433||map==434||map==496||map==300||map==304||map==597||(map>=190&&map<=193)||map==143||map==162||map==88||map==2||map==218||map==249||map==41||map==48||map==50||map==52||map==60||map==626||map==584||map==540||map==407||map==408||map==498||map==499||map==318||map==320||map==117||map==504||map==507||map==372||map==577||map==466||map==486||map==445||map==386||map==387||map==431||map==631||map==345||map==346;}
 Plan plan(const Snapshot& input){
  Plan out;out.map=input.map;out.supported=true;out.finish_on_exit=fixture::finish_exit;out.finish_on_scenario=fixture::finish_scenario;out.finish_through=fixture::exit_through;out.introduction=L"Do not repeat this introduction";
- out.puzzle_types=input.map==162||input.map==88||input.map==466||input.map==386||input.map==540?2u:1u;
+ out.puzzle_types=input.map==162||input.map==88?2u:1u;
  if(input.map==88){field::baked_nav::GuideTarget target;target.goal.map_id=88;target.goal.entity_id=10;target.instruction=L"Choose the first option.";out.targets.push_back(target);return out;}
  if(input.map==345||input.map==346){
     field::baked_nav::GuideTarget target;
@@ -612,7 +612,7 @@ int main(){
     events::fire(events::Kind::BattleEntering);events::fire(events::Kind::BattleEnd);
     for(int mid:{311,305,310,305,310}){events::fire(events::Kind::MapChanging);fixture::map=mid;events::fire(events::Kind::MapChanged);expect(fixture::step&&!fixture::step()&&g_active,"early Hidon scene maps cannot complete without461");}
     fixture::flags.scenario[461]=1;fixture::ready=false;events::fire(events::Kind::MapChanged);expect(fixture::step&&fixture::step()&&g_active,"final Hidon receipt still waits for field readiness");fixture::ready=true;expect(!fixture::step()&&!g_active,"final ready461 completes the whole native scene chain");fixture::finish_scenario=-1;
-    for(auto [mid,control]:{std::pair{60,1},std::pair{50,11},std::pair{50,6},std::pair{52,1},std::pair{41,12},std::pair{48,19},std::pair{218,5},std::pair{88,10},std::pair{143,61}}){
+    for(auto [mid,control]:{std::pair{60,1},std::pair{50,11},std::pair{50,6},std::pair{52,1},std::pair{41,12},std::pair{48,19},std::pair{218,5},std::pair{143,61}}){
         stop(false);fixture::map=mid;fixture::floating_control=control;fixture::ready=true;next(true);fixture::flush();
         auto delivered=std::move(fixture::route);field::PathInfo selected;selected.success=true;selected.guidance_index=0;selected.guidance=mid==60||mid==41||mid==218?L"Choose the second option.":L"Choose the first option.";if(delivered)delivered(selected);
         fixture::choice=true;fixture::ready=false;const auto reads=fixture::state_reads,calls=fixture::requests,lines=static_cast<int>(fixture::speech.size());next(true);next(true);
@@ -634,8 +634,12 @@ int main(){
     fixture::ready=true;expect(!fixture::step()&&!g_active,"native ready336 finishes the complete Gerad journey after249-world2-249");fixture::finish_scenario=-1;
     stop(false);fixture::map=143;fixture::floating_control=28;fixture::finish_exit=396;next(true);fixture::flush();fixture::ready=false;events::fire(events::Kind::MapChanging);fixture::map=396;events::fire(events::Kind::MapChanged);
     expect(fixture::step&&fixture::step()&&g_active,"Vector final factory arrival waits for native field readiness");fixture::ready=true;expect(!fixture::step()&&!g_active,"ready actual396 completes Vector entry");fixture::finish_exit=0;
-    stop(false);fixture::map=162;fixture::floating_control=18;fixture::finish_scenario=217;fixture::flags.scenario[217]=0;next(true);fixture::flush();fixture::ready=false;fixture::flags.scenario[217]=1;events::fire(events::Kind::MapChanged);
-    expect(fixture::step&&fixture::step()&&g_active,"camp217 cannot announce completion during its native scene");fixture::ready=true;expect(!fixture::step()&&!g_active,"camp completes only at ready native217");fixture::finish_scenario=-1;
+    stop(false);fixture::map=88;const int letters_routes=fixture::requests;
+    next(true);fixture::flush();
+    expect(fixture::requests==letters_routes&&!epitaph_repeat_available(),"the ordinary letter quest cannot publish any Puzzle Guide route or repeat");
+    stop(false);fixture::map=162;fixture::floating_control=18;fixture::finish_scenario=217;fixture::flags.scenario[217]=0;
+    actions::run("GameModule.StorylineRoute");fixture::flush();fixture::ready=false;fixture::flags.scenario[217]=1;events::fire(events::Kind::MapChanged);
+    expect(fixture::step&&fixture::step()&&g_active,"camp217 cannot announce completion during its native scene");fixture::ready=true;expect(!fixture::step()&&!g_active,"camp completes only at ready native217");fixture::finish_scenario=-1;g_storyline_route=false;
     for(bool death:{false,true}){
         stop(false);fixture::map=death?191:597;fixture::finish_scenario=306;fixture::flags.scenario[306]=0;next(true);fixture::flush();
         const std::vector<int> stages=death?std::vector<int>{2,193,192,190,191,597,192,2}:std::vector<int>{192,2};

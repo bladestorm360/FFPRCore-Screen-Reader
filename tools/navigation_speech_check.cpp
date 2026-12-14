@@ -521,7 +521,7 @@ int main() {
     expect(fixture::walk_requests==1 && fixture::puzzle_requests==2,"an opened chest keeps its normal directions path");
     fixture::game_id = game::Id::FF6;
     fixture::map_id = 67;
-    fixture::completed_story_flags = {0,14,15,16,17,18,19,20,21,22,23,25,26,40,41,101};
+    fixture::completed_story_flags = {0,14,15,16,17,18,19,20,21,22,23,24,26,40,41,101};
     fixture::escort_local = 0;
     const auto closed_escort = field::storyline_view().stage.objective;
     expect(closed_escort && closed_escort->map == 67 && closed_escort->contacts[0] == 27 && fixture::escort_local_reads == 1,

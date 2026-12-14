@@ -2257,10 +2257,10 @@ int verify_ff6()
         return branch.stage.objective && branch.public_name;
     }), "scenario selection exposes each unfinished scenario as a named destination");
     BranchSelection scenario_selection;
-    const auto first = scenario_selection.resolve(scenarios);
+    const auto first_scenario = scenario_selection.resolve(scenarios);
     const auto second = scenario_selection.resolve(scenarios, 1);
     const auto third = scenario_selection.resolve(scenarios, 1);
-    check(first.branch && first.branch->id == BranchId::LockeScenario && second.branch &&
+    check(first_scenario.branch && first_scenario.branch->id == BranchId::LockeScenario && second.branch &&
           second.branch->id == BranchId::BanonScenario && third.branch && third.branch->id == BranchId::SabinScenario,
           "Storyline cycles all three native scenario contacts");
     flags[103] = 1;
