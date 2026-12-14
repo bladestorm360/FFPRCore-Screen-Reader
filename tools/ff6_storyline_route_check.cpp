@@ -3,6 +3,8 @@
 #include "ff5_exdeath_route_check.cpp"
 #undef main
 #include "../src/core/field/storyline.h"
+#include "ff6_navigation_arrivals.h"
+#include <chrono>
 #include <set>
 #include <tuple>
 
@@ -1050,6 +1052,39 @@ void scripted_world_exit_states()
         }
     }
 
+    for (const auto& [map,world,receipt,first,last,original,moved] : std::array{
+            std::tuple{21,1,142,344,545,2,38}, std::tuple{247,2,337,52,253,8,28}}) {
+        const auto* floor = baked::submap_by_map_id(map);
+        for (int relocation : {0,1}) {
+            Ff6Receipts flags;
+            flags.fill(0);
+            flags[0] = flags[14] = 1;
+            if (world == 2) flags[297] = flags[336] = 1;
+            flags[receipt] = relocation;
+            const Arrival origin{map,{1,28,42}};
+            const auto state = scene_state(flags,origin);
+            map_state::Resolver resolver(state,fixture::records);
+            const int point = relocation ? moved : original;
+            const auto& actors = baked::grids(*floor).objects;
+            int exits = 0;
+            for (const auto& actor : actors) {
+                if (baked::world_exit(actor) && actor.a == world && actor.b == point &&
+                    actor.entity_id() >= first && actor.entity_id() <= last && resolver.active(*floor,actor)) ++exits;
+            }
+            check(exits == last - first + 1,"the castle border exposes one native destination for this relocation state");
+            const auto* arrival = baked_nav::point_in(*baked::submap_by_map_id(world),point,resolver);
+            if (!arrival) { check(false,"Figaro's border has its native landing"); continue; }
+            baked_nav::MapGoal goal;
+            goal.map_id = world;
+            goal.cell = {1,arrival->tx,arrival->ty};
+            const auto leg = exdeath_routes::route(map,origin.cell,state,goal,TargetKind::Spot);
+            const auto& transfer = leg.pending.incoming_transition;
+            check(leg.path.success && transfer && transfer->destination == world && transfer->arrival == goal.cell &&
+                  transfer->entity_id >= first && transfer->entity_id <= last,
+                  "Figaro reaches its correct World of Balance or World of Ruin landing before and after relocation");
+        }
+    }
+
     const auto* forest = baked::submap_by_map_id(353);
     for (const std::optional<int> completed : {std::optional<int>{},std::optional{0},std::optional{1}}) {
         Ff6Receipts flags;
@@ -1394,10 +1429,13 @@ void ruin_branches()
 }
 }
 
+#include "ff6_navigation_approaches.inl"
+
 int main(int argc, char** argv)
 {
     print_navigation_states = argc == 2 && std::string_view(argv[1]) == "--navigation-states";
-    if (argc != 1 && !print_navigation_states) return 2;
+    const bool audit = argc == 4 && std::string_view(argv[1]) == "--navigation-approaches";
+    if (argc != 1 && !print_navigation_states && !audit) return 2;
     std::setvbuf(stdout, nullptr, _IONBF, 0);
     const auto read = [](const char* path) {
         std::ifstream input(path, std::ios::binary);
@@ -1407,6 +1445,12 @@ int main(int argc, char** argv)
     if (!baked::load(maps.data(), maps.size()) || !json::parse(read("data/ff6/mapstate.json"), fixture::records)) return 2;
     fixture::game_id = game::Id::FF6;
     baked_nav::g_loaded = baked_nav::g_prepared = true;
+    if (audit) {
+        int status = 2;
+        std::thread worker([&] { status = audit_approaches(argv[2],argv[3]); });
+        worker.join();
+        return status;
+    }
     std::thread worker([] {
         narshe_opening();
         after_moogle_defense();

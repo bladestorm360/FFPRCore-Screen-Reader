@@ -49,6 +49,7 @@ struct RouteObservations {
     std::optional<bool> hovercraft_carried;
     std::span<const std::pair<int,Cell>> npc_positions;
     std::span<const int> absent_npcs;
+    std::function<bool()> cancelled;
 };
 
 Planned route(int map, Cell start, const map_state::Flags& state,
@@ -65,6 +66,7 @@ Planned route(int map, Cell start, const map_state::Flags& state,
     snapshot.vehicle = {true, vehicle, baked::transport(vehicle)->type, {}};
     snapshot.auto_groups.assign(observations.auto_groups.begin(), observations.auto_groups.end());
     if (observations.pending) snapshot.pending = *observations.pending;
+    snapshot.cancelled = observations.cancelled;
     snapshot.hovercraft_carried = observations.hovercraft_carried;
     snapshot.vehicle_shortcuts = goal.storyline;
     snapshot.locale = L"en";

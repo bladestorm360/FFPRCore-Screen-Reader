@@ -61,11 +61,44 @@ by the initializer. The production route reaches an active return trigger
 from the mountain-trail entrance. The earlier battle still has its own
 continuation and the later jump uses World of Balance PointIn 37.
 
+Reports now retain each transfer's destination, arrival point and movement
+flags. The 389-state replay adds both verified Lethe rest arrivals and applies
+the mounted approach rule to the Falcon pads. It found 2,198 route witnesses,
+including 160 of the 591 rows without a static geometric approach. Both
+Lethe save points and all 30 Falcon pads have an approach in the tested states.
+
 Five independently rerun cohorts cover the Observation Post's party gates,
 Ebot's Rock room variants, the Phantom Train's 16 witnessed stages,
 Kefka's Tower's three parties, and the Sealed Gate's 37 source-backed
 journeys. These tests establish the documented movement stages. Additional
 approaches for individual staged actors remain in the route inventory.
+The Imperial Camp mask check also verifies the moved dog. Owzer's 33-case
+replay includes the four hanging-chest contacts and their native passages.
+The four off-map chest-check actors belong to those same encounters.
+
+The production-planner replay uses the same map data and frozen state and
+geometry reports. Its `--navigation-approaches <geometry> <states>` mode
+verified 147 exact approaches from the geometric gap list. The lower-level
+state search verified another 13 approaches. Of 997 attempted plans, 476
+hit the 125 ms offline limit. Those individual attempts remain unproved.
+The replay retained the exact approach or transfer receipt before counting
+a result. It recorded zero worker-native calls. An earlier pass spent
+several minutes on one search. The bounded rerun completed in 76 seconds,
+with unchanged report inputs and a drained process tree.
+
+The dedicated Figaro replay now checks all four desert arrival points before
+and after relocation, bringing the campaign check to 381 assertions across
+508 production legs. Each branch owns 202 authored border arcs. For each
+branch, 190 have static approaches. Each remaining arc is next to a reachable
+tile of the same scripted border. Both native Zozo floor390 entrances reach
+the same 93 Ground tiles and zero Bottom tiles. Its seven isolated Bottom
+NPCs require their own layer.
+
+The current reconciliation covers 405 of the 591 static gaps through
+verified approaches or documented native dispositions. The remaining 186
+rows include staged actor positions, specialized passage and reset variants,
+and physical approaches that need further proof. Preserve the unresolved
+rows in `build_check/ff6-pathfinder-20261214/gap-dispositions.csv`.
 
 The records in `build_check/ff6-pathfinder-20261214` keep the geometry and
 state outcomes separately. Rebuild `ff6_navigation_audit_check` and

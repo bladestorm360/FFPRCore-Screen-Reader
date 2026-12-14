@@ -1,7 +1,7 @@
 // check-sources: field/baked_map.cpp field/baked_router.cpp field/map_state_program.cpp json.cpp text.cpp
 // Separate static tile witnesses from routes that use native progression and
 // arrival receipts. A geometric route alone cannot establish an active actor.
-#include "field/map_state.h"
+#include "ff6_navigation_arrivals.h"
 #include <algorithm>
 #include <array>
 #include <cstdio>
@@ -9,7 +9,6 @@
 #include <iterator>
 #include <map>
 #include <optional>
-#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -21,6 +20,8 @@ namespace state = field::map_state;
 using Type = bake::ObjType;
 using route::Cell;
 using route::GoalKind;
+using ff6_navigation_check::Arrival;
+using ff6_navigation_check::read_arrivals;
 
 std::optional<GoalKind> goal_kind(const bake::Object& object)
 {
@@ -48,60 +49,23 @@ std::optional<GoalKind> goal_kind(const bake::Object& object)
 
 struct Counts { int targets = 0, routed = 0, no_entry = 0, no_approach = 0; };
 
-struct Arrival {
-    const bake::Submap* floor;
-    state::Flags flags;
-    Cell start;
-    int vehicle;
-};
-
-bool read_arrivals(const char* path, std::vector<Arrival>& arrivals)
-{
-    std::ifstream file(path, std::ios::binary);
-    std::set<std::string> seen;
-    constexpr std::string_view prefix = "nav-state ";
-    for (std::string line; std::getline(file,line); ) {
-        if (!line.starts_with(prefix) || !seen.insert(line).second) continue;
-        json::Value record;
-        if (!json::parse(std::string_view(line).substr(prefix.size()),record)) return false;
-        const auto* map = record.get(L"map");
-        const auto* area = record.get(L"area_id");
-        const auto* vehicle = record.get(L"vehicle");
-        const auto* start = record.get(L"start");
-        if (!map || !area || !vehicle || !start || start->arr.size() != 3) return false;
-        const auto* floor = bake::submap_by_map_id(int(map->n));
-        if (!floor) return false;
-        Arrival arrival{floor,{}, {int(start->arr[0].n),int(start->arr[1].n),int(start->arr[2].n)}, int(vehicle->n)};
-        arrival.flags.current_map_id = int(map->n);
-        arrival.flags.current_area_id = int(area->n);
-        const auto read_bank = [&](const wchar_t* key, auto& values) {
-            const auto* bank = record.get(key);
-            if (!bank || bank->arr.size() != values.size()) return false;
-            for (size_t i = 0; i < values.size(); ++i) {
-                if (bank->arr[i].type == json::Value::Type::Number) values[i] = int(bank->arr[i].n);
-                else if (bank->arr[i].type != json::Value::Type::Null) return false;
-            }
-            return true;
-        };
-        std::array<std::optional<int>,4> party{};
-        if (!read_bank(L"scenario",arrival.flags.scenario) || !read_bank(L"global",arrival.flags.global) ||
-            !read_bank(L"treasure",arrival.flags.treasure) || !read_bank(L"area",arrival.flags.area) || !read_bank(L"local",arrival.flags.local) ||
-            !read_bank(L"party",party)) return false;
-        arrival.flags.party_gau = party[0];
-        arrival.flags.party_terra = party[1];
-        arrival.flags.party_relm = party[2];
-        arrival.flags.active_party_members = party[3];
-        arrivals.push_back(std::move(arrival));
-    }
-    return !arrivals.empty();
-}
-
 struct StateEvidence {
     int map = 0;
     bool active = false;
     bool approached = false;
     bool routed = false;
 };
+
+void record_reach(const char* kind, int map, Cell start, const route::Reach& reach)
+{
+    const auto cells = [&](int layer) {
+        const auto& distances = reach.dist[layer];
+        return static_cast<int>(std::count_if(distances.begin(),distances.end(),[](uint16_t distance) {
+            return distance != 0xffff;
+        }));
+    };
+    std::printf("%s,%d,%d,%d,%d,%d,%d,%d\n",kind,map,start.layer,start.x,start.y,cells(0),cells(1),cells(2));
+}
 
 void audit_arrival(const Arrival& arrival, const json::Value& mapstate,
                    std::map<const bake::Object*,StateEvidence>& results)
@@ -121,6 +85,7 @@ void audit_arrival(const Arrival& arrival, const json::Value& mapstate,
     }
     state::add_obstacles(resolver,floor,base);
     const auto reach = route::flood(base);
+    record_reach("state-entry",floor.first_map_id,base.start,reach);
     for (const auto& original : grid.objects) {
         auto kind = goal_kind(original);
         if (!kind) continue;
@@ -141,13 +106,24 @@ void audit_arrival(const Arrival& arrival, const json::Value& mapstate,
         const auto goals = route::goals_for(request,at,*kind,*kind == GoalKind::Interact ? &target : nullptr);
         if (goals.cells.empty()) continue;
         request.goals = goals.cells;
-        const bool contact = *kind == GoalKind::Transition || route::step_event(target) ||
-            target.type == Type::TransportationEventAction;
+        const bool vehicle_pad = floor.world && target.type == Type::TransportationEventAction;
+        const bool contact = *kind == GoalKind::Transition || route::step_event(target);
         request.allow_trap_goal = contact;
         // Flood excludes terminal and event tiles. Check their legal final
         // edge with the same goal-aware policy used by an actual route.
-        const bool approachable = contact ? route::transition_distance(request,reach) >= 0 :
-            std::any_of(goals.cells.begin(),goals.cells.end(),[&](const auto& cell){return reach.distance(cell) >= 0;});
+        bool approachable;
+        if (vehicle_pad) {
+            // A mounted pad ends its flight leg before native landing. The
+            // ordinary ground exit test would reject the mountain under it.
+            request.goals_open = false;
+            request.terminal_goal = true;
+            approachable = reach.distance(at) >= 0;
+        } else if (contact || *kind == GoalKind::Spot) {
+            approachable = route::transition_distance(request,reach,
+                contact ? GoalKind::Transition : GoalKind::Infer) >= 0;
+        } else {
+            approachable = std::any_of(goals.cells.begin(),goals.cells.end(),[&](const auto& cell){return reach.distance(cell) >= 0;});
+        }
         if (!approachable) continue;
         evidence.approached = true;
         const auto path = route::find(request);
@@ -158,9 +134,10 @@ void audit_arrival(const Arrival& arrival, const json::Value& mapstate,
                 return !route::edge_allowed(request,grid,from,to);
             }) != path.cells.end()) continue;
         evidence.routed = true;
-        std::printf("state-route,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n",
+        std::printf("state-route,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n",
             evidence.map,int(original.type),original.entity_id(),
-            floor.world ? 1 : original.layer,original.tx,original.ty,arrival.start.x,arrival.start.y,vehicle_id,path.steps());
+            floor.world ? 1 : original.layer,original.tx,original.ty,arrival.start.x,arrival.start.y,vehicle_id,path.steps(),
+            original.a,original.b,original.d);
     }
 }
 
@@ -184,6 +161,7 @@ int audit_floor(const bake::Submap& floor, std::array<Counts, kObjectTypes>& cou
     for (const auto& entry : entries) {
         request.start = entry;
         reaches.push_back(route::flood(request));
+        if (record_routes) record_reach("geometry-entry",floor.first_map_id,entry,reaches.back());
     }
 
     int invalid = 0;
@@ -220,8 +198,8 @@ int audit_floor(const bake::Submap& floor, std::array<Counts, kObjectTypes>& cou
         if (best < 0) {
             if (entries.empty()) ++count.no_entry;
             else ++count.no_approach;
-            std::printf("gap,%d,%d,%d,%d,%d,%d,%zu,%d,%d\n", floor.first_map_id,
-                int(object.type), object.entity_id(), target.layer, target.x, target.y, entries.size(), object.a, object.b);
+            std::printf("gap,%d,%d,%d,%d,%d,%d,%zu,%d,%d,%d\n", floor.first_map_id,
+                int(object.type), object.entity_id(), target.layer, target.x, target.y, entries.size(), object.a, object.b, object.d);
             continue;
         }
         request.start = entries[best_entry];
@@ -241,9 +219,9 @@ int audit_floor(const bake::Submap& floor, std::array<Counts, kObjectTypes>& cou
             ++count.routed;
             if (record_routes) {
                 const auto& end = path.cells.back();
-                std::printf("routed,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n",floor.first_map_id,
+                std::printf("routed,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n",floor.first_map_id,
                     int(object.type),object.entity_id(),target.layer,target.x,target.y,request.start.layer,
-                    request.start.x,request.start.y,end.layer,end.x,end.y,path.steps());
+                    request.start.x,request.start.y,end.layer,end.x,end.y,path.steps(),object.a,object.b,object.d);
             }
         }
     }
@@ -274,10 +252,11 @@ int main(int argc, char** argv)
             if (evidence.approached) ++mismatched;
             else if (evidence.active) ++blocked;
             else ++inactive;
-            std::printf("state-%s,%d,%d,%d,%d,%d,%d\n",
+            std::printf("state-%s,%d,%d,%d,%d,%d,%d,%d,%d,%d\n",
                 evidence.approached ? "mismatch" : evidence.active ? "blocked" : "inactive",
                 evidence.map,int(object->type),object->entity_id(),
-                bake::submap_by_map_id(evidence.map)->world ? 1 : object->layer,object->tx,object->ty);
+                bake::submap_by_map_id(evidence.map)->world ? 1 : object->layer,object->tx,object->ty,
+                object->a,object->b,object->d);
         }
         std::printf("FFVI receipts: %zu states, %d routes, %d active without approach, %d inactive in sampled state, %d approach mismatches\n",
                     arrivals.size(),routed,blocked,inactive,mismatched);
