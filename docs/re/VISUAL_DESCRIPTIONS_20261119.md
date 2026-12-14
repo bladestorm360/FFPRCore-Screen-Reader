@@ -2018,3 +2018,27 @@ from the decoded sprites with nearest-neighbor enlargement.
 | 122 | Dark Fighter | A broad teal and bronze armored figure with a wide, horned headpiece and a pale face. Thick shoulder plates and angular gauntlets frame a crouched stance with bronze legs and muted green boots. |
 | 123 | Warmech | A red and dark-gray mechanical walker on two long bent legs. Two large rounded housings jut from its compact body, and a gold-framed circular part with a green center protrudes at the rear. Segmented tubing and pale highlights edge the armor. |
 | 124 | Marilith | A many-armed figure with a long coiled purple snake body. A huge spray of pointed gold hair surrounds the pale face and red-pink torso. Curved silver blades radiate around her outstretched arms, and the coiled tail rises behind them. |
+
+## Locke's South Figaro costume encounters
+
+Native scripts `sc_b_0067` and `sc_b_0071` stage unnamed abilities
+5000–5009 for the costume animations. Their original effect assets
+2000–2009 provide the movement and pose tracks. The shared battle action
+speech reads each such action as it initializes in a ready FFVI battle
+with visual descriptions enabled. The separate description speaks before
+or after its adjacent native dialogue as the respective producers run.
+The outcome-only cues on the later costume comments have been removed.
+
+| Ability IDs | Confirmed visual action |
+| --- | --- |
+| 5000, 5002, 5006 | Locke leaps toward the opponent. |
+| 5001, 5003, 5007 | He raises his hands and turns through victory poses. |
+| 5004, 5008 | He reappears beside the opponent and turns through the poses. |
+| 5005, 5009 | He jumps back and settles into his stance. |
+
+The real replay log showed a bare actor name in each of the three
+animation actions. A cue attached to the ensuing dialogue could only
+describe that single page. The action fixture covers all ten exact
+identities, the three successive movements and surrounding native
+dialogue. The copied reaction tracks and their extraction record remain
+in the local workspace's `tools/ff6-south-figaro-review-20261214` archive.

@@ -316,6 +316,36 @@ def tower_destination(obj,script_name,scripts):
         return final
     return None
 
+def fleet_stairs(obj, script_name, scripts):
+    # These native steps only change decks. Their arrival bodies restore the
+    # ordinary script, fade in and save. The separate hatch can start a scene.
+    links = {
+        ('Map_30320', 57): (24, 'マップ遷移用', 'sc_e_0108_2', 349, 1, 'Map_30321_2', 'sc_e_0108_5'),
+        ('Map_30321_2', 11): (3, '船内3', 'sc_e_0108_3', 350, 1, 'Map_30321_3', 'sc_e_0108_9'),
+        ('Map_30321_2', 9): (1, '甲板', 'sc_e_0108_4', 347, 3, 'Map_30320', 'sc_e_0108_1'),
+        ('Map_30321_3', 24): (10, '船室2', 'sc_e_0108_6', 352, 1, 'Map_30321_5', 'sc_e_0108_13'),
+        ('Map_30321_3', 27): (6, '船内1', 'sc_e_0108_7', 349, 2, 'Map_30321_2', 'sc_e_0108_5'),
+        ('Map_30321_3', 28): (8, '船室1', 'sc_e_0108_8', 351, 1, 'Map_30321_4', 'sc_e_0108_11'),
+        ('Map_30321_4', 5): (2, '船内3', 'sc_e_0108_10', 350, 2, 'Map_30321_3', 'sc_e_0108_9'),
+        ('Map_30321_5', 19): (2, '船内3', 'sc_e_0108_12', 350, 3, 'Map_30321_3', 'sc_e_0108_9'),
+    }
+    room = obj['submap']
+    row = links.get((room, obj['id']))
+    if row is None:
+        return None
+    actor, raw, label, target, point, target_room, after = row
+    prop = obj['props']
+    assert (obj['type_name'], obj['group'], prop['entity_id'], prop['action_id'], obj['name'], script_name) == (
+        'Event', 'entity_default', actor, 2, raw, label)
+    body = scripts[room, label]['mnemonics']
+    assert [i['mnemonic'] for i in body] == ['Nop', 'ChangeMap', 'Exit']
+    parameters = body[1]['operands']
+    assert parameters['iValues'][:2] == [target, point] and parameters['sValues'][0] == after
+    continuation = scripts[target_room, after]['mnemonics']
+    assert [i['mnemonic'] for i in continuation] == ['Nop', 'ChangeScript', 'FadeIn', 'AutoSave', 'Exit']
+    return target, point, after
+
+
 def destination(game,obj,script_name,scripts,parents):
     """Return one proven native destination/point/continuation, or no promotion.
 
@@ -324,6 +354,8 @@ def destination(game,obj,script_name,scripts,parents):
     actor identity is required even when a developer name happens to match.
     """
     n=int(game.removeprefix('ff'))
+    if n == 5 and (stairs := fleet_stairs(obj, script_name, scripts)):
+        return stairs
     if n == 5 and (meteorite := meteorite_destination(obj, script_name, scripts)):
         return meteorite
     if n == 5 and (pub := karnak_pub_destination(obj, script_name, scripts)):

@@ -34,7 +34,7 @@ bool follow(map_state::Flags& f,Cell& at,int expected,int& hops){
   std::printf("South guide map%d at%d,%d,%d walk%d expected%d chose%d targetmap%d success%d next%d npc%d unknown%d note%s reason%s\n",s.map_id,at.layer,at.x,at.y,baked::walkable(baked::grids(*room),at.layer,at.x,at.y,true),expected,p.goal.entity_id,p.goal.map_id,p.path.success,p.path.next_map_id,p.path.npc_approach,advice.unknown,text::to_utf8(advice.note).c_str(),text::to_utf8(p.path.reason).c_str());
   if(!advice.supported||advice.unknown||advice.finished||!p.path.success||p.path.required_trap)return false;
   if (p.goal.prefer_cardinal) {
-   for (const auto* compass : {L"Northeast",L"Northwest",L"Southeast",L"Southwest"})
+   for (const auto* compass : {L"Northeast",L"Northwest",L"Southeast",L"Southwest",L"together"})
     if (p.path.full_description.find(compass) != std::wstring::npos) return false;
   }
   if(!p.path.next_map_id){if(p.path.npc_approach||p.goal.entity_id!=expected)return false;for(const auto& phase:p.path.walk_phases)if(!phase.cells.empty())at=phase.cells.back();return true;}
@@ -98,7 +98,10 @@ bool weapon_shop_route(int door_x, bool passage_open)
             // in Locke's scenario. Ordinary directions can approach the
             // obstruction, but must stop before triggering an interaction.
             return snapshot.map_id == 38 && !hop && route.path.next_map_id == 0 &&
-                snapshot.pending.completed_transitions.size() >= 2 && !route.path.reason.empty();
+                snapshot.pending.completed_transitions.size() >= 2 && !route.path.reason.empty() &&
+                !route.path.walk_phases.empty() &&
+                !route.path.walk_phases.back().arrival_interaction &&
+                route.path.walk_phases.back().action_after == L"Blocked by an NPC";
         }
         if (!route.path.success) return false;
         if (!hop) return route.path.next_map_id == 0 && flags.current_map_id == 38 && !route.path.npc_approach &&
@@ -176,6 +179,43 @@ int main(int argc,char**argv){using namespace south_figaro;int failures=0,cases=
  {auto retry=initial();retry.scenario[52]=1;retry.current_map_id=38;retry.local[1]=retry.local[2]=1;auto pos=Cell{2,10,19};expect(follow(retry,pos,8,hops),"both defeated green soldiers lead through a real floor reset, never a missing NPC");retry.local[1]=1;expect(follow(retry,pos,103,hops),"green soldier is reachable again after actual town reload");}
  {auto retry=initial();retry.scenario[53]=retry.scenario[54]=retry.scenario[55]=1;retry.current_map_id=43;auto pos=Cell{2,6,12};expect(follow(retry,pos,12,hops),"saved cider without a stolen outfit reaches the alternative merchant");auto p=model(retry,pos);expect(p.targets.size()==1&&p.targets[0].instruction.starts_with(L"Talk to "),"soldier recovery gives the contact without a battle solution");retry.scenario[52]=1;retry.scenario[53]=0;retry.local[1]=1;expect(follow(retry,pos,8,hops),"recovered merchant costume reaches the return boy");retry.local[1]=1;expect(follow(retry,pos,1,hops),"recovered cider state reaches the old man without repeating cider battle");}
  {auto retry=initial();retry.scenario[54]=retry.scenario[55]=retry.scenario[56]=1;retry.current_map_id=38;auto pos=entrance(38,13);expect(follow(retry,pos,1,hops),"actual wrong-password return with no outfit physically reaches password retry");}
+ {
+  auto returned = initial();
+  returned.scenario[52] = returned.scenario[54] = returned.scenario[55] = 1;
+  returned.current_map_id = 43;
+  Cell from{2,6,12};
+  const auto first = model(returned,from);
+  expect(first.targets.size() == 1 && first.targets.front().goal.map_id == 60 &&
+         first.targets.front().goal.cell == entrance(60,3), "after cider, Storyline selects the boy's house first");
+  expect(follow(returned,from,8,hops) && returned.current_map_id == 60,
+         "the actual pub position reaches the boy without contacting the Magitek soldier");
+  returned.local[1] = 1;
+  const auto passage = model(returned,from);
+  expect(passage.targets.size() == 1 && passage.targets.front().goal.map_id == 61 &&
+         passage.targets.front().goal.cell == entrance(61,2), "after talking to the boy, the inside doorway is selected");
+  expect(follow(returned,from,1,hops) && returned.current_map_id == 61,
+         "the inside passage reaches the old man after the boy moves");
+ }
+ for (Cell from : {Cell{2,11,10},Cell{2,10,11}}) {
+  auto returned = initial();
+  returned.scenario[52] = returned.scenario[54] = returned.scenario[55] = 1;
+  returned.current_map_id = 60;
+  context(returned);
+  const auto* room = baked::submap_by_map_id(60);
+  RouteSnapshot request(observed_state(returned));
+  request.map_id = 60; request.submap = room; request.layer = 2;
+  request.position = world_of_cell(*room,from); request.locale = L"en"; request.vehicle = {true,1,1,{}};
+  request.candidates = model(returned,from).targets;
+  observed_obstacles(request);
+  Planned route;
+  std::thread worker([&]{ route = plan_snapshot(request); });
+  worker.join();
+  const auto spoken = from.x == 11 ? L"2 South, face West" : L"1 South, face West";
+  std::printf("Boy from %d,%d: %s\n", from.x, from.y, text::to_utf8(route.path.full_description).c_str());
+  expect(route.path.success && route.goal.entity_id == 8 && !route.path.walk_phases.empty() &&
+         route.path.walk_phases.back().cells.back() == Cell{2,9,12} && route.path.full_description == spoken,
+         "the boy's stairs use Down inputs and give the final West facing");
+ }
  {auto saved=initial();for(int i=54;i<=63;++i)saved.scenario[size_t(i)]=1;saved.current_map_id=626;auto pos=entrance(626,2);expect(follow(saved,pos,3,hops),"saved final cave warning bypasses suppressed earlier noises");auto p=model(saved,pos);expect(p.finish_on_scenario==64,"only actual boss interaction arms final64");saved.scenario[63].reset();expect(model(saved,pos).unknown,"unknown cave warning cannot select a completed phase");}
  {auto unknown=initial();unknown.current_map_id=60;unknown.scenario[52]=1;unknown.local[1].reset();expect(model(unknown,entrance(60,1)).unknown,"unknown current boy pose never certifies an open passage");auto inactive=initial();inactive.current_map_id=1;inactive.scenario[50]=0;auto p=model(inactive,entrance(1,5));expect(!p.supported&&p.note==L"No puzzle guide for this map","ordinary world requests retain an explicit inactive response");}
  for (int door : {29,35}) {

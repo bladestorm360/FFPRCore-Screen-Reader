@@ -755,8 +755,74 @@ void audit_ghido_submarine_browse()
     }
 }
 
+void audit_fleet_doors()
+{
+    using baked_route::Cell;
+    using Type = baked::ObjType;
+    Ff5Receipts receipts;
+    receipts.fill(0);
+    std::fill_n(receipts.begin(),108,1);
+    const std::tuple<int,int,int,int> stairs[]{
+        {347,24,349,1},{349,3,350,1},{349,1,347,3},{350,10,352,1},
+        {350,6,349,2},{350,8,351,1},{351,2,350,2},{352,2,350,3}
+    };
+    for (const auto& [map,actor,destination,point] : stairs) {
+        const auto* source = baked::submap_by_map_id(map);
+        const auto& grid = baked::grids(*source);
+        const auto exit = std::find_if(grid.objects.begin(),grid.objects.end(),[&](const auto& object){
+            return baked::world_exit(object) && object.entity_id() == actor && object.a == destination && object.b == point;
+        });
+        map_state::Resolver state(exdeath_routes::flags(map,0,0),fixture::records);
+        const auto* landing = baked_nav::point_in(*baked::submap_by_map_id(destination),point,state);
+        check(exit != grid.objects.end() && landing,"fleet deck direction keeps the native exit and its arrival");
+        if (exit == grid.objects.end() || !landing) continue;
+        baked_nav::MapGoal goal;
+        goal.map_id = destination;
+        goal.cell = {landing->layer,landing->tx,landing->ty};
+        const auto approach = std::array{Cell{exit->layer,exit->tx-1,exit->ty},Cell{exit->layer,exit->tx+1,exit->ty},
+            Cell{exit->layer,exit->tx,exit->ty-1},Cell{exit->layer,exit->tx,exit->ty+1}};
+        const bool reached = std::any_of(approach.begin(),approach.end(),[&](const Cell& start){
+            if (!baked::walkable(grid,start.layer,start.x,start.y,true)) return false;
+            const Journey from{107,{map,start}};
+            const auto result = follow_leg(from,from.start,receipts,{{goal,TargetKind::Spot,{}}});
+            const auto& hop = result.pending.incoming_transition;
+            return result.path.success && hop && hop->entity_id == actor && hop->arrival == goal.cell &&
+                result.path.full_description.find(L"take the exit to") != std::wstring::npos;
+        });
+        check(reached,"the fleet route speaks the walk-through exit and lands on the matching deck");
+    }
+
+    const auto* below_deck = baked::submap_by_map_id(352);
+    const auto& grid = baked::grids(*below_deck);
+    for (const bool second : {false,true}) {
+        auto after = receipts;
+        after[109] = 1;
+        after[110] = second;
+        const int actor = second ? 18 : 10;
+        const auto hatch = std::find_if(grid.objects.begin(),grid.objects.end(),[&](const auto& object){
+            return object.type == Type::Warp && object.entity_id() == actor && (object.d & 255) != 1 &&
+                baked::object_identifier(object) == L"蓋（下）";
+        });
+        check(hatch != grid.objects.end(),"the native hatch has its own state-specific manual arc");
+        if (hatch == grid.objects.end()) continue;
+        map_state::Resolver state(exdeath_routes::flags(352,0,0),fixture::records);
+        const auto* landing = baked_nav::point_in(*baked::submap_by_map_id(hatch->a),hatch->b,state);
+        if (!landing) { check(false,"the manual hatch has a native arrival"); continue; }
+        baked_nav::MapGoal goal;
+        goal.map_id = hatch->a;
+        goal.cell = {landing->layer,landing->tx,landing->ty};
+        const Journey from{second ? 110 : 109,{352,{1,7,11}}};
+        const auto result = follow_leg(from,from.start,after,{{goal,TargetKind::Spot,{}}});
+        const auto& hop = result.pending.incoming_transition;
+        check(result.path.success && hop && hop->entity_id == actor && !result.path.walk_phases.empty() &&
+              result.path.walk_phases.back().manual_after && result.path.full_description.find(L"Interact: Hatch") != std::wstring::npos,
+              "the native hatch state describes the required manual interaction");
+    }
+}
+
 void audit_following_bal(int receipt)
 {
+    if (receipt == 0 || receipt == 107) audit_fleet_doors();
     if (receipt == 0 || receipt == 118) audit_ghido_submarine_browse();
     if (receipt == 0) audit_surgate_contacts();
     if (receipt == 0 || receipt == 117) audit_galuf_submarine_return();

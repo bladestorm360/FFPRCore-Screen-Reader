@@ -211,7 +211,7 @@ bool Resolver::sunk_walse_tower_entrance(int source_map, int entity, int destina
 
 bool Resolver::active(const baked::Submap& sm, const baked::Object& object, bool obstacle)
 {
-    if (baked::game_number() == 6 && baked::world_exit(object)) {
+    if (baked::game_number() == 6 && ff6_scripted_exits::has_branch(sm.first_map_id) && baked::world_exit(object)) {
         const auto* branch = ff6_scripted_exits::branch(sm.first_map_id, object.entity_id(), baked::str(object.name));
         if (branch && object.a != branch->destination(scenario_value(branch->receipt))) return false;
     }

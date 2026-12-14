@@ -226,12 +226,14 @@ void d_InitActionState(void* self, const void* mi)
         void* unit = ref::rd<void*>(act, fAttackUnitData);
         action_actor_started(unit);
         std::wstring actor = unit_name(unit);
-        const auto description=action_name(act);
+        const auto action=action_speech(act);
+        const auto& description=action.text;
         if(game::is(game::Id::FF3))action_effects::observe_action(act,actor,description);
         stat_feedback::observe_action(unit,actor,ref::rd<void*>(act,fStatTargets));
         const bool artillery=action_effects::invincible_artillery_action();
         if(artillery)actor.clear(); // anonymous support has no character name
-        if(!action_effects::redundant_boost_use(act))action_started(actor, description);
+        if(action.scripted_motion)message_line::scripted_motion_started(actor, description);
+        else if(!action_effects::redundant_boost_use(act))action_started(actor, description);
         g_artillery_cue_prepared=artillery&&!description.empty();
     });
     timing::mark("Battle action initialized");

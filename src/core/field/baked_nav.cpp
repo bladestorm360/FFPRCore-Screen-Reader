@@ -1408,7 +1408,17 @@ std::optional<Phase> npc_approach(baked_route::Request request,const Blockers& l
     const auto& named_actor=live.actors[approach->actor];
     auto label=npc_display_label_snapshot(translate_entity_name_snapshot(named_actor.raw_name,planning_map_id(),named_actor.interaction.entity_id())).base;
     if(label.empty())label=T(L"NPC");
-    approach->phase.action_after=TF(approach->phase.wait_for_npc?L"Wait for {0} to move.":L"Interact: {0}",{label});
+    const bool heavy_armor = game::is(game::Id::FF6) && planning_map_id() == 38 &&
+        (named_actor.raw_name == L"sc_e_0068:NPC13魔導アーマー帝国兵" ||
+         named_actor.raw_name == L"sc_e_0070:NPC11魔導アーマー帝国兵" ||
+         named_actor.raw_name == L"sc_e_0146:NPC12魔導アーマー帝国兵");
+    if (heavy_armor && !approach->phase.wait_for_npc) {
+        // These incidental blockers start Heavy Armor encounters. The route
+        // stops at the obstruction and hands control back to the player.
+        approach->phase.action_after = T(L"Blocked by an NPC");
+        approach->phase.arrival_interaction.reset();
+        approach->phase.arrival_direction = -1;
+    } else approach->phase.action_after=TF(approach->phase.wait_for_npc?L"Wait for {0} to move.":L"Interact: {0}",{label});
     const auto& actor=live.actors[approach->actor];
     LOGF("[BakedNav] NPC %s: id %d at (%d,%d) L%d; %zu legal prefix cells",
         approach->phase.wait_for_npc?"wait":"approach",actor.interaction.entity_id(),
@@ -2276,6 +2286,9 @@ static std::wstring describe_phases(const std::vector<Phase>& phases, bool full,
 {
     const int width = map ? baked::wrap_width(*map) : 0;
     const int height = map ? baked::wrap_height(*map) : 0;
+    const bool cardinal_guide = g_route_snapshot && g_route_snapshot->goal.prefer_cardinal;
+    constexpr int stairs = -3;
+    constexpr Cell boy_stairs[] = {{2,11,10}, {2,10,11}, {2,9,12}};
     std::vector<std::wstring> parts;
     std::vector<std::vector<baked_route::Leg>> movement;
     std::vector<bool> shore_steps;
@@ -2291,6 +2304,28 @@ static std::wstring describe_phases(const std::vector<Phase>& phases, bool full,
             (p.vehicle_before==route_progress::VehicleAction::WalkOn || p.vehicle_before==route_progress::VehicleAction::WalkOff);
         if (shore_step) {
             if (--legs.front().count==0) legs.erase(legs.begin());
+        }
+        if (cardinal_guide) {
+            std::vector<baked_route::Leg> controls;
+            size_t edge = shore_step ? 1 : 0;
+            for (const auto& leg : legs) {
+                for (int i = 0; i < leg.count; ++i, ++edge) {
+                    int input = leg.dir;
+                    if (input >= 4) {
+                        input = stairs;
+                        // Down traverses these two diagonal tile edges in the
+                        // boy's house. Keep the cells for native route following.
+                        if (map && map->first_map_id == 60) {
+                            for (size_t j = 0; j + 1 < std::size(boy_stairs); ++j) {
+                                if (p.cells[edge] == boy_stairs[j] && p.cells[edge+1] == boy_stairs[j+1]) input = 2;
+                            }
+                        }
+                    }
+                    if (!controls.empty() && controls.back().dir == input) ++controls.back().count;
+                    else controls.push_back({input, 1});
+                }
+            }
+            legs = std::move(controls);
         }
         if (readout) shore_steps.push_back(shore_step);
         if(!p.precision.empty())legs.clear();
@@ -2328,15 +2363,10 @@ static std::wstring describe_phases(const std::vector<Phase>& phases, bool full,
                 whole = false;
                 break;
             }
-            if (leg.dir >= 4 && g_route_snapshot && g_route_snapshot->goal.prefer_cardinal) {
-                // Some native stair edges move diagonally with no intermediate
-                // cardinal tile. Speak the actual key combination in this guide.
-                const int vertical = leg.dir == 4 || leg.dir == 7 ? 0 : 2;
-                const int horizontal = leg.dir == 4 || leg.dir == 5 ? 1 : 3;
-                parts.push_back(TF(L"{0} steps, {1} and {2} together", {
-                    text::num(leg.count), T(direction_key(vertical)), T(direction_key(horizontal))}));
-            } else parts.push_back(leg.dir==current_directions::ride?T(L"Ride the current"):text::num(leg.count) + L" " + T(direction_key(leg.dir)));
-            if (leg.dir == current_directions::ride) observable = false;
+            if (leg.dir == stairs) parts.push_back(T(L"Take the stairs"));
+            else if (leg.dir == current_directions::ride) parts.push_back(T(L"Ride the current"));
+            else parts.push_back(text::num(leg.count) + L" " + T(direction_key(leg.dir)));
+            if (leg.dir == current_directions::ride || leg.dir == stairs) observable = false;
             edges += leg.count;
             ++spoken;
         }
@@ -2353,7 +2383,7 @@ static std::wstring describe_phases(const std::vector<Phase>& phases, bool full,
             observable = false; // native action still has to complete
         }
         if (!p.arrival_facing.empty() && (route_progress::at_interaction(phases, pi) ||
-            (p.announce_arrival_facing && pi + 1 == phases.size()))) parts.push_back(p.arrival_facing);
+            ((p.announce_arrival_facing || cardinal_guide) && pi + 1 == phases.size()))) parts.push_back(p.arrival_facing);
     }
     if (readout && !observable) readout->readout_cells.clear();
     if (parts.empty()) return T(L"No movement needed");
@@ -3192,6 +3222,7 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
         out.trap_arrival = hop.at;
         out.trap_entity = o.entity_id(); out.trap_x = o.tx; out.trap_y = o.ty;
         const bool examine_warp = o.type == baked::ObjType::Warp && (o.d&255) != 1;
+        const auto* interaction_actor = examine_warp ? manual_warp_actor(gh, o) : nullptr;
         req.goal_entry_mask=o.type==baked::ObjType::Warp&&(o.d&255)==1?(o.d>>8)&15:0;
         const auto warp_goals = baked_route::goals_for(req,Cell{o.layer,o.tx,o.ty},baked_route::GoalKind::Interact,&o);
         if (examine_warp) req.goals = warp_goals.cells;
@@ -3254,10 +3285,13 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
             if (baked::world_exit(o) && !out.trap_leg) {
                 if (!examine_warp && !req.goal_entry_mask)
                     p.action_after = dest_name.empty() ? T(L"take the exit") : TF(L"take the exit to {0}", {dest_name});
-                else if (examine_warp && manual_warp_actor(gh, o))
+                else if (interaction_actor)
                     p.action_after = TF(L"Interact: {0}", {translate_entity_name_snapshot(
                         baked::object_identifier(o), here->first_map_id, o.entity_id())});
             }
+            if (interaction_actor && baked::game_number() == 5 && here->first_map_id == 352 &&
+                (o.entity_id() == 10 || o.entity_id() == 18) && baked::object_identifier(*interaction_actor) == L"蓋（下）")
+                p.action_after = TF(L"Interact: {0}", {T(L"Hatch")});
             if(o.d&baked::kAutomaticCurrent)p.action_after=T(L"Ride the current");
             if (ff5_istory_b5::exit_drop(baked::game_number(),here->first_map_id,o.entity_id(),{o.layer,o.tx,o.ty}))
                 p.action_after = T(L"Step into the hole.");
@@ -3283,7 +3317,7 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
                 annotate_facing(p, warp_goals);
                 if (p.arrival_direction >= 0 && !out.random_transfer &&
                     !(o.d & (baked::kRecurringNpcSource | baked::kSerpentRightJunction))) {
-                    if (const auto* actor = manual_warp_actor(gh, o))
+                    if (const auto* actor = interaction_actor)
                         p.arrival_interaction = route_progress::InteractionTarget{
                             {actor->layer, actor->tx, actor->ty}, actor->entity_id(), int(actor->type), true};
                 }

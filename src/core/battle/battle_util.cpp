@@ -2,6 +2,7 @@
 // GetConditionName(int), GetActionName, GetItemName, GetAbilityName), Patches/MagicMenuState.cs
 // (GetConditionName(Condition), ConditionTypeFallback) and Utils/TextUtils.cs (StripIconMarkup).
 #include "battle_util.h"
+#include "battle.h"
 #include "enemy_parts.h"
 #include <cstring>
 #include "../core.h"
@@ -43,6 +44,7 @@ ref::Method mGetMessage{kMessageManager, "GetMessage", 2};
 ref::Class kContentUtil{"Last.Systems", "ContentUtitlity"};
 ref::Class kConditionUtil{"Last.Systems", "ConditionUtility"};
 ref::Class kAbility{"Last.Data.Master", "Ability"};
+ref::Method mAbilityId{kAbility, "get_Id", 0};
 ref::Class kInt32{"System", "Int32"};
 
 ref::Field fUnitInfo{kBattleUnitData, "<BattleUnitDataInfo>k__BackingField"};
@@ -452,9 +454,9 @@ std::wstring item_name_by_content(int content_id)
     return message(mes_id, false);
 }
 
-std::wstring action_name(void* act)
+ActionSpeech action_speech(void* act)
 {
-    if (!act) return std::wstring();
+    if (!act) return {};
     // Item name first (Item command).
     void* items = ref::rd<void*>(act, fActItemList);
     if (unity::list_count(items) > 0) {
@@ -462,7 +464,7 @@ std::wstring action_name(void* act)
             std::wstring name = owned_item_name(owned);
             if (!name.empty()) {
                 name = strip_icon(name);
-                if (!name.empty()) return name;
+                if (!name.empty()) return {std::move(name)};
             }
         }
     }
@@ -478,15 +480,30 @@ std::wstring action_name(void* act)
                 std::wstring localized = message(mes_id, false);
                 if (!localized.empty()) name = strip_icon(localized);
             }
-            if (!name.empty()) return name;
+            if (!name.empty()) return {std::move(name)};
+            if (game::is(game::Id::FF6) && battle_presentation_ready() &&
+                ui::prefs::visual_descriptions_enabled()) {
+                // These unnamed native abilities select FFVI effect assets 2000–2009.
+                // The grouped assets share the same visible movement/pose tracks.
+                switch (ref::call<int32_t>(mAbilityId, ability)) {
+                case 5000: case 5002: case 5006:
+                    return {T(L"Locke costume leap toward opponent"), true};
+                case 5001: case 5003: case 5007:
+                    return {T(L"Locke costume victory poses"), true};
+                case 5004: case 5008:
+                    return {T(L"Locke costume reappears and poses"), true};
+                case 5005: case 5009:
+                    return {T(L"Locke costume jumps back"), true};
+                }
+            }
         }
     }
     // Command name (Attack, Defend...).
     if (void* command = ref::rd<void*>(act, fActCommand)) {
         std::wstring localized = message(command_mes_id(command));
-        if (!localized.empty()) return strip_icon(localized);
+        if (!localized.empty()) return {strip_icon(localized)};
     }
-    return std::wstring();
+    return {};
 }
 
 } // namespace ffpr::battle

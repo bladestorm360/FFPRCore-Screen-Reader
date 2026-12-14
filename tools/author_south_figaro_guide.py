@@ -41,7 +41,12 @@ def author(o):
  assert any(x['submap']==o.MAPS[41]['map_name']and x['type_name']=='GotoMap'and x['props'].get('map_id')==42 and x['props'].get('point_id')==3 for x in o.OBJECTS)
  rules.append(r([*recovery,c('map',0,41),c('local',1,1)],o.entrance(42,3)))
  rules.append(r([*recovery,c('map',0,41),c('local',1)],t(41,12,CONTACT,'ev_e_0074')))
+ # The return to the old man passes through the boy's house. Selecting
+ # the old man's exterior doorway too early can send the current route
+ # back into the occupied street before the boy moves.
+ rules.append(r([f(57),f(56),f(55,1),f(52,1),c('map',0,60,'ne'),c('map',0,61,'ne')],o.entrance(60,3)))
  rules.append(r([f(57),f(56),f(55,1),f(52,1),c('map',0,60),c('local',1)],t(60,8,'Talk to {0}.','ev_e_0069')))
+ rules.append(r([f(57),f(56),f(55,1),f(52,1),c('map',0,60),c('local',1,1)],o.entrance(61,2)))
  rules.append(r([f(57),f(56),f(55,1),c('map',0,61,'ne')],o.entrance(61,1)))
  rules.append(r([f(57),f(56),f(55,1),c('map',0,61)],t(61,1,'Talk to {0}.','ev_e_0075')))
  rules.append(r([f(57),f(56,1)],t(60,1,SECOND,'ev_e_0076')))

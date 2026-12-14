@@ -49,6 +49,34 @@ repeated light-path readout. The next slice covers the unresolved approaches
 by map and state. The final slice verifies shared vehicle handoffs, ordinary
 exit readouts and end-to-end routing before audit closure.
 
+#### South Figaro return and encounter speech
+
+The next delivery corrects the logged route after the cider battle.
+The Storyline plan reaches the boy, then takes the inside passage after
+the local interaction receipt. It no longer offers a Heavy Armor sentry
+as the interaction to clear an incidental obstacle. The production replay
+passes 47 South Figaro checks and 47 continuations. The full main campaign
+replay still passes 307 checks and 473 production legs.
+[Route and staircase evidence](SOUTH_FIGARO_INFILTRATION_20261104.md#december-14-route-loop-and-spoken-steps).
+
+The same delivery describes Locke's costume actions and removes NPC
+developer numbers in both pathfinder and Interact speech. Exact native
+actor keys preserve the service roles and work in Japanese. The FFV
+fleet replay checks eight physical deck exits and both manual hatch
+states, including the native arrival for each direction.
+[Costume action sources](VISUAL_DESCRIPTIONS_20261119.md#lockes-south-figaro-costume-encounters).
+
+The local candidate embeds 79 verified resources and passed nine
+focused checks, 47 proxy export smoke checks, and the exact 22-file
+Defender scan with no detections. It is installed and hash-verified in
+FFVI and FFV, with 27 protected file states verified per game. The
+DLL SHA-256 is
+`a870e2ee0c7ddb43b6c20972ea2ed89b9356a71101a97c0eb9b64aa8143d7c69`.
+No signing certificate was available. Defender exclusion inventory
+required unavailable access. Gameplay and audible timing remain
+unconfirmed. Receipts are under
+`build_check/ffpr-south-figaro-followup-20261214`.
+
 ## First in the work queue — Autowalk for every directional puzzle guide
 
 December 7 owner priority. Across all six Pixel Remasters, every puzzle

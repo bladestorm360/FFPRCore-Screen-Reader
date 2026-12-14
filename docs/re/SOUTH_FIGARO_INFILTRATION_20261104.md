@@ -35,15 +35,28 @@ Completed doors survive a confirmed mapped arrival while progression is
 unchanged. A new goal or progression change can plan a new journey.
 
 Locke's Puzzle Guide ranks ordinary cardinal walking above diagonals,
-then balances distance and turns to give continuous runs. Native stair
-edges can require both direction keys together. The guide names the two
-keys explicitly for such an edge and preserves the verified native move.
+then balances distance and turns to give continuous runs. The two stairs
+steps downhill from the boy's house east entrance take Down. They change
+both tile coordinates, so the guide describes the input and preserves the
+physical route cells. Full and partial directions from that landing say
+“2 South, face West” and “1 South, face West.” Other native staircase
+edges with unknown controls use a stair landmark.
+
+After the cider fight, the guide now targets the boy's house first. Locke
+talks to the boy in the merchant outfit. The boy's native local flag
+selects the inside doorway into the old man's room, using arrival point 2.
+Previously the guide could continue toward the exterior doorway at point
+1, leave the boy's house and recommend interacting with a Magitek sentry.
+As incidental blockers, the three Heavy Armor sentries now produce a
+blocked route with no interaction target.
 
 The targeted offline check reproduced the original loop from the Item
 Shop at 9,13 on its upper layer. The corrected replay retained all three
 confirmed doors and stopped at the guard obstruction. From the northern
 passage arrival, both shop doors were reachable through their own native
-tiles. The full scenario replay passed 41 checks and 43 native continuations.
+tiles. The updated scenario replay covers 47 checks and 47 native
+continuations. It starts at the cider merchant's actual end position,
+approaches the boy, and waits for his local receipt before routing inside.
 
 The six native choice controls can repeat their last actually published
 instruction with Shift+G while the native choice is open. This uses the existing

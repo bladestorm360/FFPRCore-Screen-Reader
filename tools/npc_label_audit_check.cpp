@@ -59,10 +59,15 @@ int main(int argc, char** argv)
             std::tuple{21, 277, L"sc_e_0030:NPC帝国兵(左)", L"Imperial Soldier"},
             std::tuple{21, 278, L"sc_e_0031:NPC帝国兵(右)", L"Imperial Soldier"},
             std::tuple{21, 262, L"sc_e_0036:NPC11フィガロ兵", L"Figaro Soldier"},
+            std::tuple{38, 101, L"sc_e_0068:NPC13魔導アーマー帝国兵", L"Magitek Armor Soldier"},
+            std::tuple{38, 102, L"sc_e_0070:NPC11魔導アーマー帝国兵", L"Magitek Armor Soldier"},
+            std::tuple{38, 103, L"sc_e_0071:NPC9帝国兵（緑色）", L"Imperial Soldier"},
+            std::tuple{38, 103, L"sc_e_0071:NPC9帝国兵", L"Imperial Soldier"},
         };
         for (const auto& [map, actor, raw, english] : actors) {
             const auto scope = L"@actor/" + std::to_wstring(map) + L"/" + std::to_wstring(actor) + L"/" + raw;
             const auto* role = fixture::dictionary.get(scope);
+            if (!role) role = fixture::dictionary.get(raw);
             for (const auto* locale : {L"en", L"ja", L"fr", L"it", L"de", L"es", L"ko", L"zht", L"zhc", L"ru", L"th", L"pt"}) {
                 fixture::language = locale;
                 const auto* expected = role ? role->get(locale) : nullptr;

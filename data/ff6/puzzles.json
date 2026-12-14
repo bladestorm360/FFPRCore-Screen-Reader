@@ -21390,6 +21390,60 @@
             [
               "map",
               0,
+              "ne",
+              60
+            ],
+            [
+              "map",
+              0,
+              "ne",
+              61
+            ]
+          ],
+          "targets": [
+            {
+              "map": 60,
+              "x": 6,
+              "y": 16,
+              "layer": 2,
+              "kind": "spot",
+              "label": "Passage",
+              "text": "Continue through the passage.",
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true,
+              "allow_world_transit": false
+            }
+          ]
+        },
+        {
+          "when": [
+            [
+              "scenario",
+              57,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              56,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              55,
+              "eq",
+              1
+            ],
+            [
+              "scenario",
+              52,
+              "eq",
+              1
+            ],
+            [
+              "map",
+              0,
               "eq",
               60
             ],
@@ -21408,6 +21462,60 @@
               "group": "ev_e_0069",
               "kind": "interact",
               "text": "Talk to {0}.",
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true,
+              "allow_world_transit": false
+            }
+          ]
+        },
+        {
+          "when": [
+            [
+              "scenario",
+              57,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              56,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              55,
+              "eq",
+              1
+            ],
+            [
+              "scenario",
+              52,
+              "eq",
+              1
+            ],
+            [
+              "map",
+              0,
+              "eq",
+              60
+            ],
+            [
+              "local",
+              1,
+              "eq",
+              1
+            ]
+          ],
+          "targets": [
+            {
+              "map": 61,
+              "x": 11,
+              "y": 13,
+              "layer": 2,
+              "kind": "spot",
+              "label": "Passage",
+              "text": "Continue through the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false

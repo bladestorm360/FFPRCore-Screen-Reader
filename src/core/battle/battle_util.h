@@ -160,8 +160,12 @@ constexpr int kConditionTypeStone = 11;  // ConditionType.Mineralization
 constexpr int kConditionTypeOld = 32;    // FFV ConditionType.Aging
 
 // --- actions and items --------------------------------------------------------------------------
-/// BattleMessagePatches.GetActionName(BattleActData): item, ability, then command name; empty on miss.
-std::wstring action_name(void* act_data);
+struct ActionSpeech {
+    std::wstring text;
+    bool scripted_motion = false;
+};
+/// Visible item, ability or command name, or a description of a verified scripted ability.
+ActionSpeech action_speech(void* act_data);
 /// OwnedItemData.Name / .Count.
 std::wstring owned_item_name(void* owned_item);
 int owned_item_count(void* owned_item);

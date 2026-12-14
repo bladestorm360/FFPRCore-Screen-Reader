@@ -14,6 +14,11 @@ inline constexpr Branch vector{226, 143, 149};
 inline constexpr Branch vector_factory{194, 396, 643};
 inline constexpr Branch phantom_forest{123, 354, 1};
 
+constexpr bool has_branch(int map)
+{
+    return map == 1 || map == 143 || map == 165 || map == 353;
+}
+
 constexpr const Branch* branch(int map, int actor, std::wstring_view raw)
 {
     if (map == 1 && (actor == 220 || actor == 221) && raw == L"帝国首都ベクタへのGotoMap")

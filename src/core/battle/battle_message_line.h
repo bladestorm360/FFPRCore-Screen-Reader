@@ -43,6 +43,13 @@ inline void action_started(const std::wstring& actor, const std::wstring& action
     pending_action = {true, actor, action, id};
     frame::after_frames(kPairFrames, [id] { flush_action(id); }, "Battle.ActionLine");
 }
+inline void scripted_motion_started(const std::wstring& actor, const std::wstring& description) {
+    // The motion is its own native action. Preserve adjacent dialogue and
+    // announce the motion now, even if another text producer ran this frame.
+    if (pending_message.set) flush_message(pending_message.id);
+    if (pending_action.set) flush_action(pending_action.id);
+    speak_paired(actor, description, false);
+}
 inline void game_message(const std::wstring& text, bool interrupt) {
     if (opening_depth) {
         // Queue at the native producer, before its postfix submits the roster.
