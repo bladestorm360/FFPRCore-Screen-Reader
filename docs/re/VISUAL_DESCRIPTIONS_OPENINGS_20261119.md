@@ -1017,3 +1017,38 @@ presentation questions. Adjacent chapters still have their own audit.
 | FFV Overworld cut, `Map_10010/sc_e_0001_7` and the `Map_10010_1` alias | The world view turns and moves in two native tracks. The first map has a separate ochre Ship Graveyard wreckage prop. “The view turns and glides over the world toward the wreckage” is a candidate where the location is in view. Inspect the alternate map's rendered prop before applying the same wording there. |
 | FFV end of the opening, `Map_10010/sc_e_0001_9` | The script sets transportation 3 at (157,150), which the native table identifies as Boko. Translucency and the default pose bridge into the player's travel. A single appearance cue after the fade can identify the yellow chocobo and mounted party if both are in view. |
 | FFVI Narshe cutaway, `Map_20010/sc_e_0001_1` | Two helmeted guards flank the group of townspeople. A man turns through the two `Angry` instructions at 61 and 65. The white-bearded man in blue holds `CloseEyes` at 81. The native opening text supplies historical context while this cut shows the town. “Two guards in pale helmets flank the townspeople. One man turns sharply and an older man closes his eyes.” The exact expression frames for the first man remain to verify. |
+## December 14 FFVI opening and Figaro scenes
+
+The opening now describes the changing views, townspeople and jester, the
+three Magitek riders and their snowy march, the Narshe defenders, and the
+frozen Esper encounter. The early field cues describe Arvis and the crown,
+Terra's pursuit and fall, the memories, Locke's entrance, and the moogles'
+arrival and defense formation.
+
+After the Guard Leader, the descriptions follow Locke as he reaches Terra,
+carries her into the passage, sets her down, and walks to and operates the
+switch. The cliff opens and closes on its native tile animation. The return
+to Terra and the characters' reactions and movements are also covered.
+
+The throne room cues describe the first audience, including the approach,
+the bows and changes in position, the king raising a finger, and Locke
+walking out. After the High Priestess begins her first conversation, the
+flashback cues describe the brothers moving across the room, turning,
+winking, lowering their heads and parting. The final fade returns to Terra
+facing the High Priestess.
+
+The sources are the shipped interpreter scripts, scene placement and sprite
+records. The observer uses exact map, script, actor and instruction tuples
+in `src/core/field/ff6_opening_scene_cues.inl`. The existing field event
+generation cancels old cues on map changes, battle entry and skipping.
+Movement requires a changed actor position and drawn sprite. The tile cue
+requires a changed animation frame. The shared title demonstration stays
+silent based on the native advertisement flag. The instruction lookup
+searches a presorted actor slice before reading the current script.
+
+The native-source comparison matched all 89 authored cue triggers and their
+qualified sprites. The scene replay exercised all 89 productions and all 12
+locales, including wrong instructions, missing draw and movement, covered
+fades, repeated clocks, title-demo suppression and skip cancellation. These
+are offline checks. In-game timing around dialogue and fades awaits gameplay
+confirmation.

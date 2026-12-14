@@ -2,6 +2,7 @@
 // Actual scene detours with instrumented particle, position and event owners.
 #include "../src/core/field/scene_effect_cues.cpp"
 #include <cstdio>
+#include <fstream>
 #include <tuple>
 #include <vector>
 
@@ -17,6 +18,8 @@ Puppet puppet{1, 21, 110, &effect};
 Array cores{&puppet};
 Interpreter interpreter{true, true, false, &cores};
 uint64_t generation = 1;
+game::Id title = game::Id::FF5;
+std::optional<int> attract = 0;
 bool fade_covers = false, drawn = false, enabled = true, first = true, advance_tile = true;
 bool accepted = true, actor_active = true;
 std::wstring displayed_pose, displayed_art;
@@ -53,8 +56,10 @@ int count(void*, const void*) { return 1; }
 }
 
 namespace core { Install::Install(const char* n, int (*f)(), int o, uint8_t g) : name(n), fn(f), order(o), games(g) {} }
-namespace game { Id current() { return Id::FF5; } }
+namespace game { Id current() { return fixture::title; } }
 namespace field { int current_map_id() { return fixture::map_id; } }
+namespace field::map_state { std::optional<int> local_value(int, int index) { return index == 7 ? fixture::attract : std::nullopt; } }
+namespace events { void on(Kind, std::function<void()>) {} }
 namespace ffpr::system { uint64_t field_event_generation() { return fixture::generation; } }
 namespace ffpr::fieldnav::map_transition { bool is_screen_fading() { return fixture::fade_covers; } }
 namespace ffpr::dialogue {
@@ -78,7 +83,7 @@ namespace frame {
 bool on_main_thread() { return true; }
 double now() { return fixture::clock_seconds; }
 int every_frame(Step step, const char*, int cap) {
-    if (cap != 16 && cap != 240 && cap != 320) std::abort();
+    if (cap != 16 && cap != 240 && cap != 320 && cap != 480) std::abort();
     fixture::observations.push_back(std::move(step));
     return 1;
 }
@@ -131,6 +136,9 @@ int main()
     native_show = fixture::show;
     native_set_pos = fixture::position;
     native_move = fixture::move;
+    native_lerp = fixture::move;
+    native_move_to = fixture::move;
+    native_route = fixture::move;
     native_play = fixture::play;
     native_cue_anim = fixture::cue_anim;
     native_shake = fixture::shake;
@@ -845,6 +853,121 @@ int main()
     tick();
     expect(spoken_cues.size() == before_aborted, "a map transition discards a pending scene reveal");
 
-    std::printf("Scene presentation phases: %d failures\n", failures);
+    title = game::Id::FF6;
+    const auto cue_for = [](std::wstring_view text) -> const Cue& {
+        const auto found = std::find_if(cues.begin(), cues.end(), [&](const auto& cue) { return cue.text == text; });
+        if (found == cues.end()) std::abort();
+        return *found;
+    };
+    const auto select = [&](const Cue& cue) {
+        observations.clear();
+        delayed.clear();
+        ++generation;
+        map_id = cue.map;
+        scene = cue.script;
+        puppet.id = cue.actor;
+        puppet.core = cue.trigger == CueTrigger::Flash || cue.trigger == CueTrigger::Shake ||
+                      cue.trigger == CueTrigger::FadeIn ? 0 : 1;
+        puppet.pc = cue.instruction;
+        displayed_art = cue.art.empty() ? L"fixture actor" : cue.art;
+        displayed_pose = cue.pose;
+        effect.position = {};
+        fade_covers = cue.trigger == CueTrigger::FadeIn;
+        drawn = false;
+        advance_tile = cue.evidence != CueEvidence::TileFrame;
+    };
+    const auto invoke = [](const Cue& cue) {
+        first = true;
+        switch (cue.trigger) {
+        case CueTrigger::FadeIn: return fade_in(&puppet, nullptr);
+        case CueTrigger::Shake: return ffpr::dialogue::shake(&puppet, nullptr);
+        case CueTrigger::Flash: return flash(&puppet, nullptr);
+        case CueTrigger::Show: return ffpr::dialogue::show(&puppet, nullptr);
+        case CueTrigger::Move: return motion<CueTrigger::Move, native_move>(&puppet, nullptr);
+        case CueTrigger::MoveTo: return motion<CueTrigger::MoveTo, native_move_to>(&puppet, nullptr);
+        case CueTrigger::Route: return motion<CueTrigger::Route, native_route>(&puppet, nullptr);
+        case CueTrigger::Lerp: return motion<CueTrigger::Lerp, native_lerp>(&puppet, nullptr);
+        case CueTrigger::CueAnim: return ffpr::dialogue::cue_anim(&puppet, nullptr);
+        default: return play_anim(&puppet, nullptr);
+        }
+    };
+    const auto& landscape = cue_for(L"Narshe prologue landscape cue");
+    const auto& townspeople = cue_for(L"Narshe prologue townspeople cue");
+    const auto& march = cue_for(L"Narshe prologue march cue");
+    for (const auto mode : {std::optional<int>{1},std::optional<int>{}}) {
+        attract = mode;
+        const auto before = spoken_cues.size();
+        for (const auto* cue : {&landscape,&townspeople,&march}) {
+            select(*cue);
+            invoke(*cue);
+            drawn = true;
+            effect.position.x = 1;
+            fade_covers = false;
+            tick();
+        }
+        expect(spoken_cues.size() == before, "attract mode and unknown opening state stay silent");
+    }
+    attract = 0;
+    std::ifstream catalog("data/ff6/mod_text.json", std::ios::binary);
+    const std::string catalog_text{std::istreambuf_iterator<char>(catalog), {}};
+    int opening_cues = 0;
+    for (const auto& cue : cues) {
+        if (cue.title != game::Id::FF6 ||
+            (!cue.text.starts_with(L"Narshe ") && !cue.text.starts_with(L"Figaro first audience ") &&
+             !cue.text.starts_with(L"Figaro brothers ") && !cue.text.starts_with(L"Figaro brother ") &&
+             !cue.text.starts_with(L"Figaro Edgar ") && cue.text != L"Figaro priestess memory return cue")) continue;
+        ++opening_cues;
+        const auto before = spoken_cues.size();
+        select(cue);
+        puppet.pc += 1000;
+        invoke(cue);
+        tick();
+        expect(spoken_cues.size() == before, "an unrelated script instruction stays quiet");
+        puppet.pc = cue.instruction;
+        invoke(cue);
+        tick();
+        if (cue.trigger != CueTrigger::Shake && cue.trigger != CueTrigger::Flash)
+            expect(spoken_cues.size() == before, "a covered, undrawn or unmoved visual stays quiet");
+        if (observes_motion(cue.trigger)) {
+            drawn = true;
+            tick();
+            expect(spoken_cues.size() == before, "actual movement is required for an on-screen motion cue");
+            effect.position.x = 1;
+        }
+        if (cue.evidence == CueEvidence::TileFrame) ++effect.tile_frame;
+        drawn = true;
+        fade_covers = false;
+        tick();
+        expect(spoken_cues.size() == before + 1 && spoken_cues.back() == cue.text,
+               "the exact opening, Figaro audience or flashback visual speaks once when visible");
+        invoke(cue);
+        tick();
+        expect(spoken_cues.size() == before + 1, "another clock for the same visual stays quiet");
+
+        const std::string key(cue.text.begin(),cue.text.end());
+        const size_t start = catalog_text.find("\"" + key + "\": {");
+        const size_t end = catalog_text.find("\n  }",start);
+        const auto row = start == std::string::npos ? std::string{} : catalog_text.substr(start,end-start);
+        for (const auto* locale : {"en","ja","fr","it","de","es","ko","zht","zhc","ru","th","pt"}) {
+            const std::string member = std::string("\"") + locale + "\": \"";
+            const auto value = row.find(member);
+            expect(value != std::string::npos && row[value + member.size()] != '"',
+                   "every opening cue has a nonempty localized line");
+        }
+    }
+    expect(opening_cues == 89, "the scene replay exercises every reviewed FFVI opening and Figaro cue");
+
+    const auto before_skip = spoken_cues.size();
+    select(march);
+    invoke(march);
+    clock_seconds += 3.5;
+    tick();
+    expect(spoken_cues.size() == before_skip, "the Magitek march stays silent while its long fade is still covering it");
+    ++generation;
+    fade_covers = false;
+    tick();
+    expect(spoken_cues.size() == before_skip, "skipping the intro cancels a pending reveal");
+
+    std::printf("Scene presentation phases: %d FFVI cues, %d failures\n", opening_cues, failures);
     return failures ? 1 : 0;
 }

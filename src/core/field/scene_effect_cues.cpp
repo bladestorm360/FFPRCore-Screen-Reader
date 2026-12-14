@@ -1,4 +1,5 @@
 #include "field_api.h"
+#include "map_state.h"
 #include "../core.h"
 #include "../dialogue/dialogue.h"
 #include "../displayed_ui.h"
@@ -14,22 +15,24 @@
 #include <algorithm>
 #include <array>
 #include <string_view>
+#include <tuple>
 
 namespace ffpr::dialogue {
 namespace {
 ref::Class kPuppet{"Last.Interpreter.Instructions", "Puppet"};
 ref::Method mPlayAnim{kPuppet, "PlayAnim", 1}, mShow{kPuppet, "Show", 1};
-ref::Class kFirePuppet{"Last.Interpreter.Instructions", "Puppet", game::kFF5};
-ref::Method mSetPos{kFirePuppet, "SetPos", 1}, mMove{kFirePuppet, "Move", 1}, mCueAnim{kFirePuppet, "CueAnim", 1};
+ref::Class kMotionPuppet{"Last.Interpreter.Instructions", "Puppet", game::kFF5 | game::kFF6};
+ref::Method mSetPos{kMotionPuppet, "SetPos", 1}, mMove{kMotionPuppet, "Move", 1}, mCueAnim{kMotionPuppet, "CueAnim", 1};
+ref::Method mLerp{kMotionPuppet, "Lerp", 1};
+ref::Method mMoveTo{kMotionPuppet, "MoveTo", 1}, mRoute{kMotionPuppet, "Route", 1};
 ref::Class kFlightPuppet{"Last.Interpreter.Instructions", "Puppet", game::kFF2 | game::kFF4};
 ref::Method mMoveBirdView{kFlightPuppet, "MoveBirdView", 1};
 ref::Class kFader{"Last.Interpreter.Instructions", "External.Fader", game::kFF4 | game::kFF5};
 ref::Method mColorFade{kFader, "ColorFade", 1};
-ref::Method mFadeIn{kFader, "FadeIn", 1};
-ref::Class kFf5Fader{"Last.Interpreter.Instructions", "External.Fader", game::kFF5};
-ref::Method mFlash{kFf5Fader, "Flash", 1};
-ref::Class kFf5Misc{"Last.Interpreter.Instructions", "External.Misc", game::kFF5};
-ref::Method mShake{kFf5Misc, "Shake", 1};
+ref::Class kSceneFader{"Last.Interpreter.Instructions", "External.Fader", game::kFF5 | game::kFF6};
+ref::Method mFadeIn{kSceneFader, "FadeIn", 1}, mFlash{kSceneFader, "Flash", 1};
+ref::Class kSceneMisc{"Last.Interpreter.Instructions", "External.Misc", game::kFF5 | game::kFF6};
+ref::Method mShake{kSceneMisc, "Shake", 1};
 ref::Class kCore{"Last.Interpreter", "Core"}, kPuppetCore{"Last.Interpreter", "PuppetCore"};
 ref::Method mFirstClock{kCore, "IsFirstClock", 0}, mProgramCounter{kCore, "get_pc", 0};
 ref::Field fCoreId{kCore, "<coreID>k__BackingField"};
@@ -42,10 +45,10 @@ ref::Class kSceneActorSprite{"Last.Entity.Field", "FieldSpriteEntity", game::kFF
 ref::Field fPlaying{kEffect, "isPlaying"}, fParticles{kEffect, "particleArray"};
 ref::Class kParticle{"UnityEngine", "ParticleSystem"}, kParticleRenderer{"UnityEngine", "ParticleSystemRenderer"};
 ref::Method mParticleCount{kParticle, "get_particleCount", 0};
-ref::Class kTileAnim{"Last.Entity.Field", "FieldTileAnimRegionEntity", game::kFF5};
+ref::Class kTileAnim{"Last.Entity.Field", "FieldTileAnimRegionEntity", game::kFF5 | game::kFF6};
 ref::Method mTileAnimFrame{kTileAnim, "GetElapsedFrame", 0};
 
-enum class CueTrigger { PlayAnim, Show, MoveBirdView, ColorFade, SetPos, Move, CueAnim, Shake, FadeIn, Flash };
+enum class CueTrigger { PlayAnim, Show, MoveBirdView, ColorFade, SetPos, Move, Lerp, MoveTo, Route, CueAnim, Shake, FadeIn, Flash };
 enum class CueEvidence { Draw, TileFrame, NativeStart, PlayerDraw };
 struct Cue {
     game::Id title;
@@ -56,6 +59,7 @@ struct Cue {
     double settle_seconds = 0;
     double observe_seconds = 0;
     CueEvidence evidence = CueEvidence::Draw;
+    bool gameplay_opening = false;
 };
 // The planet fracture is the largest inspected prefab in this registry.
 // Only eight emitters are checked on any one owner frame.
@@ -393,6 +397,7 @@ constexpr std::array cues{
     Cue{game::Id::FF5, 644, 12, 62, L"sc_e_0162_48", L"Ending mounted drake cue", CueTrigger::PlayAnim, L"mo_ff5_n050_c01"},
     Cue{game::Id::FF5, 644, 4, 134, L"sc_e_0162_48", L"Ending mounted chocobo cue", CueTrigger::Show, L"mo_ff5_n047_c02"},
     Cue{game::Id::FF5, 406, 12, 156, L"sc_e_0125_1", L"Exdeath castle shards cue"},
+#include "ff6_opening_scene_cues.inl"
     Cue{game::Id::FF6, 1, 247, 44, L"sc_e_0036_2", L"Figaro first descent cue"},
     Cue{game::Id::FF6, 580, 7, 117, L"sc_e_0012_b", L"Frozen esper shines cue", CueTrigger::PlayAnim, L"mo_ff6_n085_c00"},
     Cue{game::Id::FF6, 50, 11, 136, L"sc_e_0079", L"Celes in the cell cue", CueTrigger::PlayAnim, L"mo_ff6_p007"},
@@ -414,11 +419,31 @@ constexpr std::array cues{
 
 using SceneCommand = int (*)(void*, const void*);
 SceneCommand native_play = nullptr, native_show = nullptr, native_move_bird_view = nullptr, native_color_fade = nullptr;
-SceneCommand native_set_pos = nullptr, native_move = nullptr, native_cue_anim = nullptr;
+SceneCommand native_set_pos = nullptr, native_move = nullptr, native_lerp = nullptr, native_cue_anim = nullptr;
+SceneCommand native_move_to = nullptr, native_route = nullptr;
 SceneCommand native_shake = nullptr;
 SceneCommand native_fade_in = nullptr, native_flash = nullptr;
 uint64_t last_generation = 0;
 std::array<bool, cues.size()> queued{};
+bool opening_is_new_game = false;
+
+constexpr bool observes_motion(CueTrigger trigger)
+{
+    return trigger == CueTrigger::Move || trigger == CueTrigger::Lerp ||
+        trigger == CueTrigger::MoveTo || trigger == CueTrigger::Route;
+}
+
+constexpr auto cue_key(const Cue& cue) { return std::tuple{cue.title, cue.trigger, cue.actor}; }
+// Instructions can run every clock. Find the exact actor's small slice before
+// asking the interpreter for its script, map and instruction.
+constexpr auto ordered_cues = [] {
+    std::array<size_t, cues.size()> order{};
+    for (size_t index = 0; index < order.size(); ++index) order[index] = index;
+    std::sort(order.begin(), order.end(), [](size_t left, size_t right) {
+        return cue_key(cues[left]) < cue_key(cues[right]);
+    });
+    return order;
+}();
 
 void* running_scene()
 {
@@ -445,14 +470,14 @@ bool shown_particles(void* actor, int& next)
     return false;
 }
 
-void schedule_scene_cue(size_t index, int core_index, uint64_t generation, unity::Vec3 origin)
+void schedule_scene_cue(size_t index, int core_index, uint64_t generation, unity::Vec3 origin, int tile_frame = 0)
 {
     queued[index] = true;
     const auto duration = cues[index].observe_seconds;
     const auto deadline = duration > 0 ? frame::now() + duration : 0;
     // Retain only an authored row, the fixed core index and the native event
     // generation. Each deferred observation resolves its current renderer.
-    auto observe = [index, core_index, generation, origin, deadline, next = 0]() mutable {
+    auto observe = [index, core_index, generation, origin, deadline, tile_frame, next = 0]() mutable {
         if (system::field_event_generation() != generation || !ui::prefs::visual_descriptions_enabled()) return false;
         if (deadline > 0 && frame::now() > deadline) return false;
         const auto& cue = cues[index];
@@ -465,14 +490,16 @@ void schedule_scene_cue(size_t index, int core_index, uint64_t generation, unity
         if (!kPuppetCore.is(core) || ref::rd<int>(core, fActorId) != cue.actor) return false;
         if (fieldnav::map_transition::is_screen_fading()) return true;
         auto* actor = ref::rd<void*>(core, fActor);
-        if (cue.trigger == CueTrigger::Move || (cue.trigger == CueTrigger::SetPos && !cue.art.empty())) {
+        if (observes_motion(cue.trigger) || (cue.trigger == CueTrigger::SetPos && !cue.art.empty())) {
             auto* transform = unity::transform(actor);
             if (!transform) return false;
             const auto now = unity::position(transform);
             if (now.x == origin.x && now.y == origin.y && now.z == origin.z) return true;
         }
         const bool player = cue.evidence == CueEvidence::PlayerDraw;
-        const auto drawn = cue.art.empty() && !player ? shown_particles(actor, next) : [&] {
+        const auto drawn = cue.evidence == CueEvidence::TileFrame ?
+            kTileAnim.is(actor) && ref::call<int>(mTileAnimFrame, actor) != tile_frame :
+            cue.art.empty() && !player ? shown_particles(actor, next) : [&] {
             const auto art = drawn_field_actor_art(actor, cue.pose);
             return player ? !art.empty() : art == cue.art;
         }();
@@ -501,10 +528,11 @@ size_t current_cue(void* core, CueTrigger trigger, int& core_index, uint64_t& ge
     if (main_command ? core_index != 0 : core_index < 1 || core_index > 32) return cues.size();
     const int actor = main_command ? 0 : ref::rd<int>(core, fActorId);
     const auto title = game::current();
-    const auto found = std::find_if(cues.begin(), cues.end(), [title, actor, trigger](const Cue& cue) {
-        return cue.title == title && cue.actor == actor && cue.trigger == trigger;
-    });
-    if (found == cues.end() || !ref::call<bool>(mFirstClock, core)) return cues.size();
+    const auto key = std::tuple{title, trigger, actor};
+    auto first = std::lower_bound(ordered_cues.begin(), ordered_cues.end(), key,
+        [](size_t index, const auto& target) { return cue_key(cues[index]) < target; });
+    if (first == ordered_cues.end() || cue_key(cues[*first]) != key ||
+        !ref::call<bool>(mFirstClock, core)) return cues.size();
     generation = system::field_event_generation();
     if (!generation || !ui::prefs::visual_descriptions_enabled()) return cues.size();
     const int instruction = ref::call<int>(mProgramCounter, core);
@@ -516,10 +544,19 @@ size_t current_cue(void* core, CueTrigger trigger, int& core_index, uint64_t& ge
         last_generation = generation;
         queued.fill(false);
     }
-    for (size_t index = 0; index < cues.size(); ++index) {
+    for (auto next = first; next != ordered_cues.end() && cue_key(cues[*next]) == key; ++next) {
+        const auto index = *next;
         const auto& cue = cues[index];
-        if (!queued[index] && cue.title == title && cue.map == map && cue.actor == actor && cue.trigger == trigger &&
-            cue.instruction == instruction && cue.script == script) {
+        if (!queued[index] && cue.map == map && cue.instruction == instruction && cue.script == script) {
+            if (cue.gameplay_opening) {
+                // The shared opening scripts on these two maps call
+                // SetAdvertisementFlag before the first visual cue. Native
+                // local 7 is 1 for attract mode and 0 for a new game.
+                // The town and palace cutaways inherit the opening mode.
+                if (map == 609 || map == 572)
+                    opening_is_new_game = ::field::map_state::local_value(map, 7) == 0;
+                if (!opening_is_new_game) return cues.size();
+            }
             return index;
         }
     }
@@ -566,9 +603,9 @@ void observe_first_play(void* core, CueTrigger trigger)
         return;
     }
     auto* actor = ref::rd<void*>(core, fActor);
-    if (cue.art.empty() && !kEffect.is(actor)) return;
+    if (cue.art.empty() && cue.evidence != CueEvidence::PlayerDraw && !kEffect.is(actor)) return;
     unity::Vec3 origin{};
-    if (trigger == CueTrigger::Move) {
+    if (observes_motion(trigger)) {
         auto* transform = unity::transform(actor);
         if (!transform) return;
         origin = unity::position(transform);
@@ -629,7 +666,8 @@ int fade_in(void* core, const void* method)
     if (index != cues.size()) hooks::guarded("SceneEffects.FadeInAfter", [&] {
         if (system::field_event_generation() != generation) return;
         queued[index] = true;
-        const double deadline = frame::now() + 3.0;
+        const auto duration = cues[index].observe_seconds > 0 ? cues[index].observe_seconds : 3.0;
+        const double deadline = frame::now() + duration;
         // This main-core cue describes the shot revealed by the fade. The
         // continuance is bounded and keeps no native objects across frames.
         frame::every_frame([index, generation, deadline] {
@@ -641,7 +679,7 @@ int fade_in(void* core, const void* method)
             if (interpreter && ::field::current_map_id() == row.map &&
                 ref::rd_str_bounded(interpreter, fScript, 48) == row.script) say(T(row.text), false);
             return false;
-        }, "SceneEffects.FadeIn", 240);
+        }, "SceneEffects.FadeIn", duration > 3.0 ? 480 : 240);
     });
     return result;
 }
@@ -691,7 +729,7 @@ int motion(void* core, const void* method)
     // Move runs across several clocks. Sample its origin before the first
     // native step. SetPos proves a staged sprite moved into view, while a
     // particle effect still qualifies on its first actual draw.
-    if constexpr (trigger == CueTrigger::Move) {
+    if constexpr (observes_motion(trigger)) {
         if (frame::on_main_thread()) hooks::guarded("SceneEffects.Move", [&] { observe_first_play(core, trigger); });
         return native(core, method);
     } else {
@@ -745,6 +783,10 @@ int cue_anim(void* core, const void* method)
             ref::call<int>(mTileAnimFrame, tile_region) != tile_frame && !fieldnav::map_transition::is_screen_fading()) {
             queued[index] = true;
             say(T(cues[index].text), false);
+        } else if (tile_region && ref::rd<void*>(core, fActor) == tile_region && cues[index].observe_seconds > 0) {
+            // FFVI's cliff tiles begin moving over the authored one-second
+            // clip. Observe the first changed frame on the same scene.
+            schedule_scene_cue(index, core_index, generation, {}, tile_frame);
         }
     });
     return result;
@@ -756,13 +798,19 @@ int install_effect_cues()
     if (hooks::attach(mShow, &show, &native_show)) ++count;
     if (hooks::attach(mMoveBirdView, &move_bird_view, &native_move_bird_view)) ++count;
     if (hooks::attach(mColorFade, &color_fade, &native_color_fade)) ++count;
-    if (game::is(game::Id::FF5)) {
+    if (game::in(game::kFF5 | game::kFF6)) {
         if (hooks::attach(mFadeIn, &fade_in, &native_fade_in)) ++count;
-        if (hooks::attach(mSetPos, &motion<CueTrigger::SetPos, native_set_pos>, &native_set_pos)) ++count;
         if (hooks::attach(mMove, &motion<CueTrigger::Move, native_move>, &native_move)) ++count;
         if (hooks::attach(mCueAnim, &cue_anim, &native_cue_anim)) ++count;
         if (hooks::attach(mShake, &shake, &native_shake)) ++count;
         if (hooks::attach(mFlash, &flash, &native_flash)) ++count;
+    }
+    if (game::is(game::Id::FF5) && hooks::attach(mSetPos, &motion<CueTrigger::SetPos, native_set_pos>, &native_set_pos)) ++count;
+    if (game::is(game::Id::FF6)) {
+        events::on(events::Kind::TitleScreen, [] { opening_is_new_game = false; });
+        if (hooks::attach(mLerp, &motion<CueTrigger::Lerp, native_lerp>, &native_lerp)) ++count;
+        if (hooks::attach(mMoveTo, &motion<CueTrigger::MoveTo, native_move_to>, &native_move_to)) ++count;
+        if (hooks::attach(mRoute, &motion<CueTrigger::Route, native_route>, &native_route)) ++count;
     }
     return count;
 }

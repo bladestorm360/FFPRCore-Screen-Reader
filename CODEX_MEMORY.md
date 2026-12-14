@@ -1,5 +1,12 @@
 # Native FFPR durable memory
 
+**December 14 FFVI opening and Figaro visuals.** The opening, Narshe
+guard pursuit and Moogle defense aftermath, Edgar's first audience, and
+the High Priestess flashback have 89 scene cues. The source and timing
+replays passed, with lines in all 12 locales. In-game timing awaits
+gameplay confirmation.
+[Scene record](docs/re/VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#december-14-ffvi-opening-and-figaro-scenes).
+
 **December 14 FFVI exits and interaction prompts.** The Map Exits audit
 includes Narshe, Zozo, Figaro's two cellar doors and both exterior layouts,
 Mount Kolts, Vector and Phantom Forest. The Figaro priestess uses the
