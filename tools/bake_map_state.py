@@ -257,7 +257,7 @@ def initializer_code(script,game,region):
             code.append([2,-2,0,0,-1,0,6])
         elif tower and op=='BranchByCharacter':
             assert ints[:4]==[9,1,0,8]
-            code.append([2,-2,0,0,-1,0,8])
+            code.append([2,15,9,0,-1,0,8])
         elif op=='SetPuppet':
             # Zero and negative IDs include resident/player aliases rather
             # than one unambiguous baked object. Keep them native-only.

@@ -521,6 +521,7 @@ Flags snapshot()
             result.party_terra=(*roles&16u)!=0;
             result.party_cyan=(*roles&32u)!=0;
             result.party_mog=(*roles&64u)!=0;
+            result.party_relm=(*roles&128u)!=0;
         }
     }
     return result;

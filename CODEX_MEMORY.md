@@ -1,5 +1,11 @@
 # Native FFPR durable memory
 
+**December 14 FFVI Storyline audit.** The campaign and World of Ruin
+recruitment replay passed 201 checks across 446 production route legs.
+It covers the Thamasa return, Zozo's local guide, active Relm at the
+Cultists' Tower, the Shadow wager, and the dependent Narshe routes.
+[Audit evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-14-ffvi-recruitment-audit).
+
 **V1.2 release, December 11.** Published and verified the two public archives.
 The standard build and tests use the checkout and the Windows development
 toolchain. The separate native research command uses local evidence when

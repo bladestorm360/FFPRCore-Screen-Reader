@@ -11,6 +11,6 @@ if __name__=='__main__':
     differences=[(i,a,b)for i,(a,b)in enumerate(zip(old,expected))if a!=b]
     if'--check'in sys.argv:assert not differences
     else:
-        assert differences in([],[(5,[9],[2,-2,0,0,-1,0,8])]),differences
+        assert differences in([],[(5,[2,-2,0,0,-1,0,8],[2,15,9,0,-1,0,8])]),differences
         d[room]['code']=expected;p.write_text(json.dumps(d,ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf-8')
-    print('Cultists entrance: one exact unknown-character branch; common392 gate absence retained, no membership guessed.')
+    print('Cultists entrance: exact active Relm predicate and native recruitment receipt 392.')

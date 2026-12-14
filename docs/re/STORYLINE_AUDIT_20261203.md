@@ -1418,6 +1418,31 @@ Local evidence is in `build_check/ff6-narshe-recruitment-20261212`. FFVI was
 closed during installation. Gameplay confirmation remains open. Other queue
 items and the wider destination audit retain their pickup order.
 
+#### December 14 FFVI recruitment audit
+
+The production replay passed 201 checks and 446 route legs with zero failures
+or worker-native calls. It covers the opening through Kefka and the optional
+reunion branches. The established local guides supply the verified inner
+routes in Tzen, Mobliz, Zozo, the Yeti's Cave, Owzer's Mansion, Zone Eater's
+Belly, Phoenix Cave, and Kefka's Tower. The Veldt cave replay supplies both
+rescue continuations. Shadow's replay resumes from the rescue's native
+Thamasa inn arrival with the Falcon parked nearby. It reaches the Ichigeki
+chest and separately verifies the Coliseum wager interaction.
+
+Relm's innkeeper requires a real departure and return after the rescue.
+Storyline routes to the World of Ruin exterior, then to the innkeeper and
+Owzer's Mansion. Cyan's letter branch verifies Lola's retry and the pigeon,
+then reaches Zozo and hands off to the route through the rusted door and
+up to the summit. Strago's contacts now use the existing copied active-party
+scan to project the native Relm gate. The tower fixture verifies that the
+same entry exposes the contact with active Relm and hides it with Relm in
+reserve. No native script execution, new hook, or save write was added.
+
+The Tzen, Mobliz, Cyan, Veldt cave, Owzer, Cultists' Tower, Yeti, Zone Eater,
+multi-party, and FFVI model and owner checks passed. The wider ordinary
+destination audit remains in its recorded queue. Gameplay confirmation of
+the recruited-character routes and timing is open.
+
 ## Galuf's World submarine return
 
 December 7 priority fix. After the Barrier Tower escape, the surfaced

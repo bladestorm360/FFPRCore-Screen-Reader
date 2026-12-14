@@ -52,6 +52,9 @@ struct Flags {
     // Umaro recruitment requires canonical Mog11 in the active corps. This
     // is guidance input; ordinary conversation remains a valid destination.
     std::optional<bool> party_mog;
+    // The Cultists' Tower initializer spawns its reunion contacts only with
+    // canonical Relm9 in the active party.
+    std::optional<bool> party_relm;
     std::optional<int> active_party_members;
 };
 // SetEntities enables a group additively; a floor can have several independent

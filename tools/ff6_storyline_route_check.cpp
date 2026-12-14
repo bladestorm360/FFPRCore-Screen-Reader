@@ -19,6 +19,7 @@ struct Arrival {
     bool factory_conveyor_active = false;
     std::optional<Cell> parked_blackjack = {};
     bool tomb_turtle_crossed = false;
+    std::optional<Cell> parked_falcon = {};
 };
 
 map_state::Flags scene_state(const Ff6Receipts& receipts, const Arrival& origin)
@@ -41,6 +42,7 @@ map_state::Flags scene_state(const Ff6Receipts& receipts, const Arrival& origin)
     if (receipts[297] == 1) flags.scenario[950] = 1;
     if (receipts[306] == 1) flags.scenario[973] = 1;
     if (receipts[353] == 1) flags.scenario[904] = 1;
+    if (receipts[372] == 1 || receipts[373] == 1) flags.scenario[926] = 1;
     if (receipts[336] == 1) {
         flags.scenario[901] = receipts[337] == 0;
         flags.scenario[902] = receipts[337] == 1;
@@ -51,6 +53,9 @@ map_state::Flags scene_state(const Ff6Receipts& receipts, const Arrival& origin)
         flags.active_party_members = 3;
     }
     if (origin.local1) flags.local[1] = *origin.local1;
+    if (origin.map >= 305 && origin.map <= 311 && receipts[373] == 1 && receipts[378] == 0)
+        flags.area[1] = origin.local1.value_or(0);
+    if (receipts[391] == 1) flags.party_relm = true;
     flags.current_map_id = origin.map;
     if (const auto* room = baked::submap_by_map_id(origin.map)) {
         const auto* row = fixture::records.get(baked::name_of(*room));
@@ -77,6 +82,8 @@ std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const
             observations.pending = &pending;
             if ((origin.map == 1 || origin.map == 119) && origin.parked_blackjack)
                 observations.additional_vehicle = exdeath_routes::ParkedVehicle{4, 1, *origin.parked_blackjack};
+            if (origin.parked_falcon)
+                observations.additional_vehicle = exdeath_routes::ParkedVehicle{5, 2, *origin.parked_falcon};
             // These three actors walk in from their staging cells during
             // the preceding event. Capture their displayed blocking poses.
             static constexpr std::array imperial_party{
@@ -943,7 +950,7 @@ void ruin_branches()
     Ff6Receipts receipts;
     receipts.fill(0);
     for (const auto receipt : {0,1,2,3,4,5,6,9,10,11,12,13,14,50,66,67,68,69,136,137,138,
-                                147,154,158,203,207,297,306}) receipts[receipt] = 1;
+                                147,148,154,155,158,203,207,297,306}) receipts[receipt] = 1;
     map_state::Ff6ReunionState state;
     state.active_members = 3;
     const auto branch = [&](BranchId id, int map) {
@@ -987,18 +994,50 @@ void ruin_branches()
     const auto relm = branch(BranchId::Relm, 2);
     const auto house = relm.objective ? replay(receipts, falcon, *relm.objective) : std::nullopt;
     check(house && house->map == 442, "Relm's Jidoor entrance is available when Shadow was saved");
+    receipts[371] = receipts[533] = receipts[372] = 1;
+    state.has_ichigeki = state.ichigeki_chest_open = false;
+    // Both native rescue flights place the Falcon near Thamasa before
+    // returning field control on the inn's upper floor.
+    const Arrival inn{311,{2,14,9},1,1,false,{},false,Cell{1,250,231}};
+    const auto approach = [&](BranchId id, Arrival origin, int destination) {
+        const auto stage = branch(id, origin.map);
+        const auto reached = stage.objective ? replay(receipts, origin, *stage.objective) : std::nullopt;
+        return reached && reached->map == destination ? reached : std::nullopt;
+    };
+    const auto chest = approach(BranchId::Shadow, inn, 491);
+    check(chest.has_value(), "from Thamasa's rescue return, Shadow can reach the actual Ichigeki chest");
+    state.has_ichigeki = state.ichigeki_chest_open = true;
+    const auto wager = branch(BranchId::Shadow, falcon.map);
+    check(wager.objective && wager.objective->instruction == L"Wager Ichigeki and win the battle." &&
+          approach(BranchId::Shadow, falcon, 279), "Shadow reaches the actual Coliseum wager contact with Ichigeki");
+    receipts[375] = 1;
+    check(branch(BranchId::Shadow, 279).complete, "the Coliseum victory receipt completes Shadow");
+
+    receipts[298] = receipts[372] = 0;
+    receipts[373] = 1;
+    state.area_one = 1;
+    const auto exterior = approach(BranchId::Relm, inn, 2);
+    check(exterior.has_value(), "Relm leaves the World of Ruin Thamasa to reset the inn conversation");
+    state.area_one = 0;
+    check(exterior && approach(BranchId::Relm, *exterior, 305), "Relm returns to the actual Thamasa innkeeper");
+    receipts[378] = 1;
+    check(approach(BranchId::Relm, falcon, 442).has_value(), "the innkeeper unlocks Relm's mansion approach");
+    receipts[379] = 1;
+    const auto mansion = branch(BranchId::Relm, 442);
+    check(mansion.local_guide && mansion.objective,
+          "Relm's initial mansion scene hands off to the mansion guide before the final join");
     for (const auto id : {BranchId::Gau, BranchId::Gogo, BranchId::Locke, BranchId::KefkasTower}) {
         const auto stage = branch(id, falcon.map);
         const auto targets = stage.objective ? contacts(*stage.objective, falcon.map) : std::vector<baked_nav::GuideTarget>{};
         bool arrived = false;
         for (const auto& target : targets) {
-            const auto approach = exdeath_routes::route(falcon.map, falcon.cell, scene_state(receipts, falcon),
+            const auto landing = exdeath_routes::route(falcon.map, falcon.cell, scene_state(receipts, falcon),
                                                         target.goal, target.kind, false, falcon.vehicle);
-            const auto& phases = approach.path.walk_phases;
+            const auto& phases = landing.path.walk_phases;
             std::printf("  branch %d contact %d: %d steps, success %d | %s\n", static_cast<int>(id),
-                        target.goal.entity_id, approach.path.step_count, approach.path.success,
-                        text::to_utf8(approach.path.reason).c_str());
-            if (!approach.path.success || phases.empty() || phases.back().cells.empty() ||
+                        target.goal.entity_id, landing.path.step_count, landing.path.success,
+                        text::to_utf8(landing.path.reason).c_str());
+            if (!landing.path.success || phases.empty() || phases.back().cells.empty() ||
                 phases.back().cells.back() != target.goal.cell) continue;
             const auto& last = phases.back();
             std::printf("  final vehicle %d, movement %d, action %s\n", last.transportation_id,
@@ -1020,6 +1059,8 @@ void ruin_branches()
     check(!branch(BranchId::Umaro, 2).instruction.empty() && !branch(BranchId::Strago, 2).instruction.empty() &&
           !branch(BranchId::Gau, 2).instruction.empty(), "the three native active-party gates give the pending action");
     state.mog_active = state.relm_active = true;
+    check(approach(BranchId::Strago, falcon, 476).has_value(),
+          "the Falcon reaches a real tower recruitment trigger with Relm in the active party");
     const auto from_air = follow_reunion(BranchId::Umaro, falcon, {3,18,19,20});
     const auto from_mog = joined_mog ? follow_reunion(BranchId::Umaro, *joined_mog, {3,18,19,20}) : std::nullopt;
     check(from_air && from_air->cell == Cell{1,35,30}, "Umaro reaches the real north-cliff arrival from the Falcon");
@@ -1036,6 +1077,28 @@ void ruin_branches()
     receipts[370] = 1;
     check(branch(BranchId::Umaro, 20).local_guide && branch(BranchId::Strago, 476).instruction.empty() &&
           branch(BranchId::Gau, 2).complete, "a native join removes its choice while other prerequisites advance");
+    receipts[392] = receipts[408] = receipts[410] = 1;
+    check(branch(BranchId::Strago, 476).complete && branch(BranchId::Locke, 262).complete &&
+          branch(BranchId::Gogo, 507).complete, "the tower, Kohlingen and Gogo native receipts retire their own branches");
+
+    const auto lola = approach(BranchId::Cyan, falcon, 278);
+    receipts[357] = 1;
+    const auto letter = lola ? approach(BranchId::Cyan, *lola, 278) : std::nullopt;
+    receipts[529] = 1;
+    check(letter && approach(BranchId::Cyan, *letter, 278), "Cyan's branch reaches the letter and lets Lola retry a refusal");
+    receipts[358] = 1;
+    const auto pigeon = lola ? approach(BranchId::Cyan, *lola, 274) : std::nullopt;
+    check(pigeon.has_value(), "Cyan's accepted letter returns to the actual Maranda pigeon");
+    receipts[359] = 1;
+    const auto zozo = approach(BranchId::Cyan, falcon, 383);
+    check(zozo && branch(BranchId::Cyan, 383).local_guide,
+          "the delivered letter reaches the Zozo entrance and hands off to the bird and Rust Rid guide");
+    receipts[361] = 1;
+    check(branch(BranchId::Cyan, 383).local_guide, "buying Rust Rid retains the local locked door handoff");
+    receipts[362] = 1;
+    check(branch(BranchId::Cyan, 474).local_guide, "the same guide reaches Cyan on the summit after unlocking the door");
+    receipts[365] = 1;
+    check(branch(BranchId::Cyan, 474).complete, "Cyan's join completes Storyline before the optional key and treasure");
 }
 }
 

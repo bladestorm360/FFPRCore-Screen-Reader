@@ -25,6 +25,7 @@ std::optional<int> value(int category, int index, const Flags& flags, const std:
     if (category == 15 && index == 12 && flags.party_gau) return *flags.party_gau?1:0;
     if (category == 15 && index == 1 && flags.party_terra) return *flags.party_terra?1:0;
     if (category == 15 && index == 3 && flags.party_cyan) return *flags.party_cyan?1:0;
+    if (category == 15 && index == 9 && flags.party_relm) return *flags.party_relm?1:0;
     if (category == 15 && index == 0) return flags.active_party_members;
     if (category == 8 && index < 16) return flags.global[static_cast<size_t>(index)];
     if (category == 9 && index < 8) return flags.area[static_cast<size_t>(index)];
@@ -595,6 +596,9 @@ uint64_t Resolver::signature() const {
     }
     if(flags_.party_mog) {
         hash *= 1099511628211ull;hash^=0x4d4f47ull+static_cast<uint64_t>(*flags_.party_mog);
+    }
+    if(flags_.party_relm) {
+        hash *= 1099511628211ull;hash^=0x52454c4dull+static_cast<uint64_t>(*flags_.party_relm);
     }
     hash *= 1099511628211ull; bank(flags_.area); bank(flags_.local);
     hash ^= static_cast<uint64_t>(flags_.current_map_id); hash *= 1099511628211ull;

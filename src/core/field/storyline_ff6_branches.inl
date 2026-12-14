@@ -85,7 +85,7 @@ Stage ff6_terra_reunion(const Ff6Receipts& scenario, int map)
     // Terra's final visit is enabled by the Falcon's actual ready receipt.
     if (scenario[353] == 0) return ff6_stage(scenario, map);
     return {ff6_spot(356, kFindTerra, 207, {1,30,19}).target, {}, false,
-            map == 2 || in_range(map, 207, 213)};
+            in_range(map, 207, 213)};
 }
 
 Stage ff6_relm_reunion(const Ff6Receipts& scenario, int map, const map_state::Ff6ReunionState& state)
@@ -96,7 +96,7 @@ Stage ff6_relm_reunion(const Ff6Receipts& scenario, int map, const map_state::Ff
         // The rescue's native inn return sets area-local 1. Leaving Thamasa
         // really clears the bank before the innkeeper can report the departure.
         if (state.area_one == 1 && in_range(map, 305, 311))
-            return {ff6_contact(378, L"Leave Thamasa and return", 180, 32, Type::GotoMap, Kind::Transition).target};
+            return {ff6_spot(378, L"Leave Thamasa and return", 2, {1,251,231}).target};
         return {ff6_contact(378, L"Speak to the innkeeper in Thamasa", 305, 46).target};
     }
     if (scenario[298] != 1 && scenario[378] != 1) return {};
@@ -134,8 +134,21 @@ std::vector<Branch> ff6_branches(const Ff6Receipts& scenario, int map,
     add(BranchId::Terra, L"MSG_CHAR_NAME_01", 356, true, [&] { return ff6_terra_reunion(scenario, map); });
     add(BranchId::Cyan, L"MSG_CHAR_NAME_03", 365, falcon, [&] {
         auto stage = ff6_next(scenario, kCyanReunion);
-        if (stage.objective && stage.objective->id == ff6_id(358) && scenario[529] == 1)
-            stage.objective = ff6_contact(358, kFindCyan, 278, 14).target;
+        if (!stage.objective) return stage;
+        if (stage.objective->id == ff6_id(358)) {
+            if (scenario[529] == 1) {
+                stage.objective = ff6_contact(358, kFindCyan, 278, 14).target;
+                stage.objective->instruction = L"Choose the first option.";
+            } else {
+                stage.objective->instruction = L"Choose the first option to read the letter, then the first option to deliver the reply.";
+            }
+        }
+        if (stage.objective->map >= 383) {
+            // The bird's pose and the rusted door use the local Zozo guide.
+            // From elsewhere, reach the real town entrance before using it.
+            if (in_range(map, 383, 395) || in_range(map, 469, 475)) stage.local_guide = true;
+            else stage.objective = ff6_spot(361, kFindCyan, 383, {1,61,44}).target;
+        }
         return stage;
     });
     add(BranchId::Gau, L"MSG_CHAR_NAME_12", 370, falcon, [&] {
