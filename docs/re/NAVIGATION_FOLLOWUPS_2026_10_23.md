@@ -260,3 +260,22 @@ builds/fixture assumptions are not counted as delivery evidence.
 Gameplay remains unconfirmed. Test brief Terra defense guidance and danger
 warnings first, then Banon/Phoenix/Tower/Opera when progression permits, using
 TESTING.md. Existing progression/native controls remain authoritative.
+
+## December 14 local delivery
+
+The cumulative build at source checkpoint `53cb4c8` includes the FFVI
+Storyline and exits audit, FFV tablet branches, renewed battle menu speech,
+the FFVI opening and Figaro visuals, and shared naming speech. The production
+build verified 79 embedded resources. The offline smoke host loaded the DLL
+and forwarded all 47 exports. The current Defender signatures reported no
+threats on the 22 files in the exact staged payload. All payload hashes
+matched after scanning. The exclusion query could not be verified with the
+available Windows permissions. There was no signing certificate available.
+
+DLL SHA-256
+`4366ad225cbe7809fb37844359d1041bcb8fe8a52211a67b8abe67284db4d3eb`.
+The FFV install matched the 22 scanned files and preserved all 27 checked
+file states. The installer found FFVI running, so its verified candidate
+is ready for installation when the game closes. The library currently
+contains FFV and FFVI. The fixtures cover the shared naming behavior
+offline, and in-game confirmation remains pending.
