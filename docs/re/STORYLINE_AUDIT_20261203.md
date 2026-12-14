@@ -2,8 +2,8 @@
 
 ## Queue resumed after V1.2
 
-The owner asked to complete the existing queue, then start the full FFVI
-navigation audit. The active item is branching Storyline.
+The owner asked to complete the existing queue, then finish the full FFVI
+navigation audit. The active item is the [ordinary Pathfinder audit](#december-14-ffvi-ordinary-pathfinder-audit).
 The release tag `v1.2` is the resume baseline. Its aggregate Storyline
 replay passed in all six titles. FFI through FFV have also been completed
 in gameplay. The remaining FFI–IV audit is limited to Storyline.
@@ -15,13 +15,39 @@ in gameplay. The remaining FFI–IV audit is limited to Storyline.
 | Branching Storyline | Follow the [recorded FFV and FFVI plan](#queued-december-10-branching-storyline). Verify that a selected branch retains its identity through each required interaction and travel step. |
 | Reported navigation and menu issues | Review the [route handoffs](#queued-submarine-autowalk-handoffs), [vehicle landings](#queued-destination-aware-surfacing-and-landing), [FFV object reports](OBJECT_IDENTITIES.md#queued-december-8-ffv-quelb-well-label), [Catch results](BATTLE_FEEDBACK_20261023.md#queued-december-8-ffv-catch-outcomes) and [shield chooser](MENU_DETAILS.md#queued-december-11-ffv-shield-chooser-speech-during-opening). Credit already verified fixes where the code and route match the report. |
 | Visual descriptions | After the six-game Storyline pass, continue the [queued scene work](VISUAL_DESCRIPTIONS_20261119.md) and [all-six speaker review](VISUAL_DESCRIPTIONS_20261119.md#queued-speaker-sprite-coverage). Use the actual start of each animation. |
-| Full FFVI navigation audit | Begin after the existing queue clears. Exercise all supported destinations, cross-map approaches, vehicle states, progression gates and the corresponding input handoffs. |
+| Full FFVI navigation audit | In progress. The route inventory now covers both worlds and the playable map assets. Review unresolved physical approaches and state-dependent routes, then complete vehicle and input handoff checks. |
 
 Each checkpoint records the reproduced case, production-entry verification
 and local installation where applicable. The first pass uses existing
 guide and pathfinder checks to identify coverage gaps before expanding the
 fixtures. Coverage and effort for the full FFVI audit follow the route
 inventory for that audit.
+
+### December 14 FFVI ordinary Pathfinder audit
+
+Acceptance is the actual interaction or trigger for each supported exit,
+NPC, treasure, save point, object or event. Use both worlds, native entry
+points, known movement modes and progression states. Confirm cross-map
+arrival and continuation, and retain the player's selected destination.
+Only physical travel belongs under Map Exits. Actual scenes and vehicle
+operations keep their own categories. NPC labels agree with Interact speech.
+
+The first production-router geometry pass used 632 floor assets and both
+overworlds. From the baked entry points, 5,019 of 5,516 candidate rows had
+a geometric route to the correct trigger or interaction approach. The 497
+other rows need disposition against active-state, spawn, directional entry,
+vehicle and scripted-movement evidence. The geometry pass ignores story
+hazards while seeking a witness. Counts include dormant scene actors and
+separate tiles of multi-tile doors. Playable route coverage is still open.
+Reproduce the inventory with
+`build.bat --check ff6_navigation_audit_check`; the report identifies each
+unproved map, object, layer and tile.
+
+The first repair slice covers the reported South Figaro shop loop and guide,
+the verified Imperial Palace exit to Vector in both story states, and the
+repeated light-path readout. The next slice covers the unresolved approaches
+by map and state. The final slice verifies shared vehicle handoffs, ordinary
+exit readouts and end-to-end routing before audit closure.
 
 ## First in the work queue — Autowalk for every directional puzzle guide
 

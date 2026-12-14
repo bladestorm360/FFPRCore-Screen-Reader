@@ -98,7 +98,22 @@ int main()
     expect(spoken == std::vector<std::wstring>{L"Dragon Fang. 10 owned. 3000 gil. A chemist's mixing ingredient."}, "Autodetail follows displayed ownership and price");
     focus(STATE_SELECT_COMMAND);
     expect(spoken.empty(), "shop command focus cannot read item cells");
+    canvas.id = 0;
+    autodetail = false;
+    for (const auto title : {game::Id::FF1, game::Id::FF2, game::Id::FF3, game::Id::FF4, game::Id::FF6}) {
+        fixture::game = title;
+        stock.value = L"0";
+        focus(STATE_SELECT_PRODUCT);
+        expect(spoken == std::vector<std::wstring>{L"Dragon Fang. 0 owned. 3000"}, "Buy speaks the displayed zero in the other titles");
+        stock.value = L"10";
+        focus(STATE_SELECT_SELL_ITEM);
+        expect(spoken == std::vector<std::wstring>{L"Dragon Fang. 10 owned. 3000"}, "Sell speaks displayed ownership in the other titles");
+        stock.active = false;
+        focus(STATE_SELECT_PRODUCT);
+        expect(spoken == std::vector<std::wstring>{L"Dragon Fang. 3000"}, "A hidden stock cell still stays silent");
+        stock.active = true;
+    }
     expect(wrong == 0, "shop list reads stay on the UI owner");
-    std::printf("FF5 shop Buy and Sell focused rows: %d failures\n", failures);
+    std::printf("All six shop Buy and Sell focused rows: %d failures\n", failures);
     return failures ? 1 : 0;
 }

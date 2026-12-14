@@ -94,6 +94,7 @@ struct Request {
     // Shared across all legs/floods of one owned snapshot, never native pointers.
     std::shared_ptr<const baked::TransitionGrid> transitions;
     bool ignore_hazards = false;     // filter reachability includes destinations behind events
+    bool prefer_cardinal = false;   // keep a native diagonal only where needed
     // A guide may request only the first current entry. Ordinary routes keep
     // the complete native forced path;this boundary is never a physical wall.
     bool avoid_automatic = false;

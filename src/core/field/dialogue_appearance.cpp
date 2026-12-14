@@ -506,6 +506,9 @@ std::wstring ready_battle_cue()
         {L"E0065_01_347_b_21", L"sc_b_0065", L"Lethe Edgar pulls Terra back cue"},
         {L"E0065_01_347_b_25", L"sc_b_0065", L"Lethe Sabin dives cue"},
         {L"E0065_01_347_b_30", L"sc_b_0065", L"Lethe river splash cue"},
+        // These pages follow the outfit change and its first follow-up action.
+        {L"E0067_01_062_b_03", L"sc_b_0067", L"South Figaro Locke wears merchant outfit cue"},
+        {L"E0071_01_062_b_03", L"sc_b_0071", L"South Figaro Locke wears soldier uniform cue"},
         {L"E0460_01_606_b_04", L"sc_b_0460_1", L"Kefka wags finger cue"},
         {L"E0547_01_425_b_10", L"sc_b_0547", L"Relm joins Ultros scene cue"},
         {L"E0555_05_180_b_03", L"sc_b_0555_2", L"Kefka turns forward cue"},

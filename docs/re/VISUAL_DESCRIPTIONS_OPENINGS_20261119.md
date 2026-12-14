@@ -1153,3 +1153,18 @@ The local evidence is under `build_check/scene-dispatch-20261214`.
 ### December 14 Mt. Kolts, Returners and Lethe
 
 Mt. Kolts has field cues for the sightings, confrontation and aftermath, and battle cues for Sabin's entrance and the party's removal. Both Returners continuations describe the wounded messenger entering, collapsing and the characters moving in response. The Lethe field cue follows Ultros's visible approach. The river battle cues follow his scripted retreat and the rafting party's actions, with ordinary attack names coming from native battle speech. Offline source verification matched 30 field timing bindings and nine synchronized battle pages against the native instructions and 12 speech catalogs for these additions. Runtime audio confirmation is a separate check.
+
+### December 14 Banon's Narshe approach and the mine light
+
+The player log identifies the initial refusal in Narshe as `sc_e_0088`.
+Ten cues follow the guards' approach and retreat, the party spreading out,
+Banon and Edgar being driven back, and the second confrontation. The mine's
+`sc_e_0090` has three cues for the light tracing the route and the party
+stepping out and regrouping. The extracted field source matched all 13
+instruction and puppet bindings. All 12 speech catalogs have the new lines.
+
+In battle, the native post-change pages of `sc_b_0067` and `sc_b_0071`
+describe Locke's visible merchant and soldier outfits. The initial theft
+message supplies no advance description. These cues cover the visible
+result of the change. The moment-by-moment effect animations still need
+asset and timing verification.

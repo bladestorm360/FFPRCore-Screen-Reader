@@ -31,7 +31,7 @@ OVERRIDES={
 'imperial_palace':['Talk to {0}. Request guidance at each choice.','Continue to {0}. Request guidance at each choice.'],
 'opera':['Follow performance cues.','Talk to {0}.','Read {0}.','Enter the stage.','Fight {0}.'],
 'ebots_rock':['Fight {0}.'],
-'south_figaro_infiltration':['Choose the first option.','Choose the second option.','Choose the second option. Use Steal against {0} to take the merchant disguise, then request guidance after battle.','Use Steal against {0} to take the merchant disguise, then request guidance after battle.','Use Steal against {0} to take the soldier disguise, then request guidance after battle.','Fight {0}.'],
+'south_figaro_infiltration':['Choose the first option.','Choose the second option.','Fight {0}.'],
 'kefkas_tower':['Fight {0}.'],
 'burning_house':['Fight {0}.'],
 'phantom_train':['Fight {0}.'],

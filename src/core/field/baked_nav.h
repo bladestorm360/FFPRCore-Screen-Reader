@@ -110,6 +110,7 @@ struct MapGoal {
     int spoken_leg_limit = -1;     // -1 other consumers, 0 legacy manual readout, >0 manual chunk
     int object_type = -1;         // exact type for a native arrival interaction, if known
     int entry_point = 0;          // reach this native PointIn before resolving the map's contact
+    bool prefer_cardinal = false;  // use cardinal movement wherever the native geometry permits it
 };
 
 /// Capture bounded native state on its owner, then plan/format on an owned worker.

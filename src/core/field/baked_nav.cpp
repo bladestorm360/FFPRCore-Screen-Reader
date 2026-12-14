@@ -26,6 +26,7 @@
 #include "field_internal.h"
 #include "ff5_flight.h"
 #include "ff5_boko_lap.h"
+#include "ff6_scripted_exits.h"
 #include "ff5_merged_world_contacts.h"
 #include "ff5_submarine_pair.h"
 #include "ronka_routes.h"
@@ -113,6 +114,8 @@ struct Pending {
     std::vector<TrapVisit> completed_transitions;
     std::optional<TrapVisit> incoming_transition;
     uint64_t state_signature = 0;
+    uint64_t progression_signature = 0;
+    int state_map = 0;
     bool unfinished_readout = false;
 };
 thread_local Pending* g_pending = nullptr;
@@ -2325,7 +2328,14 @@ static std::wstring describe_phases(const std::vector<Phase>& phases, bool full,
                 whole = false;
                 break;
             }
-            parts.push_back(leg.dir==current_directions::ride?T(L"Ride the current"):text::num(leg.count) + L" " + T(direction_key(leg.dir)));
+            if (leg.dir >= 4 && g_route_snapshot && g_route_snapshot->goal.prefer_cardinal) {
+                // Some native stair edges move diagonally with no intermediate
+                // cardinal tile. Speak the actual key combination in this guide.
+                const int vertical = leg.dir == 4 || leg.dir == 7 ? 0 : 2;
+                const int horizontal = leg.dir == 4 || leg.dir == 5 ? 1 : 3;
+                parts.push_back(TF(L"{0} steps, {1} and {2} together", {
+                    text::num(leg.count), T(direction_key(vertical)), T(direction_key(horizontal))}));
+            } else parts.push_back(leg.dir==current_directions::ride?T(L"Ride the current"):text::num(leg.count) + L" " + T(direction_key(leg.dir)));
             if (leg.dir == current_directions::ride) observable = false;
             edges += leg.count;
             ++spoken;
@@ -2517,6 +2527,7 @@ baked_route::Request walk_request(const baked::Submap& sm, const Cell& start)
     req.cancelled = &planning_cancelled;
     req.submap = &sm;
     if(g_route_snapshot)req.transitions=current_transitions(sm);
+    if(g_route_snapshot)req.prefer_cardinal=g_route_snapshot->goal.prefer_cardinal;
     if(g_route_snapshot&&g_route_snapshot->submap==&sm)req.transport_rules=g_route_snapshot->transport_rules;
     if(!sm.world)req.transportation_id=g_route_snapshot&&g_route_snapshot->vehicle.valid?g_route_snapshot->vehicle.id:1;
     req.start = start;
@@ -3240,6 +3251,13 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
                 (req.goal_entry_mask?TF(L"Step on {0}.",{T(L"Passage")}):T(L"step on the warp")) :
                 (o.d&255) == 2 ? T(L"interact to cross") : T(L"examine the warp");
             p.manual_after = (o.d&255) != 1;
+            if (baked::world_exit(o) && !out.trap_leg) {
+                if (!examine_warp && !req.goal_entry_mask)
+                    p.action_after = dest_name.empty() ? T(L"take the exit") : TF(L"take the exit to {0}", {dest_name});
+                else if (examine_warp && manual_warp_actor(gh, o))
+                    p.action_after = TF(L"Interact: {0}", {translate_entity_name_snapshot(
+                        baked::object_identifier(o), here->first_map_id, o.entity_id())});
+            }
             if(o.d&baked::kAutomaticCurrent)p.action_after=T(L"Ride the current");
             if (ff5_istory_b5::exit_drop(baked::game_number(),here->first_map_id,o.entity_id(),{o.layer,o.tx,o.ty}))
                 p.action_after = T(L"Step into the hole.");
@@ -3522,6 +3540,7 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
         const Cell target = cell_of(*sm, to, 1);
         auto goals = goals_for(*sm, target, kind);
         const auto& destination = g_route_snapshot->goal;
+        req.prefer_cardinal = destination.prefer_cardinal;
         const auto* current = kind == TargetKind::Infer ? istory_current(*sm,destination) : nullptr;
         if (current) {
             goals = {};
@@ -4046,6 +4065,13 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
                 (game::is(game::Id::FF5) && ronka_crystal_contact(destination))) around = destination;
             around.map_id = map_id;
             around.cell = stair_chest ? kBaronChest : target;
+            // A detour for the selected door is still the same destination.
+            // Retain the identity used by the completed-transition guard.
+            if (destination.map_id == map_id && destination.cell.x == target.x && destination.cell.y == target.y) {
+                around.cell = stair_chest ? kBaronChest : destination.cell;
+                around.entity_id = destination.entity_id;
+                around.raw_name = destination.raw_name;
+            }
             around.cells = req.goals;
             if(parked_airship) around.transportation_id=g_route_snapshot->goal.transportation_id;
             if (kind == TargetKind::Interact &&
@@ -4690,6 +4716,14 @@ std::vector<RemoteObject> connected_objects_snapshot(int map_id, map_state::Reso
                 case baked::ObjType::RandomEvent:
                 case baked::ObjType::SwitchEvent:
                     if (!o.a && !o.b) continue;
+                    if (baked::game_number() == 6) {
+                        const auto* branch = ff6_scripted_exits::branch(f.submap->first_map_id, r.entity_id, r.raw_name);
+                        if (branch && baked::world_exit_at(g, r.entity_id, r.raw_name, o.tx, o.ty, branch->before)) {
+                            r.dest_map_id = branch->destination(state.scenario_value(branch->receipt));
+                            r.world_exit = true;
+                            break;
+                        }
+                    }
                     if (baked::game_number() == 5 && o.type == baked::ObjType::Event) {
                         const auto* passage = ff5_kuza::passage(f.map_id, o.entity_id());
                         if (passage && o.a == passage->script) {
@@ -5885,11 +5919,26 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
             vehicle_missing=!parked_craft_arrival;
         }
     }
-    const auto state_signature = snapshot.state.signature();
+    uint64_t progression_signature = 0;
+    const auto state_signature = snapshot.state.signature(&progression_signature);
     if (snapshot.pending.state_signature != state_signature) {
-        snapshot.pending.completed_transitions.clear(); snapshot.pending.incoming_transition.reset();
-        if(parked_craft_arrival) snapshot.pending.completed_transitions.push_back(*parked_craft_arrival);
+        const auto& visits = snapshot.pending.completed_transitions;
+        const auto* recent = visits.empty() ? nullptr : &visits.back();
+        const auto* previous = baked::submap_by_map_id(snapshot.pending.state_map);
+        const bool expected_arrival = recent && recent->observed && previous && previous != snapshot.submap &&
+            baked::submap_by_map_id(recent->map_id) == previous &&
+            baked::submap_by_map_id(recent->destination) == snapshot.submap &&
+            snapshot.pending.progression_signature == progression_signature;
+        // A confirmed hop changes the map and local bank by design. Keep the
+        // used door receipts through it. New progression reopens the search.
+        if (!expected_arrival) {
+            snapshot.pending.completed_transitions.clear();
+            if(parked_craft_arrival) snapshot.pending.completed_transitions.push_back(*parked_craft_arrival);
+        }
+        snapshot.pending.incoming_transition.reset();
         snapshot.pending.state_signature = state_signature;
+        snapshot.pending.progression_signature = progression_signature;
+        snapshot.pending.state_map = snapshot.map_id;
     }
     if (snapshot.previous_active) snapshot.active = *snapshot.previous_active;
     modtext::LocaleScope locale(snapshot.locale);

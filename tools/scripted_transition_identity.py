@@ -94,6 +94,12 @@ def ff6_scripted_departures(game, obj, script):
         assert script['name'] == 'sc_e_0461_0'
         assert _sha(script['mnemonics']) == 'ae1b8174c6607ee63b788406c09d60e6f7eb36fe4ee91703106a55745178a7de'
         return (143, 1), (149, 1)
+    if (submap, script_id) == ('Map_20250', 1188):
+        assert (obj['id'], obj['type_name'], obj['group'], props['action_id'], obj['name']) == (
+            entity + 5, 'Event', 'entity_default', 2, '帝国城から帝国首都ベクタへのGotoMap')
+        assert 59 <= entity <= 67 and script['name'] == 'sc_e_0469_0'
+        assert _sha(script['mnemonics']) == 'b4ac26ee10facd5c530b2b0362a6f11f1660dbc936b9f60d299def58cc9e14d0'
+        return (143, 7), (149, 7)
     if (submap, script_id) == ('Map_30421_3', 1181):
         assert (obj['id'], obj['type_name'], obj['group'], entity, props['action_id'], obj['name']) == (
             7, 'Event', 'entity_default', 5, 2, '迷いの森3から迷いの森4orワールドマップへのGoto')

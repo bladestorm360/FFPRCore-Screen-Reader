@@ -149,15 +149,16 @@ void announce_focused_item(void* content, int index, int count)
     void* view = ref::rd<void*>(content, fItemContentView);
     void* price_text = view ? ref::rd<void*>(view, fPriceText) : nullptr;
     const bool ff5 = game::is(game::Id::FF5);
-    // Both FF5 lists populate these same cells. A spell hides haveText itself.
-    // Native focus can change before the numeric cells' scroll mask is refreshed.
+    // FFV's unit-price readout also follows native focus during its scroll.
     std::wstring price = ff5 ? displayed::focused_row_text(price_text) : displayed::text(price_text);
 
     int content_id = ref::rd<int32_t>(content, fItemContentId);
     set_last_item(item_name, price, content_id, resolve_shop_item_type(content_id));
 
     std::vector<std::wstring> parts{item_name};
-    if (ff5 && view) {
+    if (view) {
+        // The shared native Buy and Sell rows hide this component where stock
+        // does not apply. Its scroll mask can lag the selected native row.
         auto owned = displayed::focused_row_text(ref::rd<void*>(view, fOwnedText));
         if (!owned.empty()) parts.push_back(TF(L"{0} owned", {owned}));
     }

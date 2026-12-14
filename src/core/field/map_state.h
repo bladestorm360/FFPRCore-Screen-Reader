@@ -161,7 +161,7 @@ public:
     }
     bool sunk_walse_tower_entrance(int source_map, int entity, int destination) const;
     std::optional<int> treasure_value(size_t index) const { return index < flags_.treasure.size() ? flags_.treasure[index] : std::nullopt; }
-    uint64_t signature() const; // copied persistent state only; worker-safe
+    uint64_t signature(uint64_t* progression = nullptr) const; // includes the loaded map and its locals
     // Lazily projected once per map/kind in this owned resolver. Shared immutable
     // masks avoid scanning transition objects on every A*/flood edge or leg.
     // doors_only is for loaded FFIII world1: native capture supplies all warp

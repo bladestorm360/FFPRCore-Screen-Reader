@@ -2,11 +2,9 @@
 from pathlib import Path
 import json,hashlib,sys
 ROOT=Path(__file__).resolve().parents[1]
-MERCHANT='Use Steal against {0} to take the merchant disguise, then request guidance after battle.'
-SOLDIER='Use Steal against {0} to take the soldier disguise, then request guidance after battle.'
+CONTACT='Talk to {0}.'
 FIRST='Choose the first option.'
 SECOND='Choose the second option.'
-RECOVERY=SECOND+' '+MERCHANT
 def author(o):
  manifest=json.loads((ROOT/'docs/re/south_figaro_native_20261104.json').read_text(encoding='utf-8'))
  for locator,wanted in manifest['source_script_hashes'].items():
@@ -22,19 +20,19 @@ def author(o):
  # permits another Steal attempt if the first battle ended without a costume.
  rules.append(r([*opening,f(52),f(53),c('map',0,62,'ne')],o.entrance(62,1)))
  rules.append(r([*opening,f(52),f(53),c('map',0,62),c('local',1,1)],o.entrance(38,12)))
- rules.append(r([*opening,f(52),f(53),c('map',0,62),c('local',1)],t(62,8,MERCHANT,'ev_e_0065')))
+ rules.append(r([*opening,f(52),f(53),c('map',0,62),c('local',1)],t(62,8,CONTACT,'ev_e_0065')))
  rules.append(r([*opening,f(52,1),f(53),c('map',0,60),c('local',1)],t(60,8,'Talk to {0}.','ev_e_0069')))
  # Soldier defeat locals belong to the loaded town, while the boy's blocking
  # pose belongs to his loaded room. Observe each through its real entrance.
  # From the town prefer a reachable green soldier; otherwise approach the boy
  # through the house's southern entrance, rather than his blocked northern side.
- rules.append(r([*opening,f(52,1),f(53),c('map',0,38)],*[t(38,i,SOLDIER,'ev_e_0065')for i in(103,105)],o.entrance(60,3)))
+ rules.append(r([*opening,f(52,1),f(53),c('map',0,38)],*[t(38,i,CONTACT,'ev_e_0065')for i in(103,105)],o.entrance(60,3)))
  rules.append(r([*opening,f(52,1),f(53),c('map',0,60,'ne'),c('map',0,38,'ne')],o.entrance(60,3)))
  rules.append(r([*opening,f(52,1),f(53),c('map',0,60),c('local',1,1)],o.entrance(38,11)))
  rules.append(r([*opening,f(53,1)],t(38,108,'Talk to {0}.','ev_e_0072')))
  # The cider battle is the same costume-producing merchant44 battle. Steal
  # his clothes as well; the boy refuses the soldier outfit on the return.
- rules.append(r([f(57),f(56),f(55),f(54,1)],t(43,7,MERCHANT,'ev_e_0073')))
+ rules.append(r([f(57),f(56),f(55),f(54,1)],t(43,7,CONTACT,'ev_e_0073')))
  # A saved game may have won the cider battle without taking that outfit.
  # The alternative merchant accepts a soldier challenge (second option).
  # His fallen local resets only after the real room exit, just like shop62.
@@ -42,8 +40,7 @@ def author(o):
  rules.append(r([*recovery,c('map',0,41,'ne')],o.entrance(41,1)))
  assert any(x['submap']==o.MAPS[41]['map_name']and x['type_name']=='GotoMap'and x['props'].get('map_id')==42 and x['props'].get('point_id')==3 for x in o.OBJECTS)
  rules.append(r([*recovery,c('map',0,41),c('local',1,1)],o.entrance(42,3)))
- rules.append(r([*recovery,c('map',0,41),c('local',1),f(53,1)],t(41,12,RECOVERY,'ev_e_0074')))
- rules.append(r([*recovery,c('map',0,41),c('local',1),f(53)],t(41,12,MERCHANT,'ev_e_0074')))
+ rules.append(r([*recovery,c('map',0,41),c('local',1)],t(41,12,CONTACT,'ev_e_0074')))
  rules.append(r([f(57),f(56),f(55,1),f(52,1),c('map',0,60),c('local',1)],t(60,8,'Talk to {0}.','ev_e_0069')))
  rules.append(r([f(57),f(56),f(55,1),c('map',0,61,'ne')],o.entrance(61,1)))
  rules.append(r([f(57),f(56),f(55,1),c('map',0,61)],t(61,1,'Talk to {0}.','ev_e_0075')))

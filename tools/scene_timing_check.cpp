@@ -969,7 +969,7 @@ int main()
                    "every opening cue has a nonempty localized line");
         }
     }
-    expect(opening_cues == 135, "the scene replay exercises the reviewed FFVI opening through Ultros's approach");
+    expect(opening_cues == 148, "the scene replay exercises the reviewed FFVI opening and Narshe guard and light scenes");
 
     int shared_rooms = 0;
     for (const auto& cue : cues) {

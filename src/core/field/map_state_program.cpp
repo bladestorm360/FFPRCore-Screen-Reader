@@ -211,7 +211,7 @@ bool Resolver::sunk_walse_tower_entrance(int source_map, int entity, int destina
 
 bool Resolver::active(const baked::Submap& sm, const baked::Object& object, bool obstacle)
 {
-    if (baked::game_number() == 6 && (sm.first_map_id == 1 || sm.first_map_id == 353) && baked::world_exit(object)) {
+    if (baked::game_number() == 6 && baked::world_exit(object)) {
         const auto* branch = ff6_scripted_exits::branch(sm.first_map_id, object.entity_id(), baked::str(object.name));
         if (branch && object.a != branch->destination(scenario_value(branch->receipt))) return false;
     }
@@ -569,7 +569,7 @@ uint64_t Resolver::transportation_mask(const baked::Submap& sm,const baked::Obje
     return transportation_[&object]=result;
 }
 
-uint64_t Resolver::signature() const {
+uint64_t Resolver::signature(uint64_t* progression) const {
     uint64_t hash = 1469598103934665603ull;
     const auto bank = [&](const auto& values) {
         for (const auto& value : values) {
@@ -615,6 +615,7 @@ uint64_t Resolver::signature() const {
     if(flags_.party_relm) {
         hash *= 1099511628211ull;hash^=0x52454c4dull+static_cast<uint64_t>(*flags_.party_relm);
     }
+    if (progression) *progression = hash;
     hash *= 1099511628211ull; bank(flags_.area); bank(flags_.local);
     hash ^= static_cast<uint64_t>(flags_.current_map_id); hash *= 1099511628211ull;
     hash ^= static_cast<uint64_t>(flags_.current_area_id); hash *= 1099511628211ull;

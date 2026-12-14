@@ -33,10 +33,84 @@ bool follow(map_state::Flags& f,Cell& at,int expected,int& hops){
   std::thread worker([&]{advice=model(f,at);if(advice.supported&&!advice.unknown&&!advice.finished){s.candidates=advice.targets;p=plan_snapshot(s);}});worker.join();
   std::printf("South guide map%d at%d,%d,%d walk%d expected%d chose%d targetmap%d success%d next%d npc%d unknown%d note%s reason%s\n",s.map_id,at.layer,at.x,at.y,baked::walkable(baked::grids(*room),at.layer,at.x,at.y,true),expected,p.goal.entity_id,p.goal.map_id,p.path.success,p.path.next_map_id,p.path.npc_approach,advice.unknown,text::to_utf8(advice.note).c_str(),text::to_utf8(p.path.reason).c_str());
   if(!advice.supported||advice.unknown||advice.finished||!p.path.success||p.path.required_trap)return false;
+  if (p.goal.prefer_cardinal) {
+   for (const auto* compass : {L"Northeast",L"Northwest",L"Southeast",L"Southwest"})
+    if (p.path.full_description.find(compass) != std::wstring::npos) return false;
+  }
   if(!p.path.next_map_id){if(p.path.npc_approach||p.goal.entity_id!=expected)return false;for(const auto& phase:p.path.walk_phases)if(!phase.cells.empty())at=phase.cells.back();return true;}
   const auto receipt=p.pending.incoming_transition;if(!receipt)return false;++hops;f.current_map_id=receipt->destination;at=receipt->arrival;f.local.fill(0);
   if(expected<0&&f.current_map_id==p.goal.map_id)return at==p.goal.cell;
  }return false;
+}
+
+bool weapon_shop_route(int door_x, bool passage_open)
+{
+    auto flags = initial();
+    flags.scenario[52] = 1;  // The reported save has the merchant outfit.
+    if (passage_open) for (int receipt = 53; receipt <= 57; ++receipt) flags.scenario[receipt] = 1;
+    if (passage_open) flags.scenario[53] = 0;
+    flags.current_map_id = passage_open ? 38 : 62;
+    Cell from = passage_open ? entrance(38,7) : Cell{2,9,13};
+    Pending pending;
+    MapGoal goal;
+    goal.map_id = 38;
+    goal.cell = {1,door_x,17};
+    const auto& town = baked::grids(*baked::submap_by_map_id(38));
+    const auto door = std::find_if(town.objects.begin(),town.objects.end(),[&](const auto& object){
+        return object.type == baked::ObjType::GotoMap && object.a == 59 && object.contains(door_x,17);
+    });
+    if (door == town.objects.end()) return false;
+    goal.entity_id = door->entity_id();
+    goal.raw_name = baked::object_identifier(*door);
+    goal.object_type = int(door->type);
+    std::set<std::tuple<int,int,int,int,int,int,int>> transfers;
+    for (int step = 0; step < 12; ++step) {
+        context(flags);
+        const auto* room = baked::submap_by_map_id(flags.current_map_id);
+        RouteSnapshot snapshot(observed_state(flags));
+        snapshot.map_id = flags.current_map_id;
+        snapshot.submap = room;
+        snapshot.layer = from.layer;
+        snapshot.position = world_of_cell(*room,from);
+        snapshot.vehicle = {true,1,1,{}};
+        snapshot.locale = L"en";
+        snapshot.goal = goal;
+        snapshot.kind = TargetKind::Transition;
+        snapshot.pending = pending;
+        observed_obstacles(snapshot);
+        Planned route;
+        std::thread worker([&]{
+            route = plan_snapshot(snapshot);
+            snapshot.pending = route.pending;
+            if (const auto receipt = snapshot.pending.incoming_transition) {
+                SnapshotScope scope(snapshot);
+                note_trap_start(snapshot.map_id,receipt->entry);
+                record_map_arrival(receipt->destination,receipt->arrival);
+            }
+        });
+        worker.join();
+        const auto hop = route.pending.incoming_transition;
+        std::printf("Shop%d %d/%d,%d,L%d -> %d, %d steps, finished transitions%zu, reason %s\n",
+                    door_x,snapshot.map_id,from.x,from.y,from.layer,route.path.next_map_id,route.path.step_count,
+                    snapshot.pending.completed_transitions.size(),text::to_utf8(route.path.reason).c_str());
+        if (!passage_open && route.path.npc_approach) {
+            // The castle-town guard lane is still occupied at this point
+            // in Locke's scenario. Ordinary directions can approach the
+            // obstruction, but must stop before triggering an interaction.
+            return snapshot.map_id == 38 && !hop && route.path.next_map_id == 0 &&
+                snapshot.pending.completed_transitions.size() >= 2 && !route.path.reason.empty();
+        }
+        if (!route.path.success) return false;
+        if (!hop) return route.path.next_map_id == 0 && flags.current_map_id == 38 && !route.path.npc_approach &&
+            !route.path.walk_phases.empty() && !route.path.walk_phases.back().cells.empty() &&
+            route.path.walk_phases.back().cells.back() == goal.cell;
+        if (!transfers.emplace(hop->map_id,from.layer,from.x,from.y,hop->x,hop->y,hop->destination).second) return false;
+        flags.current_map_id = hop->destination;
+        flags.local.fill(0);
+        from = hop->arrival;
+        pending = snapshot.pending;
+    }
+    return false;
 }
 }
 int main(int argc,char**argv){using namespace south_figaro;int failures=0,cases=0,hops=0;std::setvbuf(stdout,nullptr,_IONBF,0);auto expect=[&](bool ok,const char*why){++cases;if(!ok){++failures;std::printf("FAIL %s\n",why);}};const auto read=[](const char*p){std::ifstream f(p,std::ios::binary);return std::string(std::istreambuf_iterator<char>(f),{});};const auto bytes=read("data/ff6/maps.bin");if(!baked::load(bytes.data(),bytes.size())||!json::parse(read("data/ff6/mapstate.json"),fixture::records)||!json::parse(read("data/ff6/puzzles.json"),fixture::guide_recipes))return 2;fixture::game_id=game::Id::FF6;g_loaded=g_prepared=true;
@@ -58,6 +132,32 @@ int main(int argc,char**argv){using namespace south_figaro;int failures=0,cases=
  // Exact final player pose of sc_e_0066_1, rather than a generic town entry
  // whose arrival is outside this locked-down scenario's accessible pocket.
  auto f=initial();Cell at{1,47,43};
+ {
+  context(f);
+  const auto* town = baked::submap_by_map_id(38);
+  RouteSnapshot request(observed_state(f));
+  request.map_id = 38; request.submap = town; request.layer = 1;
+  request.position = world_of_cell(*town,at); request.locale = L"en"; request.vehicle = {true,1,1,{}};
+  observed_obstacles(request);
+  const auto guide = model(f,at);
+  expect(guide.targets.size() == 1 && guide.targets.front().goal.prefer_cardinal,
+         "Locke's first guide request carries the cardinal routing rule");
+  if (guide.targets.size() == 1) {
+   request.candidates = guide.targets;
+   Planned result;
+   std::thread worker([&]{ result = plan_snapshot(request); });
+   worker.join();
+   expect(result.path.success && result.path.next_map_id == 62 && result.path.walk_phases.size() == 1,
+          "the exact scenario start still reaches the Item Shop entry");
+   if (result.path.success && result.path.walk_phases.size() == 1) {
+    const auto runs = baked_route::legs(result.path.walk_phases.front().cells);
+    std::printf("Item Shop direction runs %zu: %s\n",runs.size(),text::to_utf8(result.path.full_description).c_str());
+    expect(std::any_of(runs.begin(),runs.end(),[](const auto& run){return run.dir < 4 && run.count >= 3;}) &&
+           result.path.full_description.find(L"Northeast") == std::wstring::npos,
+           "the full Item Shop approach uses grouped runs and names actual key combinations");
+   }
+  }
+ }
  struct Step {int target,receipt;};
  for(const auto step:{Step{8,52},Step{8,0},Step{103,53},Step{108,54},Step{7,55},Step{8,0},Step{1,56},Step{1,57},Step{7,0},Step{19,-1},Step{1,58},Step{11,59},Step{6,60},Step{1,61},Step{1,62},Step{7,582},Step{21,583},Step{2,63},Step{3,64}}){
   const bool ok=follow(f,at,step.target,hops);expect(ok,"full native sequence reaches the next real operation");if(!ok)break;
@@ -74,9 +174,13 @@ int main(int argc,char**argv){using namespace south_figaro;int failures=0,cases=
  {auto unknown=initial();unknown.scenario[52].reset();expect(model(unknown,entrance(38,1)).unknown,"unknown disguise never certifies an outfit");auto retry=initial();retry.scenario[55]=retry.scenario[56]=1;retry.current_map_id=38;auto p=model(retry,entrance(38,13));expect(p.supported&&!p.unknown&&p.targets.size()==1&&p.targets[0].goal.map_id==60&&p.targets[0].goal.entity_id==1,"wrong-password return resumes second option without repeating completed cider/disguise steps");}
  {auto retry=initial();retry.current_map_id=62;retry.local[1]=1;auto pos=Cell{2,5,9};expect(follow(retry,pos,8,hops),"failed merchant Steal leaves and re-enters the native room before retrying");}
  {auto retry=initial();retry.scenario[52]=1;retry.current_map_id=38;retry.local[1]=retry.local[2]=1;auto pos=Cell{2,10,19};expect(follow(retry,pos,8,hops),"both defeated green soldiers lead through a real floor reset, never a missing NPC");retry.local[1]=1;expect(follow(retry,pos,103,hops),"green soldier is reachable again after actual town reload");}
- {auto retry=initial();retry.scenario[53]=retry.scenario[54]=retry.scenario[55]=1;retry.current_map_id=43;auto pos=Cell{2,6,12};expect(follow(retry,pos,12,hops),"saved cider without a stolen outfit reaches the alternative merchant");auto p=model(retry,pos);expect(p.targets.size()==1&&p.targets[0].instruction.find(L"second option")!=std::wstring::npos,"soldier recovery challenge gives second option before Steal");retry.scenario[52]=1;retry.scenario[53]=0;retry.local[1]=1;expect(follow(retry,pos,8,hops),"recovered merchant costume reaches the return boy");retry.local[1]=1;expect(follow(retry,pos,1,hops),"recovered cider state reaches the old man without repeating cider battle");}
+ {auto retry=initial();retry.scenario[53]=retry.scenario[54]=retry.scenario[55]=1;retry.current_map_id=43;auto pos=Cell{2,6,12};expect(follow(retry,pos,12,hops),"saved cider without a stolen outfit reaches the alternative merchant");auto p=model(retry,pos);expect(p.targets.size()==1&&p.targets[0].instruction.starts_with(L"Talk to "),"soldier recovery gives the contact without a battle solution");retry.scenario[52]=1;retry.scenario[53]=0;retry.local[1]=1;expect(follow(retry,pos,8,hops),"recovered merchant costume reaches the return boy");retry.local[1]=1;expect(follow(retry,pos,1,hops),"recovered cider state reaches the old man without repeating cider battle");}
  {auto retry=initial();retry.scenario[54]=retry.scenario[55]=retry.scenario[56]=1;retry.current_map_id=38;auto pos=entrance(38,13);expect(follow(retry,pos,1,hops),"actual wrong-password return with no outfit physically reaches password retry");}
  {auto saved=initial();for(int i=54;i<=63;++i)saved.scenario[size_t(i)]=1;saved.current_map_id=626;auto pos=entrance(626,2);expect(follow(saved,pos,3,hops),"saved final cave warning bypasses suppressed earlier noises");auto p=model(saved,pos);expect(p.finish_on_scenario==64,"only actual boss interaction arms final64");saved.scenario[63].reset();expect(model(saved,pos).unknown,"unknown cave warning cannot select a completed phase");}
  {auto unknown=initial();unknown.current_map_id=60;unknown.scenario[52]=1;unknown.local[1].reset();expect(model(unknown,entrance(60,1)).unknown,"unknown current boy pose never certifies an open passage");auto inactive=initial();inactive.current_map_id=1;inactive.scenario[50]=0;auto p=model(inactive,entrance(1,5));expect(!p.supported&&p.note==L"No puzzle guide for this map","ordinary world requests retain an explicit inactive response");}
+ for (int door : {29,35}) {
+  expect(weapon_shop_route(door,false),"the reported shop route stops at the actual obstruction before accessing the northern town pocket");
+  expect(weapon_shop_route(door,true),"both Weapon and Armor Shop entrances are reachable from the unlocked north passage");
+ }
  std::printf("South Figaro:%d assertions/%d native continuations/%d failures/owner%d\n",cases,hops,failures,fixture::wrong_owner.load());return failures||fixture::wrong_owner?1:0;
 }

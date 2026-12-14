@@ -4532,7 +4532,7 @@
               "raw": "sc_e_0091:道筋を誤ると光に囲まれる",
               "group": "ev_e_0090",
               "kind": "spot",
-              "text": "Follow the light path.",
+              "text": "",
               "avoid_other_events": true
             }
           ]
@@ -4559,7 +4559,7 @@
               "raw": "sc_e_0091:道筋を誤ると光に囲まれる",
               "group": "ev_e_0090",
               "kind": "spot",
-              "text": "Follow the light path.",
+              "text": "",
               "avoid_other_events": true
             }
           ]
@@ -4586,7 +4586,7 @@
               "raw": "sc_e_0091:道筋を誤ると光に囲まれる",
               "group": "ev_e_0090",
               "kind": "spot",
-              "text": "Follow the light path.",
+              "text": "",
               "avoid_other_events": true
             }
           ]
@@ -4613,7 +4613,7 @@
               "raw": "sc_e_0091:道筋を誤ると光に囲まれる",
               "group": "ev_e_0090",
               "kind": "spot",
-              "text": "Follow the light path.",
+              "text": "",
               "avoid_other_events": true
             }
           ]
@@ -4640,7 +4640,7 @@
               "raw": "sc_e_0091:道筋を誤ると光に囲まれる",
               "group": "ev_e_0090",
               "kind": "spot",
-              "text": "Follow the light path.",
+              "text": "",
               "avoid_other_events": true
             }
           ]
@@ -4667,7 +4667,7 @@
               "raw": "sc_e_0091:道筋を誤ると光に囲まれる",
               "group": "ev_e_0090",
               "kind": "spot",
-              "text": "Follow the light path.",
+              "text": "",
               "avoid_other_events": true
             }
           ]
@@ -4694,7 +4694,7 @@
               "raw": "sc_e_0091:道筋を誤ると光に囲まれる",
               "group": "ev_e_0090",
               "kind": "spot",
-              "text": "Follow the light path.",
+              "text": "",
               "avoid_other_events": true
             }
           ]
@@ -4721,7 +4721,7 @@
               "raw": "sc_e_0091:道筋を誤ると光に囲まれる",
               "group": "ev_e_0090",
               "kind": "spot",
-              "text": "Follow the light path.",
+              "text": "",
               "avoid_other_events": true
             }
           ]
@@ -4748,7 +4748,7 @@
               "raw": "sc_e_0091:道筋を誤ると光に囲まれる",
               "group": "ev_e_0090",
               "kind": "spot",
-              "text": "Follow the light path.",
+              "text": "",
               "avoid_other_events": true
             }
           ]
@@ -4775,7 +4775,7 @@
               "raw": "sc_e_0091:道筋を誤ると光に囲まれる",
               "group": "ev_e_0090",
               "kind": "spot",
-              "text": "Follow the light path.",
+              "text": "",
               "avoid_other_events": true
             }
           ]
@@ -4802,7 +4802,7 @@
               "raw": "sc_e_0091:道筋を誤ると光に囲まれる",
               "group": "ev_e_0090",
               "kind": "spot",
-              "text": "Follow the light path.",
+              "text": "",
               "avoid_other_events": true
             }
           ]
@@ -4829,7 +4829,7 @@
               "raw": "sc_e_0091:道筋を誤ると光に囲まれる",
               "group": "ev_e_0090",
               "kind": "spot",
-              "text": "Follow the light path.",
+              "text": "",
               "avoid_other_events": true
             }
           ]
@@ -4856,7 +4856,7 @@
               "raw": "sc_e_0091:道筋を誤ると光に囲まれる",
               "group": "ev_e_0090",
               "kind": "spot",
-              "text": "Follow the light path.",
+              "text": "",
               "avoid_other_events": true
             }
           ]
@@ -20832,7 +20832,7 @@
               "raw": "sc_e_0067:NPC3バンダナ商人",
               "group": "ev_e_0065",
               "kind": "interact",
-              "text": "Use Steal against {0} to take the merchant disguise, then request guidance after battle.",
+              "text": "Talk to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -20956,7 +20956,7 @@
               "raw": "sc_e_0071:NPC9帝国兵（緑色）",
               "group": "ev_e_0065",
               "kind": "interact",
-              "text": "Use Steal against {0} to take the soldier disguise, then request guidance after battle.",
+              "text": "Talk to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -20967,7 +20967,7 @@
               "raw": "sc_e_0145:NPC10帝国兵（緑色）",
               "group": "ev_e_0065",
               "kind": "interact",
-              "text": "Use Steal against {0} to take the soldier disguise, then request guidance after battle.",
+              "text": "Talk to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -21199,7 +21199,7 @@
               "raw": "sc_e_0073:NPCバンダナ商人",
               "group": "ev_e_0073",
               "kind": "interact",
-              "text": "Use Steal against {0} to take the merchant disguise, then request guidance after battle.",
+              "text": "Talk to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -21345,12 +21345,6 @@
               1,
               "eq",
               0
-            ],
-            [
-              "scenario",
-              53,
-              "eq",
-              1
             ]
           ],
           "targets": [
@@ -21360,66 +21354,7 @@
               "raw": "sc_e_0074:NPC2バンダナ商人",
               "group": "ev_e_0074",
               "kind": "interact",
-              "text": "Choose the second option. Use Steal against {0} to take the merchant disguise, then request guidance after battle.",
-              "avoid_other_events": true,
-              "allow_scripted_crossings": true,
-              "allow_world_transit": false
-            }
-          ]
-        },
-        {
-          "when": [
-            [
-              "scenario",
-              57,
-              "eq",
-              0
-            ],
-            [
-              "scenario",
-              56,
-              "eq",
-              0
-            ],
-            [
-              "scenario",
-              55,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              52,
-              "eq",
-              0
-            ],
-            [
-              "map",
-              0,
-              "eq",
-              41
-            ],
-            [
-              "local",
-              1,
-              "eq",
-              0
-            ],
-            [
-              "scenario",
-              53,
-              "eq",
-              0
-            ]
-          ],
-          "targets": [
-            {
-              "map": 41,
-              "entity": 12,
-              "raw": "sc_e_0074:NPC2バンダナ商人",
-              "group": "ev_e_0074",
-              "kind": "interact",
-              "text": "Use Steal against {0} to take the merchant disguise, then request guidance after battle.",
+              "text": "Talk to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -29980,9 +29915,6 @@
       "other": [
         "Choose the first option.",
         "Choose the second option.",
-        "Choose the second option. Use Steal against {0} to take the merchant disguise, then request guidance after battle.",
-        "Use Steal against {0} to take the merchant disguise, then request guidance after battle.",
-        "Use Steal against {0} to take the soldier disguise, then request guidance after battle.",
         "Fight {0}."
       ],
       "maps": [

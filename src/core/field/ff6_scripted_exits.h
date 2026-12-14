@@ -11,12 +11,17 @@ struct Branch {
     }
 };
 inline constexpr Branch vector{226, 143, 149};
+inline constexpr Branch vector_factory{194, 396, 643};
 inline constexpr Branch phantom_forest{123, 354, 1};
 
 constexpr const Branch* branch(int map, int actor, std::wstring_view raw)
 {
     if (map == 1 && (actor == 220 || actor == 221) && raw == L"帝国首都ベクタへのGotoMap")
         return &vector;
+    if (map == 165 && actor >= 59 && actor <= 67 && raw == L"帝国城から帝国首都ベクタへのGotoMap")
+        return &vector;
+    if (map == 143 && actor >= 28 && actor <= 30 && raw == L"魔導研究所へ")
+        return &vector_factory;
     if (map == 353 && actor == 5 && raw == L"迷いの森3から迷いの森4orワールドマップへのGoto")
         return &phantom_forest;
     return nullptr;

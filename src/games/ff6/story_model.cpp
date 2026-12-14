@@ -330,6 +330,7 @@ Plan plan(const Snapshot& state) {
             static_cast<float>(item.route.goal.cell.x),static_cast<float>(item.route.goal.cell.y)});
         field::npc_names::renumber(names);
         for(auto& item:targets) {
+            item.route.goal.prefer_cardinal = id == L"south_figaro_infiltration";
             item.route.instruction=TF(item.route.instruction,{item.label});
             out.targets.push_back(std::move(item.route));
         }

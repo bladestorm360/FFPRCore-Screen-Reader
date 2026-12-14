@@ -355,7 +355,7 @@ Detection goto_map_detector(Context& c)
                     const int destination = branch->destination(map_state::ready_scenario_flag(branch->receipt));
                     std::wstring name;
                     if (branch == &ff6_scripted_exits::vector) name = resolve_map_name(branch->before);
-                    else if (destination == branch->after) name = T(L"World Map");
+                    else if (branch == &ff6_scripted_exits::phantom_forest && destination == branch->after) name = T(L"World Map");
                     else if (destination) name = resolve_map_name(destination);
                     auto entity = make_exit(c, name.empty() ? T(L"Map Exit") : TF(L"Exit to {0}", {name}), destination, name);
                     entity->audio_exit = true;

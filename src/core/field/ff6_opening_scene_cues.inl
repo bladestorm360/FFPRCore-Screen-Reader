@@ -114,6 +114,25 @@
     // that approaches the raft while the party is still on the map.
     Cue{game::Id::FF6, 347, 6, 157, L"sc_e_0143_1", L"Lethe Ultros approaches cue", CueTrigger::MoveTo, L"mo_ff6_n041_c00"},
 
+    // Banon's party is refused at the Narshe gate. The second patrol approach
+    // and the retreat are distinct puppet tracks within the same encounter.
+    Cue{game::Id::FF6, 3, 137, 58, L"sc_e_0088", L"Narshe guards approach Banon cue", CueTrigger::Move, L"mo_ff6_n043_c00"},
+    Cue{game::Id::FF6, 3, -1, 76, L"sc_e_0088", L"Narshe Terra and companions spread out cue", CueTrigger::Move, L"mo_ff6_p001"},
+    Cue{game::Id::FF6, 3, 137, 95, L"sc_e_0088", L"Narshe guards step closer cue", CueTrigger::Move, L"mo_ff6_n043_c00"},
+    Cue{game::Id::FF6, 3, -15, 106, L"sc_e_0088", L"Narshe Banon knocked back cue", CueTrigger::Move, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 3, -5, 113, L"sc_e_0088", L"Narshe Edgar steps forward cue", CueTrigger::Move, L"mo_ff6_p005"},
+    Cue{game::Id::FF6, 3, -5, 123, L"sc_e_0088", L"Narshe Edgar knocked back cue", CueTrigger::Move, L"mo_ff6_p005"},
+    Cue{game::Id::FF6, 3, -1, 153, L"sc_e_0088", L"Narshe Terra lowers her head cue", CueTrigger::PlayAnim, L"mo_ff6_p001"},
+    Cue{game::Id::FF6, 3, 137, 171, L"sc_e_0088", L"Narshe guards march away cue", CueTrigger::Move, L"mo_ff6_n043_c00"},
+    Cue{game::Id::FF6, 3, 137, 244, L"sc_e_0088", L"Narshe guards come back cue", CueTrigger::Move, L"mo_ff6_n043_c00"},
+    Cue{game::Id::FF6, 3, -1001, 266, L"sc_e_0088", L"Narshe guards drive party back cue", CueTrigger::Route, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+
+    // The demonstration follows the light's first visible run and the party's
+    // ensuing conversation. Route instructions stay in the Puzzle Guide.
+    Cue{game::Id::FF6, 320, 9, 40, L"sc_e_0090", L"Narshe cave light traces path cue", CueTrigger::Move, L"mo_ff6_b065_c00"},
+    Cue{game::Id::FF6, 320, -1, 85, L"sc_e_0090", L"Narshe cave party steps out cue", CueTrigger::Move, L"mo_ff6_p001"},
+    Cue{game::Id::FF6, 320, -1, 109, L"sc_e_0090", L"Narshe cave party regroups cue", CueTrigger::Move, L"mo_ff6_p001"},
+
     // First audience in the throne room. Each row describes a visible beat;
     // closely spaced or synchronized gestures belong to the same beat.
     Cue{game::Id::FF6, 34, -1001, 69, L"sc_e_0026", L"Figaro first audience approach cue", CueTrigger::Route, {}, {}, 0, 1.0, CueEvidence::PlayerDraw},

@@ -64,6 +64,22 @@ int main(){
     };
     std::thread worker([&]{
         const auto began=std::chrono::steady_clock::now();
+        auto light = state;
+        light.map = light.flags.current_map_id = 320;
+        light.flags.scenario[67] = 1;
+        const int checkpoints[]{17,20,33,29,28,30,24,23,18,19,22,35,31,32,4};
+        for (int progress = 0; progress < int(std::size(checkpoints)); ++progress) {
+            light.flags.local[1] = progress;
+            const auto guidance = plan(light);
+            ++plans;
+            expect(guidance.targets.size() == 1 && guidance.targets[0].goal.entity_id == checkpoints[progress],
+                "Narshe guide selects the next native light checkpoint in order");
+            if (guidance.targets.size() != 1) continue;
+            const auto& instruction = guidance.targets[0].instruction;
+            if (progress == 0) expect(instruction == L"Start the light demonstration.", "First light action is still spoken");
+            else if (progress == 14) expect(instruction == L"Leave through the northern exit.", "The final exit action is still spoken");
+            else expect(instruction.empty(), "Intermediate light checkpoint speaks directions without a repeated action");
+        }
         state.map=318;state.flags.scenario[13]=1;state.player={1,13,15};
         auto out=plan(state);++plans;
         expect(out.supported&&!out.finished&&out.targets.size()==7,"Terra defense retains six contact enemies and its commander");

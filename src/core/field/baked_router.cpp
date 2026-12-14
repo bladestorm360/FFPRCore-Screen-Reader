@@ -530,9 +530,11 @@ Route find_plain(const Request& r)
     constexpr int kStep = 10;
     constexpr int kTurn = 15;
     const int headings = r.submap->world ? 4 : 8;
+    const bool prefer_cardinal = r.prefer_cardinal && !r.submap->world;
+    const bool rank_special_edges = mountain || prefer_cardinal;
     const int states = total * headings;
     std::vector<int32_t> cost(static_cast<size_t>(states), -1);
-    std::vector<uint16_t> crossings(mountain?static_cast<size_t>(states):0,0xFFFF);
+    std::vector<uint16_t> crossings(rank_special_edges?static_cast<size_t>(states):0,0xFFFF);
     std::vector<int32_t> came(static_cast<size_t>(states), -1);   // -1 = reached from the start
     // Required manual actions outrank distance/turns. This is lexicographic,
     // not a guessed animation-time penalty: any legal zero-crossing route wins.
@@ -545,10 +547,10 @@ Route find_plain(const Request& r)
     auto relax = [&](const Cell& next, int dir, int ng, int nc, int from_state) {
         if(!world_remaining.empty()&&(nc>0||world_remaining[static_cast<size_t>(next.y)*g.width+next.x]<0))return;
         const int st = node_of(g, next) * headings + dir;
-        const int old_crossings=mountain?crossings[st]:0;
+        const int old_crossings=rank_special_edges?crossings[st]:0;
         if (cost[st] < 0 || nc<old_crossings || (nc==old_crossings&&ng<cost[st])) {
             cost[static_cast<size_t>(st)] = ng;
-            if(mountain)crossings[st]=static_cast<uint16_t>(nc);
+            if(rank_special_edges)crossings[st]=static_cast<uint16_t>(nc);
             came[static_cast<size_t>(st)] = from_state;
             frontier.push({nc,ng + h(next),st});
         }
@@ -557,7 +559,7 @@ Route find_plain(const Request& r)
     neighbours(r, g, start, [&](const Cell& next) {
         const int direction=mountain?direction_towards(start,next,g.width,g.height):step_direction(start,next,baked::wrap_width(*r.submap),baked::wrap_height(*r.submap));
         const int distance=mountain?edge_distance(r,g,start,next):1;
-        relax(next,direction,kStep*distance,distance>1?1:0,-1);
+        relax(next,direction,kStep*distance,(distance>1||(prefer_cardinal&&direction>=4))?1:0,-1);
         return true;
     });
     int expansions = 0;
@@ -618,7 +620,7 @@ Route find_plain(const Request& r)
         const int dir = st % headings;
         const Cell cur = cell_of(g, st / headings);
         const int gcost = cost[static_cast<size_t>(st)];
-        const int count=mountain?crossings[st]:0;
+        const int count=rank_special_edges?crossings[st]:0;
         if(std::get<0>(top)!=count||std::get<1>(top)-h(cur)>gcost)continue;
         if (is_goal(cur)) {
             goal_state = st;
@@ -632,7 +634,7 @@ Route find_plain(const Request& r)
         neighbours(r, g, cur, [&](const Cell& next) {
             const int nd = mountain?direction_towards(cur,next,g.width,g.height):step_direction(cur,next,baked::wrap_width(*r.submap),baked::wrap_height(*r.submap));
             const int distance=mountain?edge_distance(r,g,cur,next):1;
-            relax(next,nd,gcost+kStep*distance+(nd!=dir?kTurn:0),count+(distance>1?1:0),st);
+            relax(next,nd,gcost+kStep*distance+(nd!=dir?kTurn:0),count+((distance>1||(prefer_cardinal&&nd>=4))?1:0),st);
             return true;
         });
     }

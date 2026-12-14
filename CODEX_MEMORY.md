@@ -1,5 +1,11 @@
 # Native FFPR durable memory
 
+**December 14 FFVI ordinary Pathfinder audit.** The full audit is active.
+The initial geometry inventory found 5,019 approaches and 497 rows needing
+state or movement review. The South Figaro reproduction verifies both shop
+doors and keeps the exact used-door history through a confirmed floor change.
+[Audit and remaining coverage](docs/re/STORYLINE_AUDIT_20261203.md#december-14-ffvi-ordinary-pathfinder-audit).
+
 **December 14 dialogue choices and menu details.** The shared choice reader follows both native controller types and supplies active popup ownership for the two Lethe forks. [River and visual evidence](docs/re/LETHE_RIVER_20261104.md#december-14-native-choices-and-visual-timing). [Equip, Status, Blitz and Doom controls](docs/re/MENU_DETAILS.md#december-14-equipment-status-and-blitz-review).
 
 **Puzzle Guide spoiler policy.** Guide only navigation puzzles. With spoilers off, provide the immediate direction or interaction and generic treasure destinations. Keep dialogue outcomes, hidden mechanics, puzzle rewards and treasure contents out of the guide. A deliberate opt-in is required before revealing any such detail. Ordinary visible choice speech remains available. [Authoring policy](docs/re/PUZZLE_TYPES_20261104.md#december-14-navigation-and-spoiler-policy).

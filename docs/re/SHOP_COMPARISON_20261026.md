@@ -1,22 +1,23 @@
 # Shop equipment compatibility and hand comparisons, October26
 
-## December 3 FFV shop list readout
+## Shop list readout for all six games
 
 On Buy and Sell, the highlighted row reads the item name, quantity owned, and
 unit price in gil. Autodetail follows the price. An empty or hidden count is
 omitted. A displayed zero is read. The trade confirmation continues to read the
 chosen quantity and the total for that transaction.
 
-The FFV KeyInput shop writes stock and price into the selected row's `haveText`
-and `priceText` cells. The sale-row initializer reads the owned inventory row.
+The KeyInput shop uses `haveText` in all six games. FFV also uses the focused
+row to read its `priceText`. The sale-row initializer reads the owned inventory row.
 The purchase-row initializer shows the stock cell for items and equipment and
 hides it for ability rows, including magic. The renderer read uses the native
 cursor and active cells because the scroll mask can lag the selection. It still
 checks the component's enabled state, color and canvas opacity. It copies at
 most two numeric strings on that callback, with no new hook or native scan.
-The ownership phrase uses all 12 FFV locales and the price uses the shared gil
-format. `ff5_shop_rows_check` covers stock order, zero, hidden and transparent
-cells, scroll clipping, the price cache, and Autodetail. The original Sell
+The ownership phrase uses all 12 shared locales. FFV's price keeps the shared
+gil format. `ff5_shop_rows_check` covers stock on Buy and Sell in all six,
+plus zero, hidden and transparent cells, scroll clipping, the price cache,
+and Autodetail. The original Sell
 screenshot and the native Buy row branch were checked offline.
 
 The [November 6 keyboard follow-up](PUZZLE_SCOPE_AND_FF4_KEYS_20261106.md#shop-number-row)

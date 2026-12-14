@@ -629,6 +629,15 @@ int main()
     }
     id.value = L"E0065_01_347_b_16";
     require(cue().empty(), "Ultros's second splash line does not repeat the dive");
+    battle_script.value = L"sc_b_0067";
+    id.value = L"E0067_01_062_b_01";
+    require(cue().empty(), "The clothes theft line does not reveal the upcoming disguise");
+    id.value = L"E0067_01_062_b_03";
+    require(cue() == L"South Figaro Locke wears merchant outfit cue", "The merchant scene describes the committed disguise");
+    battle_script.value = L"sc_b_0071";
+    require(cue().empty(), "The merchant caption cannot describe the soldier disguise");
+    id.value = L"E0071_01_062_b_03";
+    require(cue() == L"South Figaro Locke wears soldier uniform cue", "The soldier scene describes its own uniform");
     battle_script.value = L"sc_b_0460_1";
     id.value = L"E0460_01_606_b_05";
     require(cue().empty(), "the next page stays native");

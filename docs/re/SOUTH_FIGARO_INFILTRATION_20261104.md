@@ -3,8 +3,9 @@
 Shift+G follows Locke's scenario from the first merchant through the complete
 Tunnel Armor escape. It uses current game receipts and actual player position;
 it does not write story flags, choose dialogue options or operate the game.
-Minimal remains the default guide verbosity. Essential combat instructions and
-native option positions are retained in either verbosity mode.
+Minimal remains the default guide verbosity. Guidance to encounter contacts
+ends at the interaction. Native dialogue and battle input retain their own
+controls and speech. The guide gives no instructions for solving a battle.
 
 The ordered operations are merchant Steal, merchant-boy passage, green-soldier
 Steal, the moved guard, cider merchant Steal, the return past the boy, the old
@@ -22,6 +23,27 @@ leaving and re-entering his real room before trying again. A saved cider state
 without a merchant outfit uses the alternative merchant; a soldier must choose
 the second option to challenge him. Current-room locals own defeated/moved
 poses. Remote locals are never supplied from another room or invented as zero.
+
+### December 14 route loop and spoken steps
+
+After the merchant encounter, selecting either Weapon and Armor Shop door
+from inside the Item Shop sent Autowalk between the same street position
+and house. The door identity was lost in the same-floor detour. In addition,
+changing floors invalidated the used-door history through the map-local
+part of the state signature. The detour now keeps the selected identity.
+Completed doors survive a confirmed mapped arrival while progression is
+unchanged. A new goal or progression change can plan a new journey.
+
+Locke's Puzzle Guide ranks ordinary cardinal walking above diagonals,
+then balances distance and turns to give continuous runs. Native stair
+edges can require both direction keys together. The guide names the two
+keys explicitly for such an edge and preserves the verified native move.
+
+The targeted offline check reproduced the original loop from the Item
+Shop at 9,13 on its upper layer. The corrected replay retained all three
+confirmed doors and stopped at the guard obstruction. From the northern
+passage arrival, both shop doors were reachable through their own native
+tiles. The full scenario replay passed 41 checks and 43 native continuations.
 
 The six native choice controls can repeat their last actually published
 instruction with Shift+G while the native choice is open. This uses the existing

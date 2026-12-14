@@ -1024,6 +1024,29 @@ void scripted_world_exit_states()
         flags[0] = 1;
         flags[226] = aftermath;
         const int destination = aftermath ? 149 : 143;
+        const auto* castle = baked::submap_by_map_id(165);
+        const auto& castle_grid = baked::grids(*castle);
+        map_state::Resolver castle_state(scene_state(flags,{165,{1,15,29}}),fixture::records);
+        for (int actor = 59; actor <= 67; ++actor) {
+            const auto raw = L"帝国城から帝国首都ベクタへのGotoMap";
+            const int x = actor - 48;
+            const auto* active = baked::world_exit_at(castle_grid,actor,raw,x,30,destination);
+            const auto* inactive = baked::world_exit_at(castle_grid,actor,raw,x,30,aftermath ? 143 : 149);
+            check(active && inactive && active->b == 7 && castle_state.active(*castle,*active) && !castle_state.active(*castle,*inactive),
+                  "every Imperial Palace exit selects the correct native version of Vector");
+        }
+        const auto* exit_point = baked_nav::point_in(*baked::submap_by_map_id(destination),7,castle_state);
+        if (exit_point) {
+            baked_nav::MapGoal gate;
+            gate.map_id = destination;
+            gate.cell = {exit_point->layer,exit_point->tx,exit_point->ty};
+            const Cell origin{1,15,29};
+            const auto result = exdeath_routes::route(165,origin,scene_state(flags,{165,origin}),gate,TargetKind::Spot);
+            const auto& hop = result.pending.incoming_transition;
+            check(result.path.success && hop && hop->destination == destination && hop->arrival == gate.cell &&
+                  (hop->entity_id >= 59 && hop->entity_id <= 67) && result.path.full_description.find(L"warp") == std::wstring::npos,
+                  "Palace to Vector reaches the native landing and speaks the ordinary exit action");
+        } else check(false,"Palace has the native arrival point in both versions of Vector");
         for (const int id : {220, 221}) {
             const auto& grid = baked::grids(*world);
             const auto* arc = baked::world_exit_at(grid, id, L"帝国首都ベクタへのGotoMap", id == 220 ? 120 : 121, 187,

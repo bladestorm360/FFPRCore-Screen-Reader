@@ -373,7 +373,8 @@ def author_guides():
         assert script['mnemonics'][2]['operands']['sValues'][:3]==['MapLocalVariable','＝','imm']
         assert script['mnemonics'][12]['mnemonic']=='Calc' and script['mnemonics'][12]['operands']['iValues'][:2]==[1,2]
         assert script['mnemonics'][12]['operands']['sValues'][:3]==['MapLocalVariable','←','MapLocalVariable']
-        light.append(rule([flag(559),condition('local',1,value-1)],light_target(entity,'Follow the light path.')))
+        # The route itself is the instruction between light checkpoints.
+        light.append(rule([flag(559),condition('local',1,value-1)],light_target(entity,'')))
     exit_actor=physical(320,4,'ev_e_0609')
     assert exit_actor['type_name']=='GotoMap' and exit_actor['props']['map_id']==317
     exit_target=light_target(4,'Leave through the northern exit.','ev_e_0609')
