@@ -22,6 +22,7 @@
 #include "event_labels.h"
 #include "field_api.h"
 #include "field_internal.h"
+#include "ff6_scripted_exits.h"
 #include "ff5_flight.h"
 #include "ff5_merged_world_contacts.h"
 #include "kuza_navigation.h"
@@ -349,6 +350,17 @@ Detection goto_map_detector(Context& c)
                 if(map->world && air_transitions::possible_raw(static_cast<int>(game::current()),current_map_id_or_user_data(),raw) && r::kPropertyEvent.is(property) &&
                    air_transitions::match(3,current_map_id_or_user_data(),ref::rd<int32_t>(property,r::fEventScriptId),raw))return skip();
                 if(baked::transition_helper_at(baked::grids(*map),id,raw,cell.x,cell.y))return skip();
+                const auto* branch = game::is(game::Id::FF6) ? ff6_scripted_exits::branch(map_id, id, raw) : nullptr;
+                if (branch && baked::world_exit_at(baked::grids(*map), id, raw, cell.x, cell.y, branch->before)) {
+                    const int destination = branch->destination(map_state::ready_scenario_flag(branch->receipt));
+                    std::wstring name;
+                    if (branch == &ff6_scripted_exits::vector) name = resolve_map_name(branch->before);
+                    else if (destination == branch->after) name = T(L"World Map");
+                    else if (destination) name = resolve_map_name(destination);
+                    auto entity = make_exit(c, name.empty() ? T(L"Map Exit") : TF(L"Exit to {0}", {name}), destination, name);
+                    entity->audio_exit = true;
+                    return detected(entity);
+                }
                 if(game::is(game::Id::FF5)) {
                     const auto* passage=ff5_kuza::passage(map_id,id);
                     const bool sealed_exit=ff5_kuza::sealed_room_exit(map_id,id);

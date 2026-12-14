@@ -66,11 +66,10 @@ Label object_label(void* object) {
     int type=0,id=0; std::wstring message;
     if(vehicle_type_of(object,type,id,message))return {vehicle_display_name(id,type,message)};
     if(r::kFieldTresureBox.is(object))return {T(L"Treasure Chest")}; // type only, never contents
-    const bool npc = r::kFieldNonPlayer.is(object);
     auto* property = entity_property(object);
     const auto object_type = static_cast<baked::ObjType>(object_type_of(property));
     const bool event = object_type == baked::ObjType::Event || object_type == baked::ObjType::RandomEvent;
-    if (npc && !event) {
+    if (r::kFieldNonPlayer.is(object)) {
         // The tree-house actor's developer name describes a later scene.
         // Use the reviewed visible identity for this one NPC.
         if (game::is(game::Id::FF5) && ref::rd<int>(property, r::fPropEntityId) == 37 &&
@@ -80,9 +79,15 @@ Label object_label(void* object) {
                 return {T(L"Moogle by the tree-house door")};
             return {T(L"NPC")};
         }
-        // NPCs keep their pathfinder name even when talking starts a script.
+        // Match discovery's native actor classification. A script property
+        // changes how the contact runs, not who the player is approaching.
         auto name = npc_display_label(npc_navigation_name(object)).base;
         return {name.empty() ? T(L"NPC") : std::move(name)};
+    }
+    if (object_type == baked::ObjType::Entity || object_type == baked::ObjType::AnimEntity) {
+        auto name = reviewed_boss_name(ref::rd_str(property, r::fPropName), current_map_id_or_user_data(),
+            ref::rd<int>(property, r::fPropEntityId), int(object_type));
+        if (!name.empty()) return {std::move(name)};
     }
     constexpr int run_script = 2;
     const bool scripted = r::kPropertyEvent.is(property) &&

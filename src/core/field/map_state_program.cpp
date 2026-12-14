@@ -2,6 +2,7 @@
 #include "map_state.h"
 #include "kuza_navigation.h"
 #include "ff5_boko_lap.h"
+#include "ff6_scripted_exits.h"
 #include <vector>
 #include <climits>
 #include <algorithm>
@@ -210,6 +211,20 @@ bool Resolver::sunk_walse_tower_entrance(int source_map, int entity, int destina
 
 bool Resolver::active(const baked::Submap& sm, const baked::Object& object, bool obstacle)
 {
+    if (baked::game_number() == 6 && (sm.first_map_id == 1 || sm.first_map_id == 353) && baked::world_exit(object)) {
+        const auto* branch = ff6_scripted_exits::branch(sm.first_map_id, object.entity_id(), baked::str(object.name));
+        if (branch && object.a != branch->destination(scenario_value(branch->receipt))) return false;
+    }
+    if (baked::game_number() == 6 && (sm.first_map_id == 3 || sm.first_map_id == 383) &&
+        baked::world_exit(object) && (object.a == 1 || object.a == 2)) {
+        const auto id = object.entity_id();
+        const auto name = baked::str(object.name);
+        const bool narshe = sm.first_map_id == 3 && id >= 324 && id <= 352 && name == L"EventGotoMap";
+        const bool zozo = sm.first_map_id == 383 && id >= 148 && id <= 153 && name == L"ゾゾからワールドマップへのGoto";
+        // Both native borders test ScenarioFlag2 slot 41. An unknown world
+        // cannot certify either arrival, while the live actor remains an exit.
+        if ((narshe || zozo) && scenario_value(297) != (object.a == 2 ? 1 : 0)) return false;
+    }
     if (baked::game_number() == 6 && sm.first_map_id == 21 && object.type == baked::ObjType::Warp &&
         object.a == 1 && object.entity_id() >= 344 && object.entity_id() <= 545 &&
         (object.b == 2 || object.b == 38) && baked::str(object.name) == L"フィガロ城からのGotoMap　") {
@@ -746,7 +761,9 @@ void add_obstacles(Resolver& resolver, const baked::Submap& sm, baked_route::Req
         if(trigger) {
             const auto& grid=baked::grids(sm);
             const auto name=baked::object_identifier(o);
-            const auto* source_exit=baked::world_exit_at(grid,o.entity_id(),name,o.tx,o.ty);
+            const auto* branch = baked::game_number() == 6 ? ff6_scripted_exits::branch(sm.first_map_id, o.entity_id(), name) : nullptr;
+            const int exit_map = branch ? branch->destination(resolver.scenario_value(branch->receipt)) : 0;
+            const auto* source_exit=baked::world_exit_at(grid,o.entity_id(),name,o.tx,o.ty,exit_map);
             trigger=source_exit
                 ? (source_exit->d&(baked::kAutomaticCurrent|baked::kConditionalSceneExit))&&resolver.consumed(sm,*source_exit)
                 : !baked::branching_world_exit_at(grid,o.entity_id(),name,o.tx,o.ty);

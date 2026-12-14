@@ -159,6 +159,32 @@ indicator disappearance and object/state changes. Confirm cues follow the actual
 visible indicator and do not announce out-of-range or stale opportunities.
 Documentation only; no producer investigation, code changes or runtime tests.
 
+## December 14 FFVI exits and interaction labels
+
+The exit browser uses the physical travel trigger for Narshe's 29 border
+tiles, Zozo's six border tiles, both sets of Figaro's exterior borders,
+both cellar doors in each world, and the Mount Kolts departure. The
+two tiles entering Vector on the overworld are Map Exits. Their native
+on-foot restriction still applies. The Phantom Forest fork leads further
+into the forest before the train and out to the overworld afterward.
+Figaro's two cellar doors lead to their respective exterior entrances
+before any optional arrival dialogue. The remaining world-transfer scripts
+in the audit include native vehicle actions, scenes, or explicit choices.
+
+The Figaro Castle 2F resident at map 27, actor 23, appears in the NPC list
+and interaction cue as High Priestess, the role used by the game's
+dialogue. The actor's script still owns the conversation. Native NPCs
+with event-backed interaction use their navigation name in the prompt.
+An exact reviewed boss identity follows the same rule when discovery
+lists it as an NPC. Scene-only markers keep their spoiler setting.
+
+The bake comparison preserved all collision grids and native objects.
+Changes were confined to derived travel records in five submaps. The
+live-equivalent browser exercised 447 travel actors in both applicable
+states. The FFVI replay passed 228 checks over 460 production route legs,
+including the two Vector tiles and both cellar doors in both world states.
+The shared interaction and all-language NPC label checks passed offline.
+
 ## Existing sub-map naming record
 
 Written 2026-10-11. The game's map master (`map.txt`) titles most interiors ("Salamand Items",

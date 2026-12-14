@@ -1,5 +1,12 @@
 # Native FFPR durable memory
 
+**December 14 FFVI exits and interaction prompts.** The Map Exits audit
+includes Narshe, Zozo, Figaro's two cellar doors and both exterior layouts,
+Mount Kolts, Vector and Phantom Forest. The Figaro priestess uses the
+role High Priestess in destination and Interact speech. The cumulative
+FFVI route replay passed 228 checks over 460 route legs.
+[Map and interaction evidence](docs/MAP_LABELS.md#december-14-ffvi-exits-and-interaction-labels).
+
 **December 14 FFVI Storyline audit.** The campaign and World of Ruin
 recruitment replay passed 201 checks across 446 production route legs.
 It covers the Thamasa return, Zozo's local guide, active Relm at the

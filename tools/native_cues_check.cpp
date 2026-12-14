@@ -111,7 +111,16 @@ std::wstring vehicle_display_name(int,int,const std::wstring& message){fixture::
 void* entity_property(void* p){return displayed::field(p,"property");}
 int object_type_of(void* p){return p?ref::rd<int>(p,r::fPropObjectType):-1;}
 std::wstring entity_name_from_property(void* p){return p?static_cast<fixture::Node*>(p)->words:L"";}
-std::wstring npc_navigation_name(void* p,const std::wstring*) {return entity_name_from_property(p);}
+std::wstring npc_navigation_name(void* p,const std::wstring*)
+{
+    auto* property = entity_property(p);
+    const auto raw = ref::rd_str(property, r::fPropName);
+    const auto id = ref::rd<int>(property, r::fPropEntityId);
+    const auto key = L"@actor/" + std::to_wstring(fixture::map_id) + L"/" + std::to_wstring(id) + L"/" + raw;
+    const auto* row = fixture::names.get(key);
+    const auto* label = row ? row->get(fixture::locale) : nullptr;
+    return label ? label->s : entity_name_from_property(p);
+}
 npc_names::Label npc_display_label(const std::wstring& name){return npc_names::parse(name);}
 int current_map_id_or_user_data(){fixture::native();return fixture::map_id;}
 namespace r {
@@ -355,6 +364,12 @@ int main(){
         expect(spoken==std::vector<std::wstring>{L"Interact: Innkeeper"},"scripted NPCs use their pathfinder name with spoilers off in all six games");
         spoilers=true;spoken.clear();reenter();spoilers=false;flush();
         expect(spoken==std::vector<std::wstring>{L"Interact: Innkeeper"},"an NPC name survives turning spoilers off while its cue is pending");
+        for (const auto type : {field::baked::ObjType::Event, field::baked::ObjType::RandomEvent}) {
+            integer(property,"<ObjectType>k__BackingField",static_cast<int>(type));
+            spoken.clear();reenter();flush();
+            expect(spoken==std::vector<std::wstring>{L"Interact: Innkeeper"},
+                   "an NPC with an event object type keeps its pathfinder name");
+        }
         object.words=L"???";
         spoken.clear();reenter();flush();
         expect(spoken==std::vector<std::wstring>{L"Interact: ???"},"the actor's reviewed name mask is still spoken");
@@ -409,6 +424,20 @@ int main(){
     expect(spoken==std::vector<std::wstring>{L"Interact: Moogle by the tree-house door"},"the reported trigger describes the visible moogle rather than Krile's scene title");
     object.rendered=false;spoken.clear();reenter();flush();
     expect(spoken==std::vector<std::wstring>{L"Interact: NPC"},"an undrawn moogle uses a neutral NPC name without exposing the scene title");
+    fixture::game=game::Id::FF6;fixture::map_id=27;load(6);
+    raw=L"sc_e_0028:NPC1神官";object.words=L"Event 0028: NPC1 Priest";object.rendered=true;
+    integer(property,"<ObjectType>k__BackingField",static_cast<int>(field::baked::ObjType::NPC));
+    integer(property,"<EntityId>k__BackingField",23);integer(property,"<ScriptId>k__BackingField",57);
+    spoken.clear();reenter();flush();spoilers=true;reenter();flush();spoilers=false;
+    expect(spoken==std::vector<std::wstring>{L"Interact: High Priestess", L"Interact: High Priestess"},
+           "the Figaro priestess interaction announces the same reviewed role in both spoiler modes");
+    fixture::game=game::Id::FF5;fixture::map_id=205;load(5);
+    raw=L"ウィングラプター";object.kind="Object";
+    integer(property,"<ObjectType>k__BackingField",static_cast<int>(field::baked::ObjType::AnimEntity));
+    integer(property,"<EntityId>k__BackingField",17);
+    spoken.clear();reenter();flush();
+    expect(spoken==std::vector<std::wstring>{L"Interact: Wing Raptor"},
+           "the interaction marker uses the same reviewed boss identity as the NPC destination");
     object.rendered=true;integer(property,"<ObjectType>k__BackingField",0);
     integer(property,"<EntityId>k__BackingField",0);integer(property,"<ActionId>k__BackingField",0);
     integer(property,"<ScriptId>k__BackingField",0);raw=L"鉄格子";load(2);

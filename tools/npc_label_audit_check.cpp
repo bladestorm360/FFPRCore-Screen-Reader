@@ -53,6 +53,21 @@ int main(int argc, char** argv)
         std::puts("FAIL dictionary load"); return 1;
     }
     field::prepare_entity_translations();
+    if (game == "ff6") {
+        constexpr auto raw = L"sc_e_0028:NPC1神官";
+        const auto* role = fixture::dictionary.get(L"@actor/27/23/sc_e_0028:NPC1神官");
+        for (const auto* locale : {L"en", L"ja", L"fr", L"it", L"de", L"es", L"ko", L"zht", L"zhc", L"ru", L"th", L"pt"}) {
+            fixture::language = locale;
+            const auto* expected = role ? role->get(locale) : nullptr;
+            const auto local = field::npc_display_label(field::translate_entity_name_for_actor(raw,27,23));
+            const auto remote = field::npc_display_label_snapshot(field::translate_entity_name_snapshot(raw,27,23));
+            if (!expected || expected->s.empty() || local.base != expected->s || remote.base != local.base ||
+                (fixture::language == L"en" && local.base != L"High Priestess")) {
+                std::puts("FAIL FFVI Figaro High Priestess in local and remote lookup");
+                return 1;
+            }
+        }
+    }
     if (game == "ff5") {
         json::Value common;
         if (!json::parse(read_file("data/common/mod_text.json"), common)) return 1;

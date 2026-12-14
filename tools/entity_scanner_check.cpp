@@ -191,6 +191,8 @@ std::wstring resolve_map_name(int map) {
     switch (map) {
     case 72: return fixture::selected_game == game::Id::FF5 ? L"Castle Tycoon 1F" : L"";
     case 144: return L"Falgabard";
+    case 143:
+    case 149: return fixture::selected_game == game::Id::FF6 ? L"Vector" : L"";
     case 242: return L"Temple of Time";
     case 234: return L"Saronia Catacombs";
     case 269: return L"Sunken Cave";
@@ -696,6 +698,56 @@ int main(int argc, char** argv) {
             expect(choices.input.rows.size()==1&&choices.input.rows[0].object.dest_map_id==1,
                 "only the redundant scripted return is suppressed when formatting the pathfinder list");
         }
+    }
+    scanner::invalidate_map();
+    {
+        std::ifstream source("data/ff6/maps.bin", std::ios::binary);
+        const std::string bytes{std::istreambuf_iterator<char>(source), {}};
+        expect(baked::load(bytes.data(), bytes.size()), "FFVI native detector loads the current map bake");
+        fixture::selected_game = game::Id::FF6;
+        fixture::capture_cells = true;
+        for (const auto& [map, raw, script, count] : std::array{
+                 std::tuple{3, L"EventGotoMap", 1180, 29},
+                 std::tuple{21, L"フィガロ城からのGotoMap　", 1179, 202},
+                 std::tuple{247, L"フィガロ城からのGotoMap　", 1192, 202},
+                 std::tuple{22, L"GotoMapとインイベントsc_e_0273用トリガー", 1203, 1},
+                 std::tuple{22, L"GotoMapとインイベントsc_e_0275用トリガー", 1204, 1},
+                 std::tuple{248, L"GotoMapとインイベントsc_e_0273用トリガー", 1203, 1},
+                 std::tuple{248, L"GotoMapとインイベントsc_e_0275用トリガー", 1204, 1},
+                 std::tuple{333, L"ワールドマップ遷移用トリガー", 1252, 1},
+                 std::tuple{353, L"迷いの森3から迷いの森4orワールドマップへのGoto", 1181, 1},
+                 std::tuple{383, L"ゾゾからワールドマップへのGoto", 1169, 6},
+                 std::tuple{1, L"帝国首都ベクタへのGotoMap", 1187, 2}}) {
+            fixture::map = map;
+            int found = 0;
+            for (const auto& actor : baked::grids(*baked::submap_by_map_id(map)).objects) {
+                if (actor.type != baked::ObjType::Event || actor.a != script ||
+                    baked::object_identifier(actor) != raw) continue;
+                ++found;
+                fixture::talk.name = raw;
+                fixture::talk.id = actor.entity_id();
+                fixture::talk.script = script;
+                fixture::talk.object_type = int(baked::ObjType::Event);
+                fixture::captured_cell_layer = actor.layer;
+                fixture::pose = {float(actor.tx), float(actor.ty), 0};
+                for (const int aftermath : {0, 1}) {
+                    fixture::scenario_flags[226] = aftermath;
+                    fixture::scenario_flags[123] = aftermath;
+                    const auto result = convert(&fixture::object);
+                    expect(result && result->category() == Category::MapExits && result->audio_exit &&
+                           (map != 1 || (result->name == L"Exit to Vector" && result->dest_map_id == (aftermath ? 149 : 143))) &&
+                           (map != 353 || result->dest_map_id == (aftermath ? 1 : 354)),
+                           "each native FFVI travel actor appears in Map Exits with the correct Vector destination");
+                }
+            }
+            expect(found == count, "the detector exercised every actor in this FFVI travel family");
+        }
+        fixture::scenario_flags[226].reset();
+        fixture::scenario_flags[123].reset();
+        fixture::talk = {};
+        fixture::captured_cell_layer = 1;
+        fixture::capture_cells = false;
+        fixture::selected_game = game::Id::FF2;
     }
     scanner::invalidate_map();
     {

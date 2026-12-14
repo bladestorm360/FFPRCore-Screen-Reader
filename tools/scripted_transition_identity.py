@@ -62,39 +62,63 @@ def _sha(value):
     return hashlib.sha256(json.dumps(value,sort_keys=True,ensure_ascii=False,
                                     separators=(',',':')).encode()).hexdigest()
 
-def figaro_world_departures(game, obj, script):
-    """Match native Figaro borders and the Ruin cellar's two real doors."""
+def ff6_scripted_departures(game, obj, script):
+    """Match FFVI's ordinary scripted world borders and Figaro cellar doors."""
     props = obj['props']
     entity = props.get('entity_id', -1)
     if game != 'ff6':
         return ()
     submap, script_id = obj['submap'], props.get('script_id')
-    if submap == 'Map_20371_1' and script_id in (1203, 1204):
+    if submap in ('Map_20051_1', 'Map_20371_1') and script_id in (1203, 1204):
         name, digest, editor_id, point = {
             1203: ('sc_e_0273_0', '4349dc90d53caa7dd719651f81cfe7a0a64e5ce76af0f949ce317780f5eab235', 20, 3),
             1204: ('sc_e_0276_0', 'b2859ee4afb8306eb0b63a84d962feb68a6328e6030c36b18e696e01e1203e17', 21, 2),
         }[script_id]
+        world_of_ruin = submap == 'Map_20371_1'
         assert (obj['id'], obj['type_name'], obj['group'], entity, props['action_id']) == (
-            editor_id, 'Event', 'entity_default', 0, 2)
+            editor_id if world_of_ruin else editor_id - 1, 'Event', 'entity_default', 0, 2)
         assert script['name'] == name and _sha(script['mnemonics']) == digest
-        # These copies are on the playable Ruin cellar. Both branches of
-        # their optional scene selection lead to the same Ruin exterior.
-        return ((247, point),)
+        # The physical door transfers first. Its optional arrival dialogue
+        # keeps the same exterior and entrance in each playable version.
+        return ((247 if world_of_ruin else 21, point),)
+    if (submap, script_id) == ('Map_30031_5', 1252):
+        assert (obj['id'], obj['type_name'], obj['group'], entity, props['action_id'], obj['name']) == (
+            14, 'Event', 'entity_default', 1, 2, 'ワールドマップ遷移用トリガー')
+        assert script['name'] == 'sc_e_0036_0'
+        assert _sha(script['mnemonics']) == '8f12ec00f3d8611c8edc00395658badbcc135f7651a9de2b690a875be86bc4d2'
+        return ((1, 4),)
+    if (submap, script_id) == ('Map_10010', 1187):
+        assert (obj['id'], obj['type_name'], obj['group'], props['action_id'], obj['name']) == (
+            entity + 44, 'Event', 'entity_default', 2, '帝国首都ベクタへのGotoMap')
+        assert entity in (220, 221) and props['target_transportation_ids'] == '1'
+        assert script['name'] == 'sc_e_0461_0'
+        assert _sha(script['mnemonics']) == 'ae1b8174c6607ee63b788406c09d60e6f7eb36fe4ee91703106a55745178a7de'
+        return (143, 1), (149, 1)
+    if (submap, script_id) == ('Map_30421_3', 1181):
+        assert (obj['id'], obj['type_name'], obj['group'], entity, props['action_id'], obj['name']) == (
+            7, 'Event', 'entity_default', 5, 2, '迷いの森3から迷いの森4orワールドマップへのGoto')
+        assert script['name'] == 'sc_e_0214_0'
+        assert _sha(script['mnemonics']) == '18c8e3e05ebc143223559391f4f0dc620fe1ab122b74f3f415bd835fce532bb3'
+        return (354, 1), (1, 13)
     borders = {
-        ('Map_20050', 1179): (344, 545, 'sc_e_0279_0',
+        ('Map_20010', 1180): (324, 352, 'EventGotoMap', 'sc_e_0001_0',
+            'ce9c5bff75c3af34cb7e04b9286b7da80517cc3c6e953bb382e73cab01aaea9e', (1, 1), (2, 20)),
+        ('Map_20050', 1179): (344, 545, 'フィガロ城からのGotoMap　', 'sc_e_0279_0',
             'b3f13d50c990c2021f24851573a72cc5e1153e58f4ab2d64e8407ba1cfdaaace', (1, 2), (1, 38)),
-        ('Map_20370', 1192): (52, 253, 'sc_e_0674_0',
+        ('Map_20370', 1192): (52, 253, 'フィガロ城からのGotoMap　', 'sc_e_0674_0',
             '8f3bfab99947d07452b5812eb24ec521bde31a43d2caf524fae96b6cbe93738f', (2, 8), (2, 28)),
+        ('Map_30510', 1169): (148, 153, 'ゾゾからワールドマップへのGoto', 'sc_e_0730_0',
+            '21d9cd32bdf70186079c851e76f784ef19ebf03e936f9c3fcb7ba495f3527b6d', (1, 21), (2, 13)),
     }
     if (border := borders.get((submap, script_id))) is None:
         return ()
-    first, last, name, digest, original, relocated = border
+    first, last, raw, name, digest, original, alternate = border
     assert (obj['type_name'], obj['group'], obj['name'], props['action_id']) == (
-        'Event', 'entity_default', 'フィガロ城からのGotoMap　', 2)
+        'Event', 'entity_default', raw, 2)
     assert first <= entity <= last
     assert script['name'] == name and _sha(script['mnemonics']) == digest
-    # Resolver::active selects the arrival by the native relocation receipt.
-    return original, relocated
+    # Resolver::active selects the native world or relocation arrival.
+    return original, alternate
 
 def kuza_transfers(game, obj, script, scripts):
     if game != 'ff5' or not script:

@@ -1,0 +1,24 @@
+#pragma once
+#include <optional>
+#include <string_view>
+
+namespace field::ff6_scripted_exits {
+struct Branch {
+    int receipt, before, after;
+    int destination(std::optional<int> value) const
+    {
+        return value == 0 ? before : value == 1 ? after : 0;
+    }
+};
+inline constexpr Branch vector{226, 143, 149};
+inline constexpr Branch phantom_forest{123, 354, 1};
+
+constexpr const Branch* branch(int map, int actor, std::wstring_view raw)
+{
+    if (map == 1 && (actor == 220 || actor == 221) && raw == L"帝国首都ベクタへのGotoMap")
+        return &vector;
+    if (map == 353 && actor == 5 && raw == L"迷いの森3から迷いの森4orワールドマップへのGoto")
+        return &phantom_forest;
+    return nullptr;
+}
+}

@@ -880,6 +880,130 @@ void ruin_figaro_exit_states()
     }
 }
 
+void scripted_world_exit_states()
+{
+    using exdeath_routes::check;
+    for (const auto& [inside,outside] : {std::pair{22,21},std::pair{248,247}}) {
+        Ff6Receipts flags;
+        flags.fill(0);
+        for (int receipt = 0; receipt <= 14; ++receipt) flags[receipt] = 1;
+        if (inside == 248) flags[297] = flags[336] = 1;
+        for (const auto& [start, trigger, arrival] : {
+                 std::tuple{Cell{2,8,8},Cell{2,8,6},Cell{1,28,31}},
+                 std::tuple{Cell{2,8,14},Cell{2,8,15},Cell{1,28,40}}}) {
+            baked_nav::MapGoal goal;
+            goal.map_id = outside;
+            goal.cell = arrival;
+            const auto leg = exdeath_routes::route(inside,start,scene_state(flags,{inside,start}),goal,TargetKind::Spot);
+            const auto& transfer = leg.pending.incoming_transition;
+            check(leg.path.success && transfer && transfer->destination == outside &&
+                  transfer->x == trigger.x && transfer->y == trigger.y && transfer->arrival == arrival,
+                  "both Figaro cellars route through each native door to the corresponding exterior entrance");
+        }
+    }
+
+    struct Border { int map, first, last, balance_point, ruin_point; std::wstring_view name; Cell start; };
+    constexpr std::array borders{
+        Border{3,324,352,1,20,L"EventGotoMap",{1,40,51}},
+        Border{383,148,153,21,13,L"ゾゾからワールドマップへのGoto",{1,57,45}}
+    };
+    for (const auto& border : borders) {
+        const auto* room = baked::submap_by_map_id(border.map);
+        for (const std::optional<int> ruin : {std::optional<int>{}, std::optional{0}, std::optional{1}}) {
+            Ff6Receipts flags;
+            flags.fill(0);
+            for (const int receipt : {0,1,2,3,4,5,6,9,10,11,12,13,14,66,68,69,148,155}) flags[receipt] = 1;
+            flags[297] = ruin;
+            const Arrival origin{border.map,border.start};
+            auto state = scene_state(flags, origin);
+            map_state::Resolver resolver(state, fixture::records);
+            const int world = ruin == 1 ? 2 : 1;
+            const int entry = ruin == 1 ? border.ruin_point : border.balance_point;
+            int active = 0;
+            for (const auto& arc : baked::grids(*room).objects) {
+                if (!baked::world_exit(arc) || arc.entity_id() < border.first || arc.entity_id() > border.last ||
+                    baked::object_identifier(arc) != border.name || !resolver.active(*room, arc)) continue;
+                if (arc.a == world && arc.b == entry) ++active;
+            }
+            check(active == (ruin ? border.last - border.first + 1 : 0),
+                  "each Narshe and Zozo border tile projects only its native world and arrival");
+            if (!ruin) continue;
+            const auto* point = baked_nav::point_in(*baked::submap_by_map_id(world), entry, resolver);
+            if (!point) { check(false, "world border has its native landing point"); continue; }
+            baked_nav::MapGoal goal;
+            goal.map_id = world;
+            goal.cell = {1,point->tx,point->ty};
+            const auto leg = exdeath_routes::route(origin.map, origin.cell, state, goal, TargetKind::Spot);
+            const auto& transfer = leg.pending.incoming_transition;
+            check(leg.path.success && transfer && transfer->destination == world && transfer->arrival == goal.cell &&
+                  transfer->entity_id >= border.first && transfer->entity_id <= border.last,
+                  "a playable departure reaches the verified world landing through the promoted exit");
+        }
+    }
+
+    const auto* forest = baked::submap_by_map_id(353);
+    for (const std::optional<int> completed : {std::optional<int>{},std::optional{0},std::optional{1}}) {
+        Ff6Receipts flags;
+        flags.fill(0);
+        for (int receipt=0; receipt<123; ++receipt) flags[receipt] = 1;
+        flags[123] = completed;
+        const Arrival origin{353,{1,15,7}};
+        const auto state = scene_state(flags, origin);
+        map_state::Resolver resolver(state, fixture::records);
+        const int dest = completed == 1 ? 1 : 354;
+        const int entry = completed == 1 ? 13 : 1;
+        const auto& grid = baked::grids(*forest);
+        const auto* exit = baked::world_exit_at(grid,5,L"迷いの森3から迷いの森4orワールドマップへのGoto",16,7,dest);
+        const auto* other = baked::world_exit_at(grid,5,L"迷いの森3から迷いの森4orワールドマップへのGoto",16,7,dest == 1 ? 354 : 1);
+        check(exit && other && resolver.active(*forest,*exit) == completed.has_value() &&
+              !resolver.active(*forest,*other), "Phantom Forest selects exactly the native train-dependent exit");
+        if (!completed) continue;
+        const auto* point = baked_nav::point_in(*baked::submap_by_map_id(dest),entry,resolver);
+        if (!point) { check(false,"the Phantom Forest exit has its native arrival"); continue; }
+        baked_nav::MapGoal goal;
+        goal.map_id = dest;
+        goal.cell = {point->layer ? point->layer : 1,point->tx,point->ty};
+        const auto leg = exdeath_routes::route(origin.map,origin.cell,state,goal,TargetKind::Spot);
+        const auto& transfer = leg.pending.incoming_transition;
+        check(leg.path.success && transfer && transfer->destination == dest && transfer->entity_id == 5 &&
+              transfer->arrival == goal.cell, "Phantom Forest reaches the correct native landing in each playable state");
+    }
+
+    const auto* world = baked::submap_by_map_id(1);
+    for (const int aftermath : {0, 1}) {
+        Ff6Receipts flags;
+        flags.fill(0);
+        flags[0] = 1;
+        flags[226] = aftermath;
+        const int destination = aftermath ? 149 : 143;
+        for (const int id : {220, 221}) {
+            const auto& grid = baked::grids(*world);
+            const auto* arc = baked::world_exit_at(grid, id, L"帝国首都ベクタへのGotoMap", id == 220 ? 120 : 121, 187,
+                                                   destination);
+            if (!arc) { check(false, "Vector has both named native approach tiles"); continue; }
+            const auto state = scene_state(flags, {1,{1,arc->tx,arc->ty}});
+            map_state::Resolver resolver(state, fixture::records);
+            check(resolver.active(*world,*arc) && resolver.transportation_mask(*world,*arc) == (uint64_t{1} << 1),
+                  "Vector's active native arrival preserves the foot-only requirement");
+            baked_nav::MapGoal goal;
+            goal.map_id = 1;
+            goal.cell = {1,arc->tx,arc->ty};
+            goal.entity_id = id;
+            goal.raw_name = baked::object_identifier(*arc);
+            const auto approaches = std::array{
+                Cell{1,arc->tx - 1,arc->ty}, Cell{1,arc->tx + 1,arc->ty},
+                Cell{1,arc->tx,arc->ty - 1}, Cell{1,arc->tx,arc->ty + 1}
+            };
+            const bool reachable = std::any_of(approaches.begin(), approaches.end(), [&](Cell start) {
+                const auto leg = exdeath_routes::route(1,start,state,goal,TargetKind::Transition);
+                return leg.path.success && !leg.path.walk_phases.empty() &&
+                       !leg.path.walk_phases.back().cells.empty() && leg.path.walk_phases.back().cells.back() == goal.cell;
+            });
+            check(reachable, "each Vector town approach is reachable on foot from adjacent world terrain");
+        }
+    }
+}
+
 void ruin_tomb()
 {
     Ff6Receipts receipts;
@@ -1123,6 +1247,7 @@ int main()
         scenario_approaches();
         ruin_entry();
         ruin_figaro_exit_states();
+        scripted_world_exit_states();
         ruin_tomb();
         ruin_branches();
     });
