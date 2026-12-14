@@ -129,8 +129,26 @@ route from the initial entrance reports an intervening event in ordinary
 directions and finds no strict route. Keep that uninterrupted approach in
 the pending evidence instead of inferring it from the final chest contact.
 
-Remaining active-state proofs, actor variants and physical approaches are
-tracked in `build_check/ff6-pathfinder-20261214/gap-dispositions.csv`.
+The [Imperial Camp tent repair](SABIN_SCENARIO_REVIEW_20261103.md#december-14-tent-passage)
+reaches the inside chest from the native entry and returns through the
+southbound opening. Its two real arrival positions also supply geometry
+witnesses for 65 more Camp rows, leaving 370 static gaps across the full
+inventory. Two exterior chests have static approaches from the return
+landing. Their active-state interaction routes remain open.
+
+The [Tower encounter repair](NPC_GEOMETRY_CONTEXT_20261029.md#december-14-tower-encounter)
+verifies recognition of a moved resident from the neighboring floor,
+the actual door landing and the interaction after entering. The old
+route rejected the initialized position before reaching the door. The
+current build passed all 381 campaign assertions across 508 production
+legs and passed the six-game dialogue pagination replay.
+
+At this checkpoint, 52 rows in the original gap inventory still need
+evidence. Twenty-six have a legal geometry approach with an unverified
+active state. The other twenty-six include the remaining moving
+Phantom Train actors, Imperial Camp chest contacts and other staged
+positions. See `build_check/ff6-pathfinder-20261214/gap-dispositions.csv`
+for the exact cases and earlier evidence.
 
 The records in `build_check/ff6-pathfinder-20261214` keep the geometry and
 state outcomes separately. Rebuild `ff6_navigation_audit_check` and

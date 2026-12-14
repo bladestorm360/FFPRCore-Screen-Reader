@@ -139,6 +139,45 @@ there is no new search/native call/hook or grid write. The temporary offline
 trace used for diagnosis was removed. Tests compare the real one-step local/
 graph route and reject solid-blocked or direction-restricted variants.
 
+## December 14 tower encounter
+
+An optional encounter in Kefka's Tower, map554, initializes four tiles
+north of an existing trigger. The original home in the map data is
+below the playable chamber. The offline generator uses the exact
+initializer and the fixed reference trigger to project the encounter at
+Ground (6, 11). Only that initializer position changes. The native
+victory still hides the encounter in its original branch.
+
+The remote list already used initialized positions. Directions checked
+the authored footprint and rejected the listed target with
+“Destination is no longer available.” The shared resolver now validates
+the initialized footprint and layer for the same native NPC identity,
+then checks the actor's existing visibility and consumption rules.
+The lookup runs on the owned route snapshot.
+
+The focused replay lists the actual encounter from map553, follows the
+native door to map554 at Ground (16, 9), resumes at the encounter
+interaction and checks its disappearance after victory. The
+pre-correction replay reproduced the route rejection after the list had
+received the initialized position. The source archive and installed
+GameAssembly match SHA-256
+`0029a22ed933aa3b6ea3b1290060502267f514d61ba6e6619308d844557f2ffd`.
+The relative position mode resolves the referenced actor before applying
+the offsets. The recovered implementation remains in
+`../tools/ff6_story_20261023/native.txt`.
+
+The verified build passed four focused checks, including all 11 existing
+future-floor NPC routes, the three-party Tower journey, the 508-leg
+Storyline replay and the six-game dialogue pagination check. The smoke
+host resolved all 47 exports. Defender reported no detections across
+the 22 exact files with stable hashes. The optional exclusion query
+was unavailable. Both local installations matched the scanned payload,
+including DLL SHA-256
+`6cc44e2b766ced8808d2062fad0ec292a2a7d9818b66da157abdb7cd25a036a1`.
+Each preserves all 27 recorded settings, save and recovery states. The
+build is unsigned and gameplay confirmation is open. Local receipts
+are in `build_check/ffpr-projected-npc-20261214`.
+
 ## Verification, cost and extension limits
 
 Source and exact deltas are in build_check/npc_future_20261029/. Eleven assigned

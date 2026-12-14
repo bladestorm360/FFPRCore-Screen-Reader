@@ -45,6 +45,73 @@ int main() {
             snapshot.obstacles.push_back(std::move(actor));
         }
     };
+    {
+        const auto* chamber=baked::submap_by_map_id(554);
+        const auto& actors=baked::grids(*chamber).objects;
+        const auto original=std::find_if(actors.begin(),actors.end(),[](const auto& object){
+            return object.type==baked::ObjType::NPC&&object.entity_id()==2;
+        });
+        if(original==actors.end())return 2;
+        auto encounter=flags;
+        encounter.scenario[557]=encounter.scenario[965]=1;
+        encounter.global[5]=3;
+        const auto state_on=[&](int map){
+            auto own=encounter;
+            own.current_map_id=map;own.current_area_id=42;
+            return map_state::Resolver(own,fixture::records);
+        };
+        auto state=state_on(554);
+        const auto actor=state.effective(*chamber,*original);
+        const Cell target{actor.layer,actor.tx,actor.ty};
+        expect(state.active(*chamber,*original)&&target==Cell{1,6,11},
+               "the live tower encounter projects at its relative native pose");
+        MapGoal goal;goal.map_id=554;goal.cell=target;goal.entity_id=actor.entity_id();
+        goal.object_type=int(actor.type);goal.raw_name=baked::object_identifier(*original);
+        const auto plan=[&](int map,Cell start){
+            auto projection=state_on(map);
+            RouteSnapshot snapshot(projection);
+            snapshot.submap=baked::submap_by_map_id(map);snapshot.map_id=map;snapshot.layer=start.layer;
+            snapshot.position=world_of_cell(*snapshot.submap,start);snapshot.locale=L"en";
+            snapshot.vehicle={true,1,baked::transport(1)->type,{}};snapshot.vehicle_shortcuts=false;
+            snapshot.goal=goal;snapshot.kind=TargetKind::Interact;capture(snapshot,projection);
+            Planned planned;std::thread worker([&]{planned=plan_snapshot(snapshot);});worker.join();
+            return planned;
+        };
+        const auto* upper=baked::submap_by_map_id(553);
+        auto upper_state=state_on(553);
+        std::vector<RemoteObject> visible;
+        std::thread listing([&]{visible=connected_objects_snapshot(553,upper_state);});listing.join();
+        const auto listed=std::find_if(visible.begin(),visible.end(),[&](const auto& row){
+            return row.map_id==554&&row.entity_id==actor.entity_id()&&row.type==actor.type;
+        });
+        expect(listed!=visible.end()&&listed->cell==target&&listed->raw_name==goal.raw_name,
+               "the remote list exposes the encounter at its projected position");
+        const auto* before=point_in(*upper,3,upper_state);
+        if(!before)return 2;
+        const auto first=plan(553,{before->layer,before->tx,before->ty});
+        const auto& receipt=first.pending.incoming_transition;
+        std::printf("Tower encounter from L%d,%d,%d success%d next%d arrival L%d,%d,%d %s %s\n",
+                    before->layer,before->tx,before->ty,first.path.success,first.path.next_map_id,
+                    receipt?receipt->arrival.layer:-1,receipt?receipt->arrival.x:-1,receipt?receipt->arrival.y:-1,
+                    text::to_utf8(first.path.reason).c_str(),text::to_utf8(first.path.full_description).c_str());
+        expect(first.path.success&&first.path.next_map_id==554&&receipt&&receipt->arrival==Cell{1,16,9},
+               "directions from the neighboring floor retain the native chamber landing");
+        if(receipt){
+            const auto last=plan(554,receipt->arrival);
+            const auto& path=last.path;
+            expect(path.success&&!path.required_trap&&!path.next_map_id&&!path.walk_phases.empty()&&
+                   path.walk_phases.back().arrival_interaction&&
+                   path.walk_phases.back().arrival_interaction->entity_id==actor.entity_id()&&
+                   path.walk_phases.back().arrival_interaction->cell==target,
+                   "directions resume to the exact encounter contact after entering");
+        }
+        goal.cell.layer=2;
+        expect(!plan(553,{before->layer,before->tx,before->ty}).path.success,
+               "the projected position on a different layer does not identify the encounter");
+        encounter.scenario[479]=1;
+        expect(!state_on(554).active(*chamber,*original),
+               "the native victory retires the optional encounter");
+    }
     const auto run=[&](int map,Cell at,int slot) {
         flags.current_map_id=map;
         const auto* room=baked::submap_by_map_id(map);

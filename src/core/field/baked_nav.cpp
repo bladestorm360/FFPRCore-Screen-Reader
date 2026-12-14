@@ -5150,6 +5150,13 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
             }
             const bool boko_checkpoint=game::is(game::Id::FF5) &&
                 ff5_boko_lap::checkpoint(goal.map_id,goal.entity_id,goal.cell);
+            // The remote list uses the initialized resident pose. Match its
+            // layer as well as its footprint before checking visibility.
+            const auto projected_npc_at_goal = [&](const baked::Object& object) {
+                if (object.type != baked::ObjType::NPC && object.type != baked::ObjType::ShopNPC) return false;
+                const auto placed = state.effective(*there,object);
+                return placed.layer == goal.cell.layer && placed.contains(goal.cell.x,goal.cell.y);
+            };
             for (const auto& object : baked::grids(*there).objects)
                 if ((object.type == baked::ObjType::NPC || object.type == baked::ObjType::ShopNPC) &&
                     object.entity_id() == goal.entity_id &&
@@ -5167,6 +5174,7 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
                     object.entity_id() == goal.entity_id &&
                     (goal.raw_name.empty()||baked::object_identifier(object)==goal.raw_name) &&
                     (object.contains(goal.cell.x, goal.cell.y) ||
+                     projected_npc_at_goal(object) ||
                      (boko_checkpoint && object.type == baked::ObjType::Event &&
                       state.effective(*there,object).contains(goal.cell.x,goal.cell.y)) ||
                      (surgate_barrel && object.type == baked::ObjType::Entity &&

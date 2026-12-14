@@ -501,6 +501,19 @@ def build(game, initializers_only=False):
     for name,record in scripts.items():
         initializer=source[name,'sc_'+name.lower()]
         record['code']=initializer_code(initializer,game,bounds[name])
+        if game == 'ff6' and name == 'Map_30871_12':
+            # This initializer places the optional encounter against a fixed
+            # native map anchor. Only this relative placement is certified.
+            encoded = json.dumps(initializer['mnemonics'], sort_keys=True, separators=(',', ':'), ensure_ascii=False)
+            assert hashlib.sha256(encoded.encode()).hexdigest() == 'bdc6ce9c23917b73f3305b427245d2371df242b5135187605007f96f1290db37'
+            dx, dy, _, _, reference = initializer['mnemonics'][14]['operands']['iValues'][:5]
+            anchor, = [actor for actor in by_sub[name] if actor['type_name'] == 'OpenTrigger'
+                       and actor['group'] == 'entity_default' and actor['props']['entity_id'] == reference]
+            assert (anchor['id'], anchor['layer'], anchor['tx'], bake_maps.tile_row(anchor)) == (4, 'GroundObject', 76, 55)
+            left, top = bounds[name][:2]
+            code = record['code']
+            assert code[10] == [10, 0, 2, 1, UNSET_POSITION, UNSET_POSITION]
+            code[10] = [10, 0, 2, 1, anchor['tx'] - left + dx, bake_maps.tile_row(anchor) - top + dy]
         if game == 'ff4' and name == 'Map_20010_1':
             # ClearMapLocal runs before loading this floor. The persistent
             # gate receipts are still evaluated. Only the already loaded
