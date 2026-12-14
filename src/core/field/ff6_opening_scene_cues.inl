@@ -17,14 +17,17 @@
     Cue{game::Id::FF6, 3, 159, 28, L"sc_e_0006", L"Narshe closing ranks cue", CueTrigger::Move, L"mo_ff6_n049_c00"},
     Cue{game::Id::FF6, 18, 28, 23, L"sc_e_0007", L"Narshe mines defenders cue", CueTrigger::Move, L"mo_ff6_n033_c00"},
     Cue{game::Id::FF6, 18, -31, 44, L"sc_e_0008", L"Narshe riders enter shaft cue", CueTrigger::Move, {}, {}, 0, 0, CueEvidence::PlayerDraw},
-    Cue{game::Id::FF6, 632, 0, 19, L"sc_e_0010", L"Narshe mine door shake cue", CueTrigger::Shake},
-    Cue{game::Id::FF6, 632, -31, 107, L"sc_e_0010", L"Narshe riders pass mine door cue", CueTrigger::Move, {}, {}, 0, 0, CueEvidence::PlayerDraw},
-    Cue{game::Id::FF6, 632, 12, 22, L"sc_e_0011", L"Narshe keeper approaches cue", CueTrigger::Move, L"mo_ff6_n043_c00"},
-    Cue{game::Id::FF6, 633, -31, 56, L"sc_e_0012", L"Narshe riders approach ice cue", CueTrigger::Move, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    // The normal early-game exits select 323 and 324. Their alternate
+    // native IDs reuse the same scene bodies and actor assignments.
+    Cue{game::Id::FF6, 323, 0, 19, L"sc_e_0010", L"Narshe mine door shake cue", CueTrigger::Shake, {}, {}, 0, 0, CueEvidence::Draw, false, 632},
+    Cue{game::Id::FF6, 323, -31, 107, L"sc_e_0010", L"Narshe riders pass mine door cue", CueTrigger::Move, {}, {}, 0, 0, CueEvidence::PlayerDraw, false, 632},
+    Cue{game::Id::FF6, 323, 12, 22, L"sc_e_0011", L"Narshe keeper approaches cue", CueTrigger::Move, L"mo_ff6_n043_c00", {}, 0, 0, CueEvidence::Draw, false, 632},
+    Cue{game::Id::FF6, 324, -31, 56, L"sc_e_0012", L"Narshe riders approach ice cue", CueTrigger::Move, {}, {}, 0, 0, CueEvidence::PlayerDraw, false, 633},
     Cue{game::Id::FF6, 580, 1, 127, L"sc_e_0012_b", L"Narshe ice draws Terra cue", CueTrigger::Lerp, L"mo_ff6_p001"},
     Cue{game::Id::FF6, 580, 2, 222, L"sc_e_0012_b", L"Narshe Wedge flickers cue", CueTrigger::Show, L"mo_ff6_p021"},
     Cue{game::Id::FF6, 580, 3, 319, L"sc_e_0012_b", L"Narshe Biggs flickers cue", CueTrigger::Show, L"mo_ff6_p021"},
-    Cue{game::Id::FF6, 580, 9, 428, L"sc_e_0012_b", L"Narshe light joins Terra and esper cue"},
+    // The first emitter in ef_ff6_e_004 waits at least a quarter second.
+    Cue{game::Id::FF6, 580, 9, 428, L"sc_e_0012_b", L"Narshe light joins Terra and esper cue", CueTrigger::PlayAnim, {}, {}, 0, 0.75},
     Cue{game::Id::FF6, 580, 19, 444, L"sc_e_0012_b", L"Narshe esper blasts cue"},
 
     // Waking, the crown, the pursuit and the memories.
@@ -38,7 +41,7 @@
     Cue{game::Id::FF6, 17, -1001, 94, L"sc_e_0013_2", L"Narshe Terra goes to rear door cue", CueTrigger::Move, {}, {}, 0, 0, CueEvidence::PlayerDraw},
     Cue{game::Id::FF6, 17, -1001, 15, L"sc_e_0014", L"Narshe Terra approaches Arvis cue", CueTrigger::Lerp, {}, {}, 0, 0, CueEvidence::PlayerDraw},
     Cue{game::Id::FF6, 3, 146, 17, L"sc_e_0016", L"Narshe guards spread out cue", CueTrigger::Move, L"mo_ff6_n043_c00"},
-    Cue{game::Id::FF6, 637, 17, 78, L"sc_e_0017", L"Narshe guards close in on Terra cue", CueTrigger::Move, L"mo_ff6_n043_c00"},
+    Cue{game::Id::FF6, 317, 17, 78, L"sc_e_0017", L"Narshe guards close in on Terra cue", CueTrigger::Move, L"mo_ff6_n043_c00", {}, 0, 0, CueEvidence::Draw, false, 637},
     Cue{game::Id::FF6, 318, -1001, 35, L"sc_e_0017_1", L"Narshe Terra falls cue", CueTrigger::Move, {}, {}, 0, 0, CueEvidence::PlayerDraw},
     Cue{game::Id::FF6, 179, 12, 56, L"sc_e_0017_2", L"Narshe Kefka approaches Terra cue", CueTrigger::Move, L"mo_ff6_p018"},
     Cue{game::Id::FF6, 179, 0, 12, L"sc_e_0017_2", L"Narshe crown memory flash cue", CueTrigger::Flash},

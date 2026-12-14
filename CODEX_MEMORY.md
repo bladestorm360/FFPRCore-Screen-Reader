@@ -6,6 +6,11 @@ Storyline uses the persistent escape flag, so an existing save can route
 to the soldier at South Figaro Cave.
 [Failure and route evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-14-ffvi-route-after-the-figaro-escape).
 
+**December 14 Narshe timing.** Five opening cues now match both native
+map IDs that share the reviewed scripts. The Esper light cue preserves
+the visible particle check across the asset's quarter-second delay.
+[Map and timing evidence](docs/re/VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#december-14-narshe-map-and-particle-timing).
+
 **December 14 scene delivery diagnosis and Figaro follow-up.** The
 six-game registry comparison found 11 Ronka rows that expected ship
 art for King Tycoon and Exdeath. The corrected bindings use their

@@ -1118,3 +1118,34 @@ locales. The offline host resolved and forwarded all 47 exports.
 Defender reported zero matching detections for the 22 exact payload
 files. Each install preserved 27 protected file states. The detailed
 local receipt is `build_check/ff6-party-switch-20261214/verification.json`.
+
+### December 14 Narshe map and particle timing
+
+The earlier scene lookup required the alternate mine map IDs 632, 633
+and 637. In the opening, the normal exits take the player to 323, 324
+and 317. The same native map assets contain the same scene bodies and
+place the same puppets. Five existing cues now accept both verified IDs
+at the original animation instruction. They describe the mine door
+shaking, the armored riders going through it, the keeper approaching,
+the approach to the frozen Esper, and the guards closing in on Terra.
+The alternate IDs are scoped to those exact cues. The Ronka escape
+and Warring Triad comparisons found other copies of the geometry, but
+their native scene transitions already select the registered map IDs.
+
+The Narshe light effect `ef_ff6_e_004` has a minimum emitter start delay
+of 0.25 seconds. At 120 input frames per second, the former 16-read
+limit ran out before the first particles could appear. The specific cue
+now observes for up to 0.75 seconds, still ending as soon as the particles
+are visible or the active scene ends. The offline replay gives the cue
+30 frames with no particles, then verifies the first visible frame
+speaks. It also verifies all five map pairs and an unrelated map.
+
+The timing investigation distinguishes these failures in existing cues
+from the scripts that never received a cue. The offline results cover
+the tested action paths. Audible confirmation remains open.
+
+The focused build, scene replay, dialogue replay, Storyline runtime and
+save-load checks passed. The isolated smoke check resolved and forwarded
+47 exports. Defender reported no threats for the 22 unchanged payload
+files. The scanned candidate is staged while the player continues in FFVI.
+The local evidence is under `build_check/scene-dispatch-20261214`.

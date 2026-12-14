@@ -60,6 +60,7 @@ struct Cue {
     double observe_seconds = 0;
     CueEvidence evidence = CueEvidence::Draw;
     bool gameplay_opening = false;
+    int alternate_map = 0;
 };
 // The planet fracture is the largest inspected prefab in this registry.
 // Only eight emitters are checked on any one owner frame.
@@ -434,6 +435,10 @@ constexpr bool observes_motion(CueTrigger trigger)
 }
 
 constexpr auto cue_key(const Cue& cue) { return std::tuple{cue.title, cue.trigger, cue.actor}; }
+constexpr bool matches_map(const Cue& cue, int map)
+{
+    return cue.map == map || (cue.alternate_map > 0 && cue.alternate_map == map);
+}
 // Instructions can run every clock. Find the exact actor's small slice before
 // asking the interpreter for its script, map and instruction.
 constexpr auto ordered_cues = [] {
@@ -482,7 +487,7 @@ void schedule_scene_cue(size_t index, int core_index, uint64_t generation, unity
         if (deadline > 0 && frame::now() > deadline) return false;
         const auto& cue = cues[index];
         auto* interpreter = running_scene();
-        if (!interpreter || ::field::current_map_id() != cue.map ||
+        if (!interpreter || !matches_map(cue, ::field::current_map_id()) ||
             ref::rd_str_bounded(interpreter, fScript, 48) != cue.script) return false;
         auto* cores = ref::rd<void*>(interpreter, fCores);
         if (core_index >= unity::array_length(cores)) return false;
@@ -547,7 +552,7 @@ size_t current_cue(void* core, CueTrigger trigger, int& core_index, uint64_t& ge
     for (auto next = first; next != ordered_cues.end() && cue_key(cues[*next]) == key; ++next) {
         const auto index = *next;
         const auto& cue = cues[index];
-        if (!queued[index] && cue.map == map && cue.instruction == instruction && cue.script == script) {
+        if (!queued[index] && matches_map(cue, map) && cue.instruction == instruction && cue.script == script) {
             if (cue.gameplay_opening) {
                 // The shared opening scripts on these two maps call
                 // SetAdvertisementFlag before the first visual cue. Native
@@ -580,7 +585,7 @@ void queue_native_start(size_t index, uint64_t generation, void* actor)
             !ui::prefs::visual_descriptions_enabled() || fieldnav::map_transition::is_screen_fading()) return;
         const auto& row = cues[index];
         auto* interpreter = running_scene();
-        if (interpreter && ::field::current_map_id() == row.map &&
+        if (interpreter && matches_map(row, ::field::current_map_id()) &&
             ref::rd_str_bounded(interpreter, fScript, 48) == row.script) say(T(row.text), false);
     };
     // The asset's actual first flash can occur after a short-lived puppet
@@ -676,7 +681,7 @@ int fade_in(void* core, const void* method)
             if (fieldnav::map_transition::is_screen_fading()) return true;
             auto* interpreter = running_scene();
             const auto& row = cues[index];
-            if (interpreter && ::field::current_map_id() == row.map &&
+            if (interpreter && matches_map(row, ::field::current_map_id()) &&
                 ref::rd_str_bounded(interpreter, fScript, 48) == row.script) say(T(row.text), false);
             return false;
         }, "SceneEffects.FadeIn", duration > 3.0 ? 480 : 240);

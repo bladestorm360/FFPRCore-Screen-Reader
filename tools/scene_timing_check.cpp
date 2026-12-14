@@ -84,7 +84,9 @@ bool on_main_thread() { return true; }
 double now() { return fixture::clock_seconds; }
 int every_frame(Step step, const char*, int cap) {
     if (cap != 16 && cap != 240 && cap != 320 && cap != 480) std::abort();
-    fixture::observations.push_back(std::move(step));
+    fixture::observations.push_back([step = std::move(step), remaining = cap]() mutable {
+        return step() && --remaining > 0;
+    });
     return 1;
 }
 void after_seconds(double delay, Task task, const char*) {
@@ -967,6 +969,44 @@ int main()
         }
     }
     expect(opening_cues == 105, "the scene replay exercises every reviewed FFVI opening and Figaro animation cue");
+
+    int shared_rooms = 0;
+    for (const auto& cue : cues) {
+        if (cue.alternate_map <= 0) continue;
+        ++shared_rooms;
+        const auto before = spoken_cues.size();
+        select(cue);
+        map_id = 99;
+        drawn = true;
+        invoke(cue);
+        effect.position.x = 1;
+        tick();
+        expect(spoken_cues.size() == before, "the same instruction and actor in an unrelated map stay quiet");
+
+        select(cue);
+        map_id = cue.alternate_map;
+        drawn = true;
+        invoke(cue);
+        effect.position.x = 1;
+        tick();
+        expect(spoken_cues.size() == before + 1 && spoken_cues.back() == cue.text,
+               "the verified shared room can speak at the same native instruction");
+    }
+    expect(shared_rooms == 5, "the five Narshe actions exercise their alternate native map IDs");
+
+    const auto& esper_light = cue_for(L"Narshe light joins Terra and esper cue");
+    const auto before_light = spoken_cues.size();
+    select(esper_light);
+    invoke(esper_light);
+    for (int frame_number = 0; frame_number < 30; ++frame_number) {
+        clock_seconds += 1.0 / 120;
+        tick();
+    }
+    expect(spoken_cues.size() == before_light, "the first quarter second of the prefab contains no visible light");
+    drawn = true;
+    tick();
+    expect(spoken_cues.size() == before_light + 1 && spoken_cues.back() == esper_light.text,
+           "the first visible Esper particles speak after the old 16 frame window");
 
     const auto before_skip = spoken_cues.size();
     select(march);

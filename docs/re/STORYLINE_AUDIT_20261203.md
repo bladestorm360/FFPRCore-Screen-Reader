@@ -864,6 +864,11 @@ DLL SHA-256 `1cad28e5ea298f4067ee0b9624eead823fb4b7c39ac47ac61c6acf1821fd39af`
 and preserves 27 settings and save file states. The local evidence is
 under `build_check/ff6-figaro-chocobo-20261214`.
 
+After installation, the player's log shows File 2 loading, Storyline
+planning from the original Chocobo position, Autowalk starting at
+6448.546, the party going on foot at 6459.843, and arrival at the cave
+guard at 6463.437. The guard's dialogue follows at 6465.968.
+
 ### December 11 FFVI Mount Kolts and Returners progress
 
 The production replay crosses South Figaro Cave from the guard's return
