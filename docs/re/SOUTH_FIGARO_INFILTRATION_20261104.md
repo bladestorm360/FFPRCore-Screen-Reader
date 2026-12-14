@@ -7,8 +7,9 @@ Minimal remains the default guide verbosity. Guidance to encounter contacts
 ends at the interaction. Native dialogue and battle input retain their own
 controls and speech. The guide gives no instructions for solving a battle.
 
-The ordered operations are merchant Steal, merchant-boy passage, green-soldier
-Steal, the moved guard, cider merchant Steal, the return past the boy, the old
+The ordered operations are merchant Steal, the old man's cider clue,
+merchant-boy passage, green-soldier Steal, the moved guard, the cider merchant, the
+return past the boy to the old
 man, second-option password, basement passage, first-option costume removal,
 Celes sighting, first-option recruitment, first-option sleeping-guard key,
 first-option clock, exit conversation, cave noises582/583, final warning63 and
@@ -42,6 +43,15 @@ physical route cells. Full and partial directions from that landing say
 “2 South, face West” and “1 South, face West.” Other native staircase
 edges with unknown controls use a stair landmark.
 
+The cider clue uses the old man's pre-cider actor, entity 0. From the first
+merchant encounter, Locke reaches him through the town's exterior door.
+The inside passage is also available from the boy's room. Either visible clue page advances
+the guide. The game records no flag for this conversation, so the mod
+remembers it for the session and clears it at game initialization or on the
+title screen. The native cider and later password flags still own their
+respective checkpoints. A save loaded before acquiring cider may require
+hearing the clue again.
+
 After the cider fight, the guide now targets the boy's house first. Locke
 talks to the boy in the merchant outfit. The boy's native local flag
 selects the inside doorway into the old man's room, using arrival point 2.
@@ -54,9 +64,9 @@ The targeted offline check reproduced the original loop from the Item
 Shop at 9,13 on its upper layer. The corrected replay retained all three
 confirmed doors and stopped at the guard obstruction. From the northern
 passage arrival, both shop doors were reachable through their own native
-tiles. The updated scenario replay covers 47 checks and 47 native
-continuations. It starts at the cider merchant's actual end position,
-approaches the boy, and waits for his local receipt before routing inside.
+tiles. The updated scenario replay covers 48 checks and 47 native
+continuations. It verifies the visit to the old man before the cider merchant
+and the return through the boy's room after the cider battle.
 
 The six native choice controls can repeat their last actually published
 instruction with Shift+G while the native choice is open. This uses the existing

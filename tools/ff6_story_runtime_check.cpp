@@ -105,7 +105,7 @@ void define(const char* n,std::function<bool()> f){fixture::queries[n]=std::move
 bool is(const char*n){fixture::native();if(std::string(n)=="GameStatePatches.IsFieldNavigationReady")return fixture::ready;if(std::string(n)=="ModMenu.IsOpen")return fixture::mod_menu;if(std::string(n)=="MessageChoice.IsOpen")return fixture::choice;if(std::string(n)=="MessageChoice.HasThreeOptions")return fixture::three_choices;if(std::string(n)=="MessageWindowPatches.IsInDialogue")return fixture::dialogue;if(auto at=fixture::queries.find(n);at!=fixture::queries.end())return at->second();return false;}
 }
 namespace menu_state {bool any_active(){fixture::native();return false;} }
-namespace ffpr::system {bool input_transition_blocked(){return !fixture::ready;}bool is_field_navigation_ready(){return fixture::ready;}}
+namespace ffpr::system {bool input_transition_blocked(){return !fixture::ready;}bool is_field_navigation_ready(){return fixture::ready;}uint64_t main_game_generation(){return 1;}}
 namespace events {
 void on(Kind kind,Handler h){fixture::handlers[kind].push_back(std::move(h));}
 void fire(Kind kind){fixture::native();if(kind==Kind::PartyChanging)++fixture::party_events;for(auto& h:fixture::handlers[kind])h();}

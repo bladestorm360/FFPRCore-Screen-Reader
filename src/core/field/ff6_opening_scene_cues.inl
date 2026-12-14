@@ -184,3 +184,43 @@
     Cue{game::Id::FF6, 21, 553, 297, L"sc_e_0036", L"Figaro fire chocobo escape cue", CueTrigger::Lerp, {}, {}, 0, 1.0, CueEvidence::PlayerDraw},
     Cue{game::Id::FF6, 1, 211, 39, L"sc_e_0036_2", L"Figaro fire castle sinks cue", CueTrigger::PlayAnim, L"mo_ff6_b061_c00"},
     Cue{game::Id::FF6, 21, 272, 56, L"sc_e_0036_3", L"Figaro fire Kefka stands cue", CueTrigger::PlayAnim, L"mo_ff6_p018"},
+
+    // Each password branch has its own staging. Tile 15 animates the hidden wall.
+    Cue{game::Id::FF6, 38, 0, 10, L"sc_e_0076_1", L"South Figaro wrong password return cue", CueTrigger::FadeIn},
+    Cue{game::Id::FF6, 60, 1, 33, L"sc_e_0076", L"South Figaro boy walks to wall cue", CueTrigger::Lerp, {}, {}, 0, 1, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 60, 15, 46, L"sc_e_0076", L"South Figaro hidden wall opens cue", CueTrigger::CueAnim, {}, {}, 0, 1, CueEvidence::TileFrame},
+    Cue{game::Id::FF6, 60, 1, 38, L"sc_e_0076", L"South Figaro boy steps back cue", CueTrigger::Lerp, {}, {}, 0, 1, CueEvidence::PlayerDraw},
+
+    // The first sighting begins in the hall, cuts into the cell for the
+    // interrogation, and ends back with Locke in the hall.
+    Cue{game::Id::FF6, 48, -1001, 14, L"sc_e_0078", L"South Figaro Locke approaches cell cue", CueTrigger::MoveTo, {}, {}, 0, 1, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 48, -1001, 22, L"sc_e_0078", L"South Figaro Locke peers into cell cue", CueTrigger::CueAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 50, 0, 3, L"sc_e_0078_1", L"South Figaro prisoner and guards cue", CueTrigger::FadeIn},
+    Cue{game::Id::FF6, 50, 5, 71, L"sc_e_0078_1", L"South Figaro guard turns toward cell cue", CueTrigger::Move, {}, {}, 0, 1, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 50, 4, 102, L"sc_e_0078_1", L"South Figaro guard laughs cue", CueTrigger::PlayAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 50, 10, 109, L"sc_e_0078_1", L"South Figaro prisoner lowers head cue", CueTrigger::CueAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 50, 4, 119, L"sc_e_0078_1", L"South Figaro guard steps toward prisoner cue", CueTrigger::Move, {}, {}, 0, 1, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 50, 4, 120, L"sc_e_0078_1", L"South Figaro guard raises hand cue", CueTrigger::CueAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 50, 10, 127, L"sc_e_0078_1", L"South Figaro prisoner looks aside cue", CueTrigger::CueAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 50, 4, 141, L"sc_e_0078_1", L"South Figaro guard steps away cue", CueTrigger::Move, {}, {}, 0, 1, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 50, 5, 153, L"sc_e_0078_1", L"South Figaro second guard lifts hand cue", CueTrigger::CueAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 50, 4, 162, L"sc_e_0078_1", L"South Figaro guard leaves cell cue", CueTrigger::Move, {}, {}, 0, 1, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 50, 10, 169, L"sc_e_0078_1", L"South Figaro prisoner falls cue", CueTrigger::CueAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 48, -1001, 122, L"sc_e_0078_2", L"South Figaro Locke jumps back cue", CueTrigger::Lerp, {}, {}, 0, 1, CueEvidence::PlayerDraw},
+
+    // The rescue has its own Celes puppet. It can start from any of Locke's
+    // three visible costumes. Observe movement on that exact native actor.
+    Cue{game::Id::FF6, 50, -1001, 79, L"sc_e_0079", L"South Figaro Locke approaches Celes cue", CueTrigger::Route, {}, {}, 0, 1, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 50, 11, 91, L"sc_e_0079", L"South Figaro Celes slumps cue", CueTrigger::CueAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 50, -1001, 115, L"sc_e_0079", L"South Figaro Locke steps back from Celes cue", CueTrigger::Move, {}, {}, 0, 1, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 50, 11, 147, L"sc_e_0079", L"South Figaro Celes takes steps cue", CueTrigger::Move, {}, {}, 0, 1, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 50, 11, 174, L"sc_e_0079", L"South Figaro Celes closes eyes cue", CueTrigger::PlayAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 50, -1001, 194, L"sc_e_0079", L"South Figaro Locke winks cue", CueTrigger::PlayAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 50, -1001, 201, L"sc_e_0079", L"South Figaro Locke raises hand cue", CueTrigger::PlayAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 50, -1001, 241, L"sc_e_0079", L"South Figaro pair exits cell cue", CueTrigger::Move, {}, {}, 0, 1, CueEvidence::PlayerDraw},
+
+    // The two early noises are sound-only. The cave actually shakes during
+    // the last encounter sequence, then Locke walks on after the battle.
+    Cue{game::Id::FF6, 626, 0, 3, L"sc_e_0086", L"South Figaro cave starts shaking cue", CueTrigger::Shake, {}, {}, 0, 0, CueEvidence::Draw, false, 329},
+    Cue{game::Id::FF6, 626, 0, 17, L"sc_e_0086", L"South Figaro cave shakes again cue", CueTrigger::Shake, {}, {}, 0, 0, CueEvidence::Draw, false, 329},
+    Cue{game::Id::FF6, 626, -1001, 25, L"sc_e_0086_1", L"South Figaro Locke walks on in cave cue", CueTrigger::Move, {}, {}, 0, 1, CueEvidence::PlayerDraw, false, 329},

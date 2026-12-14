@@ -957,6 +957,34 @@ int main()
         expect(spoken == before + 2 && forwarded, "the same standing pose does not repeat and native forwards correctly");
     }
     close();
+    {
+        const int before = spoken;
+        entity.asset = 275;
+        renderer_visible = true;
+        open();
+        expect(spoken == before, "the second palette stays distinct from the cave machine's reveal");
+        close();
+        entity.asset = 274;
+        renderer_visible = false;
+        open();
+        expect(spoken == before, "an undrawn machine remains silent");
+        close();
+        renderer_visible = true;
+        visual_descriptions = false;
+        open();
+        expect(spoken == before, "Visual Descriptions can be turned off for the machine reveal");
+        close();
+        visual_descriptions = true;
+        open();
+        expect(spoken == before + 1 && last == L"Enemy appearance mn_ff6_106_c00",
+               "the visible machine uses its descriptive asset text at ready battle entry");
+        open();
+        expect(spoken == before + 1, "the same opening never repeats the machine description");
+        close();
+        open();
+        expect(spoken == before + 2, "a separate encounter announces the machine again");
+        close();
+    }
     std::printf("Boss visual form, native text and locale checks: %d failures\n",failures);
     return failures?1:0;
 }

@@ -28,6 +28,8 @@ int key(void* p,void* event,const void*) {
     ++original;auto& n=*static_cast<Node*>(p);const int code=static_cast<Node*>(event)->key;
     if(code==276&&n.focus>0)n.anchor=--n.focus;
     if(code==275&&n.focus<static_cast<int>(n.text.size()))n.anchor=++n.focus;
+    if(code==273||code==278)n.anchor=n.focus=0;
+    if(code==274||code==279)n.anchor=n.focus=static_cast<int>(n.text.size());
     if (code == 8 || code == 127) {
         if (n.anchor != n.focus) {
             const int first = (std::min)(n.anchor,n.focus);
@@ -107,6 +109,13 @@ int main() {
         expect(speech==std::vector<std::wstring>{L"dg"} && input.text==L"Ear",
                "both deletion keys speak just the actual selected text");
     }
+    set(L"Terra",2);input.anchor=1;speech.clear();
+    const int native_calls=fixture::original;
+    expect(press(273)==0&&press(274)==0&&speech==std::vector<std::wstring>{L"Terra",L"Terra"}&&
+           input.anchor==1&&input.focus==2&&fixture::original==native_calls,
+           "Up and Down read the whole name while preserving the current selection");
+    press(278);expect(input.focus==0&&input.anchor==0,"Home retains native movement to the beginning");
+    press(279);expect(input.focus==5&&input.anchor==5,"End retains native movement to the end");
     other.text=L"Other";other.anchor=other.focus=5;event.key=8;speech.clear();names::d_key(&other,&event,nullptr);
     expect(speech.empty()&&other.text==L"Othe","unrelated InputField retains native editing without name echo");
     set(L"Terra",0);speech.clear();press(276);expect(speech.empty(),"native caret boundary is silent");

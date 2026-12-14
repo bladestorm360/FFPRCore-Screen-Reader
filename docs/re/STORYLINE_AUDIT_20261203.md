@@ -77,6 +77,24 @@ required unavailable access. Gameplay and audible timing remain
 unconfirmed. Receipts are under
 `build_check/ffpr-south-figaro-followup-20261214`.
 
+#### South Figaro clue, cave presentation, and native route evidence
+
+The guide reaches the pre-cider old man before the merchant who has the
+cider, then routes back after the battle. The first conversation has no
+native story flag. Either visible clue page records it until the game
+initializes again. The password outcomes, Celes's introduction and rescue,
+and the last cave approach use 29 additional field cues. The machine's
+description follows its first visible battle frame. See the [scene record](VISUAL_DESCRIPTIONS_20261119.md#south-figaro-password-and-celes-scenes).
+
+The focused build verified the 48 South Figaro assertions and 47 native
+continuations, the 338 campaign checks and 503 native route legs, and the
+factory's original and return-floor transfers. It installed in FFV and FFVI
+with DLL SHA-256 `c8d6495f32e91cf6c012efb1556cf528aaecae25d08eab9289495a503f2bea31`.
+The proxy smoke test resolved 47 exports. Defender detected no threats in
+the 22-file payload. The installer verified 27 protected file states per
+game. The exclusion query required unavailable access and the DLL was
+unsigned. Receipts are under `build_check/ffpr-south-figaro-scenes-20261214`.
+
 ## First in the work queue — Autowalk for every directional puzzle guide
 
 December 7 owner priority. Across all six Pixel Remasters, every puzzle

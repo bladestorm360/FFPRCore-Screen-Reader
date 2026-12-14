@@ -553,10 +553,19 @@ bool read_dialogue_appearance()
 std::wstring action_cue_at_dialogue()
 {
     const auto game_id = game::current();
-    if (!frame::on_main_thread() || !in_dialogue() || !ui::prefs::visual_descriptions_enabled() ||
+    const bool visuals = ui::prefs::visual_descriptions_enabled();
+    if ((!visuals && game_id != game::Id::FF6) || !frame::on_main_thread() || !in_dialogue() ||
         queries::is("GameStatePatches.IsInputTransitionBlocked")) return {};
-    if (battle::in_battle()) return ready_battle_cue();
+    if (battle::in_battle()) return visuals ? ready_battle_cue() : std::wstring{};
     const int map_id = ::field::current_map_id();
+    if (game_id == game::Id::FF6 && map_id == 61) {
+        // This pre-cider conversation commits no game flag. Both disguise
+        // variants are visible clues from the same verified NPC script.
+        const auto message = field_message_key();
+        if ((message == L"E0075_00_061_a_01" || message == L"E0075_00_061_a_02") &&
+            active_field_script() == L"sc_npc_20071_23_2") actions::run("FF6.SouthFigaroCiderClue");
+    }
+    if (!visuals) return {};
     const bool construction = game_id == game::Id::FF1 && map_id == 121;
     const bool audience = game_id == game::Id::FF2 && map_id == 6;
     const bool surrender = game_id == game::Id::FF1 && map_id == 13;

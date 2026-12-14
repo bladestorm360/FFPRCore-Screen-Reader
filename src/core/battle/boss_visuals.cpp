@@ -97,6 +97,7 @@ struct Request { uintptr_t animator = 0; uintptr_t entity = 0; SpriteChange chan
 std::array<Request, 8> requests;
 unsigned pending = 0;
 bool ready = false;
+bool tunnel_armor_described = false;
 int painting_asset = 0;
 bool sandworm_moved = false;
 bool neo_exdeath_described = false;
@@ -123,11 +124,14 @@ void cancel_replacement_read()
 void close()
 {
     ready = false;
+    tunnel_armor_described = false;
     pending = 0;
     atomos_pull = {};
     pull_distances = {};
     cancel_replacement_read();
 }
+
+void describe_tunnel_armor();
 
 void open()
 {
@@ -139,6 +143,9 @@ void open()
     atomos_pull = {};
     pull_distances = {};
     ready = true;
+    if (game::is(game::Id::FF6) && !tunnel_armor_described &&
+        frame::on_main_thread() && ui::prefs::visual_descriptions_enabled())
+        hooks::guarded("BossVisual.TunnelArmorOpening", &describe_tunnel_armor);
 }
 
 bool observe() { return frame::on_main_thread() && ready; }
@@ -549,6 +556,22 @@ void* enemy_units()
 {
     auto* manager = ref::call_static<void*>(mPlugInstance);
     return ref::call<void*>(mEnemyUnits, manager);
+}
+
+void describe_tunnel_armor()
+{
+    // The cave event starts formation 437 directly. Its digging machine
+    // first becomes visible as this native enemy sprite in battle.
+    auto* enemies = enemy_units();
+    const int count = unity::array_length(enemies);
+    if (count < 1 || count > 9) return;
+    for (int index = 0; index < count; ++index) {
+        auto* entity = entity_of(unity::array_at(enemies, index));
+        if (ref::rd<int32_t>(entity, fInitialAsset) != 274 || !visible_body(entity)) continue;
+        tunnel_armor_described = true;
+        speak(L"Enemy appearance mn_ff6_106_c00");
+        return;
+    }
 }
 
 void* sandworm_body()

@@ -4,7 +4,7 @@
 
 namespace ui::name_input {
 inline constexpr size_t max_name_length = 128;
-inline constexpr int backspace = 8, delete_forward = 127, up = 273, left = 276;
+inline constexpr int backspace = 8, delete_forward = 127, up = 273, down = 274, right = 275, left = 276;
 struct Caret { int anchor, focus; };
 
 inline bool observed_key(int key) { return key == backspace || key == delete_forward || (key >= up && key <= left); }
@@ -36,7 +36,7 @@ inline std::wstring echo(std::wstring_view before, std::wstring_view after, Care
             after.substr(first) != before.substr(last)) return {};
         return characters(before, first, last);
     }
-    if (key < up || key > left || before != after || current.focus == old.focus) return {};
+    if ((key != left && key != right) || before != after || current.focus == old.focus) return {};
     const size_t crossed = current.focus < old.focus ? current.focus : current.focus - 1;
     return characters(after,crossed,crossed + 1);
 }

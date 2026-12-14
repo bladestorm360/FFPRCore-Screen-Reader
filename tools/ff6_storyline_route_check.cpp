@@ -10,6 +10,7 @@ namespace {
 using namespace field;
 using namespace field::storyline;
 using baked_route::Cell;
+bool print_navigation_states = false;
 
 struct Arrival {
     int map;
@@ -21,6 +22,29 @@ struct Arrival {
     bool tomb_turtle_crossed = false;
     std::optional<Cell> parked_falcon = {};
 };
+
+void print_navigation_state(const Arrival& origin, const map_state::Flags& flags)
+{
+    std::printf("nav-state {\"map\":%d,\"area_id\":%d,\"vehicle\":%d,\"start\":[%d,%d,%d]",
+                origin.map,flags.current_area_id,origin.vehicle,origin.cell.layer,origin.cell.x,origin.cell.y);
+    const auto bank = [](const char* name, const auto& values) {
+        std::printf(",\"%s\":[",name);
+        bool comma = false;
+        for (const auto& value : values) {
+            if (comma) std::putchar(',');
+            if (value) std::printf("%d",*value);
+            else std::printf("null");
+            comma = true;
+        }
+        std::putchar(']');
+    };
+    bank("scenario",flags.scenario);
+    bank("global",flags.global);
+    bank("area",flags.area);
+    bank("local",flags.local);
+    bank("party",std::array<std::optional<int>,4>{flags.party_gau,flags.party_terra,flags.party_relm,flags.active_party_members});
+    std::puts("}");
+}
 
 map_state::Flags scene_state(const Ff6Receipts& receipts, const Arrival& origin)
 {
@@ -111,6 +135,7 @@ std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const
                     origin.cell.x, origin.cell.y, path.next_map_id, path.step_count,
                     text::to_utf8(path.reason).c_str(), text::to_utf8(path.error).c_str());
         if (!path.success || path.required_trap || path.walk_phases.empty()) return {};
+        if (print_navigation_states) print_navigation_state(origin,state);
         if (origin.factory_conveyor_active) {
             for (const auto& phase : path.walk_phases) {
                 for (size_t index = 1; index < phase.cells.size(); ++index) {
@@ -1159,6 +1184,30 @@ void ruin_branches()
           "the two native Falcon landing contacts require the Falcon");
     for (const auto receipt : {336,337,339,340,341,342,343,344,352,353}) receipts[receipt] = 1;
     const Arrival falcon{2,{1,67,188},5};
+    {
+        const auto& world = *baked::submap_by_map_id(falcon.map);
+        int pads = 0;
+        for (const auto& pad : baked::grids(world).objects) {
+            if (pad.type != baked::ObjType::TransportationEventAction || (pad.a != 820 && pad.a != 994)) continue;
+            ++pads;
+            baked_nav::MapGoal goal;
+            goal.map_id = falcon.map;
+            goal.cell = {1,pad.tx,pad.ty};
+            goal.entity_id = pad.entity_id();
+            goal.object_type = int(pad.type);
+            goal.raw_name = baked::object_identifier(pad);
+            const auto result = exdeath_routes::route(falcon.map,falcon.cell,scene_state(receipts,falcon),
+                goal,TargetKind::Infer,false,falcon.vehicle);
+            const auto& phases = result.path.walk_phases;
+            const bool success = baked::vehicle_pad_accepts(pad,falcon.vehicle) && result.path.success &&
+                !result.path.next_map_id && !result.path.required_trap && !phases.empty() &&
+                !phases.back().cells.empty() && phases.back().cells.back() == goal.cell &&
+                phases.back().manual_after && phases.back().action_after == L"land";
+            std::printf("  Falcon landing actor %d at %d,%d: %d\n",pad.entity_id(),pad.tx,pad.ty,success);
+            check(success,"each distinct Falcon landing pad reaches its own native action");
+        }
+        check(pads == 30,"both full native Phoenix Cave and Kefka's Tower landing footprints are covered");
+    }
     for (const auto& [id, expected] : {std::pair{BranchId::Sabin,201}, {BranchId::Terra,207},
                                     {BranchId::Cyan,278}, {BranchId::Relm,488}, {BranchId::Strago,488}}) {
         const auto stage = branch(id, falcon.map);
@@ -1297,8 +1346,10 @@ void ruin_branches()
 }
 }
 
-int main()
+int main(int argc, char** argv)
 {
+    print_navigation_states = argc == 2 && std::string_view(argv[1]) == "--navigation-states";
+    if (argc != 1 && !print_navigation_states) return 2;
     std::setvbuf(stdout, nullptr, _IONBF, 0);
     const auto read = [](const char* path) {
         std::ifstream input(path, std::ios::binary);

@@ -8,7 +8,7 @@ using namespace floating_fixture;
 map_state::Flags initial(){auto f=flags();f.scenario.fill(0);for(int i=0;i<=51;++i)f.scenario[size_t(i)]=1;f.scenario[98]=1;f.global[0]=1;f.current_map_id=38;return f;}
 void context(map_state::Flags& f){const auto* room=baked::submap_by_map_id(f.current_map_id);f.current_area_id=int(fixture::records.get(baked::str(room->name))->get(L"area_id")->n);}
 Cell entrance(int map,int point){for(const auto&o:baked::grids(*baked::submap_by_map_id(map)).objects)if(o.type==baked::ObjType::PointIn&&o.a==point)return{o.layer,o.tx,o.ty};std::abort();}
-ffpr::ff6::story::Plan model(map_state::Flags f,Cell at){ffpr::ff6::story::Snapshot state;state.map=f.current_map_id;state.flags=f;state.player=at;state.locale=L"en";return ffpr::ff6::story::plan(state);}
+ffpr::ff6::story::Plan model(map_state::Flags f,Cell at,bool cider_clue=false){ffpr::ff6::story::Snapshot state;state.map=f.current_map_id;state.flags=f;state.player=at;state.locale=L"en";state.south_figaro_cider_clue=cider_clue;return ffpr::ff6::story::plan(state);}
 map_state::Resolver observed_state(const map_state::Flags& f){
  if(f.current_map_id!=1)return map_state::Resolver(f,fixture::records);
  // The native world initializer's51 branch emits this exact SetEntities.
@@ -28,9 +28,9 @@ void observed_obstacles(RouteSnapshot& s){
   const auto o=s.state.effective(*s.submap,source);NativeObstacle n;n.type=int(o.type);n.id=o.entity_id();n.raw_name=baked::object_identifier(source);n.cell={o.layer,o.tx,o.ty};n.npc=o.type==baked::ObjType::NPC||o.type==baked::ObjType::ShopNPC;n.chest=o.type==baked::ObjType::TreasureBox;n.trigger=baked_route::step_event(o);n.collider=o.type==baked::ObjType::CollisionEntity;n.collision=o.a;s.obstacles.push_back(n);
  }
 }
-bool follow(map_state::Flags& f,Cell& at,int expected,int& hops){
+bool follow(map_state::Flags& f,Cell& at,int expected,int& hops,bool cider_clue=false){
  for(int leg=0;leg<24;++leg){context(f);const auto* room=baked::submap_by_map_id(f.current_map_id);RouteSnapshot s(observed_state(f));s.map_id=f.current_map_id;s.submap=room;s.layer=room->world?1:at.layer;s.position=world_of_cell(*room,at);s.locale=L"en";s.vehicle={true,1,baked::transport(1)->type,{}};s.vehicle_shortcuts=false;observed_obstacles(s);Planned p;ffpr::ff6::story::Plan advice;
-  std::thread worker([&]{advice=model(f,at);if(advice.supported&&!advice.unknown&&!advice.finished){s.candidates=advice.targets;p=plan_snapshot(s);}});worker.join();
+  std::thread worker([&]{advice=model(f,at,cider_clue);if(advice.supported&&!advice.unknown&&!advice.finished){s.candidates=advice.targets;p=plan_snapshot(s);}});worker.join();
   std::printf("South guide map%d at%d,%d,%d walk%d expected%d chose%d targetmap%d success%d next%d npc%d unknown%d note%s reason%s\n",s.map_id,at.layer,at.x,at.y,baked::walkable(baked::grids(*room),at.layer,at.x,at.y,true),expected,p.goal.entity_id,p.goal.map_id,p.path.success,p.path.next_map_id,p.path.npc_approach,advice.unknown,text::to_utf8(advice.note).c_str(),text::to_utf8(p.path.reason).c_str());
   if(!advice.supported||advice.unknown||advice.finished||!p.path.success||p.path.required_trap)return false;
   if (p.goal.prefer_cardinal) {
@@ -162,11 +162,13 @@ int main(int argc,char**argv){using namespace south_figaro;int failures=0,cases=
   }
  }
  struct Step {int target,receipt;};
- for(const auto step:{Step{8,52},Step{8,0},Step{103,53},Step{108,54},Step{7,55},Step{8,0},Step{1,56},Step{1,57},Step{7,0},Step{19,-1},Step{1,58},Step{11,59},Step{6,60},Step{1,61},Step{1,62},Step{7,582},Step{21,583},Step{2,63},Step{3,64}}){
-  const bool ok=follow(f,at,step.target,hops);expect(ok,"full native sequence reaches the next real operation");if(!ok)break;
+ bool cider_clue=false;
+ for(const auto step:{Step{8,52},Step{0,0},Step{8,0},Step{103,53},Step{108,54},Step{7,55},Step{8,0},Step{1,56},Step{1,57},Step{7,0},Step{19,-1},Step{1,58},Step{11,59},Step{6,60},Step{1,61},Step{1,62},Step{7,582},Step{21,583},Step{2,63},Step{3,64}}){
+  const bool ok=follow(f,at,step.target,hops,cider_clue);expect(ok,"full native sequence reaches the next real operation");if(!ok)break;
   if(step.receipt>0){f.scenario[size_t(step.receipt)]=1;if(step.receipt==52){f.scenario[53]=0;f.local[1]=1;}if(step.receipt==53)f.scenario[52]=0;if(step.receipt==59)f.scenario[52]=f.scenario[53]=0;}
   else if(step.receipt<0)f.scenario[52]=f.scenario[53]=0;
   else if(step.target==8)f.local[1]=1;
+  else if(step.target==0)cider_clue=true;
   else if(step.target==7)f.local[1]=1;
   // Merchant44's reviewed battle script independently gives costume52; the
   // cider callback then gives55 and leaves the player at native6,12/Upper.
@@ -176,7 +178,7 @@ int main(int argc,char**argv){using namespace south_figaro;int failures=0,cases=
  }
  {auto unknown=initial();unknown.scenario[52].reset();expect(model(unknown,entrance(38,1)).unknown,"unknown disguise never certifies an outfit");auto retry=initial();retry.scenario[55]=retry.scenario[56]=1;retry.current_map_id=38;auto p=model(retry,entrance(38,13));expect(p.supported&&!p.unknown&&p.targets.size()==1&&p.targets[0].goal.map_id==60&&p.targets[0].goal.entity_id==1,"wrong-password return resumes second option without repeating completed cider/disguise steps");}
  {auto retry=initial();retry.current_map_id=62;retry.local[1]=1;auto pos=Cell{2,5,9};expect(follow(retry,pos,8,hops),"failed merchant Steal leaves and re-enters the native room before retrying");}
- {auto retry=initial();retry.scenario[52]=1;retry.current_map_id=38;retry.local[1]=retry.local[2]=1;auto pos=Cell{2,10,19};expect(follow(retry,pos,8,hops),"both defeated green soldiers lead through a real floor reset, never a missing NPC");retry.local[1]=1;expect(follow(retry,pos,103,hops),"green soldier is reachable again after actual town reload");}
+ {auto retry=initial();retry.scenario[52]=1;retry.current_map_id=38;retry.local[1]=retry.local[2]=1;auto pos=Cell{2,10,19};expect(follow(retry,pos,8,hops,true),"both defeated green soldiers lead through a real floor reset, never a missing NPC");retry.local[1]=1;expect(follow(retry,pos,103,hops,true),"green soldier is reachable again after actual town reload");}
  {auto retry=initial();retry.scenario[53]=retry.scenario[54]=retry.scenario[55]=1;retry.current_map_id=43;auto pos=Cell{2,6,12};expect(follow(retry,pos,12,hops),"saved cider without a stolen outfit reaches the alternative merchant");auto p=model(retry,pos);expect(p.targets.size()==1&&p.targets[0].instruction.starts_with(L"Talk to "),"soldier recovery gives the contact without a battle solution");retry.scenario[52]=1;retry.scenario[53]=0;retry.local[1]=1;expect(follow(retry,pos,8,hops),"recovered merchant costume reaches the return boy");retry.local[1]=1;expect(follow(retry,pos,1,hops),"recovered cider state reaches the old man without repeating cider battle");}
  {auto retry=initial();retry.scenario[54]=retry.scenario[55]=retry.scenario[56]=1;retry.current_map_id=38;auto pos=entrance(38,13);expect(follow(retry,pos,1,hops),"actual wrong-password return with no outfit physically reaches password retry");}
  {

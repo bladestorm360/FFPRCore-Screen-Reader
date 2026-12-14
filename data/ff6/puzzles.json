@@ -20861,6 +20861,298 @@
             ],
             [
               "scenario",
+              52,
+              "eq",
+              1
+            ],
+            [
+              "south_figaro_cider_clue",
+              0,
+              "eq",
+              0
+            ],
+            [
+              "map",
+              0,
+              "ne",
+              60
+            ],
+            [
+              "map",
+              0,
+              "ne",
+              61
+            ]
+          ],
+          "targets": [
+            {
+              "map": 61,
+              "x": 14,
+              "y": 25,
+              "layer": 2,
+              "kind": "spot",
+              "label": "Passage",
+              "text": "Continue through the passage.",
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true,
+              "allow_world_transit": false
+            }
+          ]
+        },
+        {
+          "when": [
+            [
+              "scenario",
+              57,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              56,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              55,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              52,
+              "eq",
+              1
+            ],
+            [
+              "south_figaro_cider_clue",
+              0,
+              "eq",
+              0
+            ],
+            [
+              "map",
+              0,
+              "eq",
+              60
+            ],
+            [
+              "local",
+              1,
+              "eq",
+              0
+            ]
+          ],
+          "targets": [
+            {
+              "map": 60,
+              "entity": 8,
+              "raw": "sc_e_0069:NPC1男の子",
+              "group": "ev_e_0069",
+              "kind": "interact",
+              "text": "Talk to {0}.",
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true,
+              "allow_world_transit": false
+            }
+          ]
+        },
+        {
+          "when": [
+            [
+              "scenario",
+              57,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              56,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              55,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              52,
+              "eq",
+              1
+            ],
+            [
+              "south_figaro_cider_clue",
+              0,
+              "eq",
+              0
+            ],
+            [
+              "map",
+              0,
+              "eq",
+              60
+            ],
+            [
+              "local",
+              1,
+              "eq",
+              1
+            ]
+          ],
+          "targets": [
+            {
+              "map": 61,
+              "x": 11,
+              "y": 13,
+              "layer": 2,
+              "kind": "spot",
+              "label": "Passage",
+              "text": "Continue through the passage.",
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true,
+              "allow_world_transit": false
+            }
+          ]
+        },
+        {
+          "when": [
+            [
+              "scenario",
+              57,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              56,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              55,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              52,
+              "eq",
+              1
+            ],
+            [
+              "south_figaro_cider_clue",
+              0,
+              "eq",
+              0
+            ],
+            [
+              "map",
+              0,
+              "eq",
+              61
+            ]
+          ],
+          "targets": [
+            {
+              "map": 61,
+              "entity": 0,
+              "raw": "ロック編中～お酒前:NPC1爺さん",
+              "group": "ev_e_0063",
+              "kind": "interact",
+              "text": "Talk to {0}.",
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true,
+              "allow_world_transit": false
+            }
+          ]
+        },
+        {
+          "when": [
+            [
+              "scenario",
+              57,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              56,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              55,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              54,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              52,
+              "eq",
+              1
+            ],
+            [
+              "scenario",
+              53,
+              "eq",
+              0
+            ],
+            [
+              "map",
+              0,
+              "eq",
+              61
+            ]
+          ],
+          "targets": [
+            {
+              "map": 60,
+              "x": 11,
+              "y": 10,
+              "layer": 2,
+              "kind": "spot",
+              "label": "Passage",
+              "text": "Continue through the passage.",
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true,
+              "allow_world_transit": false
+            }
+          ]
+        },
+        {
+          "when": [
+            [
+              "scenario",
+              57,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              56,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              55,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
               54,
               "eq",
               0
@@ -21181,23 +21473,137 @@
             ],
             [
               "scenario",
-              55,
+              52,
               "eq",
               0
             ],
             [
               "scenario",
-              54,
+              55,
+              "eq",
+              1
+            ],
+            [
+              "map",
+              0,
+              "ne",
+              41
+            ]
+          ],
+          "targets": [
+            {
+              "map": 41,
+              "x": 25,
+              "y": 22,
+              "layer": 2,
+              "kind": "spot",
+              "label": "Passage",
+              "text": "Continue through the passage.",
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true,
+              "allow_world_transit": false
+            }
+          ]
+        },
+        {
+          "when": [
+            [
+              "scenario",
+              57,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              56,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              52,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              55,
+              "eq",
+              1
+            ],
+            [
+              "map",
+              0,
+              "eq",
+              41
+            ],
+            [
+              "local",
+              1,
               "eq",
               1
             ]
           ],
           "targets": [
             {
-              "map": 43,
-              "entity": 7,
-              "raw": "sc_e_0073:NPCバンダナ商人",
-              "group": "ev_e_0073",
+              "map": 42,
+              "x": 10,
+              "y": 8,
+              "layer": 1,
+              "kind": "spot",
+              "label": "Passage",
+              "text": "Continue through the passage.",
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true,
+              "allow_world_transit": false
+            }
+          ]
+        },
+        {
+          "when": [
+            [
+              "scenario",
+              57,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              56,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              52,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              55,
+              "eq",
+              1
+            ],
+            [
+              "map",
+              0,
+              "eq",
+              41
+            ],
+            [
+              "local",
+              1,
+              "eq",
+              0
+            ]
+          ],
+          "targets": [
+            {
+              "map": 41,
+              "entity": 12,
+              "raw": "sc_e_0074:NPC2バンダナ商人",
+              "group": "ev_e_0074",
               "kind": "interact",
               "text": "Talk to {0}.",
               "avoid_other_events": true,
@@ -21222,13 +21628,31 @@
             ],
             [
               "scenario",
+              52,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
               55,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              54,
               "eq",
               1
             ],
             [
               "scenario",
-              52,
+              53,
+              "eq",
+              1
+            ],
+            [
+              "south_figaro_cider_clue",
+              0,
               "eq",
               0
             ],
@@ -21270,13 +21694,31 @@
             ],
             [
               "scenario",
+              52,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
               55,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              54,
               "eq",
               1
             ],
             [
               "scenario",
-              52,
+              53,
+              "eq",
+              1
+            ],
+            [
+              "south_figaro_cider_clue",
+              0,
               "eq",
               0
             ],
@@ -21324,13 +21766,31 @@
             ],
             [
               "scenario",
+              52,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
               55,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              54,
               "eq",
               1
             ],
             [
               "scenario",
-              52,
+              53,
+              "eq",
+              1
+            ],
+            [
+              "south_figaro_cider_clue",
+              0,
               "eq",
               0
             ],
@@ -21353,6 +21813,53 @@
               "entity": 12,
               "raw": "sc_e_0074:NPC2バンダナ商人",
               "group": "ev_e_0074",
+              "kind": "interact",
+              "text": "Talk to {0}.",
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true,
+              "allow_world_transit": false
+            }
+          ]
+        },
+        {
+          "when": [
+            [
+              "scenario",
+              57,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              56,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              55,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              54,
+              "eq",
+              1
+            ],
+            [
+              "south_figaro_cider_clue",
+              0,
+              "eq",
+              1
+            ]
+          ],
+          "targets": [
+            {
+              "map": 43,
+              "entity": 7,
+              "raw": "sc_e_0073:NPCバンダナ商人",
+              "group": "ev_e_0073",
               "kind": "interact",
               "text": "Talk to {0}.",
               "avoid_other_events": true,

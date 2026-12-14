@@ -1206,8 +1206,9 @@ Gameplay confirmation remains pending. Prioritize the defense checks above.
 3. Find a save point. Expect one destination in Save Points, with no animation or
    tutorial duplicate in Events. Request directions to it.
 4. At a nearby NPC, expect “Interact: Jun” using the current name, without ev_e
-   numbers. In native name entry, arrows speak letters and Backspace speaks the
-   erased letter. Repeated equal letters should each speak.
+   numbers. In native name entry, Left and Right speak letters. Up and Down
+   read the whole name while leaving the caret in place; Home and End move it
+   to either end. Backspace and Delete speak the erased text.
 5. Ymir and Angler Whelk targets should say Head or Shell; Chadarnook should name
    the current form. FF5 Neo Exdeath should identify each body area. No need to
    replay these fights solely for testing.

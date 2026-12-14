@@ -63,6 +63,8 @@ bool is_field_player_state();
 bool is_field_navigation_ready();
 /// Positive native Event state after the state-change callback has returned.
 uint64_t field_event_generation();
+/// Scalar lifetime of the initialized main game, read on the native UI owner.
+uint64_t main_game_generation();
 /// Mod input is suspended during native state changes, loading and screen fades.
 bool input_transition_blocked();
 /// The main game is in a field state (Init, ChangeMap, FieldReady, Player, Transport) or its

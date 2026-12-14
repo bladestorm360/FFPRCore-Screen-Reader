@@ -12222,18 +12222,18 @@
     "pt": "Dica sobre o paradeiro de Locke"
   },
   "ロック編中～お酒前:NPC1爺さん": {
-    "ja": "",
-    "en": "Locke's Chapter: NPC1 Old Man",
-    "fr": "Chapitre de Locke : PNJ1 Vieil homme",
-    "it": "Capitolo di Locke: PNG1 Anziano",
-    "de": "Lockes Kapitel: NPC1 Greis",
-    "es": "Capítulo de Locke: PNJ1 Abuelo",
-    "ko": "Locke 편: NPC1 노인",
-    "zht": "Locke篇：NPC1 老人",
-    "zhc": "Locke篇：NPC1 老人",
-    "ru": "Глава (Locke): NPC1 Старик",
-    "th": "บทของLocke: NPC1 ชายแก่",
-    "pt": "Capítulo de Locke: NPC1 Senhor"
+    "ja": "お爺さん",
+    "en": "Old Man",
+    "fr": "Vieil homme",
+    "it": "Vecchio",
+    "de": "Alter Mann",
+    "es": "Anciano",
+    "ko": "노인",
+    "zht": "老人",
+    "zhc": "老人",
+    "ru": "Старик",
+    "th": "คนแก่",
+    "pt": "Velho"
   },
   "ローラーで別マップへ": {
     "ja": "",
@@ -23686,5 +23686,19 @@
     "ru": "Имперский солдат",
     "th": "ทหารจักรวรรดิ",
     "pt": "Soldado imperial"
+  },
+  "@actor/61/0/ロック編中～お酒前:NPC1爺さん": {
+    "ja": "お爺さん",
+    "en": "Old Man",
+    "fr": "Vieil homme",
+    "it": "Vecchio",
+    "de": "Alter Mann",
+    "es": "Anciano",
+    "ko": "노인",
+    "zht": "老人",
+    "zhc": "老人",
+    "ru": "Старик",
+    "th": "คนแก่",
+    "pt": "Velho"
   }
 }

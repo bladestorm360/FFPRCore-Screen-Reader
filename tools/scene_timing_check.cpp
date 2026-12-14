@@ -929,6 +929,7 @@ int main()
              !cue.text.starts_with(L"Figaro Edgar ") && !cue.text.starts_with(L"Figaro Kefka ") &&
              !cue.text.starts_with(L"Figaro fire ") && !cue.text.starts_with(L"Kolts ") &&
              !cue.text.starts_with(L"Returners ") && !cue.text.starts_with(L"Lethe ") &&
+             !cue.text.starts_with(L"South Figaro ") &&
              cue.text != L"Figaro priestess memory return cue")) continue;
         ++opening_cues;
         const auto before = spoken_cues.size();
@@ -969,7 +970,7 @@ int main()
                    "every opening cue has a nonempty localized line");
         }
     }
-    expect(opening_cues == 148, "the scene replay exercises the reviewed FFVI opening and Narshe guard and light scenes");
+    expect(opening_cues == 177, "the scene replay includes the South Figaro password, Celes and cave scenes");
 
     int shared_rooms = 0;
     for (const auto& cue : cues) {
@@ -993,7 +994,7 @@ int main()
         expect(spoken_cues.size() == before + 1 && spoken_cues.back() == cue.text,
                "the verified shared room can speak at the same native instruction");
     }
-    expect(shared_rooms == 5, "the five Narshe actions exercise their alternate native map IDs");
+    expect(shared_rooms == 8, "Narshe and South Figaro actions exercise their alternate native map IDs");
 
     const auto& esper_light = cue_for(L"Narshe light joins Terra and esper cue");
     const auto before_light = spoken_cues.size();

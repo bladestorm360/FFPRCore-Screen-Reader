@@ -34,6 +34,7 @@ bool transition = false;
 bool fading = false;
 int current_map = 3;
 int actor_reads = 0;
+int south_figaro_clues = 0;
 std::map<int, int> resident_slots;
 std::vector<void*> staged_slots;
 game::Id current_game = game::Id::FF1;
@@ -205,6 +206,13 @@ bool attach_raw(ref::Method&, void*, void**) { return false; }
 void note_fault(const char*) { std::abort(); }
 }
 namespace queries { bool is(const char*) { return transition; } }
+namespace actions {
+bool run(const char* action) {
+    if (std::string_view(action) != "FF6.SouthFigaroCiderClue") std::abort();
+    ++south_figaro_clues;
+    return true;
+}
+}
 namespace ffpr::fieldnav::map_transition {
 bool is_state_changing() {return transition;}
 bool is_screen_fading() {return fading;}
@@ -598,6 +606,27 @@ int main()
     put(interpreter, "working", reinterpret_cast<void*>(1));
     put(interpreter, "isFieldScript", nullptr);
     current_game = game::Id::FF6;
+    const int previous_map = current_map;
+    current_map = 61;
+    in_battle = false;
+    visual_descriptions = false;
+    put(interpreter, "isFieldScript", reinterpret_cast<void*>(1));
+    battle_script.value = L"sc_npc_20071_23_2";
+    id.value = L"N004_C00_061_01_01";
+    require(cue().empty() && south_figaro_clues == 0, "the undisguised greeting does not supply the cider clue");
+    for (const auto* page : {L"E0075_00_061_a_01",L"E0075_00_061_a_02"}) {
+        id.value = page;
+        message.visible = false;
+        const int before = south_figaro_clues;
+        require(cue().empty() && south_figaro_clues == before, "an invisible clue cannot advance Storyline");
+        message.visible = true;
+        require(cue().empty() && south_figaro_clues == before+1, "the visible clue advances Storyline with visuals Off");
+    }
+    battle_script.value = L"sc_e_0075";
+    require(cue().empty() && south_figaro_clues == 2, "the old man's other script cannot advance the first conversation");
+    visual_descriptions = true;
+    put(interpreter, "isFieldScript", nullptr);
+    current_map = previous_map;
     in_battle = true;
     id.value = L"E0460_01_606_b_04";
     battle_script.value = L"sc_b_0460_1";

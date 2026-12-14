@@ -21,6 +21,14 @@ def author(o):
  rules.append(r([*opening,f(52),f(53),c('map',0,62,'ne')],o.entrance(62,1)))
  rules.append(r([*opening,f(52),f(53),c('map',0,62),c('local',1,1)],o.entrance(38,12)))
  rules.append(r([*opening,f(52),f(53),c('map',0,62),c('local',1)],t(62,8,CONTACT,'ev_e_0065')))
+ # A merchant can reach the old man's outside entrance directly from the
+ # Item Shop's side of town. If already in the boy's house, use its passage.
+ clue=[f(57),f(56),f(55),f(52,1),c('south_figaro_cider_clue',0)]
+ rules.append(r([*clue,c('map',0,60,'ne'),c('map',0,61,'ne')],o.entrance(61,1)))
+ rules.append(r([*clue,c('map',0,60),c('local',1)],t(60,8,CONTACT,'ev_e_0069')))
+ rules.append(r([*clue,c('map',0,60),c('local',1,1)],o.entrance(61,2)))
+ rules.append(r([*clue,c('map',0,61)],t(61,0,CONTACT,'ev_e_0063')))
+ rules.append(r([*opening,f(52,1),f(53),c('map',0,61)],o.entrance(60,2)))
  rules.append(r([*opening,f(52,1),f(53),c('map',0,60),c('local',1)],t(60,8,'Talk to {0}.','ev_e_0069')))
  # Soldier defeat locals belong to the loaded town, while the boy's blocking
  # pose belongs to his loaded room. Observe each through its real entrance.
@@ -30,17 +38,17 @@ def author(o):
  rules.append(r([*opening,f(52,1),f(53),c('map',0,60,'ne'),c('map',0,38,'ne')],o.entrance(60,3)))
  rules.append(r([*opening,f(52,1),f(53),c('map',0,60),c('local',1,1)],o.entrance(38,11)))
  rules.append(r([*opening,f(53,1)],t(38,108,'Talk to {0}.','ev_e_0072')))
- # The cider battle is the same costume-producing merchant44 battle. Steal
- # his clothes as well; the boy refuses the soldier outfit on the return.
- rules.append(r([f(57),f(56),f(55),f(54,1)],t(43,7,CONTACT,'ev_e_0073')))
- # A saved game may have won the cider battle without taking that outfit.
- # The alternative merchant accepts a soldier challenge (second option).
- # His fallen local resets only after the real room exit, just like shop62.
- recovery=[f(57),f(56),f(55,1),f(52)]
- rules.append(r([*recovery,c('map',0,41,'ne')],o.entrance(41,1)))
+ # Keep the actual fall/reset of the alternative merchant. A resumed
+ # soldier outfit can recover before the clue or after securing cider.
  assert any(x['submap']==o.MAPS[41]['map_name']and x['type_name']=='GotoMap'and x['props'].get('map_id')==42 and x['props'].get('point_id')==3 for x in o.OBJECTS)
- rules.append(r([*recovery,c('map',0,41),c('local',1,1)],o.entrance(42,3)))
- rules.append(r([*recovery,c('map',0,41),c('local',1)],t(41,12,CONTACT,'ev_e_0074')))
+ for conditions in ([f(55,1)], [f(55),f(54,1),f(53,1),c('south_figaro_cider_clue',0)]):
+  recovery=[f(57),f(56),f(52),*conditions]
+  rules.append(r([*recovery,c('map',0,41,'ne')],o.entrance(41,1)))
+  rules.append(r([*recovery,c('map',0,41),c('local',1,1)],o.entrance(42,3)))
+  rules.append(r([*recovery,c('map',0,41),c('local',1)],t(41,12,CONTACT,'ev_e_0074')))
+ # The cider contact uses the same merchant44 battle. When a recovered
+ # merchant outfit is already on, the native battle still awards cider.
+ rules.append(r([f(57),f(56),f(55),f(54,1),c('south_figaro_cider_clue',0,1)],t(43,7,CONTACT,'ev_e_0073')))
  # The return to the old man passes through the boy's house. Selecting
  # the old man's exterior doorway too early can send the current route
  # back into the occupied street before the boy moves.

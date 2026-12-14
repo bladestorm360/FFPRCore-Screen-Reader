@@ -51,10 +51,18 @@ int32_t d_key(void* self,void* event,const void* mi) {
         key=ref::call<int32_t>(mCode,event);
         if(!observed_key(key))return;
         before=ref::rd_str_bounded(self,fText,max_name_length);
+        if(key==up||key==down) {observe=true;return;}
         if(before.empty())return;
         caret={ref::rd<int32_t>(self,fAnchor),ref::rd<int32_t>(self,fFocus)};
         observe=true;
     });
+    if(observe&&(key==up||key==down)) {
+        hooks::guarded("NameInput.ReadName",[&]{
+            if(before==L" ")ffpr::say(T(L"space"),true);
+            else if(!before.empty())ffpr::say(before,true);
+        });
+        return 0; // InputField.EditState.Continue, with the original caret and selection.
+    }
     const auto result=o_key(self,event,mi);
     hooks::guarded("NameInput.AfterKey",[&]{
         if(!observe||self!=owner.input)return;

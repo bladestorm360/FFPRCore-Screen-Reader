@@ -18,6 +18,37 @@ RouteSnapshot capture(int map,Cell start,Cell goal,bool late=false){
 int main(){using namespace magitek;int failures=0,cases=0,arcs=0,approaches=0;std::setvbuf(stdout,nullptr,_IONBF,0);const auto read=[](const char*p){std::ifstream f(p,std::ios::binary);return std::string(std::istreambuf_iterator<char>(f),{});};
  const auto expect=[&](bool ok,const char* reason,int map,int id){++cases;if(!ok){++failures;std::printf("FAIL map%d control%d %s\n",map,id,reason);}};
  const auto bytes=read("data/ff6/maps.bin");if(!baked::load(bytes.data(),bytes.size())||!json::parse(read("data/ff6/mapstate.json"),fixture::records))return 2;fixture::game_id=game::Id::FF6;g_loaded=g_prepared=true;
+ {
+  const auto* room=baked::submap_by_map_id(643);
+  const auto& grid=baked::grids(*room);
+  // The post-194 Vector transfer sc_e_1109 uses PointIn1. This variant
+  // omits ladder46 and the stair31 that reach the lower platform.
+  const auto entry=std::find_if(grid.objects.begin(),grid.objects.end(),[](const auto& o){
+      return o.type==baked::ObjType::PointIn&&o.a==1;
+  });
+  expect(entry!=grid.objects.end(),"reviewed Vector arrival exists",643,1);
+  const auto* second_floor=baked::submap_by_map_id(397);
+  const auto& above=baked::grids(*second_floor);
+  expect(std::any_of(above.objects.begin(),above.objects.end(),[](const auto& o){
+      return o.type==baked::ObjType::GotoMap&&o.a==396&&o.b==2;
+  }),"the second-floor return enters the original factory variant",397,2);
+  if(entry!=grid.objects.end())for(const int id:{2,10,11,13}){
+   const auto exit=std::find_if(grid.objects.begin(),grid.objects.end(),[&](const auto& o){
+       return o.type==baked::ObjType::GotoMap&&o.entity_id()==id;
+   });
+   expect(exit!=grid.objects.end(),"exact exit actor exists in the later variant",643,id);
+   if(exit==grid.objects.end())continue;
+   auto snapshot=capture(643,{entry->layer,entry->tx,entry->ty},{exit->layer,exit->tx,exit->ty},true);
+   snapshot.goal.entity_id=id;
+   snapshot.goal.raw_name=baked::object_identifier(*exit);
+   snapshot.goal.object_type=int(exit->type);
+   snapshot.kind=TargetKind::Transition;
+   Planned route;
+   std::thread worker([&]{route=plan_snapshot(snapshot);});
+   worker.join();
+   expect(route.path.success==(id==13),"only the Vector exit is reachable from the late arrival",643,id);
+  }
+ }
  for(int map:{396,643,397}){const auto* room=baked::submap_by_map_id(map);const auto& grid=baked::grids(*room);
   for(const auto& arc:grid.objects){
    if(arc.type!=baked::ObjType::Warp)continue;const int id=arc.entity_id();

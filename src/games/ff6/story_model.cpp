@@ -43,6 +43,7 @@ std::optional<int> state_value(const Snapshot& state,const std::wstring& bank,in
     if(bank==L"cyan"&&index==0&&state.flags.party_cyan)return *state.flags.party_cyan?1:0;
     if(bank==L"mog"&&index==0&&state.flags.party_mog)return *state.flags.party_mog?1:0;
     if(bank==L"members"&&index==0)return state.flags.active_party_members;
+    if(bank==L"south_figaro_cider_clue"&&index==0)return state.south_figaro_cider_clue ? 1 : 0;
     return {};
 }
 // Unknown is distinct from false: missing live state must not certify an action.

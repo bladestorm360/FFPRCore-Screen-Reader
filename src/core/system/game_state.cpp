@@ -36,6 +36,7 @@ ref::Method mLibraryReturn5{kFieldMap5, "<InitMenu>b__89_0", 0};
 ref::Method mLibraryReturn6{kFieldMap6, "<InitMenu>b__99_0", 0};
 
 // SubSceneManagerMainGame.State: the field states are the same in all six games.
+constexpr int kStateInit = 0;
 constexpr int kStateChangeMap = 1;
 constexpr int kStateFieldReady = 2;
 constexpr int kStatePlayer = 3;
@@ -59,6 +60,7 @@ void* g_main_game = nullptr;
 int g_state_change_depth = 0; // native owner only; nested ChangeState calls remain blocked
 int g_requested_state = -1; // ChangeState can queue its target before GetCurrentState updates
 uint64_t g_event_generation = 0;
+uint64_t g_session_generation = 1;
 
 void run_action(const char* name)
 {
@@ -107,6 +109,7 @@ void d_ChangeState(void* self, int32_t state, const void* mi)
     } changing;
     hooks::guarded("GameState.BattleTransition", [&] {
         if (self && kMainGame.is(self)) {
+            if (state == kStateInit) ++g_session_generation;
             if (state == kStateEvent && g_requested_state != kStateEvent) ++g_event_generation;
             g_requested_state = state;
             battle::main_game_transition(state);
@@ -203,6 +206,8 @@ uint64_t field_event_generation()
             ref::call<int32_t>(mGetCurrentState, g_main_game) == kStateEvent ? g_event_generation : 0;
     });
 }
+
+uint64_t main_game_generation() { return g_session_generation; }
 
 bool input_transition_blocked()
 {

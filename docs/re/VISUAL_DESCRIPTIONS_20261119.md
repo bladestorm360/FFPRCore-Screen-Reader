@@ -2042,3 +2042,26 @@ describe that single page. The action fixture covers all ten exact
 identities, the three successive movements and surrounding native
 dialogue. The copied reaction tracks and their extraction record remain
 in the local workspace's `tools/ff6-south-figaro-review-20261214` archive.
+
+## South Figaro password and Celes scenes
+
+Twenty-nine cues use exact field animation commands and their native
+actor ownership. The correct-password branch describes the boy moving
+toward the wall, the tile animation that opens the passage, and the boy
+stepping back. The wrong-password branch describes the fade revealing
+Locke in the street in his own clothes. These cues follow the player's
+answer.
+
+The first Celes scene describes Locke at the cell, the two soldiers'
+movement and gestures, and the prisoner lowering her head, looking away
+and falling. The rescue adds Locke's approach, Celes slumping and
+walking, their expressions and gestures, and their departure together.
+The source verification matches every command and its actor to the
+native script. The offline scene consumer checks the corresponding
+producer and visibility. Gameplay audio remains a separate check.
+
+In South Figaro Cave, the last approach starts two visible camera shakes
+before Locke walks toward the sound. The first two cave triggers play sound
+effects and contain no visual movement. The machine first appears in battle.
+The ready battle reader uses its visible sprite to describe its treads,
+toothed wheel and drill assembly. This description omits the enemy's name.

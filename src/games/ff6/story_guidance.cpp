@@ -16,6 +16,7 @@
 #include "../../core/hooks.h"
 #include "../../core/modtext.h"
 #include "../../core/say.h"
+#include "../../core/system/system.h"
 #include "../../core/text.h"
 #include "../../core/worker_job.h"
 #include "../../core/field/field_internal.h"
@@ -51,6 +52,7 @@ uint64_t g_context=0;
 bool g_active=false,g_refresh=false,g_party_cleanup=false;
 bool g_follow_walk=false;
 bool g_storyline_route=false;
+uint64_t g_south_figaro_cider_clue_session=0;
 std::optional<field::baked_route::Cell> g_walk_endpoint,g_timed_origin;
 int g_finish_on_exit=0;
 std::vector<int> g_finish_through;
@@ -564,6 +566,12 @@ int install() {
     actions::define("GameModule.FieldStateChanged",[]{
         if(g_active){++g_context;g_work.interrupt();schedule_refresh();}
     });
+    actions::define("FF6.SouthFigaroCiderClue",[]{
+        const auto session=system::main_game_generation();
+        if(g_south_figaro_cider_clue_session==session)return;
+        g_south_figaro_cider_clue_session=session;
+        if(g_active){++g_context;g_work.interrupt();schedule_refresh();}
+    });
     queries::define("GameModule.HasPuzzleGuide",[]{return river_fork_map()!=0||serpent::choice_available()||palace::choice_available()||supported_map(field::current_map_id());});
     queries::define("GameModule.PuzzleGuideActive",[]{return g_active;});
     queries::define("GameModule.PuzzleGuideRepeatDuringEvent",[]{return !g_storyline_route&&epitaph_repeat_available();});
@@ -574,6 +582,7 @@ int install() {
     events::on(events::Kind::MapChanged,[]{if(g_active){g_check_exit=g_finish_on_exit>0;schedule_refresh();}});
     events::on(events::Kind::SceneLoaded,[]{
         if(field::scene_name()!=L"Title")return;
+        g_south_figaro_cider_clue_session=0;
         stop(false);g_slot=g_pending_slot=-1;g_refresh=g_party_cleanup=false;
         frame::cancel_label("FF6.StoryGuide.Ready");
     });
@@ -620,6 +629,7 @@ core::Install s_install{"FF6.StoryGuide",&install,515,game::kFF6};
 }
 Snapshot capture_snapshot() {
     Snapshot snapshot;snapshot.map=field::current_map_id();snapshot.flags=field::map_state::snapshot();snapshot.locale=modtext::lang();
+    snapshot.south_figaro_cider_clue=g_south_figaro_cider_clue_session==system::main_game_generation();
     snapshot.guidance=policy();
     if(!field::baked_nav::player_cell(field::map_handle(),field::player(),snapshot.player))snapshot.map=0;
     capture_parties(snapshot);capture_roof_timer(snapshot);return snapshot;
