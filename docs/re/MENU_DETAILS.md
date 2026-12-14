@@ -273,3 +273,20 @@ owner frame. The controller must remain open and the native readiness gate
 must allow the read. It queues the localized title before the displayed
 command in one speech sequence. A subsequent opening or scene teardown
 invalidates a pending read.
+
+## December 14 Item menu cursor handoff
+
+FFVI's installed log showed consecutive interrupting deliveries of the first
+item after entering Use and Key Items. The native command callback records a
+pending item-window state before the window changes its current state. The
+command reader now requires both states to identify the command bar and checks
+that the window owns the controller. A fresh command-state entry rearms speech.
+
+The item's native initial selection and the deferred fallback share one entry.
+If the fallback speaks first, the next native callback for that entry can
+acknowledge the same focused index. Either input-driven movement or a fresh
+entry can speak again. A pending read ends when the list loses ownership.
+The regression reproduced the outgoing command and duplicate first row in the
+prior source. The current consumer replay passes preload and command ownership
+in all six games and both FFVI list callback orders, return, browsing, rapid
+back-out and close. Audible confirmation remains open.

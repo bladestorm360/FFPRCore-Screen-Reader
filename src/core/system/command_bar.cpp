@@ -45,6 +45,7 @@ ref::Field fEquipIdCash{kEquipCommand, "<EquipmentCommandIdCash>k__BackingField"
 ref::Field fItemWindowCommand{kItemWindow, "commandController"};
 ref::Field fEquipWindowCommand{kEquipWindow, "commandController"};
 ref::Field fItemWindowState{kItemWindow, "stateMachine"};
+ref::Field fItemWindowNextState{kItemWindow, "nextState"};
 ref::Field fEquipWindowState{kEquipWindow, "stateMachine"};
 ref::Field fItemViewData{kItemCommandView, "<Data>k__BackingField"};
 ref::Field fItemDataId{kItemCommandData, "<Id>k__BackingField"};
@@ -129,7 +130,16 @@ bool try_read_item(void* ctrl)
     // open at all: the UI pre-load initialises the window in that phase while the player is on
     // the field (game_state.cpp, IsFieldState).
     void* win = item_win();
-    if (!is_main_menu_state() || !win || ui::state_tag(win, fItemWindowState) != kStateItemCommand) {
+    if (!is_main_menu_state() || !win) {
+        dedup::reset(kCtxItem);
+        return true;
+    }
+    if (ref::rd<void*>(win, fItemWindowCommand) != ctrl) return true;
+
+    // A confirmed command sets nextState before the window updates its state machine.
+    // Any cursor reset during that handoff still belongs to the outgoing command bar.
+    if (ui::state_tag(win, fItemWindowState) != kStateItemCommand ||
+        ref::rd<int32_t>(win, fItemWindowNextState) != kStateItemCommand) {
         dedup::reset(kCtxItem);
         return true;
     }
@@ -249,9 +259,12 @@ void d_ItemWindowSetActive(void* self, bool active, const void* mi)
     o_ItemWindowSetActive(self, active, mi);
     if (kItemWindow.is(self)) {
         if (active) field::cache::register_object(kItemWindow, self);
-        else if (field::cache::get(kItemWindow) == self) field::cache::clear(kItemWindow);
+        else if (field::cache::get(kItemWindow) == self) {
+            ++g_item_gen;
+            dedup::reset(kCtxItem);
+            field::cache::clear(kItemWindow);
+        }
     }
-    if (!active) dedup::reset(kCtxItem);
 }
 
 void d_EquipWindowSetActive(void* self, bool active, const void* mi)
@@ -281,8 +294,8 @@ void d_ItemCommandSelectInit(void* self, const void* mi)
 {
     o_ItemCommandSelectInit(self, mi);
     hooks::guarded("CommandBar.ItemCommandSelectInit", [&] {
-        dedup::reset(kCtxItem);
         if (!kItemWindow.is(self)) return;
+        dedup::reset(kCtxItem);
         field::cache::register_object(kItemWindow, self);
         if (void* cmd = ref::rd<void*>(self, fItemWindowCommand)) schedule_item_read(cmd);
     });

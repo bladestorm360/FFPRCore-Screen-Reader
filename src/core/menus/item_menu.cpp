@@ -24,6 +24,8 @@ namespace {
 
 ref::Class  kItemWindowController{"Last.UI.KeyInput", "ItemWindowController"};
 ref::Field  fItemWindowStateMachine{kItemWindowController, "stateMachine"};
+ref::Field  fItemWindowNextState{kItemWindowController, "nextState"};
+ref::Field  fItemWindowList{kItemWindowController, "itemListController"};
 ref::Method mItemWindowSetActive{kItemWindowController, "SetActive", 1};
 
 ref::Class  kItemListController{"Last.UI.KeyInput", "ItemListController"};
@@ -68,8 +70,15 @@ bool g_last_item_valid = false;
 int g_last_item_type = 0;
 int g_last_item_id = 0;
 
-// FieldItemReannouncePatches: a newer Init supersedes a pending read.
-int g_item_list_gen = 0;
+// Native list entry can call SelectContent before or after our fallback. Share one
+// initial-focus announcement per entry. The first native selection ends the handoff.
+struct ItemListEntry {
+    void* controller = nullptr;
+    int state = STATE_NONE;
+    int fallback_index = -1;
+};
+ItemListEntry g_item_list_entry;
+uint64_t g_item_list_gen = 0;
 int g_item_target_gen = 0;
 
 // ItemUseController.SingleInit and SingleExit both set the cursor to 0 and call SelectContent
@@ -92,6 +101,26 @@ void set_item_menu_active(bool active)
 
 /// ItemMenuState.ClearState / ResetState.
 void clear_state() { set_item_menu_active(false); }
+
+void clear_item_list_entry()
+{
+    ++g_item_list_gen;
+    g_item_list_entry = {};
+}
+
+void* item_window_for_list(void* controller)
+{
+    void* window = field::cache::get(kItemWindowController);
+    if (!window || !unity::active_in_hierarchy(window)) return nullptr;
+    return ref::rd<void*>(window, fItemWindowList) == controller ? window : nullptr;
+}
+
+bool owns_item_list_entry(void* controller, int state)
+{
+    void* window = item_window_for_list(controller);
+    return window && ref::rd<int32_t>(window, fItemWindowNextState) == state &&
+        ui::state_tag(window, fItemWindowStateMachine) == state;
+}
 
 /// ItemMenuState.ShouldSuppress: true while an item list or the item target is focused.
 bool should_suppress()
@@ -175,6 +204,9 @@ void d_ItemWindowSetActive(void* self, bool is_active, const void* mi)
         if (!kItemWindowController.is(self)) return;
         if (is_active) field::cache::register_object(kItemWindowController, self);
         else if (field::cache::get(kItemWindowController) == self) field::cache::clear(kItemWindowController);
+        if (!is_active && g_item_list_entry.controller &&
+            ref::rd<void*>(self, fItemWindowList) == g_item_list_entry.controller)
+            clear_item_list_entry();
         if (!is_active) clear_state();
     });
 }
@@ -194,7 +226,14 @@ void d_ItemListSelectContent(void* self, void* targets, int32_t index, void* cur
         if (index < 0 || index >= static_cast<int>(list.size())) return;
         void* item = list[static_cast<size_t>(index)];
         if (!item) return;
-        announce_item_list_data(item, index, static_cast<int>(list.size()));
+        const bool entry = g_item_list_entry.controller == self;
+        if (entry && g_item_list_entry.fallback_index == index &&
+            owns_item_list_entry(self, g_item_list_entry.state)) {
+            clear_item_list_entry();
+            return;
+        }
+        if (announce_item_list_data(item, index, static_cast<int>(list.size())) && entry)
+            clear_item_list_entry();
     });
 }
 
@@ -223,9 +262,7 @@ void d_ItemUseSelectContent(void* self, void* contents, void* cursor, const void
 }
 
 // --- FieldItemReannouncePatches: speak the focused row when a list (re)gains focus ----------
-// The nav SelectContent hooks only fire on cursor movement, so they are silent on (re)entry.
-// The list controllers' state-entry Init methods fire on both; each starts a bounded read (one
-// try per frame, up to MAX_FRAMES tries) that speaks once the list is genuinely built.
+// A native entry without a ready SelectContent callback gets a bounded fallback read.
 
 /// One try per frame, starting the frame after the Init, for at most MAX_FRAMES tries; frames
 /// where the controller is inactive don't count as tries, but the read still ends after
@@ -262,7 +299,9 @@ bool try_announce_item_list_initial(void* controller)
 
     void* item = list[static_cast<size_t>(index)];
     if (!item) return false;
-    return announce_item_list_data(item, index, static_cast<int>(list.size()));
+    if (!announce_item_list_data(item, index, static_cast<int>(list.size()))) return false;
+    g_item_list_entry.fallback_index = index;
+    return true;
 }
 
 bool try_announce_item_target_initial(void* controller)
@@ -283,11 +322,25 @@ bool try_announce_item_target_initial(void* controller)
     return announce_item_use_target(content, index, count, cursor);
 }
 
-void item_list_init(void* self)
+using Init_t = void (*)(void* self, const void* mi);
+
+void item_list_init(void* self, const void* mi, Init_t original, int state, const char* label)
 {
-    if (!kItemListController.is(self)) return;
-    int gen = ++g_item_list_gen;
-    bounded_read(self, "ItemMenu.ListRead", [gen] { return gen == g_item_list_gen; }, &try_announce_item_list_initial);
+    const uint64_t gen = hooks::guarded_r(label, uint64_t{0}, [&] {
+        if (!kItemListController.is(self)) return uint64_t{0};
+        g_item_list_entry = {self, state};
+        return ++g_item_list_gen;
+    });
+    original(self, mi);
+    hooks::guarded(label, [&] {
+        if (!gen || gen != g_item_list_gen) return;
+        bounded_read(self, "ItemMenu.ListRead", [self, gen, state] {
+            if (gen != g_item_list_gen) return false;
+            if (owns_item_list_entry(self, state)) return true;
+            clear_item_list_entry();
+            return false;
+        }, &try_announce_item_list_initial);
+    });
 }
 
 void item_target_init(void* self)
@@ -297,25 +350,21 @@ void item_target_init(void* self)
     bounded_read(self, "ItemMenu.TargetRead", [gen] { return gen == g_item_target_gen; }, &try_announce_item_target_initial);
 }
 
-using Init_t = void (*)(void* self, const void* mi);
 Init_t o_UseSelectInit, o_ImportantSelectInit, o_OrganizeSelectInit, o_SingleInit, o_SingleExit, o_AllInit;
 
 void d_UseSelectInit(void* self, const void* mi)
 {
-    o_UseSelectInit(self, mi);
-    hooks::guarded("ItemListController.UseSelectInit", [&] { item_list_init(self); });
+    item_list_init(self, mi, o_UseSelectInit, STATE_USE_SELECT, "ItemListController.UseSelectInit");
 }
 
 void d_ImportantSelectInit(void* self, const void* mi)
 {
-    o_ImportantSelectInit(self, mi);
-    hooks::guarded("ItemListController.ImportantSelectInit", [&] { item_list_init(self); });
+    item_list_init(self, mi, o_ImportantSelectInit, STATE_IMPORTANT_SELECT, "ItemListController.ImportantSelectInit");
 }
 
 void d_OrganizeSelectInit(void* self, const void* mi)
 {
-    o_OrganizeSelectInit(self, mi);
-    hooks::guarded("ItemListController.OrganizeSelectInit", [&] { item_list_init(self); });
+    item_list_init(self, mi, o_OrganizeSelectInit, STATE_ORGANIZE_SELECT, "ItemListController.OrganizeSelectInit");
 }
 
 void d_SingleInit(void* self, const void* mi)

@@ -1,5 +1,10 @@
 # Native FFPR durable memory
 
+**December 14 Item menu handoff.** Command speech follows native ownership
+during list transitions. Each list entry speaks the first focused row once.
+Real entry, return and cursor movement all passed the offline replay.
+[Cursor evidence](docs/re/MENU_DETAILS.md#december-14-item-menu-cursor-handoff).
+
 **December 14 FFVI Figaro escape Storyline.** The Magitek battle clears
 its temporary flag before the party reaches the overworld on a Chocobo.
 Storyline uses the persistent escape flag, so an existing save can route
