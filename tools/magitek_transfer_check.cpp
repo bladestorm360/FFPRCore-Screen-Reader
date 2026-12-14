@@ -4,15 +4,43 @@
 #include "route_worker_check.cpp"
 namespace magitek {
 using namespace field;using namespace baked_nav;
-RouteSnapshot capture(int map,Cell start,Cell goal,bool late=false){
+RouteSnapshot capture(int map,Cell start,Cell goal,bool late=false,int opened=-1){
  map_state::Flags f;f.scenario.fill(1);for(int bit=183;bit<=194;++bit)f.scenario[size_t(bit)]=0;f.scenario[297]=0;f.treasure.fill(0);f.global.fill(0);f.global[0]=2;f.global[5]=1;f.area.fill(0);f.local.fill(0);f.current_map_id=map;
  f.scenario[194]=late?1:0;
+ if(opened>=0)f.treasure[size_t(opened)]=1;
  const auto* room=baked::submap_by_map_id(map);const auto* meta=fixture::records.get(baked::str(room->name));f.current_area_id=int(meta->get(L"area_id")->n);
  RouteSnapshot s(map_state::Resolver(f,fixture::records));s.map_id=map;s.submap=room;s.layer=start.layer;s.position=world_of_cell(*room,start);s.locale=L"en";s.vehicle={true,1,baked::transport(1)->type,{}};s.vehicle_shortcuts=false;s.goal.map_id=map;s.goal.cell=goal;s.kind=TargetKind::Spot;
  for(const auto& source:baked::grids(*room).objects){
   if(source.type==baked::ObjType::PointIn||source.type==baked::ObjType::GotoMap||source.type==baked::ObjType::Warp||!s.state.active(*room,source,true))continue;
   const auto o=s.state.effective(*room,source);NativeObstacle n;n.type=int(o.type);n.id=o.entity_id();n.raw_name=baked::object_identifier(source);n.cell={o.layer,o.tx,o.ty};n.npc=o.type==baked::ObjType::NPC||o.type==baked::ObjType::ShopNPC;n.chest=o.type==baked::ObjType::TreasureBox;n.trigger=baked_route::step_event(o);n.collider=o.type==baked::ObjType::CollisionEntity;n.collision=o.a;s.obstacles.push_back(n);
  }return s;
+}
+
+const baked::Object* find_actor(int map, baked::ObjType type, int id)
+{
+ const auto& actors=baked::grids(*baked::submap_by_map_id(map)).objects;
+ const auto found=std::find_if(actors.begin(),actors.end(),[&](const auto& actor){
+  return actor.type==type&&(type==baked::ObjType::PointIn?actor.a:actor.entity_id())==id;
+ });
+ return found==actors.end()?nullptr:&*found;
+}
+
+Planned plan_chest(int map, const baked::Object& entry, const baked::Object& chest, bool late)
+{
+ const Cell goal{chest.layer,chest.tx,chest.ty};
+ auto snapshot=capture(map,{entry.layer,entry.tx,entry.ty},goal,late);
+ snapshot.goal.entity_id=chest.entity_id();
+ snapshot.goal.raw_name=baked::object_identifier(chest);
+ snapshot.goal.object_type=int(chest.type);
+ snapshot.kind=TargetKind::Interact;
+ Planned planned;
+ std::thread worker([&]{planned=plan_snapshot(snapshot);});
+ worker.join();
+ const auto& path=planned.path;
+ std::printf("Factory chest map%d actor%d from%d,%d,%d success%d next%d trap%d event%d\n",
+             map,chest.entity_id(),entry.layer,entry.tx,entry.ty,path.success,path.next_map_id,
+             path.required_trap,path.event_on_route);
+ return planned;
 }
 }
 int main(){using namespace magitek;int failures=0,cases=0,arcs=0,approaches=0;std::setvbuf(stdout,nullptr,_IONBF,0);const auto read=[](const char*p){std::ifstream f(p,std::ios::binary);return std::string(std::istreambuf_iterator<char>(f),{});};
@@ -47,6 +75,43 @@ int main(){using namespace magitek;int failures=0,cases=0,arcs=0,approaches=0;st
    std::thread worker([&]{route=plan_snapshot(snapshot);});
    worker.join();
    expect(route.path.success==(id==13),"only the Vector exit is reachable from the late arrival",643,id);
+  }
+ }
+ {
+  const auto* early_entry=find_actor(396,baked::ObjType::PointIn,1);
+  const auto* late_entry=find_actor(643,baked::ObjType::PointIn,1);
+  expect(early_entry&&late_entry,"factory variants retain their native entrance",396,1);
+  struct ChestCase { int actor; int flag; int passage; };
+  constexpr ChestCase chests[]{{7,122,31},{22,123,46},{24,124,42},{26,125,42}};
+  if(early_entry&&late_entry)for(const auto [id,flag,passage]:chests){
+   const auto* early=find_actor(396,baked::ObjType::TreasureBox,id);
+   const auto* late=find_actor(643,baked::ObjType::TreasureBox,id);
+   expect(early&&late,"same treasure actor exists in both factory variants",396,id);
+   if(!early||!late)continue;
+   expect(early->a==late->a&&early->b==late->b&&early->d==late->d&&
+          early->layer==late->layer&&early->tx==late->tx&&early->ty==late->ty,
+          "factory variants share the treasure identity, interaction and position",396,id);
+   const Cell goal{early->layer,early->tx,early->ty};
+   auto before=capture(396,goal,goal,false,flag);
+   auto after=capture(643,goal,goal,true,flag);
+   expect(before.state.treasure_opened(*before.submap,*early).value_or(false)&&
+          after.state.treasure_opened(*after.submap,*late).value_or(false),
+          "opening either variant records the same native treasure flag",396,id);
+   const auto* arc=find_actor(396,baked::ObjType::Warp,passage);
+   const auto* landing=arc?find_actor(396,baked::ObjType::PointIn,arc->b):nullptr;
+   expect(landing!=nullptr,"the passage has the exact native landing",396,id);
+   if(landing){
+    const auto route=plan_chest(396,*landing,*early,false);
+    const auto& path=route.path;
+    expect(path.success&&!path.required_trap&&!path.event_on_route&&!path.next_map_id&&
+           !path.walk_phases.empty()&&path.walk_phases.back().arrival_interaction&&
+           path.walk_phases.back().arrival_interaction->entity_id==id&&
+           path.walk_phases.back().arrival_interaction->cell==goal&&
+           path.walk_phases.back().arrival_interaction->object_type==int(early->type),
+           "the native passage landing reaches the exact chest",396,id);
+   }
+   expect(!plan_chest(643,*late_entry,*late,true).path.success,
+          "the later Vector entry cannot reach the lower chest",643,id);
   }
  }
  for(int map:{396,643,397}){const auto* room=baked::submap_by_map_id(map);const auto& grid=baked::grids(*room);

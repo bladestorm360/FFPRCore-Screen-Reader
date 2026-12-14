@@ -145,6 +145,34 @@ int qualify(){
   RouteSnapshot s(map_state::Resolver(f,fixture::records));s.map_id=407;s.submap=baked::submap_by_map_id(407);s.vehicle={true,1,baked::transport(1)->type,{}};obstacles(s,mode,f.local[2].value_or(0),f.local[3].value_or(0));
   std::thread edge_worker([&]{SnapshotScope scope(s);const auto& grid=baked::grids(*s.submap);const auto live=live_blockers(*s.submap,grid,{});auto r=walk_request(*s.submap,paths[i].front());r.blocked=live.hard();r.directional=live.directional;live.apply_transport(r);r.live_hazards=r.live_traps=true;r.hazards=live.triggers;r.traps=live.traps;r.goals={paths[i].back()};for(size_t j=1;j<paths[i].size();++j)expect(baked_route::edge_allowed(r,grid,paths[i][j-1],paths[i][j]),"every spoken preview step retains its exact legal native cardinal edge");});edge_worker.join();
  }
+ auto bridge=flags();bridge.current_map_id=407;bridge.local[1]=1;
+ Cell pocket=paths[1].back();
+ MapGoal wait;wait.map_id=407;wait.avoid_other_events=true;
+ // From the known main crossing, the western chest branches into three
+ // separate native timer phases. The waiting tiles are open in both phases.
+ wait.cell={1,11,9};
+ expect(follow(bridge,pocket,wait,TargetKind::Spot)&&pocket==wait.cell,
+        "the first bridge phase reaches the western shelf");
+ bridge.local[2]=1;wait.cell={1,9,9};
+ expect(follow(bridge,pocket,wait,TargetKind::Spot)&&pocket==wait.cell,
+        "the next bridge phase reaches the western waiting tile");
+ for(int chest:{7,8}){
+  auto goal=actor(407,chest);goal.object_type=int(baked::ObjType::TreasureBox);
+  bridge.local[2]=chest==7?0:1;
+  const Cell from=chest==7?pocket:paths[3].front();
+  RouteSnapshot snapshot(map_state::Resolver(bridge,fixture::records));
+  snapshot.map_id=407;snapshot.submap=baked::submap_by_map_id(407);snapshot.layer=from.layer;
+  snapshot.position=world_of_cell(*snapshot.submap,from);snapshot.locale=L"en";
+  snapshot.vehicle={true,1,baked::transport(1)->type,{}};
+  snapshot.goal=goal;snapshot.kind=TargetKind::Interact;
+  obstacles(snapshot,1,bridge.local[2].value_or(0),0);
+  Planned result;std::thread worker([&]{result=plan_snapshot(snapshot);});worker.join();
+  const auto& path=result.path;
+  const bool safe=path.success&&!path.required_trap&&!path.event_on_route&&!path.next_map_id&&!path.walk_phases.empty();
+  const auto contact=safe?path.walk_phases.back().arrival_interaction:std::nullopt;
+  expect(contact&&contact->entity_id==chest&&contact->cell==goal.cell&&contact->object_type==goal.object_type,
+         "the real timer phase reaches the exact bridge chest interaction");
+ }
  auto f=flags();f.current_map_id=405;map_state::Resolver first(f,fixture::records);const auto* in=point_in(*baked::submap_by_map_id(405),1,first);Cell at{in->layer,in->tx,in->ty};follow(f,at,entrance(407,1,f),TargetKind::Spot);
  f=flags();at={2,13,9};follow(f,at,actor(408,69),TargetKind::Interact);
  f.local[4]=1;at={1,45,24};follow(f,at,actor(408,65),TargetKind::Interact);f.scenario[218]=1;

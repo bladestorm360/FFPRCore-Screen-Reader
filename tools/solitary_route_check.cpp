@@ -50,8 +50,8 @@ int main(){using namespace solitary_fixture;std::setvbuf(stdout,nullptr,_IONBF,0
  check(journey(f,at,7),"held tasty fish returns to the actual Cid control through all real floors");f.scenario[301]=0;f.scenario[549]=0;
  check(journey(f,at,17),"guided ordinary-fish fallback is reachable through the same native map family");f.scenario[302]=1;
  check(journey(f,at,7),"second positive catch returns to Cid without a false trap");f.scenario[302]=0;f.scenario[305]=1;at={1,9,15};
- advice=model(f,at);check(advice.targets[0].goal.map_id==597&&advice.targets[0].goal.entity_id==3&&advice.finish_on_scenario==306&&advice.puzzle_types==1,"actual recovery advances to real raft and full voyage306 as Navigation");
- check(model(f,at,{false,true}).targets.empty(),"Navigation off stops raft guidance even after fishing is complete");check(!model(f,at,{true,false}).targets.empty(),"Navigation remains available after the actual fishing outcome with Other off");
+ advice=model(f,at);check(!advice.targets.empty()&&advice.targets[0].goal.map_id==597&&advice.targets[0].goal.entity_id==3&&advice.finish_on_scenario==306,"actual recovery advances to the real raft and full native voyage306");
+ check(model(f,at,field::puzzle_policy::navigation_only(true)).targets.empty(),"the ordinary raft interaction stays out of navigation-only Puzzle Guide");
  check(journey(f,at,3),"recovery branch follows the actual hidden passage through raft room597");f.current_map_id=2;f.scenario[306]=1;check(model(f,{1,146,212}).finish_on_scenario!=306,"finished island episode yields World2 back to the accepted next episode");
  f=floating_fixture::flags();f.scenario.fill(0);f.current_map_id=191;f.scenario[297]=f.scenario[300]=f.scenario[525]=1;context(f);at=entry(191);
  check(model(f,at).targets[0].goal.entity_id==8&&journey(f,at,8),"native death outcome chooses the correct Cid variant rather than an unavailable living actor");

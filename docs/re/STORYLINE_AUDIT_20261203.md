@@ -90,15 +90,47 @@ The dedicated Figaro replay now checks all four desert arrival points before
 and after relocation, bringing the campaign check to 381 assertions across
 508 production legs. Each branch owns 202 authored border arcs. For each
 branch, 190 have static approaches. Each remaining arc is next to a reachable
-tile of the same scripted border. Both native Zozo floor390 entrances reach
-the same 93 Ground tiles and zero Bottom tiles. Its seven isolated Bottom
-NPCs require their own layer.
+tile of the same scripted border. Both authored Zozo floor390 entrances reach
+the same 93 Ground tiles in the static pass. The original audit treated seven
+Bottom home positions as stationary. The exact route assets move these
+residents between layers. The current future-floor replay reaches actual
+interaction poses for all seven through floor389. The region replay also
+confirms all three moving South Figaro actors at their native waypoints.
 
-The current reconciliation covers 405 of the 591 static gaps through
-verified approaches or documented native dispositions. The remaining 186
-rows include staged actor positions, specialized passage and reset variants,
-and physical approaches that need further proof. Preserve the unresolved
-rows in `build_check/ff6-pathfinder-20261214/gap-dispositions.csv`.
+The first static pass incorrectly treated the flood boundary as the final
+approach for some scene and save-point actors. The corrected pass checks the
+last legal edge under the same terminal rules as the route search. This
+resolves 156 of the 591 initial geometry gaps and leaves 435 static gaps
+with zero approach/search mismatches. Replaying those 156 from the frozen
+campaign and specialized states yields 47 exact production approaches,
+with 25 individual attempts timing out. Dedicated train, tower, cave and
+recovery poses also supply nine exact approaches. Across the available state
+runs, the full planner has witnessed 156 distinct contacts on the original
+gap list.
+
+Independent map-exit, all-six mounted first-hop, transport and Autowalk
+checks pass, including 178 South Figaro exits, 50 mounted first hops and
+595 sampled FFVI follower routes. The Dreamscape fixture now checks the
+current navigation-only guide policy and still verifies the ordinary
+post-waking pickup path. It passes 35 assertions. The Cyan and Solitary
+Island checks likewise preserve the ordinary quest and raft routes while
+respecting the current guide scope. Both bridge chests in the Cave to the
+Sealed Gate have exact interaction approaches. The western chest branches
+from the main route at the second waiting tile, then reaches its interaction
+through three timer phases. The focused cave check passes 39 journeys and
+six continuations.
+
+The four affected Magitek Factory chests share the same native treasure
+flags in maps396 and643. Each exact chest contact is reachable from its
+source-qualified passage landing during the first visit. The later Vector
+entrance reaches none of those four from its only authored arrival.
+The scoped factory replay passes 93 assertions. An exploratory uninterrupted
+route from the initial entrance reports an intervening event in ordinary
+directions and finds no strict route. Keep that uninterrupted approach in
+the pending evidence instead of inferring it from the final chest contact.
+
+Remaining active-state proofs, actor variants and physical approaches are
+tracked in `build_check/ff6-pathfinder-20261214/gap-dispositions.csv`.
 
 The records in `build_check/ff6-pathfinder-20261214` keep the geometry and
 state outcomes separately. Rebuild `ff6_navigation_audit_check` and
@@ -107,7 +139,8 @@ state outcomes separately. Rebuild `ff6_navigation_audit_check` and
 `ff6_storyline_route_check --navigation-states`, and
 `ff6_navigation_audit_check --states <campaign-report>`. Use the same game
 data for all three commands. State witnesses include the active layer, entry
-tile, vehicle and native progression banks; they do not simulate choices.
+tile, vehicle and native progression banks. Native choices retain their own
+separately verified continuation states.
 
 The first repair slice covers the reported South Figaro shop loop and guide,
 the verified Imperial Palace exit to Vector in both story states, and the

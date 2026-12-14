@@ -180,12 +180,17 @@ int audit_floor(const bake::Submap& floor, std::array<Counts, kObjectTypes>& cou
         const auto goals = route::goals_for(request, target, actual_kind,
             actual_kind == GoalKind::Interact ? &object : nullptr);
         request.goals = goals.cells;
-        request.allow_trap_goal = actual_kind == GoalKind::Transition;
+        const bool contact = actual_kind == GoalKind::Transition || route::step_event(object);
+        request.allow_trap_goal = contact;
         int best = -1;
         size_t best_entry = 0;
         for (size_t i = 0; i < entries.size(); ++i) {
             int distance = -1;
-            if (actual_kind == GoalKind::Transition) distance = route::transition_distance(request, reaches[i]);
+            // The flood deliberately stops before a scripted event or save
+            // point. Test the legal final edge before calling it inaccessible.
+            if (contact || actual_kind == GoalKind::Spot)
+                distance = route::transition_distance(request, reaches[i],
+                    contact ? GoalKind::Transition : GoalKind::Infer);
             else for (const auto& end : goals.cells) {
                 const int found = reaches[i].distance(end);
                 if (found >= 0 && (distance < 0 || found < distance)) distance = found;
