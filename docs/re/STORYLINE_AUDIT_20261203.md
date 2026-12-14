@@ -1443,6 +1443,34 @@ multi-party, and FFVI model and owner checks passed. The wider ordinary
 destination audit remains in its recorded queue. Gameplay confirmation of
 the recruited-character routes and timing is open.
 
+#### December 14 FFV tablet and prerequisite destinations
+
+FFV's main Storyline follows the mandatory route to the Rift once the
+airship is recovered. The Pyramid, rescue at the Guardian Tree, ship
+boarding, Island Shrine, Fork Tower, Catapult rescue and upgrade, Great
+Sea Trench, and Istory Falls each have separate selectable identities.
+The ship's first boarding after the Guardian Tree opens the late choices.
+Before the underwater entrances are usable, each branch routes through
+the next required Shrine, Tower or Catapult action. Native Catapult
+contact 292/12 starts both Cid's rescue and the upgrade. They share one
+destination and finish only when the new craft returns to the surface.
+The two underwater tablets can be visited in either order.
+
+With spoilers off, the browse list announces Main storyline and numbered
+branches. The numbers describe the current list. The saved selection
+follows the branch's identity through a prerequisite or a renumbering.
+With spoilers on, branch speech uses the destination names. The old saved
+Rift selection restores the main Storyline. Completing a branch retires
+it and refreshes the available choices.
+
+The merged-world production replay passed 272 legs with zero unresolved
+contacts or worker-native calls. It covers leaving the shrine for Fork
+Tower, the Catapult approach, the two underwater orders, and reaching the
+Rift with unfinished tablets. After the party split, switching to the
+main Storyline still guides through the tower's required exit. The native
+browse fixture passed both spoiler settings, save reload, branch
+switching and completion speech.
+
 ## Galuf's World submarine return
 
 December 7 priority fix. After the Barrier Tower escape, the surfaced

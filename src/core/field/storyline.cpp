@@ -227,7 +227,9 @@ BranchSelection::Result BranchSelection::resolve(std::span<const Branch> branche
     else if (direction < 0) selected = selected == 1 ? result.total : selected - 1;
     result.ordinal = selected;
     for (const auto& branch : branches) {
-        if (branch.stage.objective && --selected == 0) {
+        if (!branch.stage.objective) continue;
+        if (branch.id != BranchId::Campaign) ++result.branch_number;
+        if (--selected == 0) {
             id = branch.id;
             result.branch = &branch;
             break;
@@ -496,7 +498,7 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
             next.object_type = Type::Warp;
         }
     }
-    if (next.id == ff5_id(143) && origin_map >= 427 && origin_map <= 442) {
+    if (next.id >= ff5_id(143) && next.id <= kFf5RiftEntrance && origin_map >= 427 && origin_map <= 442) {
         if (origin_map >= 431) {
             // Reach the lever room from the deep half of the shrine first.
             // Only then can the player change its return vent.

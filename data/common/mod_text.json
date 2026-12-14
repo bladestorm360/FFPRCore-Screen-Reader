@@ -461,6 +461,34 @@
     "th": "อัศวินมังกร",
     "pt": "Cavaleiro dragão"
   },
+  "Main storyline": {
+    "en": "Main storyline",
+    "ja": "メインストーリー",
+    "fr": "Histoire principale",
+    "it": "Storia principale",
+    "de": "Haupthandlung",
+    "es": "Historia principal",
+    "ko": "메인 스토리",
+    "zht": "主線劇情",
+    "zhc": "主线剧情",
+    "ru": "Основной сюжет",
+    "th": "เนื้อเรื่องหลัก",
+    "pt": "História principal"
+  },
+  "Branch {0}": {
+    "en": "Branch {0}",
+    "ja": "分岐{0}",
+    "fr": "Branche {0}",
+    "it": "Percorso {0}",
+    "de": "Handlungszweig {0}",
+    "es": "Rama {0}",
+    "ko": "분기 {0}",
+    "zht": "分支{0}",
+    "zhc": "分支{0}",
+    "ru": "Ветка {0}",
+    "th": "เส้นทางที่ {0}",
+    "pt": "Ramo {0}"
+  },
   "Storyline destination complete": {
     "en": "Storyline destination complete",
     "ja": "ストーリーの目的を達成しました",

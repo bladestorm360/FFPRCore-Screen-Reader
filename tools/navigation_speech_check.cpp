@@ -102,9 +102,10 @@ void define_text(const char*, std::function<std::wstring()>) {}
 namespace menu_state { bool any_active() { return false; } }
 namespace events { void on(Kind kind, Handler handler) {fixture::handlers[kind].push_back(std::move(handler));} void fire(Kind kind) {for(auto& handler:fixture::handlers[kind])handler();} }
 namespace frame { double now() { return GetTickCount64()/1000.0; } void after_seconds(double, Task, const char*) {} void cancel_label(const char*) {} int every_frame(Step, const char*, int) { return 0; } }
-namespace fixture { bool warnings = true; }
+namespace fixture { bool warnings = true, storyline_spoilers = false; }
 namespace settings { bool get_bool(const char* key, bool def) {
     if(std::strcmp(key,"ModWarnings")==0)return fixture::warnings;
+    if(std::strcmp(key,ui::prefs::kStorylineSpoilers)==0)return fixture::storyline_spoilers;
     if(std::strcmp(key,"Soundscape")==0)return fixture::soundscape;
     if(std::strcmp(key,"AudioBeacons")==0)return fixture::beacons;
     if(std::strcmp(key,"BeaconWithDirections")==0)return fixture::combined;
@@ -541,24 +542,36 @@ int main() {
         fixture::completed_story_flags.push_back(receipt);
     field::g_current_category = fixture::category = field::Category::Storyline;
     field::announce_entity_only();
-    expect(fixture::output.back().parts == std::vector<std::wstring>{L"Destination (1 of 5)"},
+    expect(fixture::output.back().parts == std::vector<std::wstring>{L"Main storyline (1 of 6)"},
            "branching starts on the current campaign and hides future names by default");
     field::cycle(false);
-    expect(field::g_storyline_branch.id == field::storyline::BranchId::Rift &&
-           fixture::output.back().parts == std::vector<std::wstring>{L"Destination (5 of 5)"},
+    expect(field::g_storyline_branch.id == field::storyline::BranchId::IstoryFalls &&
+           fixture::output.back().parts == std::vector<std::wstring>{L"Branch 5 (6 of 6)"},
            "the actual previous-destination command wraps to the final branch and speaks its position");
     fixture::save_slot = 2;
+    fixture::selected_by_save["StorylineDestinationSlot2"] = static_cast<int>(field::storyline::BranchId::Rift);
     expect(field::storyline_view().branch == field::storyline::BranchId::Campaign,
-           "loading another slot starts on its own selection");
+           "loading a slot with the former Rift selection restores the main story");
     fixture::save_slot = 1;
-    expect(field::storyline_view().branch == field::storyline::BranchId::Rift,
+    expect(field::storyline_view().branch == field::storyline::BranchId::IstoryFalls,
            "loading the same slot restores its still-playable branch");
     field::cycle(false);
-    expect(field::g_storyline_branch.id == field::storyline::BranchId::IstoryFalls,
+    expect(field::g_storyline_branch.id == field::storyline::BranchId::GreatSeaTrench,
            "moving backward keeps distinct branches with a shared prerequisite");
+    field::cycle(false);
+    expect(field::g_storyline_branch.id == field::storyline::BranchId::RescueCid &&
+           fixture::output.back().parts == std::vector<std::wstring>{L"Branch 3 (4 of 6)"},
+           "Cid's separate destination stays generic with spoilers off");
+    fixture::storyline_spoilers = true;
+    field::announce_entity_only();
+    expect(fixture::output.back().parts == std::vector<std::wstring>{L"Rescue Cid and upgrade the airship (4 of 6)"},
+           "spoilers reveal Cid's destination even while it follows a prerequisite");
+    fixture::storyline_spoilers = false;
+    field::cycle(true);
+    field::cycle(true);
     fixture::completed_story_flags.push_back(150);
     field::announce_entity_only();
-    expect(fixture::output.back().parts == std::vector<std::wstring>{L"Storyline destination complete", L"Destination (1 of 4)"},
+    expect(fixture::output.back().parts == std::vector<std::wstring>{L"Storyline destination complete", L"Main storyline (1 of 5)"},
            "a native receipt announces the selected branch's completion and the refreshed default");
     std::printf("Navigation speech: category/focus, route-aware floors, beacon and Storyline selection: %d failures\n", failures);
     return failures ? 1 : 0;

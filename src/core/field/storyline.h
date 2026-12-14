@@ -65,13 +65,13 @@ struct Stage {
 // prerequisites that several branches share. Campaign is the existing default.
 enum class BranchId {
     Campaign, Pyramid, IslandShrine, GreatSeaTrench, IstoryFalls, Rift,
-    Sabin, Terra, Cyan, Gau, Shadow, Relm, Strago, Mog, Umaro, Gogo, Locke, KefkasTower
+    Sabin, Terra, Cyan, Gau, Shadow, Relm, Strago, Mog, Umaro, Gogo, Locke, KefkasTower,
+    RescueLenna, RecoverAirship, ForkTower, RescueCid
 };
 struct Branch {
     BranchId id;
-    std::wstring_view name_key; // native localized area or character message
+    std::wstring_view name_key; // native message ID or mod text key
     Stage stage;
-    bool visible_location = false;
 };
 Stage ff1_stage(const Ff1Receipts& scenario, int origin_map);
 using Ff2Receipts = std::array<std::optional<int>, 101>;
@@ -121,6 +121,7 @@ struct BranchSelection {
         const Branch* branch = nullptr;
         int ordinal = 0;
         int total = 0;
+        int branch_number = 0;
         std::wstring_view notice{};
     };
     Result resolve(std::span<const Branch> branches, int direction = 0);

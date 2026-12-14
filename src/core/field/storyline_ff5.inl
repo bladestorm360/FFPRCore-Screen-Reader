@@ -232,7 +232,11 @@ bool follows_merged_branch(BranchId branch, int receipt)
 {
     switch (branch) {
     case BranchId::Pyramid: return receipt <= 137;
+    case BranchId::RescueLenna: return receipt <= 138;
+    case BranchId::RecoverAirship: return receipt <= 139;
     case BranchId::IslandShrine: return receipt <= 142;
+    case BranchId::ForkTower: return receipt <= 145;
+    case BranchId::RescueCid: return receipt <= 146;
     case BranchId::GreatSeaTrench: return receipt <= 148;
     case BranchId::IstoryFalls: return receipt <= 150 && receipt != 147 && receipt != 148;
     case BranchId::Rift: return receipt <= 139 || receipt == 153;
@@ -249,8 +253,12 @@ static Stage ff5_stage_for(const Ff5Receipts& scenario, int origin_map, BranchId
     if (scenario[153] == 1 && (branch == BranchId::Campaign || branch == BranchId::Rift)) journey = kRift;
     else if (scenario[125] == 1) journey = kMergedWorld;
     else if (scenario[83] == 1) journey = kSecondWorld;
+    // The split parties have to clear the tower before either can leave it.
+    const bool split_inside_tower = scenario[143] == 1 && scenario[145] == 0 &&
+        ((origin_map >= 443 && origin_map <= 461) || (origin_map >= 648 && origin_map <= 651));
     for (const auto& step : journey) {
-        if (journey.data() == kMergedWorld.data() && !follows_merged_branch(branch, step.receipt)) continue;
+        if (journey.data() == kMergedWorld.data() && !follows_merged_branch(branch, step.receipt) &&
+            !(split_inside_tower && step.receipt >= 144 && step.receipt <= 145)) continue;
         if (step.skip_after >= 0 && scenario[step.skip_after] == 1) continue;
         if (!scenario[step.receipt]) return {};
         if (scenario[step.receipt] == 1) continue;
@@ -361,13 +369,13 @@ static Stage ff5_stage_for(const Ff5Receipts& scenario, int origin_map, BranchId
                 return {ff5_warp(142, step.target.label, 430, 15, Kind::Transition).target};
             return {};
         }
-        if (step.receipt == 143 && origin_map == 430) {
+        if (step.receipt >= 143 && step.receipt <= 153 && origin_map == 430) {
             // With both levers off, the return vent drops the party near the
             // Shrine entrance. Address each ordinary lever in its native state.
             if (!scenario[167] || !scenario[168]) return {};
             if (scenario[167] == 1 || scenario[168] == 1)
-                return {ff5_contact(143, step.target.label, 430, scenario[167] == 1 ? 14 : 1, Type::Entity).target};
-            return {ff5_spot(143, step.target.label, 429, {1,10,10}).target};
+                return {ff5_contact(step.receipt, step.target.label, 430, scenario[167] == 1 ? 14 : 1, Type::Entity).target};
+            return {ff5_spot(step.receipt, step.target.label, 429, {1,10,10}).target};
         }
         if (step.receipt == 144 && origin_map == 443 && scenario[237] == 0) {
             // Only the player chooses the side. Either ordinary Event can
@@ -411,23 +419,27 @@ Stage ff5_stage(const Ff5Receipts& scenario, int origin_map)
 std::vector<Branch> ff5_branches(const Ff5Receipts& scenario, int origin_map)
 {
     if (scenario[125] != 1 || scenario[133] != 1) return {};
-    std::vector<Branch> branches{{BranchId::Campaign, {}, ff5_stage(scenario, origin_map)}};
-    if (scenario[161] == 1) {
-        branches.push_back({BranchId::Rift, L"MSG_MAP_NAME_76", branches.front().stage});
-        return branches;
-    }
-    const auto add = [&](BranchId id, std::wstring_view name_key, int receipt, bool available, bool on_site) {
+    // The tablet detours after recovering the airship are optional for the
+    // finale. Use the native Rift path as the main selectable storyline.
+    std::vector<Branch> branches{{BranchId::Campaign, {}, ff5_stage_for(scenario, origin_map, BranchId::Rift)}};
+    if (scenario[161] == 1) return branches;
+    const auto add = [&](BranchId id, std::wstring_view name_key, int receipt, bool available) {
         Stage stage;
         if (scenario[receipt] == 1) stage.complete = true;
         else if (scenario[receipt] == 0 && available) stage = ff5_stage_for(scenario, origin_map, id);
-        branches.push_back({id, name_key, stage, on_site});
+        branches.push_back({id, name_key, stage});
     };
-    add(BranchId::Pyramid, L"MSG_MAP_NAME_67", 137, true, origin_map >= 410 && origin_map <= 426);
+    add(BranchId::Pyramid, L"MSG_MAP_NAME_67", 137, true);
+    add(BranchId::RescueLenna, L"Rescue Lenna at the Guardian Tree", 138, scenario[137] == 1);
+    add(BranchId::RecoverAirship, L"Board the ship to recover the airship", 139, scenario[138] == 1);
     const bool airship_restored = scenario[139] == 1;
-    add(BranchId::IslandShrine, L"MSG_MAP_NAME_64", 142, airship_restored, origin_map >= 427 && origin_map <= 442);
-    add(BranchId::GreatSeaTrench, L"MSG_MAP_NAME_48", 148, airship_restored, origin_map >= 462 && origin_map <= 474);
-    add(BranchId::IstoryFalls, L"MSG_MAP_NAME_71", 150, airship_restored, origin_map >= 476 && origin_map <= 484);
-    add(BranchId::Rift, L"MSG_MAP_NAME_76", 161, airship_restored, scenario[153] == 1);
+    add(BranchId::IslandShrine, L"MSG_MAP_NAME_64", 142, airship_restored);
+    add(BranchId::ForkTower, L"MSG_MAP_NAME_68", 145, airship_restored);
+    // Entering the Catapult after Fork Tower starts the rescue and upgrade
+    // as one native scene chain. The final surface return writes 146.
+    add(BranchId::RescueCid, L"Rescue Cid and upgrade the airship", 146, airship_restored);
+    add(BranchId::GreatSeaTrench, L"MSG_MAP_NAME_48", 148, airship_restored);
+    add(BranchId::IstoryFalls, L"MSG_MAP_NAME_71", 150, airship_restored);
     for (auto& branch : branches) {
         if (branch.stage.objective)
             branch.stage.local_guide = ff5_local_guide(branch.stage.objective->id, origin_map);

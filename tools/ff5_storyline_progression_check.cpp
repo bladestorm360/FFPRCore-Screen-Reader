@@ -195,7 +195,7 @@ Planned follow_leg(const Journey& journey, Arrival origin, const Ff5Receipts& re
     return result;
 }
 
-bool walk_story(const Journey& journey, BranchId branch = BranchId::Campaign)
+bool walk_story(const Journey& journey, std::optional<BranchId> branch = {})
 {
     Ff5Receipts receipts;
     receipts.fill(0);
@@ -205,7 +205,7 @@ bool walk_story(const Journey& journey, BranchId branch = BranchId::Campaign)
         if (flag > 0 && static_cast<size_t>(flag) < receipts.size()) receipts[flag] = 1;
     }
     const auto selected_stage = [&](int map) {
-        if (branch == BranchId::Campaign) return ff5_stage(receipts, map);
+        if (!branch) return ff5_stage(receipts, map);
         const auto branches = ff5_branches(receipts, map);
         const auto selected = std::find_if(branches.begin(), branches.end(),
                                            [branch](const auto& option) { return option.id == branch; });
@@ -1042,19 +1042,42 @@ void audit_branches()
 {
     Ff5Receipts receipts;
     receipts.fill(0);
+    const auto objective_for = [&](BranchId id, int map = 19) {
+        const auto options = ff5_branches(receipts, map);
+        const auto selected = std::find_if(options.begin(), options.end(),
+                                           [id](const auto& option) { return option.id == id; });
+        return selected == options.end() ? std::optional<Objective>{} : selected->stage.objective;
+    };
+    std::fill_n(receipts.begin(), 137, 1);
+    check(objective_for(BranchId::Pyramid, 410).has_value() && !objective_for(BranchId::RescueLenna),
+          "the Pyramid tablet has its own selection before the post-tablet rescue");
+    receipts[137] = 1;
+    check(objective_for(BranchId::RescueLenna).has_value() && !objective_for(BranchId::RecoverAirship),
+          "only recovering the Pyramid tablet opens the Guardian Tree rescue");
+    receipts[138] = 1;
+    check(objective_for(BranchId::RecoverAirship).has_value() && !objective_for(BranchId::RescueCid),
+          "the ship recovery has its own selection before the optional branches open");
     std::fill_n(receipts.begin(), 140, 1);
     BranchSelection selection;
     const auto initial = ff5_branches(receipts, 19);
     auto pick = selection.resolve(initial);
-    check(pick.total == 5 && pick.ordinal == 1 && selection.id == BranchId::Campaign,
-          "campaign is the default and all four late branches are available after recovering the airship");
+    check(pick.total == 6 && pick.ordinal == 1 && pick.branch_number == 0 &&
+          selection.id == BranchId::Campaign && pick.branch && pick.branch->stage.objective &&
+          pick.branch->stage.objective->id == kFf5RiftEntrance,
+          "the main story heads for the Rift and the five optional choices remain available");
     pick = selection.resolve(initial, -1);
-    check(pick.ordinal == 5 && selection.id == BranchId::Rift,
-          "backward browse wraps to the Rift before the three optional tablets");
-    pick = selection.resolve(initial, -1);
-    check(pick.branch && selection.id == BranchId::IstoryFalls && pick.branch->stage.objective &&
+    check(pick.branch && pick.ordinal == 6 && pick.branch_number == 5 &&
+          selection.id == BranchId::IstoryFalls && pick.branch->stage.objective &&
           static_cast<int>(pick.branch->stage.objective->id) == static_cast<int>(ObjectiveId::Ff5Scenario) + 141,
-          "Istory follows the earliest reachable airship upgrade prerequisite");
+          "backward browse wraps to Istory and follows the earliest reachable prerequisite");
+    check(objective_for(BranchId::ForkTower) == objective_for(BranchId::RescueCid) &&
+          objective_for(BranchId::RescueCid) == objective_for(BranchId::IslandShrine),
+          "Fork Tower and Cid have separate selections while they share the initial shrine approach");
+    std::fill_n(receipts.begin(), 146, 1);
+    const auto cid = objective_for(BranchId::RescueCid);
+    check(cid && cid->map == 292 && !objective_for(BranchId::ForkTower) &&
+          cid == objective_for(BranchId::GreatSeaTrench) && cid == objective_for(BranchId::IstoryFalls),
+          "the tower completion retires its branch and makes Cid the next step for both tablets");
 
     std::fill_n(receipts.begin(), 147, 1);
     const auto upgraded = ff5_branches(receipts, 29);
@@ -1062,14 +1085,25 @@ void audit_branches()
     check(pick.branch && selection.id == BranchId::IstoryFalls && pick.branch->stage.objective &&
           static_cast<int>(pick.branch->stage.objective->id) == static_cast<int>(ObjectiveId::Ff5Scenario) + 149,
           "the same branch skips the unfinished Trench when Cid has upgraded the airship");
+    check(!objective_for(BranchId::RescueCid), "the native upgrade receipt retires the Cid destination");
     receipts[150] = 1;
     const auto finished = ff5_branches(receipts, 484);
     pick = selection.resolve(finished);
     check(pick.notice == L"Storyline destination complete" && selection.id == BranchId::Campaign,
           "finishing a selected tablet retires its branch and selects the campaign");
 
-    check(walk_story({153, {19, {1,174,46}, 7}, {}, {999}, 142}, BranchId::Rift),
-          "the Rift route reaches its flight trigger without the Island Shrine tablet");
+    check(walk_story({138, {410, {2,25,21}}, Arrival{19, {1,87,105}, 17}, {262}},
+                     BranchId::RescueLenna), "the Guardian Tree choice reaches Lenna after the Pyramid tablet");
+    check(walk_story({139, {19, {1,58,121}}, Arrival{19, {1,87,105}, 17}, {262}},
+                     BranchId::RecoverAirship), "the airship choice boards the released ship after Lenna rejoins");
+    check(walk_story({143, {442, {1,16,9}}, Arrival{19, {1,125,155}, 7}, {167,262,263,999}},
+                     BranchId::ForkTower), "the independent tower choice leaves the shrine and takes the native entrance");
+    check(walk_story({146, {19, {1,206,202}}, Arrival{19, {1,206,201}, 7}, {999,1000}},
+                     BranchId::RescueCid), "the independent Cid choice uses the native Catapult entrance after Fork Tower");
+    check(walk_story({153, {19, {1,174,46}, 7}, {}, {999}, 142}, BranchId::Campaign),
+          "the main story reaches the Rift flight trigger without the shrine tablet");
+    check(walk_story({144, {444, {2,19,46}}, {}, {228,231,234,237}}, BranchId::Campaign),
+          "switching to the main story during the split guides through the required tower exit");
     check(walk_story({149, {29, kFf5TrenchDive, 13}, {}, {999,1000}, 148}, BranchId::IstoryFalls),
           "Istory is directly reachable underwater before the Great Sea Trench tablet");
     check(walk_story({147, {29, kFf5IstorySurfacing, 13}, {}, {149,150,999,1000}}, BranchId::GreatSeaTrench),
@@ -1077,7 +1111,7 @@ void audit_branches()
     check(walk_story({147, {484, {0,12,33}}, Arrival{29,kFf5IstorySurfacing,13}, {149,150,265,999}},
                      BranchId::GreatSeaTrench), "the Trench branch leaves the Istory tablet room by its actual return");
     check(walk_story({153, {474, {1,10,15}}, Arrival{29,kFf5TrenchDive,13}, {264,999,1000}, 150,
-                      false, {1,0,1}}, BranchId::Rift), "the Rift branch can leave the Trench while Istory is unfinished");
+                      false, {1,0,1}}, BranchId::Campaign), "the main story can leave the Trench while Istory is unfinished");
 }
 
 void audit_merged(int receipt)

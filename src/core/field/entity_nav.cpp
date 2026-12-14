@@ -99,7 +99,7 @@ struct StorylineView {
     int ordinal = 0;
     int total = 0;
     std::wstring_view notice{};
-    bool visible_location = false;
+    int branch_number = 0;
 };
 
 struct StorylineRoute {
@@ -198,10 +198,13 @@ StorylineView storyline_view(int direction = 0, bool inspect = false)
         auto selection = g_storyline_branch;
         if (slot && slot != g_storyline_save_slot) {
             int preferred = key.empty() ? 0 : settings::get_int(key.c_str(), 0);
-            if (preferred < 0 || preferred > static_cast<int>(storyline::BranchId::KefkasTower)) preferred = 0;
+            if (preferred < 0 || preferred > static_cast<int>(storyline::BranchId::RescueCid)) preferred = 0;
             selection.id = static_cast<storyline::BranchId>(preferred);
         }
         const auto previous = selection.id;
+        // The former separate Rift entry is now FFV's main route.
+        if (game::is(game::Id::FF5) && previous == storyline::BranchId::Rift)
+            selection.id = storyline::BranchId::Campaign;
         const auto choice = selection.resolve(branches, direction);
         if (!inspect) {
             g_storyline_branch = selection;
@@ -211,7 +214,7 @@ StorylineView storyline_view(int direction = 0, bool inspect = false)
         }
         if (choice.branch)
             return {choice.branch->stage, choice.branch->id, choice.branch->name_key,
-                    choice.ordinal, choice.total, choice.notice, choice.branch->visible_location};
+                    choice.ordinal, choice.total, choice.notice, choice.branch_number};
         return {stage, storyline::BranchId::Campaign, {}, 0, 0, choice.notice};
     }
     if (!inspect && slot && slot != g_storyline_save_slot) {
@@ -232,12 +235,19 @@ std::wstring storyline_label(const StorylineView& view)
 {
     const bool spoilers = ui::prefs::storyline_spoilers_enabled();
     std::wstring label;
-    if ((spoilers || view.visible_location) && !view.branch_name_key.empty()) {
-        const std::wstring key{view.branch_name_key};
-        label = get_message(key);
-        if (label == key) label.clear();
+    if (spoilers && !view.branch_name_key.empty()) {
+        if (view.branch_name_key.starts_with(L"MSG_")) {
+            label = get_message(std::wstring{view.branch_name_key});
+            if (label == view.branch_name_key) label.clear();
+        } else {
+            label = T(view.branch_name_key);
+        }
+    } else if (!spoilers && view.branch_number > 0) {
+        label = TF(L"Branch {0}", {std::to_wstring(view.branch_number)});
+    } else if (!spoilers && view.total > 1) {
+        label = T(L"Main storyline");
     }
-    if (label.empty()) label = T(storyline::selection_label_key(view.stage, spoilers && view.branch_name_key.empty()));
+    if (label.empty()) label = T(storyline::selection_label_key(view.stage, spoilers));
     if (view.total > 1)
         label += L" " + TF(L"({0} of {1})", {std::to_wstring(view.ordinal), std::to_wstring(view.total)});
     return label;
@@ -256,7 +266,8 @@ void route_to_storyline(bool walking, double requested_at, bool automatic = fals
 
 void review_storyline_on_field_return()
 {
-    if (g_current_category != Category::Storyline || g_storyline_branch.id == storyline::BranchId::Campaign)
+    if (g_current_category != Category::Storyline ||
+        (!g_storyline_route && g_storyline_branch.id == storyline::BranchId::Campaign))
         return;
     frame::cancel_label("Storyline.FieldReturn");
     frame::every_frame([generation = g_category_generation] {
@@ -304,7 +315,7 @@ void route_to_storyline(bool walking, double requested_at, bool automatic)
         speak(T(stage.instruction));
         return;
     }
-    if (view.branch != storyline::BranchId::Campaign)
+    if (view.ordinal > 0)
         g_storyline_route = StorylineRoute{view.branch, *objective, walking, stage.local_guide, 0, current_map_id()};
     if (stage.local_guide && actions::defined("GameModule.PuzzleGuide")) {
         readout::cancel();
