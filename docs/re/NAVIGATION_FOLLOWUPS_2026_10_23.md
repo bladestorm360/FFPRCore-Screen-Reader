@@ -274,8 +274,7 @@ available Windows permissions. There was no signing certificate available.
 
 DLL SHA-256
 `4366ad225cbe7809fb37844359d1041bcb8fe8a52211a67b8abe67284db4d3eb`.
-The FFV install matched the 22 scanned files and preserved all 27 checked
-file states. The installer found FFVI running, so its verified candidate
-is ready for installation when the game closes. The library currently
-contains FFV and FFVI. The fixtures cover the shared naming behavior
-offline, and in-game confirmation remains pending.
+The FFV and FFVI installations each matched the 22 scanned files and
+preserved all 27 checked file states. The local library contains FFV
+and FFVI. The fixtures cover the shared naming behavior offline, and
+in-game confirmation remains pending.

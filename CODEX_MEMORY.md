@@ -8,8 +8,7 @@ local Steam library.
 [Ownership and verification](docs/re/NAVIGATION_FOLLOWUPS_2026_10_23.md#native-name-entry-and-battle-parts).
 
 **December 14 local delivery.** The cumulative accessibility payload is
-installed and hash-verified in FFV. The same build is ready for FFVI once
-the running game closes.
+installed and hash-verified in FFV and FFVI.
 [Payload and verification record](docs/re/NAVIGATION_FOLLOWUPS_2026_10_23.md#december-14-local-delivery).
 
 **December 14 FFVI opening and Figaro visuals.** The opening, Narshe
