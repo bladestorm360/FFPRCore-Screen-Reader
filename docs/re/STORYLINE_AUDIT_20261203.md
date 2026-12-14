@@ -844,6 +844,26 @@ The evidence is under `build_check/ff6-figaro-interior-20261211`.
 The next replay continues from the South Figaro Cave guard to Mount Kolts
 and the Returners' Hideout.
 
+### December 14 FFVI route after the Figaro escape
+
+The player's File 2 loads on a Chocobo at World of Balance (65,77).
+The log at 5943.000 and 5946.031 reports “Destination is no longer
+available.” The save has ScenarioFlag1 slot 24 set and slot 25 clear.
+The castle's dive sets both slots, then both Magitek battle event variants
+clear slot 25. The cave's field initializer and soldier dialogue branch
+use slot 24. Storyline now uses that persistent stage marker to select
+the cave guard from the player's saved position.
+
+The saved-state regression fails with slot 25 as the completion signal.
+With slot 24 it finds the 26-step world leg from (65,77) to the cave,
+checks the Chocobo dismount, reaches the guard on foot, and advances
+to Mount Kolts after the guard's receipt. The FFVI campaign replay
+passes 232 checks and 462 route legs. Storyline, party runtime and
+save-load regressions passed. The scanned FFVI installation matches
+DLL SHA-256 `1cad28e5ea298f4067ee0b9624eead823fb4b7c39ac47ac61c6acf1821fd39af`
+and preserves 27 settings and save file states. The local evidence is
+under `build_check/ff6-figaro-chocobo-20261214`.
+
 ### December 11 FFVI Mount Kolts and Returners progress
 
 The production replay crosses South Figaro Cave from the guard's return

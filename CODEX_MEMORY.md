@@ -1,5 +1,11 @@
 # Native FFPR durable memory
 
+**December 14 FFVI Figaro escape Storyline.** The Magitek battle clears
+its temporary flag before the party reaches the overworld on a Chocobo.
+Storyline uses the persistent escape flag, so an existing save can route
+to the soldier at South Figaro Cave.
+[Failure and route evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-14-ffvi-route-after-the-figaro-escape).
+
 **December 14 scene delivery diagnosis and Figaro follow-up.** The
 six-game registry comparison found 11 Ronka rows that expected ship
 art for King Tycoon and Exdeath. The corrected bindings use their

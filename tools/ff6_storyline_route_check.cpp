@@ -32,7 +32,7 @@ map_state::Flags scene_state(const Ff6Receipts& receipts, const Arrival& origin)
     flags.local.fill(0);
     std::copy(receipts.begin(), receipts.end(), flags.scenario.begin());
     if (receipts[0] == 1) flags.scenario[3 * 256 + 132] = 1; // Narshe's opening script sets this field marker.
-    if (receipts[25] == 1) flags.scenario[3 * 256 + 206] = 1; // The Figaro escape sets this field marker.
+    if (receipts[24] == 1) flags.scenario[3 * 256 + 206] = 1; // The Figaro escape sets this field marker.
     if (receipts[123] == 1 && origin.map == 372) flags.scenario[3 * 256 + 168] = 1;
     if (receipts[125] == 1 && receipts[126] == 0) flags.scenario[3 * 256 + 171] = 1;
     if (receipts[126] == 1 && receipts[135] == 0) flags.party_gau = true;
@@ -343,7 +343,7 @@ void after_moogle_defense()
         Chapter{21,21,304,Arrival{21,{1,28,16}}},
         Chapter{22,28,-1,{}},
         Chapter{23,30,27,Arrival{21,{1,28,26}}},
-        Chapter{25,21,262,Arrival{1,{1,65,77},3}},
+        Chapter{24,21,262,Arrival{1,{1,65,77},3}},
         Chapter{26,328,1,Arrival{328,{1,14,9}}},
         Chapter{40,343,1,{}},
         Chapter{41,343,2,Arrival{343,{1,20,34}}},
@@ -744,6 +744,34 @@ void figaro_native_contacts()
     exdeath_routes::check(point != guest_actors.end() && targets.size() == 1 &&
         targets.front().goal.cell == Cell{point->layer, point->tx, point->ty},
         "the guest room Storyline destination uses the native door's arrival tile");
+}
+
+void figaro_chocobo_after_battle()
+{
+    Ff6Receipts receipts;
+    receipts.fill(0);
+    std::fill_n(receipts.begin(), 24, std::optional{1});
+    const auto fire = ff6_stage(receipts, 21).objective;
+    exdeath_routes::check(fire && fire->map == 21 && fire->contacts[0] == 262,
+                          "before the castle sinks, Storyline still targets the Figaro Soldier");
+
+    // File 2 and the automatic handoff have the same map, rider and flags.
+    // The escape sets receipt 24 and the battle subsequently clears slot 25.
+    receipts[24] = 1;
+    receipts[79] = receipts[580] = receipts[590] = 1;
+    const Arrival departure{1, {1,65,77}, 3};
+    const auto cave = ff6_stage(receipts, departure.map).objective;
+    const bool correct = cave && cave->map == 328 && cave->contacts[0] == 1;
+    exdeath_routes::check(correct,
+                          "the ready chocobo save uses the cave guard with the battle flag cleared");
+    if (!correct) return;
+    const auto arrival = replay(receipts, departure, *cave);
+    exdeath_routes::check(arrival && arrival->map == 328 && arrival->vehicle == 1,
+                          "from the saved chocobo position, dismount and reach the guard on foot");
+    receipts[26] = 1;
+    const auto mount = ff6_stage(receipts, 328).objective;
+    exdeath_routes::check(mount && mount->map == 343,
+                          "speaking to the cave guard advances Storyline to Mount Kolts");
 }
 
 void figaro_entrance_states()
@@ -1241,6 +1269,7 @@ int main()
         narshe_opening();
         after_moogle_defense();
         figaro_native_contacts();
+        figaro_chocobo_after_battle();
         figaro_entrance_states();
         blackjack_cargo_exit_states();
         scenario_choice();

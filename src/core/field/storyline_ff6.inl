@@ -88,7 +88,9 @@ constexpr std::array kReturners{
     // route uses the cropped navigation grid used by the castle door.
     ff6_spot(22, L"Enter Terra's guest room to rest", 28, {1, 12, 26}),
     ff6_contact(23, L"Respond to the fire at Figaro Castle", 30, 27),
-    ff6_contact(25, L"Escape from Figaro Castle with Edgar", 21, 262),
+    // The Magitek battle clears slot 25. The castle dive and cave
+    // initializer use slot 24 to record the completed escape.
+    ff6_contact(24, L"Escape from Figaro Castle with Edgar", 21, 262),
     ff6_contact(26, L"Ask the guard to open the cave to South Figaro", 328, 1),
     ff6_event(40, L"Find Vargas on Mount Kolts", 343, 1, 10),
     ff6_contact(41, L"Defeat Vargas and reunite with Sabin", 343, 2),
