@@ -331,6 +331,22 @@ Detection goto_map_detector(Context& c)
     if (r::kGotoMapEventEntity.is(c.fe)) return detected(create_map_exit(c));
     if (contains(c.go_lower, L"gotomap") || c.object_type() == 3) return detected(create_map_exit(c));
 
+    if (game::is(game::Id::FF6) && c.object_type() == kObjTransportationEventAction) {
+        auto* property = c.property();
+        if (r::kPropertyEvent.is(property)) {
+            const auto raw = ref::rd_str(property,r::fPropName);
+            const int destination = ff6_scripted_exits::landing_destination(current_map_id_or_user_data(),
+                ref::rd<int32_t>(property,r::fEventScriptId),raw);
+            if (destination) {
+                const auto name = resolve_map_name(destination);
+                auto exit = make_exit(c,TF(L"Exit to {0}",{name}),destination,name);
+                exit->vehicle_pad = raw;
+                exit->audio_exit = true;
+                return detected(exit);
+            }
+        }
+    }
+
     if(c.is_event_trigger&&baked_nav::prepared()&&!entity_is_scenery(c.fe)&&!placeholder(c)) {
         // Prepared immutable ID index: no script parsing/grid decoding or
         // whole-map scan on this native callback. Each game supplies its own bake.
@@ -745,7 +761,8 @@ bool player_local_position(Vec3& out)
 /// FF2 EntityScanner.VehiclePadName: the developer name of a vehicle trigger pad tile.
 std::wstring vehicle_pad_name(const EntityPtr& e)
 {
-    if (e->remote() && !e->vehicle_pad.empty()) return std::to_wstring(e->remote_map_id) + L":" + e->vehicle_pad;
+    if (!e->vehicle_pad.empty())
+        return e->remote() ? std::to_wstring(e->remote_map_id) + L":" + e->vehicle_pad : e->vehicle_pad;
     if (e->kind != Kind::Event || !live_entity(e->game)) return L"";
     void* prop = entity_property(e->game);
     if (!prop || ref::rd<int32_t>(prop, r::fPropObjectType) != kObjTransportationEventAction) return L"";
@@ -840,6 +857,7 @@ std::vector<EntityPtr> build_remote(RemoteInput& input) {
         entity->raw_name_known=!object.raw_name.empty();
         entity->remote_map_id = object.map_id; entity->cell_layer = object.cell.layer;
         entity->cell_x = object.cell.x; entity->cell_y = object.cell.y; entity->floor_name = std::move(row.floor);
+        if (object.type == baked::ObjType::TransportationEventAction) entity->vehicle_pad = object.raw_name;
         std::wstring base;
         if(object.world_exit) {
             entity->kind=Kind::MapExit;entity->dest_map_id=object.dest_map_id;
@@ -857,7 +875,6 @@ std::vector<EntityPtr> build_remote(RemoteInput& input) {
             if (ff5_airship_control(object.map_id, object.entity_id, native_type, object.raw_name) ||
                 cave_submarine_control(object.map_id, object.entity_id, native_type, object.raw_name))
                 entity->event_type = L"Vehicle";
-            if (object.type == baked::ObjType::TransportationEventAction) entity->vehicle_pad = object.raw_name;
         } else switch (object.type) {
         case baked::ObjType::NPC:
         case baked::ObjType::ShopNPC:

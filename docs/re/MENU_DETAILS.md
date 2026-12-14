@@ -328,4 +328,9 @@ The installed DLL SHA-256 is
 Receipts are under `build_check/ffpr-dialogue-pagination-20261214`.
 Gameplay speech has not yet been confirmed.
 
+The following candidate also preserves the dialogue state across an empty
+native content update. The expanded pagination fixture passed 169 assertions
+across the six games. This is included in the
+[Falcon entrance delivery](STORYLINE_AUDIT_20261203.md#falcon-entrances-and-lethe-save-points).
+
 All six battle status readers include the Doom count when its renderer draws the countdown digits. The renderer-backed read is shared with battle appearance and keeps the Doom status label when only that condition is known.

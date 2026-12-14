@@ -16,7 +16,8 @@ ExitGroup exit_group(const FilterRow& row,const FilterInput& input) {
     return {row.remote_map?row.remote_map:input.current_map,row.destination};
 }
 bool groupable_exit(const FilterRow& row,const FilterInput& input) {
-    if(row.kind!=Kind::MapExit||row.aerial_transition||row.destination<=0)return false;
+    if(row.kind!=Kind::MapExit||row.aerial_transition||row.destination<=0||
+       (input.pads&&!row.pad.empty()))return false;
     if(!row.remote_map)return true;
     // Projection suppressed returns with only one proved arrival. Preserve
     // its distinct or unresolved return choices even with exit grouping on.
@@ -150,8 +151,13 @@ static Filtered build_impl(FilterInput& input) {
         check_cancelled(input);
         const auto& row=input.rows[index];
         if (row.pad.empty()) continue;
+        if (row.kind == Kind::MapExit && input.reachable_only && input.world && row.route_distance < 0) continue;
         const auto [at,inserted]=pads.emplace(row.pad,index);
-        if (!inserted && priority(row)>priority(input.rows[at->second])) at->second=index;
+        if (inserted) continue;
+        const auto& old = input.rows[at->second];
+        const bool better_exit = row.kind == Kind::MapExit && priority(row) == 0 && priority(old) == 0 &&
+            row.route_distance >= 0 && (old.route_distance < 0 || row.route_distance < old.route_distance);
+        if (priority(row) > priority(old) || better_exit) at->second=index;
     }
     std::map<ExitGroup,size_t> exits;
     std::unordered_map<std::wstring,size_t> events;
@@ -294,7 +300,7 @@ static Categories categories_impl(FilterInput& input) {
                 cell.x=static_cast<int>(std::floor(sm->width*.5+row.position.x/16));
                 cell.y=static_cast<int>(std::floor(sm->height*.5-row.position.y/16));
             }
-            const TargetKind kind=navigation_target_kind(row.kind,row.category);
+            const TargetKind kind=navigation_target_kind(row.kind,row.category,false,!row.pad.empty());
             baked_nav::MapGoal goal;goal.map_id=map;goal.cell=cell;
             goal.entity_id=row.entity_id;goal.raw_name=row.raw_name;
             targets.push_back({std::move(goal),kind});indices.push_back(i);
@@ -320,7 +326,7 @@ static Categories categories_impl(FilterInput& input) {
                (!input.events||row.event_group.empty())&&
                (!input.exits||world_exit_counts[exit_group(row,input)]<=1))continue;
             targets.push_back({row.position,row.remote_map,row.destination,{row.cell_layer,row.cell_x,row.cell_y},
-                row.kind==Kind::MapExit?TargetKind::Transition:TargetKind::Infer});
+                row.kind==Kind::MapExit && row.pad.empty() ? TargetKind::Transition : TargetKind::Infer});
             indices.push_back(i);
         }
         const auto distances = baked_nav::exit_distances(*input.navigation,targets,input.cancelled);

@@ -40,6 +40,7 @@ void print_navigation_state(const Arrival& origin, const map_state::Flags& flags
     };
     bank("scenario",flags.scenario);
     bank("global",flags.global);
+    bank("treasure",flags.treasure);
     bank("area",flags.area);
     bank("local",flags.local);
     bank("party",std::array<std::optional<int>,4>{flags.party_gau,flags.party_terra,flags.party_relm,flags.active_party_members});
@@ -433,6 +434,41 @@ void scenario_choice()
     receipts[136] = 1;
     exdeath_routes::check(ff6_branches(receipts, choice.map, {}).empty(), "later reuse of the room does not present the scenarios");
 
+}
+
+void baren_falls_return()
+{
+    Ff6Receipts receipts;
+    receipts.fill(0);
+    receipts[124] = 1;
+    const Arrival entrance{375,{1,16,20}}; // Native PointIn 1 from the mountain trail.
+    const auto* floor = baked::submap_by_map_id(entrance.map);
+    const auto& actors = baked::grids(*floor).objects;
+    const auto is_return = [](const auto& actor) {
+        return actor.type == baked::ObjType::Event && actor.a == 297 && actor.b == 2;
+    };
+    const auto active_count = [&](const Ff6Receipts& progression) {
+        map_state::Resolver state(scene_state(progression, entrance), fixture::records);
+        return std::count_if(actors.begin(), actors.end(), [&](const auto& actor) {
+            return is_return(actor) && state.active(*floor, actor);
+        });
+    };
+    exdeath_routes::check(active_count(receipts) == 0, "Baren Falls cannot take the return jump before the first encounter");
+    receipts[125] = 1;
+    exdeath_routes::check(active_count(receipts) == 7, "Baren Falls initially exposes its seven return jump triggers");
+    const bool reaches_jump = std::any_of(actors.begin(), actors.end(), [&](const auto& actor) {
+        if (!is_return(actor)) return false;
+        const Objective jump{ObjectiveId::Ff6Scenario, L"Reach the return jump at Baren Falls", entrance.map,
+            {actor.entity_id(), -1, -1}, TargetKind::Infer, baked::ObjType::Event};
+        auto reached = replay(receipts, entrance, jump);
+        return reached && reached->map == entrance.map && actor.contains(reached->cell.x, reached->cell.y);
+    });
+    exdeath_routes::check(reaches_jump, "Baren Falls reaches an active return-visit jump trigger from its native entrance");
+    const auto* world = baked::submap_by_map_id(1);
+    const Arrival world_arrival{1,{1,0,0}};
+    map_state::Resolver state(scene_state(receipts, world_arrival), fixture::records);
+    exdeath_routes::check(world && baked_nav::point_in(*world, 37, state),
+                          "Baren Falls confirmation has its scripted World of Balance arrival point");
 }
 
 void scenario_approaches()
@@ -1207,6 +1243,18 @@ void ruin_branches()
             check(success,"each distinct Falcon landing pad reaches its own native action");
         }
         check(pads == 30,"both full native Phoenix Cave and Kefka's Tower landing footprints are covered");
+
+        const Arrival town{201,{1,0,0}};
+        map_state::Resolver projection(scene_state(receipts,town),fixture::records);
+        const auto world_rows = baked_nav::world_objects_snapshot(town.map,projection);
+        int remote_pads = 0;
+        for (const auto& row : world_rows) {
+            if (row.map_id != 2 || row.type != baked::ObjType::TransportationEventAction) continue;
+            ++remote_pads;
+            check(row.world_exit && (row.dest_map_id == 497 || row.dest_map_id == 542) && row.event_type.empty(),
+                  "remote world inventory publishes landing pads only as Map Exits");
+        }
+        check(remote_pads == 30,"World of Ruin inventory from town contains both complete landing footprints");
     }
     for (const auto& [id, expected] : {std::pair{BranchId::Sabin,201}, {BranchId::Terra,207},
                                     {BranchId::Cyan,278}, {BranchId::Relm,488}, {BranchId::Strago,488}}) {
@@ -1368,6 +1416,7 @@ int main(int argc, char** argv)
         blackjack_cargo_exit_states();
         scenario_choice();
         scenario_approaches();
+        baren_falls_return();
         ruin_entry();
         ruin_figaro_exit_states();
         scripted_world_exit_states();

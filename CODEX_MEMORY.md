@@ -6,7 +6,9 @@ state or movement review. The South Figaro reproduction verifies both shop
 doors and keeps the exact used-door history through a confirmed floor change.
 The installed follow-up routes Locke via the boy after cider, fixes NPC
 labels in all locales, and describes the costume animations at their
-native battle action.
+native battle action. The next replay checks both Lethe save points, the
+Baren Falls revisit and all 30 Falcon landing approaches. Phoenix Cave and
+Kefka's Tower now appear under Map Exits in the installed FFVI build.
 [Audit and remaining coverage](docs/re/STORYLINE_AUDIT_20261203.md#december-14-ffvi-ordinary-pathfinder-audit).
 
 **December 14 dialogue choices and menu details.** The shared choice reader follows both native controller types and supplies active popup ownership for the two Lethe forks. [River and visual evidence](docs/re/LETHE_RIVER_20261104.md#december-14-native-choices-and-visual-timing). [Equip, Status, Blitz and Doom controls](docs/re/MENU_DETAILS.md#december-14-equipment-status-and-blitz-review).

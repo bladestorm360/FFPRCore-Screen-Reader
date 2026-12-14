@@ -219,6 +219,9 @@ int main()
         close(manager);
         repeat();
         require(spoken.back() == Speech{L"Nothing to repeat", true}, "closed dialogue cannot expose old text");
+        NativeManager empty;
+        ffpr::dialogue::d_SetContent(&manager, &empty, nullptr);
+        require(!in_dialogue(), "empty native content cannot open dialogue mode");
 
         NativeString first_line(L"Preface"), second_line(L"A. A."), third_line(L"Last. Last.");
         NativeWait middle{1, first_line.length + 2, 3};

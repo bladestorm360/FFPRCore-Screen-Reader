@@ -43,6 +43,39 @@ Reproduce the inventory with
 `build.bat --check ff6_navigation_audit_check`; the report identifies each
 unproved map, object, layer and tile.
 
+The first progression replay adds 386 distinct owned states exported from the
+campaign route fixture. It found 1,788 routes, including exact playable-state
+witnesses for 118 of the 497 initial gaps. During this pass, 509 active rows
+had no approach from the sampled starts and 306 rows stayed inactive in their
+sampled states. There were no disagreements between the approach search and
+the route search. The state report covers both ordinary destinations and
+actors that appear or move during story progression. These counts describe
+the sampled states and do not establish absence of an approach in all states.
+
+The expanded inventory also includes 1,405 authored routing arcs that
+often share a native trigger. It finds 1,311 geometric approaches to those
+arcs. The 387-state replay, including the Baren Falls revisit, found
+2,149 route witnesses with zero approach mismatches. Baren Falls initially
+enables seven return triggers. Its nine lower reset counterparts are hidden
+by the initializer. The production route reaches an active return trigger
+from the mountain-trail entrance. The earlier battle still has its own
+continuation and the later jump uses World of Balance PointIn 37.
+
+Five independently rerun cohorts cover the Observation Post's party gates,
+Ebot's Rock room variants, the Phantom Train's 16 witnessed stages,
+Kefka's Tower's three parties, and the Sealed Gate's 37 source-backed
+journeys. These tests establish the documented movement stages. Additional
+approaches for individual staged actors remain in the route inventory.
+
+The records in `build_check/ff6-pathfinder-20261214` keep the geometry and
+state outcomes separately. Rebuild `ff6_navigation_audit_check` and
+`ff6_storyline_route_check` under the normal resource limits, then use
+`ff6_navigation_audit_check --record-routes`,
+`ff6_storyline_route_check --navigation-states`, and
+`ff6_navigation_audit_check --states <campaign-report>`. Use the same game
+data for all three commands. State witnesses include the active layer, entry
+tile, vehicle and native progression banks; they do not simulate choices.
+
 The first repair slice covers the reported South Figaro shop loop and guide,
 the verified Imperial Palace exit to Vector in both story states, and the
 repeated light-path readout. The next slice covers the unresolved approaches
@@ -94,6 +127,24 @@ The proxy smoke test resolved 47 exports. Defender detected no threats in
 the 22-file payload. The installer verified 27 protected file states per
 game. The exclusion query required unavailable access and the DLL was
 unsigned. Receipts are under `build_check/ffpr-south-figaro-scenes-20261214`.
+
+#### Falcon entrances and Lethe save points
+
+The world inventory names the two Falcon landing sites as Map Exits in the
+live and remote lists. The production replay checks the exact landing action
+from the Falcon for all 30 pad positions and checks both destination groups
+from town. Tests also take the actual player pose at each Lethe River rest
+stop and reach its save point through the ordinary pathfinder.
+
+The campaign replay passed 373 checks over 504 route legs. The native
+discovery fixture, expanded geometry inventory, 16 Lethe assertions and
+169 dialogue assertions passed. The exact installed DLL SHA-256 is
+`a90aec2ebd028d94ff14c327106338af421b183538fd7ca74b2d3d1d9677a92d`.
+The verified build is installed in FFVI and FFV. The isolated smoke host
+resolved all 47 exports, and Defender reported zero detections for the 22
+payload files. The install verified 27 protected file states in each game.
+The DLL is unsigned and the optional exclusion query could not run with the
+available access. Receipts are under `build_check/ffpr-falcon-map-exits-20261214`.
 
 ## First in the work queue — Autowalk for every directional puzzle guide
 

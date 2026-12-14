@@ -70,8 +70,14 @@ std::vector<RemoteObject> world_objects_snapshot(int map_id,map_state::Resolver&
                 row.opened=state.treasure_opened(*world,object);row.pickup=baked::pickup_treasure(object);
                 if(row.pickup&&row.opened.value_or(false))continue;row.content_id=object.chest_content_id();break;
             case baked::ObjType::SavePoint:break;
-            case baked::ObjType::TransportationEventAction:
-                if(!object.a&&!object.b)continue;row.event_type=L"Event";break;
+            case baked::ObjType::TransportationEventAction: {
+                if (!object.a && !object.b) continue;
+                if (game::is(game::Id::FF6))
+                    row.dest_map_id=ff6_scripted_exits::landing_destination(row.map_id,object.a,row.raw_name);
+                row.world_exit=row.dest_map_id>0;
+                if (!row.world_exit) row.event_type=L"Event";
+                break;
+            }
             case baked::ObjType::Warp:
                 if(std::any_of(grid.objects.begin(),grid.objects.end(),[&](const auto& actor) {
                     return actor.type!=baked::ObjType::Warp&&actor.entity_id()==object.entity_id()&&actor.group==object.group&&actor.tx==object.tx&&actor.ty==object.ty;

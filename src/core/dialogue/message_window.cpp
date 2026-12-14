@@ -107,11 +107,9 @@ void reset_message()
 
 // Native SetContent strips the control tags from the lines and records the
 // confirmation points separately. Take a bounded copy before playback consumes them.
-bool snapshot_content(void* self)
+bool snapshot_content(void* self, void* list, int count)
 {
-    void* list = ref::rd<void*>(self, fMessageList);
-    const int count = unity::list_count(list);
-    if (count <= 0 || count > kMaxLines || !fNewPageLineList || !fPressWaitList) return false;
+    if (count > kMaxLines || !fNewPageLineList || !fPressWaitList) return false;
     const bool local_wait_offsets = game::is(game::Id::FF6);
     int length = 0;
     for (int i = 0; i < count; ++i) {
@@ -223,9 +221,12 @@ void d_SetContent(void* self, void* content_list, const void* mi)
 {
     o_SetContent(self, content_list, mi);
     hooks::guarded("MessageWindow.SetContent", [&] {
+        void* list = ref::rd<void*>(self, fMessageList);
+        const int count = unity::list_count(list);
+        if (count <= 0) return; // An empty native update does not start a dialogue.
         reset_message();
         g_in_dialogue = true;
-        if (!snapshot_content(self)) g_lines.clear();
+        if (!snapshot_content(self,list,count)) g_lines.clear();
     });
 }
 

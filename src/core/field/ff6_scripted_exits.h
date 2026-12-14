@@ -14,6 +14,16 @@ inline constexpr Branch vector{226, 143, 149};
 inline constexpr Branch vector_factory{194, 396, 643};
 inline constexpr Branch phantom_forest{123, 354, 1};
 
+// These world-map pads land at their named dungeons after native party setup.
+// The Falcon cabin used during that sequence is a staging map.
+constexpr int landing_destination(int map, int script, std::wstring_view raw)
+{
+    if (map != 2) return 0;
+    if (script == 820 && raw == L"フェニックスの洞窟入口") return 497;
+    if (script == 994 && raw == L"瓦礫の塔入口") return 542;
+    return 0;
+}
+
 constexpr bool has_branch(int map)
 {
     return map == 1 || map == 143 || map == 165 || map == 353;

@@ -742,6 +742,45 @@ int main(int argc, char** argv) {
             }
             expect(found == count, "the detector exercised every actor in this FFVI travel family");
         }
+        fixture::map = 2;
+        const int previous_object_type = fixture::captured_object_type;
+        fixture::captured_object_type = int(baked::ObjType::TransportationEventAction);
+        FilterInput landing_rows;
+        landing_rows.current_map = fixture::map;
+        landing_rows.world = landing_rows.pads = landing_rows.exits = true;
+        int landing_pads = 0;
+        for (const auto& actor : baked::grids(*baked::submap_by_map_id(2)).objects) {
+            if (actor.type != baked::ObjType::TransportationEventAction) continue;
+            ++landing_pads;
+            fixture::talk.name = baked::object_identifier(actor);
+            fixture::talk.id = actor.entity_id();
+            fixture::talk.script = actor.a;
+            fixture::talk.object_type = int(actor.type);
+            fixture::pose = {float(actor.tx), float(actor.ty), 0};
+            const auto exit = convert(&fixture::object);
+            const int destination = actor.a == 820 ? 497 : 542;
+            expect(exit && exit->category() == Category::MapExits && exit->dest_map_id == destination &&
+                   exit->vehicle_pad == fixture::talk.name,
+                   "native Falcon landing belongs to Map Exits and retains its landing identity");
+            if (!exit) continue;
+            FilterRow row;
+            row.index = landing_rows.rows.size();
+            row.kind = exit->kind;
+            row.category = exit->category();
+            row.pad = vehicle_pad_name(exit);
+            row.destination = exit->dest_map_id;
+            row.route_distance = (actor.entity_id() == 158 || actor.entity_id() == 162) ? -1 : 10;
+            landing_rows.rows.push_back(std::move(row));
+        }
+        expect(landing_pads == 30, "both complete native landing footprints are classified");
+        const auto filtered_landings = filter_worker::build_categories(landing_rows);
+        const auto& exit_order = filtered_landings.views[static_cast<size_t>(Category::MapExits)].order;
+        expect(exit_order.size() == 2 && std::all_of(exit_order.begin(), exit_order.end(), [&](size_t index) {
+            return landing_rows.rows[index].route_distance >= 0;
+        }), "one reachable marker represents each landing site even when its first tile is blocked");
+        expect(filtered_landings.views[static_cast<size_t>(Category::Events)].order.empty(),
+               "landing pads do not also appear under Events");
+        fixture::captured_object_type = previous_object_type;
         fixture::scenario_flags[226].reset();
         fixture::scenario_flags[123].reset();
         fixture::talk = {};

@@ -171,6 +171,14 @@ Figaro's two cellar doors lead to their respective exterior entrances
 before any optional arrival dialogue. The remaining world-transfer scripts
 in the audit include native vehicle actions, scenes, or explicit choices.
 
+The Phoenix Cave and Kefka's Tower landing sites in the World of Ruin
+appear under Map Exits. Each site groups the tiles that call its native
+landing script, keeping the selected pad or the best reachable approach.
+The planner still reaches a native vehicle pad and asks the player to land.
+The game's party setup and approach scenes retain their own controls.
+The live scanner and remote world inventory use the same destination labels.
+The navigation replay reached all 30 native pad positions with the Falcon.
+
 On map 21, actors 277 and 278 use Imperial Soldier and actor 262 uses
 Figaro Soldier. Local and remote NPC lookup and Interact speech share
 the translated role even when speaking to these actors starts a scene.
