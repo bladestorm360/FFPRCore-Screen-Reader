@@ -1410,7 +1410,8 @@ void ruin_branches()
 int main(int argc, char** argv)
 {
     print_navigation_states = argc == 2 && std::string_view(argv[1]) == "--navigation-states";
-    const bool audit = argc == 4 && std::string_view(argv[1]) == "--navigation-approaches";
+    const bool diagnose = argc == 5 && std::string_view(argv[4]) == "--diagnose";
+    const bool audit = (argc == 4 || diagnose) && std::string_view(argv[1]) == "--navigation-approaches";
     if (argc != 1 && !print_navigation_states && !audit) return 2;
     std::setvbuf(stdout, nullptr, _IONBF, 0);
     const auto read = [](const char* path) {
@@ -1423,7 +1424,7 @@ int main(int argc, char** argv)
     baked_nav::g_loaded = baked_nav::g_prepared = true;
     if (audit) {
         int status = 2;
-        std::thread worker([&] { status = audit_approaches(argv[2],argv[3]); });
+        std::thread worker([&] { status = audit_approaches(argv[2],argv[3],diagnose); });
         worker.join();
         return status;
     }
@@ -1442,6 +1443,7 @@ int main(int argc, char** argv)
         scripted_world_exit_states();
         ruin_tomb();
         ruin_branches();
+        party_scene_contacts();
     });
     worker.join();
     std::printf("FFVI Storyline: %d checks, %d production legs, %d failures, %d worker-native calls\n",

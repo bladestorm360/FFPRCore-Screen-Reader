@@ -55,6 +55,8 @@ struct Flags {
     // The Cultists' Tower initializer spawns its reunion contacts only with
     // canonical Relm9 in the active party.
     std::optional<bool> party_relm;
+    // Both Figaro bedrooms choose the rest scene using active Edgar5.
+    std::optional<bool> party_edgar;
     std::optional<int> active_party_members;
 };
 // SetEntities enables a group additively; a floor can have several independent

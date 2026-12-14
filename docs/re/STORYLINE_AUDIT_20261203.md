@@ -3,7 +3,8 @@
 ## Queue resumed after V1.2
 
 The owner asked to complete the existing queue, then finish the full FFVI
-navigation audit. The active item is the [ordinary Pathfinder audit](#december-14-ffvi-ordinary-pathfinder-audit).
+navigation audit. The [ordinary Pathfinder audit](#december-14-ffvi-ordinary-pathfinder-audit)
+is complete offline.
 The release tag `v1.2` is the resume baseline. Its aggregate Storyline
 replay passed in all six titles. FFI through FFV have also been completed
 in gameplay. The remaining FFI–IV audit is limited to Storyline.
@@ -15,7 +16,7 @@ in gameplay. The remaining FFI–IV audit is limited to Storyline.
 | Branching Storyline | Follow the [recorded FFV and FFVI plan](#queued-december-10-branching-storyline). Verify that a selected branch retains its identity through each required interaction and travel step. |
 | Reported navigation and menu issues | Review the [route handoffs](#queued-submarine-autowalk-handoffs), [vehicle landings](#queued-destination-aware-surfacing-and-landing), [FFV object reports](OBJECT_IDENTITIES.md#queued-december-8-ffv-quelb-well-label), [Catch results](BATTLE_FEEDBACK_20261023.md#queued-december-8-ffv-catch-outcomes) and [shield chooser](MENU_DETAILS.md#queued-december-11-ffv-shield-chooser-speech-during-opening). Credit already verified fixes where the code and route match the report. |
 | Visual descriptions | After the six-game Storyline pass, continue the [queued scene work](VISUAL_DESCRIPTIONS_20261119.md) and [all-six speaker review](VISUAL_DESCRIPTIONS_20261119.md#queued-speaker-sprite-coverage). Use the actual start of each animation. |
-| Full FFVI navigation audit | In progress. The route inventory now covers both worlds and the playable map assets. Review unresolved physical approaches and state-dependent routes, then complete vehicle and input handoff checks. |
+| Full FFVI navigation audit | Offline complete. Both worlds and all 632 baked floor assets are covered. All 591 initially flagged entries have a production approach or native disposition. The verified fixes are installed in FFVI. Gameplay confirmation remains open. |
 
 Each checkpoint records the reproduced case, production-entry verification
 and local installation where applicable. The first pass uses existing
@@ -124,31 +125,43 @@ The four affected Magitek Factory chests share the same native treasure
 flags in maps396 and643. Each exact chest contact is reachable from its
 source-qualified passage landing during the first visit. The later Vector
 entrance reaches none of those four from its only authored arrival.
-The scoped factory replay passes 93 assertions. An exploratory uninterrupted
-route from the initial entrance reports an intervening event in ordinary
-directions and finds no strict route. Keep that uninterrupted approach in
-the pending evidence instead of inferring it from the final chest contact.
+The scoped factory replay passes 93 assertions. The entrance routes to the
+right and middle ducts reach actors59 and61 from native PointIn1. Their
+scripts update the duct animation, local and companion trigger without
+moving the player. From those tiles the planner reaches the existing
+one-step approaches to stair31 and ladder46. The focused fixture verifies
+their exact landings and chest contacts, including the subsequent transfer42
+for the two lower east chests. The initial uninterrupted directions can
+report the duct event. The audit verifies the staged route and preserves
+the native event boundary. See `factory-entry-ducts.csv` and the focused
+Magitek transfer report.
 
 The [Imperial Camp tent repair](SABIN_SCENARIO_REVIEW_20261103.md#december-14-tent-passage)
 reaches the inside chest from the native entry and returns through the
 southbound opening. Its two real arrival positions also supply geometry
-witnesses for 65 more Camp rows, leaving 370 static gaps across the full
-inventory. Two exterior chests have static approaches from the return
-landing. Their active-state interaction routes remain open.
+witnesses for 65 more Camp rows. The exterior chest approaches are verified
+after the native visual-mask changes. The early eastern chest route uses
+the same position before its scripted chest interaction and after it becomes
+an ordinary treasure box. The opening's native590 enables the optional
+armored resident at its initialized pose. For the warning at the western
+boundary, the playable approach reaches either of two neighboring tiles
+with the same native pushback script. The farther tile has that same script
+and sits behind the already reachable warning. See `camp-mask-contacts.csv`
+and `last-contacts.csv`.
 
 The [Tower encounter repair](NPC_GEOMETRY_CONTEXT_20261029.md#december-14-tower-encounter)
 verifies recognition of a moved resident from the neighboring floor,
 the actual door landing and the interaction after entering. The old
 route rejected the initialized position before reaching the door. The
-current build passed all 381 campaign assertions across 508 production
+that build passed all 381 campaign assertions across 508 production
 legs and passed the six-game dialogue pagination replay.
 
-At this checkpoint, 26 rows in the original gap inventory still need
-evidence. Fifteen have legal geometry approaches with unverified active
-states. Eleven still need a confirmed approach or a source-backed reason
-to exclude them. See
-`build_check/ff6-pathfinder-20261214/gap-dispositions.csv` for the exact
-cases and earlier evidence.
+The final disposition ledger covers all 591 flagged entries out of 6,921
+candidate contacts and routing arcs. Each has a verified approach or a
+source-backed disposition, including temporarily hidden scene actors,
+adjacent copies of the same native trigger, and deliberate pushbacks. The
+ledger retains exact map, actor, layer and receipt references under
+`build_check/ff6-pathfinder-20261214/gap-dispositions.csv`.
 
 The multiparty replay exports each active party's ready position and
 native state. A production planner pass from those positions confirms
@@ -161,6 +174,37 @@ verified chase phases. Two Figaro scene copies are hidden by the native
 initializer in the corresponding playable phases. These are scoped
 dispositions for those actuation states, with native placements recorded
 in `ready-actor-flood.csv`.
+
+The last continuations cover Figaro's three bedroom residents, South
+Figaro's two helper exits, the hatch opening and drop on the Phantom Train,
+the Phoenix Cave retreat prompt, and the remaining Tower conveyor and fall
+landings. The Tower approach reaches the last conveyor from the prior
+conveyor's native landing and verifies its resulting arrival. The train
+replay independently reaches the hatch-opening step, then reaches the drop
+from the exact tile where the opening finishes. Two unselected resident
+groups have no activation command in the matching script inventory, and
+their room initializers activate other groups. Both entries are inactive in
+the corresponding playable states tested.
+
+Three source-hashed initializers now project the native party gates. The
+two Figaro rooms require active Edgar for the alternate rest scene while
+its progression flags allow it. The Thamasa scene requires active Strago
+and Relm until its native completion receipt. The mod copies these roles
+through the existing bounded party observation. The same fixture reproduced
+six selection failures with the old initializer data and passed 403 checks
+and 516 production legs with the corrected data. The focused acceptance
+also covers missing or unknown membership and the finished-scene branches.
+
+The final local build includes the [dialogue pagination fix](MENU_DETAILS.md#december-14-native-dialogue-confirmation-breaks).
+The campaign, map-state, native map-state and 169 dialogue pagination
+checks passed. The isolated host verified 47 exports. Defender scanned 22
+exact payload files with stable hashes and reported no detections. The
+optional Defender exclusions query was unavailable. The scanned payload is
+unsigned. FFV and FFVI both verify DLL SHA-256
+`54d41961a3356a412d4ef8054f5f1717787d6e98f1a3f4386a46ddbc376eec0c`
+and retain all 27 protected file states per title. Receipts are under
+`build_check/ffpr-party-scenes-20261214`. Gameplay audio and in-game route
+timing remain unconfirmed.
 
 The records in `build_check/ff6-pathfinder-20261214` keep the geometry and
 state outcomes separately. Rebuild `ff6_navigation_audit_check` and

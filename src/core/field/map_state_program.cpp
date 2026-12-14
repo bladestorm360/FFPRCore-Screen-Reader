@@ -21,12 +21,14 @@ std::optional<int> value(int category, int index, const Flags& flags, const std:
         return category < 4 ? flags.scenario[bit] : flags.treasure[bit];
     }
     if (category == 14 && index == 401) return flags.party_mini;
-    // Exact compiled Duncan/Sabin predicate, using an owned active-corps bit.
+    // Only source-qualified character branches use owned active-corps bits.
     if (category == 15 && index == 6 && flags.party_sabin) return *flags.party_sabin?1:0;
     if (category == 15 && index == 12 && flags.party_gau) return *flags.party_gau?1:0;
     if (category == 15 && index == 1 && flags.party_terra) return *flags.party_terra?1:0;
     if (category == 15 && index == 3 && flags.party_cyan) return *flags.party_cyan?1:0;
     if (category == 15 && index == 9 && flags.party_relm) return *flags.party_relm?1:0;
+    if (category == 15 && index == 8 && flags.party_strago) return *flags.party_strago?1:0;
+    if (category == 15 && index == 5 && flags.party_edgar) return *flags.party_edgar?1:0;
     if (category == 15 && index == 0) return flags.active_party_members;
     if (category == 8 && index < 16) return flags.global[static_cast<size_t>(index)];
     if (category == 9 && index < 8) return flags.area[static_cast<size_t>(index)];
@@ -614,6 +616,9 @@ uint64_t Resolver::signature(uint64_t* progression) const {
     }
     if(flags_.party_relm) {
         hash *= 1099511628211ull;hash^=0x52454c4dull+static_cast<uint64_t>(*flags_.party_relm);
+    }
+    if(flags_.party_edgar) {
+        hash *= 1099511628211ull;hash^=0x4544474152ull+static_cast<uint64_t>(*flags_.party_edgar);
     }
     if (progression) *progression = hash;
     hash *= 1099511628211ull; bank(flags_.area); bank(flags_.local);

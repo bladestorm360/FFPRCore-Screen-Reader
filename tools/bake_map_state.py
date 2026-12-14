@@ -30,6 +30,11 @@ ESPER_FILTERS = {
     'Map_20231_1': (1, 'a31fd7c39591555b25333e13cb66b451e103a89bb2eedd5ce53bd00a0f6ec17e'),
     'Map_20231_5': (1, 'f31b722080100a4edc07b2b316187bb4cf38e0e26340179b73577293884cde64'),
 }
+FF6_SCENE_PARTY_BRANCHES = {
+    'Map_20051_4': ('9f4f3b020f37c37710991f8b979c32c6f40960897a8db739b1002da4e380d151', {5: (5, 8)}),
+    'Map_20371_4': ('f5bf936375c99c4e67b54434d32e1c55baefd990c32405a94fca6aafc58937c0', {5: (5, 8)}),
+    'Map_20460': ('218483bf3350cf99d42aa9d05b17e830e3ed7428a02e0b62052fc98647ed79d4', {10: (8, 13), 11: (9, 13)}),
+}
 
 
 def puppet_navigation_effect(script, entry, region, positions=True):
@@ -191,6 +196,11 @@ def initializer_code(script,game,region):
     if dream_alias:
         proof=json.loads((ROOT/'docs/re/dream_native_20261104.json').read_text(encoding='utf-8'))
         assert hashlib.sha256(json.dumps(script['mnemonics'],sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()==proof['source_script_hashes'][script['submap']+'/'+script['name']]
+    scene_branches = {}
+    if game == 'ff6' and submap in FF6_SCENE_PARTY_BRANCHES and script.get('name') == 'sc_' + submap.lower():
+        expected, scene_branches = FF6_SCENE_PARTY_BRANCHES[submap]
+        encoded = json.dumps(script['mnemonics'], sort_keys=True, separators=(',', ':'), ensure_ascii=False)
+        assert hashlib.sha256(encoded.encode()).hexdigest() == expected
     for index, m in enumerate(script.get('mnemonics') or []):
         op=m['mnemonic'];v=m.get('operands')or{};ints=list(v.get('iValues')or[])+[0]*8
         if guardian_tree and index == 1 and op == 'SysCall' and (v.get('sValues') or [''])[0] == '長老の木近景：マスクあり':
@@ -234,6 +244,12 @@ def initializer_code(script,game,region):
         elif floating and op=='SysCall' and (v.get('sValues')or[''])[0] in (
                 '魔大陸遠景１のみ表示','魔大陸遠景１フェードアウト','シャドウタイマー設定'):
             code.append([0])
+        elif index in scene_branches:
+            # Native fall-through requires active Edgar in Figaro, or active
+            # Strago and Relm in Thamasa. Unknown membership branches both ways.
+            character, fallback = scene_branches[index]
+            assert op == 'BranchByCharacter' and ints[:4] == [character, 1, 0, fallback]
+            code.append([2, 15, character, 0, -1, 0, fallback])
         elif duncan and op=='BranchByCharacter':
             assert ints[:4]==[6,1,0,6]
             code.append([2,15,6,0,-1,0,6])
@@ -633,8 +649,10 @@ def build(game, initializers_only=False):
                 esper_projection = (game == 'ff6' and key in ESPER_FILTERS and
                                    index == ESPER_FILTERS[key][0] and a == [9] and b == [0])
                 sky_projection = game == 'ff6' and key == 'Map_20170' and index == 8 and a == [9] and b == [0]
+                scene_branches = FF6_SCENE_PARTY_BRANCHES.get(key, (None, {}))[1] if game == 'ff6' else {}
+                scene_party = index in scene_branches and a == [9] and b == [2, 15, scene_branches[index][0], 0, -1, 0, scene_branches[index][1]]
                 assert (a == b or gps_projection or music_projection or esper_projection or sky_projection or
-                        a[0] == b[0] == 10 and a[:3] == b[:3]), (game, key, 'unrelated initializer change')
+                        scene_party or a[0] == b[0] == 10 and a[:3] == b[:3]), (game, key, 'unrelated initializer change')
             changed+=old!=new;row['code']=new
         scripts=prior
         print(f'{game}: focused correction in {changed} initializer records; all authored metadata preserved')

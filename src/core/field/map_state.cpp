@@ -172,6 +172,7 @@ std::optional<unsigned> active_party_roles(void* user,std::optional<int>* member
         if(status==3)roles|=32u;
         if(status==11)roles|=64u;
         if(status==9)roles|=128u;
+        if(status==5)roles|=256u;
         ++members;
     }
     // Native BranchByNumOfMember iterates the same current corps and counts
@@ -522,6 +523,7 @@ Flags snapshot()
             result.party_cyan=(*roles&32u)!=0;
             result.party_mog=(*roles&64u)!=0;
             result.party_relm=(*roles&128u)!=0;
+            result.party_edgar=(*roles&256u)!=0;
         }
     }
     return result;

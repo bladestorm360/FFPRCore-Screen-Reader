@@ -60,7 +60,7 @@ bool reaches_audit_contact(const baked_nav::Planned& result, const baked::Object
     return at.layer == goal.cell.layer && actor.contains(at.x,at.y);
 }
 
-int audit_approaches(const char* geometry, const char* state_report)
+int audit_approaches(const char* geometry, const char* state_report, bool diagnose)
 {
     using AuditArrival = ff6_navigation_check::Arrival;
     std::vector<AuditArrival> arrivals;
@@ -90,7 +90,11 @@ int audit_approaches(const char* geometry, const char* state_report)
         const TargetKind kind = audit_target_kind(original->type,d);
         for (const auto* arrival : found->second) {
             map_state::Resolver resolver(arrival->flags,fixture::records);
-            if (!resolver.active(*floor,*original) || resolver.consumed(*floor,*original)) continue;
+            if (!resolver.active(*floor,*original) || resolver.consumed(*floor,*original)) {
+                if (diagnose) std::printf("inactive,%d,%d,%d,%d,%d,%d,%d,%d\n",
+                    map,type,actor,layer,x,y,arrival->start.x,arrival->start.y);
+                continue;
+            }
             const auto target = resolver.effective(*floor,*original);
             if (!baked::in_bounds(grid,target.tx,target.ty)) continue;
             if (target.type == baked::ObjType::TransportationEventAction && !baked::vehicle_pad_accepts(target,arrival->vehicle)) continue;
@@ -113,7 +117,16 @@ int audit_approaches(const char* geometry, const char* state_report)
                 ++expired;
                 continue;
             }
-            if (!reaches_audit_contact(result,target,goal,kind,*floor,resolver)) continue;
+            if (!reaches_audit_contact(result,target,goal,kind,*floor,resolver)) {
+                if (diagnose) {
+                    const auto& path = result.path;
+                    std::printf("miss,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%s\n",
+                        map,type,actor,layer,x,y,arrival->start.x,arrival->start.y,
+                        target.layer,target.tx,target.ty,path.success,path.event_on_route,path.required_trap,
+                        path.next_map_id,text::to_utf8(path.success ? path.full_description : path.error).c_str());
+                }
+                continue;
+            }
             ++reached;
             std::printf("production-route,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n",
                 map,type,actor,layer,x,y,arrival->start.x,arrival->start.y,arrival->vehicle,result.path.step_count,a,b,d);
@@ -123,6 +136,74 @@ int audit_approaches(const char* geometry, const char* state_report)
     std::printf("FFVI production approaches: %d rows, %d exact approaches, %d plans, %d timeouts, %d worker-native calls\n",
         rows,reached,exdeath_routes::legs,expired,fixture::wrong_owner.load());
     return !rows || fixture::wrong_owner ? 2 : 0;
+}
+
+void party_scene_contacts()
+{
+    using exdeath_routes::check;
+    const auto eligible = [](const Arrival& origin, const map_state::Flags& flags,
+                              int actor, int script, bool navigate) {
+        const auto* floor = baked::submap_by_map_id(origin.map);
+        const auto& objects = baked::grids(*floor).objects;
+        const auto target = std::find_if(objects.begin(),objects.end(),[&](const auto& object) {
+            return object.type == baked::ObjType::Event && object.entity_id() == actor && object.a == script;
+        });
+        if (target == objects.end()) return false;
+        map_state::Resolver state(flags,fixture::records);
+        if (!state.active(*floor,*target) || state.consumed(*floor,*target)) return false;
+        if (!navigate) return true;
+        baked_nav::MapGoal goal;
+        goal.map_id = origin.map;
+        goal.cell = {target->layer,target->tx,target->ty};
+        goal.entity_id = actor;
+        goal.object_type = int(target->type);
+        goal.raw_name = baked::object_identifier(*target);
+        const auto route = exdeath_routes::route(origin.map,origin.cell,flags,goal,TargetKind::Infer,false);
+        const bool reached = reaches_audit_contact(route,*target,goal,TargetKind::Infer,*floor,state);
+        std::printf("Party scene map%d actor%d at%d,%d route%d exact%d %s %s\n",
+                    origin.map,actor,origin.cell.x,origin.cell.y,route.path.success,reached,
+                    text::to_utf8(route.path.error).c_str(),text::to_utf8(route.path.full_description).c_str());
+        return reached;
+    };
+
+    Ff6Receipts receipts{};
+    for (const int map : {25, 251}) {
+        const Arrival bedroom{map,{2,8,24}}; // The ordinary stair's PointIn 1 on both variants.
+        auto flags = scene_state(receipts,bedroom);
+        flags.scenario[140] = 1;
+        flags.scenario[141] = 0;
+        flags.party_edgar = true;
+        check(!eligible(bedroom,flags,10,56,false),"Figaro exposes one rest variant with active Edgar");
+        check(eligible(bedroom,flags,0,305,true),"Figaro reaches the active flashback rest control from its stairs");
+        flags.party_edgar = false;
+        check(!eligible(bedroom,flags,0,305,false),"reserve Edgar cannot expose the flashback rest control");
+        check(eligible(bedroom,flags,10,56,true),"Figaro reaches the ordinary rest control without Edgar");
+        flags.party_edgar.reset();
+        check(!eligible(bedroom,flags,0,305,false),"unknown Edgar membership cannot expose the flashback");
+        flags.party_edgar = true;
+        flags.scenario[141] = 1;
+        check(eligible(bedroom,flags,10,56,true),"finished flashback leaves ordinary rest reachable");
+    }
+
+    const Arrival thamasa{305,{1,23,46}}; // Southern town entrance, PointIn 1.
+    receipts[557] = 1;
+    auto flags = scene_state(receipts,thamasa);
+    for (const int actor : {104, 105}) {
+        flags.party_strago = true;
+        flags.party_relm = true;
+        flags.scenario[457] = 0;
+        check(eligible(thamasa,flags,actor,970,true),"both active members expose the real Thamasa scene pad");
+        flags.party_strago = false;
+        check(!eligible(thamasa,flags,actor,970,false),"reserve Strago leaves the scene pad inactive");
+        flags.party_strago = true;
+        flags.party_relm = false;
+        check(!eligible(thamasa,flags,actor,970,false),"reserve Relm leaves the scene pad inactive");
+        flags.party_relm.reset();
+        check(!eligible(thamasa,flags,actor,970,false),"unknown Relm membership leaves the scene pad inactive");
+        flags.party_relm = true;
+        flags.scenario[457] = 1;
+        check(!eligible(thamasa,flags,actor,970,false),"the native receipt retires both scene pads");
+    }
 }
 
 } // namespace
