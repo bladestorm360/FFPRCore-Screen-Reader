@@ -11,6 +11,12 @@ native battle action.
 
 **December 14 dialogue choices and menu details.** The shared choice reader follows both native controller types and supplies active popup ownership for the two Lethe forks. [River and visual evidence](docs/re/LETHE_RIVER_20261104.md#december-14-native-choices-and-visual-timing). [Equip, Status, Blitz and Doom controls](docs/re/MENU_DETAILS.md#december-14-equipment-status-and-blitz-review).
 
+**December 14 dialogue pagination.** Field and scripted battle dialogue
+follow native confirmation breaks, including pauses within a page. R
+repeats only the last spoken segment. The six-layout offline replay passed
+and the shared DLL is installed in FFV and FFVI.
+[Native ownership and delivery evidence](docs/re/MENU_DETAILS.md#december-14-native-dialogue-confirmation-breaks).
+
 **Puzzle Guide spoiler policy.** Guide only navigation puzzles. With spoilers off, provide the immediate direction or interaction and generic treasure destinations. Keep dialogue outcomes, hidden mechanics, puzzle rewards and treasure contents out of the guide. A deliberate opt-in is required before revealing any such detail. Ordinary visible choice speech remains available. [Authoring policy](docs/re/PUZZLE_TYPES_20261104.md#december-14-navigation-and-spoiler-policy).
 
 **FFVI scenario selection.** Storyline lists each available native scenario by its visible name, including with spoilers off. The verified build was installed in FFVI and FFV. [Scenario selection and route evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-14-ffvi-scenario-selection).

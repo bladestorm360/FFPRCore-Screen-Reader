@@ -161,7 +161,10 @@ void observe_ff5_old_appearance(void*){++fixture::aging_observations;}
 void retire_ff5_old_appearance(void*){++fixture::aging_retirements;}
 void reset_ff5_old_appearance(){}
 std::wstring unit_name(void*p){return p?static_cast<fixture::Node*>(p)->name:L"Unknown";}
-std::wstring action_name(void* p){return p?static_cast<fixture::Node*>(p)->name:L"";}
+ActionSpeech action_speech(void* p)
+{
+    return {p ? static_cast<fixture::Node*>(p)->name : L"", false};
+}
 void action_actor_started(void*){}void action_actor_finished(){}
 void* unit_parameter(void*p){return p;}void* unit_info(void*p){return p;}void* info_parameter(void*p){return p;}void* info_functions(void*p){return p?static_cast<fixture::Node*>(p)->functions:nullptr;}
 void* function_condition(void*p){return p;}void* function_unit(void*p){return p;}

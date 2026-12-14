@@ -976,6 +976,14 @@ or controlled by the agent. Test when progression permits:
 
 # Testing the native mod
 
+## Dialogue confirmation breaks
+
+In a multi-page conversation, wait for the first part to finish. Press R to
+hear that same part. Press the game's Confirm button once and expect only the
+next part. This also applies to the two confirmation breaks in the FFVI South
+Figaro Cave boss tutorial. After closing the dialogue, reopen a repeatable
+conversation and expect its first part to speak again.
+
 ## October24: Imbibe's missing effect
 
 [Native mechanics and implementation](re/IMBIBE_20261024.md). Offline verification

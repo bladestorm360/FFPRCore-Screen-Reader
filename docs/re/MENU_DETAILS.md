@@ -297,4 +297,35 @@ On the native Equip command bar, I opens an Information buffer for the current c
 
 Status overview and details can describe the current character using the rendered image's packed atlas. The existing catalog supplies the description for that sprite. For FFVI Blitz, I reads the rows from the visible command-entry renderer in native list order. It uses actual key labels when the game draws them and localized directions for arrow sprites. The dialogue reader also speaks the directions represented by arrow glyphs in the two native tutorial prompts.
 
+### December 14 native dialogue confirmation breaks
+
+The FFVI South Figaro Cave tutorial message `E0085_01_329_b_01` contains
+two native confirm waits within the dialogue. The gameplay log showed one
+combined utterance. The previous reader keyed speech to the window page
+number, which stays the same across those waits.
+
+The shared reader takes a bounded copy of the native lines, authored page
+ends and confirmation positions in `MessageWindowManager.SetContent`.
+`PlayingInit` reads the next segment when the native window starts or
+resumes playback. The authored breaks and the active controller's line
+limit both cap a page. FFVI supplies a UTF-16 offset within its line.
+FFI through FFV supply a cumulative character position. Both are resolved
+before text and arrow pronunciation are normalized. The same native
+manager owns field windows and scripted battle dialogue. R repeats the
+latest spoken segment. Dialogue choices and passive scrolling retain
+their own native owners.
+
+The pagination fixture passed 163 assertions across all six layouts,
+including native resume, repeat, authored and automatic pages, and two
+identical segments separated by native confirm. The dialogue-appearance
+and battle feedback checks passed. The isolated host resolved all 47 DLL
+exports. Defender detected no threats in the 22-file exact payload, though
+the exclusion query required unavailable access and the DLL was unsigned.
+The verified candidate is installed in FFV and FFVI, with 27 protected
+file states checked in each game. FFI through FFIV are absent locally.
+The installed DLL SHA-256 is
+`061688e1834179e8b959a691d7581c77c065ab67b7f60df12d9eb5b53651e438`.
+Receipts are under `build_check/ffpr-dialogue-pagination-20261214`.
+Gameplay speech has not yet been confirmed.
+
 All six battle status readers include the Doom count when its renderer draws the countdown digits. The renderer-backed read is shared with battle appearance and keeps the Doom status label when only that condition is known.

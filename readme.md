@@ -123,6 +123,7 @@ Common commands in both layouts:
 - T in battle: announce the active turn.
 - In battle, `/`, `.`, `,`, `M`, `N` read party slots 1–5, including visible conditions, Critical and the displayed Doom count. They also work in native item and magic submenus. Outside battle, waypoint keys and M retain their existing functions. In shops, 1–9 read equipment comparisons. Each party check is independently remappable.
 - R: repeat the current dialogue or message.
+- Field and battle dialogue are spoken up to each native confirm break. Press Enter or the bound Confirm button to hear the next part. R repeats the part already spoken.
 - I: read the highlighted item's, spell's or setting's details. On the Equip command screen, I opens a review buffer of the character’s equipped items and empty slots. Autodetail reads the full list on opening. In Status, I includes the visible character sprite description. When FFVI shows the Blitz input bar, I reads the displayed sequence. In replacement comparisons and shops, I reads the current stats or description panel. In the mod menu, I describes the highlighted setting.
 - Shift+I: read the controls displayed on the current screen.
 
