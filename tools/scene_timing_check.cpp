@@ -512,7 +512,7 @@ int main()
 
     scene = L"sc_e_0074_1";
     puppet.id = 1;
-    displayed_art = L"mo_ff5_v004_c01";
+    displayed_art = L"mo_ff5_n012_c00";
     for (const int floor : {305, 647}) {
         const auto before = spoken_cues.size();
         ++generation;
@@ -605,7 +605,7 @@ int main()
     puppet.id = 1;
     puppet.pc = 317;
     first = true;
-    displayed_art = L"mo_ff5_v004_c01";
+    displayed_art = L"mo_ff5_n012_c00";
     displayed_pose = L"lookdown_02";
     motion<CueTrigger::Move, native_move>(&puppet, nullptr);
     effect.position.x += 1;
@@ -641,7 +641,9 @@ int main()
         puppet.core = cue.trigger == CueTrigger::ColorFade ? 0 : 1;
         puppet.id = cue.actor;
         puppet.pc = cue.instruction - 1;
-        displayed_art = cue.art;
+        const bool ronka_king = cue.map == 306 && puppet.id == 1;
+        const bool ronka_exdeath = cue.map == 306 && puppet.id == 20;
+        displayed_art = ronka_king ? L"mo_ff5_n012_c00" : ronka_exdeath ? L"mo_ff5_n001_c00" : cue.art;
         displayed_pose = cue.pose;
         effect.position = {};
         first = accepted = drawn = true;
@@ -661,6 +663,13 @@ int main()
 
         fade_covers = false;
         drawn = true;
+        if (ronka_king || ronka_exdeath) {
+            const auto placed_art = displayed_art;
+            displayed_art = ronka_king ? L"mo_ff5_v004_c01" : L"mo_ff5_v003_c00";
+            tick();
+            expect(spoken_cues.size() == before, "a ship sprite cannot satisfy a character cue");
+            displayed_art = placed_art;
+        }
         if (cue.trigger == CueTrigger::ColorFade) { first = true; acts(cue); }
         tick();
         expect(spoken_cues.size() == before + 1 && spoken_cues.back() == cue.text,
@@ -915,7 +924,9 @@ int main()
         if (cue.title != game::Id::FF6 ||
             (!cue.text.starts_with(L"Narshe ") && !cue.text.starts_with(L"Figaro first audience ") &&
              !cue.text.starts_with(L"Figaro brothers ") && !cue.text.starts_with(L"Figaro brother ") &&
-             !cue.text.starts_with(L"Figaro Edgar ") && cue.text != L"Figaro priestess memory return cue")) continue;
+             !cue.text.starts_with(L"Figaro Edgar ") && !cue.text.starts_with(L"Figaro Kefka ") &&
+             !cue.text.starts_with(L"Figaro fire ") &&
+             cue.text != L"Figaro priestess memory return cue")) continue;
         ++opening_cues;
         const auto before = spoken_cues.size();
         select(cue);
@@ -955,7 +966,7 @@ int main()
                    "every opening cue has a nonempty localized line");
         }
     }
-    expect(opening_cues == 89, "the scene replay exercises every reviewed FFVI opening and Figaro cue");
+    expect(opening_cues == 105, "the scene replay exercises every reviewed FFVI opening and Figaro animation cue");
 
     const auto before_skip = spoken_cues.size();
     select(march);

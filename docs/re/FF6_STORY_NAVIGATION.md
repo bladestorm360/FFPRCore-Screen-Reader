@@ -320,6 +320,17 @@ PartyChanging; ready continuations clean up and observe. Map/battle entry
 interrupts worker owners. Script completion invalidates state and schedules one
 coalesced ready refresh. Title clears guide/party/readiness. Native callbacks
 never wait for mod work. Workers contain owned state/text and immutable bakes.
+
+Field party numbers follow FFVI's native `CanPartySwitching` result.
+The FFVI provider at RVA 390BE0 reads ScenarioFlag3 slot 45, which maps to
+bit 557 in the existing snapshot. The party slot setter also runs when a
+save restores its party. Figaro Castle's Item Shop reproduced an unwanted
+“Party 1” after load. The native switch flag controls speech on the ready
+continuation. Slot ownership and the navigation cancellation still use the
+existing setter event. The scripts enable switching during the Moogle
+defense, the later Narshe defense against Kefka, Phoenix Cave and Kefka's
+Tower. The runtime replay covers all four, ordinary save restoration with
+a retained party count, and unknown switch state.
 Defense party poses are copied on the native owner; bounded JSON fallback is
 parsed only on the worker. Missing poses are unknown, never remembered guesses.
 

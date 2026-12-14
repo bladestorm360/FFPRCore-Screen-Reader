@@ -171,6 +171,10 @@ Figaro's two cellar doors lead to their respective exterior entrances
 before any optional arrival dialogue. The remaining world-transfer scripts
 in the audit include native vehicle actions, scenes, or explicit choices.
 
+On map 21, actors 277 and 278 use Imperial Soldier and actor 262 uses
+Figaro Soldier. Local and remote NPC lookup and Interact speech share
+the translated role even when speaking to these actors starts a scene.
+
 The Figaro Castle 2F resident at map 27, actor 23, appears in the NPC list
 and interaction cue as High Priestess, the role used by the game's
 dialogue. The actor's script still owns the conversation. Native NPCs

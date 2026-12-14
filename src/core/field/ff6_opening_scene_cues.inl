@@ -100,3 +100,25 @@
     Cue{game::Id::FF6, 28, 32, 105, L"sc_e_0028_1", L"Figaro Edgar walks away cue", CueTrigger::Lerp, L"mo_ff6_p005"},
     Cue{game::Id::FF6, 28, 33, 123, L"sc_e_0028_1", L"Figaro brother closes eyes cue", CueTrigger::CueAnim, L"mo_ff6_p006"},
     Cue{game::Id::FF6, 27, 0, 3, L"sc_e_0028_2", L"Figaro priestess memory return cue", CueTrigger::FadeIn},
+
+    // The messenger arrives on the throne-room map. Kefka's entrance and
+    // the subsequent audience use two separate outdoor scripts.
+    Cue{game::Id::FF6, 34, 20, 38, L"sc_e_0029", L"Figaro Kefka messenger cue", CueTrigger::Move, L"mo_ff6_n001_c00"},
+    Cue{game::Id::FF6, 21, 279, 62, L"sc_e_0029_1", L"Figaro Kefka arrives cue", CueTrigger::Move, L"mo_ff6_p018", {}, 0, 2.0},
+    Cue{game::Id::FF6, 21, 279, 85, L"sc_e_0029_1", L"Figaro Kefka angry advance cue", CueTrigger::Lerp, L"mo_ff6_p018"},
+    Cue{game::Id::FF6, 21, 279, 94, L"sc_e_0029_1", L"Figaro Kefka raises hands cue", CueTrigger::PlayAnim, L"mo_ff6_p018"},
+    Cue{game::Id::FF6, 21, 277, 112, L"sc_e_0029_1", L"Figaro Kefka soldiers clean boots cue", CueTrigger::Move, L"mo_ff6_p021"},
+    Cue{game::Id::FF6, 21, 279, 151, L"sc_e_0029_1", L"Figaro Kefka laughs at soldiers cue", CueTrigger::PlayAnim, L"mo_ff6_p018"},
+    Cue{game::Id::FF6, 21, 342, 180, L"sc_e_0029_1", L"Figaro Kefka guard steps aside cue", CueTrigger::Move, L"mo_ff6_n001_c00"},
+    Cue{game::Id::FF6, 21, 279, 200, L"sc_e_0029_1", L"Figaro Kefka enters courtyard cue", CueTrigger::Move, L"mo_ff6_p018"},
+    Cue{game::Id::FF6, 21, 279, 113, L"sc_e_0032", L"Figaro Kefka audience departure cue", CueTrigger::Move, L"mo_ff6_p018"},
+    Cue{game::Id::FF6, 21, 279, 123, L"sc_e_0032", L"Figaro Kefka parting laugh cue", CueTrigger::PlayAnim, L"mo_ff6_p018"},
+
+    // The fire reveal follows Locke's rest scene. The dive and pursuit
+    // continue under separate scripts on the mechanism and world maps.
+    Cue{game::Id::FF6, 30, 27, 80, L"sc_e_0035", L"Figaro fire Locke paces cue", CueTrigger::Move, L"mo_ff6_p002"},
+    Cue{game::Id::FF6, 21, 226, 53, L"sc_e_0035_2", L"Figaro fire courtyard flames cue", CueTrigger::CueAnim, {}, {}, 0, 2.0, CueEvidence::TileFrame},
+    Cue{game::Id::FF6, 21, 272, 267, L"sc_e_0036", L"Figaro fire Kefka laughs cue", CueTrigger::PlayAnim, L"mo_ff6_p018"},
+    Cue{game::Id::FF6, 21, 553, 297, L"sc_e_0036", L"Figaro fire chocobo escape cue", CueTrigger::Lerp, {}, {}, 0, 1.0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 1, 211, 39, L"sc_e_0036_2", L"Figaro fire castle sinks cue", CueTrigger::PlayAnim, L"mo_ff6_b061_c00"},
+    Cue{game::Id::FF6, 21, 272, 56, L"sc_e_0036_3", L"Figaro fire Kefka stands cue", CueTrigger::PlayAnim, L"mo_ff6_p018"},

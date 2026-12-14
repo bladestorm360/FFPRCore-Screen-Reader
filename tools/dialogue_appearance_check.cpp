@@ -45,6 +45,7 @@ int instruction = 0, particle_count = 0, render_budget = 0, original_plays = 0;
 bool first_clock = true;
 bool advance_tile = true;
 int tile_frame = 0;
+std::wstring_view checked_effect;
 double fixture_time = 0;
 frame::Step observation;
 frame::Task reveal;
@@ -68,7 +69,11 @@ int native_region_animation(void*, const void*)
 }
 void require(bool result, const char* detail)
 {
-    if (!result) { std::fprintf(stderr, "FAIL %s\n", detail); std::exit(1); }
+    if (!result) {
+        std::fprintf(stderr, "FAIL %s (%.*ls)\n", detail, static_cast<int>(checked_effect.size()),
+                     checked_effect.empty() ? L"" : checked_effect.data());
+        std::exit(1);
+    }
 }
 } // namespace
 
@@ -152,6 +157,8 @@ bool live_entity(void* actor) { return unity::alive(actor); }
 int current_map_id() { return current_map; }
 }
 namespace field::cache { void* get(ref::Class&) { return player_map; } }
+namespace field::map_state { std::optional<int> local_value(int, int) { return 0; } }
+namespace events { void on(Kind, std::function<void()>) {} }
 namespace unity {
 bool alive(void* p) { return p != nullptr; }
 bool active_in_hierarchy(void* p) { return p && static_cast<Node*>(p)->visible; }
@@ -252,8 +259,10 @@ void check_effect_cues()
     battle_interpreter = &interpreter;
     native_play = native_show = native_move_bird_view = native_color_fade = native_animation;
     native_move = native_set_pos = native_shake = native_fade_in = native_flash = native_animation;
+    native_lerp = native_move_to = native_route = native_animation;
     int expected_native_plays = original_plays;
     for (const auto& cue : cues) {
+        checked_effect = cue.text;
         current_game = cue.title;
         current_map = cue.map;
         script.value = cue.script;
@@ -264,18 +273,21 @@ void check_effect_cues()
         const bool is_shake = cue.trigger == CueTrigger::Shake;
         const bool is_flash = cue.trigger == CueTrigger::Flash;
         const bool is_fade_in = cue.trigger == CueTrigger::FadeIn;
-        const bool tile_frame = cue.evidence == CueEvidence::TileFrame;
+        const bool tile_animation = cue.evidence == CueEvidence::TileFrame;
         const bool native_start = cue.evidence == CueEvidence::NativeStart;
-        const bool immediate = is_color || is_shake || is_flash || tile_frame;
+        const bool immediate = is_color || is_shake || is_flash || tile_animation;
         expected_native_plays += native_start || is_fade_in ? 6 : immediate ? 7 : 8;
         auto dispatch = play_anim;
         if (cue.trigger == CueTrigger::Show) dispatch = show;
         if (cue.trigger == CueTrigger::MoveBirdView) dispatch = move_bird_view;
         if (cue.trigger == CueTrigger::Move) dispatch = motion<CueTrigger::Move,native_move>;
+        if (cue.trigger == CueTrigger::Lerp) dispatch = motion<CueTrigger::Lerp,native_lerp>;
+        if (cue.trigger == CueTrigger::MoveTo) dispatch = motion<CueTrigger::MoveTo,native_move_to>;
+        if (cue.trigger == CueTrigger::Route) dispatch = motion<CueTrigger::Route,native_route>;
         if (cue.trigger == CueTrigger::SetPos) dispatch = motion<CueTrigger::SetPos,native_set_pos>;
         if (cue.trigger == CueTrigger::CueAnim) {
             dispatch = cue_anim;
-            native_cue_anim = tile_frame ? native_region_animation : native_animation;
+            native_cue_anim = tile_animation ? native_region_animation : native_animation;
         }
         if (is_color) dispatch = color_fade;
         if (is_shake) dispatch = shake;
@@ -283,7 +295,7 @@ void check_effect_cues()
         if (is_fade_in) dispatch = fade_in;
         put(core, "<coreID>k__BackingField",
             reinterpret_cast<void*>((is_color || is_shake || is_flash || is_fade_in) ? uintptr_t{0} : uintptr_t{1}));
-        put(core, "<entity>k__BackingField", tile_frame ? &tile_region : is_sprite ? &card : &effect);
+        put(core, "<entity>k__BackingField", tile_animation ? &tile_region : is_sprite ? &card : &effect);
         put(core, "<entityID>k__BackingField", reinterpret_cast<void*>(static_cast<uintptr_t>(cue.actor)));
         ++event_generation;
         spoken.clear();
@@ -306,7 +318,8 @@ void check_effect_cues()
         if (is_fade_in) {
             fading = true;
             dispatch(&core, nullptr);
-            require(observation && render_budget == 240 && observation() && spoken.empty(),
+            require(observation && render_budget == (cue.observe_seconds > 3.0 ? 480 : 240) &&
+                        observation() && spoken.empty(),
                     "a scene reveal waits while the native fade covers the shot");
             fading = false;
             require(!observation() && spoken == cue.text && !speech_interrupted,
@@ -333,7 +346,7 @@ void check_effect_cues()
             continue;
         }
         if (immediate) {
-            if (tile_frame) {
+            if (tile_animation) {
                 advance_tile = false;
                 dispatch(&core, nullptr);
                 require(spoken.empty(), "an unchanged tile frame remains silent");
@@ -344,7 +357,13 @@ void check_effect_cues()
             dispatch(&core, nullptr);
             require(spoken.empty(), "a loading fade can obscure a native screen change");
             fading = false;
-            dispatch(&core, nullptr);
+            if (tile_animation && cue.observe_seconds > 0) {
+                require(observation && !observation(), "the animated region retains its pending cue through the fade");
+                observation = {};
+                --expected_native_plays;
+            } else {
+                dispatch(&core, nullptr);
+            }
             require(!observation && !reveal && spoken == cue.text && !speech_interrupted,
                     "the committed screen change queues speech immediately");
             spoken.clear();
@@ -366,7 +385,7 @@ void check_effect_cues()
         require(observation() && spoken.empty(), "faded footage is silent");
         fading = false;
         if (is_sprite) {
-            if (cue.trigger == CueTrigger::Move || cue.trigger == CueTrigger::SetPos) {
+            if (observes_motion(cue.trigger) || cue.trigger == CueTrigger::SetPos) {
                 require(observation() && spoken.empty(), "a drawn sprite waits for native displacement");
                 card.position.x += 1;
             }
@@ -388,7 +407,7 @@ void check_effect_cues()
                     "the exact visible sprite queues one description without interrupting");
             card_renderer.visible = true;
         } else {
-            if (cue.trigger == CueTrigger::Move) {
+            if (observes_motion(cue.trigger)) {
                 particle_count = 3;
                 require(observation() && spoken.empty(), "the animation waits for actual actor displacement");
                 effect.position.x += 1;
@@ -447,6 +466,7 @@ void check_effect_cues()
         }
     }
     require(original_plays == expected_native_plays, "every captured call keeps the native return path");
+    checked_effect = {};
     battle_interpreter = nullptr;
 }
 
@@ -584,6 +604,13 @@ int main()
     require(cue().empty(), "battle loading gate");
     battle_ready = true;
     require(cue() == L"Kefka wags finger cue", "reached Kefka's exact staged page");
+    id.value = L"E0036_01_021_b_01";
+    require(cue().empty(), "Edgar's jump page cannot attach to another battle script");
+    battle_script.value = L"sc_b_0036";
+    require(cue() == L"Figaro battle Edgar jumps cue", "Locke's first page follows the completed jump");
+    id.value = L"E0036_01_021_b_02";
+    require(cue().empty(), "Edgar's jump does not repeat on the next battle caption");
+    battle_script.value = L"sc_b_0460_1";
     id.value = L"E0460_01_606_b_05";
     require(cue().empty(), "the next page stays native");
     id.value = L"E1004_00_571_b_01";

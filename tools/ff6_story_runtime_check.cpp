@@ -259,6 +259,37 @@ int main(){
         fixture::save_manager=nullptr;
     }
     fixture::flags.global[4]=0;fixture::flags.global[5]=2;install();
+    {
+        // A save can restore the native corps slot and a retained party count
+        // even when the field has no active switching control.
+        fixture::map=26;
+        for(const auto mode : {std::optional<int>{0},std::optional<int>{}}) {
+            fixture::flags.scenario[557]=mode;
+            g_slot=-1;
+            fixture::ready=false;
+            d_party(nullptr,0,nullptr);
+            expect(fixture::step&&fixture::step()&&fixture::speech.empty(),
+                   "ordinary saved party restoration stays silent during loading");
+            fixture::ready=true;
+            expect(!fixture::step()&&fixture::speech.empty()&&g_slot==0,
+                   "ordinary saves and unknown switching state keep slot bookkeeping without Party 1 speech");
+        }
+        for(const int map : {318,19,497,542}) {
+            fixture::map=map;
+            fixture::flags.scenario[557]=1;
+            for(const int slot : {1,0}) {
+                fixture::speech.clear();
+                d_party(nullptr,slot,nullptr);
+                expect(fixture::step&&!fixture::step()&&fixture::speech==
+                    std::vector<std::wstring>{L"Party "+std::to_wstring(slot+1)},
+                    "the native active switching rule speaks each selection in all four scenarios");
+            }
+        }
+        fixture::map=498;
+        fixture::party_events=0;
+        fixture::speech.clear();
+    }
+    fixture::flags.scenario[557]=1;
     next(true);expect(g_active&&fixture::jobs.size()==1,"explicit guide captures and queues one worker");
     const auto context=g_context;fixture::ready=false;d_party(nullptr,1,nullptr);
     expect(g_context>context&&fixture::party_events==1&&g_party_cleanup,"party setter invalidates old context without doing ready cleanup");

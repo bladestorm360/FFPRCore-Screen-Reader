@@ -431,6 +431,21 @@ int main(){
     spoken.clear();reenter();flush();spoilers=true;reenter();flush();spoilers=false;
     expect(spoken==std::vector<std::wstring>{L"Interact: High Priestess", L"Interact: High Priestess"},
            "the Figaro priestess interaction announces the same reviewed role in both spoiler modes");
+    fixture::map_id=21;
+    for (int actor : {277, 278}) {
+        raw=actor == 277 ? L"sc_e_0030:NPC帝国兵(左)" : L"sc_e_0031:NPC帝国兵(右)";
+        object.words=actor == 277 ? L"Event 0030: NPC Imperial Soldier" : L"Event 0031: NPC Imperial Soldier";
+        integer(property,"<EntityId>k__BackingField",actor);
+        integer(property,"<ScriptId>k__BackingField",actor == 277 ? 59 : 60);
+        spoken.clear();reenter();flush();spoilers=true;reenter();flush();spoilers=false;
+        expect(spoken==std::vector<std::wstring>{L"Interact: Imperial Soldier", L"Interact: Imperial Soldier"},
+               "each Figaro soldier's scripted interaction uses their NPC role in both spoiler modes");
+    }
+    raw=L"sc_e_0036:NPC11フィガロ兵";object.words=L"Event 0036: NPC11 Figaro Soldier";
+    integer(property,"<EntityId>k__BackingField",262);integer(property,"<ScriptId>k__BackingField",65);
+    spoken.clear();reenter();flush();spoilers=true;reenter();flush();spoilers=false;
+    expect(spoken==std::vector<std::wstring>{L"Interact: Figaro Soldier", L"Interact: Figaro Soldier"},
+           "the Figaro fire event announces the soldier who initiates it");
     fixture::game=game::Id::FF5;fixture::map_id=205;load(5);
     raw=L"ウィングラプター";object.kind="Object";
     integer(property,"<ObjectType>k__BackingField",static_cast<int>(field::baked::ObjType::AnimEntity));

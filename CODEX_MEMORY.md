@@ -1,5 +1,18 @@
 # Native FFPR durable memory
 
+**December 14 scene delivery diagnosis and Figaro follow-up.** The
+six-game registry comparison found 11 Ronka rows that expected ship
+art for King Tycoon and Exdeath. The corrected bindings use their
+character atlases. Figaro's Kefka audience, attack and Edgar's battle
+jump have localized cues. The two Imperial soldiers and the Figaro
+soldier share NPC role labels across navigation and Interact speech.
+FFVI announces the active party during the four native switching
+sequences. The Ymir and Angler Whelk emergence cue follows native
+animation commitment. A separate staged FFV File 2 precedes the
+Ronka chamber. Audible confirmation and the unresolved scene inventory
+remain open.
+[Scene evidence](docs/re/VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#december-14-scene-delivery-diagnosis).
+
 **December 14 shared name-entry speech.** Both native naming popup types
 announce the existing editable text on entry. Arrows speak the crossed
 character. Backspace and Delete speak what was removed. The native edit

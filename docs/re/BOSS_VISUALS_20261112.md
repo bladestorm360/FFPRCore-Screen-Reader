@@ -293,6 +293,14 @@ research outside Git under `tools/boss_visuals_20261112`.
 
 ## Runtime ownership
 
+December 14 FFVI shell fix. The no-select condition provides its current
+sprite directly. A successful Ymir or Angler Whelk emergence changes
+the standing animation on the first native clock, when Unity can
+still report the head as undrawn. Speech follows that committed
+animation. Withdrawal still requires a visible head before the
+transition. The native detour regression covers both head IDs,
+repeated state, and an initially undrawn reveal.
+
 IV and V bind type 45 to `BattleFunction24.Create`. FFV also uses
 `DeformationEnemyFunction.Create` for the Wing Raptor master changes.
 The corresponding native staging call supplies the requested art.

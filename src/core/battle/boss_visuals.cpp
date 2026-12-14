@@ -59,6 +59,8 @@ ref::Class kAnimState{"Last.Battle", "AnimStateController", kVisualGames};
 ref::Field fAnimator{kAnimState, "myBattleAnimatorBase"};
 ref::Class kHide{"Last.Battle", "NoSelectConditionFunction", game::kFF6};
 ref::Method mHide{kHide, "Start", 0}, mShow{kHide, "Remove", 0};
+ref::Class kConditionVisual{"Last.Battle", "BattleConditionFunction", game::kFF6};
+ref::Field fConditionBody{kConditionVisual, "<BattleSpriteEntity>k__BackingField"};
 ref::Class kEnemyEntity{"Last.Battle", "BattleEnemyEntity", game::kFF6};
 ref::Field fInitialAsset{kEnemyEntity, "monsterAssetId"};
 ref::Class kFF6AnimState{"Last.Battle", "AnimStateController", game::kFF6};
@@ -500,7 +502,8 @@ void hide_change(void* self, const void* mi, Callback original, bool withdrawing
     int before = -1;
     int asset = 0;
     if (observe()) hooks::guarded("BossVisual.ShellIdentity", [&] {
-        entity = entity_of(function_unit(self));
+        entity = ref::rd<void*>(self, fConditionBody);
+        if (!kEnemyEntity.is(entity)) return;
         asset = ref::rd<int32_t>(entity, fInitialAsset);
         if (!no_select_actor(asset, withdrawing) || (withdrawing && !visible_body(entity))) return;
         state = ref::rd<void*>(entity, fAnimState);
@@ -509,9 +512,11 @@ void hide_change(void* self, const void* mi, Callback original, bool withdrawing
     });
     original(self, mi);
     if (state && observe()) hooks::guarded("BossVisual.NoSelectShown", [&] {
-        if (ref::rd<void*>(entity, fAnimState) != state) return;
+        if (ref::rd<void*>(self, fConditionBody) != entity || ref::rd<void*>(entity, fAnimState) != state) return;
         const auto* key = no_select_pose(asset, before, ref::rd<int32_t>(state, fStanding), withdrawing);
-        if (key && (withdrawing || visible_body(entity))) speak(key);
+        // The shell head can still be hidden on the clock that commits the
+        // emergence animation. Its accepted standing change starts the reveal.
+        if (key && (withdrawing || shell(asset, false) || visible_body(entity))) speak(key);
     });
 }
 

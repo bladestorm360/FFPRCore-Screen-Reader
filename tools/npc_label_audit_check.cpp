@@ -54,17 +54,25 @@ int main(int argc, char** argv)
     }
     field::prepare_entity_translations();
     if (game == "ff6") {
-        constexpr auto raw = L"sc_e_0028:NPC1神官";
-        const auto* role = fixture::dictionary.get(L"@actor/27/23/sc_e_0028:NPC1神官");
-        for (const auto* locale : {L"en", L"ja", L"fr", L"it", L"de", L"es", L"ko", L"zht", L"zhc", L"ru", L"th", L"pt"}) {
-            fixture::language = locale;
-            const auto* expected = role ? role->get(locale) : nullptr;
-            const auto local = field::npc_display_label(field::translate_entity_name_for_actor(raw,27,23));
-            const auto remote = field::npc_display_label_snapshot(field::translate_entity_name_snapshot(raw,27,23));
-            if (!expected || expected->s.empty() || local.base != expected->s || remote.base != local.base ||
-                (fixture::language == L"en" && local.base != L"High Priestess")) {
-                std::puts("FAIL FFVI Figaro High Priestess in local and remote lookup");
-                return 1;
+        const std::array actors{
+            std::tuple{27, 23, L"sc_e_0028:NPC1神官", L"High Priestess"},
+            std::tuple{21, 277, L"sc_e_0030:NPC帝国兵(左)", L"Imperial Soldier"},
+            std::tuple{21, 278, L"sc_e_0031:NPC帝国兵(右)", L"Imperial Soldier"},
+            std::tuple{21, 262, L"sc_e_0036:NPC11フィガロ兵", L"Figaro Soldier"},
+        };
+        for (const auto& [map, actor, raw, english] : actors) {
+            const auto scope = L"@actor/" + std::to_wstring(map) + L"/" + std::to_wstring(actor) + L"/" + raw;
+            const auto* role = fixture::dictionary.get(scope);
+            for (const auto* locale : {L"en", L"ja", L"fr", L"it", L"de", L"es", L"ko", L"zht", L"zhc", L"ru", L"th", L"pt"}) {
+                fixture::language = locale;
+                const auto* expected = role ? role->get(locale) : nullptr;
+                const auto local = field::npc_display_label(field::translate_entity_name_for_actor(raw, map, actor));
+                const auto remote = field::npc_display_label_snapshot(field::translate_entity_name_snapshot(raw, map, actor));
+                if (!expected || expected->s.empty() || local.base != expected->s || remote.base != local.base ||
+                    (fixture::language == L"en" && local.base != english)) {
+                    std::printf("FAIL FFVI Figaro actor %d on map %d in local and remote lookup\n", actor, map);
+                    return 1;
+                }
             }
         }
     }

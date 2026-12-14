@@ -423,6 +423,17 @@ constexpr StagedCue staged_cues[] = {
     {game::Id::FF5, 243, L"sc_e_0039_1", L"E0039_00_234_a_04", L"Water Crystal shatters cue", 0, {}, {}, true},
     {game::Id::FF5, 384, L"sc_e_0121_4", L"E0121_03_384_a_01", L"Galuf fallen cue", 0, {}, {}, true},
     {game::Id::FF6, 3, L"sc_e_0001_5", L"E0001_04_003_a_01", L"Narshe armored entry cue"},
+    // Each page follows the completed actor tracks for that beat of the
+    // audience. The same scene has a separate, dialogue-free repeat branch.
+    {game::Id::FF6, 21, L"sc_e_0032", L"E0032_00_021_a_01", L"Figaro Kefka audience positions cue", 279, L"mo_ff6_p018", {}, true},
+    {game::Id::FF6, 21, L"sc_e_0032", L"E0032_00_021_a_03", L"Figaro Kefka audience approach cue", 279, L"mo_ff6_p018", {}, true},
+    {game::Id::FF6, 21, L"sc_e_0032", L"E0032_00_021_a_05", L"Figaro Kefka audience look cue", 279, L"mo_ff6_p018", {}, true},
+    {game::Id::FF6, 21, L"sc_e_0032", L"E0032_00_021_a_06", L"Figaro Kefka audience retreat cue", 279, L"mo_ff6_p018", {}, true},
+    {game::Id::FF6, 21, L"sc_e_0032", L"E0032_00_021_a_08", L"Figaro Kefka audience turn cue", 279, L"mo_ff6_p018", {}, true},
+    {game::Id::FF6, 27, L"sc_e_0035_1", L"E0035_01_027_a_01", L"Figaro fire Edgar wakes cue", 19, L"mo_ff6_p005", {}, true},
+    {game::Id::FF6, 21, L"sc_e_0035_2", L"E0035_02_021_a_03", L"Figaro fire Kefka approach cue", 272, L"mo_ff6_p018", {}, true},
+    {game::Id::FF6, 21, L"sc_e_0036", L"E0036_00_021_a_05", L"Figaro fire Edgar leaps cue", 272, L"mo_ff6_p018", {}, true},
+    {game::Id::FF6, 587, L"sc_e_0036_1", L"E0036_00_021_a_10", L"Figaro fire mechanisms cue", 0, {}, {}, true},
     {game::Id::FF6, 372, L"sc_e_0214_4", L"E0214_03_372_a_05", L"Phantom Train family boards cue", 0, {}, {}, true},
     {game::Id::FF6, 403, L"sc_e_0402", L"E0402_00_403_a_03", L"Factory esper magicite cue", 0, {}, {}, true},
     {game::Id::FF6, 403, L"sc_e_0402", L"E0402_00_403_a_23", L"Factory Celes flash cue", 0, {}, {}, true},
@@ -478,6 +489,8 @@ std::wstring ready_battle_cue()
     const auto message = field_message_key();
     struct Cue { std::wstring_view message, script, text; };
     static constexpr Cue cues[] = {
+        // The preceding SyncBattleEffect waits for Edgar's 2043 animation.
+        {L"E0036_01_021_b_01", L"sc_b_0036", L"Figaro battle Edgar jumps cue"},
         {L"E0460_01_606_b_04", L"sc_b_0460_1", L"Kefka wags finger cue"},
         {L"E0547_01_425_b_10", L"sc_b_0547", L"Relm joins Ultros scene cue"},
         {L"E0555_05_180_b_03", L"sc_b_0555_2", L"Kefka turns forward cue"},

@@ -60,8 +60,8 @@ up the aisle between the stone figures. The party starts to follow.
 
 The caption speaks on the king's longer walk at instruction 65. The
 existing motion cue requires the visible king sprite, actor 1 with
-field art `mo_ff5_v004_c01`, and a changed position. The two installed
-layouts and all 12 locales passed the asset and text check. The offline
+field art `mo_ff5_n012_c00`, and a changed position. The former binding
+used a ship atlas. Both layouts and all 12 locales pass the corrected check. The offline
 replay covers the first step, actual movement, drawing and one caption
 per event in both layouts. The caption stays in the Ctrl+M delivery
 queue. Evidence is in `build_check/ff5-ronka-tycoon-20261202`.
@@ -1052,3 +1052,60 @@ locales, including wrong instructions, missing draw and movement, covered
 fades, repeated clocks, title-demo suppression and skip cancellation. These
 are offline checks. In-game timing around dialogue and fades awaits gameplay
 confirmation.
+
+### Kefka's first visit, audience and attack on Figaro
+
+The first visit starts when a soldier reports Kefka's arrival in the throne
+room. The next script follows Kefka and his escort through the gate. A
+separate courtyard conversation stages Edgar walking toward Kefka and
+stepping away, and Kefka turning and laughing. The approach cues cover the
+messenger, Kefka's walk and gestures, the soldiers brushing his boots, and
+the guard making way. Exact anchors are map 34 in
+`sc_e_0029` and map 21 in `sc_e_0029_1` and `sc_e_0032`.
+
+The player's December 14 log records the native reports and dialogue on this
+route in the earlier build. That build had no cues for these scripts. It
+loaded at the Item Shop after the earlier audience and flashback. The new
+source comparison and offline replay exercise all 105 opening and Figaro
+animation cues in 12 languages. A field replay with native speech output remains the check for
+actual cue delivery and timing in play.
+
+The live Figaro log identifies the audience's first page at 3504.984 and
+Kefka's final threat at 3599.968. The five scene phases now use their
+first visible dialogue pages after the native actor tracks complete.
+They cover the soldiers' formation, Edgar stepping forward, looking
+aside and retreating, and Kefka turning back toward Edgar. The departure
+and the alternate laugh use their own motion commands.
+
+The sequence after Locke's rest scene uses map 30, then maps 27 and 21
+for Edgar waking, the courtyard flames, and Kefka's advance. The same
+sequence describes Edgar's leap, the chocobo escape, the mechanism room,
+and the castle sinking. The pursuit describes Kefka getting back to his
+feet. Edgar's battle jump follows the native completion of battle effect
+2043 and precedes Locke's first page in `sc_b_0036`. Each new phrase has
+all 12 locales.
+
+### December 14 scene delivery diagnosis
+
+The six-game offline comparison checks 430 registered animation rows
+against their map, instruction, puppet assignment, actor atlas where
+applicable, and localized speech. This found 11 impossible Ronka
+bindings. Eight King Tycoon rows expected a ship atlas instead of
+`mo_ff5_n012_c00`. Three Exdeath rows also expected a ship atlas instead
+of `mo_ff5_n001_c00`. The replays now supply the native character art
+independently of the cue table and reject the former artwork.
+
+The earlier 6,110 count was the fixed script inventory. Its 5,277
+unresolved entries have no verified speech timing. Passing the source
+comparison confirms what the hook is supposed to recognize. It leaves
+native delivery and the unresolved scene inventory open. The saved
+owner logs identify the contacted scenes, installed hook counts and
+already submitted speech. They cannot expose the first failed render
+check on each previously unspoken action.
+
+A staged FFV File 2 uses Ronka Ruins Level 5, map 305, PointIn 12, one
+walkable tile south of the chamber trigger. The file round-trips through
+the save envelope and preserves the original files. The boss-clear
+gate is set and Galuf is active in the four-person party. The save
+has not been installed or loaded by the game. The local workspace
+evidence is in `../tools/ffpr-scene-checkpoints-20261214`.

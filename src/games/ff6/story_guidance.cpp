@@ -56,6 +56,9 @@ std::vector<int> g_finish_through;
 bool g_check_exit=false;
 int g_finish_on_scenario=-1;
 int g_slot=-1,g_pending_slot=-1,g_count=1;
+// FFVI CanPartySwitching reads ScenarioFlag3 slot45. The stored party count
+// can remain above one when loading an ordinary map that disables switching.
+constexpr size_t kPartySwitching = 2 * 256 + 45;
 std::optional<field::baked_nav::MapGoal> g_last_goal;
 std::wstring g_repeat_instruction;
 unsigned g_repeat_types=0;
@@ -212,7 +215,8 @@ void schedule_refresh() {
             if(g_slot>=0&&g_slot<3)g_party_goals[static_cast<size_t>(g_slot)]=std::move(g_last_goal);
             g_slot=g_pending_slot;
             g_last_goal=std::move(g_party_goals[static_cast<size_t>(g_slot)]);
-            ffpr::say(TF(L"Party {0}",{text::num(g_slot+1)}),false);
+            if(flags.scenario[kPartySwitching]==1)
+                ffpr::say(TF(L"Party {0}",{text::num(g_slot+1)}),false);
         }
         g_pending_slot=-1;
         if(g_roof_resume) {

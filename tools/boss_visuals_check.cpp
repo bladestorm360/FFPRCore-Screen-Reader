@@ -22,8 +22,9 @@ std::wstring last;
 struct Monster { int id, asset; };
 struct Mesh { void* sprite; void* renderer; float x = 0; };
 struct Animator;
-struct State { Animator* animator; };
-struct Entity { Mesh* body; State* state; unity::Vec3 requested{}, applied{}; };
+struct State { Animator* animator; int standing = 0; };
+struct Entity { Mesh* body; State* state; unity::Vec3 requested{}, applied{}; int asset = 0; };
+struct NoSelect { Entity* body; int next; };
 struct Animator { Entity* entity; void* staged; };
 struct Unit { Entity* entity; Monster* master; int slot = 0; int hp = 0; bool withdrawn = false; };
 struct Targets { int length; void* unit; void* other = nullptr; };
@@ -61,6 +62,16 @@ int allowed_frames = 0;
 const void* method_info = &fn;
 const unity::Vec2 face{1, 2}, mouth{3, 4};
 bool apply_pull = true;
+
+void shell_animation(void* self, const void* mi)
+{
+    forwarded &= mi == method_info;
+    auto& condition = *static_cast<NoSelect*>(self);
+    condition.body->state->standing = condition.next;
+    // Unity can still report an undrawn mesh during the first native clock
+    // of the appearance animation.
+    renderer_visible = false;
+}
 
 unity::Vec3 event_offset(void* self, int type, const void*) {
     forwarded &= type == 1;
@@ -152,7 +163,10 @@ namespace ref {
 Class::Class(const char* n, const char* c, uint8_t g, const char* a) : ns(n), name(c), games(g), assembly(a) {}
 Field::Field(Class& c, const char* n, const char* a) : cls(c), name(n), alt(a) {}
 Method::Method(Class& c, const char* n, int a) : cls(c), name(n), argc(a) {}
-bool Class::is(void* object) { return object == &fixture::unit || object == &fixture::lord_unit; }
+bool Class::is(void* object) {
+    if (this == &ffpr::battle::boss_visuals::kEnemyEntity) return object == &fixture::entity;
+    return object == &fixture::unit || object == &fixture::lord_unit;
+}
 il2cpp::Class* Class::get() { return reinterpret_cast<il2cpp::Class*>(this); }
 int32_t Field::get() { return off_; }
 il2cpp::Method* Method::get() { return nullptr; }
@@ -918,6 +932,31 @@ int main()
     check_ff5_returning_enemies(v);
     check_neo_reveal();
     check_atomos_pull(v);
+    using namespace fixture;
+    title = Id::FF6;
+    fConditionBody.off_ = offsetof(NoSelect, body);
+    fInitialAsset.off_ = offsetof(Entity, asset);
+    fStanding.off_ = offsetof(State, standing);
+    o_hide = o_show = shell_animation;
+    open();
+    for (const int asset : {271, 272}) {
+        const wchar_t* in = shell(asset, true);
+        const wchar_t* out = shell(asset, false);
+        entity.asset = asset;
+        entity.state = &state;
+        state.standing = 0;
+        renderer_visible = true;
+        const int before = spoken;
+        NoSelect condition{&entity, 12};
+        d_hide(&condition, method_info);
+        expect(spoken == before + 1 && last == in, "a drawn shell head withdrawing speaks at the native pose change");
+        condition.next = 11;
+        d_show(&condition, method_info);
+        expect(spoken == before + 2 && last == out, "emergence speaks on commit even before the head is drawn");
+        d_show(&condition, method_info);
+        expect(spoken == before + 2 && forwarded, "the same standing pose does not repeat and native forwards correctly");
+    }
+    close();
     std::printf("Boss visual form, native text and locale checks: %d failures\n",failures);
     return failures?1:0;
 }
