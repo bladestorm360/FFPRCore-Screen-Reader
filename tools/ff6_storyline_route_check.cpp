@@ -25,30 +25,6 @@ struct Arrival {
     std::optional<Cell> parked_falcon = {};
 };
 
-void print_navigation_state(const Arrival& origin, const map_state::Flags& flags)
-{
-    std::printf("nav-state {\"map\":%d,\"area_id\":%d,\"vehicle\":%d,\"start\":[%d,%d,%d]",
-                origin.map,flags.current_area_id,origin.vehicle,origin.cell.layer,origin.cell.x,origin.cell.y);
-    const auto bank = [](const char* name, const auto& values) {
-        std::printf(",\"%s\":[",name);
-        bool comma = false;
-        for (const auto& value : values) {
-            if (comma) std::putchar(',');
-            if (value) std::printf("%d",*value);
-            else std::printf("null");
-            comma = true;
-        }
-        std::putchar(']');
-    };
-    bank("scenario",flags.scenario);
-    bank("global",flags.global);
-    bank("treasure",flags.treasure);
-    bank("area",flags.area);
-    bank("local",flags.local);
-    bank("party",std::array<std::optional<int>,4>{flags.party_gau,flags.party_terra,flags.party_relm,flags.active_party_members});
-    std::puts("}");
-}
-
 map_state::Flags scene_state(const Ff6Receipts& receipts, const Arrival& origin)
 {
     map_state::Flags flags;
@@ -138,7 +114,7 @@ std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const
                     origin.cell.x, origin.cell.y, path.next_map_id, path.step_count,
                     text::to_utf8(path.reason).c_str(), text::to_utf8(path.error).c_str());
         if (!path.success || path.required_trap || path.walk_phases.empty()) return {};
-        if (print_navigation_states) print_navigation_state(origin,state);
+        if (print_navigation_states) ff6_navigation_check::write_arrival(origin.cell,origin.vehicle,state);
         if (origin.factory_conveyor_active) {
             for (const auto& phase : path.walk_phases) {
                 for (size_t index = 1; index < phase.cells.size(); ++index) {

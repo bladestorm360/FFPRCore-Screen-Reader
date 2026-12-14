@@ -2,6 +2,7 @@
 
 #include "field/map_state.h"
 #include <array>
+#include <cstdio>
 #include <fstream>
 #include <set>
 #include <string>
@@ -17,6 +18,31 @@ struct Arrival {
     field::baked_route::Cell start;
     int vehicle;
 };
+
+inline void write_arrival(field::baked_route::Cell pose, int vehicle,
+                          const field::map_state::Flags& flags)
+{
+    std::printf("nav-state {\"map\":%d,\"area_id\":%d,\"vehicle\":%d,\"start\":[%d,%d,%d]",
+                flags.current_map_id,flags.current_area_id,vehicle,pose.layer,pose.x,pose.y);
+    const auto bank = [](const char* name, const auto& values) {
+        std::printf(",\"%s\":[",name);
+        bool comma = false;
+        for (const auto& value : values) {
+            if (comma) std::putchar(',');
+            if (value) std::printf("%d",*value);
+            else std::printf("null");
+            comma = true;
+        }
+        std::putchar(']');
+    };
+    bank("scenario",flags.scenario);
+    bank("global",flags.global);
+    bank("treasure",flags.treasure);
+    bank("area",flags.area);
+    bank("local",flags.local);
+    bank("party",std::array<std::optional<int>,4>{flags.party_gau,flags.party_terra,flags.party_relm,flags.active_party_members});
+    std::puts("}");
+}
 
 inline bool read_arrivals(const char* path, std::vector<Arrival>& arrivals)
 {

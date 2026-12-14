@@ -16,7 +16,8 @@ TargetKind audit_target_kind(baked::ObjType type, int mode)
 }
 
 bool reaches_audit_contact(const baked_nav::Planned& result, const baked::Object& actor,
-                           const baked_nav::MapGoal& goal, TargetKind kind)
+                           const baked_nav::MapGoal& goal, TargetKind kind,
+                           const baked::Submap& floor, map_state::Resolver& state)
 {
     const auto& path = result.path;
     if (!path.success || path.required_trap || path.event_on_route || path.npc_approach ||
@@ -27,10 +28,27 @@ bool reaches_audit_contact(const baked_nav::Planned& result, const baked::Object
     if (final.cells.empty() || final.wait_for_npc) return false;
     const auto at = final.cells.back();
     if (path.next_map_id) {
-        const bool transfer = actor.type == baked::ObjType::GotoMap || actor.type == baked::ObjType::Warp;
+        using Type = baked::ObjType;
         const auto& pending = result.pending.incoming_transition;
-        return transfer && pending && pending->entity_id == goal.entity_id && pending->entry == at &&
-            actor.a > 0 && pending->destination == actor.a && path.next_map_id == actor.a;
+        if (!pending || pending->random_transfer || pending->entity_id != goal.entity_id ||
+            pending->entry != at || pending->destination != path.next_map_id) return false;
+        const auto* destination = baked::submap_by_map_id(path.next_map_id);
+        if (!destination) return false;
+        for (const auto& edge : baked::grids(floor).objects) {
+            if ((edge.type != Type::GotoMap && edge.type != Type::Warp) ||
+                edge.entity_id() != goal.entity_id || baked::object_identifier(edge) != goal.raw_name ||
+                edge.layer != actor.layer || edge.tx != actor.tx || edge.ty != actor.ty ||
+                !state.active(floor,edge) || state.consumed(floor,edge)) continue;
+            // A native trigger and its baked travel edge can describe the
+            // same step. Verify the exact edge and arrival before counting it.
+            if ((actor.type == Type::GotoMap || actor.type == Type::Warp) &&
+                (edge.type != actor.type || edge.a != actor.a || edge.b != actor.b || edge.d != actor.d)) continue;
+            const int map = edge.a == -1 ? goal.map_id : edge.a;
+            if (map != path.next_map_id) continue;
+            if (const auto* arrival = baked_nav::point_in(*destination,edge.b,state))
+                if (pending->arrival == baked_route::Cell{arrival->layer,arrival->tx,arrival->ty}) return true;
+        }
+        return false;
     }
     if (kind == TargetKind::Interact) {
         const auto& interaction = final.arrival_interaction;
@@ -95,7 +113,7 @@ int audit_approaches(const char* geometry, const char* state_report)
                 ++expired;
                 continue;
             }
-            if (!reaches_audit_contact(result,target,goal,kind)) continue;
+            if (!reaches_audit_contact(result,target,goal,kind,*floor,resolver)) continue;
             ++reached;
             std::printf("production-route,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n",
                 map,type,actor,layer,x,y,arrival->start.x,arrival->start.y,arrival->vehicle,result.path.step_count,a,b,d);

@@ -143,12 +143,24 @@ route rejected the initialized position before reaching the door. The
 current build passed all 381 campaign assertions across 508 production
 legs and passed the six-game dialogue pagination replay.
 
-At this checkpoint, 52 rows in the original gap inventory still need
-evidence. Twenty-six have a legal geometry approach with an unverified
-active state. The other twenty-six include the remaining moving
-Phantom Train actors, Imperial Camp chest contacts and other staged
-positions. See `build_check/ff6-pathfinder-20261214/gap-dispositions.csv`
-for the exact cases and earlier evidence.
+At this checkpoint, 26 rows in the original gap inventory still need
+evidence. Fifteen have legal geometry approaches with unverified active
+states. Eleven still need a confirmed approach or a source-backed reason
+to exclude them. See
+`build_check/ff6-pathfinder-20261214/gap-dispositions.csv` for the exact
+cases and earlier evidence.
+
+The multiparty replay exports each active party's ready position and
+native state. A production planner pass from those positions confirms
+11 of the 16 remaining Phoenix Cave and Kefka's Tower contacts in that
+sample, including exact same-map transfer arrivals. The fixture checks
+the transfer's actor, active layer, step and native PointIn. The separate
+Phantom Train replay finds three reachable contact copies in the pursuit
+group. Thirteen other copies are stationary and blocked in all four
+verified chase phases. Two Figaro scene copies are hidden by the native
+initializer in the corresponding playable phases. These are scoped
+dispositions for those actuation states, with native placements recorded
+in `ready-actor-flood.csv`.
 
 The records in `build_check/ff6-pathfinder-20261214` keep the geometry and
 state outcomes separately. Rebuild `ff6_navigation_audit_check` and

@@ -5,9 +5,12 @@
 #include "route_worker_check.cpp"
 #include "guide_walk_fixture.h"
 #undef main
+#include "ff6_navigation_arrivals.h"
 #include "../src/games/ff6/story_model.h"
 namespace field {std::wstring safe_event_label(const std::wstring& s,const std::wstring&,int,int,int){return s;}}
-int main() {
+int main(int argc,char** argv) {
+    const bool record_arrivals=argc==2&&std::string_view(argv[1])=="--navigation-states";
+    if(argc!=1&&!record_arrivals)return 2;
     std::setvbuf(stdout,nullptr,_IONBF,0);
     using namespace field;using namespace baked_nav;
     const auto read=[](const char* p){std::ifstream f(p,std::ios::binary);return std::string(std::istreambuf_iterator<char>(f),{});};
@@ -118,6 +121,7 @@ int main() {
         if(const auto* record=fixture::records.get(baked::name_of(*room)))
             if(const auto* area=record->get(L"area_id"))flags.current_area_id=static_cast<int>(area->n);
         flags.global[4]=slot;
+        if(record_arrivals)ff6_navigation_check::write_arrival(at,1,flags);
         ffpr::ff6::story::Snapshot state;state.map=map;state.player=at;state.locale=L"en";state.flags=flags;
         for(size_t i=0;i<parties.size();++i)if(parties[i].map>0) {
             state.parties[i].map=parties[i].map;
