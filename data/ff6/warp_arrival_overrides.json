@@ -4436,5 +4436,35 @@
       1
     ],
     "evidence": "Exact factory player movement/relative layer and physical approach side; native local writes are visual flap receipts and remain native-owned. docs/re/MAGITEK_PASSAGES_20261104.md"
+  },
+  {
+    "submap": "Map_30410",
+    "entity_id": 111,
+    "object_id": 196,
+    "same_map": true,
+    "ordinary_travel": true,
+    "approach_mask": 4,
+    "destination_map": 350,
+    "original_point": 0,
+    "continuation": "sc_e_1075",
+    "continuation_sha256": "fb506f569c65f939e3e249dae36862b5e5182efde3981eda8b8ef35c061bab10",
+    "arrival_cell": [16, 12, 1],
+    "arrival_baked_cell": [16, 12, 1],
+    "evidence": "The outer tent trigger accepts northbound entry and the party lands inside on Ground. docs/re/SABIN_SCENARIO_REVIEW_20261103.md"
+  },
+  {
+    "submap": "Map_30410",
+    "entity_id": 112,
+    "object_id": 197,
+    "same_map": true,
+    "ordinary_travel": true,
+    "approach_mask": 1,
+    "destination_map": 350,
+    "original_point": 0,
+    "continuation": "sc_e_1075",
+    "continuation_sha256": "fb506f569c65f939e3e249dae36862b5e5182efde3981eda8b8ef35c061bab10",
+    "arrival_cell": [17, 16, 1],
+    "arrival_baked_cell": [17, 16, 1],
+    "evidence": "The inner tent trigger accepts southbound departure and the party lands east of the opening on Ground. docs/re/SABIN_SCENARIO_REVIEW_20261103.md"
   }
 ]

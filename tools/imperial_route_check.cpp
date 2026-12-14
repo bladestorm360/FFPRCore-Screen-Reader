@@ -18,6 +18,61 @@ bool port_walk(map_state::Flags f,bool gates=true){
  std::printf("Albrook257=%d/284=%d gates%d walk%d\n",f.scenario[257].value_or(-1),f.scenario[284].value_or(-1),gates,p.found);return p.found;
 }
 Planned factory(map_state::Flags f,Cell at){f.current_map_id=143;context(f);RouteSnapshot s(map_state::Resolver(f,fixture::records));s.map_id=143;s.submap=baked::submap_by_map_id(143);s.position=world_of_cell(*s.submap,at);s.layer=at.layer;s.locale=L"en";s.vehicle={true,1,baked::transport(1)->type,{}};s.goal.map_id=396;s.goal.cell=entrance(396,1);s.kind=TargetKind::Spot;obstacles(s);Planned p;std::thread worker([&]{p=plan_snapshot(s);});worker.join();std::printf("Factory local1=%d/523=%d success%d next%d reason%s\n",f.local[1].value_or(-1),f.scenario[523].value_or(-1),p.path.success,p.path.next_map_id,text::to_utf8(p.path.reason).c_str());return p;}
+
+void sabin_tent()
+{
+ auto flags=floating_fixture::flags();flags.scenario.fill(0);flags.global.fill(0);
+ flags.scenario[81]=flags.scenario[84]=flags.scenario[85]=flags.scenario[86]=flags.scenario[87]=1;
+ flags.current_map_id=350;context(flags);
+ const auto* room=baked::submap_by_map_id(350);
+ const baked::Object* chest=nullptr;
+ int passages=0;
+ for(const auto& object:baked::grids(*room).objects){
+  if(object.type==baked::ObjType::TreasureBox&&object.entity_id()==12)chest=&object;
+  if(object.type!=baked::ObjType::Warp||(object.entity_id()!=111&&object.entity_id()!=112))continue;
+  const bool entering=object.entity_id()==111;
+  check(object.a==-1&&(object.d&255)==1&&((object.d>>8)&15)==(entering?4:1),
+        "the tent passage preserves its native entry side and step-on action");
+  const auto landing=entrance(350,object.b);
+  check(landing==(entering?Cell{1,16,12}:Cell{1,17,16}),"both directions use the completed native player pose");
+  ++passages;
+ }
+ check(chest&&passages==2,"the two physical tent triggers have one route arc each");
+ if(!chest)return;
+ MapGoal treasure;treasure.map_id=350;treasure.entity_id=12;treasure.object_type=int(chest->type);
+ treasure.cell={chest->layer,chest->tx,chest->ty};treasure.raw_name=baked::object_identifier(*chest);
+ const auto plan=[&](Cell at,MapGoal target,TargetKind kind){
+  RouteSnapshot snapshot(map_state::Resolver(flags,fixture::records));
+  snapshot.map_id=350;snapshot.submap=room;snapshot.layer=at.layer;
+  snapshot.position=world_of_cell(*room,at);snapshot.locale=L"en";
+  snapshot.vehicle={true,1,baked::transport(1)->type,{}};snapshot.vehicle_shortcuts=false;
+  snapshot.goal=std::move(target);snapshot.kind=kind;obstacles(snapshot);
+  Planned result;std::thread worker([&]{result=plan_snapshot(snapshot);});worker.join();
+  return result;
+ };
+ const auto crosses=[&](const Planned& route,int actor,Cell at,Cell landing){
+  const auto& receipt=route.pending.incoming_transition;
+  const auto& path=route.path;
+  std::printf("Imperial Camp tent %d success%d next%d receipt%d %s\n",actor,path.success,
+              path.next_map_id,receipt?receipt->entity_id:-1,text::to_utf8(path.full_description).c_str());
+  return path.success&&!path.required_trap&&path.next_map_id==350&&receipt&&
+         receipt->entity_id==actor&&receipt->entry==at&&receipt->arrival==landing&&
+         !path.walk_phases.empty()&&!path.walk_phases.back().manual_after;
+ };
+ check(crosses(plan({1,16,16},treasure,TargetKind::Interact),111,{1,16,15},{1,16,12}),
+       "ordinary chest directions stop at the northbound native tent entry");
+ const auto inside=plan({1,16,12},treasure,TargetKind::Interact);
+ const auto& in_path=inside.path;
+ check(in_path.success&&!in_path.next_map_id&&!in_path.required_trap&&!in_path.walk_phases.empty()&&
+       in_path.walk_phases.back().arrival_interaction&&
+       in_path.walk_phases.back().arrival_interaction->entity_id==12&&
+       in_path.walk_phases.back().arrival_interaction->cell==treasure.cell,
+       "after native entry the chest has its exact physical interaction approach");
+ MapGoal outside;outside.map_id=350;outside.cell={1,17,16};
+ check(crosses(plan({1,16,12},outside,TargetKind::Spot),112,{1,16,13},{1,17,16}),
+       "ordinary directions back to the camp use the southbound tent exit");
+}
+
 Planned fly(map_state::Flags f,Cell saved,bool have_save=true,bool cancel=false){
  f.current_map_id=119;context(f);RouteSnapshot s(map_state::Resolver(f,fixture::records));s.map_id=119;s.submap=baked::submap_by_map_id(119);const auto at=entrance(119,1);s.position=world_of_cell(*s.submap,at);s.layer=at.layer;s.locale=L"en";s.vehicle={true,1,baked::transport(1)->type,{}};s.vehicle_shortcuts=true;
  s.goal.map_id=1;s.goal.cell={1,138,203};s.kind=TargetKind::Transition;s.name=L"Albrook";if(have_save)s.saved_vehicles.push_back({4,1,{float(saved.x),float(saved.y),0}});if(cancel)s.cancelled=[] {return true;};obstacles(s);
@@ -35,6 +90,7 @@ int main(){
  const auto read=[](const char* p){std::ifstream f(p,std::ios::binary);return std::string(std::istreambuf_iterator<char>(f),{});};
  const auto bytes=read("data/ff6/maps.bin");if(!baked::load(bytes.data(),bytes.size())||!json::parse(read("data/ff6/mapstate.json"),fixture::records)||!json::parse(read("data/ff6/puzzles.json"),fixture::guide_recipes))return 2;
  fixture::game_id=game::Id::FF6;g_loaded=g_prepared=true;
+ sabin_tent();
  auto f=floating_fixture::flags();f.scenario.fill(0);f.party_terra=false;f.active_party_members=2;f.current_map_id=143;context(f);Cell at=entrance(143,1);
  auto p=guided(f,at);check(p.path.success&&p.goal.entity_id==61&&!p.path.required_trap,"Vector begins with the real old man");check(model(f,at).targets[0].instruction==L"Choose the first option.","native Yes is the first option");
  check(model(f,at).targets[0].goal.entity_id==61,"refusal cannot invent the native distraction");

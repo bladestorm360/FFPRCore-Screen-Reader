@@ -48,6 +48,35 @@ warp is granted before the mandatory first-visit battle/scene, and the first
 event is not relabeled as an immediate world transfer. Decline/reset behavior
 and native trigger visibility are preserved.
 
+## December 14 tent passage
+
+Two ground triggers use native script `sc_e_1075`. The outer trigger accepts
+northbound entry and leaves the party on Ground at (16, 12). The inner
+trigger accepts southbound departure and leaves the party on Ground at
+(17, 16). The preserved player movement completes each crossing inside the
+same map. The native event still owns the motion and visual mask.
+
+The reviewed arrival overrides link the two exact approach directions.
+The regenerated bake adds two route arcs and two arrival points in map350.
+The comparison preserves all 638 room geometries, native actors, map
+definitions, previously compiled routes and vehicles. The full Pathfinder
+replay checks both step-on directions, their arrival receipts and the
+inside chest interaction. The focused Imperial check passes 127 assertions
+with zero failures. The broader geometry report also finds valid tile
+approaches to two exterior chests from the native exit landing. Their
+active-state interaction proofs remain open.
+
+The local build verified 79 embedded resources, all 47 exports and five
+focused checks, including the complete FFVI Storyline replay and all six
+dialogue pagination layouts. Defender reported no detections and stable
+hashes for the 22 exact files. The unsigned build was installed in FFVI
+and FFV with SHA-256
+`789cdb41886f02c3fa82debb10434044078f2e2a4d80728bb04aa8162fb778a9`.
+Both installations matched the scanned files and preserved all 27
+recorded settings, save and recovery states per game. The optional
+Defender exclusion query was unavailable. Gameplay confirmation is open.
+Receipts are in `build_check/ffpr-camp-tent-20261214`.
+
 ## Evidence, ownership and limits
 
 [The factual manifest](sabin_scenario_native_20261103.json) pins exact script,
