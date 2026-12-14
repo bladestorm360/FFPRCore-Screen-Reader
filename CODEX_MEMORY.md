@@ -9,8 +9,9 @@ soldier share NPC role labels across navigation and Interact speech.
 FFVI announces the active party during the four native switching
 sequences. The Ymir and Angler Whelk emergence cue follows native
 animation commitment. A separate staged FFV File 2 precedes the
-Ronka chamber. Audible confirmation and the unresolved scene inventory
-remain open.
+Ronka chamber. The focused offline checks passed and the shared
+candidate is installed and hash-verified in FFV and FFVI. Audible
+confirmation and the unresolved scene inventory remain open.
 [Scene evidence](docs/re/VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#december-14-scene-delivery-diagnosis).
 
 **December 14 shared name-entry speech.** Both native naming popup types

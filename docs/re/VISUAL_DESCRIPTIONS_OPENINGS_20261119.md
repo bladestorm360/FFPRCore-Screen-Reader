@@ -1109,3 +1109,12 @@ the save envelope and preserves the original files. The boss-clear
 gate is set and Galuf is active in the four-person party. The save
 has not been installed or loaded by the game. The local workspace
 evidence is in `../tools/ffpr-scene-checkpoints-20261214`.
+
+The local FFV and FFVI installs match the checked candidate
+`d72e579a44814ccc279d47e91569636cdb44c3756bc4b9c928a60b91b2c0beae`.
+Nine offline checks passed, including the 105-cue FFVI replay, the
+dialogue and boss detours, the party gate, and the NPC labels in 12
+locales. The offline host resolved and forwarded all 47 exports.
+Defender reported zero matching detections for the 22 exact payload
+files. Each install preserved 27 protected file states. The detailed
+local receipt is `build_check/ff6-party-switch-20261214/verification.json`.
