@@ -1,5 +1,24 @@
 # Battle damage resources, Swap and condition feedback
 
+## December 14 battle target menu re-entry
+
+The FFVI Guard Leader log shows an Attack target entry without speech,
+followed by speech when the target changes. In FFVI the native target
+controller can retain the same unit, cursor index and window through a
+cancel and return. A repeated per-frame focus refresh and a new target
+menu entry therefore need different handling.
+
+The existing single-target initialization hooks now reset the focus at
+each native entry, before the game can publish the initial cursor.
+The unchanged-focus guard still absorbs FFVI's continuous refreshes
+within that entry. The ready callback uses the same target list and
+bounded retry, and the original command still runs once.
+
+The battle focus fixture passed for all six games. It exercises repeated
+FFVI entry with the same enemy or ally, both native focus producers,
+and 120 unchanged refreshes per entry. Existing Items, Magic, Tools,
+equipment and target movement checks passed. Gameplay retest is pending.
+
 ## Queued December 8 FFV Catch outcomes
 
 The player reports that a successful Beastmaster Catch gives no audible

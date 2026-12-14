@@ -297,6 +297,10 @@ namespace events {void on(Kind k,Handler f){fixture::events[k].push_back(std::mo
 namespace cursor {void add_suppressor(const char*){}}
 namespace log_ {void write(const char*,...){}}
 namespace ffpr::system {void clear_other_menu_states(const std::string&){}bool is_field_state(){return false;}bool is_main_menu_state(){return true;}std::wstring ability_command_name(int){return L"Use";}void announce_command(const std::wstring&s,int,int){ffpr::say(s);}}
+namespace ffpr::system {
+bool is_field_navigation_ready() { return false; }
+bool input_transition_blocked() { return false; }
+}
 namespace ffpr::menus {std::wstring spell_description(void*){return L"Removes poison.";}std::wstring spell_name(void*p){return p?static_cast<fixture::Node*>(p)->name:L"";}void set_last_announced_ability(void*){}}
 
 namespace ffpr::dialogue {std::wstring read_focused_button(void*,ref::Field&,ref::Field&){return {};}void read_popup_when_ready(void*,const char*,std::function<std::wstring()>,std::function<bool()>){ }
@@ -374,6 +378,25 @@ int main(){using namespace fixture;namespace b=ffpr::battle;int failures=0;auto 
  b::d_ShowWindow(&target,true,nullptr);b::d_EnemysInit(&target,nullptr);for(int i=0;i<120;++i)b::d_SelectEnemy(&target,&enemies,0,nullptr);
  expect(spoken.size()==1&&spoken[0]==L"Rukh A (1 of 2)","FF6 continuous native target refresh speaks initial focus only once");
  b::d_SelectEnemy(&target,&enemies,1,nullptr);b::d_SelectEnemy(&target,&enemies,0,nullptr);expect(spoken.size()==3,"distinct identical-name targets and returning to prior target remain audible");
+ {
+  // FFVI can cancel back to Attack and reopen its retained controller
+  // without a ShowWindow edge. Exercise both native Init speech routes.
+  spoken.clear();
+  b::d_EnemysInit(&target,nullptr);
+  for(int i=0;i<120;++i)b::d_SelectEnemy(&target,&enemies,0,nullptr);
+  b::o_EnemysInit=+[](void* p,const void*){ffpr::battle::d_SelectEnemy(p,static_cast<Node*>(p)->enemies,0,nullptr);};
+  b::d_EnemysInit(&target,nullptr);
+  for(int i=0;i<120;++i)b::d_SelectEnemy(&target,&enemies,0,nullptr);
+  b::o_EnemysInit=&phase;
+  expect(spoken==std::vector<std::wstring>{L"Rukh A (1 of 2)",L"Rukh A (1 of 2)"},
+         "reopening FFVI Attack reads the same focused target once per native entry");
+  spoken.clear();
+  b::d_PlayerInit(&target,nullptr);
+  b::d_PlayerInit(&target,nullptr);
+  expect(spoken.size()==2&&spoken[0].starts_with(L"Rydia")&&spoken[1]==spoken[0],
+         "reopening a retained ally target menu reads its ready selection again");
+  b::d_SelectEnemy(&target,&enemies,0,nullptr);
+ }
  {
   Node info,entity,body,renderer,open_wings,folded_wings;
   info.data=&entity;entity.data=&body;body.view=&renderer;body.data=&open_wings;

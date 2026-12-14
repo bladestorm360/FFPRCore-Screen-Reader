@@ -112,7 +112,7 @@ int g_reannounce_gen = 0;
 // Bumped in the SetCommandData prefix: new data retires an older cancel callback.
 int g_set_command_data_seq = 0;
 
-// Initial-target read generation: bumped by every EnemysInit/PlayerInit and by ShowWindow(false).
+// Initial-target read generation: bumped by each target state entry and by ShowWindow(false).
 int g_target_read_gen = 0;
 // Bumped each time the enemy SelectContent hook observes a ready focus. In FF2-FF5, EnemysInit calls the enemy
 // SelectContent itself (KeyInput EnemysInit +0x139 / +0x148 in each GameAssembly.dll; FF1's does
@@ -324,6 +324,15 @@ void begin_initial_target_read(void* instance, bool is_enemy)
             return !try_read_initial_target(instance, is_enemy);
         },
         "BattleTarget.InitialRead", kTargetReadMaxFrames);
+}
+
+void begin_target_entry()
+{
+    // ATB can leave and re-enter a target state while its window and cursor
+    // objects stay alive. Start a new focus episode at native state entry,
+    // before Init can call SelectContent with the same unit and index.
+    ++g_target_read_gen;
+    reset_target_focus();
 }
 
 // --- SetCommandData (prefix + postfix) ----------------------------------------------------------
@@ -554,6 +563,7 @@ void d_SideEnemyAll(void* self, const void* mi) {
 
 void d_EnemysInit(void* self, const void* mi)
 {
+    begin_target_entry();
     const int spoken_before = g_enemy_spoken_seq;
     o_EnemysInit(self, mi);
     hooks::guarded("BattleTargetSelectController.EnemysInit", [&] {
@@ -567,6 +577,7 @@ void d_EnemysInit(void* self, const void* mi)
 
 void d_PlayerInit(void* self, const void* mi)
 {
+    begin_target_entry();
     const int before = g_player_spoken_seq;
     o_PlayerInit(self, mi);
     hooks::guarded("BattleTargetSelectController.PlayerInit", [&] {
@@ -581,12 +592,14 @@ Init_t o_EnemySideAttackPlayerInit;
 
 void d_SideAttackPlayerInit(void* self, const void* mi)
 {
+    begin_target_entry();
     o_SideAttackPlayerInit(self, mi);
     hooks::guarded("BattleTargetSelectController.SideAttackPlayerInit", [&] { begin_initial_target_read(self, false); });
 }
 
 void d_EnemySideAttackPlayerInit(void* self, const void* mi)
 {
+    begin_target_entry();
     o_EnemySideAttackPlayerInit(self, mi);
     hooks::guarded("BattleTargetSelectController.EnemySideAttackPlayerInit",
                    [&] { begin_initial_target_read(self, false); });
