@@ -25,7 +25,7 @@ ref::Class kMotionPuppet{"Last.Interpreter.Instructions", "Puppet", game::kFF5 |
 ref::Method mSetPos{kMotionPuppet, "SetPos", 1}, mMove{kMotionPuppet, "Move", 1}, mCueAnim{kMotionPuppet, "CueAnim", 1};
 ref::Method mLerp{kMotionPuppet, "Lerp", 1};
 ref::Method mMoveTo{kMotionPuppet, "MoveTo", 1}, mRoute{kMotionPuppet, "Route", 1};
-ref::Class kSceneSpritePuppet{"Last.Interpreter.Instructions", "Puppet", game::kFF5};
+ref::Class kSceneSpritePuppet{"Last.Interpreter.Instructions", "Puppet", game::kFF5 | game::kFF6};
 ref::Method mLookAt{kSceneSpritePuppet, "LookAt", 1}, mHide{kSceneSpritePuppet, "Hide", 1};
 ref::Class kFlightPuppet{"Last.Interpreter.Instructions", "Puppet", game::kFF2 | game::kFF4 | game::kFF5};
 ref::Method mMoveBirdView{kFlightPuppet, "MoveBirdView", 1};
@@ -37,6 +37,8 @@ ref::Class kSceneMisc{"Last.Interpreter.Instructions", "External.Misc", game::kF
 ref::Method mShake{kSceneMisc, "Shake", 1};
 ref::Class kScreenEffect{"Last.Interpreter.Instructions", "External.Misc", game::kFF5};
 ref::Method mScreenEffect{kScreenEffect, "ScreenEffect", 1};
+ref::Class kFlightScene{"Last.Interpreter.Instructions", "External.AirShipAutoManipulate", game::kFF6};
+ref::Method mStartFlight{kFlightScene, "StartAirShipAutoManipulate", 1};
 ref::Class kCore{"Last.Interpreter", "Core"}, kPuppetCore{"Last.Interpreter", "PuppetCore"};
 ref::Method mFirstClock{kCore, "IsFirstClock", 0}, mProgramCounter{kCore, "get_pc", 0};
 ref::Field fCoreId{kCore, "<coreID>k__BackingField"};
@@ -46,8 +48,8 @@ ref::Field fCores{kIntegrator, "cores"}, fScript{kIntegrator, "<scriptName>k__Ba
 ref::Field fField{kIntegrator, "isFieldScript"}, fWorking{kIntegrator, "working"}, fPause{kIntegrator, "isPauseScript"};
 ref::Class kEffect{"Last.Entity.Field", "FieldEffectParticleEntity"};
 ref::Class kSceneActorSprite{"Last.Entity.Field", "FieldSpriteEntity", game::kFF5};
-ref::Class kSceneFieldEntity{"Last.Entity.Field", "FieldEntity", game::kFF5};
-ref::Class kSceneScrollTarget{"Last.Entity.Field", "FieldScrollDummyEntity", game::kFF5};
+ref::Class kSceneFieldEntity{"Last.Entity.Field", "FieldEntity", game::kFF5 | game::kFF6};
+ref::Class kSceneScrollTarget{"Last.Entity.Field", "FieldScrollDummyEntity", game::kFF5 | game::kFF6};
 ref::Field fSceneDirection{kSceneFieldEntity, "directionVector"}, fSceneAlpha{kSceneFieldEntity, "fadeAlpha"};
 ref::Field fSceneFadeStatus{kSceneFieldEntity, "currentFadeStatus"};
 ref::Field fPlaying{kEffect, "isPlaying"}, fParticles{kEffect, "particleArray"};
@@ -58,7 +60,7 @@ ref::Method mTileAnimFrame{kTileAnim, "GetElapsedFrame", 0};
 
 enum class CueTrigger : std::uint8_t {
     PlayAnim, Show, MoveBirdView, ColorFade, SetPos, Move, Lerp, MoveTo, Route, CueAnim,
-    Shake, FadeIn, Flash, ScreenEffect, LookAt, Hide
+    Shake, FadeIn, Flash, ScreenEffect, LookAt, Hide, StartFlight
 };
 enum class CueEvidence { Draw, TileFrame, NativeStart, PlayerDraw, FadeFinish, CameraMove, SpriteShow };
 struct Cue {
@@ -433,6 +435,7 @@ constexpr std::array cues{
 #include "ff6_phantom_train_scene_cues.inl"
 #include "ff6_veldt_scene_cues.inl"
 #include "ff6_narshe_reunion_scene_cues.inl"
+#include "ff6_narshe_victory_scene_cues.inl"
     Cue{game::Id::FF6, 1, 247, 44, L"sc_e_0036_2", L"Figaro first descent cue"},
     Cue{game::Id::FF6, 580, 7, 117, L"sc_e_0012_b", L"Frozen esper shines cue", CueTrigger::PlayAnim, L"mo_ff6_n085_c00"},
     Cue{game::Id::FF6, 50, 11, 136, L"sc_e_0079", L"Celes in the cell cue", CueTrigger::PlayAnim, L"mo_ff6_p007"},
@@ -459,6 +462,7 @@ SceneCommand native_shake = nullptr;
 SceneCommand native_fade_in = nullptr, native_flash = nullptr;
 SceneCommand native_screen_effect = nullptr;
 SceneCommand native_look_at = nullptr, native_hide = nullptr;
+SceneCommand native_start_flight = nullptr;
 uint64_t last_generation = 0;
 std::array<bool, cues.size()> queued{};
 bool opening_is_new_game = false;
@@ -581,10 +585,18 @@ void schedule_scene_cue(size_t index, int core_index, uint64_t generation, unity
     }
 }
 
+uint64_t cue_generation(CueTrigger trigger)
+{
+    const auto event = system::field_event_generation();
+    if (event || trigger != CueTrigger::StartFlight) return event;
+    return system::ff6_gimmick_event_generation();
+}
+
 size_t current_cue(void* core, CueTrigger trigger, int& core_index, uint64_t& generation)
 {
     const bool main_command = trigger == CueTrigger::ColorFade || trigger == CueTrigger::Shake ||
-        trigger == CueTrigger::FadeIn || trigger == CueTrigger::Flash || trigger == CueTrigger::ScreenEffect;
+        trigger == CueTrigger::FadeIn || trigger == CueTrigger::Flash || trigger == CueTrigger::ScreenEffect ||
+        trigger == CueTrigger::StartFlight;
     core_index = ref::rd<int>(core, fCoreId);
     if (main_command ? core_index != 0 : core_index < 1 || core_index > 32) return cues.size();
     const int actor = main_command ? 0 : ref::rd<int>(core, fActorId);
@@ -594,7 +606,7 @@ size_t current_cue(void* core, CueTrigger trigger, int& core_index, uint64_t& ge
         [](size_t index, const auto& target) { return cue_key(cues[index]) < target; });
     if (first == ordered_cues.end() || cue_key(cues[*first]) != key ||
         !ref::call<bool>(mFirstClock, core)) return cues.size();
-    generation = system::field_event_generation();
+    generation = cue_generation(trigger);
     if (!generation || !ui::prefs::visual_descriptions_enabled()) return cues.size();
     const int instruction = ref::call<int>(mProgramCounter, core);
     auto* interpreter = running_scene();
@@ -904,6 +916,41 @@ int screen_effect(void* core, const void* method)
     return result;
 }
 
+int start_flight(void* core, const void* method)
+{
+    constexpr int trance = 7;
+    size_t index = cues.size();
+    int core_index = 0;
+    uint64_t generation = 0;
+    if (frame::on_main_thread()) hooks::guarded("SceneEffects.TranceFlightBefore", [&] {
+        index = current_cue(core, CueTrigger::StartFlight, core_index, generation);
+        if (index != cues.size() && ::field::current_vehicle_id() != trance) index = cues.size();
+    });
+    const int result = native_start_flight(core, method);
+    if (index != cues.size()) hooks::guarded("SceneEffects.TranceFlightAfter", [&] {
+        queued[index] = true;
+        const auto deadline = frame::now() + cues[index].observe_seconds;
+        const auto observe = [index, generation, deadline](bool delayed) {
+            if ((delayed && frame::now() > deadline) || cue_generation(CueTrigger::StartFlight) != generation ||
+                !ui::prefs::visual_descriptions_enabled()) return false;
+            if (fieldnav::map_transition::is_screen_fading()) return frame::now() < deadline;
+            const auto& cue = cues[index];
+            auto* interpreter = running_scene();
+            if (!interpreter || !matches_map(cue, ::field::current_map_id()) ||
+                ref::rd_str_bounded(interpreter, fScript, 48) != cue.script) return false;
+            if (::field::current_vehicle_id() != trance) return false;
+            if (drawn_field_actor_art(::field::player()).empty()) return frame::now() < deadline;
+            say(T(cue.text), false);
+            return false;
+        };
+        // The initial flight starts before its FadeIn instruction. Let that
+        // instruction run before checking whether the world view is visible.
+        if (cues[index].observe_seconds >= 1.0 || observe(false))
+            frame::every_frame([observe] { return observe(true); }, "SceneEffects.TranceFlightReveal", 90);
+    });
+    return result;
+}
+
 template <CueTrigger trigger, SceneCommand& native>
 int motion(void* core, const void* method)
 {
@@ -977,14 +1024,15 @@ int install_effect_cues()
         if (hooks::attach(mCueAnim, &cue_anim, &native_cue_anim)) ++count;
         if (hooks::attach(mShake, &shake, &native_shake)) ++count;
         if (hooks::attach(mFlash, &flash, &native_flash)) ++count;
+        if (hooks::attach(mLookAt, &sprite_change<CueTrigger::LookAt, native_look_at>, &native_look_at)) ++count;
+        if (hooks::attach(mHide, &sprite_change<CueTrigger::Hide, native_hide>, &native_hide)) ++count;
     }
     if (game::is(game::Id::FF5)) {
         if (hooks::attach(mSetPos, &motion<CueTrigger::SetPos, native_set_pos>, &native_set_pos)) ++count;
         if (hooks::attach(mScreenEffect, &screen_effect, &native_screen_effect)) ++count;
-        if (hooks::attach(mLookAt, &sprite_change<CueTrigger::LookAt, native_look_at>, &native_look_at)) ++count;
-        if (hooks::attach(mHide, &sprite_change<CueTrigger::Hide, native_hide>, &native_hide)) ++count;
     }
     if (game::is(game::Id::FF6)) {
+        if (hooks::attach(mStartFlight, &start_flight, &native_start_flight)) ++count;
         events::on(events::Kind::TitleScreen, [] { opening_is_new_game = false; });
     }
     if (game::in(game::kFF5 | game::kFF6) &&

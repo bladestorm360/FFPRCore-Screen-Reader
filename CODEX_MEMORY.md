@@ -1,8 +1,9 @@
 # Native FFPR durable memory
 
 **December 15 description queue.** FFVI now has the camp, Doma, Phantom
-Train, Baren Falls, Gau, Crescent Mountain and Narshe reunion descriptions
-installed. FFV has Ghido's pool and audience, the Forest of Moore fire,
+Train, Baren Falls, Gau, Crescent Mountain, Narshe reunion and Narshe
+victory descriptions through Terra's flight and the party's return to
+Jun's House installed. FFV has Ghido's pool and audience, the Forest of Moore fire,
 the Guardian Tree sequences, Castle Exdeath through victory, the Castle
 Tycoon banquet and departure, Boko's reunion, Death Valley through Faris's
 rescue, Ghido's merged-world meeting, the Guardian Tree visit, Shifting

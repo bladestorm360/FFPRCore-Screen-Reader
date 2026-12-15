@@ -31,6 +31,8 @@ std::optional<int> attract = 0;
 bool fade_covers = false, drawn = false, enabled = true, first = true, advance_tile = true;
 bool accepted = true, actor_active = true;
 bool show_sprite = false, hide_with_fade = false;
+bool gimmick = false;
+int vehicle_id = 0;
 std::wstring displayed_pose, displayed_art;
 int map_id = 271;
 double clock_seconds = 0;
@@ -86,10 +88,17 @@ int count(void*, const void*) { return 1; }
 
 namespace core { Install::Install(const char* n, int (*f)(), int o, uint8_t g) : name(n), fn(f), order(o), games(g) {} }
 namespace game { Id current() { return fixture::title; } }
-namespace field { int current_map_id() { return fixture::map_id; } }
+namespace field {
+int current_map_id() { return fixture::map_id; }
+int current_vehicle_id() { return fixture::vehicle_id; }
+void* player() { return &fixture::effect; }
+}
 namespace field::map_state { std::optional<int> local_value(int, int index) { return index == 7 ? fixture::attract : std::nullopt; } }
 namespace events { void on(Kind, std::function<void()>) {} }
-namespace ffpr::system { uint64_t field_event_generation() { return fixture::generation; } }
+namespace ffpr::system {
+uint64_t field_event_generation() { return fixture::gimmick ? 0 : fixture::generation; }
+uint64_t ff6_gimmick_event_generation() { return fixture::gimmick ? fixture::generation : 0; }
+}
 namespace ffpr::fieldnav::map_transition { bool is_screen_fading() { return fixture::fade_covers; } }
 namespace ffpr::dialogue {
 std::wstring drawn_field_actor_art(void*, std::wstring_view pose) {
@@ -117,7 +126,7 @@ namespace frame {
 bool on_main_thread() { return true; }
 double now() { return fixture::clock_seconds; }
 int every_frame(Step step, const char*, int cap) {
-    if (cap != 16 && cap != 240 && cap != 320 && cap != 480) std::abort();
+    if (cap != 16 && cap != 90 && cap != 240 && cap != 320 && cap != 480) std::abort();
     fixture::observations.push_back([step = std::move(step), remaining = cap]() mutable {
         return step() && --remaining > 0;
     });
@@ -187,6 +196,7 @@ int main()
     native_screen_effect = fixture::shake;
     native_look_at = fixture::turn;
     native_hide = fixture::hide;
+    native_start_flight = fixture::move;
     // ColorFade forwards to the filter entity and leaves the main clock alone.
     native_color_fade = fixture::move;
     int failures = 0;
@@ -922,7 +932,8 @@ int main()
         scene = cue.script;
         puppet.id = cue.actor;
         const bool main_command = cue.trigger == CueTrigger::Flash || cue.trigger == CueTrigger::Shake ||
-            cue.trigger == CueTrigger::FadeIn || cue.trigger == CueTrigger::ColorFade || cue.trigger == CueTrigger::ScreenEffect;
+            cue.trigger == CueTrigger::FadeIn || cue.trigger == CueTrigger::ColorFade || cue.trigger == CueTrigger::ScreenEffect ||
+            cue.trigger == CueTrigger::StartFlight;
         puppet.core = main_command ? 0 : 1;
         puppet.pc = cue.instruction;
         displayed_art = cue.art.empty() ? L"fixture actor" : cue.art;
@@ -934,7 +945,10 @@ int main()
         effect.fade_status = 0;
         effect.alpha = actor_active ? 1.0f : 0.0f;
         fade_covers = cue.trigger == CueTrigger::FadeIn || cue.trigger == CueTrigger::ColorFade ||
-            cue.trigger == CueTrigger::ScreenEffect || cue.evidence == CueEvidence::SpriteShow;
+            cue.trigger == CueTrigger::ScreenEffect || cue.evidence == CueEvidence::SpriteShow ||
+            (cue.trigger == CueTrigger::StartFlight && cue.observe_seconds >= 1.0);
+        gimmick = cue.trigger == CueTrigger::StartFlight;
+        vehicle_id = gimmick ? 7 : 0;
         drawn = false;
         advance_tile = cue.evidence != CueEvidence::TileFrame;
     };
@@ -956,6 +970,7 @@ int main()
         case CueTrigger::CueAnim: return ffpr::dialogue::cue_anim(&puppet, nullptr);
         case CueTrigger::LookAt: return sprite_change<CueTrigger::LookAt, native_look_at>(&puppet, nullptr);
         case CueTrigger::Hide: return sprite_change<CueTrigger::Hide, native_hide>(&puppet, nullptr);
+        case CueTrigger::StartFlight: return start_flight(&puppet, nullptr);
         default: return play_anim(&puppet, nullptr);
         }
     };
@@ -987,8 +1002,10 @@ int main()
     int train_cues = 0;
     int veldt_cues = 0;
     int reunion_cues = 0;
+    int victory_cues = 0;
     constexpr std::wstring_view shards_key = L"Exdeath castle shards cue";
     constexpr std::wstring_view sphere_key = L"Rift final dark sphere cue";
+    constexpr std::wstring_view trance_reveal_key = L"Terra esper form appears cue";
     struct ReplayGroup {
         std::wstring_view prefix;
         const char* scene;
@@ -1043,6 +1060,8 @@ int main()
                      cue.text.starts_with(L"Crescent ")) ++veldt_cues;
             else if (cue.text.starts_with(L"Narshe reunion ") ||
                      cue.text.starts_with(L"Narshe attack ")) ++reunion_cues;
+            else if (cue.text.starts_with(L"Narshe victory ") ||
+                     cue.text == trance_reveal_key) ++victory_cues;
             else if (cue.text.starts_with(L"Narshe ") || cue.text.starts_with(L"Figaro first audience ") ||
                      cue.text.starts_with(L"Figaro brothers ") || cue.text.starts_with(L"Figaro brother ") ||
                      cue.text.starts_with(L"Figaro Edgar ") || cue.text.starts_with(L"Figaro Kefka ") ||
@@ -1110,7 +1129,7 @@ int main()
             std::printf("FAIL another clock for %s spoke again\n", key.c_str());
         }
 
-        const auto& text = cue.text == shards_key || cue.text == sphere_key ? common_catalog_text :
+        const auto& text = cue.text == shards_key || cue.text == sphere_key || cue.text == trance_reveal_key ? common_catalog_text :
             (cue.title == game::Id::FF5 ? ff5_catalog_text : catalog_text);
         const size_t start = text.find("\"" + key + "\": {");
         const size_t end = text.find("\n  }",start);
@@ -1118,8 +1137,9 @@ int main()
         for (const auto* locale : {"en","ja","fr","it","de","es","ko","zht","zhc","ru","th","pt"}) {
             const std::string member = std::string("\"") + locale + "\": \"";
             const auto value = row.find(member);
-            expect(value != std::string::npos && row[value + member.size()] != '"',
-                   "every opening cue has a nonempty localized line");
+            if (value != std::string::npos && row[value + member.size()] != '"') continue;
+            ++failures;
+            std::printf("FAIL scene cue %s has a missing or empty %s line\n", key.c_str(), locale);
         }
     }
     expect(opening_cues - camp_cues == 177, "the scene replay retains the earlier FFVI scenes");
@@ -1132,6 +1152,33 @@ int main()
     expect(train_cues == 68, "the train scene replay covers the escape, detachment, Siegfried and post-battle farewell");
     expect(veldt_cues == 76, "the Veldt replay covers Baren Falls, Gau's introduction and recruitment, and the cave scenes");
     expect(reunion_cues == 38, "the Narshe replay covers the reunion, Imperial orders, climb, and attack");
+    expect(victory_cues == 50, "the victory replay covers the cliffs, esper, Trance flight and Jun's House");
+
+    const auto& ascent = cue_for(L"Narshe victory Terra circles");
+    select(ascent);
+    const auto before_ascent = spoken_cues.size();
+    drawn = true;
+    vehicle_id = 4;
+    expect(invoke(ascent) == 4, "the flight hook preserves the native command result");
+    fade_covers = false;
+    tick();
+    expect(spoken_cues.size() == before_ascent, "the same flight instruction cannot narrate the Blackjack");
+    select(ascent);
+    invoke(ascent);
+    ++generation;
+    drawn = true;
+    fade_covers = false;
+    tick();
+    expect(spoken_cues.size() == before_ascent, "leaving the Trance event cancels its covered reveal");
+    select(ascent);
+    gimmick = false;
+    invoke(ascent);
+    gimmick = true;
+    drawn = true;
+    fade_covers = false;
+    tick();
+    expect(spoken_cues.size() == before_ascent + 1 && spoken_cues.back() == ascent.text,
+           "the visible first flight can begin in Event and finish its fade in Gimmick");
 
     int shared_rooms = 0;
     for (const auto& cue : cues) {
@@ -1205,6 +1252,7 @@ int main()
         {CueTrigger::FadeIn, &mFadeIn}, {CueTrigger::Flash, &mFlash},
         {CueTrigger::ScreenEffect, &mScreenEffect},
         {CueTrigger::LookAt, &mLookAt}, {CueTrigger::Hide, &mHide},
+        {CueTrigger::StartFlight, &mStartFlight},
     };
     for (auto game_title : {game::Id::FF1, game::Id::FF2, game::Id::FF3, game::Id::FF4, game::Id::FF5, game::Id::FF6}) {
         title = game_title;
@@ -1222,8 +1270,8 @@ int main()
         }
     }
 
-    std::printf("Scene phases: %d FFVI opening cues, %d train cues, %d Veldt cues, %d Narshe reunion cues",
-                opening_cues, train_cues, veldt_cues, reunion_cues);
+    std::printf("Scene phases: %d FFVI opening cues, %d train cues, %d Veldt cues, %d Narshe reunion cues, %d Narshe victory cues",
+                opening_cues, train_cues, veldt_cues, reunion_cues, victory_cues);
     for (const auto& group : ff5_groups) std::printf(", %d %s cues", group.replayed, group.scene);
     std::printf(", %d failures\n", failures);
     return failures ? 1 : 0;

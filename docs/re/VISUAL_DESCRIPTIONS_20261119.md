@@ -228,7 +228,7 @@ Installation verified all 22 files and 27 protected file states. The
 receipts are in `build_check/ffpr-narshe-reunion-20261215`. The player's
 natural gameplay confirmation is open.
 
-### Queued December 15 Narshe victory and the frozen esper
+### December 15 Narshe victory and the frozen esper
 
 The owner reported missing animations after defeating Kefka at
 Narshe. The FFVI log locates Kefka fleeing at 102318.250, his field
@@ -247,6 +247,47 @@ through the sequence's actual destination and returned movement.
 Bind separate cues to each significant visible animation, including
 actions between or without dialogue. Verify playback with the normal
 field scene and speech readers in all twelve languages.
+
+#### Narshe victory scene implementation
+
+The new bindings follow 49 native instructions across the six continuations
+and retain the established transformation reveal. The battle return shows
+the cliffs, Kefka turning and vanishing, and the leader's ready stance.
+Kefka's spin is cued on the second authored facing change, after the first
+turn has established his direction regardless of the battle approach.
+The next view follows the camera toward the esper, the movement on the
+ledge, Locke recoiling, the companions falling and Terra approaching the
+ice. The close view follows Terra's steps, alternating flashes and the
+eruption of light. The ledge return follows her spin, takeoff and the
+trail of sparkles. In Jun's House, the cues cover the approach to Locke,
+his movements, Edgar entering, the opening door and the group gathering.
+Native dialogue and the party arrangement menu own their own speech.
+
+`sc_e_0259_4` uses `SetVehicle` with native ID 7 and boards Trance.
+The owner's native state log at 102455.687 records Event 12 entering
+Gimmick 11, which is distinct from player-controlled Transport 4. The
+new cue observes the exact `External.AirShipAutoManipulate` start
+instruction. Its interface implementation starts the native task machine.
+Only a matching event generation, world map, script, Trance identity and
+drawn player allow speech. The first draw waits through the native fade.
+The first fade observation expires after one second. Later cues check the
+visible shot as the motion starts, with a 0.15-second draw window. Each
+observer stops on an event or map change and keeps only scalars across
+frames. The cue leaves the task machine in native ownership and uses the
+current transport ID and sprite draw for its observation. The source
+inventory and native trace are outside Git in
+`tools/ff6-battle-chains-20261215` at the development workspace level.
+
+The playback fixture passed all 50 cues, including the existing Trance
+reveal, across the six continuations. It checks the visible cue against
+the expected instruction, silence behind the fade, wrong transport and
+event cancellation. The native cue and all-six vehicle regressions also
+passed. The exact DLL `00a7c627075faacd2d9eb8d6140be62d25e6f9e88e0a23ecbd28834a04b82b76`
+is installed in FFVI. The 47-export smoke test and the exact 22-file
+Defender scan passed. The files were unsigned and exclusion status was
+unverified. Installation verified 22 payload files and 27 protected
+states. Receipts are in `build_check/ffpr-narshe-victory-20261215`.
+Gameplay confirmation is open.
 
 #### Terra's flight and the airship reader
 

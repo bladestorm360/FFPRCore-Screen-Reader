@@ -41,6 +41,7 @@ constexpr int kStateChangeMap = 1;
 constexpr int kStateFieldReady = 2;
 constexpr int kStatePlayer = 3;
 constexpr int kStateTransport = 4;   // the last field state; Menu is 5, Shop 9, Battle 13
+constexpr int kStateGimmick = 11;
 constexpr int kStateEvent = 12;
 
 // MenuLibraryUi (list) / MenuLibraryInfo (detail): FF1 19/20, FF2 18/19, FF3-FF6 17/18.
@@ -204,6 +205,18 @@ uint64_t field_event_generation()
     return hooks::guarded_r("GameState.FieldEventGeneration", uint64_t{0}, [] {
         return g_main_game && kMainGame.is(g_main_game) && !battle::in_battle() &&
             ref::call<int32_t>(mGetCurrentState, g_main_game) == kStateEvent ? g_event_generation : 0;
+    });
+}
+
+uint64_t ff6_gimmick_event_generation()
+{
+    if (!game::is(game::Id::FF6) || g_requested_state != kStateGimmick ||
+        g_state_change_depth || fieldnav::map_transition::is_state_changing()) return 0;
+    return hooks::guarded_r("GameState.FF6GimmickEventGeneration", uint64_t{0}, [] {
+        // Trance flight continues the field interpreter in native Gimmick.
+        // Its caller must also prove the exact running script and transport.
+        return g_main_game && kMainGame.is(g_main_game) && !battle::in_battle() &&
+            ref::call<int32_t>(mGetCurrentState, g_main_game) == kStateGimmick ? g_event_generation : 0;
     });
 }
 
