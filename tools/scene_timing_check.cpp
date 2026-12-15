@@ -942,56 +942,55 @@ int main()
     const std::string common_catalog_text{std::istreambuf_iterator<char>(common_catalog), {}};
     int opening_cues = 0;
     int camp_cues = 0;
-    int ghido_cues = 0;
     int train_cues = 0;
     int veldt_cues = 0;
     int reunion_cues = 0;
-    int moore_cues = 0;
-    int guardian_cues = 0;
-    int castle_krile_cues = 0;
-    int castle_gilgamesh_cues = 0;
-    int castle_victory_cues = 0;
-    int tycoon_cues = 0;
-    int boko_cues = 0;
+    constexpr std::wstring_view shards_key = L"Exdeath castle shards cue";
+    struct ReplayGroup {
+        std::wstring_view prefix;
+        const char* scene;
+        int expected;
+        std::wstring_view script_prefix{};
+        std::wstring_view extra_key{};
+        int replayed = 0;
+    };
+    ReplayGroup ff5_groups[] = {
+        {L"Ghido cave ", "Ghido pool, shore and audience", 23},
+        {L"Moore fire ", "Moore fire", 15},
+        {L"Guardian Tree ", "Guardian Tree", 60},
+        {L"Castle Krile ", "Krile and the werewolves", 22},
+        {L"Castle Gilgamesh ", "Gilgamesh field", 9},
+        {L"Castle victory ", "Castle Exdeath victory", 29, {}, shards_key},
+        {L"Tycoon ", "Tycoon banquet and departure", 44, L"sc_e_012"},
+        {L"Boko reunion ", "Boko reunion", 22},
+        {L"Death Valley ", "Death Valley", 57},
+    };
     for (const auto& cue : cues) {
-        const bool ghido = cue.title == game::Id::FF5 && cue.text.starts_with(L"Ghido cave ");
-        const bool moore = cue.title == game::Id::FF5 && cue.text.starts_with(L"Moore fire ");
-        const bool guardian = cue.title == game::Id::FF5 && cue.text.starts_with(L"Guardian Tree ");
-        const bool castle_krile = cue.title == game::Id::FF5 && cue.text.starts_with(L"Castle Krile ");
-        const bool castle_gilgamesh = cue.title == game::Id::FF5 && cue.text.starts_with(L"Castle Gilgamesh ");
-        const bool retained_shards = cue.title == game::Id::FF5 && cue.text == L"Exdeath castle shards cue";
-        const bool castle_victory = cue.title == game::Id::FF5 && (cue.text.starts_with(L"Castle victory ") || retained_shards);
-        const bool tycoon = cue.title == game::Id::FF5 && cue.text.starts_with(L"Tycoon ") &&
-            cue.script.starts_with(L"sc_e_012");
-        const bool boko = cue.title == game::Id::FF5 && cue.text.starts_with(L"Boko reunion ");
-        const bool train = cue.title == game::Id::FF6 && cue.text.starts_with(L"Phantom Train ");
-        const bool veldt = cue.title == game::Id::FF6 && (cue.text.starts_with(L"Baren ") ||
-            cue.text.starts_with(L"Gau ") || cue.text.starts_with(L"Crescent "));
-        const bool reunion = cue.title == game::Id::FF6 && (cue.text.starts_with(L"Narshe reunion ") ||
-            cue.text.starts_with(L"Narshe attack "));
-        if (!ghido && !moore && !guardian && !castle_krile && !castle_gilgamesh && !castle_victory && !tycoon && !boko &&
-            !train && !veldt &&
-            (cue.title != game::Id::FF6 ||
-            (!cue.text.starts_with(L"Narshe ") && !cue.text.starts_with(L"Figaro first audience ") &&
-             !cue.text.starts_with(L"Figaro brothers ") && !cue.text.starts_with(L"Figaro brother ") &&
-             !cue.text.starts_with(L"Figaro Edgar ") && !cue.text.starts_with(L"Figaro Kefka ") &&
-             !cue.text.starts_with(L"Figaro fire ") && !cue.text.starts_with(L"Kolts ") &&
-             !cue.text.starts_with(L"Returners ") && !cue.text.starts_with(L"Lethe ") &&
-             !cue.text.starts_with(L"South Figaro ") && !cue.text.starts_with(L"Imperial Camp ") &&
-             cue.text != L"Figaro priestess memory return cue"))) continue;
-        if (ghido) ++ghido_cues;
-        else if (moore) ++moore_cues;
-        else if (guardian) ++guardian_cues;
-        else if (castle_krile) ++castle_krile_cues;
-        else if (castle_gilgamesh) ++castle_gilgamesh_cues;
-        else if (castle_victory) ++castle_victory_cues;
-        else if (tycoon) ++tycoon_cues;
-        else if (boko) ++boko_cues;
-        else if (train) ++train_cues;
-        else if (veldt) ++veldt_cues;
-        else if (reunion) ++reunion_cues;
-        else ++opening_cues;
-        if (cue.text.starts_with(L"Imperial Camp ")) ++camp_cues;
+        if (cue.title == game::Id::FF5) {
+            const auto group = std::find_if(std::begin(ff5_groups), std::end(ff5_groups), [&](const ReplayGroup& row) {
+                return (cue.text.starts_with(row.prefix) || cue.text == row.extra_key) &&
+                    cue.script.starts_with(row.script_prefix);
+            });
+            if (group == std::end(ff5_groups)) continue;
+            ++group->replayed;
+        } else if (cue.title == game::Id::FF6) {
+            if (cue.text.starts_with(L"Phantom Train ")) ++train_cues;
+            else if (cue.text.starts_with(L"Baren ") || cue.text.starts_with(L"Gau ") ||
+                     cue.text.starts_with(L"Crescent ")) ++veldt_cues;
+            else if (cue.text.starts_with(L"Narshe reunion ") ||
+                     cue.text.starts_with(L"Narshe attack ")) ++reunion_cues;
+            else if (cue.text.starts_with(L"Narshe ") || cue.text.starts_with(L"Figaro first audience ") ||
+                     cue.text.starts_with(L"Figaro brothers ") || cue.text.starts_with(L"Figaro brother ") ||
+                     cue.text.starts_with(L"Figaro Edgar ") || cue.text.starts_with(L"Figaro Kefka ") ||
+                     cue.text.starts_with(L"Figaro fire ") || cue.text.starts_with(L"Kolts ") ||
+                     cue.text.starts_with(L"Returners ") || cue.text.starts_with(L"Lethe ") ||
+                     cue.text.starts_with(L"South Figaro ") || cue.text.starts_with(L"Imperial Camp ") ||
+                     cue.text == L"Figaro priestess memory return cue") ++opening_cues;
+            else continue;
+            if (cue.text.starts_with(L"Imperial Camp ")) ++camp_cues;
+        } else {
+            continue;
+        }
         const auto before = spoken_cues.size();
         select(cue);
         puppet.pc += 1000;
@@ -1026,7 +1025,7 @@ int main()
         tick();
         expect(spoken_cues.size() == before + 1, "another clock for the same visual stays quiet");
 
-        const auto& text = retained_shards ? common_catalog_text :
+        const auto& text = cue.text == shards_key ? common_catalog_text :
             (cue.title == game::Id::FF5 ? ff5_catalog_text : catalog_text);
         const size_t start = text.find("\"" + key + "\": {");
         const size_t end = text.find("\n  }",start);
@@ -1040,14 +1039,11 @@ int main()
     }
     expect(opening_cues - camp_cues == 177, "the scene replay retains the earlier FFVI scenes");
     expect(camp_cues == 95, "the camp replay includes the Magitek theft and both Shadow variants");
-    expect(ghido_cues == 23, "the scene replay includes both Ghido pool maps, the shore and the audience");
-    expect(moore_cues == 15, "the Moore fire replay includes the opening, the cutaway and both forest returns");
-    expect(guardian_cues == 60, "the Guardian Tree replay includes the seal, Krile's rescue, and both aftermath scenes");
-    expect(castle_krile_cues == 22, "the Castle Exdeath replay includes Krile, the werewolves and the revealed stair tiles");
-    expect(castle_gilgamesh_cues == 9, "the Gilgamesh replay includes the encounter, return and chest opening");
-    expect(castle_victory_cues == 29, "the victory replay includes the existing shards cue, the ledge and the merged world");
-    expect(tycoon_cues == 44, "the Tycoon replay includes the welcome, banquet, courtyard and departure");
-    expect(boko_cues == 22, "the Boko replay includes the reunion, Koko, mounting and the world map");
+    for (const auto& group : ff5_groups) {
+        if (group.replayed == group.expected) continue;
+        ++failures;
+        std::printf("FAIL the %s scene has %d cues, expected %d\n", group.scene, group.replayed, group.expected);
+    }
     expect(train_cues == 68, "the train scene replay covers the escape, detachment, Siegfried and post-battle farewell");
     expect(veldt_cues == 76, "the Veldt replay covers Baren Falls, Gau's introduction and recruitment, and the cave scenes");
     expect(reunion_cues == 38, "the Narshe replay covers the reunion, Imperial orders, climb, and attack");
@@ -1140,10 +1136,9 @@ int main()
         }
     }
 
-    std::printf("Scene phases: %d FFVI opening cues, %d Ghido cues, %d train cues, %d Veldt cues, %d Narshe reunion cues, "
-                "%d Moore fire cues, %d Guardian Tree cues, %d Krile and werewolf cues, %d Gilgamesh field cues, "
-                "%d Castle Exdeath victory cues, %d Tycoon banquet and departure cues, %d Boko reunion cues, %d failures\n",
-                opening_cues, ghido_cues, train_cues, veldt_cues, reunion_cues, moore_cues, guardian_cues, castle_krile_cues,
-                castle_gilgamesh_cues, castle_victory_cues, tycoon_cues, boko_cues, failures);
+    std::printf("Scene phases: %d FFVI opening cues, %d train cues, %d Veldt cues, %d Narshe reunion cues",
+                opening_cues, train_cues, veldt_cues, reunion_cues);
+    for (const auto& group : ff5_groups) std::printf(", %d %s cues", group.replayed, group.scene);
+    std::printf(", %d failures\n", failures);
     return failures ? 1 : 0;
 }

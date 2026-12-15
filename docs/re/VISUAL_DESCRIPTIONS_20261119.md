@@ -637,7 +637,7 @@ The installed DLL SHA-256 is
 Receipts are under `build_check/ffpr-tycoon-boko-20261215`. Gameplay
 audio confirmation is pending.
 
-## Queued December 10 FFV Death Valley and Antlion
+## December 10 FFV Death Valley and Antlion
 
 Review the Death Valley crossing from the moment the ground gives way.
 Describe what visibly happens to the party and Boko as they fall, the
@@ -656,6 +656,34 @@ world map through player control. The owner log records Bartz seeing
 Faris at `597427.250` and her response at `597450.234`. Keep this work
 after the six-game Storyline audit and include the dialogue in the
 [speaker sprite audit](#queued-speaker-sprite-coverage).
+
+**December 15 implementation and battle review.** The field cues cover all
+three ground collapses, the fall into the nest, the two Antlion sprites closing
+in, the post-battle return, the rope and separate climbing attempts, Faris's
+rescue of Boko and the party, and the return to the world map. The 57 cues
+are keyed to the native map, script, actor, instruction and visual producer.
+Sprite movement waits for visible displacement. Rope segments are tracked
+through their exact sprite and tile animation. The same English descriptions
+and their 11 translations are shared across equivalent collapse entrances.
+
+Encounter 475 and `sc_ai_336_Antlion` identify the battle actions. Dischord,
+Digestive Acid, Critical Attack and Flee have native localized action names.
+The two unnamed final actions switch to a variant with the same Antlion
+sprite and entrance and disappearance types, and restore HP. Neither action
+selects a separate visual effect. Existing native battle speech covers the
+named attacks and retreat. The field cues describe the Antlions' approach
+before the battle and the party's visible recovery after it.
+
+All 57 cues passed timing and renderer checks, including consecutive climb
+and slide instructions on the same actor. Dialogue pagination, boss visuals,
+and FFVI party arrangement passed the focused regressions. The DLL host
+resolved 47 exports. Defender found no threats in the 22 exact payload
+files. The DLL is unsigned and exclusion verification was unavailable. The
+guarded FFV installer matched all 22 files and preserved 27 protected file
+states. Installed SHA-256
+`663596af200b7ae991d761c3d9c31456ac37faf065bd701cbae8f15347d4db30`.
+Receipts are in `build_check/ffpr-death-valley-20261215`. Gameplay audio
+confirmation is pending.
 
 ## Queued December 10 FFV first merged-world Ghido scene
 

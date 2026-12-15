@@ -4,8 +4,9 @@
 Train, Baren Falls, Gau, Crescent Mountain and Narshe reunion descriptions
 installed. FFV has Ghido's pool and audience, the Forest of Moore fire,
 the Guardian Tree sequences, Castle Exdeath through victory, the Castle
-Tycoon banquet and departure, and Boko's reunion. The Death Valley scenes
-and six-game speaker review remain in the queue.
+Tycoon banquet and departure, Boko's reunion, and Death Valley through
+Faris's rescue. Ghido's merged-world meeting and the six-game speaker
+review remain in the queue.
 [FFV movement registration and delivery](docs/re/VISUAL_DESCRIPTIONS_20261119.md#ffv-movement-cue-registration).
 [Scope, verification and queue](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-15-description-queue-resume).
 

@@ -1,4 +1,5 @@
 // check-sources: json.cpp text.cpp
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdio>
@@ -324,10 +325,16 @@ void check_effect_cues()
         dispatch(&core, nullptr);
         require(!observation && spoken.empty(), "an ordinary repeat clock cannot claim a cue");
         first_clock = true;
-        ++instruction;
+        // A continuous sequence may describe consecutive instructions for the same actor.
+        do {
+            ++instruction;
+        } while (std::any_of(std::begin(cues), std::end(cues), [&](const auto& other) {
+            return other.title == cue.title && other.map == cue.map && other.actor == cue.actor &&
+                other.script == cue.script && other.trigger == cue.trigger && other.instruction == instruction;
+        }));
         dispatch(&core, nullptr);
-        require(!observation && spoken.empty(), "another instruction on the same actor is silent");
-        --instruction;
+        require(!observation && spoken.empty(), "an unbound instruction on the same actor is silent");
+        instruction = cue.instruction;
         if (is_fade_in) {
             fading = true;
             dispatch(&core, nullptr);
