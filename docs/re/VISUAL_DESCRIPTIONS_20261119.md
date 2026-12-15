@@ -1004,7 +1004,7 @@ unavailable. The guarded FFV installer verified all 22 files and preserved
 Receipts are in `build_check/ffpr-gargoyles-leviathan-20261215`. Gameplay
 audio confirmation is pending.
 
-## Queued December 11 FFV Phoenix Tower appearance
+## December 11 FFV Phoenix Tower appearance
 
 Review the Phoenix Tower scene from the first visible action through the
 return of player control. Cover Hiryu's actions, the party's visible
@@ -1018,7 +1018,18 @@ Lenna calling to Hiryu at `56386.734`, and Krile asking about the wind
 drake at `56411.140`. Use these as scene locators and verify animation
 timing against the native sequence.
 
-## Queued December 10 FFV Syldra at the Pirates' Hideout
+**December 15 implementation and verification.** The 35 cues follow
+Hiryu on the summit, his launch and dive, the burning-flight cutaway,
+Lenna's memory in the palace and by the drake, and the rising light,
+award flash and party regroup at the tower. The native memory route
+goes through maps 632, 74 and 71 before the final summit scene. The
+map 70 script with the same name simply transfers to the summit. The
+first-visit and already-cleared opening instructions are distinct.
+The flashback flame and the small light use their staged emitters and
+sprite. The final continuation records receipt 165 and restores the
+player. See the combined delivery record below.
+
+## December 10 FFV Syldra at the Pirates' Hideout
 
 Cover the merged-world scene on map 195, from event 95 and native
 `Map_30021_4/sc_e_0286` through the summon award and the return of field
@@ -1032,7 +1043,13 @@ line at `625894.312`, and announces the summon award at `625944.921`.
 Keep the descriptions after the six-game Storyline audit and include the
 scene in the [speaker sprite audit](#queued-speaker-sprite-coverage).
 
-## Queued December 10 FFV Bahamut at North Mountain
+**December 15 implementation and verification.** The 15 cues use
+the separate Faris, Bartz, Lenna and Krile tracks, Syldra's visible head,
+four distinct reappearances and pose change, and the farewell flash.
+The final movement cues reach the native summon reward and restored
+field sprite. See the combined delivery record below.
+
+## December 10 FFV Bahamut at North Mountain
 
 Start with actor 22 on the Mountaintop (map 233), before the first
 dialogue the owner heard at `627050.062`. The game enters the summit at
@@ -1045,6 +1062,24 @@ at their animation starts. Include changes on the world map and the
 summit before the encounter, plus any visual action after the battle.
 Keep this after the six-game Storyline audit and cover the encounter in
 the [speaker sprite audit](#queued-speaker-sprite-coverage).
+
+**December 15 implementation and verification.** Eleven cues describe
+the summit approach and party motions, Bahamut flying south into the
+world-map view and approaching the mountain, the blue summit tint,
+and the party's visible return and gestures after encounter 490.
+The cutaway has the dragon's rendered sprite. The challenge line
+and post-victory regroup use the party's summit shot.
+
+**Combined delivery.** All 61 cues passed timing and visible-renderer
+checks and are present in 12 locales. Dialogue pagination, boss visuals
+and FFVI party arrangement passed the targeted regressions. The DLL
+host resolved 47 exports. Defender found no threats in the 22 exact
+payload files. The DLL is unsigned and exclusion verification was
+unavailable. The guarded FFV installer matched all 22 files and preserved
+27 protected file states. Installed SHA-256
+`28ea6c45fc9f9db29e0997e6b7c25cab7cef3a2e967a589516fa5cb9c5ef87ef`.
+Receipts are in `build_check/ffpr-summon-scenes-20261215`. Gameplay audio
+confirmation is pending.
 
 ## Queued December 10 FFV Fork Tower party placement
 

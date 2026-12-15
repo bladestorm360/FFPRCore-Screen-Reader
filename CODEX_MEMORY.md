@@ -9,8 +9,9 @@ rescue, Ghido's merged-world meeting, the Guardian Tree visit, Shifting
 Sands, the Pyramid entrance and tablet aftermath, Lenna's rescue, and the
 airship recovery and Void cutaways. The Island Shrine, Istory Falls and
 Great Sea Trench entrance descriptions are installed, along with the
-Istory Falls tablet and Leviathan scenes. Phoenix Tower is next. The
-six-game speaker review remains in the queue.
+Istory Falls tablet and Leviathan, Phoenix Tower, Syldra and Bahamut
+scenes. Fork Tower party placement is next. The six-game speaker review
+remains in the queue.
 [FFV movement registration and delivery](docs/re/VISUAL_DESCRIPTIONS_20261119.md#ffv-movement-cue-registration).
 [Scope, verification and queue](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-15-description-queue-resume).
 

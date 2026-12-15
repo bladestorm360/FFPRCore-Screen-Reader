@@ -417,6 +417,7 @@ constexpr std::array cues{
 #include "ff5_lenna_rescue_scene_cues.inl"
 #include "ff5_airship_void_scene_cues.inl"
 #include "ff5_gargoyle_entrance_scene_cues.inl"
+#include "ff5_summon_scene_cues.inl"
 #include "ff6_opening_scene_cues.inl"
 #include "ff6_phantom_train_scene_cues.inl"
 #include "ff6_veldt_scene_cues.inl"

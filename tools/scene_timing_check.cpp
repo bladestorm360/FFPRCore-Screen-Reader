@@ -976,6 +976,9 @@ int main()
         {L"Gargoyle entrance ", "Gargoyle entrance encounters", 18},
         {L"Tome entrance ", "Tome and entrance seals", 29},
         {L"Istory Leviathan ", "Istory Falls tablet and Leviathan", 15},
+        {L"Phoenix Tower ", "Phoenix Tower and flashbacks", 35},
+        {L"Syldra farewell ", "Syldra at the Pirates' Hideout", 15},
+        {L"Bahamut summit ", "Bahamut at North Mountain", 11},
     };
     for (const auto& cue : cues) {
         if (cue.title == game::Id::FF5) {
