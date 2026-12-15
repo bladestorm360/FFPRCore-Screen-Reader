@@ -965,6 +965,9 @@ int main()
         {L"Boko reunion ", "Boko reunion", 22},
         {L"Death Valley ", "Death Valley", 57},
         {L"Merged Ghido ", "Ghido in the merged world", 65},
+        {L"Merged Guardian Tree ", "merged-world Guardian Tree", 9},
+        {L"Shifting Sands ", "Shifting Sands", 8},
+        {L"Pyramid opening ", "Pyramid guardians and entrance", 14},
     };
     for (const auto& cue : cues) {
         if (cue.title == game::Id::FF5) {

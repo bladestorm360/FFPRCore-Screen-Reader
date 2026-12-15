@@ -725,7 +725,7 @@ protected file states in FFV. Installed SHA-256
 Receipts are in `build_check/ffpr-merged-ghido-20261215`. Gameplay audio
 confirmation is pending.
 
-## Queued December 10 FFV Guardian Tree and Shifting Sands scenes
+## December 10 FFV Guardian Tree and Shifting Sands scenes
 
 Review the Guardian Tree visit in the merged world on map 409. Follow
 `sc_e_0134` through its return of control and describe the visible
@@ -741,7 +741,17 @@ onward Pyramid route. Time each missing cue at the visual onset.
 Keep both scenes after the six-game Storyline audit and include their
 dialogue in the [speaker sprite audit](#queued-speaker-sprite-coverage).
 
-## Queued December 10 FFV Pyramid of Moore opening
+**December 15 implementation and verification.** Nine cues cover the
+walk to the Guardian Tree, the three reactions, Krile stepping back and
+the party rejoining. The map stages the existing tree view and the event
+animates the party around it. The separate sand scene has eight cues for
+the motionless sand at the reveal, Bartz looking and jumping, Faris and
+Krile following, and the return to the desert on the world map. The
+return script restores the player at (50,121) and records receipt 135.
+Both passed timing and renderer checks in all 12 locales. They were
+installed with the Pyramid entrance descriptions below.
+
+## December 10 FFV Pyramid of Moore opening
 
 Review the entrance scene on map 410 from the first player interaction
 through the guardian encounter and the return of control with the door
@@ -754,6 +764,24 @@ The entrance uses `sc_e_0136` and the victory continuation
 `sc_e_0136_1` on `Map_30460`. The owner log resumes directions to the
 interior by `598733.640` and enters 1F at `598753.343`. Keep the scene
 after the six-game Storyline audit.
+
+**December 15 implementation and verification.** Fourteen cues cover the
+flash, Bartz stepping back, the two field statues moving both ways, the
+ground shake, the two statue removals before the return from encounter 483,
+the party spacing, the Sealed Tome, its page, the doorway flames, the
+white glow and the door opening. The door cue waits for the native frame
+of tile region 27 to change. The party then regroups as receipt 136 is
+recorded. The timing and visible-renderer checks passed for all 31 cues
+across the three scenes in 12 locales. Dialogue pagination, boss visuals
+and FFVI party arrangement passed the focused regressions.
+
+The DLL host resolved 47 exports. Defender found no threats in the 22
+exact payload files. The DLL is unsigned and exclusion verification was
+unavailable. The guarded installer verified all 22 files and preserved 27
+protected file states in FFV. Installed SHA-256
+`23e7a7b0f53eec1be53929c9fbfd551709f452e88c935ad3c066d0787e14c125`.
+Receipts are in `build_check/ffpr-guardian-sand-pyramid-20261215`. Gameplay
+audio confirmation is pending.
 
 ## Queued December 10 FFV Pyramid tablet aftermath
 
