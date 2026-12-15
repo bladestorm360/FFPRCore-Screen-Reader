@@ -944,17 +944,20 @@ int main()
     int moore_cues = 0;
     int guardian_cues = 0;
     int castle_krile_cues = 0;
+    int castle_gilgamesh_cues = 0;
     for (const auto& cue : cues) {
         const bool ghido = cue.title == game::Id::FF5 && cue.text.starts_with(L"Ghido cave ");
         const bool moore = cue.title == game::Id::FF5 && cue.text.starts_with(L"Moore fire ");
         const bool guardian = cue.title == game::Id::FF5 && cue.text.starts_with(L"Guardian Tree ");
         const bool castle_krile = cue.title == game::Id::FF5 && cue.text.starts_with(L"Castle Krile ");
+        const bool castle_gilgamesh = cue.title == game::Id::FF5 && cue.text.starts_with(L"Castle Gilgamesh ");
         const bool train = cue.title == game::Id::FF6 && cue.text.starts_with(L"Phantom Train ");
         const bool veldt = cue.title == game::Id::FF6 && (cue.text.starts_with(L"Baren ") ||
             cue.text.starts_with(L"Gau ") || cue.text.starts_with(L"Crescent "));
         const bool reunion = cue.title == game::Id::FF6 && (cue.text.starts_with(L"Narshe reunion ") ||
             cue.text.starts_with(L"Narshe attack "));
-        if (!ghido && !moore && !guardian && !castle_krile && !train && !veldt && (cue.title != game::Id::FF6 ||
+        if (!ghido && !moore && !guardian && !castle_krile && !castle_gilgamesh && !train && !veldt &&
+            (cue.title != game::Id::FF6 ||
             (!cue.text.starts_with(L"Narshe ") && !cue.text.starts_with(L"Figaro first audience ") &&
              !cue.text.starts_with(L"Figaro brothers ") && !cue.text.starts_with(L"Figaro brother ") &&
              !cue.text.starts_with(L"Figaro Edgar ") && !cue.text.starts_with(L"Figaro Kefka ") &&
@@ -966,6 +969,7 @@ int main()
         else if (moore) ++moore_cues;
         else if (guardian) ++guardian_cues;
         else if (castle_krile) ++castle_krile_cues;
+        else if (castle_gilgamesh) ++castle_gilgamesh_cues;
         else if (train) ++train_cues;
         else if (veldt) ++veldt_cues;
         else if (reunion) ++reunion_cues;
@@ -1022,6 +1026,7 @@ int main()
     expect(moore_cues == 15, "the Moore fire replay includes the opening, the cutaway and both forest returns");
     expect(guardian_cues == 60, "the Guardian Tree replay includes the seal, Krile's rescue, and both aftermath scenes");
     expect(castle_krile_cues == 22, "the Castle Exdeath replay includes Krile, the werewolves and the revealed stair tiles");
+    expect(castle_gilgamesh_cues == 9, "the Gilgamesh replay includes the encounter, return and chest opening");
     expect(train_cues == 68, "the train scene replay covers the escape, detachment, Siegfried and post-battle farewell");
     expect(veldt_cues == 76, "the Veldt replay covers Baren Falls, Gau's introduction and recruitment, and the cave scenes");
     expect(reunion_cues == 38, "the Narshe replay covers the reunion, Imperial orders, climb, and attack");
@@ -1100,7 +1105,8 @@ int main()
     }
 
     std::printf("Scene phases: %d FFVI opening cues, %d Ghido cues, %d train cues, %d Veldt cues, %d Narshe reunion cues, "
-                "%d Moore fire cues, %d Guardian Tree cues, %d Krile and werewolf cues, %d failures\n",
-                opening_cues, ghido_cues, train_cues, veldt_cues, reunion_cues, moore_cues, guardian_cues, castle_krile_cues, failures);
+                "%d Moore fire cues, %d Guardian Tree cues, %d Krile and werewolf cues, %d Gilgamesh field cues, %d failures\n",
+                opening_cues, ghido_cues, train_cues, veldt_cues, reunion_cues, moore_cues, guardian_cues, castle_krile_cues,
+                castle_gilgamesh_cues, failures);
     return failures ? 1 : 0;
 }

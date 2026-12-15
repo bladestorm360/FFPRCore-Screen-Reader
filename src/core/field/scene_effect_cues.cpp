@@ -401,6 +401,7 @@ constexpr std::array cues{
 #include "ff5_story_scene_cues.inl"
 #include "ff5_guardian_tree_scene_cues.inl"
 #include "ff5_castle_krile_scene_cues.inl"
+#include "ff5_castle_gilgamesh_scene_cues.inl"
 #include "ff6_opening_scene_cues.inl"
 #include "ff6_phantom_train_scene_cues.inl"
 #include "ff6_veldt_scene_cues.inl"

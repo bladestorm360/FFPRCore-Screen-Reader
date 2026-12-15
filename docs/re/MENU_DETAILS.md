@@ -396,23 +396,32 @@ The native section initializers move focus without calling that selection
 handler. They change the animation on both cursors, so the animation flag
 alone cannot identify the active section.
 
-The party-setting `Open` and manager `Close` own the menu lifetime. The
-cursor observer only admits the current menu's character and slot cursors.
-After the native initializer it reads the committed section and the current
-index. The selected character or numbered slot follows the section name in
-the same announcement. A visible matching detail pane supplies the existing
-stats. When the pane still belongs to another character, the focused card
-supplies its name. Ordinary in-section directions continue to use native
-`SelectContent`. Closing the menu, changing maps or returning to the title
-invalidates a queued focus announcement.
+The party-setting `Open` and manager `Close` own the menu lifetime.
+The owner's follow-up log confirms that moving between the character
+row and the slots now speaks. It also shows the first announcement
+arriving after the initial input and the unwanted section phrases.
 
-The native menu replay passed 35 checks across one, two and three
-parties. It covers both directions between sections, movement within
-each section, occupied and empty slots, a stale detail pane, and a
-close with an announcement pending. Gameplay confirmation is pending.
+Both views fill their visible title in native `Open`. The shared manager's
+opening coroutine finishes setting up the background and sets `isOpen`.
+That completion publishes the on-screen title and the current option
+without waiting for input. It only uses the active manager's controller.
+Subsequent inputs speak the selected character or numbered slot. The
+cursor observer only admits the current menu's cursors and reads the
+committed section and current index. A visible matching detail pane
+supplies the current stats. The focused card supplies the name when the
+detail pane still belongs to another character. Horizontal directions
+use native `SelectContent`. Closing the menu, changing maps or returning
+to the title invalidates pending speech.
 
-The checked build resolved all 47 exports in the isolated smoke host.
-Defender reported no threats in the 22 exact payload files. The DLL
-is unsigned and exclusion verification was unavailable. The guarded
-installer verified the 22 installed files and 27 protected states in
-FFVI. Receipts are under `build_check/ffpr-party-and-guardian-20261215`.
+The initial focus delivery receipts are under
+`build_check/ffpr-party-and-guardian-20261215`.
+
+The revised native replay passed 41 assertions across one-, two- and
+three-party layouts. It reproduced the opening with no input, a yielding
+native background transition, an unrelated menu, both section changes,
+horizontal moves, and close with speech pending. The isolated host
+resolved all 47 exports. Defender reported no threats in the 22 exact
+files. The DLL is unsigned and exclusion verification was unavailable.
+The installer verified all 22 files and 27 protected states in FFVI.
+Receipts are under `build_check/ffpr-party-opening-and-gilgamesh-20261215`.
+The new opening speech still awaits gameplay confirmation.

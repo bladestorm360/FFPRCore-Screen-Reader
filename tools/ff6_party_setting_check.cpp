@@ -20,14 +20,17 @@ struct Node {
     std::array<int,12> slots{};
     std::wstring name;
     std::wstring detail;
+    std::wstring heading;
 };
+struct Manager { Node* controller; bool open = false; };
+struct Opening { Manager* manager; bool more = true; };
 
 std::vector<std::wstring> spoken;
 std::vector<frame::Task> posts;
 std::wstring previous_line;
 std::map<events::Kind,std::vector<events::Handler>> listeners;
 cursor::CursorEvent cursor_event;
-int open_calls = 0, close_calls = 0, native_focus_calls = 0, select_calls = 0;
+int open_calls = 0, open_steps = 0, close_calls = 0, native_focus_calls = 0, select_calls = 0;
 bool owner = true;
 
 void begin(void* self, void*, int32_t count, void*, void*, void*, bool, const void*) {
@@ -35,6 +38,12 @@ void begin(void* self, void*, int32_t count, void*, void*, void*, bool, const vo
     static_cast<Node*>(self)->count = count;
 }
 void close(void*, const void*) { ++close_calls; }
+bool opening_step(void* self, const void*) {
+    ++open_steps;
+    auto* opening = static_cast<Opening*>(self);
+    if (!opening->more) opening->manager->open = true;
+    return opening->more;
+}
 void focus(void*, bool, const void*) { ++native_focus_calls; }
 int member_id(void* self, const void*) { return static_cast<Node*>(self)->id; }
 int slot_id(void* self, int32_t, int32_t index, const void*) { return static_cast<Node*>(self)->slots.at(index); }
@@ -70,6 +79,7 @@ namespace hooks {
 bool attach_raw(ref::Method& method, void*, void** original) {
     const std::string_view name = method.name;
     if (name == "Open") *original = reinterpret_cast<void*>(&fixture::begin);
+    else if (name == "MoveNext") *original = reinterpret_cast<void*>(&fixture::opening_step);
     else if (name == "Close") *original = reinterpret_cast<void*>(&fixture::close);
     else if (name == "SetFocus") *original = reinterpret_cast<void*>(&fixture::focus);
     else if (name == "SelectContent") *original = reinterpret_cast<void*>(&fixture::selection);
@@ -86,7 +96,10 @@ void* field(void* object, const char* name) {
     return nullptr;
 }
 std::wstring text_field(void* view, const char* name) {
-    return view && std::string_view(name) == "currentCharacterNameText" ? static_cast<fixture::Node*>(view)->detail : L"";
+    if (!view) return {};
+    const auto* screen = static_cast<fixture::Node*>(view);
+    if (std::string_view(name) == "titleText") return screen->heading;
+    return std::string_view(name) == "currentCharacterNameText" ? screen->detail : L"";
 }
 std::wstring pair(void*, const char*, const char*) { return {}; }
 std::wstring vitals(void*) { return L"HP 10/10"; }
@@ -150,6 +163,9 @@ int main() {
     fSlotsCursor.off_=offsetof(Node,slot_cursor);
     fSelectingCursor.off_=offsetof(Node,selecting_cursor);
     fPartySlotCount.off_=offsetof(Node,count);
+    fOpenManager.off_=offsetof(Opening,manager);
+    fManagedController.off_=offsetof(Manager,controller);
+    fIsOpen.off_=offsetof(Manager,open);
     terra.name=L"Terra";terra.id=1;
     locke.name=L"Locke";locke.id=2;
     screen.members={&terra,&locke};
@@ -160,10 +176,16 @@ int main() {
         ++checks;
         if (!pass) { ++failures; std::printf("FAIL %s\n",message); }
     };
-    expect(install()==4,"the live select, open, close and cursor hooks attach");
+    expect(install()==5,"the live select, open, ready, close and cursor hooks attach");
 
     for (const int count : {3,1,2}) {
+        Manager menu{&screen};
+        Opening opening{&menu};
+        Manager another_menu{&unrelated};
+        Opening another_opening{&another_menu, false};
         spoken.clear();screen.visible=true;screen.detail=L"Terra";screen.state=2;
+        screen.heading = count == 1 ? L"Form a Party" : L"Party Formation";
+        roster_cursor.visible=false;
         roster_cursor.index=0;grid_cursor.index=0;screen.slots[0]=0;screen.slots[1]=2;
         d_PartyOpen(&screen,nullptr,count,nullptr,nullptr,nullptr,false,nullptr);
         cursor_event.cursor=&roster_cursor;
@@ -172,10 +194,15 @@ int main() {
         expect(posts.empty(),"other menus schedule no work");
         d_CursorFocus(&roster_cursor,false,nullptr);
         d_CursorFocus(&grid_cursor,true,nullptr);
-        expect(posts.size()==1&&spoken.empty(),"initializer writes coalesce until the screen state commits");
+        expect(posts.empty()&&spoken.empty(),"cursor styling stays quiet while the native menu opens");
         frame_done();
-        expect(spoken==std::vector<std::wstring>{L"Entering character list. Terra, HP 10/10, not assigned"},
-            "opening announces the character under the cursor even when the other arrow has the bright animation");
+        expect(d_OpenStep(&opening,nullptr)&&spoken.empty(),"the native transition can yield without announcing");
+        expect(!d_OpenStep(&another_opening,nullptr)&&spoken.empty(),"another menu cannot claim the opening read");
+        opening.more=false;
+        expect(!d_OpenStep(&opening,nullptr)&&spoken==std::vector<std::wstring>{
+            screen.heading+L". Terra, HP 10/10, not assigned"},
+            "the completed opening reads the displayed header and selection with no arrow press");
+        roster_cursor.visible=true;
         d_PartySelectContent(&screen,1,nullptr);
         expect(spoken.back()==L"Locke, HP 10/10, not assigned","horizontal character movement still speaks the displayed entry");
 
@@ -183,7 +210,7 @@ int main() {
         d_CursorFocus(&grid_cursor,false,nullptr);
         screen.state=5;
         frame_done();
-        expect(spoken.back()==L"Entering party slot grid. Party 1, Position 1: Empty","vertical movement announces the real empty slot");
+        expect(spoken.back()==L"Party 1, Position 1: Empty","vertical movement announces only the real empty slot");
         d_PartySelectContent(&screen,1,nullptr);
         expect(spoken.back()==L"Party 1, Position 2: Locke","horizontal slot movement still speaks the occupant");
         d_PartySelectContent(&screen,count*2+1,nullptr);
@@ -194,18 +221,19 @@ int main() {
         d_CursorFocus(&grid_cursor,true,nullptr);
         screen.state=3;
         frame_done();
-        expect(spoken.back()==L"Entering character list. Locke","return to the roster uses the focused card when the old details are stale");
+        expect(spoken.back()==L"Locke","return to the roster speaks only the focused card when the old details are stale");
         const auto lines=spoken.size();
         d_CursorFocus(&roster_cursor,false,nullptr);
         frame_done();
         expect(spoken.size()==lines,"focus styling in the same section produces no repeat");
         d_CursorFocus(&grid_cursor,false,nullptr);
         screen.state=9;
-        d_PartyClose(&screen,nullptr);
+        d_PartyClose(&menu,nullptr);
         frame_done();
         expect(spoken.size()==lines&&!should_suppress(),"close invalidates pending speech and cursor ownership");
     }
-    expect(open_calls==3&&close_calls==3&&select_calls==9&&native_focus_calls==27,"each original native callback is preserved");
+    expect(open_calls==3&&open_steps==9&&close_calls==3&&select_calls==9&&native_focus_calls==27,
+           "each original native callback is preserved");
     std::printf("FFVI party arrangement: %d checks, %d failures.\n",checks,failures);
     return failures?1:0;
 }

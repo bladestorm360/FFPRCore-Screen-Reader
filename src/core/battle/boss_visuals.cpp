@@ -71,6 +71,7 @@ ref::Class kFf5BattleScript{"Last.Interpreter.Instructions.SystemCall", "Current
 ref::Method mSandwormMove{kFf5BattleScript, "SandWormMoveEnemy", 1};
 ref::Method mSandwormReveal{kFf5BattleScript, "SandWormEffectAfter", 1};
 ref::Method mNeoMove{kFf5BattleScript, "NeoExDeathMove", 1};
+ref::Method mGilgameshChange{kFf5BattleScript, "GilgameshChange", 1};
 ref::Class kAtomosProvider{"Serial.FF5.Calc", "UniqueUpdateParameterProvider", game::kFF5};
 ref::Method mAtomosMove{kAtomosProvider, "AtomosMove", 1};
 ref::Field fAtomosAct{kAtomosProvider, "battleActData"};
@@ -101,6 +102,7 @@ bool tunnel_armor_described = false;
 int painting_asset = 0;
 bool sandworm_moved = false;
 bool neo_exdeath_described = false;
+bool gilgamesh_form_described = false;
 int replacement_read_task = 0;
 std::array<uintptr_t, 5> presented_flowers;
 struct PullTarget { uintptr_t entity = 0; float requested_x = 0; };
@@ -139,6 +141,7 @@ void open()
     painting_asset = 0;
     sandworm_moved = false;
     neo_exdeath_described = false;
+    gilgamesh_form_described = false;
     presented_flowers = {};
     atomos_pull = {};
     pull_distances = {};
@@ -551,7 +554,7 @@ void d_set_float(void* mesh, void* property, float value, const void* mi)
 
 using Script = int32_t(*)(void*, const void*);
 Script o_painting;
-Script o_sandworm_move, o_sandworm_reveal, o_neo_move;
+Script o_sandworm_move, o_sandworm_reveal, o_neo_move, o_gilgamesh_change;
 void* enemy_units()
 {
     auto* manager = ref::call_static<void*>(mPlugInstance);
@@ -636,6 +639,43 @@ int32_t d_neo_move(void* interpreter, const void* mi)
     return result;
 }
 
+bool gilgamesh_reveal_pending()
+{
+    if (!observe() || !ui::prefs::visual_descriptions_enabled()) return false;
+    auto* enemies = enemy_units();
+    const int count = unity::array_length(enemies);
+    if (count < 1 || count > 9) return false;
+    for (int index = 0; index < count; ++index) {
+        auto* unit = unity::array_at(enemies, index);
+        if (monster_id(unit) != 334 || ref::rd<int32_t>(unit, fEnemySlot) != 5 ||
+            ref::call<int32_t>(mAsset, ref::rd<void*>(unit, fMaster)) != 267) continue;
+        if (!visible_body(entity_of(unit))) return true;
+        gilgamesh_form_described = true;
+        speak(L"BossVisual.GilgameshArms");
+        return false;
+    }
+    return false;
+}
+
+int32_t d_gilgamesh_change(void* interpreter, const void* mi)
+{
+    const auto result = o_gilgamesh_change(interpreter, mi);
+    if (result != 0 || !observe() || gilgamesh_form_described || replacement_read_task) return result;
+    // The battle script returns 1 while the native enemy creation is busy.
+    // A completed command may leave the new body awaiting its first draw.
+    hooks::guarded("BossVisual.GilgameshReady", [] {
+        if (!gilgamesh_reveal_pending()) return;
+        constexpr int max_frames = 4;
+        replacement_read_task = frame::every_frame([remaining = max_frames]() mutable {
+            if (hooks::guarded_r("BossVisual.GilgameshDraw", false, &gilgamesh_reveal_pending) &&
+                --remaining > 0) return true;
+            replacement_read_task = 0;
+            return false;
+        }, "BossVisual.GilgameshDraw", max_frames);
+    });
+    return result;
+}
+
 int32_t d_painting(void* interpreter, const void* mi)
 {
     if (!observe()) return o_painting(interpreter, mi);
@@ -694,6 +734,7 @@ int install()
     const int pull = motion && hooks::attach(mAtomosMove, &d_atomos_move, &o_atomos_move);
     return shared + exit + deform + sandworm + hooks::attach(mSandwormReveal, &d_sandworm_reveal, &o_sandworm_reveal) +
            hooks::attach(mNeoMove, &d_neo_move, &o_neo_move) +
+           hooks::attach(mGilgameshChange, &d_gilgamesh_change, &o_gilgamesh_change) +
            hooks::attach(mFlowerPlayedEnd, &d_flower_played_end, &o_flower_played_end) + motion + pull;
 }
 core::Install registration{"Battle.BossVisuals", &install, 117};

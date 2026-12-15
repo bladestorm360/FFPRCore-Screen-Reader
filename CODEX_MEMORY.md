@@ -3,8 +3,9 @@
 **December 15 description queue.** FFVI now has the camp, Doma, Phantom
 Train, Baren Falls, Gau, Crescent Mountain and Narshe reunion descriptions
 installed. FFV has Ghido's pool and audience, the Forest of Moore fire,
-the Guardian Tree sequences, and Krile's Castle Exdeath scene with the
-werewolves. The remaining FFV scenes and six-game speaker review stay active.
+the Guardian Tree sequences, and the Castle Exdeath scenes with Krile,
+the werewolves and Gilgamesh. The remaining FFV scenes and six-game
+speaker review stay active.
 [FFV movement registration and delivery](docs/re/VISUAL_DESCRIPTIONS_20261119.md#ffv-movement-cue-registration).
 [Scope, verification and queue](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-15-description-queue-resume).
 
@@ -14,9 +15,10 @@ Serpent Trench now announces the start of each automatic current leg.
 Both updates are installed in FFVI. [Defense evidence](docs/re/FF6_STORY_NAVIGATION.md#december-15-narshe-defense-puzzle-guide).
 [Current evidence](docs/re/CRESCENT_SERPENT_GUIDE_20261104.md#december-15-current-announcement).
 
-**December 15 FFVI party arrangement.** Native focus starts speech when
-the character row or party grid takes control at Narshe and on the airships.
-All three party layouts passed the focused menu replay. The update is installed.
+**December 15 FFVI party arrangement.** The menu reads its title and
+selected option when it opens at Narshe and on the airships. Browsing
+speaks the selected option. All three layouts passed the focused menu
+replay. The update is installed.
 [Menu behavior and acceptance](docs/re/MENU_DETAILS.md#december-15-ffvi-party-arrangement-focus).
 
 **December 15 dialogue regression.** Sabin's scenario introduction on the

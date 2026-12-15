@@ -10,6 +10,16 @@ each needed cue from its verified animation onset. This belongs to the
 [Castle Exdeath Gilgamesh scene](VISUAL_DESCRIPTIONS_20261119.md#queued-december-10-ffv-castle-exdeath-gilgamesh-scene)
 after the six-game Storyline audit.
 
+Castle Exdeath starts encounter 473 with enemy 373 and artwork 266.
+The morph dialogue runs in its original AI command. Battle script
+`sc_b_0124` uses the dedicated `GilgameshChange` command to create
+enemy 334 in slot 5, with artwork 267. The native routine yields with
+result 1 while the request is busy. The mod reads after its completed
+result and requires the new slot, artwork and drawn body. A bounded
+main-thread check can cover the remaining first-render delay. The cue
+describes the extra arms and blades, and its pending read ends with
+the battle. On-demand appearance continues to use the live sprite.
+
 ## Queued December 7 FFV Metamorph transformations
 
 In Ghido's Cave, the owner reported an undescribed Metamorph animation.

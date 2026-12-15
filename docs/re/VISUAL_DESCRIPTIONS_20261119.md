@@ -514,6 +514,24 @@ or standard attack and status announcements.
 Keep the scene after the six-game Storyline audit and include its
 dialogue in the [speaker sprite audit](#queued-speaker-sprite-coverage).
 
+The nine field cues match Gilgamesh's approach, Bartz's surprise and
+pursuit, their standoff, the shot after battle and the chest lid's
+tile animation. The battle adds a separate cue for the actual drawn
+many-armed form. The native morph line stays with the battle dialogue.
+Both sets of cues use all 12 game languages.
+[Battle ownership and timing](BOSS_VISUALS_20261112.md#queued-december-10-ffv-castle-exdeath-gilgamesh).
+
+The field replay and battle visual check passed, including the preserved
+native result while loading, visible incoming art and cancellation.
+Dialogue appearance and pagination passed. The isolated host resolved
+all 47 exports and Defender reported no threats in the 22 exact files.
+The DLL is unsigned and exclusion verification was unavailable.
+The guarded installer verified all 22 files and 27 protected states
+in FFV. The installed DLL SHA-256 is
+`6b1211ac47f8206a606de1b8987538dd821bb435799c60ab7b9e9a02b144787d`.
+Receipts are under `build_check/ffpr-party-opening-and-gilgamesh-20261215`.
+Gameplay audio confirmation is pending.
+
 ## Queued December 10 FFV after the Castle Exdeath victory
 
 Review the victory continuation from the return to Castle Exdeath

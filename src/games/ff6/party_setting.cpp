@@ -4,6 +4,7 @@
 // section focuses its cursor directly from the native state initializer.
 #include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 #include "../../core/core.h"
 #include "../../core/dedup.h"
@@ -38,6 +39,10 @@ ref::Method mPartyOpen{kPartySetting, "Open", 6};
 ref::Method mGetSlotCharacterId{kPartySetting, "GetSlotPostionCharaterId", 2};
 ref::Class kPartyManager{"Last.Management", "PartySettingManager", k6};
 ref::Method mPartyClose{kPartyManager, "Close", 0};
+ref::Field fManagedController{kPartyManager, "controller"}, fIsOpen{kPartyManager, "isOpen"};
+ref::Class kOpenCoroutine{"Last.Management", "PartySettingManager.<Open>d__7", k6};
+ref::Method mOpenStep{kOpenCoroutine, "MoveNext", 0};
+ref::Field fOpenManager{kOpenCoroutine, "<>4__this"};
 ref::Class kCursor{"Last.UI", "Cursor", k6};
 ref::Method mCursorFocus{kCursor, "SetFocus", 1};
 
@@ -60,6 +65,8 @@ Section g_announced_section = Section::None;
 uint64_t g_focus_epoch = 0;
 bool g_focus_posted = false;
 bool g_focus_available = false;
+bool g_opening_pending = false;
+bool g_opening_available = false;
 
 bool is_member_state(int s) { return s == FirstMemberSelect || s == MemberSelect || s == MemberSelecting; }
 bool is_slot_state(int s)
@@ -170,19 +177,56 @@ std::wstring slot_announcement(void* controller, int index)
     return TF(L"Party {0}, Position {1}: {2}", {text::num(party_number), text::num(position), occupant});
 }
 
-void publish_selection(void* controller, Section section, int index, bool from_focus)
+void publish_selection(void* controller, Section section, int index, bool from_focus,
+                       std::wstring heading = {})
 {
-    auto line = section == Section::Characters ? character_announcement(controller, index, from_focus)
-                                                : slot_announcement(controller, index);
-    if (section != g_announced_section) {
+    std::wstring line;
+    if (section == Section::Characters) line = character_announcement(controller, index, from_focus);
+    if (section == Section::Slots) line = slot_announcement(controller, index);
+    if (!line.empty() && section != g_announced_section) {
         g_announced_section = section;
         dedup::reset(kCtxPartySelect);
-        auto heading = T(section == Section::Characters ? L"Entering character list." : L"Entering party slot grid.");
-        if (!line.empty()) heading += L" " + line;
-        ffpr::say(heading, true);
-        return;
     }
-    if (!line.empty() && dedup::text(kCtxPartySelect, line)) ffpr::say(line, true);
+    if (!line.empty() && !dedup::text(kCtxPartySelect, line)) line.clear();
+    if (!heading.empty()) {
+        if (!line.empty()) heading += L". " + line;
+        ffpr::say(heading, true);
+    } else if (!line.empty()) {
+        ffpr::say(line, true);
+    }
+}
+
+int focused_index(Section section, bool opening)
+{
+    if (section == Section::None) return -1;
+    auto* cursor = section == Section::Characters ? g_members_cursor : g_slots_cursor;
+    if (!unity::alive(cursor)) return -1;
+    // The roster's populated card and detail panel establish its opening
+    // selection while the native cursor is still being revealed.
+    if (opening && section == Section::Characters) return ui::cursor_index(cursor);
+    return displayed::container_visible(cursor) ? ui::cursor_index(cursor) : -1;
+}
+
+using OpenStep_t = bool (*)(void*, const void*);
+OpenStep_t o_OpenStep = nullptr;
+bool d_OpenStep(void* self, const void* mi)
+{
+    const bool more = o_OpenStep(self, mi);
+    if (more || !frame::on_main_thread() || !g_opening_pending) return more;
+    hooks::guarded("FF6.PartySetting.OpenReady", [&] {
+        // The shared manager sets isOpen after SetupMenuBackground returns.
+        // Both views have populated their title and roster before that yield.
+        auto* manager = ref::rd<void*>(self, fOpenManager);
+        if (!ref::rd<bool>(manager, fIsOpen)) return;
+        auto* controller = ref::rd<void*>(manager, fManagedController);
+        if (controller != g_controller) return;
+        g_opening_pending = false;
+        if (!displayed::container_visible(controller)) return;
+        auto heading = displayed::text_field(displayed::field(controller, "view"), "titleText");
+        const auto section = current_section(controller);
+        publish_selection(controller, section, focused_index(section, true), true, std::move(heading));
+    });
+    return more;
 }
 
 void retire()
@@ -191,6 +235,7 @@ void retire()
     g_controller = g_members_cursor = g_slots_cursor = g_selecting_cursor = nullptr;
     g_announced_section = Section::None;
     g_focus_posted = false;
+    g_opening_pending = false;
 }
 
 using Open_t = void (*)(void*, void*, int32_t, void*, void*, void*, bool, const void*);
@@ -206,6 +251,7 @@ void d_PartyOpen(void* self, void* members, int32_t count, void* fixed, void* ca
         g_members_cursor = ref::rd<void*>(self, fMembersCursor);
         g_slots_cursor = ref::rd<void*>(self, fSlotsCursor);
         g_selecting_cursor = ref::rd<void*>(self, fSelectingCursor);
+        g_opening_pending = g_opening_available;
     });
 }
 
@@ -222,7 +268,7 @@ Focus_t o_CursorFocus = nullptr;
 void d_CursorFocus(void* self, bool focused, const void* mi)
 {
     o_CursorFocus(self, focused, mi);
-    if (!g_focus_available || !self || !frame::on_main_thread() || !g_controller || g_focus_posted ||
+    if (!g_focus_available || !self || !frame::on_main_thread() || !g_controller || g_focus_posted || g_opening_pending ||
         (self != g_members_cursor && self != g_slots_cursor)) return;
     hooks::guarded("FF6.PartySetting.Focus", [] {
         const auto epoch = g_focus_epoch;
@@ -235,10 +281,7 @@ void d_CursorFocus(void* self, bool focused, const void* mi)
             if (!unity::alive(controller) || !displayed::container_visible(controller)) return;
             const auto section = current_section(controller);
             if (section == Section::None || section == g_announced_section) return;
-            auto* cursor = section == Section::Characters ? g_members_cursor : g_slots_cursor;
-            const int index = unity::alive(cursor) && displayed::container_visible(cursor)
-                ? ui::cursor_index(cursor) : -1;
-            publish_selection(controller, section, index, true);
+            publish_selection(controller, section, focused_index(section, false), true);
         }, "FF6.PartySetting.Focus");
         g_focus_posted = true;
     });
@@ -255,7 +298,7 @@ void d_PartySelectContent(void* self, int32_t index, const void* mi)
             g_controller = self;
             g_announced_section = Section::None;
         }
-        if (self != g_controller) return;
+        if (self != g_controller || g_opening_pending) return;
         const auto section = current_section(self);
         if (section == Section::None) return;
         publish_selection(self, section, index, false);
@@ -278,7 +321,9 @@ int install()
     const bool closed = hooks::attach(mPartyClose, &d_PartyClose, &o_PartyClose);
     const bool focused = opened && closed && n && hooks::attach(mCursorFocus, &d_CursorFocus, &o_CursorFocus);
     g_focus_available = focused;
-    n += int(opened) + int(closed) + int(focused);
+    g_opening_available = opened && closed && fOpenManager && fManagedController && fIsOpen &&
+        hooks::attach(mOpenStep, &d_OpenStep, &o_OpenStep);
+    n += int(opened) + int(closed) + int(focused) + int(g_opening_available);
     events::on(events::Kind::MapChanging, [] { retire(); });
     events::on(events::Kind::TitleScreen, [] { retire(); });
     queries::define("MenuStates.Party.ShouldSuppress", [] {

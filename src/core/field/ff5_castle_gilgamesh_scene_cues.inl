@@ -1,0 +1,10 @@
+// Gilgamesh at Castle Exdeath, before and after the battle.
+    Cue{game::Id::FF5, 403, 2, 26, L"sc_e_0124", L"Castle Gilgamesh approaches", CueTrigger::MoveTo, L"mo_ff5_n002_c00"},
+    Cue{game::Id::FF5, 403, -1, 45, L"sc_e_0124", L"Castle Gilgamesh startles Bartz", CueTrigger::Lerp, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF5, 403, 2, 53, L"sc_e_0124", L"Castle Gilgamesh backs off", CueTrigger::MoveTo, L"mo_ff5_n002_c00"},
+    Cue{game::Id::FF5, 403, -1, 62, L"sc_e_0124", L"Castle Gilgamesh Bartz follows", CueTrigger::MoveTo, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF5, 403, -1, 82, L"sc_e_0124", L"Castle Gilgamesh Bartz sidesteps", CueTrigger::Move, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF5, 403, 2, 87, L"sc_e_0124", L"Castle Gilgamesh leaps aside", CueTrigger::Lerp, L"mo_ff5_n002_c00"},
+    Cue{game::Id::FF5, 403, -1, 100, L"sc_e_0124", L"Castle Gilgamesh both circle", CueTrigger::MoveTo, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF5, 403, 0, 3, L"sc_e_0124_1", L"Castle Gilgamesh after battle", CueTrigger::FadeIn},
+    Cue{game::Id::FF5, 403, 14, 22, L"sc_e_0124_2", L"Castle Gilgamesh chest opens", CueTrigger::CueAnim, {}, {}, 0, 1, CueEvidence::TileFrame},

@@ -36,6 +36,7 @@ struct Status { StatusInfo* info; };
 struct Manager { Status* status; };
 struct FlowerSummon { Monster* monster; int slot; };
 bool flower_finished = false;
+int gilgamesh_result = 0;
 
 int previous_art, next_art, shadow;
 Mesh mesh{&previous_art, &mesh};
@@ -102,6 +103,12 @@ int32_t move_neo(void* interpreter, const void* mi)
     finish_mesh = true;
     return 3;
 }
+int32_t change_gilgamesh(void* interpreter, const void* mi)
+{
+    forwarded &= interpreter == &fn && mi == method_info;
+    finish_mesh = gilgamesh_result == 0;
+    return gilgamesh_result;
+}
 void stage(void* self, void* art, void* shadow_sprite, unity::Vec2 first, unity::Vec2 second, const void* mi)
 {
     forwarded &= self == &animator && shadow_sprite == &shadow && mi == method_info &&
@@ -156,7 +163,14 @@ bool get_bool(const char* key, bool fallback)
 }
 namespace events { void on(Kind, Handler) {} }
 namespace hooks {
-bool attach_raw(ref::Method&, void*, void**) { return false; }
+bool attach_raw(ref::Method& method, void* detour, void** original)
+{
+    using namespace ffpr::battle::boss_visuals;
+    if (&method != &mGilgameshChange || !method.cls.applies() ||
+        detour != reinterpret_cast<void*>(&d_gilgamesh_change)) return false;
+    *original = reinterpret_cast<void*>(&fixture::change_gilgamesh);
+    return true;
+}
 void note_fault(const char*) { std::abort(); }
 }
 namespace ref {
@@ -679,6 +693,50 @@ void check_ff5_audit_forms(const json::Value& catalog)
     close();
 }
 
+void check_gilgamesh_reveal(const json::Value& catalog)
+{
+    using namespace fixture;
+    title = Id::FF5;
+    expect(install() == 1 && o_gilgamesh_change, "the FFV battle registers the dedicated Gilgamesh producer");
+    check_key(catalog, L"BossVisual.GilgameshArms");
+    fEnemySlot.off_ = offsetof(Unit, slot);
+    const auto previous_targets = targets;
+    master = {373, 266};
+    lord_master = {334, 267};
+    lord_unit.slot = 5;
+    targets = {2, &unit, &lord_unit};
+    open();
+    const int begin = spoken;
+    lord_drawn = true;
+    gilgamesh_result = 1;
+    expect(d_gilgamesh_change(&fn, method_info) == 1 && spoken == begin && !lord_step,
+           "native loading clocks preserve the return code and schedule no reads");
+    gilgamesh_result = 0;
+    lord_master.asset = 266;
+    d_gilgamesh_change(&fn, method_info);
+    expect(spoken == begin && !lord_step, "the starting art cannot satisfy the transformation");
+    lord_master.asset = 267;
+    lord_drawn = false;
+    expect(d_gilgamesh_change(&fn, method_info) == 0 && lord_step, "the completed request observes the first drawn frame");
+    tick_lord();
+    expect(spoken == begin && lord_step, "the new body must actually be visible");
+    lord_drawn = true;
+    tick_lord();
+    d_gilgamesh_change(&fn, method_info);
+    expect(spoken == begin + 1 && last == L"BossVisual.GilgameshArms" && forwarded,
+           "the drawn many-armed body speaks once, even while the old body is still listed");
+    close();
+    open();
+    lord_drawn = false;
+    d_gilgamesh_change(&fn, method_info);
+    expect(bool(lord_step), "the new battle can stage its own reveal");
+    close();
+    lord_drawn = true;
+    tick_lord();
+    expect(spoken == begin + 1 && !lord_step, "battle exit cancels the pending reveal");
+    targets = previous_targets;
+}
+
 void check_archeoaevis_shifts(const json::Value& catalog)
 {
     using namespace fixture;
@@ -928,6 +986,7 @@ int main()
     check_lord_swaps();
     check_liquid_flame();
     check_ff5_audit_forms(v);
+    check_gilgamesh_reveal(v);
     check_archeoaevis_shifts(v);
     check_ff5_returning_enemies(v);
     check_neo_reveal();
