@@ -159,7 +159,7 @@ void complete_swap(void* self, const void* mi)
 bool finish_flower(void*, const void* mi)
 {
     forwarded &= mi == method_info;
-    finish_mesh = flower_finished;
+    finish_mesh = true;
     return flower_finished;
 }
 void start_rift_effect(void* self, bool enemy_side, const void* mi)
@@ -858,6 +858,7 @@ void check_ff5_returning_enemies(const json::Value& catalog)
     title = Id::FF5;
     check_key(catalog, L"BossVisual.GargoylesRise");
     check_key(catalog, L"BossVisual.DragonFlower");
+    check_key(catalog, L"BossVisual.FleetEnkidu");
     Targets pair{2, &unit, &lord_unit};
     lord_info.enemies = &pair;
     fn.after = &pair;
@@ -903,6 +904,22 @@ void check_ff5_returning_enemies(const json::Value& catalog)
     d_flower_played_end(&flower, method_info);
     expect(spoken == begin + 2 && last == L"BossVisual.DragonFlower" && forwarded,
            "The Flower speaks once after visible native completion and preserves its result");
+
+    master = {325, 266};
+    lord_master = {326, 265};
+    flower_finished = false;
+    lord_drawn = false;
+    d_flower_played_end(&flower, method_info);
+    lord_drawn = true;
+    flower.slot = 3;
+    d_flower_played_end(&flower, method_info);
+    expect(spoken == begin + 2, "The fleet summon waits for the drawn Enkidu in the selected slot");
+    flower.slot = 2;
+    expect(!d_flower_played_end(&flower, method_info) && spoken == begin + 3 &&
+           last == L"BossVisual.FleetEnkidu", "Enkidu speaks on first drawn entrance before native completion");
+    flower_finished = true;
+    d_flower_played_end(&flower, method_info);
+    expect(spoken == begin + 3 && forwarded, "The finished summon does not repeat the entrance");
     close();
     lord_info.enemies = &lord_party;
     fn.after = &lord_party;

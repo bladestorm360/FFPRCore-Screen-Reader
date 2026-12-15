@@ -19,8 +19,9 @@ and Mid, its later visits and flashbacks, the Guardian Tree reunion
 and departure, the credit animations and all four scripted report
 battles are installed. The final save speech passed the scripted
 menu replay. I describes Neo Exdeath's four live target regions in
-FFV. The remaining Fleet and Barrier Tower scenes and the six-game
-speaker review remain in the queue.
+FFV. The fleet and Barrier Tower through the submarine handoff are
+installed, including Enkidu's entrance. The six-game speaker review
+is the remaining part of the description queue.
 [FFV movement registration and delivery](docs/re/VISUAL_DESCRIPTIONS_20261119.md#ffv-movement-cue-registration).
 [Scope, verification and queue](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-15-description-queue-resume).
 

@@ -127,6 +127,7 @@ bool neo_exdeath_described = false;
 bool gilgamesh_form_described = false;
 int replacement_read_task = 0;
 std::array<uintptr_t, 5> presented_flowers;
+bool enkidu_presented = false;
 struct PullTarget { uintptr_t entity = 0; float requested_x = 0; };
 struct AtomosPull {
     uintptr_t action = 0;
@@ -194,6 +195,7 @@ void open()
     neo_exdeath_described = false;
     gilgamesh_form_described = false;
     presented_flowers = {};
+    enkidu_presented = false;
     atomos_pull = {};
     pull_distances = {};
     ready = true;
@@ -597,15 +599,17 @@ PlayedEnd o_flower_played_end;
 bool d_flower_played_end(void* self, const void* mi)
 {
     const bool finished = o_flower_played_end(self, mi);
-    if ((!finished && !necrophobe.boss) || !observe()) return finished;
+    if (!observe()) return finished;
     hooks::guarded("BossVisual.EnemySummoned", [&] {
-        // The native completion can also return true without creating an
-        // enemy. Require its actual slot and a drawn Flower in the live list.
+        // The native result can be true without creating an enemy. Wait for
+        // the assigned slot and its drawn body in the live list.
         const int slot = ref::rd<int32_t>(self, fSummonedSlot);
         if (slot <= 0) return;
         const int id = ref::call<int32_t>(mId, ref::rd<void*>(self, fSummonedMonster));
         const bool gilgamesh = id == 391 && necrophobe.boss && !necrophobe.gilgamesh;
-        if (!gilgamesh && (!finished || id < 320 || id > 324 || !ui::prefs::visual_descriptions_enabled())) return;
+        const bool enkidu = id == 326 && !enkidu_presented;
+        const bool flower = finished && id >= 320 && id <= 324;
+        if (!gilgamesh && (!(enkidu || flower) || !ui::prefs::visual_descriptions_enabled())) return;
         auto* enemies = current_enemy_list();
         const int count = unity::list_count(enemies);
         if (count < 1 || count > 9) return;
@@ -618,6 +622,9 @@ bool d_flower_played_end(void* self, const void* mi)
                 necrophobe.gilgamesh = token(entity);
                 necrophobe.gilgamesh_direction = ref::rd<int>(ref::rd<void*>(entity, fBody), fRiftDirection);
                 speak(L"BossVisual.NecrophobeGilgameshArrives");
+            } else if (enkidu) {
+                enkidu_presented = true;
+                speak(L"BossVisual.FleetEnkidu");
             } else if (auto& presented = presented_flowers[id - 320]; presented != token(unit)) {
                 presented = token(unit);
                 speak(L"BossVisual.DragonFlower");

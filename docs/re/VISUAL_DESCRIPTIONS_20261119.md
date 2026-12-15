@@ -22,6 +22,7 @@ sequence already has partial coverage.
 - The [Narshe reunion and Imperial attack](#queued-december-15-narshe-reunion-and-imperial-attack) passed offline and is installed in FFVI.
 - The [Forest of Moore fire](#queued-december-8-ffv-forest-of-moore-fire-scene), [Guardian Tree sequences](#guardian-tree-animation-coverage) and [Castle Exdeath scene with Krile and the werewolves](#queued-december-8-ffv-castle-exdeath-scene-with-krile-and-the-werewolves) passed offline and are installed in FFV.
 - The [FFV Exdeath finale and ending](#queued-december-11-ffv-exdeath-finale-and-ending), including the four scripted report battles, credit animations and final save, passed its offline checks and is installed in FFV.
+- [Xezat's fleet and the Barrier Tower](#fleet-and-barrier-tower-coverage) passed their scene and battle replays and are installed in FFV through the submarine handoff.
 
 ### December 15 FFVI Imperial Camp and Cyan's introduction
 
@@ -1784,6 +1785,53 @@ between lines, including the final staging before movement returns.
 Keep the subsequent Galuf interaction (`sc_e_0115_12`) and triggered
 submarine sequence (`sc_e_0116` through `sc_e_0116_3`) in the same review
 queue through their separate return of control aboard the submarine.
+
+### Fleet and Barrier Tower coverage
+
+The fleet and tunnel-opening pass adds 51 bindings for 49 descriptions.
+The attack on map 347 follows the monsters landing, the soldier being
+driven back, and Xezat's movements and exchanges with the attackers.
+The three Gobbledygook return scripts `sc_e_0109_2`, `_4` and `_6`
+remove their own defeated actor and then fade back to the deck. The
+separate first encounter return `sc_e_0489_1` shows Xezat's chase, spin,
+magic, the next monster and Xezat knocked back before the camera returns
+to Galuf. The Gilgamesh victory covers his lunge, spin and fall, Galuf's
+grip, Xezat's movement and the drake's rescue and departure.
+
+Battle 469 uses ability 902 and native function group 486 for Enkidu's
+arrival. Its battle-effect asset is zero. That function creates Enkidu,
+commits his standing animation and waits for his presentation. It has
+no additional caster effect. The cue follows the drawn Enkidu in his
+exact live slot. The native dialogue and Web feedback keep their
+existing producers.
+
+The Sea Floor scene describes the retreat from the wall, Xezat's raised
+hand, the blasts and the revealed passage. The first replay exposed a
+wall cue that required a synchronous tile change. It now allows a
+bounded read of the tile's first visible frame. The opening is then
+described from the return to the Sea Floor.
+
+The next 65 bindings follow the antenna's activation, Atomos's defeat,
+the rooftop and power room cutaways, Xezat's final scene, the wind
+drake escape and the view of the tower outside. They continue through
+Galuf's landing and the later interaction, the submarine interior, the
+shot of Galuf in the cabin and player control underwater. Field
+descriptions use all 12 locales. Each exact animation, motion, tint,
+tile or fade comes from its own native command. The power room's large
+final effect has 194 emitters in the asset. Its flash follows the
+verified native start and authored timing, keeping the existing
+particle observation bound. The asset and command inventory is local
+under `../tools/ff6-camp-descriptions-20261215`.
+
+The build passed all 116 field bindings, the Enkidu held-slot and drawn
+entrance replay, the native cue, dialogue pagination and save checks.
+The isolated smoke host verified all 47 exports. Defender reported no
+threats on 22 exact payload files. The files were unsigned and exclusion
+verification was unavailable. The verified FFV installation preserved
+27 protected states. Installed DLL SHA-256 is
+`9e11191c93ef6595c1fd9dfe8db185677f7ceac46a0eb7e7449b245d2b9e06b0`.
+Receipts are under `build_check/ffpr-fleet-and-tower-20261215`.
+Gameplay confirmation is pending.
 
 ## December 2 FFV warp and Galuf’s flight
 

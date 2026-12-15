@@ -1049,6 +1049,8 @@ int main()
         {L"Epilogue recollections ", "the remaining memories and the return to Cid and Mid", 440, L"sc_e_0162"},
         {L"Epilogue reunion ", "the Guardian Tree reunion and the final memories", 285, L"sc_e_0162"},
         {L"Epilogue credits ", "the credit animations and closing screen", 9, L"sc_e_0162"},
+        {L"Fleet deck ", "Xezat's fleet and the entrance to Barrier Tower", 51, {}},
+        {L"Barrier Tower ", "the Barrier Tower antenna, escape and submarine", 65, {}},
         {L"Epilogue ", "the beginning of the letter and its first visits", 463, L"sc_e_0162"},
     };
     for (const auto& cue : cues) {
@@ -1100,6 +1102,7 @@ int main()
             effect.position.x = 1;
         }
         if (cue.evidence == CueEvidence::TileFrame) ++effect.tile_frame;
+        if (cue.evidence == CueEvidence::NativeStart) clock_seconds += cue.settle_seconds;
         drawn = true;
         fade_covers = false;
         if (cue.trigger == CueTrigger::Hide) {
