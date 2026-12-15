@@ -5,6 +5,7 @@ Train, Baren Falls, Gau, Crescent Mountain and Narshe reunion descriptions
 installed. FFV has Ghido's pool and audience, the Forest of Moore fire,
 the Guardian Tree sequences, and Krile's Castle Exdeath scene with the
 werewolves. The remaining FFV scenes and six-game speaker review stay active.
+[FFV movement registration and delivery](docs/re/VISUAL_DESCRIPTIONS_20261119.md#ffv-movement-cue-registration).
 [Scope, verification and queue](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-15-description-queue-resume).
 
 **December 15 FFVI field updates.** The Narshe defense guide activates

@@ -30,6 +30,7 @@ int forwarded = 0;
 std::vector<std::wstring> spoken_cues;
 std::vector<frame::Step> observations;
 std::vector<std::pair<double, frame::Task>> delayed;
+std::vector<const ref::Method*> attached_commands;
 
 void tick()
 {
@@ -74,7 +75,12 @@ std::wstring drawn_field_actor_art(void*, std::wstring_view pose) {
 namespace displayed { bool renderer_visible(void*) { return fixture::drawn; } }
 namespace settings { bool get_bool(const char*, bool) { return fixture::enabled; } }
 namespace hooks {
-bool attach_raw(ref::Method&, void*, void**) { return false; }
+bool attach_raw(ref::Method& method, void*, void**)
+{
+    if (!method.cls.applies()) return false;
+    fixture::attached_commands.push_back(&method);
+    return true;
+}
 void note_fault(const char*) { std::abort(); }
 }
 namespace modtext { std::wstring T(std::wstring_view key) { return std::wstring(key); } }
@@ -1068,6 +1074,30 @@ int main()
     fade_covers = false;
     tick();
     expect(spoken_cues.size() == before_skip, "skipping the intro cancels a pending reveal");
+
+    const std::pair<CueTrigger, const ref::Method*> producers[] = {
+        {CueTrigger::PlayAnim, &mPlayAnim}, {CueTrigger::Show, &mShow},
+        {CueTrigger::MoveBirdView, &mMoveBirdView}, {CueTrigger::ColorFade, &mColorFade},
+        {CueTrigger::SetPos, &mSetPos}, {CueTrigger::Move, &mMove},
+        {CueTrigger::Lerp, &mLerp}, {CueTrigger::MoveTo, &mMoveTo}, {CueTrigger::Route, &mRoute},
+        {CueTrigger::CueAnim, &mCueAnim}, {CueTrigger::Shake, &mShake},
+        {CueTrigger::FadeIn, &mFadeIn}, {CueTrigger::Flash, &mFlash},
+    };
+    for (auto game_title : {game::Id::FF1, game::Id::FF2, game::Id::FF3, game::Id::FF4, game::Id::FF5, game::Id::FF6}) {
+        title = game_title;
+        attached_commands.clear();
+        install_effect_cues();
+        for (const auto& cue : cues) {
+            if (cue.title != title) continue;
+            const auto row = std::find_if(std::begin(producers), std::end(producers),
+                [&](const auto& entry) { return entry.first == cue.trigger; });
+            if (row != std::end(producers) &&
+                std::find(attached_commands.begin(), attached_commands.end(), row->second) != attached_commands.end()) continue;
+            ++failures;
+            const auto key = std::string(cue.text.begin(), cue.text.end());
+            std::printf("FAIL missing production hook for FF%d cue %s\n", static_cast<int>(title), key.c_str());
+        }
+    }
 
     std::printf("Scene phases: %d FFVI opening cues, %d Ghido cues, %d train cues, %d Veldt cues, %d Narshe reunion cues, "
                 "%d Moore fire cues, %d Guardian Tree cues, %d Krile and werewolf cues, %d failures\n",

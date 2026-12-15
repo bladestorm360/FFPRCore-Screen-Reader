@@ -825,6 +825,8 @@ int install_effect_cues()
     if (game::in(game::kFF5 | game::kFF6)) {
         if (hooks::attach(mFadeIn, &fade_in, &native_fade_in)) ++count;
         if (hooks::attach(mMove, &motion<CueTrigger::Move, native_move>, &native_move)) ++count;
+        if (hooks::attach(mLerp, &motion<CueTrigger::Lerp, native_lerp>, &native_lerp)) ++count;
+        if (hooks::attach(mMoveTo, &motion<CueTrigger::MoveTo, native_move_to>, &native_move_to)) ++count;
         if (hooks::attach(mCueAnim, &cue_anim, &native_cue_anim)) ++count;
         if (hooks::attach(mShake, &shake, &native_shake)) ++count;
         if (hooks::attach(mFlash, &flash, &native_flash)) ++count;
@@ -832,8 +834,6 @@ int install_effect_cues()
     if (game::is(game::Id::FF5) && hooks::attach(mSetPos, &motion<CueTrigger::SetPos, native_set_pos>, &native_set_pos)) ++count;
     if (game::is(game::Id::FF6)) {
         events::on(events::Kind::TitleScreen, [] { opening_is_new_game = false; });
-        if (hooks::attach(mLerp, &motion<CueTrigger::Lerp, native_lerp>, &native_lerp)) ++count;
-        if (hooks::attach(mMoveTo, &motion<CueTrigger::MoveTo, native_move_to>, &native_move_to)) ++count;
         if (hooks::attach(mRoute, &motion<CueTrigger::Route, native_route>, &native_route)) ++count;
     }
     return count;

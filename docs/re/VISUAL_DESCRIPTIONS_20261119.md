@@ -471,6 +471,29 @@ The installed DLL SHA-256 is
 Receipts are under `build_check/ffpr-castle-krile-20261215`. Gameplay
 audio confirmation is pending.
 
+### FFV movement cue registration
+
+The first Ghido, Guardian Tree and Castle Exdeath builds contained 20
+movement cue bindings whose native producers were registered only in FFVI.
+The individual cue replays called their detours directly. Those checks
+passed while the FFV runtime missed the native events.
+
+Both installed games expose the same one-argument Puppet methods for
+`Lerp` and `MoveTo`. FFV now registers both through the existing bounded
+scene observer. The new installer-level replay checks every scene cue
+against the native producer registered for its title. It reproduced all
+20 gaps on the prior revision. The fixed build passed the registration
+and timing checks, the dialogue replays and the FFVI party menu regression.
+Movement still requires an on-screen actor and observed displacement.
+
+The isolated host resolved all 47 exports and Defender reported no threats
+for the 22 exact files. The DLL is unsigned and exclusion verification
+was unavailable. The guarded installer verified all 22 installed files
+and 27 protected states in FFV. The installed DLL SHA-256 is
+`a6f6e798ebc9e05d77fee27e890ae7708ffbc3b547f3e9b139859fcc75f23c5f`.
+The prior failure and corrected delivery receipts are under
+`build_check/ffpr-ffv-movement-descriptions-20261215`.
+
 ## Queued December 10 FFV Castle Exdeath Gilgamesh scene
 
 Review the Castle Exdeath encounter on map 403 from the first visible
