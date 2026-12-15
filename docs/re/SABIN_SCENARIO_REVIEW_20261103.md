@@ -77,6 +77,39 @@ recorded settings, save and recovery states per game. The optional
 Defender exclusion query was unavailable. Gameplay confirmation is open.
 Receipts are in `build_check/ffpr-camp-tent-20261214`.
 
+## December 15 Cyan's three battles
+
+The FFVI log for session 72678390 records three attempts that played Cyan's
+warning and shove. The earlier route fixture accepted any side of the actor
+and reproduced the player's west-facing arrival both from Doma and after
+the shove.
+
+On camp map 350, the three Cyan actors in `ev_e_0120` use the same
+`sc_e_0124` interaction. From the east the player faces west and gets the
+side scene. The north, south and west sides dispatch encounter 64, 64 and 60
+in order. Their native victory continuations set scenario receipts 91, 92
+and 93. The map initializer hides the defeated stage's actors and places
+the next group. The Storyline route uses Cyan's observed position and
+requires a side that starts the next encounter. Each of the three actors is
+now named Cyan using the existing localized name. The player still confirms
+the interaction.
+
+The production replay checks the final approach tile, facing direction and
+target identity before applying each victory receipt. It starts from the
+native Doma arrival and also tests recovery from the tile where Cyan leaves
+Sabin after the first wrong approach. See
+`build_check/ffpr-cyan-approach-20261215/prior-route.txt` for the original
+failure.
+
+The verified build passed 404 Storyline checks, 517 production route legs,
+127 Imperial Camp checks and 106 dialogue pagination checks. It also passed
+the six NPC label checks, 79 resource comparisons and the 47-export smoke
+check. Defender reported zero detections for the 22 exact files. The FFVI
+installation matches SHA-256
+`895ed64073043ea94471da1507b6ae25a3575c5aac4b97d78b41787615c64add`.
+The installer verified all 22 payload hashes and 27 protected file states.
+Gameplay confirmation remains open.
+
 ## Evidence, ownership and limits
 
 [The factual manifest](sabin_scenario_native_20261103.json) pins exact script,

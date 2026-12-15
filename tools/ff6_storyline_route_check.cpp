@@ -192,6 +192,20 @@ std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const
             if (objective.kind == TargetKind::Interact) {
                 if (!action || action->entity_id != leg.goal.entity_id || action->cell != leg.goal.cell ||
                     action->object_type != int(objective.object_type)) return {};
+                const int receipt = int(objective.id) - int(ObjectiveId::Ff6Scenario);
+                if (origin.map == 350 && receipt >= 91 && receipt <= 93) {
+                    // Cyan accepts an interaction from every side, but his
+                    // west-facing player branch exits or plays an extra scene.
+                    // The other cardinal approaches dispatch the next battle.
+                    const int direction = baked_route::direction_towards(at, action->cell);
+                    if (at.layer != action->cell.layer ||
+                        std::abs(at.x - action->cell.x) + std::abs(at.y - action->cell.y) != 1 ||
+                        direction < 0 || direction == 3 || final.arrival_direction != direction) {
+                        std::printf("  Cyan encounter %d took the non-advancing approach, facing %d\n",
+                                    receipt, direction);
+                        return {};
+                    }
+                }
             } else if (at != leg.goal.cell && (!action || action->entity_id != leg.goal.entity_id)) {
                 const auto* room = baked::submap_by_map_id(origin.map);
                 const auto& actors = baked::grids(*room).objects;
@@ -507,6 +521,12 @@ void scenario_approaches()
         Chapter{97,350,88,Arrival{1,{1,179,71}}}
     };
     for (const auto& chapter : camp) {
+        if (chapter.receipt == 91) {
+            const Arrival after_shove{350,{1,5,25}};
+            const auto retry = ff6_stage(receipts, after_shove.map).objective;
+            exdeath_routes::check(retry && replay(receipts, after_shove, *retry),
+                "Storyline recovers after Cyan shoves Sabin away");
+        }
         const bool reached = advance(receipts, sabin, chapter);
         exdeath_routes::check(reached, "Sabin's scenario reaches the next native Imperial Camp or Doma contact");
         if (!reached) return;

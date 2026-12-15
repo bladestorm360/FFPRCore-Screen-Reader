@@ -1199,6 +1199,11 @@ sequence, and follows both Baren Falls scenes to Mobliz. With Dried Meat,
 the same route reaches a real Veldt encounter tile for Gau. His native
 recruitment then makes the Crescent Mountain approach available.
 
+The December 15 [Cyan battle correction](SABIN_SCENARIO_REVIEW_20261103.md#december-15-cyans-three-battles)
+adds the direction check missing from this earlier replay. Storyline now
+routes to a side of Cyan that starts the battle in each of the three
+remaining camp states.
+
 The Serpent Trench gives receipt 521 on reaching the Nikeah docks. The
 sailor at map 96, actor 6, starts the separate ferry scene that gives
 receipt 135. Storyline switches from the Trench route to the ferry on

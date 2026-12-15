@@ -1153,7 +1153,15 @@ Goals goals_for(const Request& r, const Cell& target, GoalKind kind, const baked
             relays.push_back(&o);
         }
         // NPCs, chests and examinable objects all carry accept_action_direction (bake field b).
-        const int mask = talk && talk->b > 0 ? talk->b : 15;
+        // At the Imperial Camp, talking to Cyan from the east takes the
+        // west-facing side scene in sc_e_0124. His other three sides dispatch
+        // the next battle. Use the live actor footprint when available.
+        const bool cyan_encounter = npc && r.submap->first_map_id == 350 && baked::game_number() == 6 &&
+            (talk->entity_id() == 95 || talk->entity_id() == 302 || talk->entity_id() == 305) &&
+            baked::str(talk->group) == L"ev_e_0120";
+        const int native_mask = talk && talk->b > 0 ? talk->b : 15;
+        const int mask = cyan_encounter ? native_mask & ~kAcceptBitOfSide[1] : native_mask;
+        const bool strict_approach = strict_crossing || cyan_encounter;
         std::vector<Cell> allowed, any_side;
         for (const Cell& c : out.faced) {
             for (int d = 0; d < 4; ++d) {
@@ -1165,7 +1173,7 @@ Goals goals_for(const Request& r, const Cell& target, GoalKind kind, const baked
                 for (const Cell& h : here) {
                     if(terminal_transition(r,g,h))continue;
                     push_unique(any_side, h);
-                    if (mask == 0 || (mask & kAcceptBitOfSide[d])) push_unique(allowed, h);
+                    if (mask & kAcceptBitOfSide[d]) push_unique(allowed, h);
                 }
             }
             if (npc && !world) for (int d = 0; d < 4; ++d) {
@@ -1191,8 +1199,8 @@ Goals goals_for(const Request& r, const Cell& target, GoalKind kind, const baked
                 }
             }
         }
-        out.cells = allowed.empty() && !strict_crossing ? any_side : allowed;
-        if (out.cells.empty() && !strict_crossing) {
+        out.cells = allowed.empty() && !strict_approach ? any_side : allowed;
+        if (out.cells.empty() && !strict_approach) {
             // Boxed in on every side: the diagonals, then the target's own cells (entered as a goal).
             static const int kDiag[4][2] = {{1, -1}, {1, 1}, {-1, 1}, {-1, -1}};
             for (const Cell& c : out.faced)

@@ -15,7 +15,9 @@ sequence already has partial coverage.
 
 - [FFVI Imperial Camp and Cyan's introduction](#december-15-ffvi-imperial-camp-and-cyans-introduction) covers the full opening scene and the gate handoff to the player.
 - [FFV Ghido’s pool, shore and audience](#queued-december-7-ffv-ghido-scene) passed offline and is installed in FFV.
-- The owner added [General Leo and Kefka at the Imperial Camp](#december-15-general-leo-and-kefka-at-the-imperial-camp) while testing. Continue these adjacent scenes before resuming the [Forest of Moore fire](#queued-december-8-ffv-forest-of-moore-fire-scene).
+- The owner added [General Leo and Kefka at the Imperial Camp](#december-15-general-leo-and-kefka-at-the-imperial-camp), including the poisoning itself and Kefka’s animated battle model.
+- [Doma's king and Cyan's family](#queued-december-15-domas-king-and-cyans-family) need their own animation descriptions. The owner also reported missing Kefka, Doman and Imperial soldiers, sentries and king sprite descriptions on I. Start the [speaker audit](#queued-speaker-sprite-coverage) with these pages, then check all FFVI dialogue and the other five games.
+- Resume the [Forest of Moore fire](#queued-december-8-ffv-forest-of-moore-fire-scene) after the active FFVI scene checkpoint. Its trigger and transition audit is underway.
 
 ### December 15 FFVI Imperial Camp and Cyan's introduction
 
@@ -49,8 +51,9 @@ reported no threats for the 22 exact payload files. The DLL is unsigned
 and the exclusion query was unavailable. The scanned DLL is
 `c634e14e7f8fbacfeb4fc16d78e761d9c9207242a4b032ef038646523004a5e3`.
 The first installation attempt stopped at the closed-game guard while
-FFVI was running. Receipts are under
-`build_check/ffpr-imperial-camp-descriptions-20261215`.
+FFVI was running. The later [Cyan Storyline delivery](SABIN_SCENARIO_REVIEW_20261103.md#december-15-cyans-three-battles)
+installed the shared build containing these same 24 cues in FFVI.
+Original receipts are under `build_check/ffpr-imperial-camp-descriptions-20261215`.
 
 ### December 15 General Leo and Kefka at the Imperial Camp
 
@@ -60,8 +63,40 @@ of Kefka's scene by the river at 74269.953. These are `sc_e_0114` and
 `sc_e_0115` on map 350. Follow the first soldier's approach, the
 messenger's arrival and Leo's departure. Then follow Kefka at the river,
 Leo's warning and exit, the soldiers and Sabin's intervention. The
-player's report is about the scene in which Kefka discusses poisoning the
-river. That dialogue and the later poisoning event are separate beats.
+field exchanges and the later poisoning each have their own producer.
+The owner log records the second Kefka confrontation at 74658.687 and the
+river poisoning scene at 74722.781. Its Doma continuation shows the first
+sentries collapse before Cyan runs to the king. Keep the visible camp
+scenes separate from their native spoken explanations.
+
+The owner also reported that I was silent for Kefka in battle and in
+field dialogue. Fight 490 uses native animated enemy 368, with the same
+Kefka costume as animated enemy 373. Audit every animated enemy in the
+shipped FFVI table. The field lookup must follow the visible Kefka actor
+through the different camp scripts and the battle handoff.
+
+### Queued December 15 Doma's king and Cyan's family
+
+The owner requested descriptions of the king's death and Cyan's later
+discovery of Elayne and Owain. The FFVI owner log reaches the king at
+74929.765, the final exchange at 74987.687, and Cyan's reaction at
+74995.406. The family scene begins at 75077.296. Verify the visible
+motions from the throne-room approach and the first signs of distress
+through the king's final pose. Separately follow Cyan's approach to
+Elayne, the reveal of Owain and Cyan's responses in `sc_e_0120_0`.
+Use the shown actor and event timing for the cues and the king's I
+description. Later discoveries and the family's Phantom Train appearance
+are separate from this scene.
+
+### Queued December 15 FFVI NPC and scene trigger labels
+
+The owner reported `Kefka: Events 0115-` in both the Imperial Camp NPC
+list and Interact prompt, and `Event 0124-` under NPCs when Cyan begins
+fighting the Imperial troops. Audit the FFVI placed actors that carry
+script references and use their character or role names in both paths.
+The priority [Storyline correction](SABIN_SCENARIO_REVIEW_20261103.md#december-15-cyans-three-battles)
+confirms that the second label is Cyan himself. The player speaks to him
+from a side that starts the battle. His three NPC entries use Cyan.
 
 ## Queued December 7 FFV Ghido scene
 

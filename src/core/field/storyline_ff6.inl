@@ -137,9 +137,9 @@ constexpr std::array kSabinCamp{
     // The quarters return Cyan to the camp. Three encounters there precede
     // the later opportunity for Sabin to help him.
     ff6_event(90, L"Enter Cyan's quarters", 76, 12),
-    ff6_contact(91, L"Speak to the Imperial soldiers", 350, 95),
-    ff6_contact(92, L"Speak to the Imperial soldiers", 350, 302),
-    ff6_contact(93, L"Speak to the Imperial soldiers", 350, 305),
+    ff6_contact(91, L"Help Cyan fight the Imperial soldiers", 350, 95),
+    ff6_contact(92, L"Help Cyan fight the Imperial soldiers", 350, 302),
+    ff6_contact(93, L"Help Cyan fight the Imperial soldiers", 350, 305),
     ff6_event(94, L"Help Cyan fight the Imperial soldiers", 350, 77, 78, 102),
     ff6_event(95, L"Escape in Magitek armor with Cyan", 350, 81, 82),
     ff6_event(96, L"Break through the Imperial camp exit", 350, 85),
