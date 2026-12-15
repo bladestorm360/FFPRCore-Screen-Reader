@@ -1238,6 +1238,9 @@ int main()
         {372, L"sc_e_0214_4", L"E0214_03_372_a_09", 13, L"MO_FF6_N003_C05", L"mo_ff6_n003_c05"},
         {372, L"sc_e_0214_4", L"E0214_03_372_a_10", 14, L"MO_FF6_N006_C00", L"mo_ff6_n006_c00"},
         {372, L"sc_e_0215", L"E0215_00_372_a_01", 1, L"MO_FF6_P003", L"mo_ff6_p003"},
+        {574, L"sc_e_0239_b", L"E0239_00_001_b_28", 3, L"MO_FF6_P006", L"mo_ff6_p006"},
+        {574, L"sc_e_0239_b", L"E0239_00_001_b_29", 2, L"MO_FF6_P012", L"mo_ff6_p012"},
+        {378, L"sc_e_0246", L"E0246_00_378_a_04", 16, L"MO_FF6_P006", L"mo_ff6_p006"},
     };
     Node unrelated;
     for (const auto& speaker : train_and_camp_actors) {

@@ -215,7 +215,41 @@ The owner also requested Gau's first recruitment on the Veldt.
 Follow the battle-to-field transition after feeding him Dried Meat
 through his visible arrival, interactions with Sabin and Cyan, his
 joining the party and the return of control. This is a separate
-sequence from his introduction on the shore.
+sequence from his introduction on the shore. The owner log records
+Dried Meat at 81123.125, the first exchange at 81159.546, and the
+Leap and Rage demonstration from 81311.328. Cover `sc_e_0239_b` on
+map 574 and the demonstration in `sc_e_0239` on world map 1.
+
+### Queued December 15 Crescent Mountain Cave entrance
+
+The owner requested the entrance scene with Gau from the party's arrival
+through restored movement. The owner log enters the cave at 81527.875
+and reaches Gau's response at 81559.609. The scene is `sc_e_0242` on
+map 378. Follow the party and Gau through each visible action before,
+between and after the dialogue.
+
+The treasure scene on the same map begins at 81594.890 in the owner
+log. The work covers the group's approach, Gau's gestures, discovery
+and inspection of the glass bowl, and the rapids scene after the
+party leaves the cave. Preserve the existing cue for Gau bending
+forward on the first treasure page.
+
+The Baren Falls, Gau and Crescent Mountain work adds 76 animation cues
+and six placed speaker bindings. The cue replay covers the dive, the
+shore and naming scenes, the recruitment and the Imp demonstration,
+both cave scenes and the rapids. It retains the existing bowl-scene cue.
+The installed game data was checked for the command, actor and visible
+art behind each cue. All 76 cues have text in the 12 supported languages.
+The production replay passed all 76 additions and 363 earlier scene
+cues. Speaker lookup, ordinary pagination, battle feedback and results,
+Phantom Train routes, and the six-game NPC label audit also passed.
+
+The 79-resource candidate, SHA-256
+`a593069b8932f499109595c6a54b6b3b06ba1724b7e55f5fb68e92de63367b9c`,
+passed the 47-export smoke check and the exact 22-file Defender scan.
+The installer found FFVI open. Receipts are in
+`build_check/ffpr-veldt-descriptions-20261215`. Live cue coverage remains
+to be confirmed in gameplay.
 
 ## Queued December 7 FFV Ghido scene
 
