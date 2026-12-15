@@ -33,6 +33,8 @@ ref::Class kSceneFader{"Last.Interpreter.Instructions", "External.Fader", game::
 ref::Method mFadeIn{kSceneFader, "FadeIn", 1}, mFlash{kSceneFader, "Flash", 1};
 ref::Class kSceneMisc{"Last.Interpreter.Instructions", "External.Misc", game::kFF5 | game::kFF6};
 ref::Method mShake{kSceneMisc, "Shake", 1};
+ref::Class kScreenEffect{"Last.Interpreter.Instructions", "External.Misc", game::kFF5};
+ref::Method mScreenEffect{kScreenEffect, "ScreenEffect", 1};
 ref::Class kCore{"Last.Interpreter", "Core"}, kPuppetCore{"Last.Interpreter", "PuppetCore"};
 ref::Method mFirstClock{kCore, "IsFirstClock", 0}, mProgramCounter{kCore, "get_pc", 0};
 ref::Field fCoreId{kCore, "<coreID>k__BackingField"};
@@ -48,7 +50,10 @@ ref::Method mParticleCount{kParticle, "get_particleCount", 0};
 ref::Class kTileAnim{"Last.Entity.Field", "FieldTileAnimRegionEntity", game::kFF5 | game::kFF6};
 ref::Method mTileAnimFrame{kTileAnim, "GetElapsedFrame", 0};
 
-enum class CueTrigger { PlayAnim, Show, MoveBirdView, ColorFade, SetPos, Move, Lerp, MoveTo, Route, CueAnim, Shake, FadeIn, Flash };
+enum class CueTrigger {
+    PlayAnim, Show, MoveBirdView, ColorFade, SetPos, Move, Lerp, MoveTo, Route, CueAnim,
+    Shake, FadeIn, Flash, ScreenEffect
+};
 enum class CueEvidence { Draw, TileFrame, NativeStart, PlayerDraw };
 struct Cue {
     game::Id title;
@@ -402,6 +407,7 @@ constexpr std::array cues{
 #include "ff5_guardian_tree_scene_cues.inl"
 #include "ff5_castle_krile_scene_cues.inl"
 #include "ff5_castle_gilgamesh_scene_cues.inl"
+#include "ff5_castle_victory_scene_cues.inl"
 #include "ff6_opening_scene_cues.inl"
 #include "ff6_phantom_train_scene_cues.inl"
 #include "ff6_veldt_scene_cues.inl"
@@ -430,6 +436,7 @@ SceneCommand native_set_pos = nullptr, native_move = nullptr, native_lerp = null
 SceneCommand native_move_to = nullptr, native_route = nullptr;
 SceneCommand native_shake = nullptr;
 SceneCommand native_fade_in = nullptr, native_flash = nullptr;
+SceneCommand native_screen_effect = nullptr;
 uint64_t last_generation = 0;
 std::array<bool, cues.size()> queued{};
 bool opening_is_new_game = false;
@@ -534,7 +541,7 @@ void schedule_scene_cue(size_t index, int core_index, uint64_t generation, unity
 size_t current_cue(void* core, CueTrigger trigger, int& core_index, uint64_t& generation)
 {
     const bool main_command = trigger == CueTrigger::ColorFade || trigger == CueTrigger::Shake ||
-        trigger == CueTrigger::FadeIn || trigger == CueTrigger::Flash;
+        trigger == CueTrigger::FadeIn || trigger == CueTrigger::Flash || trigger == CueTrigger::ScreenEffect;
     core_index = ref::rd<int>(core, fCoreId);
     if (main_command ? core_index != 0 : core_index < 1 || core_index > 32) return cues.size();
     const int actor = main_command ? 0 : ref::rd<int>(core, fActorId);
@@ -758,6 +765,25 @@ int flash(void* core, const void* method)
     return result;
 }
 
+int screen_effect(void* core, const void* method)
+{
+    size_t index = cues.size();
+    int core_index = 0;
+    uint64_t generation = 0;
+    if (frame::on_main_thread()) hooks::guarded("SceneEffects.ScreenBefore", [&] {
+        index = current_cue(core, CueTrigger::ScreenEffect, core_index, generation);
+        if (index != cues.size() && fieldnav::map_transition::is_screen_fading()) index = cues.size();
+    });
+    // The exact command enables the raster distortion on the current shot.
+    const int result = native_screen_effect(core, method);
+    if (index != cues.size()) hooks::guarded("SceneEffects.ScreenAfter", [&] {
+        if (system::field_event_generation() != generation) return;
+        queued[index] = true;
+        say(T(cues[index].text), false);
+    });
+    return result;
+}
+
 template <CueTrigger trigger, SceneCommand& native>
 int motion(void* core, const void* method)
 {
@@ -832,7 +858,10 @@ int install_effect_cues()
         if (hooks::attach(mShake, &shake, &native_shake)) ++count;
         if (hooks::attach(mFlash, &flash, &native_flash)) ++count;
     }
-    if (game::is(game::Id::FF5) && hooks::attach(mSetPos, &motion<CueTrigger::SetPos, native_set_pos>, &native_set_pos)) ++count;
+    if (game::is(game::Id::FF5)) {
+        if (hooks::attach(mSetPos, &motion<CueTrigger::SetPos, native_set_pos>, &native_set_pos)) ++count;
+        if (hooks::attach(mScreenEffect, &screen_effect, &native_screen_effect)) ++count;
+    }
     if (game::is(game::Id::FF6)) {
         events::on(events::Kind::TitleScreen, [] { opening_is_new_game = false; });
         if (hooks::attach(mRoute, &motion<CueTrigger::Route, native_route>, &native_route)) ++count;

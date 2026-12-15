@@ -549,6 +549,27 @@ Storyline receipt 125. Keep the description work after the six-game
 Storyline audit. Include these dialogue pages in the
 [speaker sprite audit](#queued-speaker-sprite-coverage).
 
+The victory continuation now has 28 additional cues and retains the
+existing first crystal shatter description. Map 406 supplies the party's
+approach, the flashes and shaking, their fall, the three crystals and
+the animated doorways beneath them. The three door placements use the
+same audited two-frame animation. Map 591 supplies the six-second reveal,
+the brief raster distortion, and each character rising and reacting.
+The world-map reveal and regrouping on map 19 precede restored control.
+The native source check verifies all three continuations and all 12
+languages. The scene replay covers the long reveal and the new
+`ScreenEffect` command alongside the existing producers.
+
+The scene, dialogue appearance, pagination, boss visuals and FFVI
+party menu replays passed. The isolated host resolved 47 exports.
+Defender reported no threats in the 22 exact payload files. The DLL is
+unsigned and exclusion verification was unavailable. The guarded
+installer verified all 22 files and 27 protected states in FFV.
+The installed DLL SHA-256 is
+`4c32b4f7514918f1998f0123d388f748a2e38c7be67908296613ed3630af7624`.
+Receipts are under `build_check/ffpr-castle-victory-20261215`.
+Gameplay audio confirmation is pending.
+
 ## Queued December 10 FFV Castle Tycoon welcome and banquet
 
 Review the merged-world visit from the castle welcome through the

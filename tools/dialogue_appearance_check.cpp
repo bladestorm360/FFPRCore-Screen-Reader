@@ -267,6 +267,7 @@ void check_effect_cues()
     battle_interpreter = &interpreter;
     native_play = native_show = native_move_bird_view = native_color_fade = native_animation;
     native_move = native_set_pos = native_shake = native_fade_in = native_flash = native_animation;
+    native_screen_effect = native_animation;
     native_lerp = native_move_to = native_route = native_animation;
     int expected_native_plays = original_plays;
     for (const auto& cue : cues) {
@@ -280,10 +281,11 @@ void check_effect_cues()
         const bool is_color = cue.trigger == CueTrigger::ColorFade;
         const bool is_shake = cue.trigger == CueTrigger::Shake;
         const bool is_flash = cue.trigger == CueTrigger::Flash;
+        const bool is_screen_effect = cue.trigger == CueTrigger::ScreenEffect;
         const bool is_fade_in = cue.trigger == CueTrigger::FadeIn;
         const bool tile_animation = cue.evidence == CueEvidence::TileFrame;
         const bool native_start = cue.evidence == CueEvidence::NativeStart;
-        const bool immediate = is_color || is_shake || is_flash || tile_animation;
+        const bool immediate = is_color || is_shake || is_flash || is_screen_effect || tile_animation;
         expected_native_plays += native_start || is_fade_in ? 6 : immediate ? 7 : 8;
         native_play = tile_animation && cue.trigger == CueTrigger::PlayAnim
             ? native_region_animation : native_animation;
@@ -302,9 +304,10 @@ void check_effect_cues()
         if (is_color) dispatch = color_fade;
         if (is_shake) dispatch = shake;
         if (is_flash) dispatch = flash;
+        if (is_screen_effect) dispatch = screen_effect;
         if (is_fade_in) dispatch = fade_in;
         put(core, "<coreID>k__BackingField",
-            reinterpret_cast<void*>((is_color || is_shake || is_flash || is_fade_in) ? uintptr_t{0} : uintptr_t{1}));
+            reinterpret_cast<void*>((is_color || is_shake || is_flash || is_fade_in || is_screen_effect) ? uintptr_t{0} : uintptr_t{1}));
         put(core, "<entity>k__BackingField", tile_animation ? &tile_region : is_sprite ? &card : &effect);
         put(core, "<entityID>k__BackingField", reinterpret_cast<void*>(static_cast<uintptr_t>(cue.actor)));
         ++event_generation;

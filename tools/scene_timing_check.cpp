@@ -152,6 +152,7 @@ int main()
     native_shake = fixture::shake;
     native_fade_in = fixture::shake;
     native_flash = fixture::shake;
+    native_screen_effect = fixture::shake;
     // ColorFade forwards to the filter entity and leaves the main clock alone.
     native_color_fade = fixture::move;
     int failures = 0;
@@ -887,13 +888,14 @@ int main()
         scene = cue.script;
         puppet.id = cue.actor;
         const bool main_command = cue.trigger == CueTrigger::Flash || cue.trigger == CueTrigger::Shake ||
-            cue.trigger == CueTrigger::FadeIn || cue.trigger == CueTrigger::ColorFade;
+            cue.trigger == CueTrigger::FadeIn || cue.trigger == CueTrigger::ColorFade || cue.trigger == CueTrigger::ScreenEffect;
         puppet.core = main_command ? 0 : 1;
         puppet.pc = cue.instruction;
         displayed_art = cue.art.empty() ? L"fixture actor" : cue.art;
         displayed_pose = cue.pose;
         effect.position = {};
-        fade_covers = cue.trigger == CueTrigger::FadeIn || cue.trigger == CueTrigger::ColorFade;
+        fade_covers = cue.trigger == CueTrigger::FadeIn || cue.trigger == CueTrigger::ColorFade ||
+            cue.trigger == CueTrigger::ScreenEffect;
         drawn = false;
         advance_tile = cue.evidence != CueEvidence::TileFrame;
     };
@@ -904,6 +906,7 @@ int main()
         case CueTrigger::Shake: return ffpr::dialogue::shake(&puppet, nullptr);
         case CueTrigger::Flash: return flash(&puppet, nullptr);
         case CueTrigger::ColorFade: return color_fade(&puppet, nullptr);
+        case CueTrigger::ScreenEffect: return screen_effect(&puppet, nullptr);
         case CueTrigger::Show: return ffpr::dialogue::show(&puppet, nullptr);
         case CueTrigger::SetPos: return motion<CueTrigger::SetPos, native_set_pos>(&puppet, nullptr);
         case CueTrigger::Move: return motion<CueTrigger::Move, native_move>(&puppet, nullptr);
@@ -935,6 +938,8 @@ int main()
     const std::string catalog_text{std::istreambuf_iterator<char>(catalog), {}};
     std::ifstream ff5_catalog("data/ff5/mod_text.json", std::ios::binary);
     const std::string ff5_catalog_text{std::istreambuf_iterator<char>(ff5_catalog), {}};
+    std::ifstream common_catalog("data/common/mod_text.json", std::ios::binary);
+    const std::string common_catalog_text{std::istreambuf_iterator<char>(common_catalog), {}};
     int opening_cues = 0;
     int camp_cues = 0;
     int ghido_cues = 0;
@@ -945,18 +950,21 @@ int main()
     int guardian_cues = 0;
     int castle_krile_cues = 0;
     int castle_gilgamesh_cues = 0;
+    int castle_victory_cues = 0;
     for (const auto& cue : cues) {
         const bool ghido = cue.title == game::Id::FF5 && cue.text.starts_with(L"Ghido cave ");
         const bool moore = cue.title == game::Id::FF5 && cue.text.starts_with(L"Moore fire ");
         const bool guardian = cue.title == game::Id::FF5 && cue.text.starts_with(L"Guardian Tree ");
         const bool castle_krile = cue.title == game::Id::FF5 && cue.text.starts_with(L"Castle Krile ");
         const bool castle_gilgamesh = cue.title == game::Id::FF5 && cue.text.starts_with(L"Castle Gilgamesh ");
+        const bool retained_shards = cue.title == game::Id::FF5 && cue.text == L"Exdeath castle shards cue";
+        const bool castle_victory = cue.title == game::Id::FF5 && (cue.text.starts_with(L"Castle victory ") || retained_shards);
         const bool train = cue.title == game::Id::FF6 && cue.text.starts_with(L"Phantom Train ");
         const bool veldt = cue.title == game::Id::FF6 && (cue.text.starts_with(L"Baren ") ||
             cue.text.starts_with(L"Gau ") || cue.text.starts_with(L"Crescent "));
         const bool reunion = cue.title == game::Id::FF6 && (cue.text.starts_with(L"Narshe reunion ") ||
             cue.text.starts_with(L"Narshe attack "));
-        if (!ghido && !moore && !guardian && !castle_krile && !castle_gilgamesh && !train && !veldt &&
+        if (!ghido && !moore && !guardian && !castle_krile && !castle_gilgamesh && !castle_victory && !train && !veldt &&
             (cue.title != game::Id::FF6 ||
             (!cue.text.starts_with(L"Narshe ") && !cue.text.starts_with(L"Figaro first audience ") &&
              !cue.text.starts_with(L"Figaro brothers ") && !cue.text.starts_with(L"Figaro brother ") &&
@@ -970,6 +978,7 @@ int main()
         else if (guardian) ++guardian_cues;
         else if (castle_krile) ++castle_krile_cues;
         else if (castle_gilgamesh) ++castle_gilgamesh_cues;
+        else if (castle_victory) ++castle_victory_cues;
         else if (train) ++train_cues;
         else if (veldt) ++veldt_cues;
         else if (reunion) ++reunion_cues;
@@ -998,7 +1007,7 @@ int main()
         if (cue.evidence == CueEvidence::TileFrame) ++effect.tile_frame;
         drawn = true;
         fade_covers = false;
-        if (cue.trigger == CueTrigger::ColorFade) invoke(cue);
+        if (cue.trigger == CueTrigger::ColorFade || cue.trigger == CueTrigger::ScreenEffect) invoke(cue);
         tick();
         const auto key = std::string(cue.text.begin(), cue.text.end());
         if (spoken_cues.size() != before + 1 || spoken_cues.back() != cue.text) {
@@ -1009,7 +1018,8 @@ int main()
         tick();
         expect(spoken_cues.size() == before + 1, "another clock for the same visual stays quiet");
 
-        const auto& text = cue.title == game::Id::FF5 ? ff5_catalog_text : catalog_text;
+        const auto& text = retained_shards ? common_catalog_text :
+            (cue.title == game::Id::FF5 ? ff5_catalog_text : catalog_text);
         const size_t start = text.find("\"" + key + "\": {");
         const size_t end = text.find("\n  }",start);
         const auto row = start == std::string::npos ? std::string{} : text.substr(start,end-start);
@@ -1027,6 +1037,7 @@ int main()
     expect(guardian_cues == 60, "the Guardian Tree replay includes the seal, Krile's rescue, and both aftermath scenes");
     expect(castle_krile_cues == 22, "the Castle Exdeath replay includes Krile, the werewolves and the revealed stair tiles");
     expect(castle_gilgamesh_cues == 9, "the Gilgamesh replay includes the encounter, return and chest opening");
+    expect(castle_victory_cues == 29, "the victory replay includes the existing shards cue, the ledge and the merged world");
     expect(train_cues == 68, "the train scene replay covers the escape, detachment, Siegfried and post-battle farewell");
     expect(veldt_cues == 76, "the Veldt replay covers Baren Falls, Gau's introduction and recruitment, and the cave scenes");
     expect(reunion_cues == 38, "the Narshe replay covers the reunion, Imperial orders, climb, and attack");
@@ -1080,6 +1091,20 @@ int main()
     tick();
     expect(spoken_cues.size() == before_skip, "skipping the intro cancels a pending reveal");
 
+    const auto& cliff = cue_for(L"Castle victory cliffside");
+    const auto before_cliff = spoken_cues.size();
+    select(cliff);
+    invoke(cliff);
+    for (int i = 0; i < 360; ++i) {
+        clock_seconds += 1.0 / 60;
+        tick();
+    }
+    expect(spoken_cues.size() == before_cliff, "the six-second castle fade keeps the ledge quiet while covered");
+    fade_covers = false;
+    tick();
+    expect(spoken_cues.size() == before_cliff + 1 && spoken_cues.back() == cliff.text,
+           "the ledge scene speaks after the native-length fade clears");
+
     const std::pair<CueTrigger, const ref::Method*> producers[] = {
         {CueTrigger::PlayAnim, &mPlayAnim}, {CueTrigger::Show, &mShow},
         {CueTrigger::MoveBirdView, &mMoveBirdView}, {CueTrigger::ColorFade, &mColorFade},
@@ -1087,6 +1112,7 @@ int main()
         {CueTrigger::Lerp, &mLerp}, {CueTrigger::MoveTo, &mMoveTo}, {CueTrigger::Route, &mRoute},
         {CueTrigger::CueAnim, &mCueAnim}, {CueTrigger::Shake, &mShake},
         {CueTrigger::FadeIn, &mFadeIn}, {CueTrigger::Flash, &mFlash},
+        {CueTrigger::ScreenEffect, &mScreenEffect},
     };
     for (auto game_title : {game::Id::FF1, game::Id::FF2, game::Id::FF3, game::Id::FF4, game::Id::FF5, game::Id::FF6}) {
         title = game_title;
@@ -1105,8 +1131,9 @@ int main()
     }
 
     std::printf("Scene phases: %d FFVI opening cues, %d Ghido cues, %d train cues, %d Veldt cues, %d Narshe reunion cues, "
-                "%d Moore fire cues, %d Guardian Tree cues, %d Krile and werewolf cues, %d Gilgamesh field cues, %d failures\n",
+                "%d Moore fire cues, %d Guardian Tree cues, %d Krile and werewolf cues, %d Gilgamesh field cues, "
+                "%d Castle Exdeath victory cues, %d failures\n",
                 opening_cues, ghido_cues, train_cues, veldt_cues, reunion_cues, moore_cues, guardian_cues, castle_krile_cues,
-                castle_gilgamesh_cues, failures);
+                castle_gilgamesh_cues, castle_victory_cues, failures);
     return failures ? 1 : 0;
 }
