@@ -26,3 +26,21 @@
     Cue{game::Id::FF5, 375, 14, 454, L"sc_e_0117", L"Ghido cave branch appears cue", CueTrigger::SetPos, L"mo_ff5_b029_c00"},
     Cue{game::Id::FF5, 375, -1, 485, L"sc_e_0117", L"Ghido cave party bows heads cue", CueTrigger::PlayAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw},
     Cue{game::Id::FF5, 375, -1001, 538, L"sc_e_0117", L"Ghido cave party reforms cue", CueTrigger::Show, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+
+    // Both forest entrances share the opening body. The world-map shot and
+    // each return have their own staged fire and actor instruction indexes.
+    Cue{game::Id::FF5, 381, -1001, 26, L"sc_e_0119", L"Moore fire party advances cue", CueTrigger::Move, {}, {}, 0, 0, CueEvidence::PlayerDraw, false, 377},
+    Cue{game::Id::FF5, 381, 0, 5, L"sc_e_0119", L"Moore fire first shake cue", CueTrigger::Shake, {}, {}, 0, 0, CueEvidence::Draw, false, 377},
+    Cue{game::Id::FF5, 381, -1, 46, L"sc_e_0119", L"Moore fire party springs apart cue", CueTrigger::PlayAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw, false, 377},
+    Cue{game::Id::FF5, 381, -1, 66, L"sc_e_0119", L"Moore fire companions fall cue", CueTrigger::CueAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw, false, 377},
+    Cue{game::Id::FF5, 12, 143, 30, L"sc_e_0119_1", L"Moore fire seen from above cue", CueTrigger::PlayAnim, {}, {}, 0, 0.75},
+    Cue{game::Id::FF5, 381, 0, 7, L"sc_e_0119_2", L"Moore fire return cue", CueTrigger::FadeIn},
+    Cue{game::Id::FF5, 381, 0, 11, L"sc_e_0119_2", L"Moore fire second shake cue", CueTrigger::Shake},
+    Cue{game::Id::FF5, 381, -1, 157, L"sc_e_0119_2", L"Moore fire party jumps cue", CueTrigger::PlayAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF5, 381, 28, 181, L"sc_e_0119_2", L"Moore fire flames sweep cue", CueTrigger::Move, {}, {}, 0, 0.75},
+    Cue{game::Id::FF5, 381, -2, 233, L"sc_e_0119_2", L"Moore fire party regroups cue", CueTrigger::Move, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF5, 377, 0, 6, L"sc_e_0119_2", L"Moore fire return cue", CueTrigger::FadeIn},
+    Cue{game::Id::FF5, 377, 0, 10, L"sc_e_0119_2", L"Moore fire second shake cue", CueTrigger::Shake},
+    Cue{game::Id::FF5, 377, -1, 100, L"sc_e_0119_2", L"Moore fire party jumps cue", CueTrigger::PlayAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF5, 377, 28, 124, L"sc_e_0119_2", L"Moore fire flames sweep cue", CueTrigger::Move, {}, {}, 0, 0.75},
+    Cue{game::Id::FF5, 377, -2, 176, L"sc_e_0119_2", L"Moore fire party regroups cue", CueTrigger::Move, {}, {}, 0, 0, CueEvidence::PlayerDraw},

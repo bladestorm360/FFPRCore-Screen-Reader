@@ -931,14 +931,16 @@ int main()
     int train_cues = 0;
     int veldt_cues = 0;
     int reunion_cues = 0;
+    int moore_cues = 0;
     for (const auto& cue : cues) {
         const bool ghido = cue.title == game::Id::FF5 && cue.text.starts_with(L"Ghido cave ");
+        const bool moore = cue.title == game::Id::FF5 && cue.text.starts_with(L"Moore fire ");
         const bool train = cue.title == game::Id::FF6 && cue.text.starts_with(L"Phantom Train ");
         const bool veldt = cue.title == game::Id::FF6 && (cue.text.starts_with(L"Baren ") ||
             cue.text.starts_with(L"Gau ") || cue.text.starts_with(L"Crescent "));
         const bool reunion = cue.title == game::Id::FF6 && (cue.text.starts_with(L"Narshe reunion ") ||
             cue.text.starts_with(L"Narshe attack "));
-        if (!ghido && !train && !veldt && (cue.title != game::Id::FF6 ||
+        if (!ghido && !moore && !train && !veldt && (cue.title != game::Id::FF6 ||
             (!cue.text.starts_with(L"Narshe ") && !cue.text.starts_with(L"Figaro first audience ") &&
              !cue.text.starts_with(L"Figaro brothers ") && !cue.text.starts_with(L"Figaro brother ") &&
              !cue.text.starts_with(L"Figaro Edgar ") && !cue.text.starts_with(L"Figaro Kefka ") &&
@@ -947,6 +949,7 @@ int main()
              !cue.text.starts_with(L"South Figaro ") && !cue.text.starts_with(L"Imperial Camp ") &&
              cue.text != L"Figaro priestess memory return cue"))) continue;
         if (ghido) ++ghido_cues;
+        else if (moore) ++moore_cues;
         else if (train) ++train_cues;
         else if (veldt) ++veldt_cues;
         else if (reunion) ++reunion_cues;
@@ -985,7 +988,7 @@ int main()
         tick();
         expect(spoken_cues.size() == before + 1, "another clock for the same visual stays quiet");
 
-        const auto& text = ghido ? ff5_catalog_text : catalog_text;
+        const auto& text = ghido || moore ? ff5_catalog_text : catalog_text;
         const size_t start = text.find("\"" + key + "\": {");
         const size_t end = text.find("\n  }",start);
         const auto row = start == std::string::npos ? std::string{} : text.substr(start,end-start);
@@ -999,6 +1002,7 @@ int main()
     expect(opening_cues - camp_cues == 177, "the scene replay retains the earlier FFVI scenes");
     expect(camp_cues == 95, "the camp replay includes the Magitek theft and both Shadow variants");
     expect(ghido_cues == 23, "the scene replay includes both Ghido pool maps, the shore and the audience");
+    expect(moore_cues == 15, "the Moore fire replay includes the opening, the cutaway and both forest returns");
     expect(train_cues == 68, "the train scene replay covers the escape, detachment, Siegfried and post-battle farewell");
     expect(veldt_cues == 76, "the Veldt replay covers Baren Falls, Gau's introduction and recruitment, and the cave scenes");
     expect(reunion_cues == 38, "the Narshe replay covers the reunion, Imperial orders, climb, and attack");
@@ -1025,7 +1029,7 @@ int main()
         expect(spoken_cues.size() == before + 1 && spoken_cues.back() == cue.text,
                "the verified shared room can speak at the same native instruction");
     }
-    expect(shared_rooms == 8, "Narshe and South Figaro actions exercise their alternate native map IDs");
+    expect(shared_rooms == 12, "Narshe, South Figaro and Moore actions exercise their alternate native map IDs");
 
     const auto& esper_light = cue_for(L"Narshe light joins Terra and esper cue");
     const auto before_light = spoken_cues.size();
@@ -1052,7 +1056,7 @@ int main()
     tick();
     expect(spoken_cues.size() == before_skip, "skipping the intro cancels a pending reveal");
 
-    std::printf("Scene presentation phases: %d FFVI opening cues, %d Ghido cave cues, %d Phantom Train cues, %d Veldt cues, %d Narshe reunion cues, %d failures\n",
-                opening_cues, ghido_cues, train_cues, veldt_cues, reunion_cues, failures);
+    std::printf("Scene presentation phases: %d FFVI opening cues, %d Ghido cave cues, %d Phantom Train cues, %d Veldt cues, %d Narshe reunion cues, %d Moore fire cues, %d failures\n",
+                opening_cues, ghido_cues, train_cues, veldt_cues, reunion_cues, moore_cues, failures);
     return failures ? 1 : 0;
 }

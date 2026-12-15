@@ -20,7 +20,7 @@ sequence already has partial coverage.
 - The owner added the [Magitek Armor escape, Phantom Train detachment and Siegfried encounter](#december-15-magitek-armor-escape-and-phantom-train-scenes).
 - The owner added the [Baren Falls dive and Gau's introduction](#queued-december-15-baren-falls-and-gaus-introduction).
 - The [Narshe reunion and Imperial attack](#queued-december-15-narshe-reunion-and-imperial-attack) passed offline and is installed in FFVI.
-- Resume the [Forest of Moore fire](#queued-december-8-ffv-forest-of-moore-fire-scene) after the FFVI scene checkpoints. Its trigger and transition audit is underway.
+- The [Forest of Moore fire](#queued-december-8-ffv-forest-of-moore-fire-scene) passed offline and is installed in FFV. The Guardian Tree sequences follow.
 
 ### December 15 FFVI Imperial Camp and Cyan's introduction
 
@@ -350,6 +350,21 @@ and cover all twelve languages when implemented. Keep this work
 after the six-game Storyline audit.
 
 [Native fire scene and playable arrival](FF5_FOREST_OF_MOORE_20261105.md#fire-and-refuge-arrivals).
+
+The update covers 15 native cues with ten distinct descriptions in all
+12 languages. The sequence covers the shaking ground, the party's
+reactions, the world-map fire and the return to either burning forest.
+The native `Shake` callback reads its third operand to start or stop the
+movement. The two starts use that producer and the three stop bindings
+were excluded from speech. The world fire and the moving flames use
+their actual visible particles. The production replay passed every cue,
+including the four shared instructions on both map layouts.
+
+DLL `db424788e46ca5defc0f697bd2ca913771a72188db0ab33d5f1bfad7eaa58089`
+passed dialogue regression checks, the 47-export smoke test, and the
+exact 22-file Defender scan. Installation verified all 22 files and 27
+protected file states in FFV. Receipts are in
+`build_check/ffpr-moore-fire-20261215`. Timing in gameplay remains open.
 
 ## Queued December 8 FFV Guardian Tree boss scenes
 
