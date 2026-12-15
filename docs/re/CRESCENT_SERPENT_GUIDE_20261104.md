@@ -86,3 +86,35 @@ claim about game responsiveness. Exact source contracts, all12 locales,
 89 type classifications, source-boundary scan and638-room preservation pass.
 The two affected all-six state/router checks are recorded separately in the
 completion receipt, along with failed attempts and every resource ceiling.
+
+## December 15 current announcement
+
+The FFVI owner log recorded timed junctions, random battles and cave
+arrivals during an otherwise silent Serpent Trench crossing. All ten
+automatic legs in map 573 start the primary `BirdViewSmoothTrail` through
+`Current.s_instance`. Three turns also start a secondary curve. The native
+start observer calls the original and checks the primary slot during a
+verified field event. One deferred announcement says the current is
+carrying the party. It uses the normal speech setting and is available
+independently of visual descriptions and navigation solutions.
+
+Only the event and cancellation values survive into the next frame. Map
+changes, battle entry, return to title and changed native events retire
+pending speech. The observer has no update hook or polling. Each new
+leg can announce again even within the same event. The actual directions
+still come from the timed junction reader. The existing map announcements
+identify the playable caves and Nikeah when the game gives control back.
+The source audit checked the ten native script calls and the matching
+primary trail starts. The announcement has all 12 supported translations.
+
+The combined movement and junction replay passed 46 assertions. It
+exercised repeat starts, overlapping primary and secondary tracks, and
+stale announcements during battle, map and event transitions. The
+existing choice fixture needed to expect the generic guide-off response
+at Shift+G and the more specific response at the module's own entry.
+Cumulative scene timing, dialogue and Narshe guidance checks passed.
+DLL `054d49dc8b1d2c62deeecd626b0dbe19a45dddbd7f8c4ae7e92f78e81b2ced88`
+passed the 47-export smoke check and exact 22-file Defender scan. Its
+local FFVI install verified all 22 files and 27 protected states. The
+receipts are in `build_check/ffpr-serpent-current-20261215`. Audible
+confirmation of current starts awaits gameplay.

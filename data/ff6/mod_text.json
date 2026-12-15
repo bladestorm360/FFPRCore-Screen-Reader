@@ -2603,6 +2603,20 @@
     "pt": "Escolha Direita na bifurcação.",
     "th": "เลือกขวาที่ทางแยก"
   },
+  "The current is carrying the party.": {
+    "en": "The current is carrying the party.",
+    "ja": "一行は潮の流れに運ばれている。",
+    "fr": "Le courant emporte le groupe.",
+    "it": "La corrente trascina il gruppo.",
+    "de": "Die Strömung treibt die Gruppe weiter.",
+    "es": "La corriente arrastra al grupo.",
+    "ko": "물살이 일행을 휩쓸고 간다.",
+    "zht": "一行人被水流帶著前進。",
+    "zhc": "一行人被水流带着前进。",
+    "ru": "Течение несёт отряд вперёд.",
+    "th": "กระแสน้ำพัดพากลุ่มไปข้างหน้า",
+    "pt": "A correnteza arrasta o grupo."
+  },
   "Junction: {0}.": {
     "en": "Junction: {0}.",
     "ja": "分岐：{0}。",

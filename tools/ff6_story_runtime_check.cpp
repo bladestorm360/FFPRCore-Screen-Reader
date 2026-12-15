@@ -32,6 +32,10 @@ std::vector<void*> roof_names{&roof_name};
 int timer_originals=0,string_reads=0;
 bool focused=true,mod_menu=false;
 bool choice=false,three_choices=false,dialogue=false,battle=false;int state_reads=0,scalar_reads=0;
+#ifdef FFPR_SERPENT_REAL
+void* primary_trail=nullptr;
+uint64_t field_event=0;
+#endif
 struct DoorLocals {char header[32]{};int values[8]{};};
 struct DoorStorage {int map=445;void* values=nullptr;};
 DoorLocals door_locals;DoorStorage door_storage;DoorStorage* door_instance=nullptr;
@@ -93,7 +97,11 @@ bool attach_raw(ref::Method& m,void*,void** original){
  *original=std::string(m.name)=="<SetGimmickTimerOwzer>b__742_0"?reinterpret_cast<void*>(&fixture::original_owzer):std::string(m.name)=="SetGrobalTimer"?reinterpret_cast<void*>(&fixture::original_timer):reinterpret_cast<void*>(&fixture::original_party);return true;}
 }
 namespace il2cpp {
-void* read_static_ptr(Class* k,const char* name){fixture::native();if(std::string(reinterpret_cast<ref::Class*>(k)->name)=="DataStorage"&&std::string(name)=="instance")return fixture::door_instance;return std::string(reinterpret_cast<ref::Class*>(k)->name)=="TimerInstanceManager"&&std::string(name)=="instance"?fixture::roof_instance:nullptr;}
+void* read_static_ptr(Class* k,const char* name){fixture::native();
+#ifdef FFPR_SERPENT_REAL
+ if(std::string(reinterpret_cast<ref::Class*>(k)->name)=="Current"&&std::string(name)=="s_instance")return fixture::primary_trail;
+#endif
+ if(std::string(reinterpret_cast<ref::Class*>(k)->name)=="DataStorage"&&std::string(name)=="instance")return fixture::door_instance;return std::string(reinterpret_cast<ref::Class*>(k)->name)=="TimerInstanceManager"&&std::string(name)=="instance"?fixture::roof_instance:nullptr;}
 bool read_string(String* p,wchar_t* out,size_t count){fixture::native();++fixture::string_reads;if(!p||!out||count<1)return false;const auto* s=static_cast<fixture::RoofName*>(p);if(s->length<0||size_t(s->length)>=count)return false;std::copy_n(s->chars,s->length,out);out[s->length]=0;return true;}
 }
 namespace actions {
@@ -106,6 +114,9 @@ bool is(const char*n){fixture::native();if(std::string(n)=="GameStatePatches.IsF
 }
 namespace menu_state {bool any_active(){fixture::native();return false;} }
 namespace ffpr::system {bool input_transition_blocked(){return !fixture::ready;}bool is_field_navigation_ready(){return fixture::ready;}uint64_t main_game_generation(){return 1;}}
+#ifdef FFPR_SERPENT_REAL
+uint64_t ffpr::system::field_event_generation(){fixture::native();return fixture::field_event;}
+#endif
 namespace events {
 void on(Kind kind,Handler h){fixture::handlers[kind].push_back(std::move(h));}
 void fire(Kind kind){fixture::native();if(kind==Kind::PartyChanging)++fixture::party_events;for(auto& h:fixture::handlers[kind])h();}
