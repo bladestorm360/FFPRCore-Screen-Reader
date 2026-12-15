@@ -112,8 +112,9 @@ void* unique_actor(void* controller, const auto& matches, int max_actors = 64)
 void* placed_actor(void* controller, int entity, int max_actors = 64)
 {
     return unique_actor(controller, [&](void* candidate) {
-        return ref::rd<int>(::field::entity_property(candidate), r::fPropEntityId) == entity &&
-               kSpriteEntity.is(candidate) && ::field::live_entity(candidate) &&
+        return kSpriteEntity.is(candidate) &&
+               ref::rd<int>(::field::entity_property(candidate), r::fPropEntityId) == entity &&
+               ::field::live_entity(candidate) &&
                displayed::renderer_visible(ref::rd<void*>(candidate, fRenderer));
     }, max_actors);
 }
@@ -136,6 +137,22 @@ int speaker_entity(const json::Value& id)
     return entity == id.n ? entity : 0;
 }
 
+void* script_owned_speaker(void* controller, const json::Value& row, int script)
+{
+    const auto* art = row.get(L"art");
+    if (!art || !art->is_string() || art->s.empty()) return nullptr;
+    // Some NPCs have no positive entity ID, but their actual native Talk
+    // property names the script that owns the verified pages.
+    const auto matches = [&](void* actor) {
+        if (!r::kFieldNonPlayer.is(actor) || !::field::live_entity(actor)) return false;
+        auto* property = ::field::entity_property(actor);
+        return r::kPropertyTalk.is(property) && ref::rd<int>(property, r::fEventScriptId) == script &&
+            displayed::renderer_visible(ref::rd<void*>(actor, fRenderer)) && visible_art(actor) == art->s;
+    };
+    auto* target = ref::rd<void*>(ref::rd<void*>(controller, fObserver), fTarget);
+    return matches(target) ? target : unique_actor(controller, matches);
+}
+
 void* matching_cast_actor(void* controller, const json::Value& entry)
 {
     // Exact rows fix the atlas as well as the actor. Generic lines can
@@ -143,6 +160,7 @@ void* matching_cast_actor(void* controller, const json::Value& entry)
     constexpr size_t cast_limit = 11;
     const auto* ids = entry.get(L"actors");
     const auto* art = entry.get(L"art");
+    const auto* alternate = entry.get(L"alternate");
     if (!ids || ids->type != json::Value::Type::Array || ids->arr.empty() ||
         ids->arr.size() > (game::is(game::Id::FF6) ? cast_limit : 4) ||
         !art || !art->is_string() || art->s.empty()) return nullptr;
@@ -158,6 +176,21 @@ void* matching_cast_actor(void* controller, const json::Value& entry)
     if (ids->arr.size() == 1) {
         auto* actor = placed_actor(controller, entities[0], max_actors);
         return actor && visible_art(actor) == art->s ? actor : nullptr;
+    }
+
+    if (alternate && alternate->b) {
+        // One native conversation can belong to different placements as the
+        // story changes. The exact interaction target wins if still drawn.
+        const auto matches = [&](void* actor) {
+            if (!kSpriteEntity.is(actor)) return false;
+            const int entity = ref::rd<int>(::field::entity_property(actor), r::fPropEntityId);
+            return entity > 0 && std::ranges::find(entities, entity) != entities.end() &&
+                ::field::live_entity(actor) && displayed::renderer_visible(ref::rd<void*>(actor, fRenderer)) &&
+                visible_art(actor) == art->s;
+        };
+        auto* target = ref::rd<void*>(ref::rd<void*>(controller, fObserver), fTarget);
+        if (matches(target)) return target;
+        return unique_actor(controller, matches, max_actors);
     }
 
     auto* list = ref::rd<void*>(controller, r::fEntityList);
@@ -271,7 +304,13 @@ void* scripted_talk_actor(void* controller, void* action, const std::wstring& me
     const auto* binding = pages->get(active);
     const auto* row = binding ? binding->get(message) : nullptr;
     if (!row) return nullptr;
-    if (row->is_object()) return matching_cast_actor(controller, *row);
+    if (row->is_object()) {
+        if (const auto* owner = row->get(L"npcScript")) {
+            const int script_id = speaker_entity(*owner);
+            return script_id > 0 ? script_owned_speaker(controller, *row, script_id) : nullptr;
+        }
+        return matching_cast_actor(controller, *row);
+    }
     const int entity = speaker_entity(*row);
     // FFVI's camp and exterior train have over 64 shipped placements. The
     // exact sprite query from I can examine that bounded native list by ID.

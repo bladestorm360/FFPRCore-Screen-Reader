@@ -24,6 +24,7 @@ installed, including Enkidu's entrance. The six-game speaker review
 is the remaining part of the description queue. A 246-page binding pass
 is verified offline and installed in FFVI, including more camp, Doma and
 opera speakers. The remaining pages are under review.
+[Temporary speakers and story variants](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-15-story-variants-and-temporary-speakers).
 [FFV movement registration and delivery](docs/re/VISUAL_DESCRIPTIONS_20261119.md#ffv-movement-cue-registration).
 [Scope, verification and queue](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-15-description-queue-resume).
 

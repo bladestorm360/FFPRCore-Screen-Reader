@@ -2173,6 +2173,38 @@ The named-page review still has 708 placements to resolve across all six
 games. Untagged pages need their own review for visible speakers. Native
 producer and visibility evidence determine which of those pages can use I.
 
+### December 15 story variants and temporary speakers
+
+The next speaker pass added 41 FFI pages and resolved all 49 named pages
+in the refreshed FFI list, including eight older exact bindings already
+in the reader. In FFVI it added 154 placed speaker pages and 29 temporary
+party speaker pages. The temporary pages include Terra before the naming
+screen and Maduin during the Esper flashback. They use the verified native
+character slots and actual rendered costumes. The talking chest uses its
+two-frame sprite atlas and has wording in all 12 languages.
+
+The FFI king and elf prince, several FFVI residents and the Figaro
+shopkeepers can use the same pages in different story states. The reader
+checks the drawn interaction target first, or a unique visible placement
+from the confirmed set. The two Figaro shop placements and their later
+copies use an exact native Talk script ID when their entity ID is zero.
+When neither proof is present, the page has no sprite description.
+The on-demand replay passed both Cornelia placements, the Figaro Talk
+script, Maduin's temporary party sprite and the corresponding hidden and
+ambiguous cases. Pagination, native cues and scene timing passed.
+
+The FFVI update is installed. Startup smoke passed, Defender scanned all
+22 exact payload files, and the installation verified those files and 28
+protected states. FFI and the other first four games are absent from the
+registered Steam library, so local delivery for those titles is pending
+an installed target. Verification is in
+`build_check/ffpr-speaker-stages-20261215/`. Gameplay confirmation is open.
+
+Seventeen named FFVI pages still need a placement decision. The other
+remaining named pages are in FFII–FFV. The external audit records pages
+whose speaker is offscreen, including the two sets of guards heard outside
+Arvis's room and Cid's remembered voice at the cliff.
+
 ## December 2 FFV Underground Waterway rescue
 
 The owner's FFV log shows Tyrannosaur defeated, the native exchange between

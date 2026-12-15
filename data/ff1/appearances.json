@@ -3762,6 +3762,72 @@
       },
       "sc_npc_20051_6": {
         "MSG_DWF_CAV_09": 28
+      },
+      "sc_e_0015": {
+        "MSG_CANAL_01": {
+          "actors": [
+            45
+          ],
+          "art": "mo_ff1_n022_c00"
+        },
+        "MSG_CANAL_02": {
+          "actors": [
+            45
+          ],
+          "art": "mo_ff1_n022_c00"
+        },
+        "MSG_CANAL_03": {
+          "actors": [
+            45
+          ],
+          "art": "mo_ff1_n022_c00"
+        },
+        "MSG_CANAL_04": {
+          "actors": [
+            45
+          ],
+          "art": "mo_ff1_n022_c00"
+        }
+      },
+      "sc_e_0015_2": {
+        "MSG_CANAL_05": {
+          "actors": [
+            52
+          ],
+          "art": "mo_ff1_n022_c00"
+        }
+      },
+      "sc_e_0052": {
+        "MSG_DWF_CAV_02": {
+          "actors": [
+            40
+          ],
+          "art": "mo_ff1_n023_c00"
+        },
+        "MSG_GET_EXCALIBAR_02": {
+          "actors": [
+            40
+          ],
+          "art": "mo_ff1_n023_c00"
+        },
+        "MSG_GET_EXCALIBAR_03": {
+          "actors": [
+            40
+          ],
+          "art": "mo_ff1_n023_c00"
+        },
+        "MSG_GET_EXCALIBAR_04": {
+          "actors": [
+            40
+          ],
+          "art": "mo_ff1_n023_c00"
+        },
+        "MSG_GET_EXCALIBER_01": {
+          "actors": [
+            40
+          ],
+          "art": "mo_ff1_n023_c00"
+        }
       }
     },
     "34": {
@@ -3773,6 +3839,28 @@
         "MSG_LEARN_05": 126,
         "MSG_LEARN_06": 126,
         "MSG_MMD_CTY_26": 126
+      },
+      "sc_npc_20090_1": {
+        "MSG_MMD_CTY_10": {
+          "actors": [
+            127
+          ],
+          "art": "mo_ff1_n026_c00"
+        }
+      },
+      "sc_npc_20090_9": {
+        "MSG_MMD_CTY_17": {
+          "actors": [
+            75
+          ],
+          "art": "mo_ff1_n112_c00"
+        },
+        "MSG_MMD_CTY_18": {
+          "actors": [
+            75
+          ],
+          "art": "mo_ff1_n112_c00"
+        }
       }
     },
     "4": {
@@ -3785,10 +3873,24 @@
     },
     "40": {
       "sc_e_0019": {
-        "MSG_GET_STICK_01": 9
+        "MSG_GET_STICK_01": 9,
+        "MSG_SAG_CAV_01": {
+          "actors": [
+            9
+          ],
+          "art": "mo_ff1_n030_c00"
+        }
       },
       "sc_npc_20101_1": {
-        "MSG_GET_STICK_01": 9
+        "MSG_GET_STICK_01": 9,
+        "MSG_SAG_CAV_01": {
+          "actors": [
+            8,
+            9
+          ],
+          "art": "mo_ff1_n030_c00",
+          "alternate": true
+        }
       }
     },
     "41": {
@@ -3848,12 +3950,198 @@
     },
     "78": {
       "sc_e_0016": {
-        "MSG_VAMPIRE_01": 54
+        "MSG_VAMPIRE_01": 54,
+        "MSG_VAMPIRE_02": {
+          "actors": [
+            54
+          ],
+          "art": "mo_ff1_n037_c00"
+        }
       }
     },
     "81": {
       "sc_e_0018": {
         "MSG_GIANT_RUBYEAT_01": 11
+      }
+    },
+    "2": {
+      "sc_npc_20011_8": {
+        "MSG_KON_CAS_01": {
+          "actors": [
+            48
+          ],
+          "art": "mo_ff1_n011_c00"
+        },
+        "MSG_KON_CAS_02": {
+          "actors": [
+            48
+          ],
+          "art": "mo_ff1_n011_c00"
+        }
+      }
+    },
+    "3": {
+      "sc_e_0002": {
+        "MSG_EKKEN_02": {
+          "actors": [
+            12
+          ],
+          "art": "mo_ff1_n010_c00"
+        },
+        "MSG_EKKEN_03": {
+          "actors": [
+            12
+          ],
+          "art": "mo_ff1_n010_c00"
+        },
+        "MSG_EKKEN_04": {
+          "actors": [
+            13
+          ],
+          "art": "mo_ff1_n014_c00"
+        },
+        "MSG_EKKEN_05": {
+          "actors": [
+            12
+          ],
+          "art": "mo_ff1_n010_c00"
+        },
+        "MSG_EKKEN_06": {
+          "actors": [
+            13
+          ],
+          "art": "mo_ff1_n014_c00"
+        },
+        "MSG_EKKEN_07": {
+          "actors": [
+            12
+          ],
+          "art": "mo_ff1_n010_c00"
+        }
+      },
+      "sc_e_0002_1": {
+        "MSG_EKKEN_03": {
+          "actors": [
+            12
+          ],
+          "art": "mo_ff1_n010_c00"
+        },
+        "MSG_EKKEN_04": {
+          "actors": [
+            13
+          ],
+          "art": "mo_ff1_n014_c00"
+        },
+        "MSG_EKKEN_05": {
+          "actors": [
+            12
+          ],
+          "art": "mo_ff1_n010_c00"
+        },
+        "MSG_EKKEN_06": {
+          "actors": [
+            13
+          ],
+          "art": "mo_ff1_n014_c00"
+        },
+        "MSG_EKKEN_07": {
+          "actors": [
+            12
+          ],
+          "art": "mo_ff1_n010_c00"
+        }
+      },
+      "sc_e_0003_3": {
+        "MSG_HELPSERA_04": {
+          "actors": [
+            8
+          ],
+          "art": "mo_ff1_n010_c00"
+        },
+        "MSG_HELPSERA_05": {
+          "actors": [
+            8
+          ],
+          "art": "mo_ff1_n010_c00"
+        }
+      },
+      "sc_e_0004_1": {
+        "MSG_KON_CAS_20": {
+          "actors": [
+            7
+          ],
+          "art": "mo_ff1_n012_c00"
+        }
+      },
+      "sc_npc_20011_12": {
+        "MSG_KON_CAS_17": {
+          "actors": [
+            9,
+            12
+          ],
+          "art": "mo_ff1_n010_c00",
+          "alternate": true
+        },
+        "MSG_KON_CAS_18": {
+          "actors": [
+            9,
+            12
+          ],
+          "art": "mo_ff1_n010_c00",
+          "alternate": true
+        }
+      }
+    },
+    "32": {
+      "sc_e_0013": {
+        "MSG_AWAKEELF_01": {
+          "actors": [
+            116
+          ],
+          "art": "mo_ff1_n019_c00"
+        },
+        "MSG_AWAKEELF_02": {
+          "actors": [
+            116
+          ],
+          "art": "mo_ff1_n019_c00"
+        },
+        "MSG_AWAKEELF_03": {
+          "actors": [
+            133
+          ],
+          "art": "mo_ff1_n018_c00"
+        },
+        "MSG_AWAKEELF_04": {
+          "actors": [
+            133
+          ],
+          "art": "mo_ff1_n018_c00"
+        },
+        "MSG_ELF_CAS_12": {
+          "actors": [
+            116
+          ],
+          "art": "mo_ff1_n019_c00"
+        }
+      },
+      "sc_npc_20070_6": {
+        "MSG_ELF_CAS_13": {
+          "actors": [
+            117,
+            133
+          ],
+          "art": "mo_ff1_n018_c00",
+          "alternate": true
+        },
+        "MSG_ELF_CAS_14": {
+          "actors": [
+            117,
+            133
+          ],
+          "art": "mo_ff1_n018_c00",
+          "alternate": true
+        }
       }
     }
   }

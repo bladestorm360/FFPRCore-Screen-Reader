@@ -1267,6 +1267,39 @@ int main()
         other_texture.value = texture.value;
         put(other_property, "entityId", reinterpret_cast<void*>(8));
         require(!read(), "a duplicate actor ID cannot stand in for the other candidate");
+
+        load_party_page(game::Id::FF1, 3, L"sc_npc_20011_12", L"MSG_KON_CAS_17");
+        put(observer, "interactiveTargetEntity", nullptr);
+        put(property, "entityId", reinterpret_cast<void*>(9));
+        put(other_property, "entityId", reinterpret_cast<void*>(12));
+        texture.value = L"sactx-64x64-Uncompressed-MO_FF1_N010_C00-12345678";
+        other_texture.value = texture.value;
+        other_renderer.visible = false;
+        require(read() && spoken == L"Field appearance mo_ff1_n010_c00",
+                "the Cornelia audience describes the sole drawn placement for the king");
+        renderer.visible = false;
+        other_renderer.visible = true;
+        require(read(), "the king's other story placement owns the same native dialogue");
+        renderer.visible = true;
+        require(!read(), "two matching placements without a known interaction target are ambiguous");
+        put(observer, "interactiveTargetEntity", &actor2);
+        actor_reads = 0;
+        require(read() && actor_reads == 0, "the drawn interaction target directly resolves a shared conversation");
+
+        load_party_page(game::Id::FF6, 32, L"sc_npc_20051_11_1", L"E1058_00_032_a_01");
+        put(observer, "interactiveTargetEntity", nullptr);
+        put(property, "entityId", nullptr);
+        put(property, "scriptId", reinterpret_cast<void*>(6019));
+        put(other_property, "entityId", nullptr);
+        put(other_property, "scriptId", reinterpret_cast<void*>(6020));
+        texture.value = L"sactx-64x64-Uncompressed-MO_FF6_N014_C00-12345678";
+        other_texture.value = texture.value;
+        require(read() && spoken == L"Field appearance mo_ff6_n014_c00",
+                "the Figaro shopkeeper with entity ID zero can be described by its native talk script");
+        renderer.visible = false;
+        require(!read(), "the other visible merchant in the same costume cannot claim the hidden shopkeeper's page");
+        renderer.visible = true;
+        put(property, "scriptId", nullptr);
         put(actor2, "Property", nullptr);
         put(actor2, "spriteRenderer", nullptr);
     }
@@ -1298,6 +1331,13 @@ int main()
     residents.clear();
     party = {&puppet};
     put(controller, "player", &player_actor);
+    load_party_page(game::Id::FF6, 160, L"sc_e_0407", L"E0407_00_160_a_01");
+    player_texture.value = L"sactx-64x64-Uncompressed-MO_FF6_N050_C00-12345678";
+    require(read() && spoken == L"Field appearance mo_ff6_n050_c00",
+            "Maduin's flashback dialogue describes the puppet drawn as the player");
+    player_renderer.visible = false;
+    require(!read(), "the flashback player sprite must actually be visible");
+    player_renderer.visible = true;
     load_party_page(game::Id::FF2, 43, L"sc_e_0089_2", L"E0089_02_043_a_17");
     player_texture.value = L"sactx-64x64-Uncompressed-MO_FF2_P001_C00-12345678";
     require(read() && spoken == L"Field appearance mo_ff2_p001_c00", "FFII logged Firion line describes the visible party speaker");
