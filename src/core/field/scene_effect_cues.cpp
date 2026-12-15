@@ -403,7 +403,6 @@ constexpr std::array cues{
     Cue{game::Id::FF6, 1, 247, 44, L"sc_e_0036_2", L"Figaro first descent cue"},
     Cue{game::Id::FF6, 580, 7, 117, L"sc_e_0012_b", L"Frozen esper shines cue", CueTrigger::PlayAnim, L"mo_ff6_n085_c00"},
     Cue{game::Id::FF6, 50, 11, 136, L"sc_e_0079", L"Celes in the cell cue", CueTrigger::PlayAnim, L"mo_ff6_p007"},
-    Cue{game::Id::FF6, 75, 72, 149, L"sc_e_0118_2", L"Doma guards fall cue", CueTrigger::PlayAnim, L"mo_ff6_n078_c01"},
     Cue{game::Id::FF6, 581, 8, 189, L"sc_e_0259_b", L"Terra esper form appears cue", CueTrigger::PlayAnim, L"mo_ff6_p015"},
     Cue{game::Id::FF6, 607, 9, 145, L"sc_e_0558_4", L"Opera soldiers onstage cue", CueTrigger::PlayAnim, L"mo_ff6_n003_c05"},
     Cue{game::Id::FF6, 1, 255, 49, L"sc_e_0558_9", L"Blackjack lift off cue", CueTrigger::PlayAnim, L"mo_ff6_v004_c00"},

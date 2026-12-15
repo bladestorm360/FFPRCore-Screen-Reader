@@ -101,11 +101,11 @@ std::wstring art_key(std::wstring name, std::wstring_view prefix)
     return name.starts_with(prefix) ? name : std::wstring{};
 }
 
-std::wstring visible_enemy_art(void* entity)
+std::wstring visible_enemy_art(void* sprite)
 {
     // The displayed sprite encodes the group and palette. The monster master
     // can still name the opening art after a transformation.
-    auto art = art_key(unity::name(visible_body_sprite(entity)), L"mn_ff");
+    auto art = art_key(unity::name(sprite), L"mn_ff");
     if (game::is(game::Id::FF6)) {
         const int painting = art == L"mn_ff6_127_c00" ? 300 : art == L"mn_ff6_144_c00" ? 317 : 0;
         if (painting && !boss_visuals::revealed_painting_art(painting)) return {};
@@ -230,8 +230,16 @@ bool read_focused_enemy_appearance()
     if (!kBattleEnemyData.is(enemy)) return false;
     auto* info = unit_info(enemy);
     auto* entity = ref::rd<void*>(info, fSpriteEntity);
-    const auto art = visible_enemy_art(entity);
-    const auto key = L"Enemy appearance " + art;
+    auto* sprite = visible_body_sprite(entity);
+    auto art = visible_enemy_art(sprite);
+    auto key = L"Enemy appearance " + art;
+    // FFVI's AnimationEnemyParam creates selected enemies with the native
+    // player renderer. Its poses have shared names such as Idle_00, so use
+    // the costume resolved from the live renderer's character and job.
+    if (art.empty() && sprite && game::is(game::Id::FF6) && kPlayerEntity.is(entity)) {
+        art = visible_player_art(entity);
+        key = L"Character appearance " + art;
+    }
     auto description = !art.empty() && modtext::has(key) ? T(key) : std::wstring{};
     append(description, visible_status_appearance(entity, info));
     if (description.empty()) return false;

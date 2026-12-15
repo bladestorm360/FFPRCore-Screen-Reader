@@ -1183,6 +1183,47 @@ int main()
     player_texture.value = L"sactx-64x64-Uncompressed-MO_FF6_P005-12345678";
     puppet_texture.value = L"sactx-64x64-Uncompressed-MO_FF6_P002-12345678";
     require(read() && spoken == L"Field appearance mo_ff6_p002", "FFVI logged Locke line selects his staged puppet");
+
+    struct CampSpeaker {
+        int map;
+        const wchar_t* script;
+        const wchar_t* page;
+        int entity;
+        const wchar_t* atlas;
+        const wchar_t* description;
+    };
+    constexpr CampSpeaker camp_speakers[] = {
+        {350, L"sc_e_0099", L"E0099_00_350_a_10", 18, L"MO_FF6_P018", L"mo_ff6_p018"},
+        {350, L"sc_e_0114", L"E0114_00_350_a_01", 27, L"MO_FF6_P021", L"mo_ff6_p021"},
+        {350, L"sc_e_0114", L"E0114_00_350_a_10", 28, L"MO_FF6_P021", L"mo_ff6_p021"},
+        {350, L"sc_e_0115", L"E0115_00_350_a_07", 30, L"MO_FF6_P018", L"mo_ff6_p018"},
+        {350, L"sc_e_0115", L"E0115_00_350_a_08", 32, L"MO_FF6_P021", L"mo_ff6_p021"},
+        {350, L"sc_e_0117_1", L"E0117_01_350_a_01", 30, L"MO_FF6_P018", L"mo_ff6_p018"},
+        {350, L"sc_e_0118_1", L"E0118_00_350_a_02", 30, L"MO_FF6_P018", L"mo_ff6_p018"},
+        {75, L"sc_e_0118_2", L"E0118_01_075_a_04", 71, L"MO_FF6_N078_C01", L"mo_ff6_n078_c01"},
+        {76, L"sc_e_0099_2", L"E0099_02_076_a_01", 28, L"MO_FF6_N078_C01", L"mo_ff6_n078_c01"},
+        {76, L"sc_e_0099_2", L"E0099_02_076_a_02", 27, L"MO_FF6_N078_C01", L"mo_ff6_n078_c01"},
+        {83, L"sc_e_0119_1", L"E0119_01_083_a_12", 2, L"MO_FF6_P023", L"mo_ff6_p023"},
+        {83, L"sc_e_0119_1", L"E0118_01_075_a_04", 3, L"MO_FF6_N078_C01", L"mo_ff6_n078_c01"},
+    };
+    actors = {&actor};
+    for (const auto& speaker : camp_speakers) {
+        current_map = speaker.map;
+        battle_script.value = speaker.script;
+        id.value = speaker.page;
+        put(property, "entityId", reinterpret_cast<void*>(static_cast<intptr_t>(speaker.entity)));
+        texture.value = std::wstring(L"sactx-64x64-Uncompressed-") + speaker.atlas + L"-12345678";
+        renderer.visible = true;
+        require(read() && spoken == std::wstring(L"Field appearance ") + speaker.description,
+                "FFVI camp and Doma pages describe their drawn speaker");
+        renderer.visible = false;
+        require(!read(), "a hidden camp or Doma speaker stays silent");
+    }
+    renderer.visible = true;
+    battle_script.value = L"sc_e_0118_2";
+    require(!read(), "the shared sentry line needs the active script's exact binding");
+    actors.clear();
+
     current_map = 20;
     battle_script.value = L"sc_e_0438_2";
     id.value = L"E0438_02_020_a_01";

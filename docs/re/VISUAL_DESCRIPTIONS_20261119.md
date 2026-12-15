@@ -71,22 +71,53 @@ scenes separate from their native spoken explanations.
 
 The owner also reported that I was silent for Kefka in battle and in
 field dialogue. Fight 490 uses native animated enemy 368, with the same
-Kefka costume as animated enemy 373. Audit every animated enemy in the
-shipped FFVI table. The field lookup must follow the visible Kefka actor
-through the different camp scripts and the battle handoff.
+Kefka costume as animated enemy 373. The five shipped animated-enemy
+rows use three costumes. Shadow uses `bc_ff6_p004`, Gau uses
+`bc_ff6_p012`, and Kefka uses `bc_ff6_p018`. I resolves the costume
+of the visibly drawn player-style enemy model. The distinct artwork for
+ordinary monsters still comes from their displayed sprite.
 
-### Queued December 15 Doma's king and Cyan's family
+### December 15 Doma's king and Cyan's family
 
 The owner requested descriptions of the king's death and Cyan's later
 discovery of Elayne and Owain. The FFVI owner log reaches the king at
 74929.765, the final exchange at 74987.687, and Cyan's reaction at
-74995.406. The family scene begins at 75077.296. Verify the visible
-motions from the throne-room approach and the first signs of distress
-through the king's final pose. Separately follow Cyan's approach to
-Elayne, the reveal of Owain and Cyan's responses in `sc_e_0120_0`.
-Use the shown actor and event timing for the cues and the king's I
-description. Later discoveries and the family's Phantom Train appearance
-are separate from this scene.
+74995.406. The family scene begins at 75077.296. The approach through the
+castle uses `sc_e_0119`, the throne room uses `sc_e_0119_1`, and the
+quarters entry transfers from `sc_e_0120_0` to `sc_e_0120` on map 81.
+The cues follow Cyan's movements beside the motionless king, the sentry's
+arrival and departure, and Cyan's approach and reactions beside his
+wife and son. The narration uses their visible poses.
+
+The full camp sequence now has 71 cue bindings. The 46 additions cover
+Leo and the soldiers, Kefka at the river, the Doma sentries falling,
+the king's death and Cyan's discovery in his quarters. The earlier
+collapse cue now describes the first guard at its original instruction.
+The existing
+fade and actor checks tie each cue to its native script and visual
+command. The river cue describes Kefka leaning over the water. The
+next shot shows the effects on the castle guards. All 43 new cue texts
+have 12 locales.
+
+The camp and Doma speaker pass adds 56 page bindings. I uses the script,
+message and visible actor for the Imperial soldiers, Kefka, the captain,
+the Doman sentries, and the king. The same sentry line is spoken by
+different soldiers on map 75 and map 83. The two placements each have
+their own binding. The king's five pages use actor 2 and his drawn
+`mo_ff6_p023` costume.
+
+The replay passed 248 FFVI cue cases, 23 Ghido cue cases, and the
+dialogue appearance and battle focus checks. The six-game NPC label and
+dialogue pagination checks passed. The catalog has all 666 expected
+FFVI appearance keys in all 12 languages. The initial replay exposed a
+duplicate first-collapse cue. Reusing its native instruction once
+cleared both the duplicate speech and replay failures.
+
+The 79-resource build passed the 47-export smoke check and Defender
+reported no threats across the 22 exact files. SHA-256 is
+`df82f3c5ebac2c7a0673ab15340a411ef081536c6bd083bc58df6e3d612bf9c9`.
+The FFVI install attempt stopped because the game reopened. The scanned
+payload and receipts are in `build_check/ffpr-camp-doma-descriptions-20261215`.
 
 ### Queued December 15 FFVI NPC and scene trigger labels
 
@@ -94,6 +125,7 @@ The owner reported `Kefka: Events 0115-` in both the Imperial Camp NPC
 list and Interact prompt, and `Event 0124-` under NPCs when Cyan begins
 fighting the Imperial troops. Audit the FFVI placed actors that carry
 script references and use their character or role names in both paths.
+The camp build adds Kefka's plain localized name to both lookups.
 The priority [Storyline correction](SABIN_SCENARIO_REVIEW_20261103.md#december-15-cyans-three-battles)
 confirms that the second label is Cyan himself. The player speaks to him
 from a side that starts the battle. His three NPC entries use Cyan.

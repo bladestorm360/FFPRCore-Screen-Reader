@@ -160,6 +160,66 @@
     Cue{game::Id::FF6, 75, 48, 60, L"sc_e_0099_3", L"Imperial Camp sentries part cue", CueTrigger::Lerp, L"mo_ff6_n078_c01"},
     Cue{game::Id::FF6, 75, 19, 84, L"sc_e_0099_3", L"Imperial Camp Doma gate closes cue", CueTrigger::CueAnim, {}, {}, 0, 1.5, CueEvidence::TileFrame},
 
+    // Both Leo scenes use their own soldier placements. The messenger is
+    // visible here. The pigeon is mentioned by the native dialogue.
+    Cue{game::Id::FF6, 350, -1001, 52, L"sc_e_0114", L"Imperial Camp Sabin ducks to listen cue", CueTrigger::PlayAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 350, 27, 63, L"sc_e_0114", L"Imperial Camp soldier approaches Leo cue", CueTrigger::Move, L"mo_ff6_p021"},
+    Cue{game::Id::FF6, 350, 26, 72, L"sc_e_0114", L"Imperial Camp Leo faces a soldier cue", CueTrigger::PlayAnim, L"mo_ff6_p020"},
+    Cue{game::Id::FF6, 350, 26, 79, L"sc_e_0114", L"Imperial Camp Leo lowers his head cue", CueTrigger::CueAnim, L"mo_ff6_p020"},
+    Cue{game::Id::FF6, 350, 27, 95, L"sc_e_0114", L"Imperial Camp first soldier leaves cue", CueTrigger::Move, L"mo_ff6_p021"},
+    Cue{game::Id::FF6, 350, 28, 124, L"sc_e_0114", L"Imperial Camp messenger hurries in cue", CueTrigger::Move, L"mo_ff6_p021"},
+    Cue{game::Id::FF6, 350, 26, 133, L"sc_e_0114", L"Imperial Camp Leo turns to messenger cue", CueTrigger::CueAnim, L"mo_ff6_p020"},
+    Cue{game::Id::FF6, 350, 28, 142, L"sc_e_0114", L"Imperial Camp messenger steps closer cue", CueTrigger::Move, L"mo_ff6_p021"},
+    Cue{game::Id::FF6, 350, 26, 149, L"sc_e_0114", L"Imperial Camp Leo nods cue", CueTrigger::PlayAnim, L"mo_ff6_p020"},
+    Cue{game::Id::FF6, 350, 26, 152, L"sc_e_0114", L"Imperial Camp Leo lowers his head cue", CueTrigger::CueAnim, L"mo_ff6_p020"},
+    Cue{game::Id::FF6, 350, 28, 189, L"sc_e_0114", L"Imperial Camp messenger leaves cue", CueTrigger::Lerp, L"mo_ff6_p021"},
+    Cue{game::Id::FF6, 350, 26, 194, L"sc_e_0114", L"Imperial Camp Leo walks away cue", CueTrigger::Move, L"mo_ff6_p020"},
+
+    Cue{game::Id::FF6, 350, -1001, 45, L"sc_e_0115", L"Imperial Camp Sabin ducks to listen cue", CueTrigger::PlayAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 350, 30, 58, L"sc_e_0115", L"Imperial Camp Kefka heads to river cue", CueTrigger::Move, L"mo_ff6_p018"},
+    Cue{game::Id::FF6, 350, 31, 71, L"sc_e_0115", L"Imperial Camp Leo approaches Kefka cue", CueTrigger::Move, L"mo_ff6_p020"},
+    Cue{game::Id::FF6, 350, 31, 85, L"sc_e_0115", L"Imperial Camp Leo looks back cue", CueTrigger::CueAnim, L"mo_ff6_p020"},
+    Cue{game::Id::FF6, 350, 31, 97, L"sc_e_0115", L"Imperial Camp Leo walks away cue", CueTrigger::Lerp, L"mo_ff6_p020"},
+    Cue{game::Id::FF6, 350, 32, 116, L"sc_e_0115", L"Imperial Camp a soldier approaches cue", CueTrigger::Move, L"mo_ff6_p021"},
+    Cue{game::Id::FF6, 350, 30, 124, L"sc_e_0115", L"Imperial Camp Kefka meets the soldier cue", CueTrigger::Move, L"mo_ff6_p018"},
+    Cue{game::Id::FF6, 350, 32, 151, L"sc_e_0115", L"Imperial Camp first soldier leaves cue", CueTrigger::Move, L"mo_ff6_p021"},
+    Cue{game::Id::FF6, 350, -1001, 165, L"sc_e_0115", L"Imperial Camp Sabin confronts Kefka cue", CueTrigger::Move, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+
+    // The poison scene shows Kefka bending over the bank. Doma's visible
+    // reactions begin after the native cut to the castle grounds.
+    Cue{game::Id::FF6, 350, 30, 70, L"sc_e_0118", L"Imperial Camp Kefka heads off cue", CueTrigger::Move, L"mo_ff6_p018"},
+    Cue{game::Id::FF6, 350, 30, 40, L"sc_e_0118_1", L"Imperial Camp Kefka approaches the water cue", CueTrigger::Lerp, L"mo_ff6_p018"},
+    Cue{game::Id::FF6, 350, 30, 49, L"sc_e_0118_1", L"Imperial Camp Kefka bends over the water cue", CueTrigger::CueAnim, L"mo_ff6_p018"},
+    Cue{game::Id::FF6, 350, 30, 56, L"sc_e_0118_1", L"Imperial Camp Kefka leaves the bank cue", CueTrigger::Lerp, L"mo_ff6_p018"},
+    Cue{game::Id::FF6, 75, 0, 4, L"sc_e_0118_2", L"Imperial Camp poison cut to Doma cue", CueTrigger::FadeIn},
+    Cue{game::Id::FF6, 75, 72, 149, L"sc_e_0118_2", L"Imperial Camp first Doman falls cue", CueTrigger::PlayAnim, L"mo_ff6_n078_c01"},
+    Cue{game::Id::FF6, 75, 73, 167, L"sc_e_0118_2", L"Imperial Camp another Doman falls cue", CueTrigger::Lerp, L"mo_ff6_n078_c01"},
+    Cue{game::Id::FF6, 75, 75, 193, L"sc_e_0118_2", L"Imperial Camp more Doman guards fall cue", CueTrigger::PlayAnim, L"mo_ff6_n078_c01"},
+    Cue{game::Id::FF6, 75, 77, 226, L"sc_e_0118_2", L"Imperial Camp Doman staggers and falls cue", CueTrigger::PlayAnim, L"mo_ff6_n078_c01"},
+    Cue{game::Id::FF6, 75, 78, 242, L"sc_e_0118_2", L"Imperial Camp distant Doman falls cue", CueTrigger::PlayAnim, L"mo_ff6_n078_c01"},
+
+    // The king is already in position when the throne room fades in. The
+    // scene animates Cyan's reaction and the sentry's arrival and departure.
+    Cue{game::Id::FF6, 76, 2, 26, L"sc_e_0119", L"Imperial Camp Doma sentry runs to Cyan cue", CueTrigger::Move, L"mo_ff6_n078_c01"},
+    Cue{game::Id::FF6, 76, -1001, 38, L"sc_e_0119", L"Imperial Camp Cyan rushes to throne room cue", CueTrigger::Move, L"mo_ff6_p003"},
+    Cue{game::Id::FF6, 83, 0, 3, L"sc_e_0119_1", L"Imperial Camp Doma throne room reveal cue", CueTrigger::FadeIn},
+    Cue{game::Id::FF6, 83, -1001, 60, L"sc_e_0119_1", L"Imperial Camp Cyan approaches the king cue", CueTrigger::Move, L"mo_ff6_p003"},
+    Cue{game::Id::FF6, 83, -1001, 78, L"sc_e_0119_1", L"Imperial Camp Cyan bows beside the king cue", CueTrigger::PlayAnim, L"mo_ff6_p003"},
+    Cue{game::Id::FF6, 83, -1001, 92, L"sc_e_0119_1", L"Imperial Camp Cyan trembles by the king cue", CueTrigger::PlayAnim, L"mo_ff6_p003"},
+    Cue{game::Id::FF6, 83, -1001, 100, L"sc_e_0119_1", L"Imperial Camp Cyan lowers head after king dies cue", CueTrigger::PlayAnim, L"mo_ff6_p003"},
+    Cue{game::Id::FF6, 83, 3, 108, L"sc_e_0119_1", L"Imperial Camp sentry rushes to the throne cue", CueTrigger::Move, L"mo_ff6_n078_c01"},
+    Cue{game::Id::FF6, 83, 3, 142, L"sc_e_0119_1", L"Imperial Camp throne room sentry departs cue", CueTrigger::Move, L"mo_ff6_n078_c01"},
+
+    // The room continues under sc_e_0120 after the entry script transfers
+    // the party. The boy shifts while still in his fallen pose.
+    Cue{game::Id::FF6, 81, -1001, 38, L"sc_e_0120", L"Imperial Camp Cyan runs to his wife cue", CueTrigger::Move, L"mo_ff6_p003"},
+    Cue{game::Id::FF6, 81, -1001, 59, L"sc_e_0120", L"Imperial Camp Cyan bows over his wife cue", CueTrigger::PlayAnim, L"mo_ff6_p003"},
+    Cue{game::Id::FF6, 81, -1001, 74, L"sc_e_0120", L"Imperial Camp Cyan goes to the boy cue", CueTrigger::Move, L"mo_ff6_p003"},
+    Cue{game::Id::FF6, 81, 3, 85, L"sc_e_0120", L"Imperial Camp Cyan's son shifts cue", CueTrigger::Move, L"mo_ff6_n006_c00"},
+    Cue{game::Id::FF6, 81, -1001, 92, L"sc_e_0120", L"Imperial Camp Cyan bends beside his son cue", CueTrigger::PlayAnim, L"mo_ff6_p003"},
+    Cue{game::Id::FF6, 81, -3, 101, L"sc_e_0120", L"Imperial Camp Cyan trembles beside his family cue", CueTrigger::PlayAnim, L"mo_ff6_p003"},
+    Cue{game::Id::FF6, 81, -1001, 115, L"sc_e_0120", L"Imperial Camp Cyan rushes out of his quarters cue", CueTrigger::Lerp, L"mo_ff6_p003"},
+
     // First audience in the throne room. Each row describes a visible beat;
     // closely spaced or synchronized gestures belong to the same beat.
     Cue{game::Id::FF6, 34, -1001, 69, L"sc_e_0026", L"Figaro first audience approach cue", CueTrigger::Route, {}, {}, 0, 1.0, CueEvidence::PlayerDraw},

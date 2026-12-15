@@ -108,7 +108,10 @@ check. Defender reported zero detections for the 22 exact files. The FFVI
 installation matches SHA-256
 `895ed64073043ea94471da1507b6ae25a3575c5aac4b97d78b41787615c64add`.
 The installer verified all 22 payload hashes and 27 protected file states.
-Gameplay confirmation remains open.
+The owner's subsequent FFVI log, session 76759453, confirms the Cyan label
+and the first two soldier battle entries. The first route took 0.424 ms on
+the game thread and 17.797 ms to publish. The second took 0.421 ms on the
+game thread and 15.967 ms to publish. The third battle is covered offline.
 
 ## Evidence, ownership and limits
 

@@ -9114,18 +9114,18 @@
     "pt": "Guindaste aparece (esquerda)"
   },
   "ケフカ:sc_e_0115~0118": {
-    "ja": "",
-    "en": "Kefka: Events 0115-0118",
-    "fr": "Kefka : événements 0115-0118",
-    "it": "Kefka: eventi 0115-0118",
-    "de": "Kefka: Ereignisse 0115-0118",
-    "es": "Kefka: eventos 0115-0118",
-    "ko": "Kefka: 이벤트 0115-0118",
-    "zht": "Kefka：事件 0115-0118",
-    "zhc": "Kefka：事件 0115-0118",
-    "ru": "Kefka: события 0115-0118",
-    "th": "Kefka: อีเวนต์ 0115-0118",
-    "pt": "Kefka: eventos 0115-0118"
+    "ja": "ケフカ",
+    "en": "Kefka",
+    "fr": "Kefka",
+    "it": "Kefka",
+    "de": "Kefka",
+    "es": "Kefka",
+    "ko": "케프카",
+    "zht": "凯夫卡",
+    "zhc": "凯夫卡",
+    "ru": "Кефка",
+    "th": "เคฟกา",
+    "pt": "Kefka"
   },
   "ケフカが幻獣を捨てる": {
     "ja": "",
@@ -23784,5 +23784,19 @@
     "ru": "Сайан",
     "th": "ไซอัน",
     "pt": "Cyan"
+  },
+  "@actor/350/30/ケフカ:sc_e_0115~0118": {
+    "ja": "ケフカ",
+    "en": "Kefka",
+    "fr": "Kefka",
+    "it": "Kefka",
+    "de": "Kefka",
+    "es": "Kefka",
+    "ko": "케프카",
+    "zht": "凯夫卡",
+    "zhc": "凯夫卡",
+    "ru": "Кефка",
+    "th": "เคฟกา",
+    "pt": "Kefka"
   }
 }

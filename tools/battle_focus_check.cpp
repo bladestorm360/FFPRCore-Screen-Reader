@@ -99,6 +99,9 @@ void show_quantity(void*,void*,void*,void*,void*,const void*){++original_calls;}
 void* managed_name(void*p,const void*){return p;}
 void* player_art(void*,int32_t status,int32_t job,bool face,const void*){
  if(face)return nullptr;
+ if(status==4 && job==4){player_art_name.name=L"BC_FF6_P004";return &player_art_name;}
+ if(status==12 && job==12){player_art_name.name=L"BC_FF6_P012";return &player_art_name;}
+ if(status==33 && job==21){player_art_name.name=L"BC_FF6_P018";return &player_art_name;}
  if(status==20){player_art_name.name=L"MO_FF6_N050_C00";return &player_art_name;}
  if(status==24){player_art_name.name=L"BC_FF4_P001";return &player_art_name;}
  if(status==25){player_art_name.name=L"BC_FF5_P003_J00";return &player_art_name;}
@@ -119,6 +122,7 @@ Method::Method(Class&c,const char*n,int a):cls(c),name(n),argc(a){}Field::Field(
 bool Class::is(void*p){
  if(!p)return false;
  const std::string_view check=name;
+ if(check=="BattlePlayerEntity" && static_cast<fixture::Node*>(p)->type=="BattleEnemyEntity")return false;
  if(check=="ParticleSystemRenderer")return static_cast<fixture::Node*>(p)->type==check;
  if(check=="ChangeSkinColorConditionFunctionBase"||check=="BlinkConditionFunction"||
     check.starts_with("Doom")||check=="FreezeConditionFunction"||check=="LevitetoConditionFunction"||
@@ -276,6 +280,8 @@ bool has(std::wstring_view value){
         value==L"Weapon appearance wp_ff2_sw00_c00"||value==L"Weapon appearance wp_ff6_sh00_c00"||
         value==L"Status appearance effect 83"||
         value==L"Character appearance bc_ff1_p001"||value==L"Character appearance bc_ff1_p007"||
+        value==L"Character appearance bc_ff6_p004"||value==L"Character appearance bc_ff6_p012"||
+        value==L"Character appearance bc_ff6_p018"||
         value==L"Character appearance mo_ff6_n050_c00"||value==L"Character appearance bc_ff4_p001"||
         value==L"Status appearance body bc_ff4_p001_p"||value==L"Status appearance body bc_ff6_p022"||
         value==L"Status appearance changed bc_ff5_p003_j00_o default_00"||
@@ -440,6 +446,26 @@ int main(){using namespace fixture;namespace b=ffpr::battle;int failures=0;auto 
   folded_wings.name=L"MN_FF1_046_C00";
   expect(b::read_focused_enemy_appearance()&&spoken.back()==L"Enemy appearance mn_ff1_046_c00",
          "Garland has a separate description for his battle armor");
+  {
+   struct AnimatedEnemy {int status,job; const wchar_t* description;};
+   const AnimatedEnemy animated[]={{33,21,L"Character appearance bc_ff6_p018"},
+                                  {4,4,L"Character appearance bc_ff6_p004"},
+                                  {12,12,L"Character appearance bc_ff6_p012"}};
+   folded_wings.name=L"Idle_00";
+   entity.type="BattlePlayerEntity";
+   for(const auto& costume:animated){
+    entity.state=costume.status;entity.index=costume.job;
+    spoken.clear();
+    input::global_hotkeys::handle_item_details_key();
+    expect(spoken==std::vector<std::wstring>{costume.description},
+           "I describes the live FFVI animated enemy costume even when two sprites share a pose name");
+   }
+   renderer.visible=false;
+   expect(!b::read_focused_enemy_appearance(),"an animated enemy must also have a visible renderer");
+   renderer.visible=true;
+   entity.type="BattleEnemyEntity";
+   expect(!b::read_focused_enemy_appearance(),"a pose name on an ordinary enemy does not identify an animated costume");
+  }
   {
    fixture::game=::game::Id::FF4;
    enemy_a.enemy_id=target.enemy_id=138;

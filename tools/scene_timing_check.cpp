@@ -986,7 +986,7 @@ int main()
         }
     }
     expect(opening_cues - camp_cues == 177, "the scene replay retains the earlier FFVI scenes");
-    expect(camp_cues == 24, "the scene replay includes the Imperial Camp and all three Doma continuations");
+    expect(camp_cues == 71, "the camp replay covers the entrance, Leo, Kefka, the poisoning, the king and Cyan's family");
     expect(ghido_cues == 23, "the scene replay includes both Ghido pool maps, the shore and the audience");
 
     int shared_rooms = 0;
