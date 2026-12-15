@@ -1,4 +1,32 @@
 {
+  "{0} moved to the front row": {
+    "en": "{0} moved to the front row",
+    "ja": "{0}が前列に移動した",
+    "fr": "{0} passe au premier rang",
+    "it": "{0} passa in prima fila",
+    "de": "{0} wechselt in die vordere Reihe",
+    "es": "{0} pasa a la primera fila",
+    "ko": "{0}이(가) 전열로 이동했다",
+    "zht": "{0}移到前排",
+    "zhc": "{0}移到前排",
+    "ru": "{0} перемещается в передний ряд",
+    "th": "{0} ย้ายไปแถวหน้า",
+    "pt": "{0} passou para a fileira da frente"
+  },
+  "{0} moved to the back row": {
+    "en": "{0} moved to the back row",
+    "ja": "{0}が後列に移動した",
+    "fr": "{0} passe au dernier rang",
+    "it": "{0} passa in seconda fila",
+    "de": "{0} wechselt in die hintere Reihe",
+    "es": "{0} pasa a la fila de atrás",
+    "ko": "{0}이(가) 후열로 이동했다",
+    "zht": "{0}移到後排",
+    "zhc": "{0}移到后排",
+    "ru": "{0} перемещается в задний ряд",
+    "th": "{0} ย้ายไปแถวหลัง",
+    "pt": "{0} passou para a fileira de trás"
+  },
   "{0} owned": {
     "en": "{0} owned",
     "ja": "所持数 {0}",

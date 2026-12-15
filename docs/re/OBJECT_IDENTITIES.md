@@ -246,6 +246,15 @@ are turned off. The entity scanner fixture covers the discovery caller.
 Both fixtures passed on both delivery builds.
 [Verified FFV and FFVI installations](../SECURITY_AND_DISTRIBUTION.md#december-4-npc-interaction-names).
 
+### Queued December 15 FFVI Narshe party-formation contacts
+
+The owner heard “Talk to Gau to Form Party” from the NPC list at
+102637.437 and from the adjacent Interact cue at 102680.781. Gau's
+conversation is the placement at Jun's House, map 17, actor 26.
+Use the localized character name for that contact and the companion
+contacts placed for the same party-formation scene. Keep the actual
+interaction and party-formation behavior.
+
 # October24 passage-label refinement
 
 [Concealing-object evidence](HIDDEN_PASSAGES_20261024.md) now identifies Paul's

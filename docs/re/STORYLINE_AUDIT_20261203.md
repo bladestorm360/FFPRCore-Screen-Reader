@@ -329,6 +329,23 @@ The later bridge report passes both the real restoration route and the
 Storyline guide's Autowalk handoff offline on the same verified payload.
 [Bridge replay](FF5_EXDEATH_20261105.md#december-10-storyline-autowalk-at-the-bridge).
 
+#### December 15 Narshe chest routes
+
+The owner reported blocked chest routes after forming a party at Jun's
+House and regaining movement there. The log places the starting floor
+at map 17. Its local chest opened at 102665.703. The Chief's House chest
+on map 14 and six chests in the house on map 16 received “Story gated”
+at 102666.765–102671.875. Routes to the Field Science chests waited
+for Gau even after the player interacted with him. The owner then
+walked out through the ordinary exit and reached Narshe 1F at
+102701.250. The exterior offered both house entrances as local exits.
+
+Reproduce the same cross-floor requests after the party is formed.
+Verify the route out of Jun's House with the active NPCs present, the
+house entrance conditions and continued travel after crossing each
+door. Check the Field Science routes at the same state and preserve
+real restrictions on other doors. This follow-up is open.
+
 ### December 11 FFVI guide first opened during a choice
 
 The resume baseline passes 23 guide, route and native input checks. The

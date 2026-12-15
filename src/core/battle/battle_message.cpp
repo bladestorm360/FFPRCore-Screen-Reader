@@ -73,6 +73,9 @@ ref::Class kActData{"Last.Battle", "BattleActData"};
 ref::Field fAttackUnitData{kActData, "<AttackUnitData>k__BackingField"};
 ref::Field fStatTargets{kActData, "<TargetUnitDatas>k__BackingField"};
 ref::Field fContinuousFight{kActData, "ContinuousFight"};
+ref::Field fActAbilities{kActData, "abilityList"};
+ref::Class kBushidoAbility{"Last.Data.Master", "Ability", game::kFF6};
+ref::Method mBushidoAbilityId{kBushidoAbility, "get_Id", 0};
 
 ref::Class kBasicFn{"Last.Battle.Function", "BattleBasicFunction", kFF1346};
 ref::Method mCreateDamageView{kBasicFn, "CreateDamageView", 4};
@@ -220,18 +223,29 @@ int ff6_continuous_fight(void* act)
     return act && game::is(game::Id::FF6) ? ref::rd<int32_t>(act, fContinuousFight) : 0;
 }
 
-bool follows_activation(int continuous_fight)
+int ff6_action_ability_id(void* act)
 {
-    // Native ContinuousFightStatus::OnTheWay and Last. First bears the
-    // selected technique name, even when a previous use had the same name.
-    return continuous_fight == 2 || continuous_fight == 3;
+    if (!act || !game::is(game::Id::FF6)) return 0;
+    auto* abilities = ref::rd<void*>(act, fActAbilities);
+    if (unity::list_count(abilities) < 1) return 0;
+    auto* ability = unity::list_at(abilities, 0);
+    return ability ? ref::call<int32_t>(mBushidoAbilityId, ability) : 0;
+}
+
+bool follows_activation(int continuous_fight, int ability)
+{
+    // The generic attack chain has OnTheWay and Last markers. Bushido's
+    // SpecialSwordActFunction instead queues its three child abilities
+    // with ContinuousFight::Non: 1383–1385 for Flurry, 1386–1388 for Tempest.
+    return continuous_fight == 2 || continuous_fight == 3 || (ability >= 1383 && ability <= 1388);
 }
 
 using ViewActionMessage_t=bool(*)(void* act,const void* mi);
 ViewActionMessage_t o_ViewActionMessage=nullptr;
 bool d_ViewActionMessage(void* act,const void* mi) {
     const bool child=hooks::guarded_r("Battle.ContinuationName",false,[&]{
-        return follows_activation(ff6_continuous_fight(act)) || action_effects::redundant_boost_use(act);
+        return follows_activation(ff6_continuous_fight(act), ff6_action_ability_id(act)) ||
+            action_effects::redundant_boost_use(act);
     });
     // Source classification only, not a queued-speech scope. Native UI still
     // receives the name exactly once. HitViewMessage/outcome producers run
@@ -255,12 +269,13 @@ void d_InitActionState(void* self, const void* mi)
         void* unit = ref::rd<void*>(act, fAttackUnitData);
         action_actor_started(unit);
         std::wstring actor = unit_name(unit);
-        const auto action=action_speech(act);
-        const auto& description=action.text;
         const int continuous_fight = ff6_continuous_fight(act);
-        const bool continuation = follows_activation(continuous_fight);
-        LOGF("[Battle Action] action=%llu frame=%llu continuous=%d",
-            g_battle_action, frame::count(), continuous_fight);
+        const int ability = ff6_action_ability_id(act);
+        const bool continuation = follows_activation(continuous_fight, ability);
+        const auto action=continuation ? ActionSpeech{} : action_speech(act);
+        const auto& description=action.text;
+        LOGF("[Battle Action] action=%llu frame=%llu continuous=%d ability=%d continuation=%d",
+            g_battle_action, frame::count(), continuous_fight, ability, int(continuation));
         if(game::is(game::Id::FF3))action_effects::observe_action(act,actor,description);
         stat_feedback::observe_action(unit,actor,ref::rd<void*>(act,fStatTargets));
         const bool artillery=action_effects::invincible_artillery_action();

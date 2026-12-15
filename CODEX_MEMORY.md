@@ -33,8 +33,16 @@ assigned entry reads the character and their party. The owner's play
 confirmed both. Confirm now speaks “selected” when the game marks a
 character for assignment. Browsing that marked character includes the
 status after their details. All three layouts passed offline and the
-selection update is installed in FFVI. Gameplay confirmation is pending.
+selection update is installed in FFVI. The owner log confirms speech
+on selecting Celes, with the roster suffix checked offline.
 [Menu behavior and acceptance](docs/re/MENU_DETAILS.md#december-15-ffvi-party-arrangement-focus).
+
+**December 15 battle follow-up.** FFVI Flurry and Tempest announce
+the activation once using the native child ability IDs. FFV and FFVI
+Reverse Polarity names each affected character's resulting row after
+it changes. Both targets are installed. The battle replays passed and
+gameplay confirmation of the new battle feedback is pending.
+[Battle evidence](docs/re/BATTLE_FEEDBACK_20261023.md#december-15-ffv-and-ffvi-reverse-polarity).
 
 **December 15 dialogue regression.** Sabin's scenario introduction on the
 December 14 build spoke only its last line, including on R. Ordinary field

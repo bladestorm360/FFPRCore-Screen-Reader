@@ -63,13 +63,21 @@ records the current typed-producer binding and direct/delayed regression paths.
 
 ### December 15 FFVI Flurry and Sap
 
-The owner log records four Cyan Flurry banners followed by 204, 210,
-198 and 187 damage. The native continuous-attack builder marks the
-original action as First and the generated strikes as OnTheWay and
-Last. The action-name and native name-box speech now announce First
-and omit the continuation names. The game's name box and the separate
-damage and result producers still receive each native call. Another
-use of the same technique announces its activation again.
+The original report recorded four Cyan Flurry banners followed by
+204, 210, 198 and 187 damage. The first change handled native
+OnTheWay and Last markers from the generic continuous attack builder.
+The owner's later replay at 102099.609–102150.937 showed all four
+Flurry actions with that marker at zero. The four visible results
+were 272, 275, 275 and 274 damage.
+
+Bushido's `SpecialSwordActFunction.SetContiniusSwordData` queues
+its own child actions. The native name-skip rule identifies entries
+after the first in the same two ability arrays. Flurry uses activation
+127 and children 1383–1385. Tempest uses activation 130 and children
+1386–1388. The action-name and name-box speech now use those child
+IDs in addition to the generic chain marker. Each native name-box call
+and displayed damage result still runs. A new activation speaks even
+if its name matches the previous activation.
 
 The owner log records one Rising Phoenix activation against four
 Angel Whispers. Three groups of four one-point results precede four
@@ -87,6 +95,36 @@ when it retires without drawing. The 79-resource candidate passed its
 47-export smoke test and the exact 22-file Defender scan. FFVI was
 open during installation. Receipts are preserved under
 `build_check/ffpr-battle-and-magitek-20261215`.
+
+### December 15 FFV and FFVI Reverse Polarity
+
+The FFVI log records Hell's Rider using Reverse Polarity at 102206.656
+and 102209.906. The action banner spoke. Its effect changes the
+affected characters' battle rows.
+
+FFV's ability 482 reaches `UniqueUpdateParameterProvider.UpdateParameter`
+with the `POSITION_CHANGE` key. The native function switches the
+successful callback target's row. FFVI abilities 338 and 1442
+reach `BattleFunction17.UpdateParameter`. It commits the affected
+targets' rows, which `ViewEntity` uses to move their sprites.
+The two observers read each affected character's resulting row after
+the native write. The new row speaks only when the before and after
+values differ. Each line names the character and the resulting front
+or back row, in all twelve languages.
+
+The prior production replay reproduced the extra Bushido speech with
+all four phase flags at zero. The corrected replay verified both actual
+ability sets, consecutive same-name activations, and all four visible
+damage outcomes. The row fixture passed both FFV rows after the native
+callback, FFVI's group and single-target forms, and unchanged rows.
+Magnet, battle results and Scan regressions passed. The isolated host
+resolved all 47 exports. Defender reported no threats in the 22 exact
+files. The DLL is unsigned and exclusion verification was unavailable.
+The guarded installers verified 22 files and 27 protected states in
+each title. Installed SHA-256
+`cce8ffc6ac6cc9dcc66c60b7e562a073e00524afe4f5cb8b11635eba2459cf3f`.
+Receipts are in `build_check/ffpr-flurry-and-polarity-20261215`.
+Gameplay audio confirmation is pending.
 
 The retained FFII log records Parasite, Guy:19 damage, Guy:1 damage, and
 Parasite:Recovered1 MP. It also records Brain:Swap IV without a result and

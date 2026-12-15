@@ -498,5 +498,7 @@ was unavailable. The FFVI installer verified all 22 files and 27
 protected states. Installed SHA-256
 `a485c346ce52b82efab981858ab0629130729f9a63996cc1e1f405fdf5847aa9`.
 The native trace hashes, replay and install receipts are in
-`build_check/ffpr-party-member-selected-20261215`. Gameplay
-confirmation of the new selection status is pending.
+`build_check/ffpr-party-member-selected-20261215`. The
+owner's gameplay log confirms “selected” after choosing Celes at
+102621.687 and the subsequent placement at 102622.953. Revisiting
+the marked entry during assignment is verified offline.

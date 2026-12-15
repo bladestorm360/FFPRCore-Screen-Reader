@@ -22,14 +22,26 @@ void flush(){tick();tick();}
 int id(void* p,const void*){native();return static_cast<Node*>(p)->id;}
 int result_row = 1;
 int forwarded_updates = 0;
-void update_row(void* self,void*,void*,void*,il2cpp::String*,const void*) {
+void update_row(void* self,void*,void* target,void*,il2cpp::String*,const void*) {
     ++forwarded_updates;
     auto* provider=static_cast<Node*>(self);
     auto* act=static_cast<Node*>(provider->act);
     if (!act->targets) return;
-    auto* selected=static_cast<Node*>(static_cast<List*>(act->targets)->front());
+    auto* ability=static_cast<Node*>(static_cast<List*>(act->abilities)->front());
+    auto* selected=ability->id==482 ? static_cast<Node*>(target) :
+        static_cast<Node*>(static_cast<List*>(act->targets)->front());
     if (selected->corps && result_row) selected->corps->id=result_row;
 }
+void update_ff6_rows(void* self,const void*) {
+    ++forwarded_updates;
+    auto* act=static_cast<Node*>(static_cast<Node*>(self)->act);
+    for (auto* target : *static_cast<List*>(act->targets)) {
+        auto* player=static_cast<Node*>(target);
+        if (player->corps && !player->enemy && result_row)
+            player->corps->id=player->corps->id==1 ? 2 : 1;
+    }
+}
+void (*row_dispatch)(void*,const void*)=nullptr;
 }
 namespace core {Install::Install(const char* n,int(*f)(),int o,uint8_t g):name(n),fn(f),order(o),games(g){}}
 namespace game {Id current(){return fixture::game_id;}}
@@ -67,6 +79,12 @@ void* array_at(void* p,int i){return list_at(p,i);}
 }
 namespace hooks {
 bool attach_addr(void*,const char*,void*,void**){return false;}
+bool attach_raw(ref::Method& method,void* detour,void** original) {
+    if (std::strcmp(method.cls.name,"BattleFunction17")!=0 || std::strcmp(method.name,"UpdateParameter")!=0) return false;
+    fixture::row_dispatch=reinterpret_cast<decltype(fixture::row_dispatch)>(detour);
+    *original=reinterpret_cast<void*>(&fixture::update_ff6_rows);
+    return true;
+}
 void note_fault(const char*){std::abort();}
 }
 namespace il2cpp {
@@ -170,9 +188,43 @@ int main(){
  a::finish_action();formation.id=2;result_row=0;
  a::ff5_parameter_update(&function,&one,&other,nullptr,row_key,nullptr);
  expect(spoken.size()==2&&formation.id==2,"An unchanged back row does not claim a successful move");
- root_ability.id=482;result_row=1;
+ root_ability.id=99;result_row=1;
  a::ff5_parameter_update(&function,&one,&other,nullptr,row_key,nullptr);
- expect(spoken.size()==2,"The separate Row ability does not borrow Magnet speech");
+ expect(spoken.size()==2,"an unrelated ability does not borrow Magnet or Reverse Polarity speech");
+ spoken.clear();
+ root_ability.id=482;Node other_row;other_row.id=1;other.corps=&other_row;
+ a::ff5_parameter_update(&function,&one,&other,nullptr,row_key,nullptr);
+ expect(spoken.empty(),"Reverse Polarity that leaves the target in place stays silent");
+ result_row=2;
+ a::ff5_parameter_update(&function,&one,&other,nullptr,row_key,nullptr);
+ expect(spoken==std::vector<std::wstring>{L"Corrad moved to the back row"}&&other_row.id==2,
+        "FFV Reverse Polarity describes the callback target after the committed move");
+ result_row=1;
+ a::ff5_parameter_update(&function,&one,&other,nullptr,row_key,nullptr);
+ expect(spoken.size()==2&&spoken.back()==L"Corrad moved to the front row","a later FFV cast can move the target back");
+
+ game_id=game::Id::FF6;spoken.clear();
+ expect(a::install_ff6_formation_results()==1&&row_dispatch,"FFVI attaches the native row result producer");
+ if(row_dispatch) {
+    List affected{&caster,&other,&one};
+    root.targets=&affected;root_ability.id=338;formation.id=1;other_row.id=2;
+    row_dispatch(&function,nullptr);
+    expect(spoken==std::vector<std::wstring>{L"Rae moved to the back row",L"Corrad moved to the front row"},
+           "FFVI reads changed rows in target order and ignores non-party targets");
+    spoken.clear();
+    root_ability.id=1442;affected={&caster};
+    row_dispatch(&function,nullptr);
+    expect(spoken==std::vector<std::wstring>{L"Rae moved to the front row"},"FFVI's single-target form announces the new row");
+    spoken.clear();result_row=0;
+    row_dispatch(&function,nullptr);
+    expect(spoken.empty(),"a prevented FFVI row change stays silent");
+    result_row=1;battle=false;
+    row_dispatch(&function,nullptr);
+    expect(spoken.empty(),"the row result reader stays quiet outside gameplay");
+    battle=true;root_ability.id=99;
+    row_dispatch(&function,nullptr);
+    expect(spoken.empty(),"another action using the same native function keeps its own speech");
+ }
  std::printf("Per-target effects: %d failures; 10000 unrelated result callbacks %.3fms aggregate; wrong-owner=%d; no game run\n",failures,elapsed,wrong_owner);
  return failures?1:0;
 }

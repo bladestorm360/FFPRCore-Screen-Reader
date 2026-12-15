@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <chrono>
 #include <fstream>
+#include <tuple>
 #include "../src/core/json.h"
 #include "../src/core/battle/battle_message.cpp"
 #include "../src/core/battle/special_feedback.cpp"
@@ -394,6 +395,33 @@ int main(){using namespace fixture;namespace b=ffpr::battle;namespace s=b::speci
   flush_action();
   expect(native_name_calls==6&&spoken.size()==2&&spoken.back()==result.name,
          "separate native messages retain their UI and speech");
+  for (const auto [activation, first_followup, name] :
+       {std::tuple{127,1383,L"Flurry"}, std::tuple{130,1386,L"Tempest"}}) {
+   Node ability,act;
+   List abilities{&ability};
+   act.abilities=&abilities;act.actor=&cyan;act.name=name;execution.act=&act;
+   const int before_names=native_name_calls;
+   spoken.clear();
+   for (const auto [id,amount] :
+        {std::pair{activation,272}, {first_followup,275}, {first_followup+1,275}, {first_followup+2,274}}) {
+    ability.id=id;
+    b::d_InitActionState(&execution,nullptr);
+    flush_action();
+    drawn=amount;
+    b::d_CreateDamageView(nullptr,&ghost,amount,0,false,nullptr);
+    b::d_EndFinishingState(&execution,nullptr);
+   }
+   const std::wstring announcement=std::wstring(L"Cyan: ")+name;
+   expect(spoken==std::vector<std::wstring>{announcement,L"Ghost: 272 damage",
+          L"Ghost: 275 damage",L"Ghost: 275 damage",L"Ghost: 274 damage"},
+          "Bushido ability records speak one activation when all ContinuousFight fields are zero");
+   expect(native_name_calls==before_names+4,"each Bushido strike forwards the native view message");
+   ability.id=activation;
+   b::d_InitActionState(&execution,nullptr);
+   flush_action();
+   b::d_EndFinishingState(&execution,nullptr);
+   expect(spoken.size()==6&&spoken.back()==announcement,"a later native Bushido activation speaks again");
+  }
   drawn=1;
   b::d_GenerateSlipDamageTo(nullptr,&ghost,nullptr);
   drawn=648;

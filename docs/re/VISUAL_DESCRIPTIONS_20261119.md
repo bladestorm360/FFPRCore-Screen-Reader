@@ -228,6 +228,26 @@ Installation verified all 22 files and 27 protected file states. The
 receipts are in `build_check/ffpr-narshe-reunion-20261215`. The player's
 natural gameplay confirmation is open.
 
+### Queued December 15 Narshe victory and the frozen esper
+
+The owner reported missing animations after defeating Kefka at
+Narshe. The FFVI log locates Kefka fleeing at 102318.250, his field
+retreat line at 102326.031, Edgar asking about the esper at 102330.656,
+and the party witnessing Terra and the esper react through at least
+102392.859. Formation 506 returns to `sc_e_0259_1` on map 19.
+The esper scene continues through `sc_e_0259_2` on map 20,
+`sc_e_0259_b` on map 581, then `sc_e_0259_3` on
+map 20. The flight in `sc_e_0259_4` on world map 1 ends
+at `sc_e_0259_5` in Jun's House.
+
+Follow the victory handoff, Kefka's retreat and the party's movements
+to the esper. Then review Terra and the esper's individual movements,
+other characters' reactions, visible effects and changes of view
+through the sequence's actual destination and returned movement.
+Bind separate cues to each significant visible animation, including
+actions between or without dialogue. Verify playback with the normal
+field scene and speech readers in all twelve languages.
+
 ### Queued December 15 Baren Falls and Gau's introduction
 
 The owner requested the dive into Baren Falls and the sequence that

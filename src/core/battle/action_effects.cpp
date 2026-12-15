@@ -1,6 +1,6 @@
 // FFIII zero-value condition results have a visual effect but no damage digits.
 // Observe the actual per-target result phase shared with native Miss rendering.
-// An aura/renderer reinitialization is never an action or a result producer.
+// FFV and FFVI report committed battle row changes at their native result producers.
 #include "action_effects.h"
 #include "battle.h"
 #include "battle_util.h"
@@ -74,18 +74,26 @@ core::Install registration{"Battle.ActionEffects",&install,109,game::kFF3};
 
 ref::Class kFf5Provider{"Serial.FF5.Calc", "UniqueUpdateParameterProvider", game::kFF5};
 ref::Field fFf5Act{kFf5Provider, "battleActData"};
-ref::Class kFf5Act{"Last.Battle", "BattleActData", game::kFF5};
-ref::Field fFf5Abilities{kFf5Act, "abilityList"}, fFf5Targets{kFf5Act, "<TargetUnitDatas>k__BackingField"};
-ref::Class kFf5Ability{"Last.Data.Master", "Ability", game::kFF5};
-ref::Method mFf5AbilityId{kFf5Ability, "get_Id", 0};
-ref::Class kFf5Player{"", "BattlePlayerData", game::kFF5};
-ref::Field fPlayerCorps{kFf5Player, "<corps>k__BackingField"};
-ref::Class kCorps{"Last.Data.User", "Corps", game::kFF5};
+constexpr uint8_t kRowGames = game::kFF5 | game::kFF6;
+ref::Class kRowAct{"Last.Battle", "BattleActData", kRowGames};
+ref::Field fRowAbilities{kRowAct, "abilityList"}, fRowTargets{kRowAct, "<TargetUnitDatas>k__BackingField"};
+ref::Class kRowAbility{"Last.Data.Master", "Ability", kRowGames};
+ref::Method mRowAbilityId{kRowAbility, "get_Id", 0};
+ref::Class kRowPlayer{"", "BattlePlayerData", kRowGames};
+ref::Field fPlayerCorps{kRowPlayer, "<corps>k__BackingField"};
+ref::Class kCorps{"Last.Data.User", "Corps", kRowGames};
 ref::Method mCorpsId{kCorps, "get_Id", 0};
+ref::Class kFf6Function{"Last.Battle", "BattleBaseFunction", game::kFF6};
+ref::Field fFf6FunctionAct{kFf6Function, "<battleActData>k__BackingField"};
+ref::Class kFf6RowFunction{"Last.Battle.Function", "BattleFunction17", game::kFF6};
+ref::Method mFf6RowUpdate{kFf6RowFunction, "UpdateParameter", 0};
 
 using ParameterUpdate = void (*)(void*, void*, void*, void*, il2cpp::String*, const void*);
 ParameterUpdate original_ff5_update;
+using RowUpdate = void (*)(void*, const void*);
+RowUpdate original_ff6_row_update;
 constexpr int kFrontRow = 1, kBackRow = 2, kMagnet = 483;
+constexpr int kFf5Polarity = 482, kFf6Polarity = 338, kFf6PolaritySingle = 1442;
 uintptr_t magnet_reported_action = 0;
 
 void retire_magnet() { magnet_reported_action = 0; }
@@ -96,12 +104,33 @@ int party_row(void* player)
     return corps ? ref::call<int32_t>(mCorpsId, corps) : 0;
 }
 
+int row_ability_id(void* act)
+{
+    auto* abilities = ref::rd<void*>(act, fRowAbilities);
+    if (unity::list_count(abilities) < 1) return 0;
+    auto* entry = unity::list_at(abilities, 0);
+    return entry ? ref::call<int32_t>(mRowAbilityId, entry) : 0;
+}
+
+bool valid_row(int row) { return row == kFrontRow || row == kBackRow; }
+
+void announce_polarity(void* player, int previous)
+{
+    if (!valid_row(previous)) return;
+    const int new_row = party_row(player);
+    if (!valid_row(new_row) || new_row == previous) return;
+    const auto name = unit_name(player);
+    if (!name.empty())
+        ffpr::say(TF(new_row == kFrontRow ? L"{0} moved to the front row" : L"{0} moved to the back row", {name}), false);
+}
+
 void ff5_parameter_update(void* self, void* attacker_unit, void* target, void* results_dict,
                           il2cpp::String* key, const void* mi)
 {
     void* player = nullptr;
     uintptr_t action = 0;
     int previous = 0;
+    bool polarity = false;
     if (key && frame::on_main_thread() && battle_presentation_ready())
         hooks::guarded("Battle.MagnetBefore", [&] {
             wchar_t name[24]{};
@@ -109,27 +138,63 @@ void ff5_parameter_update(void* self, void* attacker_unit, void* target, void* r
             auto* act = ref::rd<void*>(self, fFf5Act);
             action = reinterpret_cast<uintptr_t>(act);
             if (!action || action == magnet_reported_action) return;
-            auto* abilities = ref::rd<void*>(act, fFf5Abilities);
-            if (unity::list_count(abilities) < 1 ||
-                ref::call<int32_t>(mFf5AbilityId, unity::list_at(abilities, 0)) != kMagnet) return;
+            const int id = row_ability_id(act);
             // Magnet uses the first native selected target. The separate Row
-            // command uses the callback's target argument and has its own path.
-            auto* targets = ref::rd<void*>(act, fFf5Targets);
-            if (unity::array_length(targets) < 1) return;
-            auto* selected = unity::array_at(targets, 0);
-            if (!kFf5Player.is(selected)) return;
+            // command stays in its own path; Reverse Polarity uses each
+            // successful callback's target directly.
+            auto* selected = target;
+            polarity = id == kFf5Polarity;
+            if (id == kMagnet) {
+                auto* targets = ref::rd<void*>(act, fRowTargets);
+                if (unity::array_length(targets) < 1) return;
+                selected = unity::array_at(targets, 0);
+            }
+            if ((!polarity && id != kMagnet) || !kRowPlayer.is(selected)) return;
             previous = party_row(selected);
-            if (previous == kBackRow || previous == kFrontRow) player = selected;
+            if (valid_row(previous)) player = selected;
         });
     original_ff5_update(self, attacker_unit, target, results_dict, key, mi);
-    if (player && battle_presentation_ready()) hooks::guarded("Battle.MagnetResult", [&] {
-        if (reinterpret_cast<uintptr_t>(ref::rd<void*>(self, fFf5Act)) != action ||
-            magnet_reported_action == action || party_row(player) != kFrontRow) return;
+    if (player && battle_presentation_ready()) hooks::guarded("Battle.FFVRowResult", [&] {
+        if (reinterpret_cast<uintptr_t>(ref::rd<void*>(self, fFf5Act)) != action) return;
+        if (polarity) {
+            announce_polarity(player, previous);
+            return;
+        }
+        if (magnet_reported_action == action || party_row(player) != kFrontRow) return;
         const auto name = unit_name(player);
         if (name.empty()) return;
         magnet_reported_action = action;
         ffpr::say(TF(previous == kBackRow ? L"Magnet moved {0} to front row" :
                                            L"Magnet target {0} already in front row", {name}), false);
+    });
+}
+
+void ff6_row_update(void* self, const void* mi)
+{
+    void* act = nullptr;
+    struct TargetRow { void* player; int previous; };
+    std::array<TargetRow, 4> rows{};
+    int target_count = 0;
+    if (frame::on_main_thread() && battle_presentation_ready())
+        hooks::guarded("Battle.FFVIRowBefore", [&] {
+            act = ref::rd<void*>(self, fFf6FunctionAct);
+            const int id = row_ability_id(act);
+            if (id != kFf6Polarity && id != kFf6PolaritySingle) return;
+            auto* targets = ref::rd<void*>(act, fRowTargets);
+            const int size = unity::array_length(targets);
+            if (size < 1 || size > static_cast<int>(rows.size())) return;
+            for (int i = 0; i < size; ++i) {
+                auto* player = unity::array_at(targets, i);
+                if (kRowPlayer.is(player)) rows[target_count++] = {player, party_row(player)};
+            }
+        });
+    // Function 17 commits the targets' rows here. Its ViewEntity displays
+    // the same committed rows by moving each affected party sprite.
+    original_ff6_row_update(self, mi);
+    if (target_count == 0 || !battle_presentation_ready()) return;
+    hooks::guarded("Battle.FFVIRowResult", [&] {
+        if (ref::rd<void*>(self, fFf6FunctionAct) != act) return;
+        for (int i = 0; i < target_count; ++i) announce_polarity(rows[i].player, rows[i].previous);
     });
 }
 
@@ -143,6 +208,11 @@ int install_ff5_formation_results()
         reinterpret_cast<void*>(&ff5_parameter_update), reinterpret_cast<void**>(&original_ff5_update));
 }
 core::Install ff5_formation_results{"Battle.FormationResult", &install_ff5_formation_results, 109, game::kFF5};
+int install_ff6_formation_results()
+{
+    return hooks::attach(mFf6RowUpdate, &ff6_row_update, &original_ff6_row_update) ? 1 : 0;
+}
+core::Install ff6_formation_results{"Battle.FormationResult", &install_ff6_formation_results, 109, game::kFF6};
 }
 bool redundant_boost_use(void* act) {
     if(!game::is(game::Id::FF3)||!frame::on_main_thread()||!child_identity_ready||!act)return false;
