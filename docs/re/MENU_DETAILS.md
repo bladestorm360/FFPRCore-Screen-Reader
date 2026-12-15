@@ -297,7 +297,59 @@ On the native Equip command bar, I opens an Information buffer for the current c
 
 Status overview and details can describe the current character using the rendered image's packed atlas. The existing catalog supplies the description for that sprite. For FFVI Blitz, I reads the rows from the visible command-entry renderer in native list order. It uses actual key labels when the game draws them and localized directions for arrow sprites. The dialogue reader also speaks the directions represented by arrow glyphs in the two native tutorial prompts.
 
+### December 15 dialogue regression
+
+The owner reported that choosing Sabin's scenario spoke only the last
+line. The actual FFVI December 15 log (03:24 session, ticks 71753.265 and
+71755.390) records the same last line in both automatic speech and R.
+The matched master row `E0094_00_999_a_01` has three centered lines and
+no confirmation markers. The rotated log from December 14 records the
+original South Figaro Cave problem with all three parts spoken together
+at tick 17199.109. The first pagination fixture checked pause playback
+and omitted ordinary pages with an already advanced renderer cursor.
+
+`MessageWindowManager.SetContent` copies rendered lines and the native
+page breaks as before. Ordinary speech selects the full authored page
+by `currentPageNumber` during `PlayingInit`. The current drawing line
+and the window's row count are independent of the ordinary speech range.
+The FFVI pause path needs a valid `PressWaitData` snapshot. It uses the
+marker page and UTF-16 insertion point, then advances when native
+playback resumes after consuming the marker. Empty content updates keep
+the current dialogue. R repeats the last announced page or segment.
+The existing hooks, speaker announcements, cue and glyph handling still
+own the same presentation events.
+
+The production-hook fixture recreated the truncated result on `8c3405e`
+with an unmarked three-line page and the drawing index on the last line.
+The fixture models the cursor state and tests the resulting speech. The
+game log records submitted speech and does not expose the cursor value.
+All 12 FFVI locale rows for `E0085_01_329_b_01` contain one or two explicit
+confirm waits. The fixture includes the successive end-of-line waits of
+the English row, within-line waits, and unmarked authored pages across
+all six games. [Gameplay checks](../TESTING.md#dialogue-confirmation-breaks).
+
+The focused local build passed 106 pagination assertions, dialogue
+appearance and battle feedback checks, and verified 79 embedded resources.
+The native name check found zero missing among 9,620 names. The isolated
+smoke host loaded the DLL and resolved all 47 exports. The build reused
+the production cache under the 2 GB and 25% CPU limits and peaked at
+477,278,208 bytes. These are offline results. Gameplay speech and timing
+await confirmation.
+
+Defender reported zero detections in the exact 22-file payload. The DLL is
+unsigned and Defender denied access to its exclusion query. The verified
+installer matched all payload hashes and 27 protected file states in each
+of FFVI and FFV. FFI through FFIV are absent from the local Steam library.
+The installed DLL SHA-256 is
+`c88758dce2aa7269f420ab350d6ff14ea2d109355a7c3614ef8e7db6a31aeee0`.
+Receipts are under `build_check/ffpr-dialogue-regression-20261215`.
+Rebuild from this correction with `build_local.bat dialogue_pagination_check dialogue_appearance_check battle_feedback_check`
+and follow the usual smoke, scan and local deployment steps.
+
 ### December 14 native dialogue confirmation breaks
+
+This is the historical delivery record. The December 15 regression
+repair above supersedes its shared pagination behavior.
 
 The FFVI South Figaro Cave tutorial message `E0085_01_329_b_01` contains
 two native confirm waits within the dialogue. The gameplay log showed one

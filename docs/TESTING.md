@@ -978,11 +978,14 @@ or controlled by the agent. Test when progression permits:
 
 ## Dialogue confirmation breaks
 
-In a multi-page conversation, wait for the first part to finish. Press R to
-hear that same part. Press the game's Confirm button once and expect only the
-next part. This also applies to the two confirmation breaks in the FFVI South
-Figaro Cave boss tutorial. After closing the dialogue, reopen a repeatable
-conversation and expect its first part to speak again.
+1. In FFVI, choose Sabin's scenario. Hear the full opening caption, ending
+   with the mention of Ultros. Press R before advancing to repeat it in full.
+2. When the South Figaro Cave boss tutorial is reachable, let Celes's first
+   line finish. Each Confirm should speak the next part. R repeats the current
+   part. The English tutorial has two waits.
+3. In a regular multi-page conversation, hear the full current page on entry
+   and after advancing. Close and reopen the conversation to hear its first
+   page again.
 
 ## October24: Imbibe's missing effect
 

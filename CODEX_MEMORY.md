@@ -1,5 +1,12 @@
 # Native FFPR durable memory
 
+**December 15 dialogue regression.** Sabin's scenario introduction on the
+December 14 build spoke only its last line, including on R. Ordinary field
+and scripted battle dialogue use the established full-page reader. FFVI
+dialogue with an explicit native confirmation marker keeps the pause and
+repeats the current segment. Offline checks passed and the verified build
+is installed in FFVI and FFV. [Regression scope and evidence](docs/re/MENU_DETAILS.md#december-15-dialogue-regression).
+
 **December 14 FFVI ordinary Pathfinder audit.** The full audit is active.
 The initial geometry inventory found 5,019 approaches and 497 rows needing
 state or movement review. The South Figaro reproduction verifies both shop
@@ -12,12 +19,6 @@ Kefka's Tower now appear under Map Exits in the installed FFVI build.
 [Audit and remaining coverage](docs/re/STORYLINE_AUDIT_20261203.md#december-14-ffvi-ordinary-pathfinder-audit).
 
 **December 14 dialogue choices and menu details.** The shared choice reader follows both native controller types and supplies active popup ownership for the two Lethe forks. [River and visual evidence](docs/re/LETHE_RIVER_20261104.md#december-14-native-choices-and-visual-timing). [Equip, Status, Blitz and Doom controls](docs/re/MENU_DETAILS.md#december-14-equipment-status-and-blitz-review).
-
-**December 14 dialogue pagination.** Field and scripted battle dialogue
-follow native confirmation breaks, including pauses within a page. R
-repeats only the last spoken segment. The six-layout offline replay passed
-and the shared DLL is installed in FFV and FFVI.
-[Native ownership and delivery evidence](docs/re/MENU_DETAILS.md#december-14-native-dialogue-confirmation-breaks).
 
 **Puzzle Guide spoiler policy.** Guide only navigation puzzles. With spoilers off, provide the immediate direction or interaction and generic treasure destinations. Keep dialogue outcomes, hidden mechanics, puzzle rewards and treasure contents out of the guide. A deliberate opt-in is required before revealing any such detail. Ordinary visible choice speech remains available. [Authoring policy](docs/re/PUZZLE_TYPES_20261104.md#december-14-navigation-and-spoiler-policy).
 
