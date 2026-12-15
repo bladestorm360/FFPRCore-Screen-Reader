@@ -61,6 +61,33 @@ records the current typed-producer binding and direct/delayed regression paths.
 
 ## Reports and established producers
 
+### December 15 FFVI Flurry and Sap
+
+The owner log records four Cyan Flurry banners followed by 204, 210,
+198 and 187 damage. The native continuous-attack builder marks the
+original action as First and the generated strikes as OnTheWay and
+Last. The action-name and native name-box speech now announce First
+and omit the continuation names. The game's name box and the separate
+damage and result producers still receive each native call. Another
+use of the same technique announces its activation again.
+
+The owner log records one Rising Phoenix activation against four
+Angel Whispers. Three groups of four one-point results precede four
+spell damage numbers, 648, 570, 646 and 618. Angel Whisper's initial
+condition group 915 contains Sap. FFVI's native Sap function calculates
+each tick, creates an ordinary damage-number view, then subtracts the
+same amount from HP. These are separate from Rising Phoenix's single
+damage result per target. Damage speech still requires the game's
+visible damage digits. Sap origin is recorded in the diagnostic log.
+
+The production feedback replays verify the four Flurry strikes, a
+second activation and separate native result text. The displayed damage
+replay verifies that a hidden 1-point popup remains silent, including
+when it retires without drawing. The 79-resource candidate passed its
+47-export smoke test and the exact 22-file Defender scan. FFVI was
+open during installation. Receipts are preserved under
+`build_check/ffpr-battle-and-magitek-20261215`.
+
 The retained FFII log records Parasite, Guy:19 damage, Guy:1 damage, and
 Parasite:Recovered1 MP. It also records Brain:Swap IV without a result and
 Brain:Fog VI followed by misses for Firion, Guy and Leila, with no Maria condition.

@@ -45,6 +45,7 @@
 #include "../frame.h"
 #include "../game.h"
 #include "../hooks.h"
+#include "../log.h"
 #include "../modtext.h"
 #include "../say.h"
 #include "../settings.h"
@@ -71,6 +72,7 @@ ref::Field fInStagingActData{kActExec, "inStagingBattleActData"};
 ref::Class kActData{"Last.Battle", "BattleActData"};
 ref::Field fAttackUnitData{kActData, "<AttackUnitData>k__BackingField"};
 ref::Field fStatTargets{kActData, "<TargetUnitDatas>k__BackingField"};
+ref::Field fContinuousFight{kActData, "ContinuousFight"};
 
 ref::Class kBasicFn{"Last.Battle.Function", "BattleBasicFunction", kFF1346};
 ref::Method mCreateDamageView{kBasicFn, "CreateDamageView", 4};
@@ -88,6 +90,8 @@ ref::Method mCreateDamageValue6{kViewDamage6, "CreateDamageValue", 5};
 ref::Class kBattleUtility{"Last.Battle", "BattleUtility", kFF1346 | game::kFF5};
 ref::Method mUtilityDamage{kBattleUtility, "CreateDamageView", 4};
 ref::Class kBattleUtility2{"Last.Battle", "BattleUtility", game::kFF2};
+ref::Class kSlipCondition6{"Last.Battle", "SlipConditionFunction", game::kFF6};
+ref::Method mGenerateSlipDamageTo{kSlipCondition6, "GenerateSlipDamageTo", 1};
 
 ref::Class kCmdMsgKey{"Last.UI.KeyInput", "BattleCommandMessageController", kFF12345};
 ref::Method mSetMessage{kCmdMsgKey, "SetMessage", 1};
@@ -121,8 +125,17 @@ constexpr int kHitMpRecovery = 6;   // MP recovery
 
 // Context is carried through the native call stack, never through a global frame-wide
 // multiplier or HP-difference inference. The innermost renderer owns the spoken event.
-struct DamageContext { void* unit = nullptr; int type = -1; };
+struct DamageContext {
+    void* unit = nullptr;
+    int type = -1;
+    int value = 0;
+    const char* source = nullptr;
+    bool sap = false;
+};
 thread_local DamageContext g_damage_context;
+thread_local uint64_t g_battle_action_sequence = 0;
+thread_local uint64_t g_battle_action = 0;
+thread_local uint64_t g_damage_popup_sequence = 0;
 struct DamageScope {
     DamageContext previous = g_damage_context;
     ~DamageScope() { g_damage_context = previous; }
@@ -169,7 +182,7 @@ using message_line::game_message;
 // --- InitActionState (postfix): the action's actor ------------------------------------------------
 using Void_t = void (*)(void* self, const void* mi);
 Void_t o_InitActionState;
-ref::Class kActionMessageProvider{"Last.Battle","ActFunctionProvider",game::kFF3};
+ref::Class kActionMessageProvider{"Last.Battle","ActFunctionProvider",game::kFF3 | game::kFF6};
 ref::Method mViewActionMessage{kActionMessageProvider,"ViewMessage",1};
 ref::Method mHitActionMessage{kActionMessageProvider,"HitViewMessage",2};
 // Copied action receipt only, never a retained native pointer. The conclusion
@@ -195,20 +208,35 @@ bool d_HitActionMessage(void* ability,void* attacker,const void* mi) {
     timing::Scope native("Battle HitViewMessage",timing::Kind::Original);
     return o_HitActionMessage(ability,attacker,mi);
 }
-thread_local unsigned g_redundant_boost_name=0;
-struct BoostNameSource {
+thread_local unsigned g_continuation_name=0;
+struct ContinuationNameSource {
     bool silent;
-    explicit BoostNameSource(bool value):silent(value){if(silent)++g_redundant_boost_name;}
-    ~BoostNameSource(){if(silent)--g_redundant_boost_name;}
+    explicit ContinuationNameSource(bool value):silent(value){if(silent)++g_continuation_name;}
+    ~ContinuationNameSource(){if(silent)--g_continuation_name;}
 };
+
+int ff6_continuous_fight(void* act)
+{
+    return act && game::is(game::Id::FF6) ? ref::rd<int32_t>(act, fContinuousFight) : 0;
+}
+
+bool follows_activation(int continuous_fight)
+{
+    // Native ContinuousFightStatus::OnTheWay and Last. First bears the
+    // selected technique name, even when a previous use had the same name.
+    return continuous_fight == 2 || continuous_fight == 3;
+}
+
 using ViewActionMessage_t=bool(*)(void* act,const void* mi);
 ViewActionMessage_t o_ViewActionMessage=nullptr;
 bool d_ViewActionMessage(void* act,const void* mi) {
-    const bool child=hooks::guarded_r("Battle.BoostChildUse",false,[&]{return action_effects::redundant_boost_use(act);});
+    const bool child=hooks::guarded_r("Battle.ContinuationName",false,[&]{
+        return follows_activation(ff6_continuous_fight(act)) || action_effects::redundant_boost_use(act);
+    });
     // Source classification only, not a queued-speech scope. Native UI still
     // receives the name exactly once. HitViewMessage/outcome producers run
     // outside this scope and retain all of their displayed result text.
-    BoostNameSource source(child);
+    ContinuationNameSource source(child);
     timing::Scope native("Battle ViewMessage",timing::Kind::Original);
     return o_ViewActionMessage(act,mi);
 }
@@ -216,6 +244,7 @@ bool d_ViewActionMessage(void* act,const void* mi) {
 void d_InitActionState(void* self, const void* mi)
 {
     g_artillery_cue_prepared=false;
+    g_battle_action = ++g_battle_action_sequence;
     timing::mark("Battle action begin");
     { timing::Scope native("Battle InitActionState",timing::Kind::Original);
       o_InitActionState(self, mi); }
@@ -228,12 +257,18 @@ void d_InitActionState(void* self, const void* mi)
         std::wstring actor = unit_name(unit);
         const auto action=action_speech(act);
         const auto& description=action.text;
+        const int continuous_fight = ff6_continuous_fight(act);
+        const bool continuation = follows_activation(continuous_fight);
+        LOGF("[Battle Action] action=%llu frame=%llu continuous=%d",
+            g_battle_action, frame::count(), continuous_fight);
         if(game::is(game::Id::FF3))action_effects::observe_action(act,actor,description);
         stat_feedback::observe_action(unit,actor,ref::rd<void*>(act,fStatTargets));
         const bool artillery=action_effects::invincible_artillery_action();
         if(artillery)actor.clear(); // anonymous support has no character name
-        if(action.scripted_motion)message_line::scripted_motion_started(actor, description);
-        else if(!action_effects::redundant_boost_use(act))action_started(actor, description);
+        if (!continuation) {
+            if(action.scripted_motion)message_line::scripted_motion_started(actor, description);
+            else if(!action_effects::redundant_boost_use(act))action_started(actor, description);
+        }
         g_artillery_cue_prepared=artillery&&!description.empty();
     });
     timing::mark("Battle action initialized");
@@ -241,6 +276,7 @@ void d_InitActionState(void* self, const void* mi)
 Void_t o_EndFinishingState;
 void d_EndFinishingState(void* self, const void* mi)
 {
+    const auto finished = g_battle_action;
     // Exact native action completion catches unique/inlined base-stat writes too.
     // Its currently rooted participants are still alive before native teardown.
     hooks::guarded("Battle.StatActionComplete",[&] {
@@ -251,6 +287,7 @@ void d_EndFinishingState(void* self, const void* mi)
     hooks::guarded("Battle.ActionFinished", [] { if(game::in(game::kFF3 | game::kFF5))action_effects::finish_action();action_actor_finished(); });
     { timing::Scope native("Battle EndFinishingState",timing::Kind::Original);
       o_EndFinishingState(self, mi); }
+    if (g_battle_action == finished) g_battle_action = 0;
     timing::mark("Battle action finished");
 }
 
@@ -282,7 +319,7 @@ DamageView_t o_CreateDamageView;
 void d_CreateDamageView(void* self, void* data, int32_t value, int32_t hit_type, bool is_recovery, const void* mi)
 {
     DamageScope scope;
-    g_damage_context = {data, special_feedback::owned_damage_type(self,hit_type,is_recovery)};
+    g_damage_context = {data, special_feedback::owned_damage_type(self,hit_type,is_recovery), value, "basic", scope.previous.sap};
     { timing::Scope native("Battle CreateDamageView",timing::Kind::Original);
       o_CreateDamageView(self, data, value, hit_type, is_recovery, mi); }
     if(game::is(game::Id::FF3))hooks::guarded("Battle.TargetEffectResult",[&]{action_effects::observe_result(self,data,value,hit_type);});
@@ -293,7 +330,7 @@ DamageViewFF2_t o_CreateDamageViewFF2;
 void d_CreateDamageViewFF2(void* self, void* data, int32_t value, int32_t hit_type, bool is_recovery, bool is_play_se, const void* mi)
 {
     DamageScope scope;
-    g_damage_context = {data, special_feedback::owned_damage_type(self,hit_type,is_recovery)};
+    g_damage_context = {data, special_feedback::owned_damage_type(self,hit_type,is_recovery), value, "basic", scope.previous.sap};
     timing::Scope native("Battle CreateDamageView FF2",timing::Kind::Original);
     o_CreateDamageViewFF2(self, data, value, hit_type, is_recovery, is_play_se, mi);
 }
@@ -303,7 +340,7 @@ DamageViewFF5_t o_CreateDamageViewFF5;
 void d_CreateDamageViewFF5(void* self, void* data, int32_t value, int32_t hit_type, bool is_recovery, int32_t miss_type, const void* mi)
 {
     DamageScope scope;
-    g_damage_context = {data, special_feedback::owned_damage_type(self,hit_type,is_recovery)};
+    g_damage_context = {data, special_feedback::owned_damage_type(self,hit_type,is_recovery), value, "basic", scope.previous.sap};
     timing::Scope native("Battle CreateDamageView FF5",timing::Kind::Original);
     o_CreateDamageViewFF5(self, data, value, hit_type, is_recovery, miss_type, mi);
 }
@@ -314,6 +351,10 @@ void* d_utility_damage(void* unit, int32_t value, bool recovery, bool miss, cons
 {
     DamageScope scope;
     g_damage_context.unit = unit;
+    if (!g_damage_context.source) {
+        g_damage_context.value = value;
+        g_damage_context.source = "utility";
+    }
     return o_utility_damage(unit, value, recovery, miss, mi);
 }
 using UtilityDamage2 = void* (*)(void*, int32_t, bool, bool, bool, const void*);
@@ -322,16 +363,41 @@ void* d_utility_damage2(void* unit, int32_t value, bool recovery, bool miss, boo
 {
     DamageScope scope;
     g_damage_context.unit = unit;
+    if (!g_damage_context.source) {
+        g_damage_context.value = value;
+        g_damage_context.source = "utility";
+    }
     return o_utility_damage2(unit, value, recovery, miss, se, mi);
+}
+
+using SlipDamage_t = void (*)(void*, void*, const void*);
+SlipDamage_t o_GenerateSlipDamageTo;
+void d_GenerateSlipDamageTo(void* self, void* unit, const void* mi)
+{
+    // The native expiry calls the damage utility and reduces HP in the same
+    // call. Carry that provenance to the popup created in this scope.
+    DamageScope scope;
+    g_damage_context.sap = true;
+    o_GenerateSlipDamageTo(self, unit, mi);
 }
 using RenderDamage = void (*)(void*, void*, int32_t, bool, bool, const void*);
 RenderDamage o_render_damage;
-void rendered_damage(void* self, bool recovery, bool miss)
+void rendered_damage(void* self, int render_value, bool recovery, bool miss)
 {
     hooks::guarded("Battle.DisplayedDamage", [=] {
         const auto name = unit_name(g_damage_context.unit);
         const int type = miss ? kHitMiss : special_feedback::damage_type(g_damage_context.type,recovery);
-        rendered::damage(self, miss, [name, type, recovery](int digits) {
+        const auto action = g_battle_action;
+        const auto popup = ++g_damage_popup_sequence;
+        const auto started = frame::count();
+        const auto& context = g_damage_context;
+        LOGF("[Battle Damage] action=%llu popup=%llu frame=%llu source=%s sap=%d result_type=%d result_value=%d renderer_value=%d recovery=%d miss=%d",
+            action, popup, started, context.source ? context.source : "renderer", context.sap, context.type,
+            context.source ? context.value : render_value, render_value, recovery, miss);
+        rendered::damage(self, miss, [name, type, recovery, action, popup, started, miss](int digits) {
+            const auto shown = frame::count();
+            LOGF("[Battle Damage] action=%llu popup=%llu frame=%llu waited_frames=%llu displayed_value=%d miss=%d",
+                action, popup, shown, shown - started, digits, miss);
             damage_view(name, digits, type < 0 ? kHitZero : type, recovery);
         });
     });
@@ -339,14 +405,14 @@ void rendered_damage(void* self, bool recovery, bool miss)
 void d_render_damage(void* self, void* target, int32_t value, bool recovery, bool miss, const void* mi)
 {
     o_render_damage(self, target, value, recovery, miss, mi);
-    rendered_damage(self, recovery, miss);
+    rendered_damage(self, value, recovery, miss);
 }
 using RenderDamage6 = void (*)(void*, void*, int32_t, unity::Vec2, bool, bool, const void*);
 RenderDamage6 o_render_damage6;
 void d_render_damage6(void* self, void* target, int32_t value, unity::Vec2 offset, bool recovery, bool miss, const void* mi)
 {
     o_render_damage6(self, target, value, offset, recovery, miss, mi);
-    rendered_damage(self, recovery, miss);
+    rendered_damage(self, value, recovery, miss);
 }
 
 // --- CreateHitCount (postfix): read the visible digit counter --------------------------------------------
@@ -381,14 +447,14 @@ SetMessage_t o_SetMessage;
 void d_SetMessage(void* self, void* message_str, const void* mi)
 {
     o_SetMessage(self, message_str, mi);
-    hooks::guarded("BattleCommandMessageController.SetMessage", [&] { if(!g_redundant_boost_name&&!g_artillery_conclusion)battle_system_message(message_str); });
+    hooks::guarded("BattleCommandMessageController.SetMessage", [&] { if(!g_continuation_name&&!g_artillery_conclusion)battle_system_message(message_str); });
 }
 
 SetMessage_t o_SetSystemMessage;
 void d_SetSystemMessage(void* self, void* message_str, const void* mi)
 {
     o_SetSystemMessage(self, message_str, mi);
-    hooks::guarded("BattleCommandMessageController.SetSystemMessage", [&] { if(!g_redundant_boost_name&&!g_artillery_conclusion)battle_system_message(message_str); });
+    hooks::guarded("BattleCommandMessageController.SetSystemMessage", [&] { if(!g_continuation_name&&!g_artillery_conclusion)battle_system_message(message_str); });
 }
 
 // --- FF6: the same two hooks, (string message, bool isLeft) --------------------------------------
@@ -431,6 +497,7 @@ void d_SetMessageFF6(void* self, void* message_str, bool is_left, const void* mi
 {
     o_SetMessageFF6(self, message_str, is_left, mi);
     hooks::guarded("BattleCommandMessageController.SetMessage", [&] {
+        if (g_continuation_name) return;
         if (g_ff6_in_command_message && !ff6_command_message_is_new(message_str)) return;
         battle_system_message(message_str);
     });
@@ -440,7 +507,9 @@ SetMessageFF6_t o_SetSystemMessageFF6;
 void d_SetSystemMessageFF6(void* self, void* message_str, bool is_left, const void* mi)
 {
     o_SetSystemMessageFF6(self, message_str, is_left, mi);
-    hooks::guarded("BattleCommandMessageController.SetSystemMessage", [&] { battle_system_message(message_str); });
+    hooks::guarded("BattleCommandMessageController.SetSystemMessage", [&] {
+        if (!g_continuation_name) battle_system_message(message_str);
+    });
 }
 
 /// Restores the path flag however the original returns (a managed exception unwinds under /EHa).
@@ -700,13 +769,14 @@ int install()
 {
     events::on(events::Kind::BattleEnd, [] {
         g_artillery_cue_prepared=false;
+        g_battle_action=0;
         frame::cancel_label("Battle.HitCount");
         frame::cancel_label("Battle.DamageDisplay");
     });
-    events::on(events::Kind::SceneLoaded, [] {g_artillery_cue_prepared=false;});
-    events::on(events::Kind::BattleEntering, [] {g_artillery_cue_prepared=false;});
+    events::on(events::Kind::SceneLoaded, [] {g_artillery_cue_prepared=false; g_battle_action=0;});
+    events::on(events::Kind::BattleEntering, [] {g_artillery_cue_prepared=false; g_battle_action=0;});
     int n = 0;
-    if(game::is(game::Id::FF3))n+=hooks::attach(mViewActionMessage,&d_ViewActionMessage,&o_ViewActionMessage)?1:0;
+    if(game::in(game::kFF3 | game::kFF6))n+=hooks::attach(mViewActionMessage,&d_ViewActionMessage,&o_ViewActionMessage)?1:0;
     if(game::is(game::Id::FF3))n+=hooks::attach(mHitActionMessage,&d_HitActionMessage,&o_HitActionMessage)?1:0;
     n += hooks::attach(mInitActionState, &d_InitActionState, &o_InitActionState) ? 1 : 0;
     n += hooks::attach(mEndFinishingState, &d_EndFinishingState, &o_EndFinishingState) ? 1 : 0;
@@ -725,6 +795,7 @@ int install()
         n += hooks::attach(mSetSystemMessage, &d_SetSystemMessage, &o_SetSystemMessage) ? 1 : 0;
     }
     if (game::in(game::kFF6)) {
+        n += hooks::attach(mGenerateSlipDamageTo, &d_GenerateSlipDamageTo, &o_GenerateSlipDamageTo) ? 1 : 0;
         n += hooks::attach(mSetMessageFF6, &d_SetMessageFF6, &o_SetMessageFF6) ? 1 : 0;
         n += hooks::attach(mSetSystemMessageFF6, &d_SetSystemMessageFF6, &o_SetSystemMessageFF6) ? 1 : 0;
         n += hooks::attach(mSetCommadnMessageFF6, &d_SetCommadnMessageFF6, &o_SetCommadnMessageFF6) ? 1 : 0;
@@ -752,6 +823,7 @@ core::Install s_install{"Battle.Message", &install, 110};
 void removal_reset_state()
 {
     g_artillery_cue_prepared=false;
+    g_battle_action=0;
     frame::cancel_label("Battle.HitCount");
     frame::cancel_label("Battle.DamageDisplay");
     // Battle start: a missed postfix can never silence the next battle.

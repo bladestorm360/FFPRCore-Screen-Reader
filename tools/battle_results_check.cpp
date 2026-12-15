@@ -153,6 +153,7 @@ void note_fault(const char*) { std::abort(); }
 namespace queries {
 void define(const char* key, std::function<bool()> fn) { fixture::queries[key] = std::move(fn); }
 bool is(const char* key) { auto i = fixture::queries.find(key); return i != fixture::queries.end() && i->second(); }
+std::wstring text(const char*) { return {}; }
 }
 namespace actions { void define(const char*, Fn) {} bool run(const char*) { ++fixture::panel_reads; return true; } bool defined(const char*){return false;} }
 namespace events { void on(Kind, Handler) {} }
@@ -628,6 +629,21 @@ int main()
     image_two.sprite = &two; image_two.x = image_one.x;
     expect(!displayed::sprite_number({&image_two, &image_one}), "unsettled overlapping number layout stays unreadable");
     image_two.x = 2;
+    prefab.children = {&image_one};
+    image_one.visible = false;
+    damage_read = -1;
+    ffpr::battle::rendered::damage(&damage_renderer, false, [&](int v) { damage_read = v; });
+    tick();
+    expect(damage_read == -1, "a hidden one-point popup does not speak");
+    damage_renderer.alive = false;
+    tick();
+    expect(damage_read == -1, "a one-point popup that retires while hidden stays silent");
+    damage_renderer.alive = true;
+    ffpr::battle::rendered::damage(&damage_renderer, false, [&](int v) { damage_read = v; });
+    tick();
+    image_one.visible = true;
+    tick();
+    expect(damage_read == 1, "a one-point popup speaks when its actual digit becomes visible");
     ui::review::Options status_options; status_options.domain = ui::review::Domain::Status;
     for (bool automatic : {false, true}) {
         detail = automatic; spoken.clear(); ui::review::show(&status, L"Maria level 3", {L"Strength 20", L"Agility 30"}, status_options);

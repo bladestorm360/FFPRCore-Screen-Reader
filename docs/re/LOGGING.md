@@ -72,6 +72,7 @@ diagnostic labels are English in every game.
 | `actions::run` | Accepted discrete mod action or existing unavailable-action error; no physical-key polling trace. |
 | `events::fire`, `menu_state::set_active` | Lifecycle event kind/game and changed menu flags. Event enum is in `core.h`; bulk resets retain existing behavior, so this is not a full state dump. |
 | `battle_result.cpp` | Native phase, pending owner/generation, first hidden-owner or missing-total wait, invalid-pending cancellation and populated counts. |
+| `battle_message.cpp` | Native action serial and FFVI multi-strike phase. Damage creation records the action and popup serials, result source and amount, renderer argument, miss and recovery flags, and FFVI Sap origin. A separate record with the same popup serial reports the visible digits and the frames waited. A creation without a visible record did not produce damage speech through this path. |
 | `ui::review::log_capture` | Owned capture/domain/generations/phase/flags, source-name sample and integer identities, headline, totals, notifications, detail/change rows. |
 | Review publication | Confirms an owner accepted that generation. A captured generation without publication may have been cancelled. |
 | `speech::drain_backend` | Existing say text plus submission generation, interruption, kind, feature and Prism result; stop result too. SDK success does not prove audible delivery. |

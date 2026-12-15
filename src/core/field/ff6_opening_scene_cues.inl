@@ -220,6 +220,33 @@
     Cue{game::Id::FF6, 81, -3, 101, L"sc_e_0120", L"Imperial Camp Cyan trembles beside his family cue", CueTrigger::PlayAnim, L"mo_ff6_p003"},
     Cue{game::Id::FF6, 81, -1001, 115, L"sc_e_0120", L"Imperial Camp Cyan rushes out of his quarters cue", CueTrigger::Lerp, L"mo_ff6_p003"},
 
+    // The native transport state changes before the fade. The two visible
+    // boarding jumps and Shadow's optional tracks are separate visual beats.
+    Cue{game::Id::FF6, 350, 0, 10, L"sc_e_0128_1", L"Imperial Camp armor scene return cue", CueTrigger::FadeIn},
+    Cue{game::Id::FF6, 350, 340, 203, L"sc_e_0128_1", L"Imperial Camp Shadow steps aside cue", CueTrigger::Move, L"mo_ff6_p004"},
+    Cue{game::Id::FF6, 350, 299, 213, L"sc_e_0128_1", L"Imperial Camp Cyan bows to Sabin cue", CueTrigger::PlayAnim, L"mo_ff6_p003"},
+    Cue{game::Id::FF6, 350, 298, 227, L"sc_e_0128_1", L"Imperial Camp Sabin looks aside cue", CueTrigger::PlayAnim, L"mo_ff6_p006"},
+    Cue{game::Id::FF6, 350, 299, 260, L"sc_e_0128_1", L"Imperial Camp Cyan and Sabin startle cue", CueTrigger::PlayAnim, L"mo_ff6_p003"},
+    Cue{game::Id::FF6, 350, 298, 296, L"sc_e_0128_1", L"Imperial Camp Sabin leads through tents cue", CueTrigger::Lerp, L"mo_ff6_p006"},
+    Cue{game::Id::FF6, 350, 340, 321, L"sc_e_0128_1", L"Imperial Camp Shadow scouts ahead cue", CueTrigger::Lerp, L"mo_ff6_p004"},
+    Cue{game::Id::FF6, 350, 299, 328, L"sc_e_0128_1", L"Imperial Camp Cyan catches up at armor cue", CueTrigger::Move, L"mo_ff6_p003"},
+    Cue{game::Id::FF6, 350, 299, 342, L"sc_e_0128_1", L"Imperial Camp Cyan catches up at armor cue", CueTrigger::Move, L"mo_ff6_p003"},
+    Cue{game::Id::FF6, 350, 340, 355, L"sc_e_0128_1", L"Imperial Camp Shadow darts away cue", CueTrigger::Move, L"mo_ff6_p004"},
+    Cue{game::Id::FF6, 350, 299, 398, L"sc_e_0128_1", L"Imperial Camp Cyan jumps into armor cue", CueTrigger::Lerp, L"mo_ff6_p003"},
+    Cue{game::Id::FF6, 350, 298, 417, L"sc_e_0128_1", L"Imperial Camp Sabin backs away from armor cue", CueTrigger::Move, L"mo_ff6_p006"},
+    Cue{game::Id::FF6, 350, 298, 427, L"sc_e_0128_1", L"Imperial Camp Sabin bristles at Cyan cue", CueTrigger::PlayAnim, L"mo_ff6_p006"},
+    Cue{game::Id::FF6, 350, 298, 438, L"sc_e_0128_1", L"Imperial Camp Sabin laughs at armor cue", CueTrigger::CueAnim, L"mo_ff6_p006"},
+    Cue{game::Id::FF6, 350, 298, 450, L"sc_e_0128_1", L"Imperial Camp Sabin jumps into armor cue", CueTrigger::Lerp, L"mo_ff6_p006"},
+    Cue{game::Id::FF6, 350, 299, 466, L"sc_e_0128_1", L"Imperial Camp Cyan circles in armor cue", CueTrigger::Move, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 350, 70, 528, L"sc_e_0128_1", L"Imperial Camp guard hurries toward armor cue", CueTrigger::Move, L"mo_ff6_p021"},
+    Cue{game::Id::FF6, 350, 340, 548, L"sc_e_0128_1", L"Imperial Camp Shadow reappears in camp cue", CueTrigger::Show, L"mo_ff6_p004"},
+    Cue{game::Id::FF6, 350, 299, 561, L"sc_e_0128_1", L"Imperial Camp Cyan rushes down the path cue", CueTrigger::Move, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 350, 70, 605, L"sc_e_0128_1", L"Imperial Camp armor flings a guard aside cue", CueTrigger::Lerp, L"mo_ff6_p021"},
+    Cue{game::Id::FF6, 350, 71, 614, L"sc_e_0128_1", L"Imperial Camp soldiers fall in the rush cue", CueTrigger::Lerp, L"mo_ff6_p021"},
+    Cue{game::Id::FF6, 350, 298, 660, L"sc_e_0128_1", L"Imperial Camp Sabin follows in the other armor cue", CueTrigger::Move, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 350, 340, 725, L"sc_e_0128_1", L"Imperial Camp Shadow moves to rejoin cue", CueTrigger::MoveTo, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 350, 298, 734, L"sc_e_0128_1", L"Imperial Camp armor rounds the bend cue", CueTrigger::Move, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+
     // First audience in the throne room. Each row describes a visible beat;
     // closely spaced or synchronized gestures belong to the same beat.
     Cue{game::Id::FF6, 34, -1001, 69, L"sc_e_0026", L"Figaro first audience approach cue", CueTrigger::Route, {}, {}, 0, 1.0, CueEvidence::PlayerDraw},

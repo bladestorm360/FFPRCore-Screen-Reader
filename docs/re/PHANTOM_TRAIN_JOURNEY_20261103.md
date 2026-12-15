@@ -158,4 +158,7 @@ The FFVI installation verified all 22 scanned files and preserved 27
 protected file states. The DLL hash is
 `e3e5fe8711d37a7dbe68a18c901f80f688c4ef4fae7fb7d994791bfe3bbc4bb4`.
 Receipts are under `build_check/ffpr-phantom-train-delivery-20261215`.
-In-game confirmation of the chest routes remains open.
+The next owner session reached the ghost and both lever approaches with
+the destination retained, opened the four front-car chests, and reached
+the side-room chest through Siegfried. The ensuing six-chest list recorded
+the opened side-room chest alongside the five ordinary chests.

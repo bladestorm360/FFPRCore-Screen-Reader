@@ -17,7 +17,8 @@ sequence already has partial coverage.
 - [FFV Ghido’s pool, shore and audience](#queued-december-7-ffv-ghido-scene) passed offline and is installed in FFV.
 - [General Leo and Kefka at the Imperial Camp](#december-15-general-leo-and-kefka-at-the-imperial-camp), including the poisoning and Kefka’s animated battle model, passed offline and are installed in FFVI.
 - [Doma's king and Cyan's family](#december-15-domas-king-and-cyans-family) passed offline and are installed in FFVI. I describes the verified Kefka, soldier, sentry and king pages. Continue the [speaker audit](#queued-speaker-sprite-coverage) across FFVI and the other five games.
-- Resume the [Forest of Moore fire](#queued-december-8-ffv-forest-of-moore-fire-scene) after the active FFVI scene checkpoint. Its trigger and transition audit is underway.
+- The owner added the [Magitek Armor escape, Phantom Train detachment and Siegfried encounter](#december-15-magitek-armor-escape-and-phantom-train-scenes).
+- Resume the [Forest of Moore fire](#queued-december-8-ffv-forest-of-moore-fire-scene) after the FFVI scene checkpoints. Its trigger and transition audit is underway.
 
 ### December 15 FFVI Imperial Camp and Cyan's introduction
 
@@ -132,6 +133,36 @@ The camp build adds Kefka's plain localized name to both lookups.
 The priority [Storyline correction](SABIN_SCENARIO_REVIEW_20261103.md#december-15-cyans-three-battles)
 confirms that the second label is Cyan himself. The player speaks to him
 from a side that starts the battle. His three NPC entries use Cyan.
+
+### December 15 Magitek Armor escape and Phantom Train scenes
+
+The camp escape covers `sc_e_0128_1` on map 350 through the
+return of control. Its 24 bindings describe the soldiers' approach,
+the party's reactions, the visible mounting motions and the armor
+moving through camp. Each cue has text in all 12 languages. The two
+party variants were verified against their native branches, including
+Shadow's optional parts. Sixteen visible dialogue pages have exact
+speaker bindings. The early vehicle announcement comes from the game.
+
+The scene and dialogue replays passed. The candidate has 272 FFVI and
+23 Ghido cue cases, with all 79 embedded resources verified. It passed
+the 47-export smoke test and the exact 22-file Defender scan. FFVI
+was open during the install attempt. The candidate and evidence are
+under `build_check/ffpr-battle-and-magitek-20261215`.
+
+The owner requested descriptions for the decision to detach the rear
+cars and for the detachment itself. The owner log reaches the decision at
+79117.906 and the two lever interactions at 79144.343 and 79167.656.
+Follow `sc_e_0188` through its party variants on map 624, the first
+lever on map 362, the exterior cutaway `sc_e_0189_1`, the return
+through `sc_e_0188`, and `sc_e_0190` through restored control. Verify
+the preceding pursuit and roof jump in `sc_e_0186` and `sc_e_0187`.
+
+The owner also requested the before- and after-battle animations around
+Siegfried's chest on map 365. The owner log reaches his introduction
+at 79519.453 and the battle at 79534.265. Follow the interaction in
+`sc_e_0202` and the post-battle continuation `sc_e_0202_1` through the
+chest's appearance and the return of control.
 
 ## Queued December 7 FFV Ghido scene
 
@@ -1132,6 +1163,9 @@ Check speaker changes within the same conversation. Cover visually
 identifiable unnamed speakers without revealing their identities
 early. Record offscreen voices separately from pages with a visible
 sprite that needs a description or a corrected binding.
+Include Sabin's and Cyan's reported missing pages throughout the camp
+and Phantom Train. Follow the same actors into later scenes where the
+scripted sprite still lacks a binding.
 
 ## December 2 FFV Underground Waterway rescue
 

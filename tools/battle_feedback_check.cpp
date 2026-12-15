@@ -1,6 +1,7 @@
 // check-sources: text.cpp json.cpp battle/scan_feedback.cpp
 // Actual damage, condition-add and special-effect producers; no game is run.
 #include <cstdio>
+#include <cstdarg>
 #include <cstdlib>
 #include <cstring>
 #include <cstddef>
@@ -13,9 +14,11 @@
 #include "../src/core/battle/action_effects.cpp"
 #include "../src/core/condition_labels.h"
 namespace fixture {
-struct Node {void* functions=nullptr;void* act=nullptr;void* targets=nullptr;void* actor=nullptr;void* after_results=nullptr;void* temporary=nullptr;void* modifiers=nullptr;std::array<int32_t,29> temporary_values{},base_values{};int value=0,type=0,id=0,sibling_type=0,hp=10;std::wstring name,kind;std::vector<void*> conditions;void* abilities=nullptr;void* command=nullptr;};
+struct Node {void* functions=nullptr;void* act=nullptr;void* targets=nullptr;void* actor=nullptr;void* after_results=nullptr;void* temporary=nullptr;void* modifiers=nullptr;std::array<int32_t,29> temporary_values{},base_values{};int value=0,type=0,id=0,sibling_type=0,hp=10;std::wstring name,kind;std::vector<void*> conditions;void* abilities=nullptr;void* command=nullptr;int continuous=0;};
 using List=std::vector<void*>;using Dict=std::vector<std::pair<void*,void*>>;
 std::vector<std::wstring> spoken;std::vector<std::function<void()>> work;
+bool record_battle_logs=false;
+std::vector<std::string> battle_logs;
 std::vector<frame::Task> native_posts;std::vector<frame::Step> admission_retries;bool background_busy=false;
 std::vector<frame::Task> effect_ui_posts;bool omit_zero_digits=false;
 std::vector<frame::Task> action_ui_posts;
@@ -23,6 +26,7 @@ std::vector<std::pair<events::Kind,events::Handler>> event_handlers;
 using ViewMessage=bool(*)(void*,const void*);
 ViewMessage view_message_dispatch=nullptr;
 ViewMessage native_action_original=nullptr;
+int native_name_calls=0;
 using HitMessage=bool(*)(void*,void*,const void*);
 HitMessage hit_message_dispatch=nullptr,native_hit_original=nullptr;
 bool defer_digits=false;std::vector<std::function<void()>> digit_callbacks;
@@ -100,6 +104,7 @@ int32_t Field::get(){
  if(n=="<battleActData>k__BackingField")return offsetof(fixture::Node,act);
  if(n=="TargetUnitDatas"||n=="<TargetUnitDatas>k__BackingField")return offsetof(fixture::Node,targets);
  if(n=="<AttackUnitData>k__BackingField")return offsetof(fixture::Node,actor);
+ if(n=="ContinuousFight")return offsetof(fixture::Node,continuous);
  if(n=="<IAfterCalcResultDic>k__BackingField")return offsetof(fixture::Node,after_results);
  if(n=="<Value1>k__BackingField")return offsetof(fixture::Node,value);
  if(n=="absorptionType")return std::string(cls.name)=="BattleFunction13"?offsetof(fixture::Node,type):offsetof(fixture::Node,sibling_type);
@@ -117,6 +122,17 @@ std::wstring str(void*p){return p?static_cast<fixture::Node*>(p)->name:L"";}
 void call_failed_note(const char*){std::abort();}
 }
 namespace game{Id current(){return fixture::game_id;}}
+namespace log_ {
+void write(const char* pattern, ...) {
+ if(!fixture::record_battle_logs)return;
+ char line[512];
+ va_list args;
+ va_start(args,pattern);
+ std::vsnprintf(line,sizeof(line),pattern,args);
+ va_end(args);
+ fixture::battle_logs.emplace_back(line);
+}
+}
 namespace hooks{bool attach_raw(ref::Method& method,void* detour,void** original){
  if(std::string(method.cls.name)!="ActFunctionProvider")return false;
  if(fixture::native_action_original&&std::string(method.name)=="ViewMessage"){*original=reinterpret_cast<void*>(fixture::native_action_original);fixture::view_message_dispatch=reinterpret_cast<fixture::ViewMessage>(detour);return true;}
@@ -325,6 +341,72 @@ int main(){using namespace fixture;namespace b=ffpr::battle;namespace s=b::speci
  }
  b::o_CreateDamageView=&basic;b::o_CreateDamageViewFF2=&basic2;b::o_CreateDamageViewFF5=&basic5;
  b::o_utility_damage=&utility;b::o_utility_damage2=&utility2;b::o_render_damage=&render;b::o_render_damage6=&render6;
+ {
+  game_id=game::Id::FF6;
+  native_action_original=[](void* act,const void*) {
+   b::d_SetCommadnMessageFF6(nullptr,act,false,nullptr);
+   return true;
+  };
+  b::o_SetCommadnMessageFF6=[](void* self,void* message,bool left,const void* mi) {
+   b::d_SetMessageFF6(self,message,left,mi);
+  };
+  b::o_SetMessageFF6=[](void*,void*,bool,const void*) {++native_name_calls;};
+  b::o_SetSystemMessageFF6=b::o_SetMessageFF6;
+  b::install();
+  expect(view_message_dispatch,"FFVI hooks the native action-name provider");
+  b::o_InitActionState=[](void* execution,const void* mi) {
+   if(view_message_dispatch)view_message_dispatch(static_cast<Node*>(execution)->act,mi);
+  };
+  b::o_EndFinishingState=&empty;
+  b::o_GenerateSlipDamageTo=[](void*,void* unit,const void* mi) {
+   b::d_utility_damage(unit,1,false,false,mi);
+  };
+  const auto flush_action=[] {
+   auto posted=std::move(action_ui_posts);
+   action_ui_posts.clear();
+   for(auto& task:posted)task();
+  };
+  Node cyan,flurry,ghost,execution;
+  cyan.name=L"Cyan";flurry.name=L"Flurry";ghost.name=L"Ghost";
+  flurry.actor=&cyan;execution.act=&flurry;
+  spoken.clear();record_battle_logs=true;
+  for (const auto [phase,amount] : {std::pair{1,204}, {2,210}, {2,198}, {3,187}}) {
+   flurry.continuous=phase;
+   b::d_InitActionState(&execution,nullptr);
+   flush_action();
+   drawn=amount;
+   b::d_CreateDamageView(nullptr,&ghost,amount,0,false,nullptr);
+   b::d_EndFinishingState(&execution,nullptr);
+  }
+  expect(spoken==std::vector<std::wstring>{L"Cyan: Flurry",L"Ghost: 204 damage",
+         L"Ghost: 210 damage",L"Ghost: 198 damage",L"Ghost: 187 damage"},
+         "Flurry names the activation once and keeps its four native damage results");
+  expect(native_name_calls==4,"each Flurry phase still reaches the game's UI");
+  spoken.clear();
+  flurry.continuous=1;
+  b::d_InitActionState(&execution,nullptr);
+  flush_action();
+  b::d_EndFinishingState(&execution,nullptr);
+  expect(spoken==std::vector<std::wstring>{L"Cyan: Flurry"},"a second use of the same technique speaks again");
+  Node result;
+  result.name=L"A separate native result";
+  b::d_SetSystemMessageFF6(nullptr,&result,false,nullptr);
+  flush_action();
+  expect(native_name_calls==6&&spoken.size()==2&&spoken.back()==result.name,
+         "separate native messages retain their UI and speech");
+  drawn=1;
+  b::d_GenerateSlipDamageTo(nullptr,&ghost,nullptr);
+  drawn=648;
+  b::d_CreateDamageView(nullptr,&ghost,648,0,false,nullptr);
+  expect(battle_logs.size()>=4&&spoken.size()>=2&&
+         battle_logs[battle_logs.size()-4].find("source=utility sap=1 result_type=-1 result_value=1 renderer_value=1")!=std::string::npos &&
+         battle_logs[battle_logs.size()-3].find("displayed_value=1")!=std::string::npos &&
+         battle_logs[battle_logs.size()-2].find("source=basic sap=0 result_type=0 result_value=648 renderer_value=648")!=std::string::npos &&
+         battle_logs.back().find("displayed_value=648")!=std::string::npos &&
+         spoken[spoken.size()-2]==L"Ghost: 1 damage"&&spoken.back()==L"Ghost: 648 damage",
+         "Sap and a subsequent attack log distinct sources and preserve their visible damage results");
+  record_battle_logs=false;battle_logs.clear();spoken.clear();
+ }
  // Joint production postfix -> actual target-effect module -> speech, without
  // stubbing the helper result. The native zero-Hit path has no digit renderer.
  {
