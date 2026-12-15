@@ -284,10 +284,12 @@ void check_effect_cues()
         const bool is_flash = cue.trigger == CueTrigger::Flash;
         const bool is_screen_effect = cue.trigger == CueTrigger::ScreenEffect;
         const bool is_fade_in = cue.trigger == CueTrigger::FadeIn;
+        const bool terminal_fade = cue.evidence == CueEvidence::FadeFinish;
         const bool tile_animation = cue.evidence == CueEvidence::TileFrame;
         const bool native_start = cue.evidence == CueEvidence::NativeStart;
         const bool immediate = is_color || is_shake || is_flash || is_screen_effect || tile_animation;
-        expected_native_plays += native_start || is_fade_in ? 6 : immediate ? 7 : 8;
+        expected_native_plays += terminal_fade ? 9 : native_start || is_fade_in ? 6 : immediate ? 7 : 8;
+        native_fade_in = native_animation;
         native_play = tile_animation && cue.trigger == CueTrigger::PlayAnim
             ? native_region_animation : native_animation;
         auto dispatch = play_anim;
@@ -335,6 +337,32 @@ void check_effect_cues()
         dispatch(&core, nullptr);
         require(!observation && spoken.empty(), "an unbound instruction on the same actor is silent");
         instruction = cue.instruction;
+        if (terminal_fade) {
+            const auto waiting = +[](void*, const void*) { ++original_plays; return 1; };
+            const auto finished = +[](void*, const void*) { ++original_plays; return 0; };
+            fading = true;
+            native_fade_in = waiting;
+            require(dispatch(&core, nullptr) == 1 && !observation && spoken.empty(),
+                    "the terminal fade is quiet and registers no frame callback while waiting");
+            native_fade_in = finished;
+            first_clock = fading = false;
+            require(dispatch(&core, nullptr) == 0 && spoken == cue.text && !speech_interrupted,
+                    "the terminal fade speaks inside the completing native clock");
+            spoken.clear();
+            dispatch(&core, nullptr);
+            require(spoken.empty(), "a finished fade releases its cue once");
+            ++event_generation;
+            first_clock = fading = true;
+            native_fade_in = waiting;
+            dispatch(&core, nullptr);
+            ++event_generation;
+            first_clock = fading = false;
+            native_fade_in = finished;
+            dispatch(&core, nullptr);
+            require(spoken.empty(), "a cancelled event drops an unfinished terminal fade");
+            first_clock = true;
+            continue;
+        }
         if (is_fade_in) {
             fading = true;
             dispatch(&core, nullptr);

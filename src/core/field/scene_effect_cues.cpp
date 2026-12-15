@@ -54,7 +54,7 @@ enum class CueTrigger : std::uint8_t {
     PlayAnim, Show, MoveBirdView, ColorFade, SetPos, Move, Lerp, MoveTo, Route, CueAnim,
     Shake, FadeIn, Flash, ScreenEffect
 };
-enum class CueEvidence { Draw, TileFrame, NativeStart, PlayerDraw };
+enum class CueEvidence { Draw, TileFrame, NativeStart, PlayerDraw, FadeFinish };
 struct Cue {
     game::Id title;
     int map, actor, instruction;
@@ -418,6 +418,7 @@ constexpr std::array cues{
 #include "ff5_airship_void_scene_cues.inl"
 #include "ff5_gargoyle_entrance_scene_cues.inl"
 #include "ff5_summon_scene_cues.inl"
+#include "ff5_fork_catapult_scene_cues.inl"
 #include "ff6_opening_scene_cues.inl"
 #include "ff6_phantom_train_scene_cues.inl"
 #include "ff6_veldt_scene_cues.inl"
@@ -450,6 +451,11 @@ SceneCommand native_screen_effect = nullptr;
 uint64_t last_generation = 0;
 std::array<bool, cues.size()> queued{};
 bool opening_is_new_game = false;
+struct PendingFadeFinish {
+    size_t index = cues.size();
+    uint64_t generation = 0;
+};
+PendingFadeFinish pending_fade_finish;
 
 constexpr bool observes_motion(CueTrigger trigger)
 {
@@ -734,13 +740,18 @@ int fade_in(void* core, const void* method)
     size_t index = cues.size();
     int core_index = 0;
     uint64_t generation = 0;
-    if (frame::on_main_thread()) hooks::guarded("SceneEffects.FadeInBefore", [&] {
+    const bool owner_thread = frame::on_main_thread();
+    if (owner_thread) hooks::guarded("SceneEffects.FadeInBefore", [&] {
         index = current_cue(core, CueTrigger::FadeIn, core_index, generation);
     });
     const int result = native_fade_in(core, method);
     if (index != cues.size()) hooks::guarded("SceneEffects.FadeInAfter", [&] {
         if (system::field_event_generation() != generation) return;
         queued[index] = true;
+        if (cues[index].evidence == CueEvidence::FadeFinish) {
+            pending_fade_finish = {index, generation};
+            return;
+        }
         const auto duration = cues[index].observe_seconds > 0 ? cues[index].observe_seconds : 3.0;
         const double deadline = frame::now() + duration;
         // This main-core cue describes the shot revealed by the fade. The
@@ -756,6 +767,21 @@ int fade_in(void* core, const void* method)
             return false;
         }, "SceneEffects.FadeIn", duration > 3.0 ? 480 : 240);
     });
+    if (owner_thread && result == 0 && pending_fade_finish.index != cues.size()) {
+        hooks::guarded("SceneEffects.FadeFinish", [&] {
+            // FFV's positive-duration fade returns 0 when it clears. A
+            // terminal script can exit on this same clock after we return.
+            const auto pending = pending_fade_finish;
+            pending_fade_finish = {};
+            if (system::field_event_generation() != pending.generation ||
+                !ui::prefs::visual_descriptions_enabled() || fieldnav::map_transition::is_screen_fading()) return;
+            const auto& cue = cues[pending.index];
+            auto* interpreter = running_scene();
+            if (interpreter && matches_map(cue, ::field::current_map_id()) &&
+                ref::call<int>(mProgramCounter, core) == cue.instruction &&
+                ref::rd_str_bounded(interpreter, fScript, 48) == cue.script) say(T(cue.text), false);
+        });
+    }
     return result;
 }
 

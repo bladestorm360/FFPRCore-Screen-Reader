@@ -979,6 +979,8 @@ int main()
         {L"Phoenix Tower ", "Phoenix Tower and flashbacks", 35},
         {L"Syldra farewell ", "Syldra at the Pirates' Hideout", 15},
         {L"Bahamut summit ", "Bahamut at North Mountain", 11},
+        {L"Fork Tower ", "Fork Tower placement and first team", 29},
+        {L"Catapult upgrade ", "Catapult rescue, upgrade and departure", 43},
     };
     for (const auto& cue : cues) {
         if (cue.title == game::Id::FF5) {
@@ -1030,6 +1032,14 @@ int main()
         drawn = true;
         fade_covers = false;
         if (cue.trigger == CueTrigger::ColorFade || cue.trigger == CueTrigger::ScreenEffect) invoke(cue);
+        if (cue.evidence == CueEvidence::FadeFinish) {
+            const auto original = native_fade_in;
+            native_fade_in = +[](void*, const void*) { ++forwarded; return 0; };
+            first = false;
+            expect(fade_in(&puppet, nullptr) == 0 && spoken_cues.size() == before + 1,
+                   "the terminal fade speaks before its script can exit to player control");
+            native_fade_in = original;
+        }
         tick();
         const auto key = std::string(cue.text.begin(), cue.text.end());
         if (spoken_cues.size() != before + 1 || spoken_cues.back() != cue.text) {

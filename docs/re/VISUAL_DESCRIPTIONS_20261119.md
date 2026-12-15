@@ -1092,6 +1092,18 @@ Describe each visible move when it begins. Then check how the scene
 transitions to the first team through `sc_e_0143_6` and `sc_e_0143_7`.
 Keep this work after the six-game Storyline audit.
 
+The 29 verified bindings cover the group taking their places, four
+character spins, the left or right light for each choice, the next
+character stepping forward, and the response when the fourth choice
+would leave all four on one side. The placement prefab produces upward
+light and stars at the selected entrance. The accepted fourth choice
+builds the chosen first party before entering `sc_e_0143_7`. The three
+native room IDs bind the first team's arrival to the completion of the
+0.35-second fade, before the interpreter exits. The owner callback
+retains only the cue and event generation while the native fade waits.
+The checks cover the original native return, cancellation and one
+announcement when the fade clears.
+
 ## Queued December 10 FFV merged-world Catapult upgrade
 
 Begin at the Living Quarters passage contact (map 292, actor 12) and follow
@@ -1109,6 +1121,27 @@ Trace `Map_20231_3/sc_e_0146`, `Map_20231_2/sc_e_0146_1`,
 the airship, visible changes to the craft, and departure. Speak each
 distinct action at its animation start. Review Cid, Mid, and the party in
 the speaker sprite audit. Keep the work after the six-game Storyline audit.
+
+The passage transfers directly into the scene in the next room. The 43
+verified bindings follow Cid's spinning, Bartz and Mid's reactions, the
+separate images of both engineers moving around the work area, and the
+hangar gestures through boarding. The returning world view reveals the
+Catapult, then the doors open on their native animation before flight
+control resumes. The aircraft's new capability is explained in native
+dialogue. Cid, Mid and the party remain in the speaker review.
+
+The 72 bindings use 57 descriptions in all 12 languages. Timing and
+visible-renderer replays passed, along with dialogue pagination, boss
+visuals, FFVI party arrangement, 278 Fork Tower production route checks,
+263 Fork Tower guide cases, and 85 Catapult continuation cases. The build
+verified 79 embedded resources, the host resolved all 47 exports, and
+Defender found no threats in the 22 exact payload files. The DLL is
+unsigned and Defender exclusion verification was unavailable.
+Receipts are in `build_check/ffpr-fork-catapult-20261215`.
+The guarded installer matched all 22 files and preserved 27 protected
+file states. The installed DLL SHA-256 is
+`bb58edca2a3118bf921974c5e1da6b41ec39d4270e478cdda26664f962ddb971`.
+Gameplay audio confirmation is pending.
 
 ## Queued December 11 FFV Rift desert greeting
 
