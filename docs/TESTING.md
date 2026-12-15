@@ -976,6 +976,15 @@ or controlled by the agent. Test when progression permits:
 
 # Testing the native mod
 
+## FFVI Imperial Camp and Cyan's introduction
+
+With Visual descriptions enabled, enter the Imperial Camp for the first
+time in Sabin's scenario. Hear Sabin crouch, the soldiers meet, and Kefka
+approach and leave. Continue through the captain's charge and the cut to
+Doma. Hear the sentries and the swordsman appear before the native naming
+prompt. After naming Cyan, hear the gate open, the sentries move aside,
+and the gate close. Native dialogue should remain in the same order.
+
 ## Dialogue confirmation breaks
 
 1. In FFVI, choose Sabin's scenario. Hear the full opening caption, ending

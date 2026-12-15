@@ -3,8 +3,53 @@ The six-game catalog and visual speech are installed and offline verified.
 All 2,789 visible artwork entries have descriptions in all 12 languages.
 The status audit accounts for all 525 installed condition rows. The
 original field-script reconciliation is preserved as historical evidence.
-The next major-scene narration audit is deferred until usage resets.
 [Audit scope and completion criteria](VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#next-audit-after-usage-resets).
+
+## December 15 description queue resume
+
+The owner resumed the existing description queue after the Storyline
+pass and added Sabin's first Imperial Camp scene through Cyan's
+introduction. The list below is the requested scene queue. The speaker
+review follows the scene entries. Reuse verified work where a queued
+sequence already has partial coverage.
+
+- [FFVI Imperial Camp and Cyan's introduction](#december-15-ffvi-imperial-camp-and-cyans-introduction) covers the full opening scene and the gate handoff to the player.
+- The next entry is [FFV Ghido’s pool, shore and audience](#queued-december-7-ffv-ghido-scene).
+
+### December 15 FFVI Imperial Camp and Cyan's introduction
+
+The owner’s FFVI log enters the Imperial Camp at tick 73078.765, hears
+Sabin, the soldiers and Kefka, and reaches the charge at 73145.812.
+The Doma sentries and Cyan's protected naming scene follow through
+73198.843. The log also confirms the repaired scenario introduction
+and its full repeat earlier in the same session.
+
+The added visual cues begin with Sabin crouching to watch the camp. The
+native soldier and Kefka tracks provide their approaches, turns, and
+departures. The camera cuts to the grounds outside Doma Castle, where
+the captain raises both arms and the troops charge, spread out, and
+engage the defenders. Inside the castle, a sentry runs up to another
+and a swordsman appears and raises a hand. The native introduction and
+name entry identify Cyan. The sequence continues through the gate
+opening, the sentries making way, and the gate closing before control
+returns on the castle grounds.
+
+The exact sources are map 350 `sc_e_0099`, map 75 `sc_e_0099_1`, map 76
+`sc_e_0099_2` and map 75 `sc_e_0099_3`. The 24 cue bindings match the
+native instruction and active puppet. Character motion requires the
+existing rendered actor and displacement checks, and the gate uses its
+native tile animation frame change. All cue text has 12 locales. The
+observer uses the existing event, renderer, fade and skip guards.
+
+The focused production replay passed all 201 FFVI cue cases, including
+the 24 new bindings. Dialogue appearance and pagination, 79 embedded
+resources, and the isolated 47-export smoke check also passed. Defender
+reported no threats for the 22 exact payload files. The DLL is unsigned
+and the exclusion query was unavailable. The scanned DLL is
+`c634e14e7f8fbacfeb4fc16d78e761d9c9207242a4b032ef038646523004a5e3`.
+The first installation attempt stopped at the closed-game guard while
+FFVI was running. Receipts are under
+`build_check/ffpr-imperial-camp-descriptions-20261215`.
 
 ## Queued December 7 FFV Ghido scene
 

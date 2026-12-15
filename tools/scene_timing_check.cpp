@@ -922,6 +922,7 @@ int main()
     std::ifstream catalog("data/ff6/mod_text.json", std::ios::binary);
     const std::string catalog_text{std::istreambuf_iterator<char>(catalog), {}};
     int opening_cues = 0;
+    int camp_cues = 0;
     for (const auto& cue : cues) {
         if (cue.title != game::Id::FF6 ||
             (!cue.text.starts_with(L"Narshe ") && !cue.text.starts_with(L"Figaro first audience ") &&
@@ -929,9 +930,10 @@ int main()
              !cue.text.starts_with(L"Figaro Edgar ") && !cue.text.starts_with(L"Figaro Kefka ") &&
              !cue.text.starts_with(L"Figaro fire ") && !cue.text.starts_with(L"Kolts ") &&
              !cue.text.starts_with(L"Returners ") && !cue.text.starts_with(L"Lethe ") &&
-             !cue.text.starts_with(L"South Figaro ") &&
+             !cue.text.starts_with(L"South Figaro ") && !cue.text.starts_with(L"Imperial Camp ") &&
              cue.text != L"Figaro priestess memory return cue")) continue;
         ++opening_cues;
+        if (cue.text.starts_with(L"Imperial Camp ")) ++camp_cues;
         const auto before = spoken_cues.size();
         select(cue);
         puppet.pc += 1000;
@@ -954,7 +956,7 @@ int main()
         fade_covers = false;
         tick();
         expect(spoken_cues.size() == before + 1 && spoken_cues.back() == cue.text,
-               "the exact opening, Figaro audience or flashback visual speaks once when visible");
+               "the exact authored FFVI visual speaks once when visible");
         invoke(cue);
         tick();
         expect(spoken_cues.size() == before + 1, "another clock for the same visual stays quiet");
@@ -970,7 +972,8 @@ int main()
                    "every opening cue has a nonempty localized line");
         }
     }
-    expect(opening_cues == 177, "the scene replay includes the South Figaro password, Celes and cave scenes");
+    expect(opening_cues - camp_cues == 177, "the scene replay retains the earlier FFVI scenes");
+    expect(camp_cues == 24, "the scene replay includes the Imperial Camp and all three Doma continuations");
 
     int shared_rooms = 0;
     for (const auto& cue : cues) {

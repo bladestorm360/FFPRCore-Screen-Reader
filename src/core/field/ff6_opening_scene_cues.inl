@@ -133,6 +133,33 @@
     Cue{game::Id::FF6, 320, -1, 85, L"sc_e_0090", L"Narshe cave party steps out cue", CueTrigger::Move, L"mo_ff6_p001"},
     Cue{game::Id::FF6, 320, -1, 109, L"sc_e_0090", L"Narshe cave party regroups cue", CueTrigger::Move, L"mo_ff6_p001"},
 
+    // Sabin's first entrance continues across three Doma scenes. Puppet IDs
+    // distinguish the two camp soldiers, Kefka, and the approaching captain.
+    Cue{game::Id::FF6, 350, -1001, 59, L"sc_e_0099", L"Imperial Camp Sabin watches cue", CueTrigger::CueAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 350, 17, 86, L"sc_e_0099", L"Imperial Camp soldiers meet cue", CueTrigger::Move, L"mo_ff6_p021"},
+    Cue{game::Id::FF6, 350, 17, 104, L"sc_e_0099", L"Imperial Camp soldier glances cue", CueTrigger::CueAnim, L"mo_ff6_p021"},
+    Cue{game::Id::FF6, 350, 18, 143, L"sc_e_0099", L"Imperial Camp Kefka arrives cue", CueTrigger::Move, L"mo_ff6_p018"},
+    Cue{game::Id::FF6, 350, 16, 161, L"sc_e_0099", L"Imperial Camp guard steps forward cue", CueTrigger::Move, L"mo_ff6_p021"},
+    Cue{game::Id::FF6, 350, 18, 185, L"sc_e_0099", L"Imperial Camp Kefka approaches cue", CueTrigger::Move, L"mo_ff6_p018"},
+    Cue{game::Id::FF6, 350, 18, 202, L"sc_e_0099", L"Imperial Camp Kefka leaves cue", CueTrigger::Move, L"mo_ff6_p018"},
+    Cue{game::Id::FF6, 350, 17, 212, L"sc_e_0099", L"Imperial Camp guard looks around cue", CueTrigger::CueAnim, L"mo_ff6_p021"},
+    Cue{game::Id::FF6, 350, 19, 231, L"sc_e_0099", L"Imperial Camp captain arrives cue", CueTrigger::Move, L"mo_ff6_n079_c00"},
+    Cue{game::Id::FF6, 350, 16, 271, L"sc_e_0099", L"Imperial Camp soldiers march off cue", CueTrigger::Move, L"mo_ff6_p021"},
+    Cue{game::Id::FF6, 350, -1001, 284, L"sc_e_0099", L"Imperial Camp Sabin straightens cue", CueTrigger::CueAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 75, 0, 3, L"sc_e_0099_1", L"Imperial Camp Doma exterior cue", CueTrigger::FadeIn},
+    Cue{game::Id::FF6, 75, 36, 102, L"sc_e_0099_1", L"Imperial Camp captain raises arms cue", CueTrigger::CueAnim, L"mo_ff6_n079_c00"},
+    Cue{game::Id::FF6, 75, 36, 124, L"sc_e_0099_1", L"Imperial Camp troops charge cue", CueTrigger::Move, L"mo_ff6_n079_c00"},
+    Cue{game::Id::FF6, 75, 37, 182, L"sc_e_0099_1", L"Imperial Camp troops fan out cue", CueTrigger::Move, L"mo_ff6_p021"},
+    Cue{game::Id::FF6, 75, 37, 264, L"sc_e_0099_1", L"Imperial Camp soldier falls cue", CueTrigger::Lerp, L"mo_ff6_p021"},
+    Cue{game::Id::FF6, 76, 28, 54, L"sc_e_0099_2", L"Imperial Camp sentry runs up cue", CueTrigger::Move, L"mo_ff6_n078_c01"},
+    Cue{game::Id::FF6, 76, 27, 62, L"sc_e_0099_2", L"Imperial Camp sentry lowers head cue", CueTrigger::CueAnim, L"mo_ff6_n078_c01"},
+    Cue{game::Id::FF6, 76, -1001, 99, L"sc_e_0099_2", L"Imperial Camp swordsman enters cue", CueTrigger::MoveTo, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 76, -1001, 126, L"sc_e_0099_2", L"Imperial Camp swordsman raises a hand cue", CueTrigger::CueAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 76, -1001, 143, L"sc_e_0099_2", L"Imperial Camp swordsman heads out cue", CueTrigger::Move, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 75, 19, 42, L"sc_e_0099_3", L"Imperial Camp Doma gate opens cue", CueTrigger::CueAnim, {}, {}, 0, 1.5, CueEvidence::TileFrame},
+    Cue{game::Id::FF6, 75, 48, 60, L"sc_e_0099_3", L"Imperial Camp sentries part cue", CueTrigger::Lerp, L"mo_ff6_n078_c01"},
+    Cue{game::Id::FF6, 75, 19, 84, L"sc_e_0099_3", L"Imperial Camp Doma gate closes cue", CueTrigger::CueAnim, {}, {}, 0, 1.5, CueEvidence::TileFrame},
+
     // First audience in the throne room. Each row describes a visible beat;
     // closely spaced or synchronized gestures belong to the same beat.
     Cue{game::Id::FF6, 34, -1001, 69, L"sc_e_0026", L"Figaro first audience approach cue", CueTrigger::Route, {}, {}, 0, 1.0, CueEvidence::PlayerDraw},
