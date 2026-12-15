@@ -685,7 +685,7 @@ states. Installed SHA-256
 Receipts are in `build_check/ffpr-death-valley-20261215`. Gameplay audio
 confirmation is pending.
 
-## Queued December 10 FFV first merged-world Ghido scene
+## December 10 FFV first merged-world Ghido scene
 
 Review the first merged-world meeting with Ghido, starting at the
 scene trigger in the cave on map 630. Describe the party's and Ghido's
@@ -699,6 +699,31 @@ Follow `sc_e_0133` and its continuations `sc_e_0133_1` through
 `sc_e_0133_10`. The last writes Storyline receipt 133 in the library.
 Keep the scene after the six-game Storyline audit and include it in the
 [speaker sprite audit](#queued-speaker-sprite-coverage).
+
+**December 15 implementation and verification.** The 65 cues follow the
+eleven stages and ten native map transfers. They cover Bartz righting
+Ghido, the splinter and armored figure, the two world-map views of Tycoon,
+the castle interior, the lightning and duel in the cave, the party's
+landing outside, and the library meeting through the joining of the two
+books. The final library stage restores the positioned player and writes
+Storyline receipt 133.
+
+The castle flames start offscreen and are moved into the shot by their
+puppet. The shared position observer requires actual displacement and a
+visible emitter. The focused renderer check covers both conditions and
+preserves the existing sprite checks. The staged particle, sprite and
+screen producers passed the normal cue entry-point replays in all 12
+locales. Dialogue pagination, boss visuals and FFVI party arrangement
+passed again. Exact-source evidence is recorded under the local FFV
+scene extraction, including the native transfer and prefab checks.
+
+The DLL host resolved 47 exports. Defender found no threats in the 22
+exact payload files. The DLL is unsigned and exclusion verification was
+unavailable. The guarded installer verified all 22 files and preserved 27
+protected file states in FFV. Installed SHA-256
+`c612a1518f2667e9586f6c4d8966a743af3c723b00772c9098ab197a34a193d4`.
+Receipts are in `build_check/ffpr-merged-ghido-20261215`. Gameplay audio
+confirmation is pending.
 
 ## Queued December 10 FFV Guardian Tree and Shifting Sands scenes
 

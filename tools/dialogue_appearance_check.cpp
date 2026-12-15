@@ -427,7 +427,7 @@ void check_effect_cues()
                     "the exact visible sprite queues one description without interrupting");
             card_renderer.visible = true;
         } else {
-            if (observes_motion(cue.trigger)) {
+            if (observes_motion(cue.trigger) || cue.trigger == CueTrigger::SetPos) {
                 particle_count = 3;
                 require(observation() && spoken.empty(), "the animation waits for actual actor displacement");
                 effect.position.x += 1;

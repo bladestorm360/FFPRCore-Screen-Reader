@@ -964,6 +964,7 @@ int main()
         {L"Tycoon ", "Tycoon banquet and departure", 44, L"sc_e_012"},
         {L"Boko reunion ", "Boko reunion", 22},
         {L"Death Valley ", "Death Valley", 57},
+        {L"Merged Ghido ", "Ghido in the merged world", 65},
     };
     for (const auto& cue : cues) {
         if (cue.title == game::Id::FF5) {

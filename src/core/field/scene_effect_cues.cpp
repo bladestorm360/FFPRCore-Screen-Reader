@@ -411,6 +411,7 @@ constexpr std::array cues{
 #include "ff5_tycoon_banquet_scene_cues.inl"
 #include "ff5_boko_reunion_scene_cues.inl"
 #include "ff5_death_valley_scene_cues.inl"
+#include "ff5_merged_ghido_scene_cues.inl"
 #include "ff6_opening_scene_cues.inl"
 #include "ff6_phantom_train_scene_cues.inl"
 #include "ff6_veldt_scene_cues.inl"
@@ -511,7 +512,7 @@ void schedule_scene_cue(size_t index, int core_index, uint64_t generation, unity
         if (!kPuppetCore.is(core) || ref::rd<int>(core, fActorId) != cue.actor) return false;
         if (fieldnav::map_transition::is_screen_fading()) return true;
         auto* actor = ref::rd<void*>(core, fActor);
-        if (observes_motion(cue.trigger) || (cue.trigger == CueTrigger::SetPos && !cue.art.empty())) {
+        if (observes_motion(cue.trigger) || cue.trigger == CueTrigger::SetPos) {
             auto* transform = unity::transform(actor);
             if (!transform) return false;
             const auto now = unity::position(transform);
@@ -791,8 +792,8 @@ template <CueTrigger trigger, SceneCommand& native>
 int motion(void* core, const void* method)
 {
     // Move runs across several clocks. Sample its origin before the first
-    // native step. SetPos proves a staged sprite moved into view, while a
-    // particle effect still qualifies on its first actual draw.
+    // native step. SetPos also checks displacement, including effects moved
+    // into the scene after their particles have started offscreen.
     if constexpr (observes_motion(trigger)) {
         if (frame::on_main_thread()) hooks::guarded("SceneEffects.Move", [&] { observe_first_play(core, trigger); });
         return native(core, method);
@@ -803,7 +804,7 @@ int motion(void* core, const void* method)
         unity::Vec3 origin{};
         if (frame::on_main_thread()) hooks::guarded("SceneEffects.SetPosBefore", [&] {
             index = current_cue(core, trigger, core_index, generation);
-            if (index == cues.size() || cues[index].art.empty()) return;
+            if (index == cues.size()) return;
             auto* transform = unity::transform(ref::rd<void*>(core, fActor));
             if (!transform) index = cues.size();
             else origin = unity::position(transform);
