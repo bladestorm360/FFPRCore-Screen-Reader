@@ -16,11 +16,11 @@ Rift desert, tree-root, Catastrophe and Necrophobe scenes. The Exdeath
 confrontation, battle transformation, defeat and world-restoration scenes
 through the wind drake and final crystal are installed. The letter to Cid
 and Mid, its later visits and flashbacks, the Guardian Tree reunion
-and departure, and the credit animations are installed. The final
-save speech passed the scripted menu replay. I describes Neo Exdeath's
-four live target regions in FFV. Four scripted report battles, the
-remaining Fleet and Barrier Tower scenes and the six-game speaker
-review remain in the queue.
+and departure, the credit animations and all four scripted report
+battles are installed. The final save speech passed the scripted
+menu replay. I describes Neo Exdeath's four live target regions in
+FFV. The remaining Fleet and Barrier Tower scenes and the six-game
+speaker review remain in the queue.
 [FFV movement registration and delivery](docs/re/VISUAL_DESCRIPTIONS_20261119.md#ffv-movement-cue-registration).
 [Scope, verification and queue](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-15-description-queue-resume).
 

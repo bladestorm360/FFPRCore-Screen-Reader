@@ -39,7 +39,9 @@ void d_finale_fix_play(void* self, const void* method)
         if (!controller || !ui::prefs::visual_descriptions_enabled()) return;
         auto* loader = ref::rd<void*>(self, fRiftEffectLoader);
         const int asset = ref::call<int>(mRiftEffectId, ref::rd<void*>(loader, fRiftEffectAsset));
-        if (asset >= 317 && asset <= 319) finale_effect = {controller, 0, asset, 0};
+        // 331 and 332 are the epilogue's star field and closing graphic.
+        if ((asset >= 317 && asset <= 319) || asset == 331 || asset == 332)
+            finale_effect = {controller, 0, asset, 0};
     });
     o_finale_fix_play(self, method);
 }
@@ -50,6 +52,11 @@ void show_finale_effect(void* controller, void* instance)
         !unity::active_in_hierarchy(instance)) return;
     finale_effect.instance = token(instance);
     if (finale_effect.asset == 319) speak(L"BossVisual.FinaleNeoDefeatFlash");
+    if (finale_effect.asset == 331 || finale_effect.asset == 332) {
+        const auto* key = finale_effect.asset == 331 ? L"BossVisual.EndingStars" : L"BossVisual.EndingTitle";
+        finale_effect = {};
+        speak(key);
+    }
 }
 
 void d_finale_reaction(void* self, float clock, const void* method)

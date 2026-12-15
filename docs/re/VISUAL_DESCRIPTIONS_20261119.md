@@ -21,6 +21,7 @@ sequence already has partial coverage.
 - The owner added the [Baren Falls dive and Gau's introduction](#queued-december-15-baren-falls-and-gaus-introduction).
 - The [Narshe reunion and Imperial attack](#queued-december-15-narshe-reunion-and-imperial-attack) passed offline and is installed in FFVI.
 - The [Forest of Moore fire](#queued-december-8-ffv-forest-of-moore-fire-scene), [Guardian Tree sequences](#guardian-tree-animation-coverage) and [Castle Exdeath scene with Krile and the werewolves](#queued-december-8-ffv-castle-exdeath-scene-with-krile-and-the-werewolves) passed offline and are installed in FFV.
+- The [FFV Exdeath finale and ending](#queued-december-11-ffv-exdeath-finale-and-ending), including the four scripted report battles, credit animations and final save, passed its offline checks and is installed in FFV.
 
 ### December 15 FFVI Imperial Camp and Cyan's introduction
 
@@ -1614,8 +1615,36 @@ verified 22 files and preserved 27 protected states. Installed DLL
 SHA-256 is
 `385d64b0e419f42967d4a69e7d6448b8ccab912c9310829134d9c62f4ca3a23a`.
 Receipts are in `build_check/ffpr-epilogue-reunion-20261215`.
-Gameplay confirmation of the new descriptions is pending. The
-four scripted report battles are the remaining part of this entry.
+Gameplay confirmation of the new descriptions is pending.
+
+### Four scripted battles and results in the ending
+
+The four report battles use formations 434–437 and scripts
+`sc_b_0162_0` through `sc_b_0162_3`. The game chooses each fighter's
+technique from their current job. The first weapon, casting or skill
+pose receives a cue after the native player animator runs and the
+fighter is visible. The enemy fade has its own cue at the first partial
+tint on the matching drawn enemy. The enlarged solo sprite, star field,
+group sprites and glowing closing graphic each have their own cue.
+The eight lines cover all 12 FFV languages.
+
+Each results panel reads the displayed name, job, levels, HP, MP, EXP
+and ability total after its panels slide in. Hidden or blank fields are
+omitted. All results speech comes from the report view's text.
+
+The replay covers all four formations, hidden actors and panels,
+unrelated materials, inactive or unrelated graphics, repeated
+observations and battle exit. It passed with the field animation,
+native cue, dialogue pagination and scripted save replays. The
+existing visual-description setting controls the animation cues.
+
+The smoke host resolved all 47 exports. Defender reported no threats
+on 22 exact payload files. The payload was unsigned and exclusion
+verification was unavailable. The verified FFV installation preserved
+27 protected states. Installed DLL SHA-256 is
+`75ca473fd398aa30e997518ecf828a451c4bb33f8dab1ee2c7c3e1e6297dd207`.
+Receipts are in `build_check/ffpr-ending-reports-20261215`. Gameplay
+confirmation of the new descriptions and report speech is open.
 
 ## December 4 FFV fleet post-battle animations
 

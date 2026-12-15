@@ -1,5 +1,23 @@
 # Boss animation speech in FFIV, FFV and FFVI
 
+## December 15 FFV ending report battles
+
+Four noninteractive battles show a fighter demonstrating a technique
+for their current job. The ending action script opens a bounded pose
+observation on the native battle thread. The observer consumes one
+drawn attack, casting or skill pose per battle. Readiness, battle exit
+and the description setting gate the observation.
+
+The enemy fade uses the exact ending command's stack. Readback records
+its first partial tint and confirms the body of enemy 514, 515, 516 or
+517 in the current battle before speaking. There is no retained sprite
+object or queued read. The two sprite magnifiers observe the native
+sprite assignment in their prefab Start methods. Effects 331 and 332
+use the existing loaded-effect activation callback. Descriptions use
+the visible form and sequence. Points and totals come from the visible
+report panel through its own state entry. See the [ending coverage and
+verification](VISUAL_DESCRIPTIONS_20261119.md#four-scripted-battles-and-results-in-the-ending).
+
 ## Queued December 10 FFV Castle Exdeath Gilgamesh
 
 The owner reports missing battle animation and transformation descriptions.

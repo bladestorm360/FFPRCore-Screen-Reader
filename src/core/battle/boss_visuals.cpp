@@ -159,6 +159,10 @@ struct FinaleEffect {
     unsigned spoken = 0;
 };
 FinaleEffect finale_effect;
+bool ending_action_pending = false;
+bool ending_action_described = false;
+bool ending_enemy_described = false;
+bool ending_report_read = false;
 
 void cancel_replacement_read()
 {
@@ -175,6 +179,7 @@ void close()
     pull_distances = {};
     necrophobe = {};
     finale_effect = {};
+    ending_action_pending = ending_action_described = ending_enemy_described = ending_report_read = false;
     cancel_replacement_read();
 }
 
@@ -757,6 +762,8 @@ void* enemy_units()
     return ref::call<void*>(mEnemyUnits, manager);
 }
 
+#include "ff5_ending_reports.inl"
+
 void describe_tunnel_armor()
 {
     // The cave event starts formation 437 directly. Its digging machine
@@ -939,7 +946,8 @@ int install()
            hooks::attach(mNeoMove, &d_neo_move, &o_neo_move) +
            hooks::attach(mGilgameshChange, &d_gilgamesh_change, &o_gilgamesh_change) +
            hooks::attach(mFlowerPlayedEnd, &d_flower_played_end, &o_flower_played_end) + motion + pull +
-           necrophobe_down + rift_effect_commit + rift_effect_request + finale_reaction + finale_effect_request;
+           necrophobe_down + rift_effect_commit + rift_effect_request + finale_reaction + finale_effect_request +
+           install_ending_reports();
 }
 core::Install registration{"Battle.BossVisuals", &install, 117};
 }

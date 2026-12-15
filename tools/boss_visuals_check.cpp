@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <fstream>
 #include <iterator>
+#include <map>
 #include <string_view>
 #include <tuple>
 
@@ -47,6 +48,13 @@ struct FinaleReaction {
     void* reaction;
     bool playing = false;
 };
+struct EndingMotion { Entity* entity; };
+struct EndingSprite { RiftEffect presentation; bool enabled; void* art; };
+struct EndingPortrait { EndingSprite* sprite; };
+struct EndingGroup { std::array<EndingSprite*, 4> sprites; };
+using EndingView = std::map<std::string_view, std::wstring>;
+struct EndingReport { EndingView* view; };
+int ending_tint_name;
 bool accept_reaction = false;
 bool flower_finished = false;
 int gilgamesh_result = 0;
@@ -179,6 +187,8 @@ void advance_finale_reaction(void* self, float clock, const void* mi)
     reaction->playing = accept_reaction && clock >= reaction->property.delay;
 }
 bool finale_reaction_playing(void* self, const void*) { return static_cast<FinaleReaction*>(self)->playing; }
+bool ending_sprite_enabled(void* self, const void*) { return static_cast<EndingSprite*>(self)->enabled; }
+void* ending_sprite_art(void* self, const void*) { return static_cast<EndingSprite*>(self)->art; }
 void tick_lord()
 {
     if (lord_step && !lord_step()) lord_step = {};
@@ -236,10 +246,14 @@ void* Method::ptr() {
     if (this == &ffpr::battle::boss_visuals::mGetMovePos) return reinterpret_cast<void*>(&fixture::event_offset);
     if (this == &ffpr::battle::boss_visuals::mFinaleReactionPlaying)
         return reinterpret_cast<void*>(&fixture::finale_reaction_playing);
+    if (this == &ffpr::battle::boss_visuals::mEndingRendererEnabled)
+        return reinterpret_cast<void*>(&fixture::ending_sprite_enabled);
+    if (this == &ffpr::battle::boss_visuals::mEndingSprite)
+        return reinterpret_cast<void*>(&fixture::ending_sprite_art);
     return nullptr;
 }
 void call_failed_note(const char*) { std::abort(); }
-std::wstring str(void*) { return {}; }
+std::wstring str(void* object) { return object == &fixture::ending_tint_name ? L"_TintColor" : L""; }
 }
 namespace il2cpp {
 void* read_static_ptr(Class*, const char*) { return &fixture::lord_manager; }
@@ -260,6 +274,17 @@ bool active_in_hierarchy(void* object) { return object && static_cast<fixture::R
 void* game_object(void* object) { return static_cast<fixture::FinaleReaction*>(object)->instance; }
 }
 namespace displayed {
+std::wstring text_field(void* view, const char* field) {
+    if (!view) return {};
+    const auto& fields = *static_cast<const fixture::EndingView*>(view);
+    const auto found = fields.find(field);
+    return found != fields.end() ? found->second : L"";
+}
+std::wstring pair(void* view, const char* label, const char* value) {
+    const auto l = text_field(view, label);
+    const auto v = text_field(view, value);
+    return v.empty() || l.empty() ? v : l + L" " + v;
+}
 bool container_visible(void* entity) { return entity == &fixture::entity && fixture::outgoing_active; }
 bool renderer_visible(void* renderer) {
     return (renderer == &fixture::mesh && fixture::renderer_visible) ||
@@ -276,7 +301,16 @@ void* unit_parameter(void* unit) { return unit; }
 int param_current_hp(void* unit) { return static_cast<fixture::Unit*>(unit)->hp; }
 void* function_unit(void*) { return nullptr; }
 }
-namespace modtext { std::wstring T(std::wstring_view key) { return std::wstring(key); } }
+namespace modtext {
+std::wstring T(std::wstring_view key) { return std::wstring(key); }
+std::wstring TF(std::wstring_view key, std::initializer_list<std::wstring> args) {
+    auto text = std::wstring(key);
+    if (!args.size()) return text;
+    const auto slot = text.find(L"{0}");
+    if (slot != std::wstring::npos) text.replace(slot, 3, *args.begin());
+    return text;
+}
+}
 namespace ffpr {
 void say(std::wstring_view key, bool interrupt) {
     fixture::forwarded &= !interrupt && fixture::finish_mesh;
@@ -986,6 +1020,7 @@ void check_atomos_pull(const json::Value& catalog)
 
 #include "boss_necrophobe_cases.inl"
 #include "boss_ff5_finale_cases.inl"
+#include "boss_ff5_ending_report_cases.inl"
 
 int main()
 {
@@ -1053,6 +1088,7 @@ int main()
     check_gilgamesh_reveal(v);
     check_necrophobe(v);
     check_finale_reactions(v);
+    check_ending_reports(v);
     check_archeoaevis_shifts(v);
     check_ff5_returning_enemies(v);
     check_neo_reveal();
