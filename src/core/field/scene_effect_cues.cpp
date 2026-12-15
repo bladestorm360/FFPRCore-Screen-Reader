@@ -408,6 +408,8 @@ constexpr std::array cues{
 #include "ff5_castle_krile_scene_cues.inl"
 #include "ff5_castle_gilgamesh_scene_cues.inl"
 #include "ff5_castle_victory_scene_cues.inl"
+#include "ff5_tycoon_banquet_scene_cues.inl"
+#include "ff5_boko_reunion_scene_cues.inl"
 #include "ff6_opening_scene_cues.inl"
 #include "ff6_phantom_train_scene_cues.inl"
 #include "ff6_veldt_scene_cues.inl"

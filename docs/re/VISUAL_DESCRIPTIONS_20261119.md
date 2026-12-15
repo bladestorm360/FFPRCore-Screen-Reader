@@ -592,6 +592,17 @@ exchange at `596515.890`, and the departure announcement at `596782.093`.
 Keep these descriptions and their [speaker coverage](#queued-speaker-sprite-coverage)
 after the six-game Storyline audit.
 
+The 44 cues follow the chancellor's greeting and the guards on map 72,
+then the entry into the hall, Faris in her dress, Bartz's reactions
+and the dancers on map 73. The courtyard conversation with Krile,
+the return to the throne room and the guard's interruption on the
+way out have their own movement and pose cues. The last cue follows
+Bartz as he walks out before the script transfers control to map 19.
+The source check matches the five native scripts and their staged
+actors across maps 70, 72 and 73. All 12 game locales are present.
+The scene is installed in FFV in the shared
+[Tycoon and Boko checkpoint](#tycoon-and-boko-local-delivery).
+
 ## Queued December 10 FFV Boko reunion after Tycoon
 
 Review the reunion near the Pirates' Hideout on map 191 from the first
@@ -605,6 +616,26 @@ Krile identifying Koko at `596956.156`. Follow `sc_e_0130` in
 `Map_30020` and `sc_e_0130_1` on world map 19. Keep this work after
 the six-game Storyline audit and include the dialogue in the
 [speaker sprite audit](#queued-speaker-sprite-coverage).
+
+The 22 cues follow Boko running up, the characters' reactions, the
+arrival of the second chocobo, the motions between exchanges, both
+riders mounting, Koko waving and the ride out. The last cue follows
+the native mounted reveal. The match uses the visible staged actors
+on map 191 and the reveal command on map 19. Boko's and Koko's names
+use the existing localized game names in all 12 locales.
+
+### Tycoon and Boko local delivery
+
+The scene replay exercised all 66 cues, including guarded visibility,
+native motion and the real producer registration. The dialogue appearance,
+pagination and FFVI party menu checks passed. The isolated host resolved
+all 47 exports. Defender reported no threats in the 22 exact files.
+The DLL is unsigned and exclusion verification was unavailable. The
+guarded installer verified all 22 files and 27 protected states in FFV.
+The installed DLL SHA-256 is
+`345d105cf8e8da160dfd89307650a224b64dcd2a0ee04e1d1a1754c1d24f3e53`.
+Receipts are under `build_check/ffpr-tycoon-boko-20261215`. Gameplay
+audio confirmation is pending.
 
 ## Queued December 10 FFV Death Valley and Antlion
 

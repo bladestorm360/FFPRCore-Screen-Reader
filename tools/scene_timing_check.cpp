@@ -951,6 +951,8 @@ int main()
     int castle_krile_cues = 0;
     int castle_gilgamesh_cues = 0;
     int castle_victory_cues = 0;
+    int tycoon_cues = 0;
+    int boko_cues = 0;
     for (const auto& cue : cues) {
         const bool ghido = cue.title == game::Id::FF5 && cue.text.starts_with(L"Ghido cave ");
         const bool moore = cue.title == game::Id::FF5 && cue.text.starts_with(L"Moore fire ");
@@ -959,12 +961,16 @@ int main()
         const bool castle_gilgamesh = cue.title == game::Id::FF5 && cue.text.starts_with(L"Castle Gilgamesh ");
         const bool retained_shards = cue.title == game::Id::FF5 && cue.text == L"Exdeath castle shards cue";
         const bool castle_victory = cue.title == game::Id::FF5 && (cue.text.starts_with(L"Castle victory ") || retained_shards);
+        const bool tycoon = cue.title == game::Id::FF5 && cue.text.starts_with(L"Tycoon ") &&
+            cue.script.starts_with(L"sc_e_012");
+        const bool boko = cue.title == game::Id::FF5 && cue.text.starts_with(L"Boko reunion ");
         const bool train = cue.title == game::Id::FF6 && cue.text.starts_with(L"Phantom Train ");
         const bool veldt = cue.title == game::Id::FF6 && (cue.text.starts_with(L"Baren ") ||
             cue.text.starts_with(L"Gau ") || cue.text.starts_with(L"Crescent "));
         const bool reunion = cue.title == game::Id::FF6 && (cue.text.starts_with(L"Narshe reunion ") ||
             cue.text.starts_with(L"Narshe attack "));
-        if (!ghido && !moore && !guardian && !castle_krile && !castle_gilgamesh && !castle_victory && !train && !veldt &&
+        if (!ghido && !moore && !guardian && !castle_krile && !castle_gilgamesh && !castle_victory && !tycoon && !boko &&
+            !train && !veldt &&
             (cue.title != game::Id::FF6 ||
             (!cue.text.starts_with(L"Narshe ") && !cue.text.starts_with(L"Figaro first audience ") &&
              !cue.text.starts_with(L"Figaro brothers ") && !cue.text.starts_with(L"Figaro brother ") &&
@@ -979,6 +985,8 @@ int main()
         else if (castle_krile) ++castle_krile_cues;
         else if (castle_gilgamesh) ++castle_gilgamesh_cues;
         else if (castle_victory) ++castle_victory_cues;
+        else if (tycoon) ++tycoon_cues;
+        else if (boko) ++boko_cues;
         else if (train) ++train_cues;
         else if (veldt) ++veldt_cues;
         else if (reunion) ++reunion_cues;
@@ -1038,6 +1046,8 @@ int main()
     expect(castle_krile_cues == 22, "the Castle Exdeath replay includes Krile, the werewolves and the revealed stair tiles");
     expect(castle_gilgamesh_cues == 9, "the Gilgamesh replay includes the encounter, return and chest opening");
     expect(castle_victory_cues == 29, "the victory replay includes the existing shards cue, the ledge and the merged world");
+    expect(tycoon_cues == 44, "the Tycoon replay includes the welcome, banquet, courtyard and departure");
+    expect(boko_cues == 22, "the Boko replay includes the reunion, Koko, mounting and the world map");
     expect(train_cues == 68, "the train scene replay covers the escape, detachment, Siegfried and post-battle farewell");
     expect(veldt_cues == 76, "the Veldt replay covers Baren Falls, Gau's introduction and recruitment, and the cave scenes");
     expect(reunion_cues == 38, "the Narshe replay covers the reunion, Imperial orders, climb, and attack");
@@ -1132,8 +1142,8 @@ int main()
 
     std::printf("Scene phases: %d FFVI opening cues, %d Ghido cues, %d train cues, %d Veldt cues, %d Narshe reunion cues, "
                 "%d Moore fire cues, %d Guardian Tree cues, %d Krile and werewolf cues, %d Gilgamesh field cues, "
-                "%d Castle Exdeath victory cues, %d failures\n",
+                "%d Castle Exdeath victory cues, %d Tycoon banquet and departure cues, %d Boko reunion cues, %d failures\n",
                 opening_cues, ghido_cues, train_cues, veldt_cues, reunion_cues, moore_cues, guardian_cues, castle_krile_cues,
-                castle_gilgamesh_cues, castle_victory_cues, failures);
+                castle_gilgamesh_cues, castle_victory_cues, tycoon_cues, boko_cues, failures);
     return failures ? 1 : 0;
 }
