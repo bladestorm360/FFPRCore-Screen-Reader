@@ -40,6 +40,14 @@ struct RiftEffect { bool active; };
 struct RiftEffectPlayback { Mesh* attack; RiftEffect* effect = nullptr; };
 struct RiftEffectLoader { Monster* asset; };
 struct RiftEffectSource { Entity* caster; RiftEffectLoader* loader; RiftEffectPlayback* playback; };
+struct FinaleReaction {
+    RiftEffect* instance;
+    int type;
+    ffpr::battle::boss_visuals::FinaleReactionProperty property;
+    void* reaction;
+    bool playing = false;
+};
+bool accept_reaction = false;
 bool flower_finished = false;
 int gilgamesh_result = 0;
 
@@ -163,6 +171,14 @@ void start_rift_down(void*, const void* mi)
     forwarded &= mi == method_info;
     finish_mesh = true;
 }
+void start_finale_effect(void*, const void* mi) { forwarded &= mi == method_info; }
+void advance_finale_reaction(void* self, float clock, const void* mi)
+{
+    forwarded &= mi == method_info;
+    auto* reaction = static_cast<FinaleReaction*>(self);
+    reaction->playing = accept_reaction && clock >= reaction->property.delay;
+}
+bool finale_reaction_playing(void* self, const void*) { return static_cast<FinaleReaction*>(self)->playing; }
 void tick_lord()
 {
     if (lord_step && !lord_step()) lord_step = {};
@@ -218,6 +234,8 @@ void* Method::ptr() {
     if (this == &ffpr::battle::boss_visuals::mPlugInstance) return reinterpret_cast<void*>(&fixture::plug_instance);
     if (this == &ffpr::battle::boss_visuals::mEnemyUnits) return reinterpret_cast<void*>(&fixture::current_enemies);
     if (this == &ffpr::battle::boss_visuals::mGetMovePos) return reinterpret_cast<void*>(&fixture::event_offset);
+    if (this == &ffpr::battle::boss_visuals::mFinaleReactionPlaying)
+        return reinterpret_cast<void*>(&fixture::finale_reaction_playing);
     return nullptr;
 }
 void call_failed_note(const char*) { std::abort(); }
@@ -239,6 +257,7 @@ void* list_at(void* list, int index) { return array_at(list, index); }
 void* transform(void* object) { return object == &fixture::mesh || object == &fixture::lord_mesh ? object : nullptr; }
 Vec3 local_position(void* transform) { return {static_cast<fixture::Mesh*>(transform)->x, 0, 0}; }
 bool active_in_hierarchy(void* object) { return object && static_cast<fixture::RiftEffect*>(object)->active; }
+void* game_object(void* object) { return static_cast<fixture::FinaleReaction*>(object)->instance; }
 }
 namespace displayed {
 bool container_visible(void* entity) { return entity == &fixture::entity && fixture::outgoing_active; }
@@ -966,6 +985,7 @@ void check_atomos_pull(const json::Value& catalog)
 }
 
 #include "boss_necrophobe_cases.inl"
+#include "boss_ff5_finale_cases.inl"
 
 int main()
 {
@@ -1032,6 +1052,7 @@ int main()
     check_ff5_audit_forms(v);
     check_gilgamesh_reveal(v);
     check_necrophobe(v);
+    check_finale_reactions(v);
     check_archeoaevis_shifts(v);
     check_ff5_returning_enemies(v);
     check_neo_reveal();

@@ -106,6 +106,13 @@ ref::Field fRiftEffectObject{kRiftEffectPlayback, "effectObj"};
 ref::Field fRiftEffectAttackMesh{kRiftEffectPlayback, "attackMesh"};
 ref::Method mRiftEffectCreated{kRiftEffectPlayback, "<UpdateEffectAsync>b__29_0", 1};
 
+ref::Method mFinaleFixPlay{kRiftEffectSource, "FixPlay", 0};
+ref::Class kFinaleReaction{"Last.Battle.Effect", "EffectReactionInspector", game::kFF5};
+ref::Method mFinaleReactionUpdate{kFinaleReaction, "EffectUpdate", 1};
+ref::Method mFinaleReactionPlaying{kFinaleReaction, "IsPlay", 0};
+ref::Field fReactionType{kFinaleReaction, "currentType"}, fReactionActive{kFinaleReaction, "currentReaction"};
+ref::Field fReactionProperty{kFinaleReaction, "effectProperty"};
+
 // These are identity tokens for native-owned objects. The only dereferences
 // happen inside a native callback using its current owner. No worker or frame
 // task retains a Unity object.
@@ -145,6 +152,14 @@ struct NecrophobeScene {
 };
 NecrophobeScene necrophobe;
 
+struct FinaleEffect {
+    uintptr_t controller = 0;
+    uintptr_t instance = 0;
+    int asset = 0;
+    unsigned spoken = 0;
+};
+FinaleEffect finale_effect;
+
 void cancel_replacement_read()
 {
     if (replacement_read_task) frame::cancel(replacement_read_task);
@@ -159,6 +174,7 @@ void close()
     atomos_pull = {};
     pull_distances = {};
     necrophobe = {};
+    finale_effect = {};
     cancel_replacement_read();
 }
 
@@ -638,6 +654,8 @@ using RiftEffectCreated = void (*)(void*, void*, const void*);
 RiftPlayEffect o_rift_play_effect;
 RiftEffectCreated o_rift_effect_created;
 
+#include "ff5_finale_battle_cues.inl"
+
 void d_rift_play_effect(void* self, bool enemy_side, const void* mi)
 {
     if (necrophobe.gilgamesh && observe()) hooks::guarded("BossVisual.RiftEffectRequested", [&] {
@@ -670,6 +688,8 @@ void d_rift_play_effect(void* self, bool enemy_side, const void* mi)
 void d_rift_effect_created(void* self, void* effect, const void* mi)
 {
     o_rift_effect_created(self, effect, mi);
+    if (finale_effect.controller && token(self) == finale_effect.controller && observe())
+        hooks::guarded("BossVisual.FinaleEffectVisible", [&] { show_finale_effect(self, effect); });
     if (!necrophobe.effect_controller || token(self) != necrophobe.effect_controller || !observe()) return;
     hooks::guarded("BossVisual.RiftEffectVisible", [&] {
         // The asset loader chooses the action's prefab. The async callback
@@ -911,11 +931,15 @@ int install()
     const int necrophobe_down = hooks::attach(mDownStart, &d_necrophobe_down, &o_necrophobe_down);
     const int rift_effect_commit = hooks::attach(mRiftEffectCreated, &d_rift_effect_created, &o_rift_effect_created);
     const int rift_effect_request = rift_effect_commit && hooks::attach(mRiftPlayEffect, &d_rift_play_effect, &o_rift_play_effect);
+    const int finale_reaction = rift_effect_commit &&
+        hooks::attach(mFinaleReactionUpdate, &d_finale_reaction, &o_finale_reaction);
+    const int finale_effect_request = finale_reaction &&
+        hooks::attach(mFinaleFixPlay, &d_finale_fix_play, &o_finale_fix_play);
     return shared + exit + deform + sandworm + hooks::attach(mSandwormReveal, &d_sandworm_reveal, &o_sandworm_reveal) +
            hooks::attach(mNeoMove, &d_neo_move, &o_neo_move) +
            hooks::attach(mGilgameshChange, &d_gilgamesh_change, &o_gilgamesh_change) +
            hooks::attach(mFlowerPlayedEnd, &d_flower_played_end, &o_flower_played_end) + motion + pull +
-           necrophobe_down + rift_effect_commit + rift_effect_request;
+           necrophobe_down + rift_effect_commit + rift_effect_request + finale_reaction + finale_effect_request;
 }
 core::Install registration{"Battle.BossVisuals", &install, 117};
 }

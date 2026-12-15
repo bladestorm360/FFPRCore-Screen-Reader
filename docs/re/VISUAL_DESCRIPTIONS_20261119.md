@@ -1375,6 +1375,37 @@ file states. Installed FFV SHA-256
 Receipts are in `build_check/ffpr-neo-regions-20261215`. Gameplay audio
 confirmation of the new region descriptions is pending.
 
+### Exdeath's transformation and Neo Exdeath's defeat
+
+FFV now describes the transformation's flashes, jolts and distortion,
+the fading light behind the new body, and the flash, shaking body and
+dissolve at the end of the second fight. The original reveal still
+describes the new sprite. The existing battle text announces named
+actions, including Delta Attack, Almagest and Vacuum Wave in the owner log.
+
+The first two effects are assets 317 and 318 from `sc_b_30601` at
+instructions 35 and 44. The native final-boss disappear path uses
+`LAST_BOSS_DOWN_EFFECT_ID` 319. All three pass through `PlayEffect`
+and the fixed effect controller after the loader is ready.
+The descriptions use the controller's committed active instance and
+its own playing render reactions. The dissolve cue waits through the
+fully opaque start of the authored fade. The mod releases observation
+after the last bound reaction or battle exit. The native renderer and
+effect clocks continue to own playback.
+
+The replay verified nine descriptions in all 12 locales, including
+the active root, onset, repeat, cancellation, readiness and preference
+checks. Battle focus, enemy parts, battle feedback, field timing,
+dialogue appearance, scripted saves and FFVI party arrangement passed.
+The host resolved 47 exports and Defender reported no threats in 22 exact
+payload files. The DLL is unsigned and Defender exclusion verification
+was unavailable. The FFV installer verified 22 files and all 27
+protected states. Installed SHA-256
+`ee35e918d28bb1f9f3b32fdfa05fd3143438480c01bfc9cce82aa08252930cdd`.
+Receipts are in `build_check/ffpr-exdeath-final-battle-20261215`.
+Gameplay audio confirmation is pending. Post-battle restoration,
+epilogue and credits are still in this queue.
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing
