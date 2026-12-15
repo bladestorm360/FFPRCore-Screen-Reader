@@ -19,6 +19,8 @@ struct Node {
     std::wstring value;
     bool visible = true;
     unity::Vec3 position{};
+    unity::Vec2 direction{};
+    float alpha = 1;
 };
 
 std::map<std::string_view, size_t> offsets;
@@ -46,6 +48,7 @@ uint64_t event_generation = 0;
 int instruction = 0, particle_count = 0, render_budget = 0, original_plays = 0;
 bool first_clock = true;
 bool advance_tile = true;
+bool accept_sprite_change = false;
 int tile_frame = 0;
 std::wstring_view checked_effect;
 double fixture_time = 0;
@@ -103,6 +106,8 @@ bool Class::is(void* p)
 }
 int32_t Field::get()
 {
+    if (std::string_view(name) == "directionVector") return offsetof(Node, direction);
+    if (std::string_view(name) == "fadeAlpha") return offsetof(Node, alpha);
     const auto it = offsets.find(name);
     return it != offsets.end() ? static_cast<int32_t>(it->second * sizeof(void*)) : -1;
 }
@@ -247,14 +252,20 @@ bool battle_presentation_ready() { return battle_ready; }
 void check_effect_cues()
 {
     using namespace ffpr::dialogue;
-    Node interpreter, core, effect, particle, script, card, card_renderer, card_sprite, card_texture, tile_region;
+    Node interpreter, core, effect, particle, script, card, card_renderer, card_sprite, card_texture, tile_region, camera;
     core.type = "PuppetCore";
     effect.type = "FieldEffectParticleEntity";
     card.type = "FieldSpriteEntity";
     tile_region.type = "FieldTileAnimRegionEntity";
+    camera.type = "FieldScrollDummyEntity";
     card_renderer.fields.back() = &card_sprite;
     card_sprite.fields.back() = &card_texture;
     put(card, "spriteRenderer", &card_renderer);
+    const auto set_card_atlas = [&](std::wstring_view name) {
+        std::wstring art(name);
+        for (auto& ch : art) if (ch >= L'a' && ch <= L'z') ch -= L'a' - L'A';
+        card_texture.value = L"sactx-64x64-Uncompressed-" + art + L"-12345678";
+    };
     std::vector<void*> particles{&particle};
     std::vector<void*> cores{nullptr, &core};
     put(interpreter, "isFieldScript", reinterpret_cast<void*>(1));
@@ -285,11 +296,26 @@ void check_effect_cues()
         const bool is_screen_effect = cue.trigger == CueTrigger::ScreenEffect;
         const bool is_fade_in = cue.trigger == CueTrigger::FadeIn;
         const bool terminal_fade = cue.evidence == CueEvidence::FadeFinish;
+        const bool camera_move = cue.evidence == CueEvidence::CameraMove;
+        const bool sprite_show = cue.evidence == CueEvidence::SpriteShow;
+        const bool sprite_change_cue = sprite_show || cue.trigger == CueTrigger::LookAt || cue.trigger == CueTrigger::Hide;
         const bool tile_animation = cue.evidence == CueEvidence::TileFrame;
         const bool native_start = cue.evidence == CueEvidence::NativeStart;
         const bool immediate = is_color || is_shake || is_flash || is_screen_effect || tile_animation;
-        expected_native_plays += terminal_fade ? 9 : native_start || is_fade_in ? 6 : immediate ? 7 : 8;
+        expected_native_plays += terminal_fade ? 9 : native_start || is_fade_in || camera_move ? 6 : immediate ? 7 : 8;
         native_fade_in = native_animation;
+        native_show = sprite_show ? +[](void* core, const void*) {
+            if (accept_sprite_change) ref::rd<Node*>(core, fActor)->alpha = 1;
+            return native_animation(core, nullptr);
+        } : native_animation;
+        native_look_at = +[](void* core, const void*) {
+            if (accept_sprite_change) ref::rd<Node*>(core, fActor)->direction.x += 1;
+            return native_animation(core, nullptr);
+        };
+        native_hide = +[](void* core, const void*) {
+            if (accept_sprite_change) ref::rd<Node*>(core, fActor)->alpha = 0;
+            return native_animation(core, nullptr);
+        };
         native_play = tile_animation && cue.trigger == CueTrigger::PlayAnim
             ? native_region_animation : native_animation;
         auto dispatch = play_anim;
@@ -309,9 +335,12 @@ void check_effect_cues()
         if (is_flash) dispatch = flash;
         if (is_screen_effect) dispatch = screen_effect;
         if (is_fade_in) dispatch = fade_in;
+        if (cue.trigger == CueTrigger::LookAt) dispatch = sprite_change<CueTrigger::LookAt, native_look_at>;
+        if (cue.trigger == CueTrigger::Hide) dispatch = sprite_change<CueTrigger::Hide, native_hide>;
         put(core, "<coreID>k__BackingField",
             reinterpret_cast<void*>((is_color || is_shake || is_flash || is_fade_in || is_screen_effect) ? uintptr_t{0} : uintptr_t{1}));
-        put(core, "<entity>k__BackingField", tile_animation ? &tile_region : is_sprite ? &card : &effect);
+        put(core, "<entity>k__BackingField", tile_animation ? &tile_region : camera_move ? &camera :
+                                           (is_sprite || sprite_show) ? &card : &effect);
         put(core, "<entityID>k__BackingField", reinterpret_cast<void*>(static_cast<uintptr_t>(cue.actor)));
         ++event_generation;
         spoken.clear();
@@ -337,6 +366,36 @@ void check_effect_cues()
         dispatch(&core, nullptr);
         require(!observation && spoken.empty(), "an unbound instruction on the same actor is silent");
         instruction = cue.instruction;
+        if (camera_move) {
+            dispatch(&core, nullptr);
+            require(observation && observation() && spoken.empty(), "a camera cue waits for actual movement");
+            ++camera.position.y;
+            require(!observation() && spoken == cue.text, "the camera motion speaks without requiring a sprite");
+            observation = {};
+            spoken.clear();
+            dispatch(&core, nullptr);
+            require(!observation && spoken.empty(), "the camera announces a move once");
+            continue;
+        }
+        if (sprite_change_cue) {
+            card.alpha = sprite_show ? 0.0f : 1.0f;
+            set_card_atlas(cue.art.empty() ? L"mo_ff5_p001_c00" : cue.art);
+            fading = true;
+            dispatch(&core, nullptr);
+            require(!observation && spoken.empty(), "a covered sprite change is silent");
+            fading = false;
+            dispatch(&core, nullptr);
+            require(!observation && spoken.empty(), "an unchanged actor is silent");
+            accept_sprite_change = true;
+            dispatch(&core, nullptr);
+            require(!observation && spoken == cue.text && !speech_interrupted,
+                    "a verified sprite change is described inside the native instruction");
+            spoken.clear();
+            dispatch(&core, nullptr);
+            require(spoken.empty(), "the same sprite change speaks once");
+            accept_sprite_change = false;
+            continue;
+        }
         if (terminal_fade) {
             const auto waiting = +[](void*, const void*) { ++original_plays; return 1; };
             const auto finished = +[](void*, const void*) { ++original_plays; return 0; };
@@ -439,9 +498,7 @@ void check_effect_cues()
             }
             card_texture.value = is_player ? L"Unrecognized atlas" : L"sactx-64x64-Uncompressed-MO_FF1_E000_C00-12345678";
             require(observation() && spoken.empty(), "unqualified sprite artwork is silent");
-            std::wstring art(is_player ? L"mo_ff5_p001_c00" : cue.art);
-            for (auto& ch : art) if (ch >= L'a' && ch <= L'z') ch -= L'a' - L'A';
-            card_texture.value = L"sactx-64x64-Uncompressed-" + art + L"-12345678";
+            set_card_atlas(is_player ? L"mo_ff5_p001_c00" : cue.art);
             card_renderer.visible = false;
             require(observation() && spoken.empty(), "the exact card waits until actually visible");
             card_renderer.visible = true;

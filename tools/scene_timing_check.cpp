@@ -8,7 +8,14 @@
 
 namespace fixture {
 struct Array { void* item; };
-struct Effect { bool playing = false; Array* particles; unity::Vec3 position{}; int tile_frame = 0; };
+struct Effect {
+    bool playing = false;
+    Array* particles;
+    unity::Vec3 position{};
+    int tile_frame = 0;
+    unity::Vec2 direction{};
+    float alpha = 1;
+};
 struct Puppet { int core = 1, id = 21, pc = 110; Effect* effect; };
 struct Interpreter { bool field = true, working = true, pause = false; Array* cores; };
 int particle;
@@ -38,7 +45,14 @@ void tick()
     for (auto& [time, task] : delayed)
         if (task && clock_seconds >= time) { auto speak = std::move(task); speak(); }
 }
-int show(void*, const void*) { ++forwarded; effect.playing = true; return 2; }
+int show(void*, const void*) {
+    ++forwarded;
+    effect.playing = true;
+    if (scene == L"sc_e_0154" && puppet.id == -1001) { effect.alpha = 1; actor_active = true; }
+    return 2;
+}
+int turn(void*, const void*) { ++forwarded; ++effect.direction.x; return 0; }
+int hide(void*, const void*) { ++forwarded; effect.alpha = 0; actor_active = false; return 0; }
 int play(void*, const void*) {
     ++forwarded;
     // Native can finish its first clock before returning to the detour.
@@ -141,6 +155,8 @@ int main()
     fPause.off_ = offsetof(Interpreter, pause);
     fPlaying.off_ = offsetof(Effect, playing);
     fParticles.off_ = offsetof(Effect, particles);
+    fSceneDirection.off_ = offsetof(Effect, direction);
+    fSceneAlpha.off_ = offsetof(Effect, alpha);
     native_show = fixture::show;
     native_set_pos = fixture::position;
     native_move_bird_view = fixture::move;
@@ -154,6 +170,8 @@ int main()
     native_fade_in = fixture::shake;
     native_flash = fixture::shake;
     native_screen_effect = fixture::shake;
+    native_look_at = fixture::turn;
+    native_hide = fixture::hide;
     // ColorFade forwards to the filter entity and leaves the main clock alone.
     native_color_fade = fixture::move;
     int failures = 0;
@@ -895,8 +913,10 @@ int main()
         displayed_art = cue.art.empty() ? L"fixture actor" : cue.art;
         displayed_pose = cue.pose;
         effect.position = {};
+        actor_active = cue.evidence != CueEvidence::SpriteShow;
+        effect.alpha = actor_active ? 1.0f : 0.0f;
         fade_covers = cue.trigger == CueTrigger::FadeIn || cue.trigger == CueTrigger::ColorFade ||
-            cue.trigger == CueTrigger::ScreenEffect;
+            cue.trigger == CueTrigger::ScreenEffect || cue.evidence == CueEvidence::SpriteShow;
         drawn = false;
         advance_tile = cue.evidence != CueEvidence::TileFrame;
     };
@@ -916,6 +936,8 @@ int main()
         case CueTrigger::Route: return motion<CueTrigger::Route, native_route>(&puppet, nullptr);
         case CueTrigger::Lerp: return motion<CueTrigger::Lerp, native_lerp>(&puppet, nullptr);
         case CueTrigger::CueAnim: return ffpr::dialogue::cue_anim(&puppet, nullptr);
+        case CueTrigger::LookAt: return sprite_change<CueTrigger::LookAt, native_look_at>(&puppet, nullptr);
+        case CueTrigger::Hide: return sprite_change<CueTrigger::Hide, native_hide>(&puppet, nullptr);
         default: return play_anim(&puppet, nullptr);
         }
     };
@@ -981,6 +1003,9 @@ int main()
         {L"Bahamut summit ", "Bahamut at North Mountain", 11},
         {L"Fork Tower ", "Fork Tower placement and first team", 29},
         {L"Catapult upgrade ", "Catapult rescue, upgrade and departure", 43},
+        {L"Rift desert ", "Rift desert greeting", 9},
+        {L"Rift roots ", "Rift Forest roots", 5},
+        {L"Rift dungeon ", "Catastrophe in the dungeon", 8},
     };
     for (const auto& cue : cues) {
         if (cue.title == game::Id::FF5) {
@@ -1031,7 +1056,10 @@ int main()
         if (cue.evidence == CueEvidence::TileFrame) ++effect.tile_frame;
         drawn = true;
         fade_covers = false;
-        if (cue.trigger == CueTrigger::ColorFade || cue.trigger == CueTrigger::ScreenEffect) invoke(cue);
+        if (cue.trigger == CueTrigger::Hide) { effect.alpha = 1; actor_active = true; }
+        if (cue.trigger == CueTrigger::ColorFade || cue.trigger == CueTrigger::ScreenEffect ||
+            cue.trigger == CueTrigger::LookAt || cue.trigger == CueTrigger::Hide ||
+            cue.evidence == CueEvidence::SpriteShow) invoke(cue);
         if (cue.evidence == CueEvidence::FadeFinish) {
             const auto original = native_fade_in;
             native_fade_in = +[](void*, const void*) { ++forwarded; return 0; };
@@ -1144,6 +1172,7 @@ int main()
         {CueTrigger::CueAnim, &mCueAnim}, {CueTrigger::Shake, &mShake},
         {CueTrigger::FadeIn, &mFadeIn}, {CueTrigger::Flash, &mFlash},
         {CueTrigger::ScreenEffect, &mScreenEffect},
+        {CueTrigger::LookAt, &mLookAt}, {CueTrigger::Hide, &mHide},
     };
     for (auto game_title : {game::Id::FF1, game::Id::FF2, game::Id::FF3, game::Id::FF4, game::Id::FF5, game::Id::FF6}) {
         title = game_title;

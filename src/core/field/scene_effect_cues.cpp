@@ -25,6 +25,8 @@ ref::Class kMotionPuppet{"Last.Interpreter.Instructions", "Puppet", game::kFF5 |
 ref::Method mSetPos{kMotionPuppet, "SetPos", 1}, mMove{kMotionPuppet, "Move", 1}, mCueAnim{kMotionPuppet, "CueAnim", 1};
 ref::Method mLerp{kMotionPuppet, "Lerp", 1};
 ref::Method mMoveTo{kMotionPuppet, "MoveTo", 1}, mRoute{kMotionPuppet, "Route", 1};
+ref::Class kSceneSpritePuppet{"Last.Interpreter.Instructions", "Puppet", game::kFF5};
+ref::Method mLookAt{kSceneSpritePuppet, "LookAt", 1}, mHide{kSceneSpritePuppet, "Hide", 1};
 ref::Class kFlightPuppet{"Last.Interpreter.Instructions", "Puppet", game::kFF2 | game::kFF4 | game::kFF5};
 ref::Method mMoveBirdView{kFlightPuppet, "MoveBirdView", 1};
 ref::Class kFader{"Last.Interpreter.Instructions", "External.Fader", game::kFF4 | game::kFF5};
@@ -44,6 +46,9 @@ ref::Field fCores{kIntegrator, "cores"}, fScript{kIntegrator, "<scriptName>k__Ba
 ref::Field fField{kIntegrator, "isFieldScript"}, fWorking{kIntegrator, "working"}, fPause{kIntegrator, "isPauseScript"};
 ref::Class kEffect{"Last.Entity.Field", "FieldEffectParticleEntity"};
 ref::Class kSceneActorSprite{"Last.Entity.Field", "FieldSpriteEntity", game::kFF5};
+ref::Class kSceneFieldEntity{"Last.Entity.Field", "FieldEntity", game::kFF5};
+ref::Class kSceneScrollTarget{"Last.Entity.Field", "FieldScrollDummyEntity", game::kFF5};
+ref::Field fSceneDirection{kSceneFieldEntity, "directionVector"}, fSceneAlpha{kSceneFieldEntity, "fadeAlpha"};
 ref::Field fPlaying{kEffect, "isPlaying"}, fParticles{kEffect, "particleArray"};
 ref::Class kParticle{"UnityEngine", "ParticleSystem"}, kParticleRenderer{"UnityEngine", "ParticleSystemRenderer"};
 ref::Method mParticleCount{kParticle, "get_particleCount", 0};
@@ -52,9 +57,9 @@ ref::Method mTileAnimFrame{kTileAnim, "GetElapsedFrame", 0};
 
 enum class CueTrigger : std::uint8_t {
     PlayAnim, Show, MoveBirdView, ColorFade, SetPos, Move, Lerp, MoveTo, Route, CueAnim,
-    Shake, FadeIn, Flash, ScreenEffect
+    Shake, FadeIn, Flash, ScreenEffect, LookAt, Hide
 };
-enum class CueEvidence { Draw, TileFrame, NativeStart, PlayerDraw, FadeFinish };
+enum class CueEvidence { Draw, TileFrame, NativeStart, PlayerDraw, FadeFinish, CameraMove, SpriteShow };
 struct Cue {
     game::Id title;
     int map, actor, instruction;
@@ -419,6 +424,7 @@ constexpr std::array cues{
 #include "ff5_gargoyle_entrance_scene_cues.inl"
 #include "ff5_summon_scene_cues.inl"
 #include "ff5_fork_catapult_scene_cues.inl"
+#include "ff5_rift_opening_scene_cues.inl"
 #include "ff6_opening_scene_cues.inl"
 #include "ff6_phantom_train_scene_cues.inl"
 #include "ff6_veldt_scene_cues.inl"
@@ -448,6 +454,7 @@ SceneCommand native_move_to = nullptr, native_route = nullptr;
 SceneCommand native_shake = nullptr;
 SceneCommand native_fade_in = nullptr, native_flash = nullptr;
 SceneCommand native_screen_effect = nullptr;
+SceneCommand native_look_at = nullptr, native_hide = nullptr;
 uint64_t last_generation = 0;
 std::array<bool, cues.size()> queued{};
 bool opening_is_new_game = false;
@@ -548,6 +555,7 @@ void schedule_scene_cue(size_t index, int core_index, uint64_t generation, unity
         const bool player = cue.evidence == CueEvidence::PlayerDraw;
         const auto drawn = cue.evidence == CueEvidence::TileFrame ?
             kTileAnim.is(actor) && ref::call<int>(mTileAnimFrame, actor) != tile_frame :
+            cue.evidence == CueEvidence::CameraMove ? kSceneScrollTarget.is(actor) :
             cue.art.empty() && !player ? shown_particles(actor, next) : [&] {
             const auto art = drawn_field_actor_art(actor, cue.pose);
             return player ? !art.empty() : art == cue.art;
@@ -652,7 +660,19 @@ void observe_first_play(void* core, CueTrigger trigger)
         return;
     }
     auto* actor = ref::rd<void*>(core, fActor);
-    if (cue.art.empty() && cue.evidence != CueEvidence::PlayerDraw && !kEffect.is(actor)) return;
+    if (cue.evidence == CueEvidence::SpriteShow) {
+        // A zero-duration Show restores the player at the end of the event.
+        // Its native active state and alpha are committed in this call.
+        if (kSceneActorSprite.is(actor) && unity::active_in_hierarchy(actor) &&
+            ref::rd<float>(actor, fSceneAlpha) > 0 && !fieldnav::map_transition::is_screen_fading()) {
+            queued[index] = true;
+            say(T(cue.text), false);
+        }
+        return;
+    }
+    if (cue.evidence == CueEvidence::CameraMove) {
+        if (!kSceneScrollTarget.is(actor)) return;
+    } else if (cue.art.empty() && cue.evidence != CueEvidence::PlayerDraw && !kEffect.is(actor)) return;
     unity::Vec3 origin{};
     if (requires_displacement(cue)) {
         auto* transform = unity::transform(actor);
@@ -708,6 +728,39 @@ int show(void* core, const void* method)
 {
     const int result = native_show(core, method);
     if (frame::on_main_thread()) hooks::guarded("SceneEffects.Show", [&] { observe_first_play(core, CueTrigger::Show); });
+    return result;
+}
+
+template <CueTrigger trigger, SceneCommand& native>
+int sprite_change(void* core, const void* method)
+{
+    size_t index = cues.size();
+    int core_index = 0;
+    uint64_t generation = 0;
+    void* actor = nullptr;
+    unity::Vec2 direction{};
+    if (frame::on_main_thread()) hooks::guarded("SceneEffects.SpriteBefore", [&] {
+        const auto found = current_cue(core, trigger, core_index, generation);
+        if (found == cues.size() || fieldnav::map_transition::is_screen_fading()) return;
+        actor = ref::rd<void*>(core, fActor);
+        const auto art = drawn_field_actor_art(actor, cues[found].pose);
+        if (art.empty() || (!cues[found].art.empty() && art != cues[found].art)) return;
+        if constexpr (trigger == CueTrigger::LookAt) direction = ref::rd<unity::Vec2>(actor, fSceneDirection);
+        index = found;
+    });
+    const int result = native(core, method);
+    if (index != cues.size()) hooks::guarded("SceneEffects.SpriteAfter", [&] {
+        if (system::field_event_generation() != generation || ref::rd<void*>(core, fActor) != actor ||
+            !unity::alive(actor)) return;
+        if constexpr (trigger == CueTrigger::Hide) {
+            if (unity::active_in_hierarchy(actor) && ref::rd<float>(actor, fSceneAlpha) > 0) return;
+        } else {
+            const auto after = ref::rd<unity::Vec2>(actor, fSceneDirection);
+            if (after.x == direction.x && after.y == direction.y) return;
+        }
+        queued[index] = true;
+        say(T(cues[index].text), false);
+    });
     return result;
 }
 
@@ -920,6 +973,8 @@ int install_effect_cues()
     if (game::is(game::Id::FF5)) {
         if (hooks::attach(mSetPos, &motion<CueTrigger::SetPos, native_set_pos>, &native_set_pos)) ++count;
         if (hooks::attach(mScreenEffect, &screen_effect, &native_screen_effect)) ++count;
+        if (hooks::attach(mLookAt, &sprite_change<CueTrigger::LookAt, native_look_at>, &native_look_at)) ++count;
+        if (hooks::attach(mHide, &sprite_change<CueTrigger::Hide, native_hide>, &native_hide)) ++count;
     }
     if (game::is(game::Id::FF6)) {
         events::on(events::Kind::TitleScreen, [] { opening_is_new_game = false; });

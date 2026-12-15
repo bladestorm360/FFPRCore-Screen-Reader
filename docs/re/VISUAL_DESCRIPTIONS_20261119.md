@@ -1159,6 +1159,14 @@ after the last line until control returns. Describe each distinct
 visible action at its verified animation start. Use the existing Visual
 descriptions setting and keep this work after the six-game Storyline audit.
 
+The nine cue bindings follow the camera's outward pan and return, the
+initial shake and white flash, both ripples, the seven figures moving
+into view from their offscreen placements, and their disappearance.
+The party's walking display returns on the final native Show. Camera
+cues require the scroll target to move. The disappearance requires
+the last staged figure to have been drawn before its zero-duration
+Hide changes its display state.
+
 ## Queued December 11 FFV Rift Forest tree roots
 
 After the six-game Storyline audit, replay the Tree Roots interaction on
@@ -1174,6 +1182,13 @@ setting. The battle contacted by stepping onto entity 21 is a separate
 event. Use the pre-scene Tree Roots label without revealing the encounter
 name in advance.
 
+The five cue bindings cover the sidestep, both facing changes, the light
+and sparks on the roots, and the opening. The facing cues compare the
+drawn actor's native direction before and after the exact LookAt call.
+The roots use the `ef_ff5_e_081` emitters. The passage follows the
+committed frame on region 22. Both native entity-group choices follow
+the opening, and contact with the battle remains a separate action.
+
 ## Queued December 11 FFV Catastrophe interaction
 
 After the six-game Storyline audit, replay the Catastrophe interaction in
@@ -1187,6 +1202,26 @@ Inventory Catastrophe's motions, the party's reactions and any visible
 changes to the surroundings. Speak each distinct action at its animation
 start, including actions without dialogue. Keep the existing Visual
 descriptions setting and preserve the game's dialogue and battle callouts.
+
+The eight cue bindings cover Catastrophe approaching and turning, the
+first sustained camera shake, the door animation, the rush left that
+pushes the party back, and the battle return with Catastrophe gone.
+The adjacent start and stop requests at commands 10 and 11 of
+`sc_e_0157` cancel before a rendered shake frame. The return cue runs
+as the native fade finishes, before the receipt and Exit instructions.
+
+**Combined delivery.** All 22 bindings passed the timing and visible
+renderer checks and have 12 locales. The first renderer fixture used a
+lowercase atlas label. It now uses the installed atlas convention and
+passed the same check, with the first result retained. Dialogue pagination,
+boss visuals and FFVI party arrangement passed. The host resolved all
+47 exports. Defender found no threats in the 22 exact files. The DLL
+is unsigned and Defender exclusion verification was unavailable.
+The guarded FFV installer verified all 22 payload files and 27 protected
+file states. Installed SHA-256
+`af1266dac643f93f45b3220e6824822968e5955178acacce2043ca0bcff71093`.
+Receipts are in `build_check/ffpr-rift-opening-20261215`. Gameplay audio
+confirmation is pending.
 
 ## Queued December 11 FFV Necrophobe encounter
 
