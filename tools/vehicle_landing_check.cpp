@@ -4,6 +4,8 @@
 #include "party_esper_check.cpp"
 #undef main
 #include "../src/core/fieldnav/vehicle_landing.cpp"
+#include "../src/games/ff6/airship.cpp"
+#include "../src/games/ff6/vehicles.cpp"
 
 namespace field {
 VehicleState fixture_vehicle;
@@ -14,11 +16,20 @@ void* player(){fixture::native();return &fixture_player;}
 std::optional<int> fixture_move;
 std::optional<bool> fixture_asset;
 VehicleState current_vehicle(){fixture::native();return fixture_vehicle;}
+int current_vehicle_id(){fixture::native();return fixture_vehicle.valid?fixture_vehicle.id:0;}
 std::optional<int> player_movement_state(){fixture::native();return fixture_move;}
 std::optional<bool> player_uses_vehicle_asset(){fixture::native();return fixture_asset;}
 std::wstring vehicle_game_name(int,const std::wstring&){fixture::native();return {};}
 }
+namespace field::cache {
+void* get_or_refresh(ref::Class& type){return get(type);}
+}
 namespace ffpr::fieldnav::move_state {
+int fixture_mode=kWalk;
+std::wstring fixture_name;
+int current(){return fixture_mode;}
+std::wstring current_name(){return fixture_name;}
+std::wstring move_state_name(int mode){return mode==kAirship ? L"Airship" : L"Walking";}
 bool is_on_foot(){return true;} // deliberate stale cache during boarding/loaded saves
 void set_on_foot(){}void set_vehicle_state(int,const std::wstring&){}void reset(){}
 }
@@ -71,6 +82,16 @@ void flight_actions(void* self, void* up, void* down, void*, void*, const void*)
     fixture::set(node, "upAction", up);
     fixture::set(node, "downAction", down);
     ffpr::fieldnav::vehicle_landing::d_ff5_flight_selection(self, flight_flag(node, "selectedUp"), nullptr);
+}
+float camera_angle=0, camera_height=0;
+int camera_reads=0, camera_writes=0;
+void rotate_camera(void*,float value,const void*) { ++camera_writes; camera_angle=value; }
+void raise_camera(void*,float value,const void*) { ++camera_writes; camera_height=value; }
+float read_camera_angle(void*,const void*) { ++camera_reads; return camera_angle; }
+float read_camera_height(void*,bool,const void*) { ++camera_reads; return camera_height; }
+void activate_airship(void* self,bool enabled,const void*) {
+    ++camera_writes;
+    flight_flag(*static_cast<fixture::Node*>(self),"<InputEnable>k__BackingField")=enabled;
 }
 void hide(void* self,const void*){
     ++originals;static_cast<fixture::Node*>(fixture::get(*static_cast<fixture::Node*>(self),"landingGuide"))->active=false;
@@ -412,6 +433,69 @@ int main(){
         expect(spoken==std::vector<std::wstring>{L"Can lower hovercraft",L"Can land"},
                "the Enterprise's ordinary landing cue returns once the craft is released");
         landing_fixture::save_manager=nullptr;
+    }
+    {
+        namespace airship=ffpr::ff6;
+        fixture::game=game::Id::FF6;
+        Node map,controller,controls,player;
+        fixture::set(map,"fieldController",&controller);
+        fixture::set(controls,"fieldPlayer",&player);
+        owners["FieldMap"]=&map;
+        airship::o_SetZAxisRotateBirdCamera=&landing_fixture::rotate_camera;
+        airship::o_SetFlightAltitude=&landing_fixture::raise_camera;
+        airship::o_SwitchInputEnable=&landing_fixture::activate_airship;
+        extra_methods["GetZAxisRotateBirdCamera"]=reinterpret_cast<void*>(&landing_fixture::read_camera_angle);
+        extra_methods["GetFlightAltitudeFieldOfViewRatio"]=reinterpret_cast<void*>(&landing_fixture::read_camera_height);
+        auto& reads=landing_fixture::camera_reads;
+        auto& writes=landing_fixture::camera_writes;
+        landing_fixture::ready=true;
+        for (const int id : {7,8}) {
+            field::fixture_vehicle={true,id,8,{}};
+            spoken.clear();reads=writes=0;
+            airship::d_SwitchInputEnable(&controls,true,nullptr);
+            airship::d_SetZAxisRotateBirdCamera(&controller,90.0f,nullptr);
+            airship::d_SetFlightAltitude(&controller,0.8f,nullptr);
+            airship::announce_airship_or_character_status();
+            expect(spoken.empty()&&reads==0&&writes==3,
+                   "scripted Trance still uses its native camera, without airship reads or speech");
+        }
+        for (const int id : {4,5}) {
+            field::fixture_vehicle={true,id,8,{}};
+            spoken.clear();reads=writes=0;
+            landing_fixture::camera_angle=90.0f;
+            landing_fixture::camera_height=0.8f;
+            airship::g_last_direction=airship::g_last_altitude=-1;
+            airship::d_SwitchInputEnable(&controls,true,nullptr);
+            airship::d_SetZAxisRotateBirdCamera(&controller,180.0f,nullptr);
+            airship::d_SetFlightAltitude(&controller,0.2f,nullptr);
+            airship::announce_airship_or_character_status();
+            expect(spoken.size()==5&&spoken.back()==L"Heading 180 degrees. Low altitude"&&reads==6&&writes==3,
+                   "the Blackjack and Falcon read the actual heading and altitude under player control");
+            const auto accepted=spoken.size();
+            airship::d_SwitchInputEnable(&controls,false,nullptr);
+            airship::d_SetFlightAltitude(&controller,0.7f,nullptr);
+            expect(spoken.size()==accepted&&reads==6,"disabled controls do not read the flight camera");
+        }
+        spoken.clear();reads=writes=0;landing_fixture::ready=false;
+        airship::d_SwitchInputEnable(&controls,true,nullptr);
+        airship::d_SetFlightAltitude(&controller,0.7f,nullptr);
+        expect(spoken.empty()&&reads==0&&writes==2,"loading and native events do not read the flight camera");
+        landing_fixture::ready=true;
+        namespace ms=ffpr::fieldnav::move_state;
+        airship::install_vehicle_words();
+        ms::fixture_mode=ms::kAirship;
+        ms::fixture_name=L"Trance";
+        expect(queries::text("MoveStateHelper.GetMoveStateName")==L"Trance",
+               "the vehicle status uses the actual native flight name in the cutscene");
+        ms::fixture_mode=ms::kCanoe;
+        expect(queries::text("MoveStateHelper.GetMoveStateName")==L"Chocobo",
+               "the FFVI chocobo label remains available");
+        ms::fixture_mode=ms::kWalk;
+        airship::g_airship=nullptr;
+        extra_methods.erase("GetZAxisRotateBirdCamera");
+        extra_methods.erase("GetFlightAltitudeFieldOfViewRatio");
+        owners.erase("FieldMap");
+        owners.erase("FieldPlayerController");
     }
     expect(wrong==0,"native view reads remain on their owner");
     fixture::game=game::Id::FF3;spoken.clear();field::fixture_move=0;field::fixture_asset=false;

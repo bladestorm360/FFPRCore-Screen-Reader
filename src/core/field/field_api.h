@@ -143,6 +143,8 @@ struct VehicleState {
     int map_id = 0;             // native ownership; 0 unknown (e.g. unavailable fixture)
 };
 VehicleState current_vehicle();
+/// Ready native transportation identity without copying its name or map.
+int current_vehicle_id();
 /// Ready native FieldPlayer movement mode (0 walking, 1 dashing). Missing owner
 /// or unreadable state stays unknown; a remembered world vehicle is not proof
 /// that the newly constructed player is riding it inside another map.

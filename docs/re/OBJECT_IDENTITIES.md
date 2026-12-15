@@ -246,14 +246,22 @@ are turned off. The entity scanner fixture covers the discovery caller.
 Both fixtures passed on both delivery builds.
 [Verified FFV and FFVI installations](../SECURITY_AND_DISTRIBUTION.md#december-4-npc-interaction-names).
 
-### Queued December 15 FFVI Narshe party-formation contacts
+### December 15 FFVI named event contacts
 
 The owner heard “Talk to Gau to Form Party” from the NPC list at
 102637.437 and from the adjacent Interact cue at 102680.781. Gau's
 conversation is the placement at Jun's House, map 17, actor 26.
-Use the localized character name for that contact and the companion
-contacts placed for the same party-formation scene. Keep the actual
-interaction and party-formation behavior.
+The nine NPC placements in that room use the game's localized
+character names. The other exact named conversation placements in
+the audit use Rachel and the Elder. The shared label lookup supplies
+these names to the NPC list, Interact and pathfinding cues. The native
+script and NPC identity still control each interaction.
+
+The native placement check verified all 11 names in every locale. The
+entity scanner, native interaction and all-six NPC label fixtures passed.
+The FFVI fixture checked 2,214 identities and 26,568 locale entries.
+Gameplay confirmation is open.
+[Verified FFVI installation](VISUAL_DESCRIPTIONS_20261119.md#terras-flight-and-the-airship-reader).
 
 # October24 passage-label refinement
 

@@ -248,6 +248,30 @@ Bind separate cues to each significant visible animation, including
 actions between or without dialogue. Verify playback with the normal
 field scene and speech readers in all twelve languages.
 
+#### Terra's flight and the airship reader
+
+The owner's log shows the Trance boarding line at 102455.687 and
+airship compass and altitude announcements through 102486.734.
+The native flight sequence boards transportation ID 7. ID 8 is
+the other Trance record. They share the airship movement type and
+controller with the Blackjack and Falcon, IDs 4 and 5.
+
+The FFVI flight reader checks the native transportation identity
+and actual input owner before sampling the flight camera. It accepts
+the Blackjack and Falcon during ready field control. The `V` readout
+uses the current transportation name for flight, so the Trance sequence
+reads according to the live transport record.
+
+The offline replay exercised both Trance forms, the Blackjack and Falcon,
+and normal transport and loading transitions. It passed with silent camera
+readouts for both Trance forms. The FFVI build is installed at DLL SHA-256
+`fee8ebee868f053d67e332570bccb1e85c03aea97cf4fe8edc0d49cdc03351ae`.
+The smoke host resolved all 47 exports. Defender reported no threats on
+the 22 exact payload files. The files were unsigned and exclusion status
+was unverified. Installation verified 22 payload files and 27 protected
+states. Receipts are in `build_check/ffpr-trance-and-npc-names-20261215`.
+Gameplay confirmation of the flight change is open.
+
 ### Queued December 15 Baren Falls and Gau's introduction
 
 The owner requested the dive into Baren Falls and the sequence that

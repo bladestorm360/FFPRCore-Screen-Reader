@@ -26,6 +26,14 @@ Serpent Trench now announces the start of each automatic current leg.
 Both updates are installed in FFVI. [Defense evidence](docs/re/FF6_STORY_NAVIGATION.md#december-15-narshe-defense-puzzle-guide).
 [Current evidence](docs/re/CRESCENT_SERPENT_GUIDE_20261104.md#december-15-current-announcement).
 
+**December 15 FFVI flight and NPC labels.** The airship reader now gates
+heading and altitude to the Blackjack and Falcon. Terra's Trance flight
+uses the native transport name. Gau and ten other exact conversation
+placements use their localized speaker names in navigation. The focused
+checks passed and FFVI is installed. Gameplay confirmation is open.
+[Flight evidence](docs/re/VISUAL_DESCRIPTIONS_20261119.md#terras-flight-and-the-airship-reader).
+[NPC evidence](docs/re/OBJECT_IDENTITIES.md#december-15-ffvi-named-event-contacts).
+
 **December 15 FFVI party arrangement.** The menu reads its title and
 selected option when it opens at Narshe and on the airships. Confirming
 a placement reads the destination slot with its occupant. Browsing an

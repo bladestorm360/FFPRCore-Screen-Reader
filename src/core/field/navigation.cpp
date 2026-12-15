@@ -163,16 +163,23 @@ std::optional<int> player_movement_state()
     return state >= 0 && state <= 7 ? std::optional<int>(state) : std::nullopt;
 }
 
+namespace {
+void* current_transportation_info()
+{
+    void* map = field_map();
+    void* fc = map ? ref::rd<void*>(map, r::fFieldController) : nullptr;
+    void* transportation = fc ? ref::rd<void*>(fc, r::fTransportation) : nullptr;
+    auto* info = transportation ? ref::call<void*>(r::mGetCurrentTransportation, transportation) : nullptr;
+    return r::kTransportationInfo.is(info) ? info : nullptr;
+}
+} // namespace
+
 VehicleState current_vehicle()
 {
     VehicleState v;
     hooks::guarded("Field.CurrentVehicle", [&] {
-        void* map = field_map();
-        void* fc = map ? ref::rd<void*>(map, r::fFieldController) : nullptr;
-        void* transportation = fc ? ref::rd<void*>(fc, r::fTransportation) : nullptr;
-        if (!transportation) return;
-        void* info = ref::call<void*>(r::mGetCurrentTransportation, transportation);
-        if (!info || !r::kTransportationInfo.is(info)) return;
+        auto* info = current_transportation_info();
+        if (!info) return;
         v.id = ref::call<int32_t>(r::mInfoGetId, info);
         v.type = ref::call<int32_t>(r::mInfoGetType, info);
         v.message_id = ref::call_str(r::mInfoGetMessageId, info);
@@ -180,6 +187,14 @@ VehicleState current_vehicle()
         v.valid = true;
     });
     return v;
+}
+
+int current_vehicle_id()
+{
+    return hooks::guarded_r("Field.CurrentVehicleId", 0, [] {
+        auto* info = current_transportation_info();
+        return info ? ref::call<int32_t>(r::mInfoGetId, info) : 0;
+    });
 }
 
 std::optional<bool> player_uses_vehicle_asset()

@@ -17,11 +17,9 @@
 // for the C#'s first frame at the controls: a heading or altitude that changed while the player
 // was not flying (boarding, takeoff, an event) is spoken then, as the C# did on its next frame.
 //
-// Gate: the C#'s own airship test (an active FieldPlayerKeyAirshipController with InputEnable,
-// from AnnounceAirshipOrCharacterStatus), so camera moves the game makes while the player has no
-// control (takeoff, landing, events) are not spoken; they are compared again when control
-// returns. The last sector / level are the C#'s lastDirection / lastAltitudeLevel (state, not a
-// text comparison), kept for the session as in the C# (its ResetState was never called).
+// Gate on field readiness, the live input owner and the actual Blackjack or
+// Falcon transport. Terra's scripted Trance uses the same controller and
+// flight camera. Only real airship controls supply heading or altitude.
 //
 // H key (keys.cpp binds it on the field): "Mod.AnnounceAirshipOrCharacterStatus" speaks the
 // airship status when flying, else runs the core's "Mod.AnnounceCharacterStatus".
@@ -43,30 +41,30 @@
 #include "../../core/say.h"
 #include "../../core/text.h"
 #include "../../core/unity.h"
+#include "../../core/field/field_api.h"
 #include "../../core/field/object_cache.h"
-#include "../../core/fieldnav/move_state.h"
 #include "../../core/fieldnav/vehicle_landing.h"
+#include "../../core/system/system.h"
 
 namespace ffpr::ff6 {
 namespace {
 
-namespace ms = ffpr::fieldnav::move_state;
+constexpr int kBlackjack = 4;
+constexpr int kFalcon = 5;
 
-constexpr uint8_t k6 = game::kFF6;
-
-ref::Class  kFieldController{"Last.Map", "FieldController", k6};
+ref::Class  kFieldController{"Last.Map", "FieldController", game::kFF6};
 ref::Method mSetZAxisRotateBirdCamera{kFieldController, "SetZAxisRotateBirdCamera", 1};
 ref::Method mGetZAxisRotateBirdCamera{kFieldController, "GetZAxisRotateBirdCamera", 0};
 ref::Method mSetFlightAltitudeAndFieldOfViewRatio{kFieldController, "SetFlightAltitudeAndFieldOfViewRatio", 1};
 ref::Method mGetFlightAltitudeFieldOfViewRatio{kFieldController, "GetFlightAltitudeFieldOfViewRatio", 1};
 
-ref::Class  kFieldMap{"", "FieldMap", k6};
+ref::Class  kFieldMap{"", "FieldMap", game::kFF6};
 ref::Field  fFieldController{kFieldMap, "fieldController"};
 
-ref::Class  kFieldPlayerController{"Last.Map", "FieldPlayerController", k6};
+ref::Class  kFieldPlayerController{"Last.Map", "FieldPlayerController", game::kFF6};
 ref::Field  fFieldPlayer{kFieldPlayerController, "fieldPlayer"};
 ref::Field  fInputEnable{kFieldPlayerController, "<InputEnable>k__BackingField"};
-ref::Class  kAirshipController{"Last.Map", "FieldPlayerKeyAirshipController", k6};
+ref::Class  kAirshipController{"Last.Map", "FieldPlayerKeyAirshipController", game::kFF6};
 ref::Method mSwitchInputEnable{kAirshipController, "SwitchInputEnable", 1};
 
 // MapUIManager_SwitchLandable_Patch: a line within this time of "Can land" does not interrupt it.
@@ -137,14 +135,15 @@ bool in_control(void* controller)
     return controller && unity::active_in_hierarchy(controller) && ref::rd<bool>(controller, fInputEnable);
 }
 
-/// The C#'s test: an active FieldPlayerKeyAirshipController whose InputEnable is set, or null.
-/// SwitchInputEnable supplies the current native controller; never scan while loading.
+/// SwitchInputEnable supplies the native input owner. Check the actual
+/// transportation identity before reading a flight-camera value.
 void* airship_in_control()
 {
-    if (g_airship && !(unity::alive(g_airship) && kAirshipController.is(g_airship))) g_airship = nullptr;
-    if (g_airship && in_control(g_airship)) return g_airship;
-
-    return nullptr;
+    if (!frame::on_main_thread() || !g_airship || !system::is_field_navigation_ready()) return nullptr;
+    if (!unity::alive(g_airship) || !kAirshipController.is(g_airship)) g_airship = nullptr;
+    if (!in_control(g_airship)) return nullptr;
+    const int id = ::field::current_vehicle_id();
+    return id == kBlackjack || id == kFalcon ? g_airship : nullptr;
 }
 
 void* field_controller()
@@ -163,7 +162,6 @@ bool check_heading(void* fc, bool interrupt)
 {
     int sector = compass_sector(ref::call<float>(mGetZAxisRotateBirdCamera, fc));
     if (sector == g_last_direction) return false;
-    if (!airship_in_control()) return false;
     g_last_direction = sector;
     std::wstring name = compass_name(sector);
     LOGF("[Airship] Facing: %ls", name.c_str());
@@ -177,7 +175,6 @@ bool check_altitude(void* fc)
 {
     int level = altitude_level(ref::call<float>(mGetFlightAltitudeFieldOfViewRatio, fc, true));
     if (level == g_last_altitude) return false;
-    if (!airship_in_control()) return false;
     std::wstring change;
     if (g_last_altitude >= 0) {
         if (level > g_last_altitude) change = T(L"Rising. ");
@@ -197,13 +194,17 @@ SetFloat_t o_SetFlightAltitude = nullptr;
 void d_SetZAxisRotateBirdCamera(void* self, float deg_angle, const void* mi)
 {
     o_SetZAxisRotateBirdCamera(self, deg_angle, mi);
-    hooks::guarded("FF6.Airship.SetZAxisRotateBirdCamera", [&] { check_heading(self, true); });
+    hooks::guarded("FF6.Airship.SetZAxisRotateBirdCamera", [&] {
+        if (airship_in_control()) check_heading(self, true);
+    });
 }
 
 void d_SetFlightAltitude(void* self, float ratio, const void* mi)
 {
     o_SetFlightAltitude(self, ratio, mi);
-    hooks::guarded("FF6.Airship.SetFlightAltitudeAndFieldOfViewRatio", [&] { check_altitude(self); });
+    hooks::guarded("FF6.Airship.SetFlightAltitudeAndFieldOfViewRatio", [&] {
+        if (airship_in_control()) check_altitude(self);
+    });
 }
 
 using SwitchInputEnable_t = void (*)(void* self, bool enable, const void* mi);
@@ -215,10 +216,11 @@ SwitchInputEnable_t o_SwitchInputEnable = nullptr;
 void d_SwitchInputEnable(void* self, bool enable, const void* mi)
 {
     o_SwitchInputEnable(self, enable, mi);
+    if (!frame::on_main_thread()) return;
     hooks::guarded("FF6.Airship.SwitchInputEnable", [&] {
         if (!kAirshipController.is(self)) return;
         g_airship = self;
-        if (!enable) return;
+        if (!enable || airship_in_control() != self) return;
         field::cache::register_object(kFieldPlayerController, self);
         void* fc = field_controller();
         if (!fc) return;
@@ -233,17 +235,16 @@ void d_SwitchInputEnable(void* self, bool enable, const void* mi)
 // --- FFVI_ScreenReaderMod --------------------------------------------------------------------
 
 /// AnnounceAirshipStatus: "Heading {0} degrees. <altitude>".
-void announce_airship_status()
+void announce_airship_status(void* controller)
 {
-    bool ok = hooks::guarded_r("FF6.Airship.AnnounceAirshipStatus", false, [] {
+    bool ok = hooks::guarded_r("FF6.Airship.AnnounceAirshipStatus", false, [controller] {
+        if (!controller || !ref::rd<void*>(controller, fFieldPlayer)) {
+            ffpr::say(T(L"Not on airship"));
+            return true;
+        }
         void* fc = field_controller();
         if (!fc) {
             ffpr::say(T(L"Airship status not available"));
-            return true;
-        }
-        void* controller = airship_in_control();
-        if (!controller || !ref::rd<void*>(controller, fFieldPlayer)) {
-            ffpr::say(T(L"Not on airship"));
             return true;
         }
         float rotation = ref::call<float>(mGetZAxisRotateBirdCamera, fc);
@@ -262,13 +263,13 @@ void announce_airship_status()
 /// AnnounceAirshipOrCharacterStatus (H): the airship when flying, else the core's H.
 void announce_airship_or_character_status()
 {
-    bool flying = hooks::guarded_r("FF6.Airship.AirshipInControl", false,
-                                   [] { return airship_in_control() != nullptr; });
-    if (flying) announce_airship_status();
+    auto* flying = hooks::guarded_r("FF6.Airship.AirshipInControl", static_cast<void*>(nullptr),
+                                    [] { return airship_in_control(); });
+    if (flying) announce_airship_status(flying);
     else actions::run("Mod.AnnounceCharacterStatus");
 }
 
-int install()
+int install_airship()
 {
     int n = 0;
     if (hooks::attach(mSetZAxisRotateBirdCamera, &d_SetZAxisRotateBirdCamera, &o_SetZAxisRotateBirdCamera)) ++n;
@@ -279,7 +280,7 @@ int install()
     return n;
 }
 
-core::Install s_install{"FF6.Airship", &install, 510, game::kFF6};
+core::Install s_airship{"FF6.Airship", &install_airship, 510, game::kFF6};
 
 } // namespace
 } // namespace ffpr::ff6
