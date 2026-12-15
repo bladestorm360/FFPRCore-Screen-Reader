@@ -1299,6 +1299,39 @@ and battle callouts. Add cues for attacks conveyed only visually and reuse
 the [existing Neo Exdeath reveal cue](BOSS_VISUALS_20261112.md#november-23-ffv-neo-exdeath-reveal)
 where it covers the same action. Use the existing Visual descriptions setting.
 
+### Exdeath confrontation through battle entry
+
+FFV now describes the complete field confrontation on the way to the
+final battle. The 102 new cues and the existing dark-sphere cue cover
+the tree's face and the chamber effects, the cutaways to Tycoon,
+the Pirates' Hideout and the Catapult, the party's disappearance,
+the Dawn Warriors' rescue, and the return to the chamber. They continue
+through the spirits' departure, the return of movement control and
+Bartz's approach into formation 504.
+
+The bindings use the commands and actor placements of
+`sc_e_0161` through `sc_e_0161_9`, then `sc_e_0162`. The field
+replay drives the original producers for new motion, camera position,
+sprite turns, particle emission, the shaking chamber, and changes
+in lighting. It verifies the drake's fade when the actor is still
+drawn and native `FieldEntity.FadeStatus.Out` first takes effect.
+The same check exposed a second binding for the existing dark sphere.
+The final build reuses the existing localized line and verifies one
+announcement. A source receipt records the script, actor and locale
+check for the 102 additions. All 103 scene bindings replayed with
+the expected onsets, one announcement each and 12 supported locales.
+
+The production build and field scene, dialogue appearance, pagination,
+boss visual, battle focus and FFVI party arrangement checks passed.
+The smoke host resolved 47 exports. Defender reported no threats in
+the 22 exact payload files. The DLL is unsigned and Defender exclusion
+verification was unavailable. The guarded FFV installation verified
+all 22 files and 27 protected states. Installed SHA-256
+`b3422ae64c9d05425842e19a268e87a079d690cc6a65f6370c947028302cff03`.
+Receipts are in `build_check/ffpr-exdeath-confrontation-20261215`.
+Gameplay audio confirmation is pending. The battle transformation and
+ending continue in this queue.
+
 ### Neo Exdeath's four target regions
 
 The owner reported missing sprite descriptions on **I** during the Neo Exdeath

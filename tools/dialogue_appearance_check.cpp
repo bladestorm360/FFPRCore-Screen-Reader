@@ -21,6 +21,7 @@ struct Node {
     unity::Vec3 position{};
     unity::Vec2 direction{};
     float alpha = 1;
+    int fade_status = 0;
 };
 
 std::map<std::string_view, size_t> offsets;
@@ -108,6 +109,7 @@ int32_t Field::get()
 {
     if (std::string_view(name) == "directionVector") return offsetof(Node, direction);
     if (std::string_view(name) == "fadeAlpha") return offsetof(Node, alpha);
+    if (std::string_view(name) == "currentFadeStatus") return offsetof(Node, fade_status);
     const auto it = offsets.find(name);
     return it != offsets.end() ? static_cast<int32_t>(it->second * sizeof(void*)) : -1;
 }
@@ -313,7 +315,13 @@ void check_effect_cues()
             return native_animation(core, nullptr);
         };
         native_hide = +[](void* core, const void*) {
-            if (accept_sprite_change) ref::rd<Node*>(core, fActor)->alpha = 0;
+            if (accept_sprite_change) {
+                auto* actor = ref::rd<Node*>(core, fActor);
+                if (checked_effect == L"Finale confrontation Tycoon drake shadow")
+                    actor->fade_status = 2;
+                else
+                    actor->alpha = 0;
+            }
             return native_animation(core, nullptr);
         };
         native_play = tile_animation && cue.trigger == CueTrigger::PlayAnim
@@ -379,6 +387,7 @@ void check_effect_cues()
         }
         if (sprite_change_cue) {
             card.alpha = sprite_show ? 0.0f : 1.0f;
+            card.fade_status = 0;
             set_card_atlas(cue.art.empty() ? L"mo_ff5_p001_c00" : cue.art);
             fading = true;
             dispatch(&core, nullptr);

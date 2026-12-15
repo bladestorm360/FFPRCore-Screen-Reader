@@ -49,6 +49,7 @@ ref::Class kSceneActorSprite{"Last.Entity.Field", "FieldSpriteEntity", game::kFF
 ref::Class kSceneFieldEntity{"Last.Entity.Field", "FieldEntity", game::kFF5};
 ref::Class kSceneScrollTarget{"Last.Entity.Field", "FieldScrollDummyEntity", game::kFF5};
 ref::Field fSceneDirection{kSceneFieldEntity, "directionVector"}, fSceneAlpha{kSceneFieldEntity, "fadeAlpha"};
+ref::Field fSceneFadeStatus{kSceneFieldEntity, "currentFadeStatus"};
 ref::Field fPlaying{kEffect, "isPlaying"}, fParticles{kEffect, "particleArray"};
 ref::Class kParticle{"UnityEngine", "ParticleSystem"}, kParticleRenderer{"UnityEngine", "ParticleSystemRenderer"};
 ref::Method mParticleCount{kParticle, "get_particleCount", 0};
@@ -401,7 +402,7 @@ constexpr std::array cues{
     Cue{game::Id::FF5, 19, 809, 29, L"sc_e_0137_2", L"Merged world water cue"},
     Cue{game::Id::FF5, 19, 400, 55, L"sc_e_0137_4", L"Merged world Bahamut cue", CueTrigger::Show, L"mo_ff5_n045_c00"},
     Cue{game::Id::FF5, 19, 800, 38, L"sc_e_0138_1", L"Void sphere cue"},
-    Cue{game::Id::FF5, 569, 33, 112, L"sc_e_0161_9", L"Rift final dark sphere cue"},
+    Cue{game::Id::FF5, 569, 33, 112, L"sc_e_0161_9", L"Rift final dark sphere cue", CueTrigger::PlayAnim, {}, {}, 0, 1},
     Cue{game::Id::FF5, 209, 75, 114, L"sc_e_0001_4", L"Wind Shrine shatter cue"},
     Cue{game::Id::FF5, 596, 2, 21, L"sc_e_0001_6", L"Opening meteor cue", CueTrigger::PlayAnim, L"", L"", 0.7},
     Cue{game::Id::FF5, 629, 5, 46, L"sc_e_0162_47", L"Ending white birds cue"},
@@ -426,6 +427,7 @@ constexpr std::array cues{
 #include "ff5_fork_catapult_scene_cues.inl"
 #include "ff5_rift_opening_scene_cues.inl"
 #include "ff5_necrophobe_scene_cues.inl"
+#include "ff5_exdeath_confrontation_scene_cues.inl"
 #include "ff6_opening_scene_cues.inl"
 #include "ff6_phantom_train_scene_cues.inl"
 #include "ff6_veldt_scene_cues.inl"
@@ -740,6 +742,8 @@ int sprite_change(void* core, const void* method)
     uint64_t generation = 0;
     void* actor = nullptr;
     unity::Vec2 direction{};
+    constexpr int fading_out = 2; // FieldEntity.FadeStatus.Out
+    bool was_fading_out = false;
     if (frame::on_main_thread()) hooks::guarded("SceneEffects.SpriteBefore", [&] {
         const auto found = current_cue(core, trigger, core_index, generation);
         if (found == cues.size() || fieldnav::map_transition::is_screen_fading()) return;
@@ -747,6 +751,7 @@ int sprite_change(void* core, const void* method)
         const auto art = drawn_field_actor_art(actor, cues[found].pose);
         if (art.empty() || (!cues[found].art.empty() && art != cues[found].art)) return;
         if constexpr (trigger == CueTrigger::LookAt) direction = ref::rd<unity::Vec2>(actor, fSceneDirection);
+        if constexpr (trigger == CueTrigger::Hide) was_fading_out = ref::rd<int>(actor, fSceneFadeStatus) == fading_out;
         index = found;
     });
     const int result = native(core, method);
@@ -754,7 +759,8 @@ int sprite_change(void* core, const void* method)
         if (system::field_event_generation() != generation || ref::rd<void*>(core, fActor) != actor ||
             !unity::alive(actor)) return;
         if constexpr (trigger == CueTrigger::Hide) {
-            if (unity::active_in_hierarchy(actor) && ref::rd<float>(actor, fSceneAlpha) > 0) return;
+            const bool fade_begins = !was_fading_out && ref::rd<int>(actor, fSceneFadeStatus) == fading_out;
+            if (!fade_begins && unity::active_in_hierarchy(actor) && ref::rd<float>(actor, fSceneAlpha) > 0) return;
         } else {
             const auto after = ref::rd<unity::Vec2>(actor, fSceneDirection);
             if (after.x == direction.x && after.y == direction.y) return;

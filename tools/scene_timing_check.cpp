@@ -15,6 +15,7 @@ struct Effect {
     int tile_frame = 0;
     unity::Vec2 direction{};
     float alpha = 1;
+    int fade_status = 0;
 };
 struct Puppet { int core = 1, id = 21, pc = 110; Effect* effect; };
 struct Interpreter { bool field = true, working = true, pause = false; Array* cores; };
@@ -29,6 +30,7 @@ game::Id title = game::Id::FF5;
 std::optional<int> attract = 0;
 bool fade_covers = false, drawn = false, enabled = true, first = true, advance_tile = true;
 bool accepted = true, actor_active = true;
+bool show_sprite = false, hide_with_fade = false;
 std::wstring displayed_pose, displayed_art;
 int map_id = 271;
 double clock_seconds = 0;
@@ -48,14 +50,23 @@ void tick()
 int show(void*, const void*) {
     ++forwarded;
     effect.playing = true;
-    if ((scene == L"sc_e_0154" && puppet.id == -1001) || (scene == L"sc_e_0352_1" && puppet.id == 10)) {
+    if (show_sprite) {
         effect.alpha = 1;
         actor_active = true;
     }
     return 2;
 }
 int turn(void*, const void*) { ++forwarded; ++effect.direction.x; return 0; }
-int hide(void*, const void*) { ++forwarded; effect.alpha = 0; actor_active = false; return 0; }
+int hide(void*, const void*) {
+    ++forwarded;
+    if (hide_with_fade) {
+        effect.fade_status = 2;
+    } else {
+        effect.alpha = 0;
+        actor_active = false;
+    }
+    return 0;
+}
 int play(void*, const void*) {
     ++forwarded;
     // Native can finish its first clock before returning to the detour.
@@ -160,6 +171,7 @@ int main()
     fParticles.off_ = offsetof(Effect, particles);
     fSceneDirection.off_ = offsetof(Effect, direction);
     fSceneAlpha.off_ = offsetof(Effect, alpha);
+    fSceneFadeStatus.off_ = offsetof(Effect, fade_status);
     native_show = fixture::show;
     native_set_pos = fixture::position;
     native_move_bird_view = fixture::move;
@@ -916,7 +928,10 @@ int main()
         displayed_art = cue.art.empty() ? L"fixture actor" : cue.art;
         displayed_pose = cue.pose;
         effect.position = {};
-        actor_active = cue.evidence != CueEvidence::SpriteShow;
+        show_sprite = cue.evidence == CueEvidence::SpriteShow;
+        hide_with_fade = cue.text == L"Finale confrontation Tycoon drake shadow";
+        actor_active = !show_sprite;
+        effect.fade_status = 0;
         effect.alpha = actor_active ? 1.0f : 0.0f;
         fade_covers = cue.trigger == CueTrigger::FadeIn || cue.trigger == CueTrigger::ColorFade ||
             cue.trigger == CueTrigger::ScreenEffect || cue.evidence == CueEvidence::SpriteShow;
@@ -973,6 +988,7 @@ int main()
     int veldt_cues = 0;
     int reunion_cues = 0;
     constexpr std::wstring_view shards_key = L"Exdeath castle shards cue";
+    constexpr std::wstring_view sphere_key = L"Rift final dark sphere cue";
     struct ReplayGroup {
         std::wstring_view prefix;
         const char* scene;
@@ -1010,6 +1026,7 @@ int main()
         {L"Rift roots ", "Rift Forest roots", 5},
         {L"Rift dungeon ", "Catastrophe in the dungeon", 8},
         {L"Rift Necrophobe ", "Necrophobe before battle and at the save point", 11},
+        {L"Finale confrontation ", "Exdeath confrontation and battle approach", 103, {}, sphere_key},
     };
     for (const auto& cue : cues) {
         if (cue.title == game::Id::FF5) {
@@ -1060,10 +1077,17 @@ int main()
         if (cue.evidence == CueEvidence::TileFrame) ++effect.tile_frame;
         drawn = true;
         fade_covers = false;
-        if (cue.trigger == CueTrigger::Hide) { effect.alpha = 1; actor_active = true; }
+        if (cue.trigger == CueTrigger::Hide) {
+            effect.alpha = 1;
+            actor_active = true;
+            effect.fade_status = 0;
+        }
         if (cue.trigger == CueTrigger::ColorFade || cue.trigger == CueTrigger::ScreenEffect ||
             cue.trigger == CueTrigger::LookAt || cue.trigger == CueTrigger::Hide ||
             cue.evidence == CueEvidence::SpriteShow) invoke(cue);
+        if (hide_with_fade)
+            expect(effect.fade_status == 2 && actor_active && effect.alpha == 1,
+                   "a fade begins while the fading sprite remains fully visible");
         if (cue.evidence == CueEvidence::FadeFinish) {
             const auto original = native_fade_in;
             native_fade_in = +[](void*, const void*) { ++forwarded; return 0; };
@@ -1080,9 +1104,12 @@ int main()
         }
         invoke(cue);
         tick();
-        expect(spoken_cues.size() == before + 1, "another clock for the same visual stays quiet");
+        if (spoken_cues.size() != before + 1) {
+            ++failures;
+            std::printf("FAIL another clock for %s spoke again\n", key.c_str());
+        }
 
-        const auto& text = cue.text == shards_key ? common_catalog_text :
+        const auto& text = cue.text == shards_key || cue.text == sphere_key ? common_catalog_text :
             (cue.title == game::Id::FF5 ? ff5_catalog_text : catalog_text);
         const size_t start = text.find("\"" + key + "\": {");
         const size_t end = text.find("\n  }",start);
