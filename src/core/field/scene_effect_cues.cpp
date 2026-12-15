@@ -431,6 +431,7 @@ constexpr std::array cues{
 #include "ff5_necrophobe_scene_cues.inl"
 #include "ff5_exdeath_confrontation_scene_cues.inl"
 #include "ff5_finale_restoration_scene_cues.inl"
+#include "ff5_cid_letter_scene_cues.inl"
 #include "ff6_opening_scene_cues.inl"
 #include "ff6_phantom_train_scene_cues.inl"
 #include "ff6_veldt_scene_cues.inl"

@@ -14,7 +14,8 @@ Istory Falls tablet and Leviathan, Phoenix Tower, Syldra and Bahamut,
 Fork Tower party placement, the merged-world Catapult upgrade and the
 Rift desert, tree-root, Catastrophe and Necrophobe scenes. The Exdeath
 confrontation, battle transformation, defeat and world-restoration scenes
-through the wind drake and final crystal are installed.
+through the wind drake and final crystal are installed. The letter to Cid
+and Mid and its first visits through the second Bal scene are installed.
 I describes Neo Exdeath's four live target regions in FFV. The
 later epilogue and credits, remaining Fleet and Barrier Tower scenes and
 the six-game speaker review remain in the queue.

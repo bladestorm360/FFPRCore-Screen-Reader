@@ -1521,6 +1521,29 @@ Receipts are in `build_check/ffpr-exdeath-restoration-20261215`.
 Gameplay audio confirmation is pending. The later epilogue, the
 scripted report battles and the credits remain in the queue.
 
+### The letter to Cid and Mid and the first visits
+
+The letter starts in the Catapult with Cid at work, Mid running in and
+holding up the letter, and Cid joining him. The first visits follow the
+drake over Bal and down to the courtyard, the views of Istory and Walse,
+the moogles circling and the group reacting, the chancellor and sentries
+at Tycoon, Faris's different appearances at Tycoon, and the drake's
+interaction with the moogle back at Bal. The 463 bindings cover stages
+16–23 of all 15 native ending branches. The 40 lines use all 12 locales.
+The variant matching checks the native command and staged model before
+sharing a line across equivalent shots.
+
+The complete scene timing check passed, including the movement and tile
+observations and the covered and skipped cases. The native presentation
+and dialogue pagination regressions passed. The verified FFV installation
+uses DLL SHA-256 `3677791603ae8da472d3bd921b19b5fe621ebbda1eb00232f7902202083e69a8`.
+The smoke host resolved all 47 exports. Defender reported no threats on
+the 22 exact payload files. The files were unsigned and exclusion
+verification was unavailable. Installation verified 22 payload files and
+27 protected states. Receipts are in `build_check/ffpr-cid-letter-20261215`.
+Gameplay confirmation of these descriptions is open. The later visits,
+memories, final reunion, report battles and credits are still in the queue.
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing
