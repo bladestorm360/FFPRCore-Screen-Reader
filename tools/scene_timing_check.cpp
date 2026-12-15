@@ -930,11 +930,14 @@ int main()
     int ghido_cues = 0;
     int train_cues = 0;
     int veldt_cues = 0;
+    int reunion_cues = 0;
     for (const auto& cue : cues) {
         const bool ghido = cue.title == game::Id::FF5 && cue.text.starts_with(L"Ghido cave ");
         const bool train = cue.title == game::Id::FF6 && cue.text.starts_with(L"Phantom Train ");
         const bool veldt = cue.title == game::Id::FF6 && (cue.text.starts_with(L"Baren ") ||
             cue.text.starts_with(L"Gau ") || cue.text.starts_with(L"Crescent "));
+        const bool reunion = cue.title == game::Id::FF6 && (cue.text.starts_with(L"Narshe reunion ") ||
+            cue.text.starts_with(L"Narshe attack "));
         if (!ghido && !train && !veldt && (cue.title != game::Id::FF6 ||
             (!cue.text.starts_with(L"Narshe ") && !cue.text.starts_with(L"Figaro first audience ") &&
              !cue.text.starts_with(L"Figaro brothers ") && !cue.text.starts_with(L"Figaro brother ") &&
@@ -946,6 +949,7 @@ int main()
         if (ghido) ++ghido_cues;
         else if (train) ++train_cues;
         else if (veldt) ++veldt_cues;
+        else if (reunion) ++reunion_cues;
         else ++opening_cues;
         if (cue.text.starts_with(L"Imperial Camp ")) ++camp_cues;
         const auto before = spoken_cues.size();
@@ -997,6 +1001,7 @@ int main()
     expect(ghido_cues == 23, "the scene replay includes both Ghido pool maps, the shore and the audience");
     expect(train_cues == 68, "the train scene replay covers the escape, detachment, Siegfried and post-battle farewell");
     expect(veldt_cues == 76, "the Veldt replay covers Baren Falls, Gau's introduction and recruitment, and the cave scenes");
+    expect(reunion_cues == 38, "the Narshe replay covers the reunion, Imperial orders, climb, and attack");
 
     int shared_rooms = 0;
     for (const auto& cue : cues) {
@@ -1047,7 +1052,7 @@ int main()
     tick();
     expect(spoken_cues.size() == before_skip, "skipping the intro cancels a pending reveal");
 
-    std::printf("Scene presentation phases: %d FFVI opening cues, %d Ghido cave cues, %d Phantom Train cues, %d Veldt cues, %d failures\n",
-                opening_cues, ghido_cues, train_cues, veldt_cues, failures);
+    std::printf("Scene presentation phases: %d FFVI opening cues, %d Ghido cave cues, %d Phantom Train cues, %d Veldt cues, %d Narshe reunion cues, %d failures\n",
+                opening_cues, ghido_cues, train_cues, veldt_cues, reunion_cues, failures);
     return failures ? 1 : 0;
 }

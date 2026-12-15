@@ -19,6 +19,7 @@ sequence already has partial coverage.
 - [Doma's king and Cyan's family](#december-15-domas-king-and-cyans-family) passed offline and are installed in FFVI. I describes the verified Kefka, soldier, sentry and king pages. Continue the [speaker audit](#queued-speaker-sprite-coverage) across FFVI and the other five games.
 - The owner added the [Magitek Armor escape, Phantom Train detachment and Siegfried encounter](#december-15-magitek-armor-escape-and-phantom-train-scenes).
 - The owner added the [Baren Falls dive and Gau's introduction](#queued-december-15-baren-falls-and-gaus-introduction).
+- The [Narshe reunion and Imperial attack](#queued-december-15-narshe-reunion-and-imperial-attack) passed offline and is installed in FFVI.
 - Resume the [Forest of Moore fire](#queued-december-8-ffv-forest-of-moore-fire-scene) after the FFVI scene checkpoints. Its trigger and transition audit is underway.
 
 ### December 15 FFVI Imperial Camp and Cyan's introduction
@@ -212,6 +213,20 @@ the cliffs. Include the visible deployment and start of the attack
 from `sc_e_0256_2`. The owner keeps control of party formation. The
 [priority battlefield-guide fix](FF6_STORY_NAVIGATION.md#december-15-narshe-defense-puzzle-guide)
 is tracked separately from these descriptions.
+
+The installed update adds 38 animation and scene cues in all 12
+languages. The native comparison verified the room and actor behind
+each movement or pose. It also verified 31 dialogue pages for the elder,
+Arvis, Banon, the messenger, Edgar, Celes, Kefka, and the uniformed
+soldiers. Both soldier lines require the verified matching costumes to
+be visible. The production timing and on-demand appearance checks passed,
+including hidden actors, unrelated commands, and repeated native clocks.
+
+DLL `5183c3774ad973f13b30499e1783473b51f81d1053e0c10e0ba835e52b1bb8f5`
+passed the 47-export smoke test and the exact 22-file Defender scan.
+Installation verified all 22 files and 27 protected file states. The
+receipts are in `build_check/ffpr-narshe-reunion-20261215`. The player's
+natural gameplay confirmation is open.
 
 ### Queued December 15 Baren Falls and Gau's introduction
 

@@ -1207,6 +1207,14 @@ int main()
         {76, L"sc_e_0099_2", L"E0099_02_076_a_02", 27, L"MO_FF6_N078_C01", L"mo_ff6_n078_c01"},
         {83, L"sc_e_0119_1", L"E0119_01_083_a_12", 2, L"MO_FF6_P023", L"mo_ff6_p023"},
         {83, L"sc_e_0119_1", L"E0118_01_075_a_04", 3, L"MO_FF6_N078_C01", L"mo_ff6_n078_c01"},
+        {14, L"sc_e_0249_1", L"E0249_01_014_a_01", 19, L"MO_FF6_N004_C02", L"mo_ff6_n004_c02"},
+        {14, L"sc_e_0249_1", L"E0249_01_014_a_02", 20, L"MO_FF6_N035_C00", L"mo_ff6_n035_c00"},
+        {14, L"sc_e_0249_1", L"E0249_01_014_a_07", 14, L"MO_FF6_P017", L"mo_ff6_p017"},
+        {14, L"sc_e_0249_1", L"E0249_01_014_a_38", 26, L"MO_FF6_N043_C00", L"mo_ff6_n043_c00"},
+        {588, L"sc_e_0249_2", L"E0249_02_588_a_05", 1, L"MO_FF6_P018", L"mo_ff6_p018"},
+        {19, L"sc_e_0256_2", L"E0256_02_019_a_01", 23, L"MO_FF6_P017", L"mo_ff6_p017"},
+        {19, L"sc_e_0256_2", L"E0256_02_019_a_03", 10, L"MO_FF6_P018", L"mo_ff6_p018"},
+        {3, L"sc_e_0249_4", L"E0249_04_003_a_03", 196, L"MO_FF6_P007", L"mo_ff6_p007"},
     };
     actors = {&actor};
     for (const auto& speaker : camp_speakers) {
@@ -1217,14 +1225,44 @@ int main()
         texture.value = std::wstring(L"sactx-64x64-Uncompressed-") + speaker.atlas + L"-12345678";
         renderer.visible = true;
         require(read() && spoken == std::wstring(L"Field appearance ") + speaker.description,
-                "FFVI camp and Doma pages describe their drawn speaker");
+                "FFVI camp, Doma and Narshe pages describe their drawn speaker");
         renderer.visible = false;
-        require(!read(), "a hidden camp or Doma speaker stays silent");
+        require(!read(), "a hidden camp, Doma or Narshe speaker stays silent");
     }
     renderer.visible = true;
+    current_map = 83;
+    id.value = L"E0118_01_075_a_04";
+    put(property, "entityId", reinterpret_cast<void*>(3));
+    texture.value = L"sactx-64x64-Uncompressed-MO_FF6_N078_C01-12345678";
     battle_script.value = L"sc_e_0118_2";
     require(!read(), "the shared sentry line needs the active script's exact binding");
     actors.clear();
+
+    {
+        current_map = 588;
+        battle_script.value = L"sc_e_0249_2";
+        constexpr std::array soldier_ids{2, 4, 5, 6};
+        std::array<Node,4> soldiers, properties, renderers, sprites, textures;
+        for (size_t n = 0; n < soldier_ids.size(); ++n) {
+            soldiers[n].type = actor.type;
+            properties[n].type = property.type;
+            put(soldiers[n], "Property", &properties[n]);
+            put(soldiers[n], "spriteRenderer", &renderers[n]);
+            put(properties[n], "entityId", reinterpret_cast<void*>(static_cast<intptr_t>(soldier_ids[n])));
+            renderers[n].fields.back() = &sprites[n];
+            sprites[n].fields.back() = &textures[n];
+            textures[n].value = L"sactx-64x64-Uncompressed-MO_FF6_P021-12345678";
+            actors.push_back(&soldiers[n]);
+        }
+        for (const auto* page : {L"E0249_02_588_a_02", L"E0249_02_588_a_04"}) {
+            id.value = page;
+            require(read() && spoken == L"Field appearance mo_ff6_p021",
+                    "the visible uniformed soldiers can describe their shared dialogue costume");
+        }
+        renderers[0].visible = false;
+        require(!read(), "a hidden soldier cannot stand in for the active page's possible speaker");
+        actors.clear();
+    }
 
     constexpr CampSpeaker train_and_camp_actors[] = {
         {350, L"sc_e_0124", L"E0124_00_350_a_01", 95, L"MO_FF6_P003", L"mo_ff6_p003"},
