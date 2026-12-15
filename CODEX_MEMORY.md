@@ -2,9 +2,9 @@
 
 **December 15 description queue.** FFVI now has the camp, Doma, Phantom
 Train, Baren Falls, Gau, Crescent Mountain and Narshe reunion descriptions
-installed. FFV has Ghido's pool and audience, the Forest of Moore fire and
-the Guardian Tree sequences. Castle Exdeath and the six-game speaker review
-remain active.
+installed. FFV has Ghido's pool and audience, the Forest of Moore fire,
+the Guardian Tree sequences, and Krile's Castle Exdeath scene with the
+werewolves. The remaining FFV scenes and six-game speaker review stay active.
 [Scope, verification and queue](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-15-description-queue-resume).
 
 **December 15 FFVI field updates.** The Narshe defense guide activates

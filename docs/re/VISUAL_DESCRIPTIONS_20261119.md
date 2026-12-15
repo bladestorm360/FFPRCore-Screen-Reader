@@ -20,7 +20,7 @@ sequence already has partial coverage.
 - The owner added the [Magitek Armor escape, Phantom Train detachment and Siegfried encounter](#december-15-magitek-armor-escape-and-phantom-train-scenes).
 - The owner added the [Baren Falls dive and Gau's introduction](#queued-december-15-baren-falls-and-gaus-introduction).
 - The [Narshe reunion and Imperial attack](#queued-december-15-narshe-reunion-and-imperial-attack) passed offline and is installed in FFVI.
-- The [Forest of Moore fire](#queued-december-8-ffv-forest-of-moore-fire-scene) and [Guardian Tree sequences](#guardian-tree-animation-coverage) passed offline and are installed in FFV. The Castle Exdeath scene with Krile and the werewolves follows.
+- The [Forest of Moore fire](#queued-december-8-ffv-forest-of-moore-fire-scene), [Guardian Tree sequences](#guardian-tree-animation-coverage) and [Castle Exdeath scene with Krile and the werewolves](#queued-december-8-ffv-castle-exdeath-scene-with-krile-and-the-werewolves) passed offline and are installed in FFV.
 
 ### December 15 FFVI Imperial Camp and Cyan's introduction
 
@@ -452,6 +452,24 @@ FFV log session `467074750`, part 0, records Krile's scene by
 `467205.000`, Kelger's cutaway by `467220.515`, and the return to
 Krile by `467298.453`. Use the native `sc_e_0123` sequence and its
 continuations to locate the animations during replay.
+
+The 22 cues follow Krile breaking from the group, the party's movements
+behind her, the werewolves gathering around Kelger, and the appearances
+and departures of Galuf and Kelger. The return to Krile describes the
+green light, flashes, camera shake, regrouping and tile change by the
+stairs. The exact native cue sources are maps 319, 166 and 393. The
+stair cue uses the tile animation, which shares an ID with a separate
+minimap marker. All lines are available in the 12 game locales.
+
+The production scene replay, dialogue appearance and pagination checks,
+and FFVI party menu regression passed. The isolated host resolved all 47
+exports. Defender reported no threats in the 22 exact payload files.
+The DLL is unsigned and exclusion verification was unavailable. The
+guarded installer verified all 22 files and 27 protected states in FFV.
+The installed DLL SHA-256 is
+`7ae3401eb750c3d274e5a7759c1becbfe78fc8dabc452501159cdfec63bb6084`.
+Receipts are under `build_check/ffpr-castle-krile-20261215`. Gameplay
+audio confirmation is pending.
 
 ## Queued December 10 FFV Castle Exdeath Gilgamesh scene
 
