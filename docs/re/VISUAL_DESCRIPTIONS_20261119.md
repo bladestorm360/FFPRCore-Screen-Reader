@@ -14,7 +14,8 @@ review follows the scene entries. Reuse verified work where a queued
 sequence already has partial coverage.
 
 - [FFVI Imperial Camp and Cyan's introduction](#december-15-ffvi-imperial-camp-and-cyans-introduction) covers the full opening scene and the gate handoff to the player.
-- The next entry is [FFV Ghido’s pool, shore and audience](#queued-december-7-ffv-ghido-scene).
+- [FFV Ghido’s pool, shore and audience](#queued-december-7-ffv-ghido-scene) passed offline and is installed in FFV.
+- The owner added [General Leo and Kefka at the Imperial Camp](#december-15-general-leo-and-kefka-at-the-imperial-camp) while testing. Continue these adjacent scenes before resuming the [Forest of Moore fire](#queued-december-8-ffv-forest-of-moore-fire-scene).
 
 ### December 15 FFVI Imperial Camp and Cyan's introduction
 
@@ -50,6 +51,17 @@ and the exclusion query was unavailable. The scanned DLL is
 The first installation attempt stopped at the closed-game guard while
 FFVI was running. Receipts are under
 `build_check/ffpr-imperial-camp-descriptions-20261215`.
+
+### December 15 General Leo and Kefka at the Imperial Camp
+
+The owner's FFVI log records Leo speaking to the soldiers from tick
+74138.890, Sabin's reaction after Leo leaves at 74245.234, and the start
+of Kefka's scene by the river at 74269.953. These are `sc_e_0114` and
+`sc_e_0115` on map 350. Follow the first soldier's approach, the
+messenger's arrival and Leo's departure. Then follow Kefka at the river,
+Leo's warning and exit, the soldiers and Sabin's intervention. The
+player's report is about the scene in which Kefka discusses poisoning the
+river. That dialogue and the later poisoning event are separate beats.
 
 ## Queued December 7 FFV Ghido scene
 
@@ -89,6 +101,25 @@ The log locates the choice, transfers and dialogue. The native tracks
 identify the animation candidates. Verify what actually draws and time
 each description from its own animation onset, including actions between
 dialogue windows and after the last line.
+
+December 15 checkpoint. The pool reveal, choice-gated jump, water arrival,
+swim and shore jump use their four native scripts. The full audience has
+cues for the party gathering, both separate pokes and turtle reactions,
+Ghido's turn and leap, the party's recoil, Ghido and Bartz moving and
+gesturing, the sparkle and branch reveal, the bow and the regroup before
+control returns. The native branch that declines the jump exits without
+reaching the jump track. The Guardian Branch remains a native award.
+
+The source comparison matched 23 registrations and 22 distinct phrases in
+12 locales. The combined production replay passed all 23 Ghido bindings
+and 201 FFVI cases. Dialogue appearance and pagination, 79 embedded
+resources, the 47-export isolated smoke test and the 22-file exact Defender
+scan passed. The installer verified all payload hashes and 27 protected
+states in FFV. FFVI was running and retained its prior build at this
+checkpoint. The scanned DLL is
+`b48e4c2324068de61acdadb0ef6eb0b45908ae3cf8f74efa80a789021c42abd4`.
+Receipts are under `build_check/ffpr-ghido-descriptions-20261215`.
+Gameplay confirmation remains open.
 
 ## Queued December 8 FFV Forest of Moore fire scene
 

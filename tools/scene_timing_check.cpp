@@ -874,6 +874,7 @@ int main()
         observations.clear();
         delayed.clear();
         ++generation;
+        title = cue.title;
         map_id = cue.map;
         scene = cue.script;
         puppet.id = cue.actor;
@@ -894,6 +895,7 @@ int main()
         case CueTrigger::Shake: return ffpr::dialogue::shake(&puppet, nullptr);
         case CueTrigger::Flash: return flash(&puppet, nullptr);
         case CueTrigger::Show: return ffpr::dialogue::show(&puppet, nullptr);
+        case CueTrigger::SetPos: return motion<CueTrigger::SetPos, native_set_pos>(&puppet, nullptr);
         case CueTrigger::Move: return motion<CueTrigger::Move, native_move>(&puppet, nullptr);
         case CueTrigger::MoveTo: return motion<CueTrigger::MoveTo, native_move_to>(&puppet, nullptr);
         case CueTrigger::Route: return motion<CueTrigger::Route, native_route>(&puppet, nullptr);
@@ -921,18 +923,23 @@ int main()
     attract = 0;
     std::ifstream catalog("data/ff6/mod_text.json", std::ios::binary);
     const std::string catalog_text{std::istreambuf_iterator<char>(catalog), {}};
+    std::ifstream ff5_catalog("data/ff5/mod_text.json", std::ios::binary);
+    const std::string ff5_catalog_text{std::istreambuf_iterator<char>(ff5_catalog), {}};
     int opening_cues = 0;
     int camp_cues = 0;
+    int ghido_cues = 0;
     for (const auto& cue : cues) {
-        if (cue.title != game::Id::FF6 ||
+        const bool ghido = cue.title == game::Id::FF5 && cue.text.starts_with(L"Ghido cave ");
+        if (!ghido && (cue.title != game::Id::FF6 ||
             (!cue.text.starts_with(L"Narshe ") && !cue.text.starts_with(L"Figaro first audience ") &&
              !cue.text.starts_with(L"Figaro brothers ") && !cue.text.starts_with(L"Figaro brother ") &&
              !cue.text.starts_with(L"Figaro Edgar ") && !cue.text.starts_with(L"Figaro Kefka ") &&
              !cue.text.starts_with(L"Figaro fire ") && !cue.text.starts_with(L"Kolts ") &&
              !cue.text.starts_with(L"Returners ") && !cue.text.starts_with(L"Lethe ") &&
              !cue.text.starts_with(L"South Figaro ") && !cue.text.starts_with(L"Imperial Camp ") &&
-             cue.text != L"Figaro priestess memory return cue")) continue;
-        ++opening_cues;
+             cue.text != L"Figaro priestess memory return cue"))) continue;
+        if (ghido) ++ghido_cues;
+        else ++opening_cues;
         if (cue.text.starts_with(L"Imperial Camp ")) ++camp_cues;
         const auto before = spoken_cues.size();
         select(cue);
@@ -940,6 +947,9 @@ int main()
         invoke(cue);
         tick();
         expect(spoken_cues.size() == before, "an unrelated script instruction stays quiet");
+        // The detour still calls native movement for an unrelated instruction.
+        // Restore the starting pose so SetPos can produce a real displacement.
+        effect.position = {};
         puppet.pc = cue.instruction;
         invoke(cue);
         tick();
@@ -955,16 +965,19 @@ int main()
         drawn = true;
         fade_covers = false;
         tick();
-        expect(spoken_cues.size() == before + 1 && spoken_cues.back() == cue.text,
-               "the exact authored FFVI visual speaks once when visible");
+        const auto key = std::string(cue.text.begin(), cue.text.end());
+        if (spoken_cues.size() != before + 1 || spoken_cues.back() != cue.text) {
+            ++failures;
+            std::printf("FAIL visible cue did not speak once: %s\n", key.c_str());
+        }
         invoke(cue);
         tick();
         expect(spoken_cues.size() == before + 1, "another clock for the same visual stays quiet");
 
-        const std::string key(cue.text.begin(),cue.text.end());
-        const size_t start = catalog_text.find("\"" + key + "\": {");
-        const size_t end = catalog_text.find("\n  }",start);
-        const auto row = start == std::string::npos ? std::string{} : catalog_text.substr(start,end-start);
+        const auto& text = ghido ? ff5_catalog_text : catalog_text;
+        const size_t start = text.find("\"" + key + "\": {");
+        const size_t end = text.find("\n  }",start);
+        const auto row = start == std::string::npos ? std::string{} : text.substr(start,end-start);
         for (const auto* locale : {"en","ja","fr","it","de","es","ko","zht","zhc","ru","th","pt"}) {
             const std::string member = std::string("\"") + locale + "\": \"";
             const auto value = row.find(member);
@@ -974,6 +987,7 @@ int main()
     }
     expect(opening_cues - camp_cues == 177, "the scene replay retains the earlier FFVI scenes");
     expect(camp_cues == 24, "the scene replay includes the Imperial Camp and all three Doma continuations");
+    expect(ghido_cues == 23, "the scene replay includes both Ghido pool maps, the shore and the audience");
 
     int shared_rooms = 0;
     for (const auto& cue : cues) {
@@ -1024,6 +1038,7 @@ int main()
     tick();
     expect(spoken_cues.size() == before_skip, "skipping the intro cancels a pending reveal");
 
-    std::printf("Scene presentation phases: %d FFVI cues, %d failures\n", opening_cues, failures);
+    std::printf("Scene presentation phases: %d FFVI cues, %d Ghido cave cues, %d failures\n",
+                opening_cues, ghido_cues, failures);
     return failures ? 1 : 0;
 }

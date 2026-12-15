@@ -3,7 +3,9 @@
 **December 15 description queue.** The owner resumed the scene and speaker
 queue. The first FFVI Imperial Camp scene now has 24 localized cues from
 Sabin watching the camp through the Doma charge, Cyan's introduction and
-the castle gate. [Scope, verification and queue](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-15-description-queue-resume).
+the castle gate. Ghido's pool and audience pass the offline replay and are
+installed in FFV. The next FFVI scenes are Leo with the soldiers and Kefka
+at the river. [Scope, verification and queue](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-15-description-queue-resume).
 
 **December 15 dialogue regression.** Sabin's scenario introduction on the
 December 14 build spoke only its last line, including on R. Ordinary field
