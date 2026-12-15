@@ -37,6 +37,7 @@ ref::Field  fSlot3Members{kPartySetting, "slot3Members"};
 ref::Method mPartySelectContent{kPartySetting, "SelectContent", 1};
 ref::Method mPartyOpen{kPartySetting, "Open", 6};
 ref::Method mGetSlotCharacterId{kPartySetting, "GetSlotPostionCharaterId", 2};
+ref::Method mSetSlot{kPartySetting, "SetSlot", 3};
 ref::Class kPartyManager{"Last.Management", "PartySettingManager", k6};
 ref::Method mPartyClose{kPartyManager, "Close", 0};
 ref::Field fManagedController{kPartyManager, "controller"}, fIsOpen{kPartyManager, "isOpen"};
@@ -67,6 +68,12 @@ bool g_focus_posted = false;
 bool g_focus_available = false;
 bool g_opening_pending = false;
 bool g_opening_available = false;
+struct Placement {
+    int count = 0;
+    int index = -1;
+    int character_id = 0;
+};
+Placement g_placement;
 
 bool is_member_state(int s) { return s == FirstMemberSelect || s == MemberSelect || s == MemberSelecting; }
 bool is_slot_state(int s)
@@ -92,14 +99,14 @@ bool list_has(void* int_list, int value)
     return false;
 }
 
-/// GetPartyAssignment
-std::wstring party_assignment(void* controller, void* character)
+int assigned_party(void* controller, void* character)
 {
-    int id = ref::call<int32_t>(mCharacterId, character);
-    if (list_has(ref::rd<void*>(controller, fSlot1Members), id)) return TF(L"Party {0}", {L"1"});
-    if (list_has(ref::rd<void*>(controller, fSlot2Members), id)) return TF(L"Party {0}", {L"2"});
-    if (list_has(ref::rd<void*>(controller, fSlot3Members), id)) return TF(L"Party {0}", {L"3"});
-    return T(L"not assigned");
+    const int id = ref::call<int32_t>(mCharacterId, character);
+    if (id <= 0) return 0;
+    if (list_has(ref::rd<void*>(controller, fSlot1Members), id)) return 1;
+    if (list_has(ref::rd<void*>(controller, fSlot2Members), id)) return 2;
+    if (list_has(ref::rd<void*>(controller, fSlot3Members), id)) return 3;
+    return 0;
 }
 
 /// BuildCharacterAnnouncement: name, level, HP, MP, party assignment (FF4's native wording).
@@ -113,15 +120,18 @@ std::wstring character_announcement(void* controller, int index, bool from_focus
     std::vector<std::wstring> parts;
     void* view = displayed::field(controller, "view");
     auto name = displayed::text_field(view, "currentCharacterNameText");
-    if (from_focus) {
-        const auto focused_name = status::character_name(character);
+    const int party = assigned_party(controller, character);
+    if (from_focus || party) {
+        auto focused_name = status::character_name(character);
         if (focused_name.empty()) return {};
-        if (name != focused_name) {
-            // During a handoff the detail pane can still show the last name.
-            // The visible highlighted member card identifies the character.
+        if (party || name != focused_name) {
+            // An assigned member keeps its roster index. The native view
+            // hides the portrait and details while the slot shows its owner.
+            // During a handoff the details can also belong to the last focus.
             auto* list = displayed::field(view, "currentMemberContents");
             auto* card = ui::list_item(list, index);
             if (!displayed::container_visible(card)) return {};
+            if (party) focused_name += L", " + TF(L"Party {0}", {text::num(party)});
             return ui::menu_position(focused_name, index, count);
         }
     }
@@ -131,7 +141,7 @@ std::wstring character_announcement(void* controller, int index, bool from_focus
     auto level = displayed::pair(view, "fixedLevelText", "currentLevelText");
     auto vitals = displayed::vitals(view);
     for (auto value : {job, level, vitals}) if (!value.empty()) parts.push_back(std::move(value));
-    std::wstring assignment = party_assignment(controller, character);
+    auto assignment = T(L"not assigned");
     if (!text::is_blank(assignment)) parts.push_back(assignment);
     std::wstring out;
     for (size_t i = 0; i < parts.size(); ++i) {
@@ -236,6 +246,7 @@ void retire()
     g_announced_section = Section::None;
     g_focus_posted = false;
     g_opening_pending = false;
+    g_placement = {};
 }
 
 using Open_t = void (*)(void*, void*, int32_t, void*, void*, void*, bool, const void*);
@@ -269,6 +280,7 @@ void d_CursorFocus(void* self, bool focused, const void* mi)
 {
     o_CursorFocus(self, focused, mi);
     if (!g_focus_available || !self || !frame::on_main_thread() || !g_controller || g_focus_posted || g_opening_pending ||
+        g_placement.count ||
         (self != g_members_cursor && self != g_slots_cursor)) return;
     hooks::guarded("FF6.PartySetting.Focus", [] {
         const auto epoch = g_focus_epoch;
@@ -277,6 +289,7 @@ void d_CursorFocus(void* self, bool focused, const void* mi)
         frame::next_frame([epoch] {
             if (epoch != g_focus_epoch) return;
             g_focus_posted = false;
+            if (g_placement.count) return;
             auto* controller = g_controller;
             if (!unity::alive(controller) || !displayed::container_visible(controller)) return;
             const auto section = current_section(controller);
@@ -298,10 +311,49 @@ void d_PartySelectContent(void* self, int32_t index, const void* mi)
             g_controller = self;
             g_announced_section = Section::None;
         }
-        if (self != g_controller || g_opening_pending) return;
+        if (self != g_controller || g_opening_pending || g_placement.count) return;
         const auto section = current_section(self);
         if (section == Section::None) return;
         publish_selection(self, section, index, false);
+    });
+}
+
+using SetSlot_t = void (*)(void*, int32_t, int32_t, int32_t, const void*);
+SetSlot_t o_SetSlot = nullptr;
+void d_SetSlot(void* self, int32_t count, int32_t index, int32_t character_id, const void* mi)
+{
+    int before = character_id;
+    uint64_t epoch = 0;
+    if (self && character_id > 0 && count >= 1 && count <= 3 && index >= 0 && index < count * 4 &&
+        frame::on_main_thread() && self == g_controller && !g_opening_pending && !g_placement.count) {
+        hooks::guarded("FF6.PartySetting.BeforePlacement", [&] {
+            if (count != ref::rd<int32_t>(self, fPartySlotCount) || current_section(self) == Section::None) return;
+            epoch = g_focus_epoch;
+            before = ref::call<int32_t>(mGetSlotCharacterId, self, count, index);
+        });
+    }
+    o_SetSlot(self, count, index, character_id, mi);
+    if (before == character_id || epoch != g_focus_epoch || self != g_controller) return;
+    hooks::guarded("FF6.PartySetting.Placement", [&] {
+        if (ref::call<int32_t>(mGetSlotCharacterId, self, count, index) != character_id) return;
+        // Let the view apply the changed slot and settle the native cursor.
+        // The target index comes from the write, even if focus moves to the roster.
+        frame::next_frame([epoch] {
+            if (epoch != g_focus_epoch) return;
+            const auto placed = std::exchange(g_placement, {});
+            auto* controller = g_controller;
+            if (!displayed::container_visible(controller)) return;
+            const auto section = current_section(controller);
+            if (section == Section::None || ref::rd<int32_t>(controller, fPartySlotCount) != placed.count ||
+                ref::call<int32_t>(mGetSlotCharacterId, controller, placed.count, placed.index) != placed.character_id) return;
+            const auto line = slot_announcement(controller, placed.index);
+            if (line.empty()) return;
+            g_announced_section = section;
+            dedup::reset(kCtxPartySelect);
+            ffpr::say(line, true);
+        }, "FF6.PartySetting.Placement");
+        // A native swap writes the focused destination before updating the old slot.
+        g_placement = {count, index, character_id};
     });
 }
 
@@ -323,7 +375,8 @@ int install()
     g_focus_available = focused;
     g_opening_available = opened && closed && fOpenManager && fManagedController && fIsOpen &&
         hooks::attach(mOpenStep, &d_OpenStep, &o_OpenStep);
-    n += int(opened) + int(closed) + int(focused) + int(g_opening_available);
+    const bool placed = opened && closed && mGetSlotCharacterId.ptr() && hooks::attach(mSetSlot, &d_SetSlot, &o_SetSlot);
+    n += int(opened) + int(closed) + int(focused) + int(g_opening_available) + int(placed);
     events::on(events::Kind::MapChanging, [] { retire(); });
     events::on(events::Kind::TitleScreen, [] { retire(); });
     queries::define("MenuStates.Party.ShouldSuppress", [] {

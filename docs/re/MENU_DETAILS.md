@@ -424,4 +424,45 @@ resolved all 47 exports. Defender reported no threats in the 22 exact
 files. The DLL is unsigned and exclusion verification was unavailable.
 The installer verified all 22 files and 27 protected states in FFVI.
 Receipts are under `build_check/ffpr-party-opening-and-gilgamesh-20261215`.
-The new opening speech still awaits gameplay confirmation.
+The owner's December 15 log confirms the title and focused character
+at 99244.875, before the first browse at 99249.906. It also records the
+return to Terra's occupied slot at 99271.515, followed by ordinary
+roster speech. The owner reported silence on accepting the placement
+and on browsing the assigned entry.
+
+### Placement and assigned characters
+
+The native roster keeps the assigned member's index while hiding the
+portrait and detail pane there. The shared character selection read
+resolves the focused card and uses the native party membership for
+its brief name and party announcement. The unassigned entry still
+reads the visible job, level and vitals when present.
+
+Both menu views commit assignments through the shared slot setter.
+The party reader compares that slot's actual occupant before and after
+the write. It reads the resulting slot once on the next frame, after
+the native view has applied it, even when that action takes focus back
+to the roster. The selected destination is also the first write in a
+swap. The callback keeps the menu's lifetime and the expected occupant,
+and cancels when the arrangement closes or that slot changes again.
+These reads use the existing localized labels and character names.
+
+The new replay reproduced both missing announcements on the prior
+production code in all three layouts. Evidence for that revision is
+in `build_check/ffpr-party-assignment-20261215/prior-menu-check.txt`.
+The installed candidate passed 60 menu checks, including confirmed
+placement, occupied roster entries with hidden details, destination-first
+swaps, rejected writes and closing before the confirmation could speak.
+The first candidate fixture did not expose the native slot getter to
+the new hook. The final fixture verified registration and called both
+the setter and getter. The generic cursor handoff, Narshe gate and
+multi-party guide regressions passed.
+
+The isolated host resolved all 47 exports and Defender reported no
+threats in the 22 exact files. The DLL is unsigned and Defender
+exclusion verification was unavailable. The FFVI installation verified
+all 22 payload files and 27 protected file states. Installed SHA-256
+`b0cacc7df4109efc430bd691fa01f3d4fcc0a8ad728d8a59c3c8f086921a4f24`.
+The receipts are in `build_check/ffpr-party-assignment-20261215`.
+Gameplay confirmation of the placement and assigned-character speech is
+pending.

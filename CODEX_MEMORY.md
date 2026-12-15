@@ -26,9 +26,10 @@ Both updates are installed in FFVI. [Defense evidence](docs/re/FF6_STORY_NAVIGAT
 [Current evidence](docs/re/CRESCENT_SERPENT_GUIDE_20261104.md#december-15-current-announcement).
 
 **December 15 FFVI party arrangement.** The menu reads its title and
-selected option when it opens at Narshe and on the airships. Browsing
-speaks the selected option. All three layouts passed the focused menu
-replay. The update is installed.
+selected option when it opens at Narshe and on the airships. Confirming
+a placement reads the destination slot with its occupant. Browsing an
+assigned roster entry reads the character and their party. All three
+layouts passed the focused menu replay. The update is installed.
 [Menu behavior and acceptance](docs/re/MENU_DETAILS.md#december-15-ffvi-party-arrangement-focus).
 
 **December 15 dialogue regression.** Sabin's scenario introduction on the

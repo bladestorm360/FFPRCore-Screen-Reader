@@ -1,6 +1,7 @@
 // check-sources: text.cpp
 // Exercise native entry, cursor handoffs and horizontal selections without launching FFVI.
 #include "../src/games/ff6/party_setting.cpp"
+#include <algorithm>
 #include <array>
 #include <cstdio>
 #include <cstdlib>
@@ -8,6 +9,18 @@
 #include <utility>
 
 namespace fixture {
+struct PartyIds {
+    std::array<char, 24> header{};
+    int length = 4, padding = 0;
+    std::array<int, 4> characters{};
+};
+struct PartyList {
+    std::array<char, 16> header{};
+    PartyIds* items = nullptr;
+};
+std::array<PartyIds, 3> assigned_ids;
+std::array<PartyList, 3> assigned_lists;
+
 struct Node {
     bool visible = true;
     int state = 0, index = 0, count = 0, id = 0;
@@ -15,6 +28,7 @@ struct Node {
     Node* slot_cursor = nullptr;
     Node* selecting_cursor = nullptr;
     void* member_list = nullptr;
+    std::array<PartyList*, 3> assignments{};
     std::vector<void*> members;
     std::vector<void*> cards;
     std::array<int,12> slots{};
@@ -31,7 +45,9 @@ std::wstring previous_line;
 std::map<events::Kind,std::vector<events::Handler>> listeners;
 cursor::CursorEvent cursor_event;
 int open_calls = 0, open_steps = 0, close_calls = 0, native_focus_calls = 0, select_calls = 0;
+int slot_writes = 0;
 bool owner = true;
+bool reject_placement = false;
 
 void begin(void* self, void*, int32_t count, void*, void*, void*, bool, const void*) {
     ++open_calls;
@@ -47,12 +63,28 @@ bool opening_step(void* self, const void*) {
 void focus(void*, bool, const void*) { ++native_focus_calls; }
 int member_id(void* self, const void*) { return static_cast<Node*>(self)->id; }
 int slot_id(void* self, int32_t, int32_t index, const void*) { return static_cast<Node*>(self)->slots.at(index); }
+void set_slot(void* self, int32_t count, int32_t index, int32_t id, const void*) {
+    ++slot_writes;
+    if (reject_placement || count < 1 || count > 3 || index < 0 || index >= count * 4) return;
+    auto& screen = *static_cast<Node*>(self);
+    screen.slots.at(index) = id;
+    const int party = (index % (count * 2)) / 2;
+    const int position = (index / (count * 2)) * 2 + index % 2;
+    screen.assignments.at(party)->items->characters.at(position) = id;
+}
+using SetSlot = void (*)(void*, int32_t, int32_t, int32_t, const void*);
+SetSlot place = &set_slot;
+
 void selection(void* self, int32_t index, const void*) {
     ++select_calls;
     auto& view = *static_cast<Node*>(self);
     if (view.state == 2 || view.state == 3) {
         view.member_cursor->index = index;
-        view.detail = static_cast<Node*>(view.members.at(index))->name;
+        const auto* member = static_cast<Node*>(view.members.at(index));
+        // Native selection keeps the roster index and hides the details for
+        // members whose sprites have moved to a slot.
+        const bool assigned = std::find(view.slots.begin(), view.slots.end(), member->id) != view.slots.end();
+        view.detail = assigned ? L"" : member->name;
     } else {
         view.slot_cursor->index = index;
     }
@@ -76,13 +108,17 @@ void* Method::ptr() {
 void call_failed_note(const char*) { std::abort(); }
 }
 namespace hooks {
-bool attach_raw(ref::Method& method, void*, void** original) {
+bool attach_raw(ref::Method& method, void* detour, void** original) {
     const std::string_view name = method.name;
     if (name == "Open") *original = reinterpret_cast<void*>(&fixture::begin);
     else if (name == "MoveNext") *original = reinterpret_cast<void*>(&fixture::opening_step);
     else if (name == "Close") *original = reinterpret_cast<void*>(&fixture::close);
     else if (name == "SetFocus") *original = reinterpret_cast<void*>(&fixture::focus);
     else if (name == "SelectContent") *original = reinterpret_cast<void*>(&fixture::selection);
+    else if (name == "SetSlot") {
+        fixture::place = reinterpret_cast<fixture::SetSlot>(detour);
+        *original = reinterpret_cast<void*>(&fixture::set_slot);
+    }
     else return false;
     return true;
 }
@@ -108,7 +144,11 @@ bool container_visible(void* view) { return view && static_cast<fixture::Node*>(
 namespace unity {
 bool alive(void* view) { return view != nullptr; }
 int array_length(void* array) { return il2cpp::read_field<int32_t>(array,kArrayLengthOff); }
-int list_count(void* list) { return list ? static_cast<int>(static_cast<std::vector<void*>*>(list)->size()) : 0; }
+int list_count(void* list) {
+    for (const auto& party : fixture::assigned_lists)
+        if (list == &party) return party.items->length;
+    return list ? static_cast<int>(static_cast<std::vector<void*>*>(list)->size()) : 0;
+}
 void* list_at(void* list, int index) {
     return index >= 0 && index < list_count(list) ? static_cast<std::vector<void*>*>(list)->at(index) : nullptr;
 }
@@ -155,7 +195,7 @@ int main() {
     using namespace fixture;
     fPartyMembers.off_ = offsetof(Node,member_list);
     // The native object holds a reference to its list, like the IL2CPP layout.
-    Node screen, roster_cursor, grid_cursor, selecting_cursor, unrelated, terra, locke;
+    Node screen, roster_cursor, grid_cursor, selecting_cursor, unrelated, terra, locke, cyan;
     screen.member_cursor=&roster_cursor;
     screen.slot_cursor=&grid_cursor;
     screen.selecting_cursor=&selecting_cursor;
@@ -163,12 +203,20 @@ int main() {
     fSlotsCursor.off_=offsetof(Node,slot_cursor);
     fSelectingCursor.off_=offsetof(Node,selecting_cursor);
     fPartySlotCount.off_=offsetof(Node,count);
+    fSlot1Members.off_=offsetof(Node,assignments);
+    fSlot2Members.off_=offsetof(Node,assignments)+sizeof(PartyList*);
+    fSlot3Members.off_=offsetof(Node,assignments)+2*sizeof(PartyList*);
+    for (size_t i=0; i<assigned_lists.size(); ++i) {
+        assigned_lists[i].items = &assigned_ids[i];
+        screen.assignments[i] = &assigned_lists[i];
+    }
     fOpenManager.off_=offsetof(Opening,manager);
     fManagedController.off_=offsetof(Manager,controller);
     fIsOpen.off_=offsetof(Manager,open);
     terra.name=L"Terra";terra.id=1;
     locke.name=L"Locke";locke.id=2;
-    screen.members={&terra,&locke};
+    cyan.name=L"Cyan";cyan.id=3;
+    screen.members={&terra,&locke,&cyan};
     screen.member_list=&screen.members;
     screen.cards=screen.members;
     int checks=0,failures=0;
@@ -176,7 +224,7 @@ int main() {
         ++checks;
         if (!pass) { ++failures; std::printf("FAIL %s\n",message); }
     };
-    expect(install()==5,"the live select, open, ready, close and cursor hooks attach");
+    expect(install()==6,"the live select, open, ready, close, focus and slot write hooks attach");
 
     for (const int count : {3,1,2}) {
         Manager menu{&screen};
@@ -186,7 +234,11 @@ int main() {
         spoken.clear();screen.visible=true;screen.detail=L"Terra";screen.state=2;
         screen.heading = count == 1 ? L"Form a Party" : L"Party Formation";
         roster_cursor.visible=false;
-        roster_cursor.index=0;grid_cursor.index=0;screen.slots[0]=0;screen.slots[1]=2;
+        roster_cursor.index=0;grid_cursor.index=0;
+        screen.slots.fill(0);
+        for (auto& party : assigned_ids) party.characters.fill(0);
+        screen.slots[1]=cyan.id;
+        assigned_ids[0].characters[1]=cyan.id;
         d_PartyOpen(&screen,nullptr,count,nullptr,nullptr,nullptr,false,nullptr);
         cursor_event.cursor=&roster_cursor;
         expect(should_suppress(),"the party controller takes its own cursor from the generic reader on open");
@@ -212,7 +264,7 @@ int main() {
         frame_done();
         expect(spoken.back()==L"Party 1, Position 1: Empty","vertical movement announces only the real empty slot");
         d_PartySelectContent(&screen,1,nullptr);
-        expect(spoken.back()==L"Party 1, Position 2: Locke","horizontal slot movement still speaks the occupant");
+        expect(spoken.back()==L"Party 1, Position 2: Cyan","horizontal slot movement still speaks the occupant");
         d_PartySelectContent(&screen,count*2+1,nullptr);
         expect(spoken.back()==L"Party 1, Position 4: Empty","the lower slot row uses the native grid width in each menu");
 
@@ -234,6 +286,57 @@ int main() {
     }
     expect(open_calls==3&&open_steps==9&&close_calls==3&&select_calls==9&&native_focus_calls==27,
            "each original native callback is preserved");
+
+    for (const int count : {1, 2, 3}) {
+        Manager menu{&screen};
+        Opening opening{&menu,false};
+        spoken.clear();
+        screen.slots.fill(0);
+        for (auto& party : assigned_ids) party.characters.fill(0);
+        screen.state=FirstMemberSelect;
+        screen.detail=L"Terra";
+        roster_cursor.index=0;
+        grid_cursor.index=count*4-1;
+        d_PartyOpen(&screen,nullptr,count,nullptr,nullptr,nullptr,false,nullptr);
+        d_OpenStep(&opening,nullptr);
+        screen.state=FirstSlotSelect;
+        const auto before=spoken.size();
+        const auto placement=L"Party "+std::to_wstring(count)+L", Position 4: Terra";
+        place(&screen,count,grid_cursor.index,terra.id,nullptr);
+        d_CursorFocus(&roster_cursor,true,nullptr);
+        screen.state=MemberSelect;
+        frame_done();
+        expect(spoken.size()==before+1&&spoken.back()==placement,
+               "confirm speaks the successful placement even when focus returns to the roster");
+        d_PartySelectContent(&screen,1,nullptr);
+        const auto after_movement=spoken.size();
+        d_PartySelectContent(&screen,0,nullptr);
+        expect(spoken.size()==after_movement+1&&spoken.back()==L"Terra, Party "+std::to_wstring(count),
+               "an assigned character's top-row stop speaks the character and party when details are hidden");
+
+        screen.state=SlotIndexSelect;
+        grid_cursor.index=0;
+        const auto before_rejection=spoken.size();
+        reject_placement=true;
+        place(&screen,count,0,locke.id,nullptr);
+        frame_done();
+        reject_placement=false;
+        expect(spoken.size()==before_rejection&&screen.slots[0]==0,"a rejected write does not confirm placement");
+        place(&screen,count,count*4-1,terra.id,nullptr);
+        frame_done();
+        expect(spoken.size()==before_rejection,"the same occupant does not repeat the placement");
+        set_slot(&screen,count,0,locke.id,nullptr);
+        place(&screen,count,0,terra.id,nullptr);
+        place(&screen,count,count*4-1,locke.id,nullptr);
+        frame_done();
+        expect(spoken.size()==before_rejection+1&&spoken.back()==L"Party 1, Position 1: Terra",
+               "a native swap reads the focused destination and avoids the displaced occupant's slot");
+        place(&screen,count,0,cyan.id,nullptr);
+        d_PartyClose(&menu,nullptr);
+        frame_done();
+        expect(spoken.size()==before_rejection+1,"closing the arrangement cancels a pending placement read");
+    }
+    expect(slot_writes==21,"all placement attempts call the original slot setter");
     std::printf("FFVI party arrangement: %d checks, %d failures.\n",checks,failures);
     return failures?1:0;
 }
