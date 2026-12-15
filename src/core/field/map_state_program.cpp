@@ -169,6 +169,10 @@ Selection project(const json::Value& record, const Flags& input)
         } else {
             agreed->uncertain_entities.insert(state.uncertain_visibility.begin(),state.uncertain_visibility.end());
             agreed->known &= agreed->groups==state.groups && agreed->entities==state.entities;
+            if (!agreed->known) {
+                if (!agreed->possible_groups) agreed->possible_groups = agreed->groups;
+                agreed->possible_groups->insert(state.groups.begin(), state.groups.end());
+            }
             if(agreed->group!=state.group)agreed->group.clear();
             for(auto it=agreed->groups.begin();it!=agreed->groups.end();)
                 if(!state.groups.count(*it))it=agreed->groups.erase(it);else ++it;
@@ -304,7 +308,9 @@ bool Resolver::active(const baked::Submap& sm, const baked::Object& object, bool
     }
     const auto group = baked::str(object.group);
     if (group.empty() || group == L"entity_default" || group == L"default") return true;
-    return selected.groups.count(group)!=0 || (!selected.known && obstacle);
+    if (selected.groups.count(group) != 0) return true;
+    if (!obstacle || selected.known) return false;
+    return !selected.possible_groups || selected.possible_groups->count(group) != 0;
 }
 baked::Object Resolver::effective(const baked::Submap& sm,const baked::Object& object) {
     auto result=object;

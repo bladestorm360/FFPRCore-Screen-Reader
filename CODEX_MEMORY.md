@@ -34,6 +34,16 @@ checks passed and FFVI is installed. Gameplay confirmation is open.
 [Flight evidence](docs/re/VISUAL_DESCRIPTIONS_20261119.md#terras-flight-and-the-airship-reader).
 [NPC evidence](docs/re/OBJECT_IDENTITIES.md#december-15-ffvi-named-event-contacts).
 
+**December 15 Narshe chests and airship party contacts.** The router now
+uses the possible actor groups from the actual story branches when it
+plans through an unloaded floor. The nine reported chests pass from
+Jun's House to their final approaches. The first school visit still
+routes to the Old Man, and the six later Locke locks passed. The
+Blackjack and Falcon reserve contacts match the game's localized names.
+The update is installed in FFVI. Gameplay confirmation is open.
+[Route and installation evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-15-narshe-chest-routes).
+[Airship names](docs/re/OBJECT_IDENTITIES.md#december-15-ffvi-airship-party-contacts).
+
 **December 15 FFVI party arrangement.** The menu reads its title and
 selected option when it opens at Narshe and on the airships. Confirming
 a placement reads the destination slot with its occupant. Browsing an

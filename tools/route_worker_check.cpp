@@ -942,7 +942,7 @@ int main() {
             }
             expect(completed==7,"guidance reaches all six moving encounters and the story-advancing Guard Leader in a legal sequence");
             std::printf("FF6 Terra defense: seven real encounters, moving/defeated state and native exit barriers checked\n");
-            int crossings=0,directional=0;
+            int crossings=0,directional=0,factory_conveyors=0;
             for(int index=0;index<field::baked::submap_count();++index) {
                 const auto* floor=field::baked::submap_at(index);
                 for(const auto& crossing:field::baked::grids(*floor).objects) {
@@ -968,6 +968,14 @@ int main() {
                     if(destination)for(const auto& p:field::baked::grids(*destination).objects)
                         landing|=p.type==field::baked::ObjType::PointIn&&p.a==crossing.b;
                     expect(landing,"every reviewed crossing resolves its own factual destination-floor landing");
+                    if(floor->first_map_id==396&&crossing.entity_id()==42) {
+                        ++factory_conveyors;
+                        field::map_state::Resolver factory_state(chest_flags,chest_records);
+                        const auto* arrival=point_in(*floor,crossing.b,factory_state);
+                        expect(crossing.a==-1&&crossing.layer==1&&crossing.tx==11&&crossing.ty==45&&mask==8&&
+                               arrival&&Cell{arrival->layer,arrival->tx,arrival->ty}==Cell{1,20,45},
+                               "the examined factory conveyor has its native west approach and same-floor landing");
+                    }
                 }
             }
             // Closed Darill qualification adds three directional turtle arcs
@@ -981,7 +989,9 @@ int main() {
             // and layers. They add two manual companions, with no side mask.
             // The later Opera lever adds one exact completed manual exit,
             // preserving its actual final landing and unrestricted native sides.
-            expect(crossings==91+3+1+10+2+3+1+2+1&&directional==71+3+10+2+3,"earlier reviewed travel plus Darill, Sealed Gate, factory, Gerad, Esper, Solitary, Yeti and the later Opera exit are present");
+            // The factory conveyor adds one directional manual crossing.
+            expect(factory_conveyors==1&&crossings==91+3+1+10+2+3+1+2+1+1&&directional==71+3+10+2+3+1,
+                   "the complete reviewed manual crossing inventory includes the factory conveyor");
             std::printf("FF6 reviewed travel: %d solid interactions, %d approach restrictions checked\n",crossings,directional);
             const auto* phoenix=field::baked::submap_by_map_id(498);
             const auto& cave_record=*chest_records.get(field::baked::name_of(*phoenix));

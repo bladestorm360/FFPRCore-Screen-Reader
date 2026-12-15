@@ -68,14 +68,16 @@ struct EntityState {
     bool operator==(const EntityState& other) const { return visible==other.visible&&x==other.x&&y==other.y&&layer==other.layer; }
 };
 // When branches disagree, groups/entities contain only their proven common
-// facts. known stays false so unknown gates remain possible obstacles. Actors
-// whose visibility/placement differs cannot become certified destinations.
+// facts. Actors whose visibility/placement differs cannot become certified
+// destinations. A complete set of branches also bounds which groups can block
+// travel. Unsupported or incomplete programs cannot bound that set.
 struct Selection {
     bool known=true; std::wstring group; std::set<std::wstring> groups;
     std::map<int,EntityState> entities; std::set<int> uncertain_entities;
     // Only assignments common to all completed initializer branches. Patrol
     // uncertainty does not hide an otherwise known visible actor or change gates.
     std::map<int,int> routes;
+    std::optional<std::set<std::wstring>> possible_groups;
 };
 Selection project(const json::Value& record, const Flags& flags);
 Flags snapshot();

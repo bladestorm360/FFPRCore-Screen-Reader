@@ -340,11 +340,53 @@ for Gau even after the player interacted with him. The owner then
 walked out through the ordinary exit and reached Narshe 1F at
 102701.250. The exterior offered both house entrances as local exits.
 
-Reproduce the same cross-floor requests after the party is formed.
-Verify the route out of Jun's House with the active NPCs present, the
-house entrance conditions and continued travel after crossing each
-door. Check the Field Science routes at the same state and preserve
-real restrictions on other doors. This follow-up is open.
+The offline replay reproduced all seven false gate labels and both
+approaches that waited for Gau. From indoors, the route worker cannot
+read the street's local wall state. The two possible branches at
+`sc_map_20010` instructions 69–73 differ in the wall actors. With the
+reported story receipts, neither branch loads the later Locke locks at
+instructions 95 and 104–105. The old obstacle check treated every
+conditional group as a possible obstacle whenever any branch differed.
+
+The projection now retains the set of groups reached by at least one
+completed branch for obstacle checks. Destination discovery still
+requires an established common group. Unsupported or incomplete
+initializers retain conservative obstacle handling. The change runs in
+the existing route planner using copied state. It adds no native reads.
+
+The complete focused replay passed all 176 cases. All nine chests routed
+through Jun's front door from both reported positions. The follow-up
+requests reached the real entrances and the interaction stance beside each
+chest. All six later Locke doors passed their closed, unlockable and opened
+cases. The replay uses the existing map bake and transition data. The
+treasure house entrance is map 3 Event 197, which uses `sc_e_0431_0`
+to enter map 16 at PointIn 1, with its further scene selected by native
+story flags. On a first visit to the Adventuring School, the Old Man
+stands in its approach until his introduction. `sc_map_20010` instructions
+57–58 load actor 144 while receipt 79 is clear. `sc_e_0019` instructions
+33–38 move him aside and hide him, and instruction 6 commits receipt 79.
+The route can stop for that real conversation and continue through the
+school entrance afterward. The replay artifacts are in
+`build_check/ffpr-narshe-chest-routes-20261215`.
+
+The shared route check still expected the pre-conveyor FFVI travel
+inventory. Comparing the baked objects identified one added west-facing
+manual crossing in `19ec227` and no further changes to that inventory.
+The fixture now checks the exact existing conveyor on map 396, actor 42,
+including its native arrival, and expects 115 manual crossings with 90
+approach restrictions.
+
+The map-state, exit, browse, shared route and NPC checks passed. The
+production build verified 79 embedded resources. The smoke host resolved
+all 47 exports and Defender reported no threats on the 22 exact payload
+files. The files were unsigned and exclusion status was unverified.
+The first installer preflight serialized two absent waypoint files as
+empty objects in Windows PowerShell. Running the preserved-file check in
+the workspace's PowerShell recorded their absence correctly. The guarded
+installation verified 22 payload files and all 27 protected states.
+Installed FFVI DLL SHA-256
+`4e2095ad9c625dd5cb4593bfd012dea7b49203ad8655d3b841234e8025864b9d`.
+Gameplay confirmation of the new routes is open.
 
 ### December 11 FFVI guide first opened during a choice
 

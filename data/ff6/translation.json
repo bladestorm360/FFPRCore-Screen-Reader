@@ -350,29 +350,29 @@
     "pt": "Wedge"
   },
   "ウーマロ": {
-    "ja": "ウーマロ",
     "en": "Umaro",
+    "ja": "ウーマロ",
     "fr": "Umaro",
     "it": "Umaro",
     "de": "Umaro",
     "es": "Umaro",
     "ko": "우마로",
-    "zht": "乌玛洛",
-    "zhc": "乌玛洛",
+    "zht": "烏瑪羅",
+    "zhc": "乌玛罗",
     "ru": "Умаро",
     "th": "อูมาโร",
     "pt": "Umaro"
   },
   "エドガー": {
-    "ja": "エドガー",
     "en": "Edgar",
+    "ja": "エドガー",
     "fr": "Edgar",
     "it": "Edgar",
     "de": "Edgar",
     "es": "Edgar",
-    "ko": "에드가",
-    "zht": "艾德乔",
-    "zhc": "艾德乔",
+    "ko": "에드거",
+    "zht": "埃德加",
+    "zhc": "埃德加",
     "ru": "Эдгар",
     "th": "เอ็ดการ์",
     "pt": "Edgar"
@@ -462,17 +462,17 @@
     "pt": "Odin"
   },
   "カイエン": {
-    "ja": "カイエン",
     "en": "Cyan",
+    "ja": "カイエン",
     "fr": "Cyan",
     "it": "Cyan",
     "de": "Cyan",
     "es": "Cyan",
     "ko": "카이엔",
-    "zht": "卡伊恩",
-    "zhc": "卡伊恩",
-    "ru": "Сайан",
-    "th": "ไซอัน",
+    "zht": "凱嚴",
+    "zhc": "凯严",
+    "ru": "Кайен",
+    "th": "ไคเอ็น",
     "pt": "Cyan"
   },
   "カタリーナ": {
@@ -518,17 +518,17 @@
     "pt": "Carbuncle"
   },
   "ガウ": {
-    "ja": "ガウ",
     "en": "Gau",
+    "ja": "ガウ",
     "fr": "Gau",
     "it": "Gau",
     "de": "Gau",
     "es": "Gau",
     "ko": "가우",
-    "zht": "卡乌",
-    "zhc": "卡乌",
+    "zht": "嘎嗚",
+    "zhc": "嘎呜",
     "ru": "Гау",
-    "th": "เกา",
+    "th": "เกาว์",
     "pt": "Gau"
   },
   "ガストラ": {
@@ -714,17 +714,17 @@
     "pt": "Colisão"
   },
   "ゴゴ": {
-    "ja": "ゴゴ",
     "en": "Gogo",
+    "ja": "ゴゴ",
     "fr": "Gogo",
     "it": "Gogo",
     "de": "Gogo",
     "es": "Gogo",
     "ko": "고고",
-    "zht": "哥哥",
-    "zhc": "哥哥",
+    "zht": "格格",
+    "zhc": "格格",
     "ru": "Гого",
-    "th": "โกโก",
+    "th": "โกโกะ",
     "pt": "Gogo"
   },
   "ゴースト": {
@@ -770,13 +770,13 @@
     "pt": "Carta de Cid"
   },
   "シャドウ": {
-    "ja": "シャドウ",
     "en": "Shadow",
+    "ja": "シャドウ",
     "fr": "Shadow",
     "it": "Shadow",
     "de": "Shadow",
     "es": "Shadow",
-    "ko": "섀도우",
+    "ko": "섀도",
     "zht": "暗影",
     "zhc": "暗影",
     "ru": "Шэдоу",
@@ -896,15 +896,15 @@
     "pt": "Dragão Caveira"
   },
   "ストラゴス": {
-    "ja": "ストラゴス",
     "en": "Strago",
+    "ja": "ストラゴス",
     "fr": "Strago",
     "it": "Strago",
     "de": "Strago",
     "es": "Strago",
     "ko": "스트라고스",
-    "zht": "斯特拉戈斯",
-    "zhc": "斯特拉戈斯",
+    "zht": "斯特拉格斯",
+    "zhc": "斯特拉格斯",
     "ru": "Страго",
     "th": "สตราโก",
     "pt": "Strago"
@@ -924,15 +924,15 @@
     "pt": "Dragão da Tempestade"
   },
   "セッツァー": {
-    "ja": "セッツァー",
     "en": "Setzer",
+    "ja": "セッツァー",
     "fr": "Setzer",
     "it": "Setzer",
     "de": "Setzer",
     "es": "Setzer",
-    "ko": "셋저",
-    "zht": "塞兹",
-    "zhc": "塞兹",
+    "ko": "세처",
+    "zht": "塞策",
+    "zhc": "塞策",
     "ru": "Сетцер",
     "th": "เซตเซอร์",
     "pt": "Setzer"
@@ -952,17 +952,17 @@
     "pt": "Setzer"
   },
   "セリス": {
-    "ja": "セリス",
     "en": "Celes",
+    "ja": "セリス",
     "fr": "Celes",
     "it": "Celes",
     "de": "Celes",
     "es": "Celes",
     "ko": "셀리스",
-    "zht": "塞利斯",
-    "zhc": "塞利斯",
+    "zht": "塞麗絲",
+    "zhc": "塞丽丝",
     "ru": "Селес",
-    "th": "เซเลส",
+    "th": "เซลีส",
     "pt": "Celes"
   },
   "セーブポイント_エフェクト": {
@@ -1120,8 +1120,8 @@
     "pt": "Criador de Chocobo"
   },
   "ティナ": {
-    "ja": "ティナ",
     "en": "Terra",
+    "ja": "ティナ",
     "fr": "Terra",
     "it": "Terra",
     "de": "Terra",
@@ -1130,7 +1130,7 @@
     "zht": "蒂娜",
     "zhc": "蒂娜",
     "ru": "Терра",
-    "th": "เทอร์ร่า",
+    "th": "เทอร์รา",
     "pt": "Terra"
   },
   "テュポーン": {
@@ -1610,16 +1610,16 @@
     "pt": "Dragão Sagrado"
   },
   "マッシュ": {
-    "ja": "マッシュ",
     "en": "Sabin",
+    "ja": "マッシュ",
     "fr": "Sabin",
     "it": "Sabin",
     "de": "Sabin",
     "es": "Sabin",
-    "ko": "매슈",
-    "zht": "马修",
+    "ko": "매시",
+    "zht": "馬修",
     "zhc": "马修",
-    "ru": "Сэйбин",
+    "ru": "Сабин",
     "th": "ซาบิน",
     "pt": "Sabin"
   },
@@ -1694,8 +1694,8 @@
     "pt": "Mensagem"
   },
   "モグ": {
-    "ja": "モグ",
     "en": "Mog",
+    "ja": "モグ",
     "fr": "Mog",
     "it": "Mog",
     "de": "Mog",
@@ -1704,7 +1704,7 @@
     "zht": "莫古",
     "zhc": "莫古",
     "ru": "Мог",
-    "th": "มอก",
+    "th": "ม็อก",
     "pt": "Mog"
   },
   "モンスター": {
@@ -1848,17 +1848,17 @@
     "pt": "Relm"
   },
   "リルム": {
-    "ja": "リルム",
     "en": "Relm",
+    "ja": "リルム",
     "fr": "Relm",
     "it": "Relm",
     "de": "Relm",
     "es": "Relm",
-    "ko": "리름",
-    "zht": "莉尔姆",
-    "zhc": "莉尔姆",
+    "ko": "릴름",
+    "zht": "瑞姆",
+    "zhc": "瑞姆",
     "ru": "Релм",
-    "th": "เรล์ม",
+    "th": "รีล์ม",
     "pt": "Relm"
   },
   "レイチェル": {
@@ -1932,13 +1932,13 @@
     "pt": "Alavanca"
   },
   "ロック": {
-    "ja": "ロック",
     "en": "Locke",
+    "ja": "ロック",
     "fr": "Locke",
     "it": "Locke",
-    "de": "Locke",
+    "de": "Lock",
     "es": "Locke",
-    "ko": "록",
+    "ko": "로크",
     "zht": "洛克",
     "zhc": "洛克",
     "ru": "Локк",
@@ -10080,18 +10080,18 @@
     "pt": "Lembrança de Setzer e Daryl 1"
   },
   "セッツァーと交渉、コイントス勝負で協力することに": {
-    "ja": "",
-    "en": "Negotiate with Setzer, Coin Toss to Win Cooperation",
-    "fr": "Négocier avec Setzer, pile ou face pour obtenir son aide",
-    "it": "Negozia con Setzer, lancio della moneta per ottenere il suo aiuto",
-    "de": "Mit Setzer verhandeln, Münzwurf um seine Hilfe",
-    "es": "Negociar con Setzer, cara o cruz para lograr su ayuda",
-    "ko": "Setzer와 교섭, 동전 던지기로 협력을 얻음",
-    "zht": "與Setzer交涉，以擲硬幣取得協助",
-    "zhc": "与Setzer交涉，以掷硬币取得协助",
-    "ru": "Переговоры: Setzer, монетка решает, поможет ли он",
-    "th": "เจรจากับSetzer โยนเหรียญเพื่อให้ร่วมมือ",
-    "pt": "Negociar com Setzer, cara ou coroa para obter sua ajuda"
+    "en": "Setzer",
+    "ja": "セッツァー",
+    "fr": "Setzer",
+    "it": "Setzer",
+    "de": "Setzer",
+    "es": "Setzer",
+    "ko": "세처",
+    "zht": "塞策",
+    "zhc": "塞策",
+    "ru": "Сетцер",
+    "th": "เซตเซอร์",
+    "pt": "Setzer"
   },
   "セッツァーと合流": {
     "ja": "",

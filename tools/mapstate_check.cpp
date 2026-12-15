@@ -21,9 +21,12 @@ int main()
         expect(json::parse(R"({"code":[[2,10,0,0,-1,1,3],[1,"optional"],[3,4],[0],[1,"guaranteed"],[6]]})",sample),"partial-state fixture parses");
         auto projected=map_state::project(sample,unknown);
         expect(!projected.known&&projected.groups==std::set<std::wstring>{L"guaranteed"},"unknown local keeps only groups activated on every complete branch");
+        expect(projected.possible_groups==std::set<std::wstring>{L"guaranteed",L"optional"},
+               "complete branches bound possible obstacles to groups activated on at least one branch");
         expect(json::parse(R"({"code":[[1,"earlier"],[9],[6]]})",sample),"unsupported fixture parses");
         projected=map_state::project(sample,unknown);
-        expect(!projected.known&&projected.groups.empty(),"unsupported instructions or incomplete exploration certify no partial facts");
+        expect(!projected.known&&projected.groups.empty()&&!projected.possible_groups,
+               "unsupported instructions or incomplete exploration certify no partial facts");
     }
     for (int n = 1; n <= 6; ++n) {
         const std::string root = "data/ff" + std::to_string(n) + "/";

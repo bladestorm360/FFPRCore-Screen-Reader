@@ -263,6 +263,25 @@ The FFVI fixture checked 2,214 identities and 26,568 locale entries.
 Gameplay confirmation is open.
 [Verified FFVI installation](VISUAL_DESCRIPTIONS_20261119.md#terras-flight-and-the-airship-reader).
 
+### December 15 FFVI airship party contacts
+
+The name audit followed each reserve party member's real conversation.
+The Blackjack has 11 contacts in map 121 and seven alternate scripts
+reached from those same actors. The Falcon has 14 contacts across maps
+269–271. The Falcon reuses entity ID 0 for these actors, so their source
+records were matched by floor, conversation script and character model.
+The name catalog now uses the game's canonical character spelling in all
+12 languages. Most English airship entries already used the names.
+
+The Blackjack's Setzer introduction on map 120, actor 9, also used a
+description of his scene as its NPC label. His conversation and model
+establish “Setzer” as the label. The native party menus and dialogue
+still open through their existing scripts. The native placement and
+locale receipt is in `build_check/ffpr-narshe-chest-routes-20261215`.
+The all-six NPC label checks and entity scanner check passed. The update
+is installed in FFVI. Gameplay confirmation is open.
+[Verified local installation](STORYLINE_AUDIT_20261203.md#december-15-narshe-chest-routes).
+
 # October24 passage-label refinement
 
 [Concealing-object evidence](HIDDEN_PASSAGES_20261024.md) now identifies Paul's
