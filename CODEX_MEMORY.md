@@ -11,8 +11,9 @@ airship recovery and Void cutaways. The Island Shrine, Istory Falls and
 Great Sea Trench entrance descriptions are installed, along with the
 Istory Falls tablet and Leviathan, Phoenix Tower, Syldra and Bahamut,
 Fork Tower party placement, the merged-world Catapult upgrade and the
-Rift desert, tree-root and Catastrophe scenes. Necrophobe is next. The
-six-game speaker review remains in the queue.
+Rift desert, tree-root, Catastrophe and Necrophobe scenes. The Exdeath
+finale and ending are next. The remaining Fleet and Barrier Tower scenes
+and the six-game speaker review remain in the queue.
 [FFV movement registration and delivery](docs/re/VISUAL_DESCRIPTIONS_20261119.md#ffv-movement-cue-registration).
 [Scope, verification and queue](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-15-description-queue-resume).
 

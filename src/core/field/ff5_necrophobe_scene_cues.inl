@@ -1,0 +1,12 @@
+// Necrophobe before battle and the save point afterward.
+    Cue{game::Id::FF5, 568, 0, 1, L"sc_e_0352", L"Rift Necrophobe first flash", CueTrigger::Flash},
+    Cue{game::Id::FF5, 568, 0, 6, L"sc_e_0352", L"Rift Necrophobe second flash", CueTrigger::Flash},
+    Cue{game::Id::FF5, 568, 6, 29, L"sc_e_0352", L"Rift Necrophobe appears", CueTrigger::PlayAnim, L"mo_ff5_n010_c00"},
+    Cue{game::Id::FF5, 568, 0, 2, L"sc_e_0352_1", L"Rift Necrophobe return", CueTrigger::FadeIn, {}, {}, 0, 0, CueEvidence::FadeFinish},
+    Cue{game::Id::FF5, 568, 0, 4, L"sc_e_0352_1", L"Rift Necrophobe aftermath flashes", CueTrigger::Flash},
+    Cue{game::Id::FF5, 568, 0, 5, L"sc_e_0352_1", L"Rift Necrophobe aftermath tremor", CueTrigger::Shake},
+    Cue{game::Id::FF5, 568, 0, 7, L"sc_e_0352_1", L"Rift Necrophobe aftermath second flash", CueTrigger::Flash},
+    Cue{game::Id::FF5, 568, 0, 9, L"sc_e_0352_1", L"Rift Necrophobe aftermath third flash", CueTrigger::Flash},
+    Cue{game::Id::FF5, 568, 0, 10, L"sc_e_0352_1", L"Rift Necrophobe aftermath hard tremor", CueTrigger::Shake},
+    Cue{game::Id::FF5, 568, 0, 15, L"sc_e_0352_1", L"Rift Necrophobe aftermath last flash", CueTrigger::Flash},
+    Cue{game::Id::FF5, 568, 10, 32, L"sc_e_0352_1", L"Rift Necrophobe save point", CueTrigger::Show, {}, {}, 0, 0, CueEvidence::SpriteShow},

@@ -1241,6 +1241,37 @@ animation start, including motions between or without dialogue. Honor the
 existing Visual descriptions setting and the game's dialogue and battle
 callouts. Add attack cues where the action is conveyed only visually.
 
+The 11 field bindings use map 568 and the exact pre- and post-battle
+scripts. They follow the green light, flashes, the robed figure's reveal,
+the return and tremors, and the blue-white save point. The return fade
+clears before the first new flash. The save point is described after
+its zero-duration Show commits the visible state.
+
+The 10 battle descriptions cover the drawn four-barrier formation,
+individual barrier fades and the exposed boss, Gilgamesh's drawn entrance
+and facing change, the recovery light, the last Flare and the explosion,
+and both defeat animations. The two encounter branches use formations
+502 and 609, then replacements 606 and 610. Both preserve the original
+dialogue and callouts. Gilgamesh is the actual native summon in the rescue
+branch. The three action descriptions follow the committed effect of the
+matched native caster. Owner log
+session `76093156`, rotated part 2, confirms the named attacks, dialogue
+and the subsequent save-point contact. The offline replay also checks
+the branch without Gilgamesh, inactive effects, other casters, duplicate
+native clocks and battle exit.
+
+The field and boss-visual checks passed in all 12 locales. The first
+battle fixture did not initialize its summon fields independently. It
+now supplies those fields and passed the rerun. Dialogue appearance,
+pagination and FFVI party arrangement passed. The host verified 47
+exports. Defender reported no threats in the 22 exact payload files.
+The DLL is unsigned and Defender exclusion verification was unavailable.
+The guarded FFV installer matched all 22 files and verified 27 protected
+file states. Installed SHA-256
+`7e838c20e8bf05dd9cd91ac902fe1132b3202771bc9ef7aa537559566ba929ff`.
+Receipts are in `build_check/ffpr-necrophobe-20261215`. Gameplay audio
+confirmation is pending.
+
 ## Queued December 11 FFV Exdeath finale and ending
 
 The owner confirmed completing FFV and reported missing animation

@@ -90,6 +90,21 @@ ref::Class kSwapStatus{"Last.Battle", "BattleStatusControl", kSpriteGames};
 ref::Field fSwapStatusInfo{kSwapStatus, "<BattleStatusControlInfo>k__BackingField"};
 ref::Class kSwapStatusInfo{"Last.Battle", "BattleStatusControlInfo", kSpriteGames};
 ref::Field fSwapEnemies{kSwapStatusInfo, "battleEnemyDatas"};
+ref::Class kRiftMesh{"Last.Battle", "EntityMeshRenderer", game::kFF5};
+ref::Field fRiftDirection{kRiftMesh, "direction"};
+ref::Method mDownStart{kAnimator, "DownStart", 0};
+ref::Class kRiftEffectSource{"Last.Battle", "EffectEntityController", game::kFF5};
+ref::Method mRiftPlayEffect{kRiftEffectSource, "PlayBattleEffect", 1};
+ref::Field fRiftCaster{kRiftEffectSource, "attack"}, fRiftEffectLoader{kRiftEffectSource, "effectAssetLoader"};
+ref::Field fRiftEffectController{kRiftEffectSource, "<EffectController>k__BackingField"};
+ref::Class kRiftEffectLoader{"Last.Data", "EffectAssetLoader", game::kFF5};
+ref::Field fRiftEffectAsset{kRiftEffectLoader, "<battleEffectAsset>k__BackingField"};
+ref::Class kRiftEffectAsset{"Last.Data.Master", "BattleEffectAsset", game::kFF5};
+ref::Method mRiftEffectId{kRiftEffectAsset, "get_Id", 0};
+ref::Class kRiftEffectPlayback{"Last.Battle.Effect", "EffectController", game::kFF5};
+ref::Field fRiftEffectObject{kRiftEffectPlayback, "effectObj"};
+ref::Field fRiftEffectAttackMesh{kRiftEffectPlayback, "attackMesh"};
+ref::Method mRiftEffectCreated{kRiftEffectPlayback, "<UpdateEffectAsync>b__29_0", 1};
 
 // These are identity tokens for native-owned objects. The only dereferences
 // happen inside a native callback using its current owner. No worker or frame
@@ -116,6 +131,19 @@ AtomosPull atomos_pull;
 struct PullDistance { uintptr_t player = 0; uintptr_t entity = 0; float start_x = 0; };
 std::array<PullDistance, 4> pull_distances;
 constexpr float kWormholeX = -100.0f;
+struct NecrophobeScene {
+    uintptr_t boss = 0;
+    uintptr_t gilgamesh = 0;
+    std::array<uintptr_t, 4> barriers{};
+    int gilgamesh_direction = 0;
+    bool turned = false;
+    bool boss_down = false;
+    bool gilgamesh_down = false;
+    uintptr_t effect_controller = 0;
+    uintptr_t effect_attack_mesh = 0;
+    const wchar_t* effect_key = nullptr;
+};
+NecrophobeScene necrophobe;
 
 void cancel_replacement_read()
 {
@@ -130,10 +158,12 @@ void close()
     pending = 0;
     atomos_pull = {};
     pull_distances = {};
+    necrophobe = {};
     cancel_replacement_read();
 }
 
 void describe_tunnel_armor();
+void begin_necrophobe_scene();
 
 void open()
 {
@@ -149,6 +179,8 @@ void open()
     if (game::is(game::Id::FF6) && !tunnel_armor_described &&
         frame::on_main_thread() && ui::prefs::visual_descriptions_enabled())
         hooks::guarded("BossVisual.TunnelArmorOpening", &describe_tunnel_armor);
+    if (game::is(game::Id::FF5) && frame::on_main_thread())
+        hooks::guarded("BossVisual.NecrophobeOpening", &begin_necrophobe_scene);
 }
 
 bool observe() { return frame::on_main_thread() && ready; }
@@ -251,6 +283,16 @@ void d_atomos_move(void* provider, float progress, const void* mi)
 
 void d_battle_entity_update(void* entity, const void* mi)
 {
+    if (necrophobe.gilgamesh && token(entity) == necrophobe.gilgamesh && !necrophobe.turned && observe()) {
+        o_update_entity(entity, mi);
+        hooks::guarded("BossVisual.GilgameshTurn", [&] {
+            const int direction = ref::rd<int>(ref::rd<void*>(entity, fBody), fRiftDirection);
+            if (direction == necrophobe.gilgamesh_direction || !visible_body(entity)) return;
+            necrophobe.turned = true;
+            speak(L"BossVisual.NecrophobeGilgameshTurns");
+        });
+        return;
+    }
     if (!observe() || !atomos_pull.action || atomos_pull.spoken) return o_update_entity(entity, mi);
     auto found = std::find_if(atomos_pull.pending.begin(), atomos_pull.pending.end(), [entity](auto& target) {
         return target.entity && target.entity == token(entity);
@@ -411,7 +453,47 @@ void* current_enemy_list()
     return ref::rd<void*>(info, fSwapEnemies);
 }
 
-void observe_replacement_reveal(std::array<uintptr_t, 2> expected, const wchar_t* key)
+void begin_necrophobe_scene()
+{
+    auto* enemies = current_enemy_list();
+    if (unity::list_count(enemies) != 5) return;
+    NecrophobeScene opening;
+    size_t barrier_count = 0;
+    for (int index = 0; index < 5; ++index) {
+        auto* unit = unity::list_at(enemies, index);
+        const int id = monster_id(unit);
+        const auto body = token(entity_of(unit));
+        if (!body) return;
+        if (id == 369 || id == 488) opening.boss = body;
+        else if (id == 386 && barrier_count < opening.barriers.size()) opening.barriers[barrier_count++] = body;
+    }
+    if (!opening.boss || barrier_count != opening.barriers.size()) return;
+    necrophobe = opening;
+    if (!ui::prefs::visual_descriptions_enabled()) return;
+
+    constexpr int max_frames = 4;
+    replacement_read_task = frame::every_frame([boss = opening.boss, remaining = max_frames]() mutable {
+        const bool finished = hooks::guarded_r("BossVisual.BarriersDrawn", true, [&] {
+            if (!observe() || necrophobe.boss != boss || !ui::prefs::visual_descriptions_enabled()) return true;
+            auto* current = current_enemy_list();
+            if (unity::list_count(current) != 5) return true;
+            for (int index = 0; index < 5; ++index) {
+                auto* entity = entity_of(unity::list_at(current, index));
+                const auto body = token(entity);
+                if (body != boss && std::find(necrophobe.barriers.begin(), necrophobe.barriers.end(), body) ==
+                    necrophobe.barriers.end()) return true;
+                if (!visible_body(entity)) return false;
+            }
+            speak(L"BossVisual.NecrophobeBarriers");
+            return true;
+        });
+        if (!finished && --remaining > 0) return true;
+        replacement_read_task = 0;
+        return false;
+    }, "BossVisual.BarriersDrawn", max_frames);
+}
+
+void observe_replacement_reveal(std::array<uintptr_t, 2> expected, const wchar_t* key, bool rift_boss = false)
 {
     if (!ui::prefs::visual_descriptions_enabled()) return;
     cancel_replacement_read();
@@ -419,7 +501,7 @@ void observe_replacement_reveal(std::array<uintptr_t, 2> expected, const wchar_t
     // from the current status list after the renderer has had a frame to draw.
     // The deferred check owns only an identity token, never a native pointer.
     constexpr int max_frames = 4;
-    replacement_read_task = frame::every_frame([expected, key, remaining = max_frames]() mutable {
+    replacement_read_task = frame::every_frame([expected, key, rift_boss, remaining = max_frames]() mutable {
         const bool finished = hooks::guarded_r("BossVisual.ReplacementVisible", true, [&] {
             if (!observe() || !ui::prefs::visual_descriptions_enabled()) return true;
             auto* enemies = current_enemy_list();
@@ -432,6 +514,7 @@ void observe_replacement_reveal(std::array<uintptr_t, 2> expected, const wchar_t
                 drawn &= visible_body(entity_of(unit));
             }
             if (!drawn) return false;
+            if (rift_boss) necrophobe.boss = token(entity_of(unity::list_at(enemies, 0)));
             speak(key);
             return true;
         });
@@ -445,8 +528,21 @@ void d_start_end(void* self, const void* mi)
 {
     const wchar_t* key = nullptr;
     std::array<uintptr_t, 2> incoming{};
+    bool rift_boss = false;
     if (observe()) hooks::guarded("BossVisual.PartyIdentity", [&] {
         const int party = ref::rd<int32_t>(self, fValue1);
+        if (necrophobe.boss && (party == 606 || party == 610)) {
+            auto* after = ref::rd<void*>(self, fNewUnits);
+            if (unity::array_length(after) != 1) return;
+            auto* unit = unity::array_at(after, 0);
+            if (monster_id(unit) != (party == 606 ? 477 : 489)) return;
+            // The survivor has the same atlas but replaces the native body.
+            if (const auto body = token(entity_of(unit))) necrophobe.boss = body;
+            key = L"BossVisual.NecrophobeBarriersGone";
+            incoming = {token(unit), 0};
+            rift_boss = true;
+            return;
+        }
         if (party != 445 && party != 519 && party != 654 && party != 655 &&
             (party < 540 || party > 542) && (party < 601 || party > 604)) return;
         auto* before = ref::rd<void*>(self, fOldUnits);
@@ -470,7 +566,7 @@ void d_start_end(void* self, const void* mi)
     });
     o_start_end(self, mi);
     if (key && observe()) hooks::guarded("BossVisual.PartyShown", [&] {
-        observe_replacement_reveal(incoming, key);
+        observe_replacement_reveal(incoming, key, rift_boss);
     });
 }
 
@@ -480,22 +576,28 @@ PlayedEnd o_flower_played_end;
 bool d_flower_played_end(void* self, const void* mi)
 {
     const bool finished = o_flower_played_end(self, mi);
-    if (!finished || !observe() || !ui::prefs::visual_descriptions_enabled()) return finished;
-    hooks::guarded("BossVisual.FlowerSummoned", [&] {
+    if ((!finished && !necrophobe.boss) || !observe()) return finished;
+    hooks::guarded("BossVisual.EnemySummoned", [&] {
         // The native completion can also return true without creating an
         // enemy. Require its actual slot and a drawn Flower in the live list.
         const int slot = ref::rd<int32_t>(self, fSummonedSlot);
         if (slot <= 0) return;
         const int id = ref::call<int32_t>(mId, ref::rd<void*>(self, fSummonedMonster));
-        if (id < 320 || id > 324) return;
+        const bool gilgamesh = id == 391 && necrophobe.boss && !necrophobe.gilgamesh;
+        if (!gilgamesh && (!finished || id < 320 || id > 324 || !ui::prefs::visual_descriptions_enabled())) return;
         auto* enemies = current_enemy_list();
         const int count = unity::list_count(enemies);
         if (count < 1 || count > 9) return;
         for (int i = 0; i < count; ++i) {
             auto* unit = unity::list_at(enemies, i);
             if (ref::rd<int32_t>(unit, fEnemySlot) != slot || monster_id(unit) != id) continue;
-            auto& presented = presented_flowers[id - 320];
-            if (presented != token(unit) && visible_body(entity_of(unit))) {
+            auto* entity = entity_of(unit);
+            if (!visible_body(entity)) return;
+            if (gilgamesh) {
+                necrophobe.gilgamesh = token(entity);
+                necrophobe.gilgamesh_direction = ref::rd<int>(ref::rd<void*>(entity, fBody), fRiftDirection);
+                speak(L"BossVisual.NecrophobeGilgameshArrives");
+            } else if (auto& presented = presented_flowers[id - 320]; presented != token(unit)) {
                 presented = token(unit);
                 speak(L"BossVisual.DragonFlower");
             }
@@ -503,6 +605,80 @@ bool d_flower_played_end(void* self, const void* mi)
         }
     });
     return finished;
+}
+
+Callback o_necrophobe_down;
+void d_necrophobe_down(void* animator, const void* mi)
+{
+    const wchar_t* key = nullptr;
+    if (necrophobe.boss && observe() && ui::prefs::visual_descriptions_enabled()) {
+        hooks::guarded("BossVisual.NecrophobeDown", [&] {
+            auto* entity = ref::rd<void*>(animator, fAnimatorEntity);
+            if (!entity || !visible_body(entity)) return;
+            const auto body = token(entity);
+            if (body == necrophobe.boss && !necrophobe.boss_down) {
+                necrophobe.boss_down = true;
+                key = L"BossVisual.NecrophobeFades";
+            } else if (body == necrophobe.gilgamesh && !necrophobe.gilgamesh_down) {
+                necrophobe.gilgamesh_down = true;
+                key = L"BossVisual.NecrophobeGilgameshFades";
+            } else if (auto barrier = std::find(necrophobe.barriers.begin(), necrophobe.barriers.end(), body);
+                       barrier != necrophobe.barriers.end()) {
+                *barrier = 0;
+                key = L"BossVisual.NecrophobeBarrierFades";
+            }
+        });
+    }
+    o_necrophobe_down(animator, mi);
+    if (key && observe()) speak(key);
+}
+
+using RiftPlayEffect = void (*)(void*, bool, const void*);
+using RiftEffectCreated = void (*)(void*, void*, const void*);
+RiftPlayEffect o_rift_play_effect;
+RiftEffectCreated o_rift_effect_created;
+
+void d_rift_play_effect(void* self, bool enemy_side, const void* mi)
+{
+    if (necrophobe.gilgamesh && observe()) hooks::guarded("BossVisual.RiftEffectRequested", [&] {
+        const auto controller = token(ref::rd<void*>(self, fRiftEffectController));
+        if (!controller) return;
+        if (controller == necrophobe.effect_controller) necrophobe.effect_controller = 0;
+        auto* attack_entity = ref::rd<void*>(self, fRiftCaster);
+        const auto caster = token(attack_entity);
+        if ((caster != necrophobe.boss && caster != necrophobe.gilgamesh) ||
+            !ui::prefs::visual_descriptions_enabled()) return;
+        auto* loader = ref::rd<void*>(self, fRiftEffectLoader);
+        const int asset = ref::call<int>(mRiftEffectId, ref::rd<void*>(loader, fRiftEffectAsset));
+        const wchar_t* key = nullptr;
+        if (caster == necrophobe.gilgamesh && asset == 5) {
+            key = L"BossVisual.NecrophobeGilgameshHeals";
+        } else if (caster == necrophobe.boss && asset == 29) {
+            key = L"BossVisual.NecrophobeFlare";
+        } else if (caster == necrophobe.gilgamesh && asset == 52) {
+            key = L"BossVisual.NecrophobeExplosion";
+        }
+        const auto mesh = token(ref::rd<void*>(attack_entity, fBody));
+        if (!key || !mesh) return;
+        necrophobe.effect_controller = controller;
+        necrophobe.effect_attack_mesh = mesh;
+        necrophobe.effect_key = key;
+    });
+    o_rift_play_effect(self, enemy_side, mi);
+}
+
+void d_rift_effect_created(void* self, void* effect, const void* mi)
+{
+    o_rift_effect_created(self, effect, mi);
+    if (!necrophobe.effect_controller || token(self) != necrophobe.effect_controller || !observe()) return;
+    hooks::guarded("BossVisual.RiftEffectVisible", [&] {
+        // The asset loader chooses the action's prefab. The async callback
+        // commits its active instance to the controller for the same caster.
+        if (token(ref::rd<void*>(self, fRiftEffectAttackMesh)) != necrophobe.effect_attack_mesh ||
+            ref::rd<void*>(self, fRiftEffectObject) != effect || !unity::active_in_hierarchy(effect)) return;
+        necrophobe.effect_controller = 0;
+        speak(necrophobe.effect_key);
+    });
 }
 
 void hide_change(void* self, const void* mi, Callback original, bool withdrawing)
@@ -732,10 +908,14 @@ int install()
     const int sandworm = hooks::attach(mSandwormMove, &d_sandworm_move, &o_sandworm_move);
     const int motion = hooks::attach(mUpdateEntity, &d_battle_entity_update, &o_update_entity);
     const int pull = motion && hooks::attach(mAtomosMove, &d_atomos_move, &o_atomos_move);
+    const int necrophobe_down = hooks::attach(mDownStart, &d_necrophobe_down, &o_necrophobe_down);
+    const int rift_effect_commit = hooks::attach(mRiftEffectCreated, &d_rift_effect_created, &o_rift_effect_created);
+    const int rift_effect_request = rift_effect_commit && hooks::attach(mRiftPlayEffect, &d_rift_play_effect, &o_rift_play_effect);
     return shared + exit + deform + sandworm + hooks::attach(mSandwormReveal, &d_sandworm_reveal, &o_sandworm_reveal) +
            hooks::attach(mNeoMove, &d_neo_move, &o_neo_move) +
            hooks::attach(mGilgameshChange, &d_gilgamesh_change, &o_gilgamesh_change) +
-           hooks::attach(mFlowerPlayedEnd, &d_flower_played_end, &o_flower_played_end) + motion + pull;
+           hooks::attach(mFlowerPlayedEnd, &d_flower_played_end, &o_flower_played_end) + motion + pull +
+           necrophobe_down + rift_effect_commit + rift_effect_request;
 }
 core::Install registration{"Battle.BossVisuals", &install, 117};
 }

@@ -7,6 +7,7 @@
 #include <fstream>
 #include <iterator>
 #include <string_view>
+#include <tuple>
 
 namespace fixture {
 game::Id title = game::Id::FF4;
@@ -20,14 +21,14 @@ int spoken = 0;
 std::wstring last;
 
 struct Monster { int id, asset; };
-struct Mesh { void* sprite; void* renderer; float x = 0; };
+struct Mesh { void* sprite; void* renderer; float x = 0; int direction = 0; };
 struct Animator;
 struct State { Animator* animator; int standing = 0; };
 struct Entity { Mesh* body; State* state; unity::Vec3 requested{}, applied{}; int asset = 0; };
 struct NoSelect { Entity* body; int next; };
 struct Animator { Entity* entity; void* staged; };
 struct Unit { Entity* entity; Monster* master; int slot = 0; int hp = 0; bool withdrawn = false; };
-struct Targets { int length; void* unit; void* other = nullptr; };
+struct Targets { int length; void* unit; void* other = nullptr; std::array<void*, 3> tail{}; };
 struct Act { Targets* targets; Targets* abilities = nullptr; };
 struct PullProvider { Act* action; };
 struct Function { Act* act; int value1, value2, value3; Monster* monster; Targets* before; Targets* after; };
@@ -35,6 +36,10 @@ struct StatusInfo { Targets* enemies; };
 struct Status { StatusInfo* info; };
 struct Manager { Status* status; };
 struct FlowerSummon { Monster* monster; int slot; };
+struct RiftEffect { bool active; };
+struct RiftEffectPlayback { Mesh* attack; RiftEffect* effect = nullptr; };
+struct RiftEffectLoader { Monster* asset; };
+struct RiftEffectSource { Entity* caster; RiftEffectLoader* loader; RiftEffectPlayback* playback; };
 bool flower_finished = false;
 int gilgamesh_result = 0;
 
@@ -63,6 +68,9 @@ int allowed_frames = 0;
 const void* method_info = &fn;
 const unity::Vec2 face{1, 2}, mouth{3, 4};
 bool apply_pull = true;
+std::array<Unit, 5> rift_units{};
+std::array<Mesh, 5> rift_meshes{};
+bool rift_drawn = false;
 
 void shell_animation(void* self, const void* mi)
 {
@@ -138,6 +146,23 @@ bool finish_flower(void*, const void* mi)
     finish_mesh = flower_finished;
     return flower_finished;
 }
+void start_rift_effect(void* self, bool enemy_side, const void* mi)
+{
+    forwarded &= enemy_side && mi == method_info;
+    auto* source = static_cast<RiftEffectSource*>(self);
+    source->playback->attack = source->caster->body;
+}
+void commit_rift_effect(void* self, void* effect, const void* mi)
+{
+    forwarded &= mi == method_info;
+    static_cast<RiftEffectPlayback*>(self)->effect = static_cast<RiftEffect*>(effect);
+    finish_mesh = true;
+}
+void start_rift_down(void*, const void* mi)
+{
+    forwarded &= mi == method_info;
+    finish_mesh = true;
+}
 void tick_lord()
 {
     if (lord_step && !lord_step()) lord_step = {};
@@ -179,13 +204,15 @@ Field::Field(Class& c, const char* n, const char* a) : cls(c), name(n), alt(a) {
 Method::Method(Class& c, const char* n, int a) : cls(c), name(n), argc(a) {}
 bool Class::is(void* object) {
     if (this == &ffpr::battle::boss_visuals::kEnemyEntity) return object == &fixture::entity;
-    return object == &fixture::unit || object == &fixture::lord_unit;
+    return object == &fixture::unit || object == &fixture::lord_unit ||
+        std::any_of(fixture::rift_units.begin(), fixture::rift_units.end(), [object](const auto& unit) { return object == &unit; });
 }
 il2cpp::Class* Class::get() { return reinterpret_cast<il2cpp::Class*>(this); }
 int32_t Field::get() { return off_; }
 il2cpp::Method* Method::get() { return nullptr; }
 void* Method::ptr() {
-    if (this == &ffpr::battle::boss_visuals::mId || this == &ffpr::battle::boss_visuals::mSummonAbilityId)
+    if (this == &ffpr::battle::boss_visuals::mId || this == &ffpr::battle::boss_visuals::mSummonAbilityId ||
+        this == &ffpr::battle::boss_visuals::mRiftEffectId)
         return reinterpret_cast<void*>(&fixture::monster_id);
     if (this == &ffpr::battle::boss_visuals::mAsset) return reinterpret_cast<void*>(&fixture::monster_asset);
     if (this == &ffpr::battle::boss_visuals::mPlugInstance) return reinterpret_cast<void*>(&fixture::plug_instance);
@@ -201,17 +228,25 @@ void* read_static_ptr(Class*, const char*) { return &fixture::lord_manager; }
 }
 namespace unity {
 int array_length(void* array) { return array ? static_cast<fixture::Targets*>(array)->length : 0; }
-void* array_at(void* array, int index) { return index == 0 ? static_cast<fixture::Targets*>(array)->unit : static_cast<fixture::Targets*>(array)->other; }
+void* array_at(void* array, int index) {
+    auto& targets = *static_cast<fixture::Targets*>(array);
+    if (index == 0) return targets.unit;
+    if (index == 1) return targets.other;
+    return targets.tail.at(static_cast<size_t>(index - 2));
+}
 int list_count(void* list) { return array_length(list); }
 void* list_at(void* list, int index) { return array_at(list, index); }
 void* transform(void* object) { return object == &fixture::mesh || object == &fixture::lord_mesh ? object : nullptr; }
 Vec3 local_position(void* transform) { return {static_cast<fixture::Mesh*>(transform)->x, 0, 0}; }
+bool active_in_hierarchy(void* object) { return object && static_cast<fixture::RiftEffect*>(object)->active; }
 }
 namespace displayed {
 bool container_visible(void* entity) { return entity == &fixture::entity && fixture::outgoing_active; }
 bool renderer_visible(void* renderer) {
     return (renderer == &fixture::mesh && fixture::renderer_visible) ||
-           (renderer == &fixture::lord_mesh && fixture::lord_drawn);
+           (renderer == &fixture::lord_mesh && fixture::lord_drawn) ||
+           (fixture::rift_drawn && std::any_of(fixture::rift_meshes.begin(), fixture::rift_meshes.end(),
+                [renderer](const auto& mesh) { return renderer == &mesh; }));
 }
 }
 namespace ffpr::battle {
@@ -923,6 +958,8 @@ void check_atomos_pull(const json::Value& catalog)
 }
 }
 
+#include "boss_necrophobe_cases.inl"
+
 int main()
 {
     fixture::visual_descriptions = false;
@@ -987,6 +1024,7 @@ int main()
     check_liquid_flame();
     check_ff5_audit_forms(v);
     check_gilgamesh_reveal(v);
+    check_necrophobe(v);
     check_archeoaevis_shifts(v);
     check_ff5_returning_enemies(v);
     check_neo_reveal();

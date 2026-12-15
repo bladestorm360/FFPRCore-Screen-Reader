@@ -425,6 +425,7 @@ constexpr std::array cues{
 #include "ff5_summon_scene_cues.inl"
 #include "ff5_fork_catapult_scene_cues.inl"
 #include "ff5_rift_opening_scene_cues.inl"
+#include "ff5_necrophobe_scene_cues.inl"
 #include "ff6_opening_scene_cues.inl"
 #include "ff6_phantom_train_scene_cues.inl"
 #include "ff6_veldt_scene_cues.inl"
@@ -661,8 +662,8 @@ void observe_first_play(void* core, CueTrigger trigger)
     }
     auto* actor = ref::rd<void*>(core, fActor);
     if (cue.evidence == CueEvidence::SpriteShow) {
-        // A zero-duration Show restores the player at the end of the event.
-        // Its native active state and alpha are committed in this call.
+        // A zero-duration Show commits the active state and alpha before
+        // the script can return control to the player on this clock.
         if (kSceneActorSprite.is(actor) && unity::active_in_hierarchy(actor) &&
             ref::rd<float>(actor, fSceneAlpha) > 0 && !fieldnav::map_transition::is_screen_fading()) {
             queued[index] = true;
@@ -822,8 +823,8 @@ int fade_in(void* core, const void* method)
     });
     if (owner_thread && result == 0 && pending_fade_finish.index != cues.size()) {
         hooks::guarded("SceneEffects.FadeFinish", [&] {
-            // FFV's positive-duration fade returns 0 when it clears. A
-            // terminal script can exit on this same clock after we return.
+            // FFV's positive-duration fade returns 0 when it clears. The
+            // next instruction can leave or cover this shot on the same clock.
             const auto pending = pending_fade_finish;
             pending_fade_finish = {};
             if (system::field_event_generation() != pending.generation ||

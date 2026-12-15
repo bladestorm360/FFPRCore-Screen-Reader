@@ -48,7 +48,10 @@ void tick()
 int show(void*, const void*) {
     ++forwarded;
     effect.playing = true;
-    if (scene == L"sc_e_0154" && puppet.id == -1001) { effect.alpha = 1; actor_active = true; }
+    if ((scene == L"sc_e_0154" && puppet.id == -1001) || (scene == L"sc_e_0352_1" && puppet.id == 10)) {
+        effect.alpha = 1;
+        actor_active = true;
+    }
     return 2;
 }
 int turn(void*, const void*) { ++forwarded; ++effect.direction.x; return 0; }
@@ -1006,6 +1009,7 @@ int main()
         {L"Rift desert ", "Rift desert greeting", 9},
         {L"Rift roots ", "Rift Forest roots", 5},
         {L"Rift dungeon ", "Catastrophe in the dungeon", 8},
+        {L"Rift Necrophobe ", "Necrophobe before battle and at the save point", 11},
     };
     for (const auto& cue : cues) {
         if (cue.title == game::Id::FF5) {
