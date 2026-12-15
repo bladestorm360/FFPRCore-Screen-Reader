@@ -1,11 +1,21 @@
 # Native FFPR durable memory
 
-**December 15 description queue.** The owner resumed the scene and speaker
-queue. The first FFVI Imperial Camp scene now has 24 localized cues from
-Sabin watching the camp through the Doma charge, Cyan's introduction and
-the castle gate. Ghido's pool and audience pass the offline replay and are
-installed in FFV. The next FFVI scenes are Leo with the soldiers and Kefka
-at the river. [Scope, verification and queue](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-15-description-queue-resume).
+**December 15 description queue.** FFVI now has the camp, Doma, Phantom
+Train, Baren Falls, Gau, Crescent Mountain and Narshe reunion descriptions
+installed. FFV has Ghido's pool and audience and the Forest of Moore fire.
+The Guardian Tree and the six-game speaker review remain active.
+[Scope, verification and queue](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-15-description-queue-resume).
+
+**December 15 FFVI field updates.** The Narshe defense guide activates
+when the player controls a party on the cliffs, after party formation.
+Serpent Trench now announces the start of each automatic current leg.
+Both updates are installed in FFVI. [Defense evidence](docs/re/FF6_STORY_NAVIGATION.md#december-15-narshe-defense-puzzle-guide).
+[Current evidence](docs/re/CRESCENT_SERPENT_GUIDE_20261104.md#december-15-current-announcement).
+
+**December 15 FFVI party arrangement.** Native focus starts speech when
+the character row or party grid takes control at Narshe and on the airships.
+All three party layouts passed the focused menu replay.
+[Menu behavior and acceptance](docs/re/MENU_DETAILS.md#december-15-ffvi-party-arrangement-focus).
 
 **December 15 dialogue regression.** Sabin's scenario introduction on the
 December 14 build spoke only its last line, including on R. Ordinary field

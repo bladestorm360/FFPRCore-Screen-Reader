@@ -1,28 +1,14 @@
 #include "../../core/displayed_ui.h"
-// Ports FF6 Patches/PartySettingPatches.cs (PartySettingMenuBaseController.SelectContent: the
-// party division screen, used when FF6 splits the characters into two or three parties - the
-// character list and the party slot grid, with the section transitions). The commented-out
-// StateMachine.Change patch of that file is not ported (it was disabled in the C#).
-//
-// Same screen as FF4's (src/games/ff4/party_setting.cpp), and the same mod-side behaviour: its
-// wording, the character list's position, the "PartySetting.Select" check (Menu scope) and the
-// never-reset section transition. FF6's State enum differs (FirstSlotSelect and
-// FirstMemberSelect come first, plus OnlySlotSelect).
-//
-// The generic cursor reader stays silent on this screen's cursors (the FF6 C# skipped every
-// cursor under a "party" object): "MenuStates.Party.ShouldSuppress" (FF4's query name) is true
-// while the cursor being read is one of the live controller's own cursors. FF4 uses a "Party"
-// menu_state flag instead, which nothing resets when the screen closes; the identity check gives
-// the same speech and cannot stay stuck.
-//
-// SelectContent's body is not folded in FF6 (RVA 0x4697C0, 1 method).
+// The defense and airship arrangements use the same base controller. Native
+// SelectContent supplies a selected index within a section. Entering another
+// section focuses its cursor directly from the native state initializer.
 #include <cstdint>
 #include <string>
 #include <vector>
 #include "../../core/core.h"
 #include "../../core/dedup.h"
+#include "../../core/frame.h"
 #include "../../core/hooks.h"
-#include "../../core/log.h"
 #include "../../core/modtext.h"
 #include "../../core/refs.h"
 #include "../../core/say.h"
@@ -48,28 +34,32 @@ ref::Field  fSlot1Members{kPartySetting, "slot1Members"};
 ref::Field  fSlot2Members{kPartySetting, "slot2Members"};
 ref::Field  fSlot3Members{kPartySetting, "slot3Members"};
 ref::Method mPartySelectContent{kPartySetting, "SelectContent", 1};
+ref::Method mPartyOpen{kPartySetting, "Open", 6};
 ref::Method mGetSlotCharacterId{kPartySetting, "GetSlotPostionCharaterId", 2};
+ref::Class kPartyManager{"Last.Management", "PartySettingManager", k6};
+ref::Method mPartyClose{kPartyManager, "Close", 0};
+ref::Class kCursor{"Last.UI", "Cursor", k6};
+ref::Method mCursorFocus{kCursor, "SetFocus", 1};
 
 ref::Class  kOwnedCharacter{"Last.Data.User", "OwnedCharacterData", k6};
 ref::Method mCharacterId{kOwnedCharacter, "get_Id", 0};
-ref::Class  kParamBase{"Last.Data", "CharacterParameterBase", k6};
-ref::Field  fParamCurrentMp{kParamBase, "currentMP"};
-ref::Class  kPlayerParam{"Last.Data", "PlayerCharacterParameter", k6};
-ref::Method mConfirmedMaxMp{kPlayerParam, "ConfirmedMaxMp", 0};
 
 // PartySettingMenuBaseController.State (FF6)
 enum PartyState {
-    None = 0, FirstSlotSelect = 1, FirstMemberSelect = 2, MemberSelect = 3, MemberSelecting = 4,
+    FirstSlotSelect = 1, FirstMemberSelect = 2, MemberSelect = 3, MemberSelecting = 4,
     SlotSelect = 5, SlotSelecting = 6, SlotIndexSelect = 7, SlotIndexSelecting = 8, OnlySlotSelect = 9,
 };
 
-// lastAnnouncedText (both sections share it): the C#'s existing text check, as FF4's port.
 constexpr const char* kCtxPartySelect = "PartySetting.Select";
-// lastState: never reset, as in the C#.
-int g_last_state = None;
-// The controller of the last SelectContent (identity for the cursor suppressor; re-checked
-// with unity::alive before any read).
+enum class Section { None, Characters, Slots };
 void* g_controller = nullptr;
+void* g_members_cursor = nullptr;
+void* g_slots_cursor = nullptr;
+void* g_selecting_cursor = nullptr;
+Section g_announced_section = Section::None;
+uint64_t g_focus_epoch = 0;
+bool g_focus_posted = false;
+bool g_focus_available = false;
 
 bool is_member_state(int s) { return s == FirstMemberSelect || s == MemberSelect || s == MemberSelecting; }
 bool is_slot_state(int s)
@@ -78,25 +68,18 @@ bool is_slot_state(int s)
            s == SlotIndexSelecting || s == OnlySlotSelect;
 }
 
-/// CheckAndAnnounceStateTransition: "Entering character list." / "Entering party slot grid."
-void announce_state_transition(void* controller)
+Section current_section(void* controller)
 {
-    int current = ui::state_tag(controller, fPartyStateMachine);
-    if (current < 0 || current == g_last_state) return;
-    std::wstring announcement;
-    bool was_slot = g_last_state == FirstSlotSelect || g_last_state == SlotSelect || g_last_state == SlotSelecting;
-    bool was_member = g_last_state == FirstMemberSelect || g_last_state == MemberSelect || g_last_state == MemberSelecting;
-    if (was_slot && (current == FirstMemberSelect || current == MemberSelect))
-        announcement = T(L"Entering character list.");
-    else if (was_member && (current == FirstSlotSelect || current == SlotSelect))
-        announcement = T(L"Entering party slot grid.");
-    g_last_state = current;
-    if (!announcement.empty()) ffpr::say(announcement, true);
+    const int state = ui::state_tag(controller, fPartyStateMachine);
+    if (is_member_state(state)) return Section::Characters;
+    if (is_slot_state(state)) return Section::Slots;
+    return Section::None;
 }
 
 bool list_has(void* int_list, int value)
 {
     int n = unity::list_count(int_list);
+    if (n < 1 || n > 4) return false;
     for (int i = 0; i < n; ++i)
         if (unity::list_value<int32_t>(int_list, i) == value) return true;
     return false;
@@ -113,11 +96,28 @@ std::wstring party_assignment(void* controller, void* character)
 }
 
 /// BuildCharacterAnnouncement: name, level, HP, MP, party assignment (FF4's native wording).
-std::wstring character_announcement(void* controller, void* character, int index)
+std::wstring character_announcement(void* controller, int index, bool from_focus)
 {
+    void* members = ref::rd<void*>(controller, fPartyMembers);
+    const int count = unity::list_count(members);
+    if (count < 1 || count > 14 || index < 0 || index >= count) return {};
+    void* character = ui::list_item(members, index);
+    if (!character) return {};
     std::vector<std::wstring> parts;
     void* view = displayed::field(controller, "view");
     auto name = displayed::text_field(view, "currentCharacterNameText");
+    if (from_focus) {
+        const auto focused_name = status::character_name(character);
+        if (focused_name.empty()) return {};
+        if (name != focused_name) {
+            // During a handoff the detail pane can still show the last name.
+            // The visible highlighted member card identifies the character.
+            auto* list = displayed::field(view, "currentMemberContents");
+            auto* card = ui::list_item(list, index);
+            if (!displayed::container_visible(card)) return {};
+            return ui::menu_position(focused_name, index, count);
+        }
+    }
     if (name.empty()) return {};
     parts.push_back(name);
     auto job = displayed::text_field(view, "currentChracterJobText");
@@ -131,18 +131,7 @@ std::wstring character_announcement(void* controller, void* character, int index
         if (i) out += L", ";
         out += parts[i];
     }
-    return out;
-}
-
-void announce_character(void* controller, int index)
-{
-    void* members = ref::rd<void*>(controller, fPartyMembers);
-    void* character = ui::list_item(members, index);
-    if (!character) return;
-    std::wstring announcement = character_announcement(controller, character, index);
-    if (text::is_blank(announcement)) return;
-    if (!dedup::text(kCtxPartySelect, announcement)) return;
-    ffpr::say(ui::menu_position(announcement, index, unity::list_count(members)), true);
+    return ui::menu_position(out, index, count);
 }
 
 /// GetCharacterName: the member with this id.
@@ -150,6 +139,7 @@ std::wstring member_name(void* controller, int character_id)
 {
     void* members = ref::rd<void*>(controller, fPartyMembers);
     int n = unity::list_count(members);
+    if (n < 1 || n > 14) return {};
     for (int i = 0; i < n; ++i) {
         void* m = unity::list_at(members, i);
         if (m && ref::call<int32_t>(mCharacterId, m) == character_id) return status::character_name(m);
@@ -158,12 +148,12 @@ std::wstring member_name(void* controller, int character_id)
 }
 
 /// AnnounceSlot: the grid is 2 columns per party, parties side by side, 2 rows.
-void announce_slot(void* controller, int index)
+std::wstring slot_announcement(void* controller, int index)
 {
     int slot_count = ref::rd<int32_t>(controller, fPartySlotCount);
     constexpr int kPartyWidth = 2;
+    if (slot_count < 1 || slot_count > 3 || index < 0 || index >= slot_count * 4) return {};
     int total_width = slot_count * kPartyWidth;
-    if (total_width <= 0) return;
     int row = index / total_width;
     int col = index % total_width;
     int party_number = col / kPartyWidth + 1;
@@ -177,9 +167,81 @@ void announce_slot(void* controller, int index)
         occupant = member_name(controller, character_id);
         if (occupant.empty()) occupant = TF(L"Character {0}", {text::num(character_id)});
     }
-    std::wstring announcement = TF(L"Party {0}, Position {1}: {2}", {text::num(party_number), text::num(position), occupant});
-    if (!dedup::text(kCtxPartySelect, announcement)) return;
-    ffpr::say(announcement, true);
+    return TF(L"Party {0}, Position {1}: {2}", {text::num(party_number), text::num(position), occupant});
+}
+
+void publish_selection(void* controller, Section section, int index, bool from_focus)
+{
+    auto line = section == Section::Characters ? character_announcement(controller, index, from_focus)
+                                                : slot_announcement(controller, index);
+    if (section != g_announced_section) {
+        g_announced_section = section;
+        dedup::reset(kCtxPartySelect);
+        auto heading = T(section == Section::Characters ? L"Entering character list." : L"Entering party slot grid.");
+        if (!line.empty()) heading += L" " + line;
+        ffpr::say(heading, true);
+        return;
+    }
+    if (!line.empty() && dedup::text(kCtxPartySelect, line)) ffpr::say(line, true);
+}
+
+void retire()
+{
+    ++g_focus_epoch;
+    g_controller = g_members_cursor = g_slots_cursor = g_selecting_cursor = nullptr;
+    g_announced_section = Section::None;
+    g_focus_posted = false;
+}
+
+using Open_t = void (*)(void*, void*, int32_t, void*, void*, void*, bool, const void*);
+Open_t o_PartyOpen = nullptr;
+void d_PartyOpen(void* self, void* members, int32_t count, void* fixed, void* cancel,
+                 void* defaults, bool last_battle, const void* mi)
+{
+    o_PartyOpen(self, members, count, fixed, cancel, defaults, last_battle, mi);
+    if (!frame::on_main_thread() || !self) return;
+    hooks::guarded("FF6.PartySetting.Open", [&] {
+        retire();
+        g_controller = self;
+        g_members_cursor = ref::rd<void*>(self, fMembersCursor);
+        g_slots_cursor = ref::rd<void*>(self, fSlotsCursor);
+        g_selecting_cursor = ref::rd<void*>(self, fSelectingCursor);
+    });
+}
+
+using Close_t = void (*)(void*, const void*);
+Close_t o_PartyClose = nullptr;
+void d_PartyClose(void* self, const void* mi)
+{
+    if (frame::on_main_thread()) retire();
+    o_PartyClose(self, mi);
+}
+
+using Focus_t = void (*)(void*, bool, const void*);
+Focus_t o_CursorFocus = nullptr;
+void d_CursorFocus(void* self, bool focused, const void* mi)
+{
+    o_CursorFocus(self, focused, mi);
+    if (!g_focus_available || !self || !frame::on_main_thread() || !g_controller || g_focus_posted ||
+        (self != g_members_cursor && self != g_slots_cursor)) return;
+    hooks::guarded("FF6.PartySetting.Focus", [] {
+        const auto epoch = g_focus_epoch;
+        // SetFocus selects the cursor animation, and can be false on the
+        // active cursor. Resolve the committed section after the initializer.
+        frame::next_frame([epoch] {
+            if (epoch != g_focus_epoch) return;
+            g_focus_posted = false;
+            auto* controller = g_controller;
+            if (!unity::alive(controller) || !displayed::container_visible(controller)) return;
+            const auto section = current_section(controller);
+            if (section == Section::None || section == g_announced_section) return;
+            auto* cursor = section == Section::Characters ? g_members_cursor : g_slots_cursor;
+            const int index = unity::alive(cursor) && displayed::container_visible(cursor)
+                ? ui::cursor_index(cursor) : -1;
+            publish_selection(controller, section, index, true);
+        }, "FF6.PartySetting.Focus");
+        g_focus_posted = true;
+    });
 }
 
 using SelectIndex_t = void (*)(void* self, int32_t index, const void* mi);
@@ -188,12 +250,15 @@ void d_PartySelectContent(void* self, int32_t index, const void* mi)
 {
     o_PartySelectContent(self, index, mi);
     hooks::guarded("FF6.PartySettingMenuBaseController.SelectContent", [&] {
-        if (!self) return;
-        g_controller = self;
-        announce_state_transition(self);
-        int state = ui::state_tag(self, fPartyStateMachine);
-        if (is_member_state(state)) announce_character(self, index);
-        else if (is_slot_state(state)) announce_slot(self, index);
+        if (!self || !frame::on_main_thread()) return;
+        if (!g_focus_available && g_controller != self) {
+            g_controller = self;
+            g_announced_section = Section::None;
+        }
+        if (self != g_controller) return;
+        const auto section = current_section(self);
+        if (section == Section::None) return;
+        publish_selection(self, section, index, false);
     });
 }
 
@@ -209,6 +274,13 @@ bool should_suppress()
 int install()
 {
     int n = hooks::attach(mPartySelectContent, &d_PartySelectContent, &o_PartySelectContent) ? 1 : 0;
+    const bool opened = hooks::attach(mPartyOpen, &d_PartyOpen, &o_PartyOpen);
+    const bool closed = hooks::attach(mPartyClose, &d_PartyClose, &o_PartyClose);
+    const bool focused = opened && closed && n && hooks::attach(mCursorFocus, &d_CursorFocus, &o_CursorFocus);
+    g_focus_available = focused;
+    n += int(opened) + int(closed) + int(focused);
+    events::on(events::Kind::MapChanging, [] { retire(); });
+    events::on(events::Kind::TitleScreen, [] { retire(); });
     queries::define("MenuStates.Party.ShouldSuppress", [] {
         return hooks::guarded_r("FF6.PartySetting.ShouldSuppress", false, [] { return should_suppress(); });
     });

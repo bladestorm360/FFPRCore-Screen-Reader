@@ -386,3 +386,27 @@ across the six games. This is included in the
 [Falcon entrance delivery](STORYLINE_AUDIT_20261203.md#falcon-entrances-and-lethe-save-points).
 
 All six battle status readers include the Doom count when its renderer draws the countdown digits. The renderer-backed read is shared with battle appearance and keeps the Doom status label when only that condition is known.
+
+## December 15 FFVI party arrangement focus
+
+Narshe's defense arrangement and the airship arrangements share the
+native party-setting controller. The owner log shows the character and
+slot readouts arriving on left and right once already in a section.
+The native section initializers move focus without calling that selection
+handler. They change the animation on both cursors, so the animation flag
+alone cannot identify the active section.
+
+The party-setting `Open` and manager `Close` own the menu lifetime. The
+cursor observer only admits the current menu's character and slot cursors.
+After the native initializer it reads the committed section and the current
+index. The selected character or numbered slot follows the section name in
+the same announcement. A visible matching detail pane supplies the existing
+stats. When the pane still belongs to another character, the focused card
+supplies its name. Ordinary in-section directions continue to use native
+`SelectContent`. Closing the menu, changing maps or returning to the title
+invalidates a queued focus announcement.
+
+The native menu replay passed 35 checks across one, two and three
+parties. It covers both directions between sections, movement within
+each section, occupied and empty slots, a stale detail pane, and a
+close with an announcement pending. Gameplay confirmation is pending.

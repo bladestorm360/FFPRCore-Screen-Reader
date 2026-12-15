@@ -863,6 +863,11 @@ if not "%errorlevel%"=="0" (
     echo Equipment and party check FAILED - see build_check\equipment_party_report.txt
     exit /b 1
 )
+"out\checks\ff6_party_setting_check.exe" > build_check\ff6_party_setting_report.txt 2>&1
+if not "%errorlevel%"=="0" (
+    echo FFVI party arrangement check FAILED - see build_check\ff6_party_setting_report.txt
+    exit /b 1
+)
 "out\checks\mapstate_check.exe" > build_check\mapstate_report.txt 2>&1
 if not "%errorlevel%"=="0" (
     echo Map-state check FAILED - see build_check\mapstate_report.txt
