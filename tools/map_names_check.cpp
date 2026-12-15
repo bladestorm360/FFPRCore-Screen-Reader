@@ -118,6 +118,12 @@ int main(){
      expect(field::map_exit_name(id)==expected,"Istory door and remote room share the corrected shop label");
     }
    }
+   if(game==6){
+    current=16;maps={{current,&map}};map.title=L"None";map.floor=0;field::clear_map_name_cache();
+    const auto expected=localized(area)+L" "+localized(L"Treasure Room");
+    expect(field::current_map_name()==expected&&map_key()==expected&&field::map_exit_name(current)==expected,
+           "Narshe Treasure Room shares its title across current map, map key and remote destinations");
+   }
    for(const auto& [id,key]:floors->obj){
     if(titles.get(id))continue; // Authored names have separate precedence checks.
     current=std::stoi(id);maps={{current,&map}};map.title=L"None";map.floor=13;

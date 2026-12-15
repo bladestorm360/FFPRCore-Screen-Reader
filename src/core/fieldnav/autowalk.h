@@ -9,21 +9,22 @@ bool following_guide();
 /// All input devices use this start/stop contract. A second request stops the walk.
 bool stop_requested();
 void request(field::baked_nav::MapGoal goal, field::TargetKind kind, std::wstring name,
-             bool keep_destination = true);
+             bool keep_destination = true, bool announce_start = true);
 void request_storyline(std::vector<field::baked_nav::GuideTarget> candidates);
 void start(const field::PathInfo& path, const field::baked_nav::MapGoal* goal = nullptr,
            field::TargetKind kind = field::TargetKind::Spot, const std::wstring& name = L"",
-           bool keep_destination = true);
+           bool keep_destination = true, bool announce_start = true);
 /// Start a proven directional guide leg. A plain zero-step instruction stays
 /// with its guide. The walker owns only the supplied field goal.
 inline bool start_guide_leg(const field::PathInfo& path,
-                            const field::baked_nav::MapGoal& goal, field::TargetKind kind)
+                            const field::baked_nav::MapGoal& goal, field::TargetKind kind,
+                            bool announce_start = true)
 {
     if (!path.success || path.walk_phases.empty()) return false;
     if (path.step_count <= 0 && !path.walk_phases.back().arrival_interaction &&
         path.walk_phases.front().vehicle_before == field::route_progress::VehicleAction::None)
         return false;
-    start(path, &goal, kind, {}, false);
+    start(path, &goal, kind, {}, false, announce_start);
     return following_guide();
 }
 /// Schedule one proven FFV edge. The native input owner passes the current

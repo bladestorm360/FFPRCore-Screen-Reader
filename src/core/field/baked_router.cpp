@@ -204,6 +204,10 @@ bool edge_allowed(const Request& r, const baked::Grids& g, const Cell& from, con
     // entry from the north. The other approaches and descent are independent.
     if (r.submap && r.submap->first_map_id == 275 && from == Cell{1,18,8} &&
         to == Cell{2,18,9} && baked::game_number() == 5) return false;
+    // The west face of Narshe's uphill switch is solid on the ground layer.
+    // The upper tile's west face becomes available after the stair changes layers.
+    if (r.submap && r.submap->first_map_id == 3 && from == Cell{1,47,26} &&
+        to == Cell{2,48,26} && baked::game_number() == 6) return false;
     if (baked::current_pushback(g, to.layer, to.x, to.y)) {
         // A selected Jachol waterfall contact is a legal final step. The
         // native script carries the party away, so routes cannot cross it.

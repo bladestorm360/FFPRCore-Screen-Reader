@@ -28,6 +28,7 @@
 #include "ff5_boko_lap.h"
 #include "ff6_scripted_exits.h"
 #include "ff6_phantom_train.h"
+#include "ff6_narshe_chest.h"
 #include "ff5_merged_world_contacts.h"
 #include "ff5_submarine_pair.h"
 #include "ronka_routes.h"
@@ -4734,13 +4735,22 @@ std::vector<RemoteObject> connected_objects_snapshot(int map_id, map_state::Reso
                     break;
                 case baked::ObjType::SavePoint:
                     break;
-                case baked::ObjType::Entity:
+                case baked::ObjType::Entity: {
+                    const auto state = ff6_narshe::chest_state(baked::game_number(), f.map_id, r.entity_id, r.raw_name,
+                        r.cell.layer, r.cell.x, r.cell.y);
+                    if (state != ff6_narshe::ChestState::Other) {
+                        r.type = baked::ObjType::TreasureBox;
+                        r.opened = state == ff6_narshe::ChestState::Open;
+                        r.locked_chest = state == ff6_narshe::ChestState::Locked;
+                        break;
+                    }
                     if (ff6_phantom_train::scripted_chest(baked::game_number(), f.map_id, r.entity_id, r.raw_name)) {
                         r.type = baked::ObjType::TreasureBox;
                         r.opened = false;
                         break;
                     }
                     [[fallthrough]];
+                }
                 // Animated manual objects (including III's Lute/Fang) have the
                 // same action/script contract; their animation is not scenery.
                 case baked::ObjType::AnimEntity:
@@ -5731,6 +5741,7 @@ struct Planned {
 #include "troia_passages.inl"
 #include "baron_gate.inl"
 #include "pirate_cave_passage.inl"
+#include "ff6_narshe_mine_entrance.inl"
 #include "ronka_switch.inl"
 #include "magnetic_cavern.inl"
 #include "story_landing.inl"
@@ -5802,7 +5813,10 @@ void annotate_selected_interaction(const RouteSnapshot& snapshot, PathInfo& path
         goal.transportation_id || path.walk_phases.empty()) return;
     auto& phase = path.walk_phases.back();
     if (phase.arrival_interaction || phase.manual_after || phase.arrival_direction < 0) return;
-    const int object_type = ff6_phantom_train::scripted_chest(baked::game_number(), goal.map_id, goal.entity_id, goal.raw_name) ?
+    const auto narshe_chest = ff6_narshe::chest_state(baked::game_number(), goal.map_id, goal.entity_id, goal.raw_name,
+        goal.cell.layer, goal.cell.x, goal.cell.y);
+    const int object_type = (ff6_phantom_train::scripted_chest(baked::game_number(), goal.map_id, goal.entity_id, goal.raw_name)
+        || narshe_chest != ff6_narshe::ChestState::Other) ?
         int(baked::ObjType::Entity) : goal.object_type;
 
     // Use the selected native actor's layer and type, rather than assuming
@@ -6121,7 +6135,8 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     else if ((train_chest_prerequisite = phantom_train_chests::prepare(snapshot, result.path))) {
         // The selected chest stays active through the native detachment sequence.
     }
-    else if (!plan_ff3_wrecked_ship_exit(snapshot, result.path) &&
+    else if (!prepare_narshe_mine_entrance(snapshot, result.path) &&
+             !plan_ff3_wrecked_ship_exit(snapshot, result.path) &&
              !plan_ff3_time_temple_exit(snapshot, result.path) &&
              !plan_ff3_shadows_return(snapshot, result.path) &&
              !plan_forest_chest(snapshot, result.path) &&

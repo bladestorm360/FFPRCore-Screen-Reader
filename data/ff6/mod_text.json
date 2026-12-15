@@ -1,4 +1,32 @@
 {
+  "Locked Treasure Chest": {
+    "en": "Locked Treasure Chest",
+    "ja": "鍵のかかった宝箱",
+    "fr": "Coffre au trésor verrouillé",
+    "it": "Forziere chiuso a chiave",
+    "de": "Verschlossene Schatztruhe",
+    "es": "Cofre del tesoro cerrado con llave",
+    "ko": "잠긴 보물 상자",
+    "zht": "上鎖的寶箱",
+    "zhc": "上锁的宝箱",
+    "ru": "Запертый сундук",
+    "th": "หีบสมบัติที่ล็อกอยู่",
+    "pt": "Baú de tesouro trancado"
+  },
+  "Treasure Room": {
+    "en": "Treasure Room",
+    "ja": "宝物庫",
+    "fr": "Salle au trésor",
+    "it": "Sala del tesoro",
+    "de": "Schatzkammer",
+    "es": "Sala del tesoro",
+    "ko": "보물 창고",
+    "zht": "寶物庫",
+    "zhc": "宝物库",
+    "ru": "Сокровищница",
+    "th": "ห้องสมบัติ",
+    "pt": "Sala do Tesouro"
+  },
   "Narshe victory cliffs return": {
     "en": "The snowy battlefield comes back into view.",
     "ja": "雪に覆われた戦場が再び映る。",

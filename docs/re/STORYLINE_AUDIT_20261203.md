@@ -388,6 +388,42 @@ Installed FFVI DLL SHA-256
 `4e2095ad9c625dd5cb4593bfd012dea7b49203ad8655d3b841234e8025864b9d`.
 Gameplay confirmation of the new routes is open.
 
+### December 15 Narshe streets and the mine entrance
+
+The owner's log shows the route from the chief's house stopping repeatedly
+on the way to the treasure room. A later trip through the mines and Jun's
+House reached the treasure room and all six ordinary chests. The street
+replay reproduced the original 101-step plan. At its 55th step it tried
+to enter the east stair from the west. The native ground tile at (48,26)
+has no west entrance. Its upper-layer collision tile, incorrectly used
+before the layer switched, allowed the planned west edge.
+
+The reviewed edge now uses the street approach to the stair and continues
+to native Event 197 at the treasure room. The route replay requires a
+legal stair approach on map 3 through to the map 16 entrance and keeps the
+existing school introduction and Locke door checks.
+
+When the selected destination is in the side mines and the native rock
+and its closed collider are both present, directions and Autowalk lead
+to rock 132 at (15,56). The next action is to twist the stone. The original
+cave destination stays selected. The ordinary route resumes using the
+native entrance once the collision is removed. Storyline uses the same
+rock as the objective during Banon's scenario.
+
+Offline checks passed 183 Narshe cases, including the 107-step street leg,
+the closed and opened rock states, and the scripted chest's native
+interaction. The Storyline replay passed 404 checks and 517 production
+legs, with zero native calls on the worker. The six-game route worker,
+browse and map title checks also passed. The reports are in
+`build_check/ffpr-narshe-access-20261215`.
+
+The verified FFVI installation uses DLL SHA-256
+`759783aa467663dd9a7eed1a79bbf7c6957df108ceb62db0be4dc5a56fd66c31`.
+The smoke host resolved 47 exports. Defender reported no threats on the
+22 exact staged files, and the install verified all 22 plus 27 protected
+file states. The payload was unsigned and exclusion verification was
+unavailable. Gameplay confirmation of the revised street approach is open.
+
 ### December 11 FFVI guide first opened during a choice
 
 The resume baseline passes 23 guide, route and native input checks. The

@@ -6814,6 +6814,26 @@
   },
   {
     "submap": "Map_20011_13",
+    "group": "ev_e_0259",
+    "id": 21,
+    "game": 6,
+    "raw": "鍵がかかっている",
+    "entity_id": 22,
+    "script_id": 0,
+    "message_key": "S9999_999_a_01",
+    "asset_id": 0,
+    "label": "Locked Treasure Chest",
+    "evidence": {
+      "map_art": "Map_20011/Map_20011_13/tilemap",
+      "tile": [
+        6,
+        10
+      ]
+    },
+    "layer": "GroundObject"
+  },
+  {
+    "submap": "Map_20011_13",
     "group": "ev_e_0432",
     "id": 29,
     "game": 6,

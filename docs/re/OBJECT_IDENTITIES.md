@@ -282,6 +282,27 @@ The all-six NPC label checks and entity scanner check passed. The update
 is installed in FFVI. Gameplay confirmation is open.
 [Verified local installation](STORYLINE_AUDIT_20261203.md#december-15-narshe-chest-routes).
 
+## December 15 Narshe Treasure Room and Adventuring School
+
+Map 16 is the Narshe Treasure Room. Its six ordinary chests share the
+room with a scripted seventh chest at Ground (6,10). The locked placement
+22 uses the same chest art and tile as the closed and opened placements
+19 and 24. All three appear in Treasure Chests with the native placement's
+state. Placement 22 also announces “Locked Treasure Chest” on its
+interaction cue. The shared developer name has separate exact keys for
+the actual doors on maps 17 and 180.
+
+The Adventuring School status-effects lesson is map 7 actor 15. This
+NPC uses the same instructor model as the surrounding instructors and
+directly owns conversation script 52. Navigation and interaction announce
+“Instructor” in all 12 locales.
+
+The native and remote FFVI label audit passed, along with the six-game NPC
+translation and map-title checks. The broader event identity audit still
+has an existing FFV discrepancy for map 133 actor 28. The FFVI-specific
+audit and verified local installation are recorded with the street fix.
+[FFVI installation](STORYLINE_AUDIT_20261203.md#december-15-narshe-streets-and-the-mine-entrance).
+
 # October24 passage-label refinement
 
 [Concealing-object evidence](HIDDEN_PASSAGES_20261024.md) now identifies Paul's

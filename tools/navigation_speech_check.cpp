@@ -118,7 +118,7 @@ int get_int(const char* key, int fallback) {
 }
 void set_int(const char* key, int value) { fixture::selected_by_save[key] = value; }
 }
-namespace ffpr::fieldnav::autowalk { bool active() { return fixture::walk_active; } bool stop_requested() { return false; } void cancel(bool) { if (fixture::walk_active) ++fixture::walk_stops; fixture::walk_active=false; } void request(field::baked_nav::MapGoal, field::TargetKind, std::wstring, bool) { ++fixture::walk_requests; } void request_storyline(std::vector<field::baked_nav::GuideTarget>) { ++fixture::walk_requests; } }
+namespace ffpr::fieldnav::autowalk { bool active() { return fixture::walk_active; } bool stop_requested() { return false; } void cancel(bool) { if (fixture::walk_active) ++fixture::walk_stops; fixture::walk_active=false; } void request(field::baked_nav::MapGoal, field::TargetKind, std::wstring, bool, bool) { ++fixture::walk_requests; } void request_storyline(std::vector<field::baked_nav::GuideTarget>) { ++fixture::walk_requests; } }
 namespace ffpr::fieldnav::audio_loops { void restart_beacon() { ++fixture::beacon_requests; } }
 namespace ffpr::system {
 bool is_field_navigation_ready() { return fixture::field_ready && !fixture::battle; }

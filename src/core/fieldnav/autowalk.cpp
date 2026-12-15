@@ -396,9 +396,11 @@ void finish_arrival(Result result, std::wstring instruction, bool faced, bool pr
         game::is(game::Id::FF5) && (g_map == 377 || g_map == 379);
     const bool train_chest = prerequisite && g_has_goal && g_keep_destination &&
         game::is(game::Id::FF6) && field::ff6_phantom_train::chest(g_goal->map_id, g_goal->entity_id);
+    const bool narshe_mine = prerequisite && g_has_goal && g_keep_destination &&
+        game::is(game::Id::FF6) && g_map == 3 && g_goal->map_id >= 320 && g_goal->map_id <= 322;
     auto storyline_instruction = result != Result::Action && !prerequisite && g_next_map == 0 ?
         std::move(g_storyline_arrival_instruction) : std::wstring{};
-    stop_walk(false, depth_change || forest_tree || train_chest);
+    stop_walk(false, depth_change || forest_tree || train_chest || narshe_mine);
     if (result == Result::Action) ffpr::say(T(L"Autowalk stopped") + L", " + instruction);
     else ffpr::say(T(L"Arrived") + (faced || instruction.empty() ? L"" : L", " + instruction), false);
     if (!storyline_instruction.empty()) ffpr::say(storyline_instruction, false);
@@ -985,7 +987,8 @@ bool stop_requested()
     if (!active()) return false;
     cancel(true); return true;
 }
-void request(field::baked_nav::MapGoal goal, field::TargetKind kind, std::wstring name, bool keep_destination)
+void request(field::baked_nav::MapGoal goal, field::TargetKind kind, std::wstring name,
+             bool keep_destination, bool announce_start)
 {
     cancel();
     if (!context_ok()) return;
@@ -1001,15 +1004,15 @@ void request(field::baked_nav::MapGoal goal, field::TargetKind kind, std::wstrin
     }
     // Separate copies avoid unspecified argument evaluation moving the goal/name
     // before request_route receives them.
-    auto completion = [goal, kind, name, keep_destination](field::PathInfo path) {
+    auto completion = [goal, kind, name, keep_destination, announce_start](field::PathInfo path) {
         if (!g_planning || !context_ok()) return;
         g_planning = false;
-        start(path, &goal, kind, name, keep_destination);
+        start(path, &goal, kind, name, keep_destination, announce_start);
     };
     field::baked_nav::request_route(std::move(goal), kind, std::move(name), std::move(completion), keep_destination);
 }
 void start(const field::PathInfo& path, const field::baked_nav::MapGoal* goal, field::TargetKind kind,
-           const std::wstring& name, bool keep_destination)
+           const std::wstring& name, bool keep_destination, bool announce_start)
 {
     cancel();
     if (!path.success || path.walk_phases.empty()) {
@@ -1026,10 +1029,10 @@ void start(const field::PathInfo& path, const field::baked_nav::MapGoal* goal, f
         g_planning=true;
         ffpr::say(T(L"Autowalk is waiting for player input."));
         g_keep_destination = keep_destination;
-        frame::every_frame([target,kind,name,requested_map,deadline,keep_destination] {
+        frame::every_frame([target,kind,name,requested_map,deadline,keep_destination,announce_start] {
             if(!g_planning)return false;
             if(!safe_context() || requested_map!=field::current_map_id()) {cancel();return false;}
-            if(context_ok() && controller_ok(field::player())) {request(target,kind,name,keep_destination);return false;}
+            if(context_ok() && controller_ok(field::player())) {request(target,kind,name,keep_destination,announce_start);return false;}
             if(frame::now()>=deadline) {cancel();ffpr::say(T(L"Autowalk could not start. Player input is disabled."));return false;}
             return true;
         },"Autowalk.InputReady",120);
@@ -1058,7 +1061,7 @@ void start(const field::PathInfo& path, const field::baked_nav::MapGoal* goal, f
     if (!g_name) g_name = new std::wstring();
     if (goal) *g_goal = *goal;
     *g_name = name;
-    ffpr::say(T(L"Autowalk started"));
+    if (announce_start) ffpr::say(T(L"Autowalk started"));
     if (!path.warning.empty() && ui::prefs::mod_warnings_enabled()) ffpr::say(path.warning, false);
     begin(path);
 }

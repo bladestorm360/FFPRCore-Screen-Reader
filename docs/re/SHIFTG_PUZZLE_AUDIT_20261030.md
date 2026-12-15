@@ -967,6 +967,30 @@ is certified. Full canonical release and natural gameplay remain separate.
 
 ## Narshe light path gameplay check, after delivery
 
+The December 15 owner log confirms that the guide followed the Narshe
+light sequence from the demonstration to the north exit. From timestamps
+108292 through 108298, every native checkpoint returned control and the
+next route announced “Autowalk started.” The guide now keeps that
+announcement for an explicit start and makes its automatic legs quiet.
+
+Enable Beacon Navigation with F6 and request the puzzle guide with
+Shift+G. The directional ping indicates the next move on the guide's
+current route. It works with manual movement and with Autowalk, using
+the same sound and HRTF settings as the navigation beacon. The current
+leg ends at its verified checkpoint. The next ready checkpoint updates
+the beacon even when Autowalk is off. Off-route positions, native
+events, battles and inactive field contexts suppress it. Stopping the
+guide restores the ordinary destination beacon.
+
+The native-region route check passed all 34 mid-leg resumes. The guide
+and walker replays verified one spoken start, quiet automatic legs,
+manual checkpoint updates and destination retention at the mine rock.
+The audio loop replay verified bearing changes, arrival silence, setting
+changes and the return to the ordinary beacon. A first guide replay
+exposed an alternate-exit regression. The final replay verifies that the
+other exit clears the light beacon and completion marker without
+announcing completion. Gameplay confirmation of the new sound is open.
+
 Current October31 11:11UTC guide-input checkpoint is source/focused-offline
 Closed.29 frozen source/report inputs in guide_input_checkpoint/ cover actual
 core guide, keyboard/controller,10 native input paths, native choice producer,

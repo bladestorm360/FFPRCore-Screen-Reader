@@ -233,6 +233,7 @@ struct Entity {
     bool opened = false;           // TreasureChest: state when converted (fallback)
     bool pickup = false;           // hidden loose treasure; disappears on collection
     bool opened_known = true;      // Remote chest: false if save flag/mapping is unavailable
+    bool locked_chest = false;
     std::wstring asset;            // NPC
     bool shop = false;             // NPC
     int dest_map_id = -1;          // MapExit

@@ -22,7 +22,7 @@ namespace ffpr::fieldnav::autowalk {
 // separately checks the circuit's complete Autowalk handoff.
 bool following_guide() { return false; }
 void start(const field::PathInfo&, const field::baked_nav::MapGoal*, field::TargetKind,
-           const std::wstring&, bool) { std::abort(); }
+           const std::wstring&, bool, bool) { std::abort(); }
 void cancel(bool) { std::abort(); }
 }
 namespace core {Install::Install(const char*n,int(*f)(),int o,uint8_t g):name(n),fn(f),order(o),games(g){} }

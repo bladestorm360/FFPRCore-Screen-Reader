@@ -57,7 +57,7 @@ int get_int(const char* key,int value){return std::string(key)==ui::prefs::kPuzz
 namespace ffpr::fieldnav::autowalk {
 bool following_guide(){return fixture::walking;}
 void start(const field::PathInfo&,const field::baked_nav::MapGoal* goal,field::TargetKind,
-           const std::wstring&,bool keep) {
+           const std::wstring&,bool keep,bool) {
     if(!goal||keep)std::abort();
     fixture::walk_goal=*goal;
     fixture::walking=true;

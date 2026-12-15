@@ -247,6 +247,7 @@ struct RemoteObject {
     std::wstring group;             // the object's Tiled group ("entity_default" or an "ev_e_N" variant)
     int content_id = 0;             // TreasureBox: its contents
     std::optional<bool> opened;     // TreasureBox: copied native save flag; absent when unknown
+    bool locked_chest = false;     // Scripted chest with a native locked placement
     bool world_exit = false;       // verified script-backed travel; native identity/type retained
     bool redundant_return = false; // keep the raw travel edge; omit only its pathfinder row
     int dest_map_id = 0;            // GotoMap: its real destination, including connected floors

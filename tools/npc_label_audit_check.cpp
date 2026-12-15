@@ -63,6 +63,7 @@ int main(int argc, char** argv)
             std::tuple{38, 102, L"sc_e_0070:NPC11魔導アーマー帝国兵", L"Magitek Armor Soldier"},
             std::tuple{38, 103, L"sc_e_0071:NPC9帝国兵（緑色）", L"Imperial Soldier"},
             std::tuple{38, 103, L"sc_e_0071:NPC9帝国兵", L"Imperial Soldier"},
+            std::tuple{7, 15, L"ステータス状態（とうめい等）の説明を受ける", L"Instructor"},
         };
         for (const auto& [map, actor, raw, english] : actors) {
             const auto scope = L"@actor/" + std::to_wstring(map) + L"/" + std::to_wstring(actor) + L"/" + raw;
@@ -75,7 +76,7 @@ int main(int argc, char** argv)
                 const auto remote = field::npc_display_label_snapshot(field::translate_entity_name_snapshot(raw, map, actor));
                 if (!expected || expected->s.empty() || local.base != expected->s || remote.base != local.base ||
                     (fixture::language == L"en" && local.base != english)) {
-                    std::printf("FAIL FFVI Figaro actor %d on map %d in local and remote lookup\n", actor, map);
+                    std::printf("FAIL FFVI actor %d on map %d in local and remote lookup\n", actor, map);
                     return 1;
                 }
             }

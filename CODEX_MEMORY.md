@@ -46,6 +46,17 @@ The update is installed in FFVI. Gameplay confirmation is open.
 [Route and installation evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-15-narshe-chest-routes).
 [Airship names](docs/re/OBJECT_IDENTITIES.md#december-15-ffvi-airship-party-contacts).
 
+**December 15 Narshe streets and light puzzle.** FFVI now takes a legal
+street approach to the treasure room and leads to the rock when the side
+mine entrance needs opening. The locked chest and the Adventuring School
+instructor use exact labels. The light puzzle guide uses the existing
+Beacon Navigation setting to sound the next verified step, and its
+automatic legs run without repeated start announcements. Offline checks
+passed and the verified FFVI build is installed. Gameplay confirmation is
+open. [Street and delivery evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-15-narshe-streets-and-the-mine-entrance).
+[Labels](docs/re/OBJECT_IDENTITIES.md#december-15-narshe-treasure-room-and-adventuring-school).
+[Puzzle controls and verification](docs/re/SHIFTG_PUZZLE_AUDIT_20261030.md#narshe-light-path-gameplay-check-after-delivery).
+
 **December 15 FFVI party arrangement.** The menu reads its title and
 selected option when it opens at Narshe and on the airships. Confirming
 a placement reads the destination slot with its occupant. Browsing an

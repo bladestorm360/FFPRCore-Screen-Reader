@@ -337,6 +337,7 @@ bool Entity::is_opened() const
 
 std::wstring Entity::display_name() const
 {
+    if (kind == Kind::TreasureChest && locked_chest) return T(L"Locked Treasure Chest");
     // Remote chests use copied save flags; unknown state must not become Unopened.
     const auto chest_name = kind == Kind::TreasureChest && !ui::prefs::spoil_treasure_chest_contents_enabled()
         ? T(pickup?L"Treasure":L"Treasure Chest") : name;

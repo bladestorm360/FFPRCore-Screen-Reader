@@ -4,6 +4,7 @@ Reads extracted game data outside Git. Reports contain only counts, locators and
 hashes; no scripts, dialogue bodies or recovered implementation is exported.
 """
 from pathlib import Path
+import argparse
 import collections
 import csv
 import hashlib
@@ -32,9 +33,9 @@ def check_ff4_airship(objects, labels, maps):
     assert all(value.strip() for value in text.values())
     print('FFIV: both Kain airship Objects contacts and all 12 locales verified')
 
-def check():
+def check(games):
     report=[]
-    for n in range(1,7):
+    for n in games:
         source=DUMP/f'ff{n}_objects.jsonl'
         objects=list(map(json.loads,source.read_text(encoding='utf-8').splitlines()))
         labels_path=ROOT/f'data/ff{n}/eventlabels.json'
@@ -47,6 +48,14 @@ def check():
                 if r['id']:maps[r['map_name']].append(int(r['id']))
         if n == 4:
             check_ff4_airship(objects, labels, maps)
+        if n == 6:
+            locked = 'Locked Treasure Chest'
+            assert labels['@object:16:22:5:鍵がかかっている'] == locked
+            assert labels['@object:17:20:5:鍵がかかっている'] == 'Door'
+            text = json.loads((ROOT / 'data/ff6/mod_text.json').read_text(encoding='utf-8'))
+            for name in (locked, 'Treasure Room'):
+                assert text[name]['en'] == name and set(text[name]) == set('en ja fr it de es ko zht zhc ru th pt'.split())
+                assert all(value.strip() for value in text[name].values())
         checked=0;lookups=0;contexts=0
         for o in objects:
             p=o['props']
@@ -77,7 +86,12 @@ def check():
     receipt={'reviewed_occurrences':len(REVIEWS),'games':report,
              'scope':'All extracted type5/10 candidates with an action, script or direct message; inactive/no-action helpers are separate.',
              'limits':'Offline source/key coverage; native runtime activation, cue timing and physical speech remain gameplay checks.'}
-    (ROOT/'build_check/event_identity_report.json').write_text(json.dumps(receipt,indent=2)+'\n',encoding='utf-8')
+    suffix = '' if len(games) == 6 else '_ff' + '_ff'.join(map(str, games))
+    (ROOT/f'build_check/event_identity_report{suffix}.json').write_text(json.dumps(receipt,indent=2)+'\n',encoding='utf-8')
     return receipt
 
-if __name__=='__main__':check()
+if __name__=='__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--game', type=int, choices=range(1,7), action='append')
+    args = parser.parse_args()
+    check(sorted(set(args.game)) if args.game else list(range(1,7)))

@@ -17,6 +17,9 @@ int verbosity=-1,floating_control=155;
 bool nav_guidance=true,other_guidance=true;
 bool walk_enabled=false,walking=false;
 int walk_starts=0,walk_entity=-1;
+bool walk_announced=false;
+int beacon_map=0;
+std::vector<field::baked_route::Cell> beacon_cells;
 std::vector<field::baked_route::Cell> walk_cells;
 bool held_plate=false;int predicted=0;
 bool released_refresh=false;int first_target=-1;int finish_exit=0;
@@ -155,13 +158,14 @@ int get_int(const char* key,int v){return std::string(key)==ui::prefs::kPuzzleGu
 namespace ffpr::fieldnav::autowalk {
 bool following_guide(){return fixture::walking;}
 void start(const field::PathInfo& path,const field::baked_nav::MapGoal* goal,field::TargetKind,
-           const std::wstring&,bool keep) {
+           const std::wstring&,bool keep,bool announce) {
     fixture::native();
     if(keep||path.walk_phases.empty())std::abort();
     fixture::walk_entity=goal?goal->entity_id:-1;
     fixture::walk_cells=path.walk_phases.front().cells;
     fixture::walking=true;
     ++fixture::walk_starts;
+    fixture::walk_announced=announce;
 }
 void cancel(bool){fixture::walking=false;}
 bool start_windowed_guide_leg(const field::PathInfo& path,double safe_until) {
@@ -199,7 +203,15 @@ void clear_preview_destination(const MapGoal&){fixture::native();++fixture::reti
 bool player_cell(void*,void*,baked_route::Cell& out){fixture::native();out=fixture::owner_cell;return true;}
 void request_guidance(std::vector<GuideTarget> candidates,std::function<void(PathInfo)> fn,const map_state::Flags* release,const DefenseContext*){fixture::native();fixture::first_target=candidates.front().goal.entity_id;if(release&&release->area[1]==0)++fixture::predicted;++fixture::requests;fixture::route=std::move(fn);}
 }
-namespace ffpr::fieldnav::audio_loops {void stop_all(){fixture::native();}void start_if_enabled(){fixture::native();} }
+namespace ffpr::fieldnav::audio_loops {
+void stop_all(){fixture::native();}
+void start_if_enabled(){fixture::native();}
+void set_guide_beacon(int map,std::span<const field::baked_route::Cell> cells) {
+    fixture::native();
+    fixture::beacon_map=map;
+    fixture::beacon_cells.assign(cells.begin(),cells.end());
+}
+}
 #ifndef FFPR_SERPENT_REAL
 namespace ffpr::ff6::serpent {
 bool choice_available(){return false;}
@@ -220,6 +232,14 @@ bool supported_map(int map){if(map>=334&&map<=343)return true;if(map>=290&&map<=
 Plan plan(const Snapshot& input){
  Plan out;out.map=input.map;out.supported=true;out.finish_on_exit=fixture::finish_exit;out.finish_on_scenario=fixture::finish_scenario;out.finish_through=fixture::exit_through;out.introduction=L"Do not repeat this introduction";
  out.puzzle_types=input.map==162||input.map==88?2u:1u;
+ if(input.map==320){
+    field::baked_nav::GuideTarget target;
+    target.goal.map_id=320;target.goal.entity_id=17+input.flags.local[1].value_or(0);
+    target.goal.cell={1,input.player.x,input.player.y-1};
+    target.goal.avoid_other_events=true;
+    target.kind=field::TargetKind::Spot;
+    out.targets.push_back(target);return out;
+ }
  if(input.map==88){field::baked_nav::GuideTarget target;target.goal.map_id=88;target.goal.entity_id=10;target.instruction=L"Choose the first option.";out.targets.push_back(target);return out;}
  if(input.map==345||input.map==346){
     field::baked_nav::GuideTarget target;
@@ -363,7 +383,31 @@ int main(){
         enemy.position.y=14;watch::d_update(&enemy,nullptr);enemy.position.y=13;watch::d_update(&enemy,nullptr);fixture::step();
         fixture::flags.scenario[14]=1;fixture::flush();expect(fixture::speech.size()==4,"completed native phase rejects an otherwise current warning on the same map");
     }
-    stop(false);fixture::map=320;fixture::finish_exit=317;fixture::ready=true;
+    stop(false);fixture::map=320;fixture::ready=true;
+    fixture::walk_enabled=true;fixture::flags.local[1]=0;fixture::owner_cell={1,14,25};
+    next(true);fixture::flush();
+    field::PathInfo leg;leg.success=true;leg.guidance_index=0;leg.step_count=1;
+    leg.walk_phases.resize(1);leg.walk_phases[0].cells={{1,14,25},{1,14,24}};
+    fixture::route(leg);
+    expect(fixture::walking&&fixture::walk_announced&&fixture::beacon_map==320&&fixture::beacon_cells==leg.walk_phases[0].cells,
+        "the requested first light-puzzle leg announces once and publishes its exact beacon path");
+    fixture::walking=false;fixture::owner_cell=leg.walk_phases[0].cells.back();fixture::flags.local[1]=1;
+    actions::run("GameModule.FieldStateChanged");
+    expect(fixture::beacon_cells.empty(),"the native checkpoint discards the stale beacon leg");
+    fixture::step();fixture::flush();leg.walk_phases[0].cells={{1,14,24},{1,14,23}};fixture::route(leg);
+    expect(fixture::walking&&!fixture::walk_announced&&fixture::beacon_cells==leg.walk_phases[0].cells,
+        "a continued light-puzzle leg walks and updates its beacon silently");
+    stop(false);fixture::walk_enabled=false;fixture::flags.local[1]=0;fixture::owner_cell={1,14,25};
+    next(true);fixture::flush();leg.walk_phases[0].cells={{1,14,25},{1,14,24}};fixture::route(leg);
+    expect(!fixture::walking&&fixture::beacon_cells==leg.walk_phases[0].cells,
+        "the exact route beacon also serves manual light-puzzle movement");
+    fixture::flags.local[1]=1;fixture::owner_cell=leg.walk_phases[0].cells.back();
+    actions::run("GameModule.FieldStateChanged");fixture::step();fixture::flush();
+    leg.walk_phases[0].cells={{1,14,24},{1,14,23}};fixture::route(leg);
+    expect(!fixture::walking&&fixture::beacon_cells==leg.walk_phases[0].cells,
+        "manual entry into the next region automatically updates the beacon");
+    stop(false);expect(fixture::beacon_map==0,"stopping the light puzzle releases the beacon");
+    fixture::finish_exit=317;
     next(true);fixture::flush();
     expect(g_active&&g_finish_on_exit==317,"completed native light stage arms a specific exit without claiming arrival");
     events::fire(events::Kind::MapChanging);fixture::map=317;events::fire(events::Kind::MapChanged);
@@ -372,7 +416,8 @@ int main(){
     fixture::ready=true;expect(!fixture::step()&&!g_active&&fixture::speech.back()==L"Puzzle guide finished",
         "only the actual expected northern arrival completes the light guide");
     fixture::map=320;next(true);fixture::flush();fixture::map=321;events::fire(events::Kind::MapChanged);fixture::step();
-    expect(g_active&&!g_finish_on_exit,"leaving by a different exit clears the arm without a false completion");
+    expect(g_active&&!g_finish_on_exit&&fixture::beacon_map==0,
+        "leaving by a different exit clears the arm and the beacon without a false completion");
     fixture::map=320;next(true);fixture::flush();events::fire(events::Kind::BattleEntering);
     expect(!g_finish_on_exit,"battle/failure invalidates a previously armed exit");
     stop(false);fixture::finish_exit=0;

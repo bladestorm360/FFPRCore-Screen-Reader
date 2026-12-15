@@ -1,4 +1,7 @@
 #pragma once
+#include <span>
+
+namespace field::baked_route { struct Cell; }
 
 // Ports FF1 Core/AudioLoopManager.cs: the wall-tone loop and the audio-beacon loop, plus the
 // audio-loop parts of FFI_ScreenReaderMod (ToggleWallTones / ToggleAudioBeacons reactions,
@@ -31,6 +34,9 @@ void start_landing_ping_loop();
 void stop_landing_ping_loop();
 /// Force a ping on the next beacon iteration and clear the arrival-silence latch.
 void restart_beacon();
+/// Use an already planned guide leg for the beacon. An empty leg waits for
+/// the next verified route. Map 0 restores ordinary selection.
+void set_guide_beacon(int map, std::span<const ::field::baked_route::Cell> cells = {});
 void stop_all();
 /// Suppress wall tones, beacons and landing pings for `seconds` (scene loads, map transitions).
 void suppress_briefly(float seconds);

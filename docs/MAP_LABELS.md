@@ -466,7 +466,7 @@ House, Imperial Palace, Esper World, dungeon, dreamscape and cutscene rooms stay
 | 10 | Map_20011_7 Narshe | Back Room | reached only from the Weapon Shop; elder and Magicite, the resting event |
 | 14 | Map_20011_11 Narshe | Village Chief's House | NPC NP村長 Village Chief, Banon, Jun, guards |
 | 15 | Map_20011_12 Narshe | House | generic elder |
-| 16 | Map_20011_13 Narshe | House | Lone Wolf is held there, but the house is nobody's: generic man, six chests |
+| 16 | Map_20011_13 Narshe | Treasure Room | Six chests and the Lone Wolf scene |
 | 17 | Map_20011_14 Narshe | Jun's House | event sc_e_0093 "conversation at the old man (Jun)'s house", Slave Crown |
 | 25, 251 | Map_20051_4, Map_20371_4 Figaro Castle | Bedroom | two women, event "asked whether to rest" |
 | 46, 56, 60, 61, 63, 65 | South Figaro (WoB) | House | generic villagers; 63 is Duncan's wife (a description, not a name); 65 the merchants |

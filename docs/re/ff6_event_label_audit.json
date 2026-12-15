@@ -1598,13 +1598,15 @@
     "id": 21,
     "raw": "鍵がかかっている",
     "type": 5,
-    "label": "Door",
-    "reason": "reviewed physical interaction subject",
+    "label": "Locked Treasure Chest",
+    "reason": "reviewed physical map/script occurrence",
     "trap_hint": false,
     "identity_evidence": {
       "editor_gid": 1001,
       "script": "",
-      "message_keys": []
+      "message_keys": [
+        "S9999_999_a_01"
+      ]
     }
   },
   {

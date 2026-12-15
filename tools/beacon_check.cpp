@@ -22,6 +22,7 @@ int pings=0,landing_pings=0,follow=0,across=0,quick=0,map_reads=0;float pan=0,vo
 int planned_entity=-1;
 double at=10;
 unity::Vec3 corner{0,80,0};
+field::baked_route::Cell guide_position;
 void reset() {pings=follow=across=quick=map_reads=0;speech.clear();ffpr::fieldnav::audio_loops::g_last_beacon_played_at=0;}
 }
 namespace core { Install::Install(const char* n,int(*f)(),int o,uint8_t g):name(n),fn(f),order(o),games(g){} }
@@ -62,6 +63,7 @@ PathInfo find_path_to_quick(unity::Vec3,unity::Vec3,void*,void*,TargetKind,bool)
 }
 namespace field::baked {const Submap* submap_by_map_id(int){return &fixture::submap;} }
 namespace field::baked_nav {
+bool player_cell(void*,void*,baked_route::Cell& out){out=fixture::guide_position;return true;}
 bool available(void*){return fixture::map_available;}
 bool follow(void*,void*,unity::Vec3,TargetKind,Corner& out,int entity,int){++fixture::follow;fixture::planned_entity=entity;out.point=fixture::corner;out.arrived=fixture::arrived;out.pending=fixture::route_pending;return fixture::route_found;}
 bool follow_goal(void*,void*,const MapGoal& goal,TargetKind,Corner& out){++fixture::across;fixture::planned_entity=goal.entity_id;out.point=fixture::corner;out.arrived=fixture::arrived;out.pending=fixture::route_pending;return fixture::route_found;}
@@ -185,6 +187,26 @@ int main(){
     fixture::values[custom_landing.enabled]=0;fixture::at=941;landing_ping_step();
     expect(fixture::landing_pings==2&&std::abs(g_landing_next_ping-941.25)<.001,"default landing producer restores250ms cadence");
     fixture::dialogue=true;fixture::at=942;landing_ping_step();expect(!g_landing_mask&&fixture::landing_pings==2,"dialogue cancels custom landing production");
-    std::printf("%s beacon modes: real loop/action, route/object/remote/waypoint/wrap/arrival/gates; %d failures\n",failures?"FAIL":"PASS",failures);
+    fixture::dialogue=false;fixture::values["BeaconMode"]=1;
+    const std::array leg{field::baked_route::Cell{1,10,10},field::baked_route::Cell{1,10,9},field::baked_route::Cell{1,11,9}};
+    set_guide_beacon(1,leg);
+    fixture::guide_position=leg.front();fixture::reset();fixture::at=950;beacon_step();
+    expect(fixture::pings==1&&fixture::pan==0&&!fixture::south&&fixture::follow==0&&fixture::quick==0,
+           "a guide beacon leads north along the accepted path even with an unrelated object selected");
+    fixture::guide_position=leg[1];fixture::at=951;beacon_step();
+    expect(fixture::pings==2&&fixture::pan>0,"the next safe step turns east");
+    fixture::guide_position=leg.back();fixture::at=952;beacon_step();
+    expect(fixture::pings==2,"the guide endpoint is silent while the next checkpoint is planned");
+    fixture::guide_position={1,11,10};fixture::at=953;beacon_step();
+    expect(fixture::pings==2,"a player off the verified leg hears no unsafe shortcut");
+    fixture::guide_position=leg.front();set_guide_beacon(2,leg);fixture::at=954;beacon_step();
+    expect(fixture::pings==2,"a different map cannot reuse the light puzzle route");
+    set_guide_beacon(1,leg);fixture::ready=false;fixture::at=955;beacon_step();
+    expect(fixture::pings==2,"a native transition suppresses the guide beacon");
+    fixture::ready=true;fixture::values["AudioBeacons"]=0;fixture::at=956;beacon_step();
+    expect(fixture::pings==2,"the beacon toggle also controls the guide beacon");
+    fixture::values["AudioBeacons"]=1;set_guide_beacon(0);fixture::at=957;beacon_step();
+    expect(fixture::pings==3&&fixture::pan>0,"leaving the guide restores the ordinary beacon");
+    std::printf("%s beacon modes: real loop/action, route/object/remote/waypoint/wrap/arrival/gates and puzzle route; %d failures\n",failures?"FAIL":"PASS",failures);
     return failures?1:0;
 }

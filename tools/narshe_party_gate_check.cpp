@@ -45,6 +45,69 @@ void check_post_defense_chests(Expect expect)
    expect(!remote.active(*street,object,true),"unknown wall state cannot add a door from the later ruin chapter",object.entity_id());
  }
  expect(!remote.known(*street)&&later_locks==6,"the unknown map-local wall state still has all six later locks in the bake",3);
+ const auto* warehouse=baked::submap_by_map_id(16);
+ if (warehouse) for(const auto& chest:baked::grids(*warehouse).objects) {
+   if(chest.type!=baked::ObjType::TreasureBox||chest.entity_id()!=5)continue;
+   auto ground=capture(*street,state,{1,18,24},chest,16);
+   const auto route=plan_snapshot(ground);
+   const auto& hop=route.pending.incoming_transition;
+   std::printf("Chief's door to the warehouse: %d steps, next %d, trigger %d, arrival L%d %d,%d\n",
+      route.path.step_count,route.path.next_map_id,hop?hop->entity_id:0,
+      hop?hop->arrival.layer:0,hop?hop->arrival.x:0,hop?hop->arrival.y:0);
+   bool wall_crossing=false,used_stair=false;
+   for(const auto& phase:route.path.walk_phases)for(size_t step=1;step<phase.cells.size();++step) {
+      const auto& at=phase.cells[step];
+      if(at!=baked_route::Cell{2,48,26})continue;
+      used_stair=true;
+      wall_crossing|=phase.cells[step-1]==baked_route::Cell{1,47,26};
+   }
+   expect(route.path.success&&route.path.next_map_id==16&&hop&&hop->entity_id==197,
+       "the warehouse route from the chief's house stays on Narshe streets until the warehouse door",16);
+   expect(used_stair&&!wall_crossing,"the street route uses the stair without crossing its solid west face",16);
+ }
+ if (warehouse) for(const auto& chest:baked::grids(*warehouse).objects) {
+   if(chest.type!=baked::ObjType::Entity||chest.entity_id()!=22)continue;
+   const auto classification=ff6_narshe::chest_state(6,16,chest.entity_id(),baked::object_identifier(chest),
+       chest.layer,chest.tx,chest.ty);
+   expect(classification==ff6_narshe::ChestState::Locked &&
+       ff6_narshe::chest_state(6,17,20,baked::object_identifier(chest),1,19,8)==ff6_narshe::ChestState::Other,
+       "the locked chest identity is specific to the physical treasure-room chest",22);
+   auto local=capture(*warehouse,state,{1,7,10},chest,16);
+   local.goal.object_type=int(baked::ObjType::TreasureBox);
+   const auto route=plan_snapshot(local);
+   expect(route.path.success&&!route.path.walk_phases.empty()&&
+       route.path.walk_phases.back().arrival_interaction&&route.path.walk_phases.back().arrival_interaction->entity_id==22&&
+       route.path.walk_phases.back().arrival_interaction->object_type==int(baked::ObjType::Entity),
+       "the treasure category keeps the native scripted chest interaction",22);
+ }
+ const auto* light=baked::submap_by_map_id(320);
+ if(light)for(const auto& demonstration:baked::grids(*light).objects) {
+   if(demonstration.type!=baked::ObjType::Event||demonstration.entity_id()!=17)continue;
+   auto early=state;
+   for(int receipt=67;receipt<=138;++receipt)early.scenario[receipt]=0;
+   early.scenario[64]=early.scenario[65]=early.scenario[66]=1;
+   constexpr baked_route::Cell from_guard{1,38,55};
+   auto closed=capture(*street,early,from_guard,demonstration,320);
+   const auto route=plan_snapshot(closed);
+   const auto* end=route.path.walk_phases.empty()?nullptr:&route.path.walk_phases.back();
+   expect(route.path.success&&end&&end->manual_after&&end->arrival_interaction&&
+       end->arrival_interaction->entity_id==132&&route.pending.goal.map_id==320,
+       "a light room request first leads to the native rock while the mine entrance is closed",132);
+   auto browsed=capture(*street,early,from_guard,demonstration,320);
+   const auto browse=plan_browse_snapshot(browsed);
+   expect(browse.route.reason==L"Twist the stone to open the mine entrance",
+       "the mine destination explains the rock prerequisite while browsing",132);
+   if(end&&!end->cells.empty()) {
+      early.scenario[67]=1;
+      early.local[1]=1;
+      auto open=capture(*street,early,end->cells.back(),demonstration,320);
+      std::erase_if(open.obstacles,[](const auto& actor){return actor.id==132||actor.id==354;});
+      const auto continuation=plan_snapshot(open);
+      expect(continuation.path.success&&continuation.path.next_map_id>0&&
+          (!continuation.active||!continuation.active->key_approach),
+          "after the rock opens, the native cave route takes over",132);
+   }
+ }
  constexpr baked_route::Cell near_chest{1,7,12}, near_gau{1,18,17}, street_arrival{2,49,14};
  for(const int target_map:{14,16,5}){
    const auto* floor=baked::submap_by_map_id(target_map);

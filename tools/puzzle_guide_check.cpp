@@ -68,7 +68,7 @@ namespace settings {bool get_bool(const char* key,bool v){return std::string(key
 namespace ffpr::fieldnav::autowalk {
 bool following_guide(){return fixture::walking;}
 void cancel(bool){fixture::walking=false;}
-void start(const field::PathInfo&,const field::baked_nav::MapGoal* goal,field::TargetKind,const std::wstring&,bool keep){
+void start(const field::PathInfo&,const field::baked_nav::MapGoal* goal,field::TargetKind,const std::wstring&,bool keep,bool){
     if(!goal||keep)std::abort();
     fixture::walk_goal=*goal;
     ++fixture::walk_starts;

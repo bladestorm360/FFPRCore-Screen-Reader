@@ -9995,19 +9995,19 @@
     "th": "สโคป ON",
     "pt": "Escopo ligado"
   },
-  "ステータス状態（とうめい等）の説明を受ける": {
-    "ja": "",
-    "en": "Receive Status Effect Explanation (Invisible, etc.)",
-    "fr": "Explication des altérations d'état (invisible, etc.)",
-    "it": "Spiegazione degli stati alterati (invisibile, ecc.)",
-    "de": "Erklärung der Statuseffekte (Unsichtbar usw.)",
-    "es": "Explicación de los estados alterados (invisible, etc.)",
-    "ko": "상태 이상 설명을 들음 (투명 등)",
-    "zht": "聽取狀態異常說明（透明等）",
-    "zhc": "听取状态异常说明（透明等）",
-    "ru": "Объяснение статусов (невидимость и др.)",
-    "th": "รับคำอธิบายสถานะ (ล่องหน ฯลฯ)",
-    "pt": "Explicação dos estados alterados (invisível etc.)"
+  "@actor/7/15/ステータス状態（とうめい等）の説明を受ける": {
+    "ja": "教官",
+    "en": "Instructor",
+    "fr": "Instructeur",
+    "it": "Istruttore",
+    "de": "Ausbilder",
+    "es": "Instructor",
+    "ko": "교관",
+    "zht": "教官",
+    "zhc": "教官",
+    "ru": "Инструктор",
+    "th": "ครูฝึก",
+    "pt": "Instrutor"
   },
   "ストラゴス(NPC)": {
     "ja": "",

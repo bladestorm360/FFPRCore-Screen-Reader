@@ -24,6 +24,7 @@
 #include "field_internal.h"
 #include "ff6_scripted_exits.h"
 #include "ff6_phantom_train.h"
+#include "ff6_narshe_chest.h"
 #include "ff5_flight.h"
 #include "ff5_merged_world_contacts.h"
 #include "kuza_navigation.h"
@@ -428,6 +429,20 @@ Detection goto_map_detector(Context& c)
 /// TreasureChestDetector (60): FieldTresureBox (the game's spelling), then names.
 Detection treasure_detector(Context& c)
 {
+    if (game::is(game::Id::FF6) && c.object_type() == int(baked::ObjType::Entity) &&
+        current_map_id_or_user_data() == 16 && c.property() && r::fPropEntityId.get() >= 0) {
+        baked_route::Cell cell;
+        if (baked_nav::cell_at(field::map_handle(), c.position, cell)) {
+            const auto state = ff6_narshe::chest_state(6, 16, ref::rd<int32_t>(c.property(), r::fPropEntityId),
+                ref::rd_str(c.property(), r::fPropName), cell.layer, cell.x, cell.y);
+            if (state != ff6_narshe::ChestState::Other) {
+                auto chest = make(Kind::TreasureChest, c, T(L"Treasure Chest"));
+                chest->locked_chest = state == ff6_narshe::ChestState::Locked;
+                chest->opened = state == ff6_narshe::ChestState::Open;
+                return detected(std::move(chest));
+            }
+        }
+    }
     if (game::is(game::Id::FF6) && current_map_id_or_user_data() == ff6_phantom_train::side_room &&
         c.property() && c.object_type() == int(baked::ObjType::Entity) && r::fPropEntityId.get() >= 0 &&
         ff6_phantom_train::scripted_chest(6, ff6_phantom_train::side_room,
@@ -891,6 +906,7 @@ std::vector<EntityPtr> build_remote(RemoteInput& input) {
         case baked::ObjType::TreasureBox:
             entity->kind = Kind::TreasureChest;
             entity->pickup=object.pickup;
+            entity->locked_chest = object.locked_chest;
             entity->opened_known = object.opened.has_value(); entity->opened = object.opened.value_or(false);
             entity->name = row.name.empty() ? T(object.pickup?L"Treasure":L"Treasure Chest") : std::move(row.name); break;
         case baked::ObjType::SavePoint: entity->kind = Kind::SavePoint; entity->name = T(L"Save Point"); break;

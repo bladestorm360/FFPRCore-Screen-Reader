@@ -18,6 +18,8 @@
 // every 250 ms). sound.h has one landing ping (one pitch, one stream that each call restarts),
 // so the directions with a landing spot take turns, one ping every 250 ms, each with FF5's pan
 // and amplitude for its direction, retaining all four pitches in stereo fallback.
+#include <algorithm>
+#include <array>
 #include <cmath>
 #include <memory>
 #include <vector>
@@ -113,6 +115,9 @@ bool g_beacon_aim_valid=false;
 int g_beacon_aim_map=-1,g_beacon_aim_destination=0,g_beacon_aim_entity=-1;
 ::field::baked_route::Cell g_beacon_aim_cell;
 double g_next_beacon_time = 0;
+int g_guide_beacon_map = 0;
+std::array<::field::baked_route::Cell, 64> g_guide_beacon_cells;
+size_t g_guide_beacon_count = 0;
 
 // Map transition suppression
 int g_wall_tone_map_id = -1;
@@ -247,8 +252,35 @@ bool object_beacon_remote() {
     return target.valid && target.remote_map_id>0;
 }
 
+void play_beacon(double now, float east, float north, float volume, bool low_pitch, float interval)
+{
+    const auto cue = !sound::runtime::hrtf_active() && low_pitch
+        ? sound::cues::Id::BeaconBlocked : sound::cues::Id::Beacon;
+    if (const int ms = sound::custom::override_ms(cue)) interval = ms / 1000.f;
+    g_next_beacon_time = now + interval;
+    if (now - g_last_beacon_played_at < static_cast<double>(interval) * 0.8) return;
+    sound::play_beacon(east, north, volume, low_pitch);
+    g_last_beacon_played_at = now;
+}
+
+void guide_beacon_iteration(double now)
+{
+    g_next_beacon_time = now + kModeAIntervalNear;
+    if (g_guide_beacon_count < 2 || ::field::current_map_id() != g_guide_beacon_map) return;
+    ::field::baked_route::Cell at;
+    if (!::field::baked_nav::player_cell(::field::map_handle(), ::field::player(), at)) return;
+    // Reuse the exact cardinal route to the next checkpoint. An old selection
+    // or a player off this leg never produces a direction across a hazard.
+    const auto begin = g_guide_beacon_cells.rbegin() + (g_guide_beacon_cells.size() - g_guide_beacon_count);
+    const auto here = std::find(begin, g_guide_beacon_cells.rend(), at);
+    if (here == begin || here == g_guide_beacon_cells.rend()) return;
+    const auto& next = *(here - 1);
+    play_beacon(now, kTileSize * (next.x - at.x), kTileSize * (at.y - next.y), 0.60f, false, kModeAIntervalNear);
+}
+
 void beacon_iteration(double now)
 {
+    if (g_guide_beacon_map) { guide_beacon_iteration(now); return; }
     TargetRef target;
     unity::Vec3 target_pos{};
     int remote_map_id = 0;   // the selected entity is on another floor (baked data): routed by its cell
@@ -420,23 +452,11 @@ void beacon_iteration(double now)
         return;
     }
 
-    const auto cue=sound::runtime::hrtf_active()?sound::cues::Id::Beacon:
-        low_pitch?sound::cues::Id::BeaconBlocked:sound::cues::Id::Beacon;
-    if(const int ms=sound::custom::override_ms(cue))interval=ms/1000.f;
-    g_next_beacon_time = now + interval;
-
     const float max_dist = 500.0f;
     float volume_scale = clamp(1.0f - (dist_tiles * kTileSize / max_dist), 0.15f, 0.60f);
-
-    // Debounce: at least 80% of the current interval since the last ping
-    double time_since_last = now - g_last_beacon_played_at;
-    if (time_since_last < static_cast<double>(interval) * 0.8)
-        return;
-
     // Preserve BOTH components until the audio owner selects effective HRTF or
     // stereo. Saturated stereo pan cannot reconstruct a rear diagonal bearing.
-    sound::play_beacon(aim.x-player_pos.x,aim.y-player_pos.y,volume_scale,low_pitch);
-    g_last_beacon_played_at = now;
+    play_beacon(now, aim.x - player_pos.x, aim.y - player_pos.y, volume_scale, low_pitch, interval);
 }
 
 /// The coroutine's exit path ("while (AudioBeaconsEnabled)" became false).
@@ -726,6 +746,22 @@ void restart_beacon()
     g_next_beacon_time = 0;
     // Explicit navigation request, not a repeating audio-loop announcement.
     if(object_beacon_remote()) ffpr::say(T(L"Object beacon requires a destination on the current floor"));
+}
+
+void set_guide_beacon(int map, std::span<const ::field::baked_route::Cell> cells)
+{
+    g_guide_beacon_map = map;
+    g_guide_beacon_count = 0;
+    if (map > 0 && cells.size() >= 2 && cells.size() <= g_guide_beacon_cells.size() &&
+        std::adjacent_find(cells.begin(), cells.end(), [](const auto& from, const auto& to) {
+            return from.layer != to.layer || std::abs(from.x - to.x) + std::abs(from.y - to.y) != 1;
+        }) == cells.end()) {
+        std::copy(cells.begin(), cells.end(), g_guide_beacon_cells.begin());
+        g_guide_beacon_count = cells.size();
+    }
+    g_beacon_silenced = false;
+    g_beacon_aim_valid = false;
+    g_next_beacon_time = 0;
 }
 
 void start_landing_ping_loop()

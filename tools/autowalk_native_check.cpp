@@ -1786,6 +1786,26 @@ int main(){
  check_arrival_interaction(expect);
  check_interaction_after_last_step(expect);
  check_prerequisite_interaction(expect);
+ {
+    const auto previous_game=fixture::game;
+    fixture::game=game::Id::FF6;fixture::map_id=3;fixture::auto_interact=false;
+    fixture::ready=fixture::focus=fixture::edge_open=true;fixture::player.moving=false;
+    fixture::controller.enabled=true;fixture::cell={1,15,58};fixture::step();
+    const field::baked_nav::MapGoal mine{320,{1,14,23}};
+    field::PathInfo path;
+    path.success=true;path.step_count=1;path.walk_phases.resize(1);
+    auto& phase=path.walk_phases.front();
+    phase.cells={{1,15,58},{1,15,57}};phase.manual_after=true;phase.arrival_direction=0;
+    phase.arrival_interaction=field::route_progress::InteractionTarget{{1,15,56},132,5,true};
+    phase.action_after=L"Twist the stone to open the mine entrance";
+    a::start(path,&mine,field::TargetKind::Spot);
+    const auto before=fixture::cleaned;
+    fixture::cell=phase.cells.back();fixture::step();a::d_InputAxis(nullptr,nullptr);
+    expect(!a::active()&&fixture::cleaned==before&&
+        fixture::spoken.back().find(phase.action_after)!=std::wstring::npos,
+        "the manual Narshe rock stop speaks the required action and retains the mine destination");
+    fixture::game=previous_game;
+ }
  check_library_shelf_continuation(expect);
  check_ff5_chest_confirm(expect);
  check_ff5_ruins_chain_confirm(expect);

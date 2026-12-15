@@ -52,6 +52,8 @@ uint64_t g_context=0;
 bool g_active=false,g_refresh=false,g_party_cleanup=false;
 bool g_follow_walk=false;
 bool g_storyline_route=false;
+constexpr int kNarsheLightMap = 320;
+bool g_light_guide=false;
 uint64_t g_south_figaro_cider_clue_session=0;
 std::optional<field::baked_route::Cell> g_walk_endpoint,g_timed_origin;
 int g_finish_on_exit=0;
@@ -182,6 +184,10 @@ void schedule_refresh() {
         if(!g_refresh)return false;
         if(!ready())return true;
         g_refresh=false;
+        if(g_light_guide && field::current_map_id()!=kNarsheLightMap) {
+            fieldnav::audio_loops::set_guide_beacon(0);
+            g_light_guide=false;
+        }
         if(g_party_cleanup) {
             g_party_cleanup=false;
             field::baked_nav::clear_pending(true);
@@ -230,7 +236,7 @@ void schedule_refresh() {
             if(g_active&&g_roof_pending&&g_roof_pending->armed)release_roof(false);
             return false;
         }
-        if(g_active&&g_follow_walk&&!autowalk::following_guide()&&
+        if(g_active&&(g_follow_walk||g_light_guide)&&!autowalk::following_guide()&&
            !g_roof_pending&&!g_bridge_pending&&!g_owzer_pending)next(false);
         // The shared readout handles eligible route continuations. Defense
         // and timed crossings keep their own native alert producers.
@@ -240,6 +246,7 @@ void schedule_refresh() {
 void stop(bool announce) {
     if(g_follow_walk&&autowalk::following_guide())autowalk::cancel();
     forget_walk();
+    if (std::exchange(g_light_guide,false)) fieldnav::audio_loops::set_guide_beacon(0);
     guide_readout.cancel();
     g_active=false;++g_context;g_work.cancel();retire_preview();
     g_bridge_pending.reset();
@@ -387,6 +394,9 @@ void next(bool explicit_request) {
     if(!data::game_data_ready()||!field::baked_nav::prepared()) {
         if(explicit_request)ffpr::say(T(L"Navigation data is loading"));return;
     }
+    const bool light = map == kNarsheLightMap;
+    if (light || g_light_guide) fieldnav::audio_loops::set_guide_beacon(light ? map : 0);
+    g_light_guide = light;
     g_repeat_instruction.clear();
     const bool starting=!g_active;
     Snapshot snapshot=capture_snapshot();
@@ -498,10 +508,13 @@ void next(bool explicit_request) {
                 const auto& chosen=(*goals)[static_cast<size_t>(path.guidance_index)];
                 g_last_goal=chosen.goal;
                 const auto& instruction=chosen.instruction;
+                if (g_light_guide && chosen.goal.avoid_other_events && path.success && path.walk_phases.size()==1)
+                    fieldnav::audio_loops::set_guide_beacon(kNarsheLightMap,path.walk_phases.front().cells);
                 if(path.success&&repeat_solution_goal(*g_last_goal)&&instruction.size()<=512)
                     {g_repeat_instruction=instruction;g_repeat_types=types;}
                 if(g_follow_walk&&ui::prefs::autowalk_enabled()&&
-                    (explicit_request||path.step_count>0)&&autowalk::start_guide_leg(path,chosen.goal,chosen.kind)) {
+                    (explicit_request||path.step_count>0)&&
+                    autowalk::start_guide_leg(path,chosen.goal,chosen.kind,!g_light_guide||explicit_request)) {
                     const auto& end=path.walk_phases.back();
                     if(!path.next_map_id&&!end.manual_after&&!end.arrival_interaction&&!end.cells.empty()&&end.cells.back()==chosen.goal.cell)
                         g_walk_endpoint=end.cells.back();
@@ -564,7 +577,10 @@ int install() {
         g_owzer_armed=false;
     });
     actions::define("GameModule.FieldStateChanged",[]{
-        if(g_active){++g_context;g_work.interrupt();schedule_refresh();}
+        if(g_active){
+            if(g_light_guide)fieldnav::audio_loops::set_guide_beacon(kNarsheLightMap);
+            ++g_context;g_work.interrupt();schedule_refresh();
+        }
     });
     actions::define("FF6.SouthFigaroCiderClue",[]{
         const auto session=system::main_game_generation();
@@ -578,6 +594,11 @@ int install() {
     queries::define("GameModule.PuzzleGuideReadyDuringEvent",[]{return river_fork_map()!=0||serpent::choice_available()||palace::choice_available()||(g_active&&g_roof_pending.has_value());});
     events::on(events::Kind::MapChanging,[]{++g_context;g_work.interrupt();g_walk_endpoint.reset();g_roof_pending.reset();g_roof_resume=false;g_repeat_instruction.clear();cancel_owzer();});
     events::on(events::Kind::BattleEntering,[]{++g_context;g_work.interrupt();g_finish_on_exit=0;g_finish_through.clear();g_check_exit=false;g_roof_pending.reset();g_roof_resume=false;cancel_owzer();});
+    const auto discard_light_leg = [] {
+        if(g_light_guide)fieldnav::audio_loops::set_guide_beacon(kNarsheLightMap);
+    };
+    events::on(events::Kind::MapChanging,discard_light_leg);
+    events::on(events::Kind::BattleEntering,discard_light_leg);
     events::on(events::Kind::BattleEnd,[]{if(g_active)schedule_refresh();});
     events::on(events::Kind::MapChanged,[]{if(g_active){g_check_exit=g_finish_on_exit>0;schedule_refresh();}});
     events::on(events::Kind::SceneLoaded,[]{
