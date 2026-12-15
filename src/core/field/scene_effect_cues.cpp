@@ -400,6 +400,7 @@ constexpr std::array cues{
     Cue{game::Id::FF5, 406, 12, 156, L"sc_e_0125_1", L"Exdeath castle shards cue"},
 #include "ff5_story_scene_cues.inl"
 #include "ff6_opening_scene_cues.inl"
+#include "ff6_phantom_train_scene_cues.inl"
     Cue{game::Id::FF6, 1, 247, 44, L"sc_e_0036_2", L"Figaro first descent cue"},
     Cue{game::Id::FF6, 580, 7, 117, L"sc_e_0012_b", L"Frozen esper shines cue", CueTrigger::PlayAnim, L"mo_ff6_n085_c00"},
     Cue{game::Id::FF6, 50, 11, 136, L"sc_e_0079", L"Celes in the cell cue", CueTrigger::PlayAnim, L"mo_ff6_p007"},
@@ -618,18 +619,42 @@ void observe_first_play(void* core, CueTrigger trigger)
     schedule_scene_cue(index, core_index, generation, origin);
 }
 
+void observe_tile_animation(size_t index, int core_index, uint64_t generation,
+                            void* core, void* region, int previous_frame)
+{
+    if (!region || ref::rd<void*>(core, fActor) != region) return;
+    if (ref::call<int>(mTileAnimFrame, region) != previous_frame &&
+        !fieldnav::map_transition::is_screen_fading()) {
+        queued[index] = true;
+        say(T(cues[index].text), false);
+    } else if (cues[index].observe_seconds > 0) {
+        schedule_scene_cue(index, core_index, generation, {}, previous_frame);
+    }
+}
+
 int play_anim(void* core, const void* method)
 {
     size_t index = cues.size();
     int core_index = 0;
     uint64_t generation = 0;
+    int tile_frame = 0;
+    void* tile_region = nullptr;
     if (frame::on_main_thread())
-        hooks::guarded("SceneEffects.PlayAnimBefore", [&] { index = current_cue(core, CueTrigger::PlayAnim, core_index, generation); });
+        hooks::guarded("SceneEffects.PlayAnimBefore", [&] {
+            index = current_cue(core, CueTrigger::PlayAnim, core_index, generation);
+            if (index == cues.size() || cues[index].evidence != CueEvidence::TileFrame) return;
+            auto* actor = ref::rd<void*>(core, fActor);
+            if (!kTileAnim.is(actor) || !mTileAnimFrame.ptr()) return;
+            tile_frame = ref::call<int>(mTileAnimFrame, actor);
+            tile_region = actor;
+        });
     const int result = native_play(core, method);
     if (index != cues.size() && system::field_event_generation() == generation)
         hooks::guarded("SceneEffects.PlayAnimAfter", [&] {
             auto* actor = ref::rd<void*>(core, fActor);
-            if (cues[index].evidence == CueEvidence::NativeStart) queue_native_start(index, generation, actor);
+            if (cues[index].evidence == CueEvidence::TileFrame)
+                observe_tile_animation(index, core_index, generation, core, tile_region, tile_frame);
+            else if (cues[index].evidence == CueEvidence::NativeStart) queue_native_start(index, generation, actor);
             else if (!cues[index].art.empty() || cues[index].evidence == CueEvidence::PlayerDraw || kEffect.is(actor))
                 schedule_scene_cue(index, core_index, generation, {});
         });
@@ -782,17 +807,7 @@ int cue_anim(void* core, const void* method)
             schedule_scene_cue(index, core_index, generation, {});
             return;
         }
-        // A region applies its authored UV frame synchronously. Confirm the
-        // live frame update before describing these on-camera map tiles.
-        if (tile_region && ref::rd<void*>(core, fActor) == tile_region &&
-            ref::call<int>(mTileAnimFrame, tile_region) != tile_frame && !fieldnav::map_transition::is_screen_fading()) {
-            queued[index] = true;
-            say(T(cues[index].text), false);
-        } else if (tile_region && ref::rd<void*>(core, fActor) == tile_region && cues[index].observe_seconds > 0) {
-            // FFVI's cliff tiles begin moving over the authored one-second
-            // clip. Observe the first changed frame on the same scene.
-            schedule_scene_cue(index, core_index, generation, {}, tile_frame);
-        }
+        observe_tile_animation(index, core_index, generation, core, tile_region, tile_frame);
     });
     return result;
 }

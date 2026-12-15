@@ -928,9 +928,11 @@ int main()
     int opening_cues = 0;
     int camp_cues = 0;
     int ghido_cues = 0;
+    int train_cues = 0;
     for (const auto& cue : cues) {
         const bool ghido = cue.title == game::Id::FF5 && cue.text.starts_with(L"Ghido cave ");
-        if (!ghido && (cue.title != game::Id::FF6 ||
+        const bool train = cue.title == game::Id::FF6 && cue.text.starts_with(L"Phantom Train ");
+        if (!ghido && !train && (cue.title != game::Id::FF6 ||
             (!cue.text.starts_with(L"Narshe ") && !cue.text.starts_with(L"Figaro first audience ") &&
              !cue.text.starts_with(L"Figaro brothers ") && !cue.text.starts_with(L"Figaro brother ") &&
              !cue.text.starts_with(L"Figaro Edgar ") && !cue.text.starts_with(L"Figaro Kefka ") &&
@@ -939,6 +941,7 @@ int main()
              !cue.text.starts_with(L"South Figaro ") && !cue.text.starts_with(L"Imperial Camp ") &&
              cue.text != L"Figaro priestess memory return cue"))) continue;
         if (ghido) ++ghido_cues;
+        else if (train) ++train_cues;
         else ++opening_cues;
         if (cue.text.starts_with(L"Imperial Camp ")) ++camp_cues;
         const auto before = spoken_cues.size();
@@ -988,6 +991,7 @@ int main()
     expect(opening_cues - camp_cues == 177, "the scene replay retains the earlier FFVI scenes");
     expect(camp_cues == 95, "the camp replay includes the Magitek theft and both Shadow variants");
     expect(ghido_cues == 23, "the scene replay includes both Ghido pool maps, the shore and the audience");
+    expect(train_cues == 68, "the train scene replay covers the escape, detachment, Siegfried and post-battle farewell");
 
     int shared_rooms = 0;
     for (const auto& cue : cues) {
@@ -1038,7 +1042,7 @@ int main()
     tick();
     expect(spoken_cues.size() == before_skip, "skipping the intro cancels a pending reveal");
 
-    std::printf("Scene presentation phases: %d FFVI cues, %d Ghido cave cues, %d failures\n",
-                opening_cues, ghido_cues, failures);
+    std::printf("Scene presentation phases: %d FFVI opening cues, %d Ghido cave cues, %d Phantom Train cues, %d failures\n",
+                opening_cues, ghido_cues, train_cues, failures);
     return failures ? 1 : 0;
 }

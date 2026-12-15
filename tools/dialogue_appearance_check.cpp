@@ -285,6 +285,8 @@ void check_effect_cues()
         const bool native_start = cue.evidence == CueEvidence::NativeStart;
         const bool immediate = is_color || is_shake || is_flash || tile_animation;
         expected_native_plays += native_start || is_fade_in ? 6 : immediate ? 7 : 8;
+        native_play = tile_animation && cue.trigger == CueTrigger::PlayAnim
+            ? native_region_animation : native_animation;
         auto dispatch = play_anim;
         if (cue.trigger == CueTrigger::Show) dispatch = show;
         if (cue.trigger == CueTrigger::MoveBirdView) dispatch = move_bird_view;
@@ -1223,6 +1225,58 @@ int main()
     battle_script.value = L"sc_e_0118_2";
     require(!read(), "the shared sentry line needs the active script's exact binding");
     actors.clear();
+
+    constexpr CampSpeaker train_and_camp_actors[] = {
+        {350, L"sc_e_0124", L"E0124_00_350_a_01", 95, L"MO_FF6_P003", L"mo_ff6_p003"},
+        {350, L"sc_e_0126", L"E0124_00_350_a_01", 302, L"MO_FF6_P003", L"mo_ff6_p003"},
+        {350, L"sc_e_0128_1", L"E0128_01_350_a_02", 298, L"MO_FF6_P006", L"mo_ff6_p006"},
+        {350, L"sc_e_0128_1", L"E0128_01_350_a_03", 299, L"MO_FF6_P003", L"mo_ff6_p003"},
+        {624, L"sc_e_0187", L"E0187_00_356_a_02", 81, L"MO_FF6_P006", L"mo_ff6_p006"},
+        {365, L"sc_e_0202", L"E0202_00_365_a_02", 1, L"MO_FF6_N032_C00", L"mo_ff6_n032_c00"},
+        {365, L"sc_e_0202_1", L"E0202_02_365_a_03", 1, L"MO_FF6_N032_C00", L"mo_ff6_n032_c00"},
+        {372, L"sc_e_0214_4", L"E0214_03_372_a_07", 122, L"MO_FF6_P003", L"mo_ff6_p003"},
+        {372, L"sc_e_0214_4", L"E0214_03_372_a_09", 13, L"MO_FF6_N003_C05", L"mo_ff6_n003_c05"},
+        {372, L"sc_e_0214_4", L"E0214_03_372_a_10", 14, L"MO_FF6_N006_C00", L"mo_ff6_n006_c00"},
+        {372, L"sc_e_0215", L"E0215_00_372_a_01", 1, L"MO_FF6_P003", L"mo_ff6_p003"},
+    };
+    Node unrelated;
+    for (const auto& speaker : train_and_camp_actors) {
+        current_map = speaker.map;
+        battle_script.value = speaker.script;
+        id.value = speaker.page;
+        actors.assign(speaker.map == 350 ? 276 : speaker.map == 624 ? 96 : 2, &unrelated);
+        actors.push_back(&actor);
+        put(property, "entityId", reinterpret_cast<void*>(static_cast<intptr_t>(speaker.entity)));
+        texture.value = std::wstring(L"sactx-64x64-Uncompressed-") + speaker.atlas + L"-12345678";
+        renderer.visible = true;
+        require(read() && spoken == std::wstring(L"Field appearance ") + speaker.description,
+                "camp and train actor bindings find their drawn costumes even after a long placement list");
+        renderer.visible = false;
+        require(!read(), "undrawn scripted camp and train speakers give no description");
+    }
+    current_map = 365;
+    battle_script.value = L"sc_e_0202";
+    id.value = L"E0202_00_365_a_01";
+    renderer.visible = true;
+    put(property, "entityId", reinterpret_cast<void*>(1));
+    require(!read(), "Siegfried's initial offscreen voice does not claim an appearance");
+    actors.clear();
+
+    current_map = 370;
+    battle_script.value = L"sc_e_0214_3";
+    id.value = L"E0214_02_999_a_01";
+    player_texture.value = L"sactx-64x64-Uncompressed-MO_FF6_P006-12345678";
+    puppet_texture.value = L"sactx-64x64-Uncompressed-MO_FF6_P003-12345678";
+    party = {&player_actor};
+    staged_slots = {&puppet};
+    resident_slots[3] = 0;
+    require(read() && spoken == L"Field appearance mo_ff6_p003",
+            "the native FFVI mapped party slot supplies the visible Cyan puppet");
+    puppet_renderer.visible = false;
+    require(!read(), "a visible Sabin does not replace Cyan while Cyan's puppet is hidden");
+    puppet_renderer.visible = true;
+    resident_slots.clear();
+    party = {&puppet};
 
     current_map = 20;
     battle_script.value = L"sc_e_0438_2";

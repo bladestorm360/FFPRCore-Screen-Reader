@@ -94,11 +94,11 @@ bool matches_direct_talk(void* actor, const std::wstring& message)
            displayed::renderer_visible(ref::rd<void*>(actor, fRenderer));
 }
 
-void* unique_actor(void* controller, const auto& matches)
+void* unique_actor(void* controller, const auto& matches, int max_actors = 64)
 {
     auto* actors = ref::rd<void*>(controller, r::fEntityList);
     const int count = unity::list_count(actors);
-    if (count < 1 || count > 64) return nullptr;
+    if (count < 1 || count > max_actors) return nullptr;
     void* result = nullptr;
     for (int i = 0; i < count; ++i) {
         auto* actor = unity::list_at(actors, i);
@@ -109,13 +109,13 @@ void* unique_actor(void* controller, const auto& matches)
     return result;
 }
 
-void* placed_actor(void* controller, int entity)
+void* placed_actor(void* controller, int entity, int max_actors = 64)
 {
     return unique_actor(controller, [&](void* candidate) {
-        return kSpriteEntity.is(candidate) && ::field::live_entity(candidate) &&
-               ref::rd<int>(::field::entity_property(candidate), r::fPropEntityId) == entity &&
+        return ref::rd<int>(::field::entity_property(candidate), r::fPropEntityId) == entity &&
+               kSpriteEntity.is(candidate) && ::field::live_entity(candidate) &&
                displayed::renderer_visible(ref::rd<void*>(candidate, fRenderer));
-    });
+    }, max_actors);
 }
 
 void* direct_talk_actor(void* controller, const std::wstring& message)
@@ -266,7 +266,11 @@ void* scripted_talk_actor(void* controller, void* action, const std::wstring& me
     if (!row) return nullptr;
     if (row->is_object()) return matching_cast_actor(controller, *row);
     const int entity = speaker_entity(*row);
-    return entity > 0 ? placed_actor(controller, entity) : nullptr;
+    // FFVI's camp and exterior train have over 64 shipped placements. The
+    // exact sprite query from I can examine that bounded native list by ID.
+    // Only matching IDs reach the more expensive visibility and art checks.
+    const int max_actors = game::is(game::Id::FF6) ? 512 : 64;
+    return entity > 0 ? placed_actor(controller, entity, max_actors) : nullptr;
 }
 
 void* actor_sprite(void* actor)
@@ -348,7 +352,7 @@ std::wstring party_speaker_art(void* controller, const std::wstring& message)
         int id = static_cast<int>(identity.n);
         if (id != identity.n) continue;
         if (!observe(unity::dict_reference(residents, id))) return {};
-        if (require_identity && bounded_party && game::is(game::Id::FF6) && mPartyPuppet) {
+        if (bounded_party && game::is(game::Id::FF6) && mResidentSlot && mPartyPuppet) {
             // A failed native lookup has no boxed result. It must never
             // accidentally select valid slot zero.
             void* args[]{&id};

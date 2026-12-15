@@ -18,6 +18,7 @@ sequence already has partial coverage.
 - [General Leo and Kefka at the Imperial Camp](#december-15-general-leo-and-kefka-at-the-imperial-camp), including the poisoning and Kefka’s animated battle model, passed offline and are installed in FFVI.
 - [Doma's king and Cyan's family](#december-15-domas-king-and-cyans-family) passed offline and are installed in FFVI. I describes the verified Kefka, soldier, sentry and king pages. Continue the [speaker audit](#queued-speaker-sprite-coverage) across FFVI and the other five games.
 - The owner added the [Magitek Armor escape, Phantom Train detachment and Siegfried encounter](#december-15-magitek-armor-escape-and-phantom-train-scenes).
+- The owner added the [Baren Falls dive and Gau's introduction](#queued-december-15-baren-falls-and-gaus-introduction).
 - Resume the [Forest of Moore fire](#queued-december-8-ffv-forest-of-moore-fire-scene) after the FFVI scene checkpoints. Its trigger and transition audit is underway.
 
 ### December 15 FFVI Imperial Camp and Cyan's introduction
@@ -163,6 +164,58 @@ Siegfried's chest on map 365. The owner log reaches his introduction
 at 79519.453 and the battle at 79534.265. Follow the interaction in
 `sc_e_0202` and the post-battle continuation `sc_e_0202_1` through the
 chest's appearance and the return of control.
+
+The post-Phantom Train battle sequence starts at the front of the
+train in `sc_e_0214_1`, continues through the exterior stop and inside
+arrival in `sc_e_0214_2` and `sc_e_0214_3`, and ends after the family's
+departure on map 372 in `sc_e_0214_4`. The owner heard only the existing
+boarding cue, logged at 79954.546. Preserve it and cover each of the
+other verified animation onsets, including disembarkation, the waiting
+passengers, Cyan's pursuit and reaction, and the final field handoff.
+
+The train checkpoint adds 68 native cue bindings across five party
+lineups on the roof and both arrival and farewell variants. The 48
+distinct descriptions use all 12 locales. The replay covers visible
+sprite motion, changes to the actual lever and door tiles, fade
+reveals, cues between dialogue pages, and the final return to control.
+The original family boarding line remains its own cue.
+
+Twenty page or placement bindings cover Cyan's camp appearances,
+Sabin's roof sprite, Siegfried, Cyan at the station, and Elayne and
+Owain. I can search the larger live actor lists in the camp and train
+exterior for these exact placements. The FFVI party lookup also uses
+the game's character-specific puppet slot. A hidden sprite and
+Siegfried's first offscreen line stay silent.
+
+The owner log at 80730.062 shows the lone `Event` NPC one step west
+after the train stops. It leads to `Cyan: ...` at 80763.218 and the
+overworld handoff. The map 372 actor is Cyan, ID 1, and the name now
+uses his localized NPC label.
+
+Native command, actor, costume and locale validation passed. Production
+replays passed the 68 bindings, ordinary dialogue pagination, speaker
+lookups, six-game NPC labels, battle feedback and train chest routes.
+The SHA-256 for the 79-resource candidate is
+`4f9eed273175e0b9a5d6627c6dbc7b468dcbe9c50f7a2dbc66a6e20a0796c2fd`.
+It passed the 47-export smoke check and the exact 22-file Defender
+scan. FFVI remained open at installation. The staged candidate and
+receipts are under `build_check/ffpr-phantom-train-descriptions-20261215`.
+
+### Queued December 15 Baren Falls and Gau's introduction
+
+The owner requested the dive into Baren Falls and the sequence that
+introduces Gau on the shore afterward. The log reaches the jump choice
+at 80832.031 and Gau's naming screen at 80927.875. Follow `sc_e_0218`
+on map 375 through the dive and battle entry, `sc_e_0218_1` through the
+transfer, and `sc_e_0218_2` on map 376 through Gau's appearance, the
+party's reactions, the naming screen, his departure and returned
+control.
+
+The owner also requested Gau's first recruitment on the Veldt.
+Follow the battle-to-field transition after feeding him Dried Meat
+through his visible arrival, interactions with Sabin and Cyan, his
+joining the party and the return of control. This is a separate
+sequence from his introduction on the shore.
 
 ## Queued December 7 FFV Ghido scene
 
