@@ -856,7 +856,7 @@ preserved 27 protected file states. Installed SHA-256
 Receipts are in `build_check/ffpr-lenna-rescue-20261215`. Gameplay audio
 confirmation is pending.
 
-## Queued December 10 FFV airship recovery and the Void
+## December 10 FFV airship recovery and the Void
 
 Review the first boarding of the ship on merged-world map 19 after
 Lenna rejoins. The owner log confirms walking from the tree's east-side
@@ -873,6 +873,27 @@ final continuation places vehicle 7 at (174,46) on map 19. Give each
 distinct animation or effect its own cue at onset. Keep the sequence
 after the six-game Storyline audit and include its dialogue in the
 [speaker sprite audit](#queued-speaker-sprite-coverage).
+
+**December 15 implementation and verification.** The 47 cues follow the
+deck meeting, first airship flight, Exdeath's effects in the Rift, the
+Castle Walse, Istory, Moogle Village and Lix cutaways, and the party's
+reactions aboard ship. The final stage places vehicle 7 and the player at
+(174,46) on map 19, records receipt 139 and reveals the controllable flight.
+The FFV flight instruction calls native `Puppet.Move`, and the cue checks
+for the staged ship's actual displacement while its renderer is visible.
+The focused replay verified that first movement, the consecutive deck
+actions, the exposed effects and cancellation during covered transitions.
+All 12 languages are present. Dialogue pagination, boss visuals and FFVI
+party arrangement passed the targeted regressions.
+
+The DLL host resolved 47 exports. Defender found no threats in the 22
+exact payload files. The DLL is unsigned and exclusion verification was
+unavailable. The guarded FFV installer verified all 22 files and preserved
+27 protected file states. Installed SHA-256
+`22ab66b0b011dcde1fcdb4d7a1636f59f1ee9144104be99e8453f46816557345`.
+Receipts are in `build_check/ffpr-airship-void-20261215`. Earlier finished
+check transcripts were consolidated under `build_check/ffpr-december15-verification-logs.ndjson`
+with their original paths and hashes. Gameplay audio confirmation is pending.
 
 ## Queued December 10 FFV Island Shrine entrance
 

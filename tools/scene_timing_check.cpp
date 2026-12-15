@@ -143,6 +143,7 @@ int main()
     fParticles.off_ = offsetof(Effect, particles);
     native_show = fixture::show;
     native_set_pos = fixture::position;
+    native_move_bird_view = fixture::move;
     native_move = fixture::move;
     native_lerp = fixture::move;
     native_move_to = fixture::move;
@@ -908,6 +909,7 @@ int main()
         case CueTrigger::ColorFade: return color_fade(&puppet, nullptr);
         case CueTrigger::ScreenEffect: return screen_effect(&puppet, nullptr);
         case CueTrigger::Show: return ffpr::dialogue::show(&puppet, nullptr);
+        case CueTrigger::MoveBirdView: return move_bird_view(&puppet, nullptr);
         case CueTrigger::SetPos: return motion<CueTrigger::SetPos, native_set_pos>(&puppet, nullptr);
         case CueTrigger::Move: return motion<CueTrigger::Move, native_move>(&puppet, nullptr);
         case CueTrigger::MoveTo: return motion<CueTrigger::MoveTo, native_move_to>(&puppet, nullptr);
@@ -970,6 +972,7 @@ int main()
         {L"Pyramid opening ", "Pyramid guardians and entrance", 14},
         {L"Pyramid tablet ", "Pyramid tablet aftermath", 29},
         {L"Lenna rescue ", "Lenna's rescue at the Guardian Tree", 42},
+        {L"Airship recovery ", "airship recovery and Void cutaways", 47},
     };
     for (const auto& cue : cues) {
         if (cue.title == game::Id::FF5) {
@@ -1011,7 +1014,7 @@ int main()
         tick();
         if (cue.trigger != CueTrigger::Shake && cue.trigger != CueTrigger::Flash)
             expect(spoken_cues.size() == before, "a covered, undrawn or unmoved visual stays quiet");
-        if (observes_motion(cue.trigger)) {
+        if (requires_displacement(cue) && cue.trigger != CueTrigger::SetPos) {
             drawn = true;
             tick();
             expect(spoken_cues.size() == before, "actual movement is required for an on-screen motion cue");

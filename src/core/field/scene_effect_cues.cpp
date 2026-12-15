@@ -25,7 +25,7 @@ ref::Class kMotionPuppet{"Last.Interpreter.Instructions", "Puppet", game::kFF5 |
 ref::Method mSetPos{kMotionPuppet, "SetPos", 1}, mMove{kMotionPuppet, "Move", 1}, mCueAnim{kMotionPuppet, "CueAnim", 1};
 ref::Method mLerp{kMotionPuppet, "Lerp", 1};
 ref::Method mMoveTo{kMotionPuppet, "MoveTo", 1}, mRoute{kMotionPuppet, "Route", 1};
-ref::Class kFlightPuppet{"Last.Interpreter.Instructions", "Puppet", game::kFF2 | game::kFF4};
+ref::Class kFlightPuppet{"Last.Interpreter.Instructions", "Puppet", game::kFF2 | game::kFF4 | game::kFF5};
 ref::Method mMoveBirdView{kFlightPuppet, "MoveBirdView", 1};
 ref::Class kFader{"Last.Interpreter.Instructions", "External.Fader", game::kFF4 | game::kFF5};
 ref::Method mColorFade{kFader, "ColorFade", 1};
@@ -415,6 +415,7 @@ constexpr std::array cues{
 #include "ff5_guardian_sand_scene_cues.inl"
 #include "ff5_pyramid_tablet_scene_cues.inl"
 #include "ff5_lenna_rescue_scene_cues.inl"
+#include "ff5_airship_void_scene_cues.inl"
 #include "ff6_opening_scene_cues.inl"
 #include "ff6_phantom_train_scene_cues.inl"
 #include "ff6_veldt_scene_cues.inl"
@@ -452,6 +453,12 @@ constexpr bool observes_motion(CueTrigger trigger)
 {
     return trigger == CueTrigger::Move || trigger == CueTrigger::Lerp ||
         trigger == CueTrigger::MoveTo || trigger == CueTrigger::Route;
+}
+
+constexpr bool requires_displacement(const Cue& cue)
+{
+    return observes_motion(cue.trigger) || cue.trigger == CueTrigger::SetPos ||
+        (cue.title == game::Id::FF5 && cue.trigger == CueTrigger::MoveBirdView);
 }
 
 constexpr auto cue_key(const Cue& cue) { return std::tuple{cue.title, cue.trigger, cue.actor}; }
@@ -515,7 +522,7 @@ void schedule_scene_cue(size_t index, int core_index, uint64_t generation, unity
         if (!kPuppetCore.is(core) || ref::rd<int>(core, fActorId) != cue.actor) return false;
         if (fieldnav::map_transition::is_screen_fading()) return true;
         auto* actor = ref::rd<void*>(core, fActor);
-        if (observes_motion(cue.trigger) || cue.trigger == CueTrigger::SetPos) {
+        if (requires_displacement(cue)) {
             auto* transform = unity::transform(actor);
             if (!transform) return false;
             const auto now = unity::position(transform);
@@ -630,7 +637,7 @@ void observe_first_play(void* core, CueTrigger trigger)
     auto* actor = ref::rd<void*>(core, fActor);
     if (cue.art.empty() && cue.evidence != CueEvidence::PlayerDraw && !kEffect.is(actor)) return;
     unity::Vec3 origin{};
-    if (observes_motion(trigger)) {
+    if (requires_displacement(cue)) {
         auto* transform = unity::transform(actor);
         if (!transform) return;
         origin = unity::position(transform);
@@ -689,6 +696,14 @@ int show(void* core, const void* method)
 
 int move_bird_view(void* core, const void* method)
 {
+    // FFV's airship appears before it flies. Capture the origin for the
+    // first native step so its departure requires a visible displacement.
+    if (game::is(game::Id::FF5)) {
+        if (frame::on_main_thread()) hooks::guarded("SceneEffects.MoveBirdView", [&] {
+            observe_first_play(core, CueTrigger::MoveBirdView);
+        });
+        return native_move_bird_view(core, method);
+    }
     const int result = native_move_bird_view(core, method);
     if (frame::on_main_thread())
         hooks::guarded("SceneEffects.MoveBirdView", [&] { observe_first_play(core, CueTrigger::MoveBirdView); });
