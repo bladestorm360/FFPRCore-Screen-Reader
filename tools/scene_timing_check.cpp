@@ -146,6 +146,8 @@ int main()
     native_shake = fixture::shake;
     native_fade_in = fixture::shake;
     native_flash = fixture::shake;
+    // ColorFade forwards to the filter entity and leaves the main clock alone.
+    native_color_fade = fixture::move;
     int failures = 0;
     auto expect = [&](bool passed, const char* why) {
         if (!passed) { ++failures; std::printf("FAIL %s\n", why); }
@@ -624,7 +626,7 @@ int main()
         else if (cue.trigger == CueTrigger::SetPos) motion<CueTrigger::SetPos, native_set_pos>(&puppet, nullptr);
         else if (cue.trigger == CueTrigger::Show) ffpr::dialogue::show(&puppet, nullptr);
         else if (cue.trigger == CueTrigger::CueAnim) ffpr::dialogue::cue_anim(&puppet, nullptr);
-        else if (cue.trigger == CueTrigger::ColorFade) observe_first_play(&puppet, CueTrigger::ColorFade);
+        else if (cue.trigger == CueTrigger::ColorFade) color_fade(&puppet, nullptr);
         else if (cue.trigger == CueTrigger::FadeIn) fade_in(&puppet, nullptr);
         else if (cue.trigger == CueTrigger::Shake) ffpr::dialogue::shake(&puppet, nullptr);
         else play_anim(&puppet, nullptr);
@@ -878,13 +880,14 @@ int main()
         map_id = cue.map;
         scene = cue.script;
         puppet.id = cue.actor;
-        puppet.core = cue.trigger == CueTrigger::Flash || cue.trigger == CueTrigger::Shake ||
-                      cue.trigger == CueTrigger::FadeIn ? 0 : 1;
+        const bool main_command = cue.trigger == CueTrigger::Flash || cue.trigger == CueTrigger::Shake ||
+            cue.trigger == CueTrigger::FadeIn || cue.trigger == CueTrigger::ColorFade;
+        puppet.core = main_command ? 0 : 1;
         puppet.pc = cue.instruction;
         displayed_art = cue.art.empty() ? L"fixture actor" : cue.art;
         displayed_pose = cue.pose;
         effect.position = {};
-        fade_covers = cue.trigger == CueTrigger::FadeIn;
+        fade_covers = cue.trigger == CueTrigger::FadeIn || cue.trigger == CueTrigger::ColorFade;
         drawn = false;
         advance_tile = cue.evidence != CueEvidence::TileFrame;
     };
@@ -894,6 +897,7 @@ int main()
         case CueTrigger::FadeIn: return fade_in(&puppet, nullptr);
         case CueTrigger::Shake: return ffpr::dialogue::shake(&puppet, nullptr);
         case CueTrigger::Flash: return flash(&puppet, nullptr);
+        case CueTrigger::ColorFade: return color_fade(&puppet, nullptr);
         case CueTrigger::Show: return ffpr::dialogue::show(&puppet, nullptr);
         case CueTrigger::SetPos: return motion<CueTrigger::SetPos, native_set_pos>(&puppet, nullptr);
         case CueTrigger::Move: return motion<CueTrigger::Move, native_move>(&puppet, nullptr);
@@ -932,15 +936,17 @@ int main()
     int veldt_cues = 0;
     int reunion_cues = 0;
     int moore_cues = 0;
+    int guardian_cues = 0;
     for (const auto& cue : cues) {
         const bool ghido = cue.title == game::Id::FF5 && cue.text.starts_with(L"Ghido cave ");
         const bool moore = cue.title == game::Id::FF5 && cue.text.starts_with(L"Moore fire ");
+        const bool guardian = cue.title == game::Id::FF5 && cue.text.starts_with(L"Guardian Tree ");
         const bool train = cue.title == game::Id::FF6 && cue.text.starts_with(L"Phantom Train ");
         const bool veldt = cue.title == game::Id::FF6 && (cue.text.starts_with(L"Baren ") ||
             cue.text.starts_with(L"Gau ") || cue.text.starts_with(L"Crescent "));
         const bool reunion = cue.title == game::Id::FF6 && (cue.text.starts_with(L"Narshe reunion ") ||
             cue.text.starts_with(L"Narshe attack "));
-        if (!ghido && !moore && !train && !veldt && (cue.title != game::Id::FF6 ||
+        if (!ghido && !moore && !guardian && !train && !veldt && (cue.title != game::Id::FF6 ||
             (!cue.text.starts_with(L"Narshe ") && !cue.text.starts_with(L"Figaro first audience ") &&
              !cue.text.starts_with(L"Figaro brothers ") && !cue.text.starts_with(L"Figaro brother ") &&
              !cue.text.starts_with(L"Figaro Edgar ") && !cue.text.starts_with(L"Figaro Kefka ") &&
@@ -950,6 +956,7 @@ int main()
              cue.text != L"Figaro priestess memory return cue"))) continue;
         if (ghido) ++ghido_cues;
         else if (moore) ++moore_cues;
+        else if (guardian) ++guardian_cues;
         else if (train) ++train_cues;
         else if (veldt) ++veldt_cues;
         else if (reunion) ++reunion_cues;
@@ -978,6 +985,7 @@ int main()
         if (cue.evidence == CueEvidence::TileFrame) ++effect.tile_frame;
         drawn = true;
         fade_covers = false;
+        if (cue.trigger == CueTrigger::ColorFade) invoke(cue);
         tick();
         const auto key = std::string(cue.text.begin(), cue.text.end());
         if (spoken_cues.size() != before + 1 || spoken_cues.back() != cue.text) {
@@ -988,7 +996,7 @@ int main()
         tick();
         expect(spoken_cues.size() == before + 1, "another clock for the same visual stays quiet");
 
-        const auto& text = ghido || moore ? ff5_catalog_text : catalog_text;
+        const auto& text = ghido || moore || guardian ? ff5_catalog_text : catalog_text;
         const size_t start = text.find("\"" + key + "\": {");
         const size_t end = text.find("\n  }",start);
         const auto row = start == std::string::npos ? std::string{} : text.substr(start,end-start);
@@ -1003,6 +1011,7 @@ int main()
     expect(camp_cues == 95, "the camp replay includes the Magitek theft and both Shadow variants");
     expect(ghido_cues == 23, "the scene replay includes both Ghido pool maps, the shore and the audience");
     expect(moore_cues == 15, "the Moore fire replay includes the opening, the cutaway and both forest returns");
+    expect(guardian_cues == 60, "the Guardian Tree replay includes the seal, Krile's rescue, and both aftermath scenes");
     expect(train_cues == 68, "the train scene replay covers the escape, detachment, Siegfried and post-battle farewell");
     expect(veldt_cues == 76, "the Veldt replay covers Baren Falls, Gau's introduction and recruitment, and the cave scenes");
     expect(reunion_cues == 38, "the Narshe replay covers the reunion, Imperial orders, climb, and attack");
@@ -1056,7 +1065,8 @@ int main()
     tick();
     expect(spoken_cues.size() == before_skip, "skipping the intro cancels a pending reveal");
 
-    std::printf("Scene presentation phases: %d FFVI opening cues, %d Ghido cave cues, %d Phantom Train cues, %d Veldt cues, %d Narshe reunion cues, %d Moore fire cues, %d failures\n",
-                opening_cues, ghido_cues, train_cues, veldt_cues, reunion_cues, moore_cues, failures);
+    std::printf("Scene phases: %d FFVI opening cues, %d Ghido cues, %d train cues, %d Veldt cues, %d Narshe reunion cues, "
+                "%d Moore fire cues, %d Guardian Tree cues, %d failures\n",
+                opening_cues, ghido_cues, train_cues, veldt_cues, reunion_cues, moore_cues, guardian_cues, failures);
     return failures ? 1 : 0;
 }

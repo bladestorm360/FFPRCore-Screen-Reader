@@ -399,6 +399,7 @@ constexpr std::array cues{
     Cue{game::Id::FF5, 644, 4, 134, L"sc_e_0162_48", L"Ending mounted chocobo cue", CueTrigger::Show, L"mo_ff5_n047_c02"},
     Cue{game::Id::FF5, 406, 12, 156, L"sc_e_0125_1", L"Exdeath castle shards cue"},
 #include "ff5_story_scene_cues.inl"
+#include "ff5_guardian_tree_scene_cues.inl"
 #include "ff6_opening_scene_cues.inl"
 #include "ff6_phantom_train_scene_cues.inl"
 #include "ff6_veldt_scene_cues.inl"

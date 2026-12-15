@@ -410,3 +410,9 @@ The native menu replay passed 35 checks across one, two and three
 parties. It covers both directions between sections, movement within
 each section, occupied and empty slots, a stale detail pane, and a
 close with an announcement pending. Gameplay confirmation is pending.
+
+The checked build resolved all 47 exports in the isolated smoke host.
+Defender reported no threats in the 22 exact payload files. The DLL
+is unsigned and exclusion verification was unavailable. The guarded
+installer verified the 22 installed files and 27 protected states in
+FFVI. Receipts are under `build_check/ffpr-party-and-guardian-20261215`.

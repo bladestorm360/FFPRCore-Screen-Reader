@@ -20,7 +20,7 @@ sequence already has partial coverage.
 - The owner added the [Magitek Armor escape, Phantom Train detachment and Siegfried encounter](#december-15-magitek-armor-escape-and-phantom-train-scenes).
 - The owner added the [Baren Falls dive and Gau's introduction](#queued-december-15-baren-falls-and-gaus-introduction).
 - The [Narshe reunion and Imperial attack](#queued-december-15-narshe-reunion-and-imperial-attack) passed offline and is installed in FFVI.
-- The [Forest of Moore fire](#queued-december-8-ffv-forest-of-moore-fire-scene) passed offline and is installed in FFV. The Guardian Tree sequences follow.
+- The [Forest of Moore fire](#queued-december-8-ffv-forest-of-moore-fire-scene) and [Guardian Tree sequences](#guardian-tree-animation-coverage) passed offline and are installed in FFV. The Castle Exdeath scene with Krile and the werewolves follows.
 
 ### December 15 FFVI Imperial Camp and Cyan's introduction
 
@@ -411,6 +411,33 @@ effects around her and the party during this separate scene.
 
 Include the dialogue pages in these scenes in the
 [six-game speaker sprite audit](#queued-speaker-sprite-coverage).
+
+### Guardian Tree animation coverage
+
+The 60 cues cover the seal chamber, the opening battle, the crystals
+shattering and exposing Exdeath, the party being struck down, the cutaway
+to Krile with the moogle and wind drake, and Galuf shielding Krile and
+walking toward Exdeath. The return from Galuf's battle follows Exdeath's
+retreat, the healing attempts, the reactions around Galuf, and the brief
+return of control. The separate interaction with Krile follows the tree
+and crystal effects, the transfer to Krile and the flight away.
+
+The source check matches each cue to its script command and staged actor
+across maps 12, 167, 383 and 384. Each line has all 12 locales. Movement,
+tile changes, actor poses, color and visible effects follow their existing
+native producers. The previously heard Galuf appearance cue still belongs
+to its original dialogue page. Speaker coverage is tracked in the audit
+above. Gameplay audio confirmation is pending.
+
+The scene replay passed all 60 new cues alongside the earlier FFV and
+FFVI cases. Dialogue appearance, pagination, Serpent Trench choices,
+Storyline runtime and the 35-case FFVI party menu check also passed.
+The isolated check resolved all 47 exports, and Defender reported no
+threats in the 22 exact payload files. The DLL is unsigned and exclusion
+verification was unavailable. The installer verified 22 installed files
+and 27 protected states in each of FFV and FFVI. The installed DLL SHA-256
+is `3a6bbbd870bccc6eeea9c3554a9d3bfd2443e0972ec79bf9272f941d74d19486`.
+Receipts are under `build_check/ffpr-party-and-guardian-20261215`.
 
 ## Queued December 8 FFV Castle Exdeath scene with Krile and the werewolves
 

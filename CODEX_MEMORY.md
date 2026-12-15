@@ -2,8 +2,9 @@
 
 **December 15 description queue.** FFVI now has the camp, Doma, Phantom
 Train, Baren Falls, Gau, Crescent Mountain and Narshe reunion descriptions
-installed. FFV has Ghido's pool and audience and the Forest of Moore fire.
-The Guardian Tree and the six-game speaker review remain active.
+installed. FFV has Ghido's pool and audience, the Forest of Moore fire and
+the Guardian Tree sequences. Castle Exdeath and the six-game speaker review
+remain active.
 [Scope, verification and queue](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-15-description-queue-resume).
 
 **December 15 FFVI field updates.** The Narshe defense guide activates
@@ -14,7 +15,7 @@ Both updates are installed in FFVI. [Defense evidence](docs/re/FF6_STORY_NAVIGAT
 
 **December 15 FFVI party arrangement.** Native focus starts speech when
 the character row or party grid takes control at Narshe and on the airships.
-All three party layouts passed the focused menu replay.
+All three party layouts passed the focused menu replay. The update is installed.
 [Menu behavior and acceptance](docs/re/MENU_DETAILS.md#december-15-ffvi-party-arrangement-focus).
 
 **December 15 dialogue regression.** Sabin's scenario introduction on the
