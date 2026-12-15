@@ -1046,6 +1046,7 @@ int main()
         {L"Finale confrontation ", "Exdeath confrontation and battle approach", 103, {}, sphere_key},
         {L"Finale restoration ", "the restored world and all wind drake outcomes", 258, L"sc_e_0162"},
         {L"Epilogue memories ", "the later letter visits and first memories", 460, L"sc_e_0162"},
+        {L"Epilogue recollections ", "the remaining memories and the return to Cid and Mid", 440, L"sc_e_0162"},
         {L"Epilogue ", "the beginning of the letter and its first visits", 463, L"sc_e_0162"},
     };
     for (const auto& cue : cues) {

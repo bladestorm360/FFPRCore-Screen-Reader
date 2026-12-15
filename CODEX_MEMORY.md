@@ -15,7 +15,8 @@ Fork Tower party placement, the merged-world Catapult upgrade and the
 Rift desert, tree-root, Catastrophe and Necrophobe scenes. The Exdeath
 confrontation, battle transformation, defeat and world-restoration scenes
 through the wind drake and final crystal are installed. The letter to Cid
-and Mid, its later visits and the first flashbacks are installed.
+and Mid, its later visits and the flashbacks through the return to
+Cid and Mid and the overhead view of the restored world are installed.
 I describes Neo Exdeath's four live target regions in FFV. The
 later epilogue and credits, remaining Fleet and Barrier Tower scenes and
 the six-game speaker review remain in the queue.

@@ -1563,6 +1563,28 @@ Receipts are in `build_check/ffpr-epilogue-memories-20261215`.
 Gameplay confirmation is open. The remaining flashbacks, final reunion,
 report battles and credits are still in the queue.
 
+### Memories of North Mountain, Tycoon and the Earth Crystal
+
+The next 440 bindings cover 50 localized descriptions. They follow the
+poisoned arrow and Lenna's fall at North Mountain, the wind drake and
+the climb across the summit, the Tycoon courtyard and throne room,
+Syldra swimming away, the gestures and kicks by the shipwreck fire,
+the light Krile follows in the woods, and the tremors and lightning
+in the Earth Crystal chamber. The last shots return to Cid and Mid
+and pan across the restored world. The timing matches each available
+shot across all 15 native endings at their actual script offsets.
+
+The scene timing, native cue and dialogue pagination checks passed
+after all 12 locales were reviewed. The smoke host resolved all 47
+exports and Defender reported no threats on 22 exact payload files.
+The files were unsigned and exclusion verification was unavailable.
+The FFV installation verified 22 files and 27 protected states.
+Its DLL SHA-256 is
+`d933ad8856ca16666ab545b8152db25ad6e4e5c7a8810ba95435aec31e0ed3b5`.
+Receipts are in `build_check/ffpr-epilogue-recollections-20261215`.
+Gameplay audio confirmation is open. The Guardian Tree reunion,
+its final flashbacks, the report battles and the credits remain queued.
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing
