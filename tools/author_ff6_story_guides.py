@@ -393,6 +393,8 @@ def author_guides():
         entry=next(g for g in guides if g['id']==identity)
         entry.update(complete_scenario=14 if identity=='terra_defense' else 138,
                      inactive='No puzzle guide for this map')
+        if identity == 'narshe_battle':
+            entry['finish_on_completion'] = True
         entry['defend']=target(map_id,actor,'',group)
         entry['danger']=warning
         targets=entry['rules'][0]['targets']

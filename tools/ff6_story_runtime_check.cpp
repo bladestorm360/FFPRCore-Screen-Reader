@@ -205,7 +205,7 @@ int install_choices(){return 0;}
 }
 #endif
 namespace ffpr::ff6::story {
-bool supported_map(int map){if(map>=334&&map<=343)return true;if(map>=290&&map<=295)return true;if(map==311||(map>=488&&map<=492))return true;return map==274||map==278||map==383||map==472||map==474||map==475||map==201||map==433||map==434||map==496||map==300||map==304||map==597||(map>=190&&map<=193)||map==143||map==162||map==88||map==2||map==218||map==249||map==41||map==48||map==50||map==52||map==60||map==626||map==584||map==540||map==407||map==408||map==498||map==499||map==318||map==320||map==117||map==504||map==507||map==372||map==577||map==466||map==486||map==445||map==386||map==387||map==431||map==631||map==345||map==346;}
+bool supported_map(int map){if(map>=334&&map<=343)return true;if(map>=290&&map<=295)return true;if(map==311||(map>=488&&map<=492))return true;return map==274||map==278||map==383||map==472||map==474||map==475||map==201||map==433||map==434||map==496||map==300||map==304||map==597||(map>=190&&map<=193)||map==143||map==162||map==88||map==2||map==218||map==249||map==41||map==48||map==50||map==52||map==60||map==626||map==584||map==540||map==407||map==408||map==498||map==499||map==19||map==318||map==320||map==117||map==504||map==507||map==372||map==577||map==466||map==486||map==445||map==386||map==387||map==431||map==631||map==345||map==346;}
 Plan plan(const Snapshot& input){
  Plan out;out.map=input.map;out.supported=true;out.finish_on_exit=fixture::finish_exit;out.finish_on_scenario=fixture::finish_scenario;out.finish_through=fixture::exit_through;out.introduction=L"Do not repeat this introduction";
  out.puzzle_types=input.map==162||input.map==88?2u:1u;
@@ -219,6 +219,14 @@ Plan plan(const Snapshot& input){
  if(input.map==143||input.map==162||input.map==41||input.map==48||input.map==50||input.map==52||input.map==60||input.map==626||input.map==218){field::baked_nav::GuideTarget target;target.goal.map_id=input.map;target.goal.entity_id=fixture::floating_control;target.instruction=input.map==60||input.map==41||input.map==218?L"Choose the second option.":L"Choose the first option.";out.targets.push_back(target);return out;}
  if(input.map==407){Plan::BridgeCrossing bridge;bridge.mode=fixture::bridge_mode;bridge.phase=0;bridge.immediate=fixture::bridge_immediate;bridge.cells={input.player,{1,input.player.x+1,input.player.y}};out.bridge=std::move(bridge);out.note=L"Bridge preview";return out;}
  if(input.map==408){field::baked_nav::GuideTarget target;target.goal.map_id=408;target.goal.entity_id=34;target.instruction=L"Choose the first option.";out.targets.push_back(target);return out;}
+ if(input.map==19&&input.flags.scenario[137]==1&&input.flags.scenario[138]==0) {
+    field::baked_nav::GuideTarget target;
+    target.goal.map_id=19;
+    target.goal.entity_id=25;
+    out.targets.push_back(target);
+    out.finish_on_scenario=138;
+    return out;
+ }
  if(input.map==540){field::baked_nav::GuideTarget target;target.goal.map_id=540;target.goal.entity_id=2;target.instruction=L"Choose the first option to feed at least 22 coral at once.";out.targets.push_back(target);return out;}
  if(input.map==431||input.map==631){field::baked_nav::GuideTarget target;target.goal.map_id=input.map;target.goal.entity_id=fixture::floating_control;target.instruction=L"Choose the second option.";out.targets.push_back(target);return out;}
  if(input.map==445&&fixture::door_wait){out.owzer_door_wait=true;out.note=L"Left door preview";return out;}
@@ -775,6 +783,28 @@ int main(){
             "a guide first opened in a native choice follows the next field leg only with Autowalk enabled");
     }
     stop(false);fixture::walk_enabled=false;
+    {
+        fixture::map=584;fixture::ready=false;fixture::speech.clear();
+        fixture::flags.scenario[137]=fixture::flags.scenario[138]=0;
+        const auto before_setup=fixture::requests;
+        actions::run("GameModule.PuzzleGuide");fixture::flush();
+        expect(!g_active&&fixture::requests==before_setup&&fixture::speech.empty(),
+            "the live guide entry leaves party formation to its native screen");
+        fixture::map=19;fixture::flags.scenario[137]=1;
+        actions::run("GameModule.PuzzleGuide");fixture::flush();
+        expect(!g_active&&fixture::requests==before_setup,"the deployment flag still waits for battlefield control");
+        fixture::ready=true;
+        actions::run("GameModule.PuzzleGuide");fixture::flush();
+        expect(g_active&&fixture::requests==before_setup+1&&fixture::first_target==25&&g_finish_on_scenario==138,
+            "the ready battlefield opens the guide and arms the full Kefka victory receipt");
+        fixture::ready=false;events::fire(events::Kind::BattleEntering);events::fire(events::Kind::BattleEnd);
+        expect(fixture::step&&fixture::step()&&g_active,"a battle or scene owns the field until native control resumes");
+        fixture::map=17;fixture::flags.scenario[138]=1;
+        expect(fixture::step&&fixture::step()&&g_active,"Kefka's receipt during the victory scene cannot finish the guide early");
+        fixture::ready=true;
+        expect(fixture::step&&!fixture::step()&&!g_active&&fixture::speech.back()==L"Puzzle guide finished",
+            "the same guide finishes on the actual ready victory return");
+    }
     expect(fixture::wrong_owner==0,"worker owns no native API, pointer, speech or map-name operation");
     std::printf("FF6 story runtime: %d failures\n",failures);return failures?1:0;
 }

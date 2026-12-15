@@ -3745,6 +3745,7 @@
       ],
       "complete": "Continue through the passage.",
       "complete_scenario": 138,
+      "finish_on_completion": true,
       "inactive": "No puzzle guide for this map",
       "defend": {
         "map": 19,
@@ -30334,7 +30335,7 @@
       ]
     },
     "narshe_battle": {
-      "kind": "other",
+      "kind": "navigation",
       "maps": [
         19
       ]

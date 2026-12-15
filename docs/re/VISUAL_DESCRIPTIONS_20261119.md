@@ -201,6 +201,18 @@ It passed the 47-export smoke check and the exact 22-file Defender
 scan. FFVI remained open at installation. The staged candidate and
 receipts are under `build_check/ffpr-phantom-train-descriptions-20261215`.
 
+### Queued December 15 Narshe reunion and Imperial attack
+
+The owner log has the three-group reunion title at 82150.734, Locke's
+warning at 82214.203, the Imperial cutaway at 82270.046 and movement
+returning on the cliffs at 82408.500. Cover `sc_e_0249` through
+`sc_e_0249_6`, including each group's entrance, the confrontation with
+Celes, Kefka's orders, the troop movement, and the party heading for
+the cliffs. Include the visible deployment and start of the attack
+from `sc_e_0256_2`. The owner keeps control of party formation. The
+[priority battlefield-guide fix](FF6_STORY_NAVIGATION.md#december-15-narshe-defense-puzzle-guide)
+is tracked separately from these descriptions.
+
 ### Queued December 15 Baren Falls and Gau's introduction
 
 The owner requested the dive into Baren Falls and the sequence that
@@ -249,7 +261,8 @@ The 79-resource candidate, SHA-256
 passed the 47-export smoke check and the exact 22-file Defender scan.
 The installer found FFVI open. Receipts are in
 `build_check/ffpr-veldt-descriptions-20261215`. Live cue coverage remains
-to be confirmed in gameplay.
+to be confirmed in gameplay. The cumulative Narshe defense build later
+installed these descriptions in FFVI. [Installation evidence](FF6_STORY_NAVIGATION.md#december-15-narshe-defense-puzzle-guide).
 
 ## Queued December 7 FFV Ghido scene
 

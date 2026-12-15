@@ -67,6 +67,47 @@ int main() {
         std::thread finish([&]{route=plan_snapshot(snapshot);});finish.join();
         if(!route.path.success||route.goal.entity_id!=commander)std::printf("Map%d finish control: success%d goal%d reason=%ls\n",map,route.path.success,route.goal.entity_id,route.path.reason.c_str());
         expect(route.path.success&&route.goal.entity_id==commander&&route.path.defense_warning.empty(),"after the threat disappears the same party is guided toward the actual event-ending commander");
+        if(map==19) {
+            // The three final positions in sc_e_0256_2 are the opening
+            // battlefield cells, after the player has chosen the parties.
+            constexpr std::array deployed{Cell{1,20,9},Cell{1,18,9},Cell{1,22,9}};
+            auto battlefield=snapshot;
+            battlefield.obstacles.clear();
+            battlefield.candidates={{goal(commander),TargetKind::Interact,L"Fight Kefka."}};
+            const auto mark=[&](const MapGoal& target){
+                NativeObstacle actor;
+                actor.npc=true;actor.type=6;actor.id=target.entity_id;actor.cell=target.cell;actor.raw_name=target.raw_name;
+                battlefield.obstacles.push_back(std::move(actor));
+            };
+            mark(context.protected_actor);
+            mark(goal(commander));
+            battlefield.defense=context;
+            battlefield.defense->parties={deployed[0],deployed[1],deployed[2]};
+            battlefield.defense->enemies.clear();
+            for(int id:{24,38,39,40,41,42,43,44,45,46,47,48}) {
+                const auto enemy=goal(id);
+                expect(!enemy.raw_name.empty(),"Narshe defense has each exact contact enemy in the map bake");
+                mark(enemy);
+                battlefield.defense->enemies.push_back(enemy);
+                battlefield.candidates.push_back({enemy,TargetKind::Interact,L"Fight enemy."});
+            }
+            for(int slot=0;slot<static_cast<int>(deployed.size());++slot) {
+                const auto fixed_count=battlefield.obstacles.size();
+                for(int parked=0;parked<static_cast<int>(deployed.size());++parked) {
+                    if(parked==slot)continue;
+                    NativeObstacle party;
+                    party.npc=true;party.party=true;party.party_slot=parked;party.cell=deployed[parked];
+                    battlefield.obstacles.push_back(std::move(party));
+                }
+                battlefield.position=world_of_cell(*sm,deployed[slot]);
+                battlefield.defense->current_party=slot;
+                std::thread opening([&]{route=plan_snapshot(battlefield);});opening.join();
+                const bool reachable=route.path.success&&route.path.blocking_party<0&&route.goal.entity_id>=0;
+                if(!reachable)std::printf("Narshe opening slot %d: selected actor %d, %ls\n",slot,route.goal.entity_id,route.path.reason.c_str());
+                expect(reachable,"the live defense has a reachable objective from every native deployment position");
+                battlefield.obstacles.resize(fixed_count);
+            }
+        }
         if(map==318) {
             auto blocked=snapshot;blocked.defense.reset();blocked.candidates.clear();
             blocked.position=world_of_cell(*sm,{1,14,33});blocked.goal=goal(commander);blocked.kind=TargetKind::Interact;

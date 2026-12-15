@@ -266,6 +266,29 @@ does not claim new authored solutions for all69 controls or every possible
 story state. The complete source-free coverage inventory is
 [ff6_story_audit.json](ff6_story_audit.json).
 
+### December 15 Narshe defense Puzzle Guide
+
+The live Puzzle Guide accepts navigation recipes. The Narshe defense
+was classified under Other, so Shift+G could skip the whole recipe
+even though Storyline and the route fixtures could use it. Battlefield
+directions now use the navigation setting. The native transfer to the
+formation screen leaves the parties to the player. The guide becomes
+available on the cliffs when `sc_e_0256_2` has set receipt 137 and the
+game returns control. It can route toward Kefka or toward a soldier
+threatening Banon, using the current party positions and obstructions
+for its routes. The existing completion handler now also checks for
+receipt 138 after Kefka's victory scene and restored field control.
+
+The prior data reproduced both missing navigation-only guidance and
+the unarmed completion receipt. The corrected model, three actual
+deployment approaches, live guide entry replay, and FFVI Storyline
+replay passed. The latter covered 404 checks and 517 production route
+legs. DLL `9812196ea10db2f5eb42b3dc138a7ae8f49e9ee0c14306bebed4179bbbf03d38`
+passed the 47-export smoke test and the exact 22-file Defender scan.
+FFVI installation verified all 22 payload files and 27 protected file
+states. Receipts are in `build_check/ffpr-narshe-defense-20261215`.
+Gameplay confirmation remains open.
+
 ## Opera timing and legacy parity
 
 BlindGuyNW/ZKline FFVI_Mod/Patches/OperaPatches.cs observes rising Success, Failed

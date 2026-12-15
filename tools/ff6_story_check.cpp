@@ -5,6 +5,7 @@
 #include "../src/games/ff6/dream_train_maze.cpp"
 #include "../src/games/ff6/zone_eater_roof_model.cpp"
 #include "../src/games/ff6/sealed_gate_model.cpp"
+#include "../src/core/field/puzzle_entry_notice.h"
 #include <chrono>
 #include <cstdio>
 #include <fstream>
@@ -100,6 +101,30 @@ int main(){
         state.map=19;state.flags.scenario[137]=1;state.flags.scenario[138]=0;out=plan(state);++plans;
         expect(out.defense&&out.defense->protected_actor.entity_id==64&&out.targets.front().goal.entity_id==25&&out.defense->enemies.size()==12,
             "imperial army defense protects Banon and ends with Kefka");
+        auto& cliffs=state;
+        cliffs.guidance=field::puzzle_policy::navigation_only(true);
+        const auto notice=[&](int map) {
+            return field::puzzle_guide::entry_guide_available(fixture::puzzles,map,false,
+                [&](int bit){return cliffs.flags.scenario[static_cast<size_t>(bit)];},cliffs.guidance);
+        };
+        cliffs.flags.scenario[137]=0;
+        auto defense=plan(cliffs);++plans;
+        expect(!notice(19)&&!notice(584)&&!defense.defense&&defense.targets.empty(),
+            "the cliffs before deployment and the formation screen offer no defense guidance");
+        cliffs.flags.scenario[137].reset();
+        expect(!notice(19)&&!plan(cliffs).defense,"unknown deployment state cannot advertise the defense guide");
+        cliffs.flags.scenario[137]=1;
+        defense=plan(cliffs);++plans;
+        expect(notice(19)&&defense.puzzle_types==1&&defense.defense&&defense.targets.size()==13&&
+            defense.targets.front().goal.entity_id==25&&defense.defense->protected_actor.entity_id==64,
+            "the real navigation-only policy advertises routes and protects Banon after native deployment");
+        expect(defense.finish_on_scenario==138,"guide completion waits for the native Kefka victory continuation");
+        cliffs.flags.scenario[138]=1;
+        expect(!notice(19)&&!plan(cliffs).defense,"victory retires the defense guide and its entry notice");
+        cliffs.flags.scenario[138]=0;
+        cliffs.guidance=field::puzzle_policy::navigation_only(false);
+        expect(!notice(19)&&!plan(cliffs).defense,"switching off navigation guidance withholds battlefield directions");
+        cliffs.guidance={};
         state.flags.scenario[138]=1;out=plan(state);++plans;
         expect(out.finished&&!out.defense,"Banon defense completion removes danger advice");
         // Unknown names take the same central resolver without native tracking.
