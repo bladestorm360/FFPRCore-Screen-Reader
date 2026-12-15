@@ -138,14 +138,14 @@ int speaker_entity(const json::Value& id)
 
 void* matching_cast_actor(void* controller, const json::Value& entry)
 {
-    // Sometimes a generic line could come from one of several identically
-    // dressed actors. Each native candidate must be drawn in the same atlas
-    // before any of them can describe that shared appearance.
-    constexpr size_t cast_limit = 4;
+    // Exact rows fix the atlas as well as the actor. Generic lines can
+    // list several speakers who must all be drawn in that same atlas.
+    constexpr size_t cast_limit = 11;
     const auto* ids = entry.get(L"actors");
     const auto* art = entry.get(L"art");
-    if (!ids || ids->type != json::Value::Type::Array || ids->arr.size() < 2 ||
-        ids->arr.size() > cast_limit || !art || !art->is_string() || art->s.empty()) return nullptr;
+    if (!ids || ids->type != json::Value::Type::Array || ids->arr.empty() ||
+        ids->arr.size() > (game::is(game::Id::FF6) ? cast_limit : 4) ||
+        !art || !art->is_string() || art->s.empty()) return nullptr;
 
     std::array<int, cast_limit> entities{};
     for (size_t index = 0; index < ids->arr.size(); ++index) {
@@ -154,17 +154,24 @@ void* matching_cast_actor(void* controller, const json::Value& entry)
         entities[index] = entity;
     }
 
+    const int max_actors = game::is(game::Id::FF6) ? 512 : 64;
+    if (ids->arr.size() == 1) {
+        auto* actor = placed_actor(controller, entities[0], max_actors);
+        return actor && visible_art(actor) == art->s ? actor : nullptr;
+    }
+
     auto* list = ref::rd<void*>(controller, r::fEntityList);
     const int count = unity::list_count(list);
-    if (count < 1 || count > 64) return nullptr;
+    if (count < 1 || count > max_actors) return nullptr;
     std::array<void*, cast_limit> drawn{};
     for (int index = 0; index < count; ++index) {
         auto* actor = unity::list_at(list, index);
-        if (!kSpriteEntity.is(actor) || !::field::live_entity(actor)) continue;
+        if (!kSpriteEntity.is(actor)) continue;
         const int entity = ref::rd<int>(::field::entity_property(actor), r::fPropEntityId);
         if (entity <= 0) continue;
         const auto match = std::ranges::find(entities, entity);
         if (match == entities.end()) continue;
+        if (!::field::live_entity(actor)) continue;
         const size_t slot = static_cast<size_t>(match - entities.begin());
         if (drawn[slot] || !displayed::renderer_visible(ref::rd<void*>(actor, fRenderer)) ||
             visible_art(actor) != art->s) return nullptr;

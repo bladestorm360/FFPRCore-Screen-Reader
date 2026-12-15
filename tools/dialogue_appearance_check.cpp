@@ -164,6 +164,8 @@ ref::Field fixture_property{r::kFieldNonPlayer, "Property"};
 void* entity_property(void* actor) { return ref::rd<void*>(actor, fixture_property); }
 bool live_entity(void* actor) { return unity::alive(actor); }
 int current_map_id() { return current_map; }
+int current_vehicle_id() { return 0; }
+void* player() { return nullptr; }
 }
 namespace field::cache { void* get(ref::Class&) { return player_map; } }
 namespace field::map_state { std::optional<int> local_value(int, int) { return 0; } }
@@ -244,7 +246,10 @@ bool has(std::wstring_view key)
 std::wstring T(std::wstring_view key) { return std::wstring(key); }
 }
 namespace ffpr { void say(std::wstring_view text, bool interrupt) { spoken = text; speech_interrupted = interrupt; } }
-namespace ffpr::system { uint64_t field_event_generation() { return transition ? 0 : event_generation; } }
+namespace ffpr::system {
+uint64_t field_event_generation() { return transition ? 0 : event_generation; }
+uint64_t ff6_gimmick_event_generation() { return 0; }
+}
 namespace ffpr::dialogue { bool in_dialogue() { return dialogue_open; } }
 namespace ffpr::battle {
 bool in_battle() { return ::in_battle; }
@@ -285,6 +290,8 @@ void check_effect_cues()
     native_lerp = native_move_to = native_route = native_animation;
     int expected_native_plays = original_plays;
     for (const auto& cue : cues) {
+        // The scene-timing fixture supplies the separate overworld flight controller.
+        if (cue.trigger == CueTrigger::StartFlight) continue;
         checked_effect = cue.text;
         current_game = cue.title;
         current_map = cue.map;
@@ -348,7 +355,7 @@ void check_effect_cues()
         put(core, "<coreID>k__BackingField",
             reinterpret_cast<void*>((is_color || is_shake || is_flash || is_fade_in || is_screen_effect) ? uintptr_t{0} : uintptr_t{1}));
         put(core, "<entity>k__BackingField", tile_animation ? &tile_region : camera_move ? &camera :
-                                           (is_sprite || sprite_show) ? &card : &effect);
+                                           (is_sprite || sprite_change_cue) ? &card : &effect);
         put(core, "<entityID>k__BackingField", reinterpret_cast<void*>(static_cast<uintptr_t>(cue.actor)));
         ++event_generation;
         spoken.clear();
@@ -1056,6 +1063,18 @@ int main()
     put(interpreter, "isFieldScript", nullptr);
     require(!read(), "battle interpreter cannot satisfy a field description");
 
+    put(interpreter, "isFieldScript", reinterpret_cast<void*>(1));
+    require(json::parse(R"({"field_dialogue":{"21":{"sc_e_0036":{"E0036_00_021_a_01":{"actors":[553],"art":"mo_ff6_p005"}}}}})",
+                        fixture_appearances), "load a costume-qualified speaker");
+    require(read() && spoken == L"Field appearance mo_ff6_p005",
+            "the exact actor and drawn costume describe the scripted speaker");
+    texture.value = L"sactx-64x64-Uncompressed-MO_FF6_P021-12345678";
+    require(!read(), "a different costume occupying the same placement cannot describe this page");
+    texture.value = L"sactx-64x64-Uncompressed-MO_FF6_P005-12345678";
+    renderer.visible = false;
+    require(!read(), "the exact costume cannot describe a hidden actor");
+    renderer.visible = true;
+
     // Direct Talk's immediate task retires before the independent native
     // message coroutine. Exercise that lifetime in each game's shared reader.
     put(procedure, "runAction", nullptr);
@@ -1250,6 +1269,30 @@ int main()
         require(!read(), "a duplicate actor ID cannot stand in for the other candidate");
         put(actor2, "Property", nullptr);
         put(actor2, "spriteRenderer", nullptr);
+    }
+    {
+        load_party_page(game::Id::FF6, 75, L"sc_e_0110_1", L"E0110_00_075_a_02");
+        constexpr std::array troop_ids{37, 38, 39, 40, 41, 42, 43, 44, 66, 67, 68};
+        std::array<Node, troop_ids.size()> troop, properties;
+        texture.value = L"sactx-64x64-Uncompressed-MO_FF6_P021-12345678";
+        renderer.visible = true;
+        actors.assign(66, nullptr);
+        for (size_t i = 0; i < troop.size(); ++i) {
+            troop[i].type = "FieldNonPlayer";
+            properties[i].type = "PropertyTalk";
+            put(properties[i], "entityId", reinterpret_cast<void*>(static_cast<uintptr_t>(troop_ids[i])));
+            put(troop[i], "Property", &properties[i]);
+            put(troop[i], "spriteRenderer", &renderer);
+            actors.push_back(&troop[i]);
+        }
+        require(read() && spoken == L"Field appearance mo_ff6_p021",
+                "the FFVI retreat describes the drawn Imperial uniform across its entire staged troop");
+        actors.pop_back();
+        require(!read(), "a partially drawn troop cannot claim the shared speaker line");
+        actors.push_back(&troop.back());
+        actors.resize(513, nullptr);
+        actor_reads = 0;
+        require(!read() && actor_reads == 0, "an oversized actor list is rejected before inspecting it");
     }
     actors.clear();
     residents.clear();

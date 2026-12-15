@@ -2129,6 +2129,50 @@ Include Sabin's and Cyan's reported missing pages throughout the camp
 and Phantom Train. Follow the same actors into later scenes where the
 scripted sprite still lacks a binding.
 
+### December 15 costume-qualified speaker pass
+
+The refreshed census covered 12,436 scripted field pages and 2,471 direct
+conversation placements across the six games. The direct-conversation
+art has descriptions in all 12 languages. This pass added 246 exact page
+bindings with existing descriptions in all 12 languages.
+
+| Game | Added page bindings |
+| --- | ---: |
+| I | 0 |
+| II | 54 |
+| III | 14 |
+| IV | 9 |
+| V | 11 |
+| VI | 158 |
+
+The new FFVI pages include Doma's sentries, the retreating Imperial
+troop, Narshe guards, Gau's father and opera dialogue. Each binding uses
+the current field script, map, page, placed actor and drawn costume. The
+eleven Imperials share one line and costume, so the reader requires the
+complete visible troop for that binding. On I, the FFVI reader uses the
+existing 512-entry bound. Only matching actor IDs reach the costume check.
+Other games retain their 64-entry bound. The dialogue reader adds no
+observation between requests for a description.
+
+The external census and reviewed bindings are under
+`../tools/dialogue_sprite_audit_20261215/`. They retain the exact page and
+actor evidence. The speaker replay passed the single-costume and shared
+cast cases, including hidden actors, a different costume, an incomplete
+troop and an oversized list. Dialogue pagination, native cues and field
+scene timing passed on the same candidate. The old combined appearance
+fixture now uses drawable actors for Hide cues. The dedicated scene timing
+replay covers the native overworld flight controller.
+
+The FFVI candidate is installed and hash-verified. Startup smoke resolved
+all 47 exports. Defender passed all 22 exact payload files and the installer
+verified 27 protected file states. Gameplay confirmation is pending.
+See `build_check/ffpr-speaker-bindings-20261215/`. FFII–FFV are included
+in the offline checks and await the consolidated speaker delivery.
+
+The named-page review still has 708 placements to resolve across all six
+games. Untagged pages need their own review for visible speakers. Native
+producer and visibility evidence determine which of those pages can use I.
+
 ## December 2 FFV Underground Waterway rescue
 
 The owner's FFV log shows Tyrannosaur defeated, the native exchange between
