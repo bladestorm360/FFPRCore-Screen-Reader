@@ -448,8 +448,8 @@ and cancels when the arrangement closes or that slot changes again.
 These reads use the existing localized labels and character names.
 
 The new replay reproduced both missing announcements on the prior
-production code in all three layouts. Evidence for that revision is
-in `build_check/ffpr-party-assignment-20261215/prior-menu-check.txt`.
+production code in all three layouts. The December 15 verification
+archive retains `ffpr-party-assignment-20261215/prior-menu-check.txt`.
 The installed candidate passed 60 menu checks, including confirmed
 placement, occupied roster entries with hidden details, destination-first
 swaps, rejected writes and closing before the confirmation could speak.

@@ -1027,6 +1027,7 @@ int main()
         {L"Rift dungeon ", "Catastrophe in the dungeon", 8},
         {L"Rift Necrophobe ", "Necrophobe before battle and at the save point", 11},
         {L"Finale confrontation ", "Exdeath confrontation and battle approach", 103, {}, sphere_key},
+        {L"Finale restoration ", "the restored world and all wind drake outcomes", 258, L"sc_e_0162"},
     };
     for (const auto& cue : cues) {
         if (cue.title == game::Id::FF5) {

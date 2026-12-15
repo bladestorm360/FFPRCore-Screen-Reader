@@ -1403,8 +1403,38 @@ was unavailable. The FFV installer verified 22 files and all 27
 protected states. Installed SHA-256
 `ee35e918d28bb1f9f3b32fdfa05fd3143438480c01bfc9cce82aa08252930cdd`.
 Receipts are in `build_check/ffpr-exdeath-final-battle-20261215`.
-Gameplay audio confirmation is pending. Post-battle restoration,
-epilogue and credits are still in this queue.
+Gameplay audio confirmation is pending.
+
+### World restoration and the wind drake
+
+FFV now describes the stars after the battle, the companions tumbling
+and regrouping in the Void, the returning crystals and lands, and the
+spirits' departure. The wind drake's approach and the companions'
+reactions follow the actual ending branch. Each branch then describes
+the final crystal reforming at the shrine.
+
+The shared scenes use `sc_e_0162_2` through `sc_e_0162_13`. The
+native ending dispatcher selects one of 15 routes to the drake, based
+on the party's condition at victory. The common route and each native
+lettered alternative have their own instruction bindings for the
+drake's light, flight and descent. The character cues follow the
+different native poses and movements in those paths. The shrine's
+particles and white reveal have matching actors and instructions across all
+15 copies. The scene reader reuses the actual sprite, particle, camera
+and fade observations. The native interpreter continues independently.
+
+The 258 bindings and 100 lines passed the native placement and
+12-language audit. The field timing replay verified all 258 bindings,
+including covered and undrawn cases, actual motion, unrelated
+instructions, and repeat clocks. The native presentation regression
+passed. The smoke host resolved all 47 exports. Defender found no
+threats in the 22 exact files. The DLL is unsigned and exclusion
+verification was unavailable. The FFV installer verified all 22 files
+and 27 protected states. Installed SHA-256
+`e6d352441426a5ac11d2873b0a6178a49c9fd3d7e7851c757f59acf3f92140a8`.
+Receipts are in `build_check/ffpr-exdeath-restoration-20261215`.
+Gameplay audio confirmation is pending. The later epilogue, the
+scripted report battles and the credits remain in the queue.
 
 ## December 4 FFV fleet post-battle animations
 
