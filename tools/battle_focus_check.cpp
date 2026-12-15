@@ -1,4 +1,4 @@
-// check-sources: battle/status_appearance.cpp text.cpp
+// check-sources: battle/status_appearance.cpp battle/enemy_parts.cpp text.cpp
 // Actual battle target/command and quantity-list detours; native collections/views are fixtures.
 #include <map>
 #include <cstdio>
@@ -58,7 +58,7 @@
 #undef install
 #undef s_install
 namespace fixture {
-struct Node {void* window=nullptr;void* items=nullptr;void* list=nullptr;void* enemies=nullptr;void* players=nullptr;void* eligible_players=nullptr;void* cursor=nullptr;void* data=nullptr;void* view=nullptr;void* use=nullptr;void* status=nullptr;bool alive=true,visible=true,machine=false;Node* parent=nullptr;int state=0,index=0,enemy_id=0;std::wstring name;std::map<std::string,void*> fields;std::map<std::string,std::wstring> texts;std::string_view type;std::vector<void*> children;};
+struct Node {void* window=nullptr;void* items=nullptr;void* list=nullptr;void* enemies=nullptr;void* players=nullptr;void* eligible_players=nullptr;void* cursor=nullptr;void* data=nullptr;void* view=nullptr;void* use=nullptr;void* status=nullptr;bool alive=true,visible=true,machine=false;Node* parent=nullptr;int state=0,index=0,enemy_id=0;std::wstring name;std::map<std::string,void*> fields;std::map<std::string,std::wstring> texts;std::string_view type;std::vector<void*> children;Node* monster_master=nullptr;};
 using List=std::vector<void*>;
 std::vector<std::wstring> spoken;
 std::string detail_action;
@@ -68,6 +68,7 @@ bool visual_descriptions = true;
 int ready_original_calls=0;
 bool battle_art_ready=false;
 int painting_art=0;
+Node* neo_exdeath_sprite=nullptr;
 Node* acting_art_unit=nullptr;
 Node player_art_name;
 Node asset_addresses, loaded_sprites;
@@ -141,6 +142,7 @@ int32_t Field::get(){
  const std::string n=name;
  if(n=="<BattleSpriteEntity>k__BackingField"||n=="characterSR"||n=="sprite")
   return offsetof(fixture::Node,data);
+ if(n=="<MonsterMaster>k__BackingField")return offsetof(fixture::Node,monster_master);
  if(n=="meshRenderer")return offsetof(fixture::Node,view);
  if(n=="<BattleStatusControl>k__BackingField"||n=="<BattleStatusControlInfo>k__BackingField")
   return offsetof(fixture::Node,data);
@@ -177,6 +179,9 @@ int32_t Field::get(){
 }
 void* instance(Class&){return &fixture::manager;}
 void*Method::ptr(){
+ if(std::string_view(name)=="get_Id")return reinterpret_cast<void*>(+[](void* p,const void*){
+  return static_cast<fixture::Node*>(p)->index;
+ });
  if(std::string_view(name)=="GetAssetName")return reinterpret_cast<void*>(&fixture::player_art);
  if(std::string_view(name)=="GetMovePos")return reinterpret_cast<void*>(+[](void* p,int type,const void*) {
   if(type!=0)std::abort();
@@ -273,7 +278,7 @@ bool get_bool(const char* key, bool fallback)
 }
 namespace modtext {
 bool has(std::wstring_view value){
- return value==L"Enemy appearance mn_ff5_121_c00"||value==L"Enemy appearance mn_ff5_122_c00"||
+ return value.starts_with(L"Neo Exdeath appearance ")||value==L"Enemy appearance mn_ff5_121_c00"||value==L"Enemy appearance mn_ff5_122_c00"||
         value==L"Enemy appearance mn_ff4_063_c01"||
         value==L"Enemy appearance mn_ff6_127_c00"||value==L"Enemy appearance mn_ff6_144_c00"||
         value==L"Enemy appearance mn_ff1_046_c00"||value==L"Weapon appearance wp_ff1_sw02_c00"||
@@ -292,6 +297,7 @@ std::wstring TF(std::wstring_view v,std::initializer_list<std::wstring>a){return
 }
 namespace ffpr::battle::boss_visuals {
 bool revealed_painting_art(int asset) { return asset == fixture::painting_art; }
+void* visible_neo_exdeath_sprite() { return fixture::neo_exdeath_sprite; }
 }
 namespace menu_state {void set_active(const char*n,bool v){fixture::states[n]=v;}bool is_active(const char*n){return fixture::states[n];}void reset(const char*n){fixture::states[n]=false;}void set_active_exclusive(const char*n){fixture::states.clear();fixture::states[n]=true;}void register_reset(const char*,std::function<void()>){}}
 namespace ffpr::ff2 {void set_active_exclusive(const char*n){menu_state::set_active_exclusive(n);}}
@@ -489,6 +495,57 @@ int main(){using namespace fixture;namespace b=ffpr::battle;int failures=0;auto 
    input::global_hotkeys::handle_item_details_key();
    expect(detail_action=="BattleMagicPatches.AnnounceCurrentDescription","without a single target I still reads the spell detail");
    queries::define("BattleMagicMenuState.IsActive",[]{return false;});
+   target.enemies=&enemies;
+   fixture::game=::game::Id::FF6;
+  }
+  {
+   fixture::game=::game::Id::FF5;
+   constexpr std::array ids{389,387,390,388,511};
+   constexpr std::array descriptions{L"Neo Exdeath appearance upper right",L"Neo Exdeath appearance center",
+      L"Neo Exdeath appearance lower left",L"Neo Exdeath appearance lower right",L""};
+   std::array<Node,5> victims,masters;
+   Node composite;
+   composite.name=L"MN_FF5_158_C00";
+   List roster;
+   for(int index=0;index<static_cast<int>(ids.size());++index){
+    masters[index].index=ids[index];
+    victims[index].monster_master=&masters[index];
+    victims[index].enemy_id=index+1;
+    victims[index].data=&info;
+    victims[index].name=L"Neo Exdeath";
+    roster.push_back(&victims[index]);
+   }
+   target.enemies=&roster;
+   folded_wings.name=L"MN_FF5_999_C00";
+   b::d_ShowWindow(&target,true,nullptr);
+   for(int index=0;index<static_cast<int>(ids.size());++index){
+    cursor.index=index;
+    target.enemy_id=victims[index].enemy_id;
+    b::d_SelectEnemy(&target,&roster,index,nullptr);
+    spoken.clear();
+    neo_exdeath_sprite=&composite;
+    input::global_hotkeys::handle_item_details_key();
+    const auto* expected=descriptions[index];
+    expect(*expected ? spoken==std::vector<std::wstring>{expected} : spoken.empty(),
+           "I describes each live Neo Exdeath region and leaves its invisible dummy silent");
+   }
+   cursor.index=0;
+   target.enemy_id=victims[0].enemy_id;
+   b::d_SelectEnemy(&target,&roster,0,nullptr);
+   visual_descriptions=false;
+   expect(!b::read_focused_enemy_appearance(),"descriptions Off suppresses a Neo Exdeath region");
+   visual_descriptions=true;
+   composite.name=L"MN_FF5_159_C00";
+   expect(!b::read_focused_enemy_appearance(),"a different composite does not describe the selected region");
+   composite.name=L"MN_FF5_158_C00";
+   roster.erase(roster.begin());
+   expect(!b::read_focused_enemy_appearance(),"a defeated region that leaves native focus cannot be read");
+   cursor.index=0;
+   target.enemy_id=victims[1].enemy_id;
+   b::d_SelectEnemy(&target,&roster,0,nullptr);
+   expect(b::read_focused_enemy_appearance()&&spoken.back()==descriptions[1],"a surviving region still describes its own part");
+   neo_exdeath_sprite=nullptr;
+   expect(!b::read_focused_enemy_appearance(),"no region is read once the shared body is hidden");
    target.enemies=&enemies;
    fixture::game=::game::Id::FF6;
   }

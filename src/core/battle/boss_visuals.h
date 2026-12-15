@@ -10,6 +10,10 @@ namespace ffpr::battle::boss_visuals {
 // alpha write or outside the current battle there is no visible painting.
 bool revealed_painting_art(int asset);
 
+// The four target regions share this one live sprite during FFV's finale.
+// Only the owner thread may use the returned sprite within the current call.
+void* visible_neo_exdeath_sprite();
+
 // Manual party status. Returns a percentage of the visible path toward
 // Wormhole after the native Atomos action has selected this party member.
 std::optional<int> atomos_pull_percent(void* player);

@@ -859,20 +859,26 @@ void check_neo_reveal()
 {
     using namespace fixture;
     title = Id::FF5;
+    const auto saved_enemies = lord_info.enemies;
+    lord_info.enemies = &targets;
     o_neo_move = &move_neo;
     const int begin = spoken;
     close();
     master.id = 388;
     expect(d_neo_move(&fn, method_info) == 3 && spoken == begin, "The native result passes through while loading");
+    expect(!visible_neo_exdeath_sprite(), "the shared body is unavailable during battle entry");
     open();
     master.id = 389;
     d_neo_move(&fn, method_info);
     expect(spoken == begin, "An invisible Neo Exdeath part cannot represent the visible boss");
+    expect(!visible_neo_exdeath_sprite(), "a transparent region cannot supply the shared body");
     master.id = 388;
     fixture::renderer_visible = false;
     d_neo_move(&fn, method_info);
     expect(spoken == begin, "The actual boss must be drawn");
+    expect(!visible_neo_exdeath_sprite(), "the selected region requires a currently drawn composite");
     fixture::renderer_visible = true;
+    expect(visible_neo_exdeath_sprite() == mesh.sprite, "the shared body is available before automatic narration");
     visual_descriptions = false;
     d_neo_move(&fn, method_info);
     expect(spoken == begin, "The appearance switch silences the reveal");
@@ -882,6 +888,7 @@ void check_neo_reveal()
     expect(spoken == begin + 1 && last == L"BossVisual.NeoExdeath" && forwarded,
            "The visible new form queues once after the original movement");
     close();
+    lord_info.enemies = saved_enemies;
 }
 
 void check_atomos_pull(const json::Value& catalog)

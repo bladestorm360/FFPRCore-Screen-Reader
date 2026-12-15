@@ -1314,6 +1314,34 @@ Neo Exdeath announcement refers to before assigning any description to it.
 Check the setting with Visual descriptions on and off, and keep the manual
 descriptions independent of the automatic reveal cue.
 
+The four **I** descriptions are installed in FFV. Formation 608 supplies
+native owners 389 for Upper right, 387 for Center, 390 for Lower left and
+388 for Lower right. The last owner draws the entire `mn_ff5_158_c00`
+composite. The native target cursor still supplies the selected region.
+The artwork supplies the upper-right dragon head, the central ribbed face,
+the lower-left wing and cluster of faces, and the lower-right figure and
+tendrils. The unqualified target record 511 has fully transparent artwork
+and no region description. The Visual descriptions setting still
+governs **I**. The automatic battle reveal keeps its existing timing.
+
+The native focus and appearance checks passed for all four regions,
+transparent and hidden body cases, a defeated region leaving focus, and
+the remaining selectable regions. All four descriptions have 12 locales.
+The boss visual, field scene, dialogue appearance, scripted save and FFVI
+party arrangement checks passed. The current owner FFV log already records
+the completed-game prompt at 88477.046, the overwrite choice at 88480.781,
+save completion at 88481.593 and the return-to-title prompt at 88482.968.
+The scripted save replay covers those normal producers. The ending visuals
+and handoff sequence remain under review.
+
+The smoke host resolved all 47 exports. Defender found no threats in the
+22 exact files. The DLL is unsigned and Defender exclusion verification was
+unavailable. The guarded installer matched all 22 files and 27 protected
+file states. Installed FFV SHA-256
+`77e09fda376421e656fb6e7184bab7484cbd5177985d2b1e21b7584510fe4195`.
+Receipts are in `build_check/ffpr-neo-regions-20261215`. Gameplay audio
+confirmation of the new region descriptions is pending.
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing

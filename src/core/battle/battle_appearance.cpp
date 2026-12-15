@@ -2,6 +2,7 @@
 #include "battle_internal.h"
 #include "battle_util.h"
 #include "boss_visuals.h"
+#include "enemy_parts.h"
 #include "status_appearance.h"
 #include "../displayed_ui.h"
 #include "../frame.h"
@@ -230,6 +231,16 @@ bool read_focused_enemy_appearance()
     if (!kBattleEnemyData.is(enemy)) return false;
     auto* info = unit_info(enemy);
     auto* entity = ref::rd<void*>(info, fSpriteEntity);
+    if (const auto* region = enemy_parts::appearance_key(enemy)) {
+        // Three target records are transparent. Describe the selected region
+        // only while the actual composite is drawn in this battle.
+        if (visible_enemy_art(boss_visuals::visible_neo_exdeath_sprite()) != L"mn_ff5_158_c00" ||
+            !modtext::has(region)) return false;
+        auto description = T(region);
+        append(description, visible_status_appearance(entity, info));
+        say(description, true);
+        return true;
+    }
     auto* sprite = visible_body_sprite(entity);
     auto art = visible_enemy_art(sprite);
     auto key = L"Enemy appearance " + art;

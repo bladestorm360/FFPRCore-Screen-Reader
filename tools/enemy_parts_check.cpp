@@ -21,6 +21,7 @@ int main() {
         fixture::monster=part.id;fixture::game=static_cast<game::Id>(part.game);
         expect(qualify(&enemy,L"Boss",part.message)==std::wstring(L"Boss (")+modtext::T(part.label)+L")","each reviewed sprite identity has its own part name");
         expect(qualify(&enemy,L"Boss",L"different message")==L"Boss","master identity cannot label a mismatched or transformed name");
+        expect(appearance_key(&enemy)==part.appearance,"only the four Neo Exdeath targets use the shared sprite descriptions");
         for(int n=1;n<=6;++n)if(n!=part.game)expect(!descriptor(n,part.id,part.message),"IDs never transfer between games");
     }
     fixture::game=game::Id::FF6;fixture::monster=257;
@@ -28,7 +29,7 @@ int main() {
     fixture::monster=309;expect(qualify(&enemy,L"Ymir",L"MSG_MON_NAME_254")==L"Ymir (Head)","Ymir309 is the independently targetable head");
     fixture::game=game::Id::FF5;fixture::monster=388;
     expect(qualify(&enemy,L"Neo Exdeath",L"MSG_MON_NAME_182")==L"Neo Exdeath (Lower right)","Neo Exdeath anatomy follows the actual part script, not formation slot order");
-    fixture::monster=511;expect(qualify(&enemy,L"Neo Exdeath",L"MSG_MON_NAME_182")==L"Neo Exdeath","invisible Neo Exdeath script dummy receives no invented anatomy");
+    fixture::monster=511;expect(qualify(&enemy,L"Neo Exdeath",L"MSG_MON_NAME_182")==L"Neo Exdeath"&&!appearance_key(&enemy),"invisible Neo Exdeath script dummy receives no invented anatomy");
     fixture::monster=1;expect(qualify(&enemy,L"Soldier",L"MSG_MON_NAME_01")==L"Soldier","ordinary enemies keep native names");
     enemy.master=nullptr;expect(qualify(&enemy,L"Boss",L"MSG_MON_NAME_254")==L"Boss","missing native master keeps native name");
     std::printf("Boss part identity checks: %d failures\n",failures);return failures?1:0;

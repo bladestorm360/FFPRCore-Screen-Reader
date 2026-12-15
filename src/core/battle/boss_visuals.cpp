@@ -925,6 +925,21 @@ bool revealed_painting_art(int asset)
     return observe() && painting_asset != 0 && painting_asset == asset;
 }
 
+void* visible_neo_exdeath_sprite()
+{
+    if (!observe() || !game::is(game::Id::FF5)) return nullptr;
+    auto* enemies = current_enemy_list();
+    const int count = unity::list_count(enemies);
+    if (count < 1 || count > 9) return nullptr;
+    for (int i = 0; i < count; ++i) {
+        auto* unit = unity::list_at(enemies, i);
+        if (monster_id(unit) != 388) continue;
+        auto* entity = entity_of(unit);
+        return visible_body(entity) ? art_of(entity) : nullptr;
+    }
+    return nullptr;
+}
+
 std::optional<int> atomos_pull_percent(void* player)
 {
     if (!game::is(game::Id::FF5) || !observe() || !player) return {};
