@@ -23,7 +23,7 @@ std::array<PartyList, 3> assigned_lists;
 
 struct Node {
     bool visible = true;
-    int state = 0, index = 0, count = 0, id = 0;
+    int state = 0, index = 0, count = 0, id = 0, selected_id = 0;
     Node* member_cursor = nullptr;
     Node* slot_cursor = nullptr;
     Node* selecting_cursor = nullptr;
@@ -48,6 +48,7 @@ int open_calls = 0, open_steps = 0, close_calls = 0, native_focus_calls = 0, sel
 int slot_writes = 0;
 bool owner = true;
 bool reject_placement = false;
+int marker_bindings = 0;
 
 void begin(void* self, void*, int32_t count, void*, void*, void*, bool, const void*) {
     ++open_calls;
@@ -74,6 +75,9 @@ void set_slot(void* self, int32_t count, int32_t index, int32_t id, const void*)
 }
 using SetSlot = void (*)(void*, int32_t, int32_t, int32_t, const void*);
 SetSlot place = &set_slot;
+void set_cursor(void*, void*, void*, void*, const void*) { ++marker_bindings; }
+using SetCursor = void (*)(void*, void*, void*, void*, const void*);
+SetCursor bind_cursor = &set_cursor;
 
 void selection(void* self, int32_t index, const void*) {
     ++select_calls;
@@ -99,7 +103,10 @@ namespace ref {
 Class::Class(const char* n,const char* c,uint8_t g,const char* a):ns(n),name(c),games(g),assembly(a){}
 Field::Field(Class& c,const char* n,const char* a):cls(c),name(n),alt(a){}
 Method::Method(Class& c,const char* n,int a):cls(c),name(n),argc(a){}
-int32_t Field::get() { return off_; }
+int32_t Field::get() {
+    if (std::string_view(name) == "selectingCharacterId") return offsetof(fixture::Node, selected_id);
+    return off_;
+}
 il2cpp::Method* Method::get() { return nullptr; }
 void* Method::ptr() {
     if (std::string_view(name) == "get_Id") return reinterpret_cast<void*>(&fixture::member_id);
@@ -118,6 +125,10 @@ bool attach_raw(ref::Method& method, void* detour, void** original) {
     else if (name == "SetSlot") {
         fixture::place = reinterpret_cast<fixture::SetSlot>(detour);
         *original = reinterpret_cast<void*>(&fixture::set_slot);
+    }
+    else if (name == "SetCursor") {
+        fixture::bind_cursor = reinterpret_cast<fixture::SetCursor>(detour);
+        *original = reinterpret_cast<void*>(&fixture::set_cursor);
     }
     else return false;
     return true;
@@ -219,12 +230,13 @@ int main() {
     screen.members={&terra,&locke,&cyan};
     screen.member_list=&screen.members;
     screen.cards=screen.members;
+    selecting_cursor.visible=false;
     int checks=0,failures=0;
     const auto expect=[&](bool pass,const char* message) {
         ++checks;
         if (!pass) { ++failures; std::printf("FAIL %s\n",message); }
     };
-    expect(install()==6,"the live select, open, ready, close, focus and slot write hooks attach");
+    expect(install()==7,"the live menu, focus, slot write and selection marker hooks attach");
 
     for (const int count : {3,1,2}) {
         Manager menu{&screen};
@@ -337,6 +349,72 @@ int main() {
         expect(spoken.size()==before_rejection+1,"closing the arrangement cancels a pending placement read");
     }
     expect(slot_writes==21,"all placement attempts call the original slot setter");
+
+    for (const int count : {1, 2, 3}) {
+        Manager menu{&screen};
+        Opening opening{&menu,false};
+        spoken.clear();
+        screen.slots.fill(0);
+        for (auto& party : assigned_ids) party.characters.fill(0);
+        screen.state=FirstMemberSelect;
+        screen.detail=L"Terra";
+        screen.selected_id=0;
+        selecting_cursor.visible=false;
+        roster_cursor.index=0;
+        grid_cursor.index=0;
+        d_PartyOpen(&screen,nullptr,count,nullptr,nullptr,nullptr,false,nullptr);
+        d_OpenStep(&opening,nullptr);
+        const auto before=spoken.size();
+        bind_cursor(&screen,&terra,&terra,&roster_cursor,nullptr);
+        frame_done();
+        expect(spoken.size()==before,"ordinary roster cursor binding does not confirm a character");
+
+        // The touch callback binds the marker before showing it and
+        // recording the chosen member. Keyboard/controller show it first.
+        if (count==1) selecting_cursor.visible=true;
+        if (count==3) d_CursorFocus(&grid_cursor,false,nullptr);
+        bind_cursor(&screen,&terra,&terra,&selecting_cursor,nullptr);
+        if (count!=1) selecting_cursor.visible=true;
+        screen.selected_id=terra.id;
+        screen.state=SlotSelect;
+        d_CursorFocus(&grid_cursor,false,nullptr);
+        frame_done();
+        expect(spoken.size()==before+1&&spoken.back()==L"selected. Party 1, Position 1: Empty",
+               "confirm speaks selected and the destination still reads when focus moves");
+
+        const auto before_grid_confirm=spoken.size();
+        bind_cursor(&screen,&terra,&terra,&selecting_cursor,nullptr);
+        screen.state=SlotSelecting;
+        frame_done();
+        expect(spoken.size()==before_grid_confirm+1&&spoken.back()==L"selected",
+               "confirm speaks selected when focus stays in the same section");
+
+        screen.state=MemberSelect;
+        d_PartySelectContent(&screen,1,nullptr);
+        expect(spoken.back()==L"Locke, HP 10/10, not assigned","another roster entry does not inherit selected");
+        d_PartySelectContent(&screen,0,nullptr);
+        expect(spoken.back()==L"Terra, HP 10/10, not assigned, selected",
+               "browsing the chosen roster entry appends selected after its details");
+
+        set_slot(&screen,count,0,terra.id,nullptr);
+        d_PartySelectContent(&screen,0,nullptr);
+        expect(spoken.back()==L"Terra, Party 1, selected",
+               "the selected occupied entry can be read without a detail pane");
+        selecting_cursor.visible=false;
+        d_PartySelectContent(&screen,0,nullptr);
+        expect(spoken.back()==L"Terra, Party 1","a hidden marker clears selected even if the native ID remains");
+
+        const auto before_cancel=spoken.size();
+        bind_cursor(&screen,&terra,&terra,&selecting_cursor,nullptr);
+        frame_done();
+        expect(spoken.size()==before_cancel,"a marker that remains hidden confirms nothing");
+        selecting_cursor.visible=true;
+        bind_cursor(&screen,&terra,&terra,&selecting_cursor,nullptr);
+        d_PartyClose(&menu,nullptr);
+        frame_done();
+        expect(spoken.size()==before_cancel,"closing the menu cancels a pending member confirmation");
+    }
+    expect(marker_bindings==15,"all cursor bindings preserve the game call");
     std::printf("FFVI party arrangement: %d checks, %d failures.\n",checks,failures);
     return failures?1:0;
 }

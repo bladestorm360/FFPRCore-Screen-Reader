@@ -464,5 +464,39 @@ exclusion verification was unavailable. The FFVI installation verified
 all 22 payload files and 27 protected file states. Installed SHA-256
 `b0cacc7df4109efc430bd691fa01f3d4fcc0a8ad728d8a59c3c8f086921a4f24`.
 The receipts are in `build_check/ffpr-party-assignment-20261215`.
-Gameplay confirmation of the placement and assigned-character speech is
-pending.
+The owner's December 15 gameplay log confirms Terra, Locke and Cyan's
+placement announcements followed by their assigned entries in the
+roster, between 100537.562 and 100558.171.
+
+### Character selected for assignment
+
+Confirm speaks “selected” when the game shows its selection marker. If
+Confirm also moves focus, the same announcement includes the focused
+option. Browsing the marked character appends “selected” after the
+available details, including their party when the detail pane is hidden.
+The status follows the visible marker, including when the game hides it
+while keeping the last selected ID.
+
+Both controller types bind the dedicated marker through the native party
+controller's shared cursor setter when Confirm picks a character in the
+roster or the grid. The observer accepts only that marker on the current
+menu and shares its pending read with the section focus observer. The
+deferred read checks visibility and the committed native ID after the
+handler settles. A close, map change or return to title clears the
+pending read. The status label is translated in all twelve languages.
+
+The prior production replay reproduced nine missing selection readouts
+across one, two and three parties. The installed revision passed 88
+assertions, including both native marker orders, staying within a
+section, revisiting the marked roster entry, hidden markers, and
+cancellation on close. The generic cursor handoff
+regression passed.
+
+The host resolved all 47 exports. Defender found no threats in the
+22 exact payload files. The DLL is unsigned and exclusion verification
+was unavailable. The FFVI installer verified all 22 files and 27
+protected states. Installed SHA-256
+`a485c346ce52b82efab981858ab0629130729f9a63996cc1e1f405fdf5847aa9`.
+The native trace hashes, replay and install receipts are in
+`build_check/ffpr-party-member-selected-20261215`. Gameplay
+confirmation of the new selection status is pending.

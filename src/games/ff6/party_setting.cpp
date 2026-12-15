@@ -30,6 +30,7 @@ ref::Field  fPartyMembers{kPartySetting, "members"};
 ref::Field  fMembersCursor{kPartySetting, "membersCursor"};
 ref::Field  fSlotsCursor{kPartySetting, "slotsCursor"};
 ref::Field  fSelectingCursor{kPartySetting, "characterSelectingCursor"};
+ref::Field  fSelectingCharacterId{kPartySetting, "selectingCharacterId"};
 ref::Field  fPartySlotCount{kPartySetting, "slotCount"};
 ref::Field  fSlot1Members{kPartySetting, "slot1Members"};
 ref::Field  fSlot2Members{kPartySetting, "slot2Members"};
@@ -38,6 +39,7 @@ ref::Method mPartySelectContent{kPartySetting, "SelectContent", 1};
 ref::Method mPartyOpen{kPartySetting, "Open", 6};
 ref::Method mGetSlotCharacterId{kPartySetting, "GetSlotPostionCharaterId", 2};
 ref::Method mSetSlot{kPartySetting, "SetSlot", 3};
+ref::Method mBindCursor{kPartySetting, "SetCursor", 3};
 ref::Class kPartyManager{"Last.Management", "PartySettingManager", k6};
 ref::Method mPartyClose{kPartyManager, "Close", 0};
 ref::Field fManagedController{kPartyManager, "controller"}, fIsOpen{kPartyManager, "isOpen"};
@@ -65,6 +67,7 @@ void* g_selecting_cursor = nullptr;
 Section g_announced_section = Section::None;
 uint64_t g_focus_epoch = 0;
 bool g_focus_posted = false;
+bool g_selection_pending = false;
 bool g_focus_available = false;
 bool g_opening_pending = false;
 bool g_opening_available = false;
@@ -99,14 +102,19 @@ bool list_has(void* int_list, int value)
     return false;
 }
 
-int assigned_party(void* controller, void* character)
+int assigned_party(void* controller, int id)
 {
-    const int id = ref::call<int32_t>(mCharacterId, character);
     if (id <= 0) return 0;
     if (list_has(ref::rd<void*>(controller, fSlot1Members), id)) return 1;
     if (list_has(ref::rd<void*>(controller, fSlot2Members), id)) return 2;
     if (list_has(ref::rd<void*>(controller, fSlot3Members), id)) return 3;
     return 0;
+}
+
+int selected_character_id(void* controller)
+{
+    if (!displayed::container_visible(g_selecting_cursor)) return 0;
+    return ref::rd<int32_t>(controller, fSelectingCharacterId);
 }
 
 /// BuildCharacterAnnouncement: name, level, HP, MP, party assignment (FF4's native wording).
@@ -120,7 +128,9 @@ std::wstring character_announcement(void* controller, int index, bool from_focus
     std::vector<std::wstring> parts;
     void* view = displayed::field(controller, "view");
     auto name = displayed::text_field(view, "currentCharacterNameText");
-    const int party = assigned_party(controller, character);
+    const int id = ref::call<int32_t>(mCharacterId, character);
+    const int party = assigned_party(controller, id);
+    const bool selected = id > 0 && id == selected_character_id(controller);
     if (from_focus || party) {
         auto focused_name = status::character_name(character);
         if (focused_name.empty()) return {};
@@ -132,6 +142,7 @@ std::wstring character_announcement(void* controller, int index, bool from_focus
             auto* card = ui::list_item(list, index);
             if (!displayed::container_visible(card)) return {};
             if (party) focused_name += L", " + TF(L"Party {0}", {text::num(party)});
+            if (selected) focused_name += L", " + T(L"selected");
             return ui::menu_position(focused_name, index, count);
         }
     }
@@ -143,6 +154,7 @@ std::wstring character_announcement(void* controller, int index, bool from_focus
     for (auto value : {job, level, vitals}) if (!value.empty()) parts.push_back(std::move(value));
     auto assignment = T(L"not assigned");
     if (!text::is_blank(assignment)) parts.push_back(assignment);
+    if (selected) parts.push_back(T(L"selected"));
     std::wstring out;
     for (size_t i = 0; i < parts.size(); ++i) {
         if (i) out += L", ";
@@ -245,6 +257,7 @@ void retire()
     g_controller = g_members_cursor = g_slots_cursor = g_selecting_cursor = nullptr;
     g_announced_section = Section::None;
     g_focus_posted = false;
+    g_selection_pending = false;
     g_opening_pending = false;
     g_placement = {};
 }
@@ -274,30 +287,53 @@ void d_PartyClose(void* self, const void* mi)
     o_PartyClose(self, mi);
 }
 
+void schedule_focus_read(bool selection_marked)
+{
+    if (!g_focus_posted) {
+        const auto epoch = g_focus_epoch;
+        // Read the settled section and marker after native Confirm sets the
+        // selected ID and completes the cursor handoff.
+        frame::next_frame([epoch] {
+            if (epoch != g_focus_epoch) return;
+            g_focus_posted = false;
+            const bool selection_event = std::exchange(g_selection_pending, false);
+            if (g_placement.count) return;
+            auto* controller = g_controller;
+            if (!displayed::container_visible(controller)) return;
+            const auto section = current_section(controller);
+            if (section == Section::None) return;
+            auto heading = selection_event && selected_character_id(controller) > 0 ? T(L"selected") : std::wstring{};
+            if (section != g_announced_section)
+                publish_selection(controller, section, focused_index(section, false), true, std::move(heading));
+            else if (!heading.empty())
+                ffpr::say(heading, true);
+        }, "FF6.PartySetting.Focus");
+        g_focus_posted = true;
+    }
+    if (selection_marked) g_selection_pending = true;
+}
+
 using Focus_t = void (*)(void*, bool, const void*);
 Focus_t o_CursorFocus = nullptr;
 void d_CursorFocus(void* self, bool focused, const void* mi)
 {
     o_CursorFocus(self, focused, mi);
-    if (!g_focus_available || !self || !frame::on_main_thread() || !g_controller || g_focus_posted || g_opening_pending ||
-        g_placement.count ||
+    if (!g_focus_available || !self || !frame::on_main_thread() || !g_controller ||
+        g_focus_posted || g_opening_pending || g_placement.count ||
         (self != g_members_cursor && self != g_slots_cursor)) return;
-    hooks::guarded("FF6.PartySetting.Focus", [] {
-        const auto epoch = g_focus_epoch;
-        // SetFocus selects the cursor animation, and can be false on the
-        // active cursor. Resolve the committed section after the initializer.
-        frame::next_frame([epoch] {
-            if (epoch != g_focus_epoch) return;
-            g_focus_posted = false;
-            if (g_placement.count) return;
-            auto* controller = g_controller;
-            if (!unity::alive(controller) || !displayed::container_visible(controller)) return;
-            const auto section = current_section(controller);
-            if (section == Section::None || section == g_announced_section) return;
-            publish_selection(controller, section, focused_index(section, false), true);
-        }, "FF6.PartySetting.Focus");
-        g_focus_posted = true;
-    });
+    // SetFocus selects the animation and can be false on the active cursor.
+    hooks::guarded("FF6.PartySetting.Focus", [] { schedule_focus_read(false); });
+}
+
+using BindCursor_t = void (*)(void*, void*, void*, void*, const void*);
+BindCursor_t o_BindCursor = nullptr;
+void d_BindCursor(void* self, void* default_object, void* focus_object, void* cursor, const void* mi)
+{
+    o_BindCursor(self, default_object, focus_object, cursor, mi);
+    // Confirm in either view binds the separate selection marker.
+    if (!self || !cursor || (!default_object && !focus_object) || !frame::on_main_thread() ||
+        self != g_controller || cursor != g_selecting_cursor || g_opening_pending || g_placement.count) return;
+    hooks::guarded("FF6.PartySetting.MarkSelection", [] { schedule_focus_read(true); });
 }
 
 using SelectIndex_t = void (*)(void* self, int32_t index, const void* mi);
@@ -376,7 +412,8 @@ int install()
     g_opening_available = opened && closed && fOpenManager && fManagedController && fIsOpen &&
         hooks::attach(mOpenStep, &d_OpenStep, &o_OpenStep);
     const bool placed = opened && closed && mGetSlotCharacterId.ptr() && hooks::attach(mSetSlot, &d_SetSlot, &o_SetSlot);
-    n += int(opened) + int(closed) + int(focused) + int(g_opening_available) + int(placed);
+    const bool selects = focused && fSelectingCharacterId && hooks::attach(mBindCursor, &d_BindCursor, &o_BindCursor);
+    n += int(opened) + int(closed) + int(focused) + int(g_opening_available) + int(placed) + int(selects);
     events::on(events::Kind::MapChanging, [] { retire(); });
     events::on(events::Kind::TitleScreen, [] { retire(); });
     queries::define("MenuStates.Party.ShouldSuppress", [] {

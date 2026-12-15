@@ -1,4 +1,18 @@
 {
+  "selected": {
+    "en": "selected",
+    "ja": "選択中",
+    "fr": "sélectionné",
+    "it": "selezionato",
+    "de": "ausgewählt",
+    "es": "seleccionado",
+    "ko": "선택됨",
+    "zht": "已選取",
+    "zhc": "已选中",
+    "ru": "выбрано",
+    "th": "เลือกแล้ว",
+    "pt": "selecionado"
+  },
   "Narshe reunion council": {
     "en": "The elder faces the Returners across the room.",
     "ja": "長老は部屋の向こうにいるリターナーたちと向かい合う。",
