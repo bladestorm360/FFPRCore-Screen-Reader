@@ -1,0 +1,10 @@
+// The common credit animations and closing screen.
+    Cue{game::Id::FF5, 629, 0, 9, L"sc_e_0162_47", L"Epilogue credits credits begin", CueTrigger::FadeIn},
+    Cue{game::Id::FF5, 629, 4, 69, L"sc_e_0162_47", L"Epilogue credits miniature party crosses screen", CueTrigger::Lerp, L"mo_ff5_n051_c02"},
+    Cue{game::Id::FF5, 644, 0, 74, L"sc_e_0162_48", L"Epilogue credits camera glides along the riders", CueTrigger::Lerp, {}, {}, 0, 0, CueEvidence::CameraMove},
+    Cue{game::Id::FF5, 644, 3, 98, L"sc_e_0162_48", L"Epilogue credits chocobos race past from the side", CueTrigger::Lerp, L"mo_ff5_n047_c01"},
+    Cue{game::Id::FF5, 644, 11, 119, L"sc_e_0162_48", L"Epilogue credits drake sails after the riders", CueTrigger::Lerp, L"mo_ff5_n050_c00"},
+    Cue{game::Id::FF5, 644, 10, 151, L"sc_e_0162_48", L"Epilogue credits riders pass diagonally", CueTrigger::Lerp, L"mo_ff5_n049_c02"},
+    Cue{game::Id::FF5, 644, 13, 160, L"sc_e_0162_48", L"Epilogue credits drake crosses behind them", CueTrigger::Lerp, L"mo_ff5_n050_c02"},
+    Cue{game::Id::FF5, 629, 0, 10, L"sc_e_0162_49", L"Epilogue credits final section of credits", CueTrigger::FadeIn},
+    Cue{game::Id::FF5, 645, 0, 9, L"sc_e_0162_50", L"Epilogue credits closing screen appears", CueTrigger::FadeIn},

@@ -1585,6 +1585,38 @@ Receipts are in `build_check/ffpr-epilogue-recollections-20261215`.
 Gameplay audio confirmation is open. The Guardian Tree reunion,
 its final flashbacks, the report battles and the credits remain queued.
 
+### Guardian Tree reunion, final memories and credit animations
+
+The reunion adds 285 native bindings for 51 descriptions in all 12
+languages. It covers the bouquet at the tree, Galuf's dive in Gohn,
+the rescue at the Big Bridge, and the lightning, shattered crystal
+and Galuf's last movements inside the Guardian Tree. The all-survivor
+ending covers the birds, the light falling into the flowers and
+Krile's friends joining her. The 14 other endings use the
+corresponding writer, bouquet and flower animations. The common
+departure describes the party's gestures, the arrival of the
+chocobos and drake, and their departure from the clearing.
+
+Nine more descriptions cover the miniature party, the moving views
+of the riders, and the fades into the credits and closing screen.
+The existing bird and mount cues on the same maps also pass the
+scene replay. The game owns the scene sequence and save menus.
+The save replay passed all six menu owners through the scripted
+slot, overwrite, result and close paths. The owner log from December
+11 separately confirms the visible FFV save prompt, file details,
+overwrite choices, completion and return-to-title choices.
+
+The scene timing, native cue, dialogue pagination and save/load
+checks passed. The smoke host resolved 47 exports. Defender reported
+no threats on the 22 exact payload files. The files were unsigned
+and exclusion verification was unavailable. The FFV installation
+verified 22 files and preserved 27 protected states. Installed DLL
+SHA-256 is
+`385d64b0e419f42967d4a69e7d6448b8ccab912c9310829134d9c62f4ca3a23a`.
+Receipts are in `build_check/ffpr-epilogue-reunion-20261215`.
+Gameplay confirmation of the new descriptions is pending. The
+four scripted report battles are the remaining part of this entry.
+
 ## December 4 FFV fleet post-battle animations
 
 Queued after the six-game Storyline audit. The owner reported missing

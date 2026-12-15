@@ -1047,6 +1047,8 @@ int main()
         {L"Finale restoration ", "the restored world and all wind drake outcomes", 258, L"sc_e_0162"},
         {L"Epilogue memories ", "the later letter visits and first memories", 460, L"sc_e_0162"},
         {L"Epilogue recollections ", "the remaining memories and the return to Cid and Mid", 440, L"sc_e_0162"},
+        {L"Epilogue reunion ", "the Guardian Tree reunion and the final memories", 285, L"sc_e_0162"},
+        {L"Epilogue credits ", "the credit animations and closing screen", 9, L"sc_e_0162"},
         {L"Epilogue ", "the beginning of the letter and its first visits", 463, L"sc_e_0162"},
     };
     for (const auto& cue : cues) {
