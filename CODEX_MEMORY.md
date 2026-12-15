@@ -6,9 +6,9 @@ installed. FFV has Ghido's pool and audience, the Forest of Moore fire,
 the Guardian Tree sequences, Castle Exdeath through victory, the Castle
 Tycoon banquet and departure, Boko's reunion, Death Valley through Faris's
 rescue, Ghido's merged-world meeting, the Guardian Tree visit, Shifting
-Sands, and the Pyramid entrance and tablet aftermath. The next entry is
-Lenna's rescue at the Guardian Tree. The six-game speaker review remains
-in the queue.
+Sands, the Pyramid entrance and tablet aftermath, and Lenna's rescue.
+The next entry is the airship recovery and the Void. The six-game speaker
+review remains in the queue.
 [FFV movement registration and delivery](docs/re/VISUAL_DESCRIPTIONS_20261119.md#ffv-movement-cue-registration).
 [Scope, verification and queue](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-15-description-queue-resume).
 

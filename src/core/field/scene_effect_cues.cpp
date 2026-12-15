@@ -414,6 +414,7 @@ constexpr std::array cues{
 #include "ff5_merged_ghido_scene_cues.inl"
 #include "ff5_guardian_sand_scene_cues.inl"
 #include "ff5_pyramid_tablet_scene_cues.inl"
+#include "ff5_lenna_rescue_scene_cues.inl"
 #include "ff6_opening_scene_cues.inl"
 #include "ff6_phantom_train_scene_cues.inl"
 #include "ff6_veldt_scene_cues.inl"

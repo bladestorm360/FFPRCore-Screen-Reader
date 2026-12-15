@@ -969,6 +969,7 @@ int main()
         {L"Shifting Sands ", "Shifting Sands", 8},
         {L"Pyramid opening ", "Pyramid guardians and entrance", 14},
         {L"Pyramid tablet ", "Pyramid tablet aftermath", 29},
+        {L"Lenna rescue ", "Lenna's rescue at the Guardian Tree", 42},
     };
     for (const auto& cue : cues) {
         if (cue.title == game::Id::FF5) {

@@ -820,7 +820,7 @@ unavailable. The guarded FFV installer verified all 22 files and preserved
 Receipts are in `build_check/ffpr-pyramid-tablet-20261215`. Gameplay audio
 confirmation is pending.
 
-## Queued December 10 FFV return to the Guardian Tree for Lenna
+## December 10 FFV return to the Guardian Tree for Lenna
 
 After taking the first tablet, the party returns through the Guardian Tree
 to reach the land on its east side. Review the separate scene that begins
@@ -836,6 +836,25 @@ the visible events during the cutaways. Include any missing actions in the
 encounter introduction and aftermath. Cue each description at the start of
 its animation or effect. Keep the scene after the six-game Storyline audit
 and include this dialogue in the [speaker sprite audit](#queued-speaker-sprite-coverage).
+
+**December 15 implementation and verification.** The 42 added cues cover
+the drake's shadow, swoops and departure, the party rushing to Lenna,
+the possession and knockbacks, the library cutaways, the drake's return,
+Melusine's appearance and Lenna lying on the ground after the encounter.
+The field return uses the exact preset-2 wave centered at Lenna's tile.
+The final script stages everyone's approach and restores control on the
+merged-world map at PointIn 16. The existing Void sphere cue marks its
+original emitter. Timing, visible renderers, all 12 localizations,
+dialogue pagination, boss visuals and FFVI party arrangement passed
+focused checks.
+
+The DLL host resolved 47 exports. Defender found no threats in the 22
+exact payload files. The DLL is unsigned and exclusion verification was
+unavailable. The guarded FFV installer verified all 22 files and
+preserved 27 protected file states. Installed SHA-256
+`34961c55f59961eba7970c457c8f10089f5ab6774c5d8adeee8c8bba1ba735a8`.
+Receipts are in `build_check/ffpr-lenna-rescue-20261215`. Gameplay audio
+confirmation is pending.
 
 ## Queued December 10 FFV airship recovery and the Void
 
