@@ -1541,8 +1541,27 @@ The smoke host resolved all 47 exports. Defender reported no threats on
 the 22 exact payload files. The files were unsigned and exclusion
 verification was unavailable. Installation verified 22 payload files and
 27 protected states. Receipts are in `build_check/ffpr-cid-letter-20261215`.
-Gameplay confirmation of these descriptions is open. The later visits,
-memories, final reunion, report battles and credits are still in the queue.
+Gameplay confirmation of these descriptions is open.
+
+### Later letter visits and the first flashbacks
+
+The letter continues through Bartz's visit to Lix and his parents' grave,
+Lenna's and Faris's alternate scenes at Tycoon, three chocobo chicks hatching,
+Boko and Koko at the cave, and the opening views at North Mountain. After Cid
+and Mid return to the letter, the first flashbacks describe Exdeath and the
+lightning in Ghido's cave, Kelger's clash with Bartz, and the early encounter
+with Faris in Tule. The 460 exact timing bindings cover stages 24–31 across
+all 15 native ending branches. The 45 authored lines use all 12 locales.
+
+The scene timing replay, native cue and dialogue pagination checks passed.
+The smoke host resolved all 47 exports and Defender reported no threats on the
+22 exact payload files. The files were unsigned and exclusion verification
+was unavailable. The verified FFV installation preserved 27 protected states
+and uses DLL SHA-256
+`4376dffdaa3007ae074221dd45be564137abec0383dc25f7de0120413c7c91e3`.
+Receipts are in `build_check/ffpr-epilogue-memories-20261215`.
+Gameplay confirmation is open. The remaining flashbacks, final reunion,
+report battles and credits are still in the queue.
 
 ## December 4 FFV fleet post-battle animations
 
