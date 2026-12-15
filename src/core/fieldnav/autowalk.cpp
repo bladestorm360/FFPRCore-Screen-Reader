@@ -15,6 +15,7 @@
 #include "../field/baked_map.h"
 #include "../field/ff5_submarine_pair.h"
 #include "../field/ff5_boko_lap.h"
+#include "../field/ff6_phantom_train.h"
 #include "../field/object_cache.h"
 #include "../field/pyramid_routes.h"
 #include "../field/scene_events.h"
@@ -393,9 +394,11 @@ void finish_arrival(Result result, std::wstring instruction, bool faced, bool pr
     // for the next directions or Autowalk request.
     const bool forest_tree = prerequisite && g_has_goal && g_keep_destination &&
         game::is(game::Id::FF5) && (g_map == 377 || g_map == 379);
+    const bool train_chest = prerequisite && g_has_goal && g_keep_destination &&
+        game::is(game::Id::FF6) && field::ff6_phantom_train::chest(g_goal->map_id, g_goal->entity_id);
     auto storyline_instruction = result != Result::Action && !prerequisite && g_next_map == 0 ?
         std::move(g_storyline_arrival_instruction) : std::wstring{};
-    stop_walk(false, depth_change || forest_tree);
+    stop_walk(false, depth_change || forest_tree || train_chest);
     if (result == Result::Action) ffpr::say(T(L"Autowalk stopped") + L", " + instruction);
     else ffpr::say(T(L"Arrived") + (faced || instruction.empty() ? L"" : L", " + instruction), false);
     if (!storyline_instruction.empty()) ffpr::say(storyline_instruction, false);

@@ -124,3 +124,38 @@ All tools/builds use the shared2GB aggregate/25%CPU/below-normal/one-worker
 resource slots. Fixture times do not establish moving-actor response, audible
 latency or game-frame cost. Natural confirmation is queued after the final
 combined all-six audit delivery; no gameplay test is requested here.
+
+## December 15 treasure approaches
+
+The owner log for session 76759453 reproduces the failure when selecting
+a chest from the first car on map 357 and the rear interior on map 360.
+The direct route previously searched for the front cars without taking
+the required detachment sequence into account. The focused baseline
+reproduces the failure for all five ordinary chests.
+
+Chest directions now retain the selected destination while approaching
+each reachable prerequisite. The native sequence starts the train,
+brings up the ghost at the doorway, runs the pursuit and roof jump,
+and reaches the detachment lever. The first lever operation starts
+detachment and returns the party to the train exterior. After returning
+inside, the second operation opens the passage to the front cars.
+Autowalk follows the actual step-on contacts and waits for the game to
+return control. With Auto-interact enabled it can confirm the ghost
+conversation and lever actions. The player operates the battle menus.
+
+The side-room chest on map 365 is a scripted object before its encounter
+and a native treasure box afterward. Its entry uses the same type-only
+chest label and the same detachment route. Activation uses the correct
+native interaction for the current form.
+
+The production planner replay passed all six chest locations from the
+first car, including the native interaction after Siegfried's encounter.
+It also covered the reported rear-car start and early train start, then
+the 16 previously verified Storyline routes. The live scanner fixture,
+native autowalk and 106 six-game dialogue pagination checks passed.
+
+The FFVI installation verified all 22 scanned files and preserved 27
+protected file states. The DLL hash is
+`e3e5fe8711d37a7dbe68a18c901f80f688c4ef4fae7fb7d994791bfe3bbc4bb4`.
+Receipts are under `build_check/ffpr-phantom-train-delivery-20261215`.
+In-game confirmation of the chest routes remains open.

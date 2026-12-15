@@ -15,8 +15,8 @@ sequence already has partial coverage.
 
 - [FFVI Imperial Camp and Cyan's introduction](#december-15-ffvi-imperial-camp-and-cyans-introduction) covers the full opening scene and the gate handoff to the player.
 - [FFV Ghido’s pool, shore and audience](#queued-december-7-ffv-ghido-scene) passed offline and is installed in FFV.
-- The owner added [General Leo and Kefka at the Imperial Camp](#december-15-general-leo-and-kefka-at-the-imperial-camp), including the poisoning itself and Kefka’s animated battle model.
-- [Doma's king and Cyan's family](#queued-december-15-domas-king-and-cyans-family) need their own animation descriptions. The owner also reported missing Kefka, Doman and Imperial soldiers, sentries and king sprite descriptions on I. Start the [speaker audit](#queued-speaker-sprite-coverage) with these pages, then check all FFVI dialogue and the other five games.
+- [General Leo and Kefka at the Imperial Camp](#december-15-general-leo-and-kefka-at-the-imperial-camp), including the poisoning and Kefka’s animated battle model, passed offline and are installed in FFVI.
+- [Doma's king and Cyan's family](#december-15-domas-king-and-cyans-family) passed offline and are installed in FFVI. I describes the verified Kefka, soldier, sentry and king pages. Continue the [speaker audit](#queued-speaker-sprite-coverage) across FFVI and the other five games.
 - Resume the [Forest of Moore fire](#queued-december-8-ffv-forest-of-moore-fire-scene) after the active FFVI scene checkpoint. Its trigger and transition audit is underway.
 
 ### December 15 FFVI Imperial Camp and Cyan's introduction
@@ -116,8 +116,11 @@ cleared both the duplicate speech and replay failures.
 The 79-resource build passed the 47-export smoke check and Defender
 reported no threats across the 22 exact files. SHA-256 is
 `df82f3c5ebac2c7a0673ab15340a411ef081536c6bd083bc58df6e3d612bf9c9`.
-The FFVI install attempt stopped because the game reopened. The scanned
-payload and receipts are in `build_check/ffpr-camp-doma-descriptions-20261215`.
+The first install attempt stopped while FFVI was running. The later
+[Phantom Train delivery](PHANTOM_TRAIN_JOURNEY_20261103.md#december-15-treasure-approaches)
+installed these camp and Doma changes in FFVI. The original scan receipts
+are in `build_check/ffpr-camp-doma-descriptions-20261215`. Gameplay
+confirmation remains open.
 
 ### Queued December 15 FFVI NPC and scene trigger labels
 

@@ -23,6 +23,7 @@
 #include "field_api.h"
 #include "field_internal.h"
 #include "ff6_scripted_exits.h"
+#include "ff6_phantom_train.h"
 #include "ff5_flight.h"
 #include "ff5_merged_world_contacts.h"
 #include "kuza_navigation.h"
@@ -427,6 +428,12 @@ Detection goto_map_detector(Context& c)
 /// TreasureChestDetector (60): FieldTresureBox (the game's spelling), then names.
 Detection treasure_detector(Context& c)
 {
+    if (game::is(game::Id::FF6) && current_map_id_or_user_data() == ff6_phantom_train::side_room &&
+        c.property() && c.object_type() == int(baked::ObjType::Entity) && r::fPropEntityId.get() >= 0 &&
+        ff6_phantom_train::scripted_chest(6, ff6_phantom_train::side_room,
+            ref::rd<int32_t>(c.property(), r::fPropEntityId), ref::rd_str(c.property(), r::fPropName))) {
+        return detected(make(Kind::TreasureChest, c, T(L"Treasure Chest")));
+    }
     if (game::is(game::Id::FF5) && current_map_id_or_user_data() == ff5_istory_b5::map &&
         c.property() && r::fPropEntityId.get() >= 0) {
         const int actor = ref::rd<int32_t>(c.property(),r::fPropEntityId);

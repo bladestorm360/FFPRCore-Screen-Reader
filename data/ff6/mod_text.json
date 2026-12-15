@@ -1,4 +1,46 @@
 {
+  "Detach the rear cars to reach this chest.": {
+    "en": "Detach the rear cars to reach this chest.",
+    "ja": "この宝箱にたどり着くには、後ろの車両を切り離します。",
+    "fr": "Détachez les wagons arrière pour atteindre ce coffre.",
+    "it": "Sgancia i vagoni posteriori per raggiungere il forziere.",
+    "de": "Kupple die hinteren Wagen ab, um diese Truhe zu erreichen.",
+    "es": "Desengancha los vagones traseros para llegar a este cofre.",
+    "ko": "이 보물 상자에 가려면 뒤쪽 객차를 분리하세요.",
+    "zht": "先解開後方車廂，才能到達這個寶箱。",
+    "zhc": "先解开后方车厢，才能到达这个宝箱。",
+    "ru": "Отцепите задние вагоны, чтобы добраться до сундука.",
+    "th": "ปลดตู้รถไฟด้านท้ายเพื่อไปถึงหีบนี้",
+    "pt": "Desengate os vagões traseiros para chegar a este baú."
+  },
+  "Speak to the ghost blocking the door.": {
+    "en": "Speak to the ghost blocking the door.",
+    "ja": "扉をふさいでいる幽霊に話しかけます。",
+    "fr": "Parlez au fantôme qui bloque la porte.",
+    "it": "Parla al fantasma che blocca la porta.",
+    "de": "Sprich mit dem Geist, der die Tür versperrt.",
+    "es": "Habla con el fantasma que bloquea la puerta.",
+    "ko": "문을 막고 있는 유령에게 말을 거세요.",
+    "zht": "與擋在門口的幽靈交談。",
+    "zhc": "与挡在门口的幽灵交谈。",
+    "ru": "Поговорите с призраком, который преграждает выход.",
+    "th": "คุยกับผีที่ขวางประตู",
+    "pt": "Fale com o fantasma que bloqueia a porta."
+  },
+  "Pull the detachment lever.": {
+    "en": "Pull the detachment lever.",
+    "ja": "車両切り離しのレバーを引きます。",
+    "fr": "Tirez le levier de dételage.",
+    "it": "Tira la leva di sgancio.",
+    "de": "Ziehe den Hebel zum Abkuppeln.",
+    "es": "Acciona la palanca de desenganche.",
+    "ko": "객차 분리 레버를 당기세요.",
+    "zht": "拉下分離車廂的拉桿。",
+    "zhc": "拉下分离车厢的拉杆。",
+    "ru": "Потяните рычаг расцепки вагонов.",
+    "th": "ดึงคันโยกปลดตู้รถไฟ",
+    "pt": "Puxe a alavanca de desengate."
+  },
   "Narshe guards approach Banon cue": {
     "en": "Three guards march down the street toward the party.",
     "ja": "三人の衛兵が通りを行進し、一行に近づく。",

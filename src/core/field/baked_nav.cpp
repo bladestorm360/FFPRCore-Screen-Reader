@@ -27,6 +27,7 @@
 #include "ff5_flight.h"
 #include "ff5_boko_lap.h"
 #include "ff6_scripted_exits.h"
+#include "ff6_phantom_train.h"
 #include "ff5_merged_world_contacts.h"
 #include "ff5_submarine_pair.h"
 #include "ronka_routes.h"
@@ -4734,6 +4735,12 @@ std::vector<RemoteObject> connected_objects_snapshot(int map_id, map_state::Reso
                 case baked::ObjType::SavePoint:
                     break;
                 case baked::ObjType::Entity:
+                    if (ff6_phantom_train::scripted_chest(baked::game_number(), f.map_id, r.entity_id, r.raw_name)) {
+                        r.type = baked::ObjType::TreasureBox;
+                        r.opened = false;
+                        break;
+                    }
+                    [[fallthrough]];
                 // Animated manual objects (including III's Lute/Fang) have the
                 // same action/script contract; their animation is not scenery.
                 case baked::ObjType::AnimEntity:
@@ -5795,6 +5802,8 @@ void annotate_selected_interaction(const RouteSnapshot& snapshot, PathInfo& path
         goal.transportation_id || path.walk_phases.empty()) return;
     auto& phase = path.walk_phases.back();
     if (phase.arrival_interaction || phase.manual_after || phase.arrival_direction < 0) return;
+    const int object_type = ff6_phantom_train::scripted_chest(baked::game_number(), goal.map_id, goal.entity_id, goal.raw_name) ?
+        int(baked::ObjType::Entity) : goal.object_type;
 
     // Use the selected native actor's layer and type, rather than assuming
     // that it shares the player's standing layer or even the list's category.
@@ -5804,7 +5813,7 @@ void annotate_selected_interaction(const RouteSnapshot& snapshot, PathInfo& path
         if (row.id != goal.entity_id || row.cell.x != goal.cell.x || row.cell.y != goal.cell.y ||
             (row.cell.layer >= 0 && row.cell.layer != goal.cell.layer) ||
             !interaction_object_type(row.type) || row.party || !row.enabled || !row.applies ||
-            (goal.object_type >= 0 && row.type != goal.object_type) ||
+            (object_type >= 0 && row.type != object_type) ||
             (!goal.raw_name.empty() && row.raw_name != goal.raw_name)) continue;
         if (actor) return;
         actor = &row;
@@ -5813,15 +5822,16 @@ void annotate_selected_interaction(const RouteSnapshot& snapshot, PathInfo& path
         auto cell = actor->cell;
         if (cell.layer < 0) cell.layer = goal.cell.layer;
         phase.arrival_interaction = route_progress::InteractionTarget{cell, actor->id, actor->type};
-    } else if (goal.object_type >= 0 && interaction_object_type(goal.object_type)) {
+    } else if (object_type >= 0 && interaction_object_type(object_type)) {
         // Authored targets can carry the exact type and layer before their
         // observation is available. The ready native observer still vetoes confirm.
-        phase.arrival_interaction = route_progress::InteractionTarget{goal.cell, goal.entity_id, goal.object_type};
+        phase.arrival_interaction = route_progress::InteractionTarget{goal.cell, goal.entity_id, object_type};
     }
 }
 
 #include "forest_chest_routes.inl"
 #include "ff6_factory_conveyor.inl"
+#include "ff6_phantom_train_chests.inl"
 
 void prepare_istory_spike_chest(RouteSnapshot& snapshot, PathInfo& path)
 {
@@ -6071,6 +6081,7 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     result.anticipated_release=snapshot.anticipated_release;
     result.name = snapshot.name; result.keep_destination = snapshot.keep_destination;
     result.auto_readout = snapshot.auto_readout;
+    bool train_chest_prerequisite = false;
     // This exact chest needs the timed waterfall contact to be inactive.
     const bool waterfall_chest = game::is(game::Id::FF5) && snapshot.map_id == 478 &&
         snapshot.goal.map_id == 478 && snapshot.goal.entity_id == 12 && snapshot.goal.cell == Cell{1,10,8};
@@ -6106,6 +6117,9 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     }
     else if (prepare_ronka_switch_prefix(snapshot, result.path, true)) {
         // Both confirmed doors are closed. Follow the reachable switch.
+    }
+    else if ((train_chest_prerequisite = phantom_train_chests::prepare(snapshot, result.path))) {
+        // The selected chest stays active through the native detachment sequence.
     }
     else if (!plan_ff3_wrecked_ship_exit(snapshot, result.path) &&
              !plan_ff3_time_temple_exit(snapshot, result.path) &&
@@ -6175,6 +6189,10 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     result.flight_to_landing=std::move(snapshot.flight_to_landing);
     if (result.path.warning.empty()) result.path.warning = route_warning(result.path, snapshot.goal);
     apply_manual_readout(result.path, snapshot.goal.spoken_leg_limit, snapshot.auto_readout, snapshot.submap);
+    if (train_chest_prerequisite && result.path.success) {
+        result.path.description = result.path.reason + L" " + result.path.description;
+        result.path.full_description = result.path.reason + L" " + result.path.full_description;
+    }
     result.pending.unfinished_readout = result.path.readout_limited;
     result.compute_ms = (frame::now() - compute_started) * 1000;
     return result;

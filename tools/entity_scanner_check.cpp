@@ -780,6 +780,24 @@ int main(int argc, char** argv) {
         }), "one reachable marker represents each landing site even when its first tile is blocked");
         expect(filtered_landings.views[static_cast<size_t>(Category::Events)].order.empty(),
                "landing pads do not also appear under Events");
+        fixture::map = ff6_phantom_train::side_room;
+        int scripted_chests = 0;
+        for (const auto& actor : baked::grids(*baked::submap_by_map_id(fixture::map)).objects) {
+            if (actor.entity_id() != ff6_phantom_train::chest_before_scene ||
+                actor.type != baked::ObjType::Entity) continue;
+            ++scripted_chests;
+            fixture::talk = {};
+            fixture::talk.id = actor.entity_id();
+            fixture::talk.name = baked::object_identifier(actor);
+            fixture::talk.object_type = fixture::captured_object_type = int(actor.type);
+            fixture::pose = {float(actor.tx), float(actor.ty), 0};
+            fixture::captured_cell_layer = actor.layer;
+            const auto chest = convert(&fixture::object);
+            expect(chest && chest->category() == Category::Chests && chest->name == L"Treasure Chest" &&
+                   chest->entity_id == actor.entity_id() && chest->audio_hint == fixture::talk.name,
+                   "native Siegfried chest uses a type-only chest label and preserves its scripted interaction");
+        }
+        expect(scripted_chests == 1, "the unique baked Siegfried chest exercised the live detector");
         fixture::captured_object_type = previous_object_type;
         fixture::scenario_flags[226].reset();
         fixture::scenario_flags[123].reset();
