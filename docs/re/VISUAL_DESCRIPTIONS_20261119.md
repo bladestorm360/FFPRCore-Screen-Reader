@@ -783,7 +783,7 @@ protected file states in FFV. Installed SHA-256
 Receipts are in `build_check/ffpr-guardian-sand-pyramid-20261215`. Gameplay
 audio confirmation is pending.
 
-## Queued December 10 FFV Pyramid tablet aftermath
+## December 10 FFV Pyramid tablet aftermath
 
 Review the separate tablet scene beginning at actor 3 in the upper Pyramid
 chamber (map 426). The owner log records the interaction prompt at
@@ -799,6 +799,26 @@ missing description at the start of its own animation or visual effect.
 The award and dialogue timestamps locate the scene for review. Queue the
 entire pass after the six-game Storyline audit and include its dialogue in
 the [speaker sprite audit](#queued-speaker-sprite-coverage).
+
+**December 15 implementation and verification.** The 29 added cues cover
+Bartz approaching and reaching for the tablet, the shaking chamber, the
+two stages of the rising floor, rooftop emergence, the coast sinking,
+Bahamut's climb, the party's reactions, the ship on the water and Bartz's
+last step on the roof. The existing water and dragon appearance cues
+still mark their original effects. The approach uses FFV's native
+`Puppet.Route` with the same first-clock, map, event and drawn-sprite
+checks as other movement. The normal registration replay exercised that
+FFV route entry and the previous FFVI route entries. The field animation,
+renderer, dialogue pagination, boss visuals and FFVI party arrangement
+checks passed. All 12 languages are present.
+
+The DLL host resolved 47 exports. Defender found no threats in the 22
+exact payload files. The DLL is unsigned and exclusion verification was
+unavailable. The guarded FFV installer verified all 22 files and preserved
+27 protected file states. Installed SHA-256
+`d6151495ec33ac51f3f798af695e0fa75cd3cceeb19d6d79fd5e5724f727052f`.
+Receipts are in `build_check/ffpr-pyramid-tablet-20261215`. Gameplay audio
+confirmation is pending.
 
 ## Queued December 10 FFV return to the Guardian Tree for Lenna
 

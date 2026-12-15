@@ -968,6 +968,7 @@ int main()
         {L"Merged Guardian Tree ", "merged-world Guardian Tree", 9},
         {L"Shifting Sands ", "Shifting Sands", 8},
         {L"Pyramid opening ", "Pyramid guardians and entrance", 14},
+        {L"Pyramid tablet ", "Pyramid tablet aftermath", 29},
     };
     for (const auto& cue : cues) {
         if (cue.title == game::Id::FF5) {

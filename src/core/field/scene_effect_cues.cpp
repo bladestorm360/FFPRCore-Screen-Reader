@@ -413,6 +413,7 @@ constexpr std::array cues{
 #include "ff5_death_valley_scene_cues.inl"
 #include "ff5_merged_ghido_scene_cues.inl"
 #include "ff5_guardian_sand_scene_cues.inl"
+#include "ff5_pyramid_tablet_scene_cues.inl"
 #include "ff6_opening_scene_cues.inl"
 #include "ff6_phantom_train_scene_cues.inl"
 #include "ff6_veldt_scene_cues.inl"
@@ -869,8 +870,9 @@ int install_effect_cues()
     }
     if (game::is(game::Id::FF6)) {
         events::on(events::Kind::TitleScreen, [] { opening_is_new_game = false; });
-        if (hooks::attach(mRoute, &motion<CueTrigger::Route, native_route>, &native_route)) ++count;
     }
+    if (game::in(game::kFF5 | game::kFF6) &&
+        hooks::attach(mRoute, &motion<CueTrigger::Route, native_route>, &native_route)) ++count;
     return count;
 }
 core::Install install{"SceneEffects", &install_effect_cues, 130};
