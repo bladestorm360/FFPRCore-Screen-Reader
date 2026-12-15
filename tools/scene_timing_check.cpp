@@ -973,6 +973,9 @@ int main()
         {L"Pyramid tablet ", "Pyramid tablet aftermath", 29},
         {L"Lenna rescue ", "Lenna's rescue at the Guardian Tree", 42},
         {L"Airship recovery ", "airship recovery and Void cutaways", 47},
+        {L"Gargoyle entrance ", "Gargoyle entrance encounters", 18},
+        {L"Tome entrance ", "Tome and entrance seals", 29},
+        {L"Istory Leviathan ", "Istory Falls tablet and Leviathan", 15},
     };
     for (const auto& cue : cues) {
         if (cue.title == game::Id::FF5) {

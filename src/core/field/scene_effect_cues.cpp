@@ -14,8 +14,8 @@
 #include "../unity.h"
 #include <algorithm>
 #include <array>
+#include <cstdint>
 #include <string_view>
-#include <tuple>
 
 namespace ffpr::dialogue {
 namespace {
@@ -50,7 +50,7 @@ ref::Method mParticleCount{kParticle, "get_particleCount", 0};
 ref::Class kTileAnim{"Last.Entity.Field", "FieldTileAnimRegionEntity", game::kFF5 | game::kFF6};
 ref::Method mTileAnimFrame{kTileAnim, "GetElapsedFrame", 0};
 
-enum class CueTrigger {
+enum class CueTrigger : std::uint8_t {
     PlayAnim, Show, MoveBirdView, ColorFade, SetPos, Move, Lerp, MoveTo, Route, CueAnim,
     Shake, FadeIn, Flash, ScreenEffect
 };
@@ -416,6 +416,7 @@ constexpr std::array cues{
 #include "ff5_pyramid_tablet_scene_cues.inl"
 #include "ff5_lenna_rescue_scene_cues.inl"
 #include "ff5_airship_void_scene_cues.inl"
+#include "ff5_gargoyle_entrance_scene_cues.inl"
 #include "ff6_opening_scene_cues.inl"
 #include "ff6_phantom_train_scene_cues.inl"
 #include "ff6_veldt_scene_cues.inl"
@@ -461,7 +462,16 @@ constexpr bool requires_displacement(const Cue& cue)
         (cue.title == game::Id::FF5 && cue.trigger == CueTrigger::MoveBirdView);
 }
 
-constexpr auto cue_key(const Cue& cue) { return std::tuple{cue.title, cue.trigger, cue.actor}; }
+// A scalar comparison keeps compile-time sorting within the default compiler
+// budget. The sign bit keeps the original ordering of signed native actor IDs.
+constexpr std::uint64_t cue_key(game::Id title, CueTrigger trigger, int actor)
+{
+    const auto group = (static_cast<std::uint64_t>(title) << 8) | static_cast<std::uint8_t>(trigger);
+    const auto ordered_actor = static_cast<std::uint32_t>(actor) ^ std::uint32_t{0x80000000};
+    return (group << 32) | ordered_actor;
+}
+
+constexpr auto cue_key(const Cue& cue) { return cue_key(cue.title, cue.trigger, cue.actor); }
 constexpr bool matches_map(const Cue& cue, int map)
 {
     return cue.map == map || (cue.alternate_map > 0 && cue.alternate_map == map);
@@ -560,7 +570,7 @@ size_t current_cue(void* core, CueTrigger trigger, int& core_index, uint64_t& ge
     if (main_command ? core_index != 0 : core_index < 1 || core_index > 32) return cues.size();
     const int actor = main_command ? 0 : ref::rd<int>(core, fActorId);
     const auto title = game::current();
-    const auto key = std::tuple{title, trigger, actor};
+    const auto key = cue_key(title, trigger, actor);
     auto first = std::lower_bound(ordered_cues.begin(), ordered_cues.end(), key,
         [](size_t index, const auto& target) { return cue_key(cues[index]) < target; });
     if (first == ordered_cues.end() || cue_key(cues[*first]) != key ||

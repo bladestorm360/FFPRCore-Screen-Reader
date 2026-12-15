@@ -895,7 +895,7 @@ Receipts are in `build_check/ffpr-airship-void-20261215`. Earlier finished
 check transcripts were consolidated under `build_check/ffpr-december15-verification-logs.ndjson`
 with their original paths and hashes. Gameplay audio confirmation is pending.
 
-## Queued December 10 FFV Island Shrine entrance
+## December 10 FFV Island Shrine entrance
 
 Audit the exterior entrance on map 427 (`Map_30471_1`). Start at actor 1
 and follow `sc_e_0141` through the Gargoyles' appearance and encounter,
@@ -911,7 +911,15 @@ last line. Play each missing description at the start of its animation.
 Keep this after the six-game Storyline audit and add any dialogue speakers
 to the [speaker sprite audit](#queued-speaker-sprite-coverage).
 
-## Queued December 10 FFV Istory Falls scenes
+**December 15 implementation and verification.** The cues cover the first
+flash and two moving stone figures, the return after the encounter, the
+ordinary door script and the separate Tome ritual. The Gargoyle wording
+uses the actual `MO_FF5_B024_C00` stone figure artwork with pointed horns
+and pale edges. The native map setup removes the encounter after receipt
+141 and uses door flag 183. Tile region 2 owns the door change in both
+opening scripts. See the combined delivery record below.
+
+## December 10 FFV Istory Falls scenes
 
 Keep these descriptions after the six-game Storyline audit.
 
@@ -942,7 +950,18 @@ Keep these descriptions after the six-game Storyline audit.
   its animation. Check the overlap with the Leviathan entry above so each
   action is covered once.
 
-## Queued December 11 FFV Great Sea Trench Gargoyles
+**December 15 implementation and verification.** Map 476 gets cues for
+the statue motions and the separate Tome seal. The native map setup
+uses receipt 149 for the encounter and seal flag 37 for the opened
+entrance. On map 484, the tablet lift, red monster, water spray,
+Leviathan's rise, the blue flashes, the monster's disappearance and
+Leviathan's return belong to the pickup and exit confrontation. The
+optional direct challenge is a separate encounter, 487. Its victory
+script owns the reappearance, flicker, green light and Bartz's gesture.
+The cue registry has one entry per described action in each native
+continuation. See the combined delivery record below.
+
+## December 11 FFV Great Sea Trench Gargoyles
 
 Cover the Gargoyles coming to life at the Great Sea Trench entrance, on
 B1 map 462 (`Map_30611_1`). Event 7 (`sc_e_0147`) stages a flash, shaking,
@@ -964,6 +983,26 @@ player regains control. The owner log records both Gargoyles defeated at
 `51131.140`, and field control returning at `51140.484`.
 
 Keep both parts in the description queue after the six-game Storyline audit.
+
+**December 15 implementation and verification.** The statue pair, flash
+and tremor lead into the battle. The return reveals the cleared entrance
+and follows the Tome, page, flames, glow, tile region 6 and party regroup.
+Receipt 147 replaces the first-visit encounter group with the cleared
+entrance group when the map initializes again.
+
+**Combined delivery.** The entrance, Tome and Leviathan scenes add 62
+cues in 12 locales. The first build exceeded MSVC's constant-evaluation
+limit while sorting the larger cue registry. The scalar lookup key keeps
+the original game, instruction type and signed actor ordering and builds
+within the same limit. The production timing replay, renderer checks,
+dialogue pagination, boss visuals and FFVI party arrangement all passed.
+The DLL host resolved 47 exports. Defender found no threats in the 22
+exact payload files. The DLL is unsigned and exclusion verification was
+unavailable. The guarded FFV installer verified all 22 files and preserved
+27 protected file states. Installed SHA-256
+`ea3d62aa86d8374ae397f2d9def758336ae36c0707100f53c42a5f3166a36504`.
+Receipts are in `build_check/ffpr-gargoyles-leviathan-20261215`. Gameplay
+audio confirmation is pending.
 
 ## Queued December 11 FFV Phoenix Tower appearance
 
