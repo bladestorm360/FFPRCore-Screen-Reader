@@ -37,5 +37,31 @@ int main(){
   }
   expect(reached,"finite complete native-floor route reaches its exact objective");
  }
+ {
+  const auto* inn=baked::submap_by_map_id(386);
+  const auto& floor=baked::grids(*inn);
+  const auto clock=std::find_if(floor.objects.begin(),floor.objects.end(),[](const auto& object){
+   return object.entity_id()==11&&object.type==baked::ObjType::Entity;
+  });
+  if(clock==floor.objects.end())return 2;
+  map_state::Flags flags;flags.scenario.fill(0);flags.global.fill(0);flags.treasure.fill(0);
+  flags.current_area_id=38;flags.current_map_id=387;flags.local[1]=3;
+  map_state::Resolver other_floor(flags,fixture::records);
+  const auto objects=connected_objects_snapshot(387,other_floor,{});
+  expect(std::any_of(objects.begin(),objects.end(),[](const auto& object){
+   return object.map_id==386&&object.entity_id==11&&object.event_type==L"Interactive Object";
+  }),"the weapon shop's Objects inventory includes the settable Inn clock even with an old local score");
+  const auto* shop=baked::submap_by_map_id(387);
+  RouteSnapshot captured{map_state::Resolver(flags,fixture::records)};
+  captured.map_id=387;captured.submap=shop;captured.layer=1;captured.position=world_of_cell(*shop,{1,9,17});
+  captured.vehicle={true,1,1,{}};captured.locale=L"en";captured.kind=TargetKind::Interact;
+  captured.goal.map_id=386;captured.goal.entity_id=11;captured.goal.raw_name=baked::object_identifier(*clock);
+  captured.goal.cell={clock->layer,clock->tx,clock->ty};
+  Planned chosen;std::thread worker([&]{chosen=plan_snapshot(captured);});worker.join();
+  expect(chosen.path.success&&chosen.path.next_map_id==383,"choosing the real clock in Objects gives the lawful first leg through Zozo street");
+  flags.current_map_id=386;
+  map_state::Resolver opened(flags,fixture::records);
+  expect(!opened.active(*inn,*clock),"the opened passage continues to hide the local clock");
+ }
  expect(!fixture::wrong_owner,"no native API runs on the route worker");std::printf("Zozo clock routes:%zu cases/%d continuations/%d failures/owner%d\n",cases.size(),transfers,failures,fixture::wrong_owner.load());return failures?1:0;
 }

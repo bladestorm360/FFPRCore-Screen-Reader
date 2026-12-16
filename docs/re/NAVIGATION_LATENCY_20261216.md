@@ -6,6 +6,14 @@ The current target is 25 ms from a navigation request to a usable answer, includ
 
 The owner's FFVI log recorded a 2,360 ms Figaro B1 request, including 2,290 ms waiting behind destination inventory. After queue isolation, the comparable Figaro calculations still took 40–75 ms in several requests, with total times of 67–117 ms. At the Zozo weapon shop, the first category and destination submission took 575 ms. The cold map projection took 119 ms across frames, the view took another 337 ms to publish, and the selected chest ran its own gate proof. Warm category changes took 33 ms for nearby targets and 100–125 ms for the chest. At the same pose, further keys started exit group calculations of roughly 201–295 ms each. These figures come from the live log before this implementation and include the game's dispatch cadence where the end-to-end event records it.
 
+## Why the shared planner could stall in FFVI
+
+`CMakeLists.txt` links one `ffpr_core` into the DLL used by all six titles. Its `baked_router.cpp` searches tiles and its `baked_nav.cpp` plans between rooms. Each game supplies its own collision, exits, live actors and progression facts. Shared code also handles some mechanics specific to one title, such as Figaro's relocated world exit.
+
+The repetition came from how the shared destination list asked for routes. With exit grouping on, it compared sibling exits to keep the closest usable copy. Browsing requested a fresh inventory even when the player stood still. That work used `find_across` separately for each remote exit, with further proofs where a wandering NPC or trap could change the result. The calls started from the same captured position and kept searching the same floors. Zozo exposed the cost with its 18 connected floors. Figaro's worst input sat behind an inventory job, and the Storyline planner then explored the next part of the world before it had sent the player out of the castle. The shared exit-group work is visible in the October 30 FFIII follow-up `5f1cc7c`. The evidence establishes the repeated work and its cost, with the first build that exposed the FFVI slowdown still undated.
+
+The next owner log records Zozo objects and the Inn chest reaching speech submission in about 17–18 ms in several inputs. A blocked Weapon Shop Ruffian still spent 54 ms in a separate local-target route proof and reached submission in 67 ms. The general 25 ms target remains open outside the verified cases.
+
 ## Implementation
 
 - `baked_nav.cpp` shares indoor FFVI floods, exact exit distances and verified first contacts within one owned calculation. The same gate and NPC policies retain separate cache entries. Cache entries hold immutable bake references and copied observations and have a 4 MiB distance-storage limit. Ordinary grouped destinations keep the existing nearest-usable order and event, trap and return rules.

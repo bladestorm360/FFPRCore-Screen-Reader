@@ -56,11 +56,20 @@ Selection project(const json::Value& record, const Flags& input)
     // belong only to that exact loaded map. Never borrow another floor's state.
     Flags flags=input;
     const auto* area=record.get(L"area_id");
-    if (!area || input.current_area_id<=0 || number(*area)!=input.current_area_id) flags.area.fill({});
+    const bool same_area=area&&input.current_area_id>0&&number(*area)==input.current_area_id;
+    if (!same_area) flags.area.fill({});
     bool same_map=false;
-    if (const auto* maps=record.get(L"map_ids"))
+    const auto* maps=record.get(L"map_ids");
+    if (maps)
         for (const auto& map:maps->arr) same_map |= number(map)==input.current_map_id && input.current_map_id>0;
-    if (!same_map) flags.local.fill({});
+    if (!same_map) {
+        flags.local.fill({});
+        // Entering the Zozo Inn from another floor in Zozo clears map locals
+        // before its initializer tests the clock score. Project that fresh
+        // arrival so the settable clock can be listed and approached remotely.
+        if (same_area && input.current_map_id>0 && maps && maps->arr.size()==1 &&
+            number(maps->arr.front())==386 && baked::game_number()==6) flags.local[1]=0;
+    }
     // A reviewed current-room program can preserve actions taken after the
     // native initializer. Remote routes still project the original reload.
     const auto* current_code = same_map ? record.get(L"current_code") : nullptr;

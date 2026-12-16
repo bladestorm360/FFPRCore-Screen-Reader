@@ -44,6 +44,11 @@ ref::Class kReadyInfo{"Last.UI.KeyInput","BattleInfomationController",game::kFF4
 ref::Method mCommandSelectInit{kReadyInfo,"CommandSelectInit",0};
 ref::Field fReadyCommand{kReadyInfo,"commandSelectController"}, fCommandActor{kCmdSelect,"targetData"},
            fCommandCursor{kCmdSelect,"selectCursor"};
+// FFVI can close its target information and return to EnemysUpdate,
+// which still calls SelectContent before handing the frame back to the game.
+ref::Class kTargetInputFF6{"Last.UI.KeyInput","BattleInfomationController",game::kFF6};
+ref::Method mTargetInputInit{kTargetInputFF6,"TargetSelectInit",0},
+            mTargetInputExit{kTargetInputFF6,"TargetSelectExit",0};
 // Exact accepted-command callback, before the original forwards the action list
 // and tears down its menu. Non-targeting abilities reach this callback directly;
 // OnCommandSelect inlines CommandDone, so hooking that helper would miss them.
@@ -114,6 +119,7 @@ int g_set_command_data_seq = 0;
 
 // Initial-target read generation: bumped by each target state entry and by ShowWindow(false).
 int g_target_read_gen = 0;
+bool g_target_closing = false; // FFVI's final SelectContent cannot reopen target input
 // Bumped each time the enemy SelectContent hook observes a ready focus. In FF2-FF5, EnemysInit calls the enemy
 // SelectContent itself (KeyInput EnemysInit +0x139 / +0x148 in each GameAssembly.dll; FF1's does
 // not), so the entry target was spoken by that hook and again by the initial read. EnemysInit
@@ -311,7 +317,7 @@ bool try_read_initial_target(void* instance, bool is_enemy)
 /// cursor/list are not ready yet a bounded retry (started from this event) waits for them.
 void begin_initial_target_read(void* instance, bool is_enemy)
 {
-    if (!in_battle()) { ++g_target_read_gen; return; }
+    if (!in_battle() || g_target_closing) { ++g_target_read_gen; return; }
     if (kTargetSelect.is(instance)) {
         g_cached_target_controller = instance;
         field::cache::register_object(kTargetSelect, instance);
@@ -332,7 +338,32 @@ void begin_target_entry()
     // objects stay alive. Start a new focus episode at native state entry,
     // before Init can call SelectContent with the same unit and index.
     ++g_target_read_gen;
+    g_target_closing = false;
     reset_target_focus();
+}
+
+void end_target_input()
+{
+    g_target_closing = game::is(game::Id::FF6);
+    ++g_target_read_gen;
+    g_cached_target_controller = nullptr;
+    reset_target_focus();
+    set_target_selection_active(false);
+}
+
+using TargetInput_t = void (*)(void*, const void*);
+TargetInput_t o_TargetInputInit, o_TargetInputExit;
+void d_TargetInputInit(void* self, const void* mi)
+{
+    // The parent state opens input for all target modes, including FFVI's
+    // two side-enemy initializers which call SelectContent themselves.
+    g_target_closing = false;
+    o_TargetInputInit(self,mi);
+}
+void d_TargetInputExit(void* self, const void* mi)
+{
+    hooks::guarded("Battle.TargetInputExit", [] { end_target_input(); });
+    o_TargetInputExit(self,mi);
 }
 
 // --- SetCommandData (prefix + postfix) ----------------------------------------------------------
@@ -345,6 +376,7 @@ void d_CommandCommit(void* self,void* actions,const void* mi) {
         g_command_turn_ready=false;
         g_command_reannounce_pending=false;
         ++g_reannounce_gen; // retire an already-queued cancel-return read
+        if (game::is(game::Id::FF6)) end_target_input();
         // Native acceptance ends this character's command episode. The same
         // character can become ready next (common with ATB or one survivor).
         dedup::reset(kTurnCtx);
@@ -468,9 +500,10 @@ SelectContent_t o_SelectEnemy;
 
 void d_SelectPlayer(void* self, void* list, int32_t index, const void* mi)
 {
+    const int generation = g_target_read_gen;
     o_SelectPlayer(self, list, index, mi);
     hooks::guarded("BattleTargetSelectController.SelectContent(Player)", [&] {
-        if (!in_battle()) return;
+        if (g_target_closing || !in_battle() || (generation != g_target_read_gen && game::is(game::Id::FF6))) return;
         observe_target_party(displayed::field(self, "playerInfomationController"));
         if (kTargetSelect.is(self)) { g_cached_target_controller = self; field::cache::register_object(kTargetSelect, self); }
         set_target_selection_active(true);
@@ -480,9 +513,10 @@ void d_SelectPlayer(void* self, void* list, int32_t index, const void* mi)
 
 void d_SelectEnemy(void* self, void* list, int32_t index, const void* mi)
 {
+    const int generation = g_target_read_gen;
     o_SelectEnemy(self, list, index, mi);
     hooks::guarded("BattleTargetSelectController.SelectContent(Enemy)", [&] {
-        if (!in_battle()) return;
+        if (g_target_closing || !in_battle() || (generation != g_target_read_gen && game::is(game::Id::FF6))) return;
         if (kTargetSelect.is(self)) { g_cached_target_controller = self; field::cache::register_object(kTargetSelect, self); }
         set_target_selection_active(true);
         if (announce_enemy_target(list, index)) ++g_enemy_spoken_seq;
@@ -497,16 +531,18 @@ void d_ShowWindow(void* self, bool is_show, const void* mi)
 {
     hooks::guarded("BattleTargetSelectController.ShowWindow", [&] {
         if (!kTargetSelect.is(self)) return;
-        reset_target_focus();
         const bool selected = is_show && in_battle();
-        if (selected) { g_cached_target_controller = self; field::cache::register_object(kTargetSelect, self); }
-        set_target_selection_active(selected);
-        if (!selected) {
+        if (selected) {
+            g_target_closing = false;
+            reset_target_focus();
+            g_cached_target_controller = self;
+            field::cache::register_object(kTargetSelect, self);
+            set_target_selection_active(true);
+        } else {
             // Hide = the actor committed / target torn down: close the command-announce window and
             // drop any pending initial-target read.
             g_command_turn_ready = false;
-            g_cached_target_controller = nullptr;
-            ++g_target_read_gen;
+            end_target_input();
         }
     });
     o_ShowWindow(self, is_show, mi);
@@ -614,6 +650,8 @@ int install()
     int n = 0;
     n += hooks::attach(mSetCommandData, &d_SetCommandData, &o_SetCommandData) ? 1 : 0;
     n += hooks::attach(mCommandSelectInit,&d_CommandSelectInit,&o_CommandSelectInit)?1:0;
+    n += hooks::attach(mTargetInputInit,&d_TargetInputInit,&o_TargetInputInit)?1:0;
+    n += hooks::attach(mTargetInputExit,&d_TargetInputExit,&o_TargetInputExit)?1:0;
     n += hooks::attach(mSetCursor, &d_SetCursor, &o_SetCursor) ? 1 : 0;
     auto& committed=game::in(game::kFF1|game::kFF2|game::kFF3)?mCommit123:
         game::is(game::Id::FF4)?mCommit4:game::is(game::Id::FF5)?mCommit5:mCommit6;

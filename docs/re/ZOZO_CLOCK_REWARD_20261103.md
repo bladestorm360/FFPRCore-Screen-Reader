@@ -1,5 +1,13 @@
 # Zozo clock, native choices and hidden reward
 
+## December 16 clock missing from Objects
+
+The owner's current log is in the weapon shop. Its cross-floor Objects list included the clue clock and left out the settable Inn clock. The replay reproduced both the missing row and the failed route when requesting that exact clock as an ordinary object. The Inn was already in the connected floor list, with its treasure chest listed separately.
+
+On a fresh arrival from within Zozo, FFVI `FieldController.MapInitialize` calls `DataStorage.ClearMapLocal` before the Inn's initializer runs. On the installed native binary this is the same-area branch at RVA `30AD6E`, and it clears the map-local bank. The projection previously treated the remote clock's score as unknown, so its initializer could leave the clock's visibility undecided and the Objects list omitted it. The shared resolver now applies the verified fresh-arrival value for that score when projecting this room from another floor of Zozo. The loaded Inn still follows its native score, including hiding the clock when the passage opens.
+
+The same replay went from two failures to zero. The Inn clock now appears as an Interactive Object in the projected list, and selecting it leads through the street from the weapon shop. The clock stays hidden on the opened floor, and all thirteen existing guidance cases with four floor continuations pass. The seven focused checks, startup smoke, exact 22-file Defender scan and local FFVI installation checks passed. All 28 protected file states matched the preflight. Gameplay confirmation is pending. Receipts are in `build_check/ff6-clock-target-20261216`.
+
 The old static solution correctly identified the clock and6:10:50, but ended
 at an opened-door waypoint. The new sixteenth FFVI story recipe continues to
 the actual hidden chest. Native treasure115 completes the objective on both

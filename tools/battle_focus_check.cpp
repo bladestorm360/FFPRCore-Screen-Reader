@@ -391,6 +391,29 @@ int main(){using namespace fixture;namespace b=ffpr::battle;int failures=0;auto 
  expect(spoken.size()==1&&spoken[0]==L"Rukh A (1 of 2)","FF6 continuous native target refresh speaks initial focus only once");
  b::d_SelectEnemy(&target,&enemies,1,nullptr);b::d_SelectEnemy(&target,&enemies,0,nullptr);expect(spoken.size()==3,"distinct identical-name targets and returning to prior target remain audible");
  {
+  b::o_TargetInputInit=b::o_TargetInputExit=+[](void*,const void*){};
+  spoken.clear();
+  b::d_TargetInputExit(&target,nullptr);
+  b::d_SelectEnemy(&target,&enemies,0,nullptr);
+  expect(spoken.empty()&&!menu_state::is_active(menu_state::BATTLE_TARGET),
+         "FFVI's final native cursor callback cannot reopen the overlay or repeat its target");
+  b::d_TargetInputInit(&target,nullptr);
+  b::d_SelectEnemy(&target,&enemies,0,nullptr);
+  expect(spoken==std::vector<std::wstring>{L"Rukh A (1 of 2)"},
+         "native target input entry admits a side-enemy selection on the retained controller");
+  spoken.clear();
+  const auto old_commit=b::o_CommandCommit;
+  b::o_CommandCommit=+[](void* self,void*,const void*){
+   b::d_ShowWindow(self,false,nullptr);
+   b::d_SelectEnemy(self,static_cast<Node*>(self)->enemies,0,nullptr);
+  };
+  b::d_CommandCommit(&target,nullptr,nullptr);
+  b::o_CommandCommit=old_commit;
+  expect(spoken.empty()&&!menu_state::is_active(menu_state::BATTLE_TARGET),
+         "the accepted Attack cannot speak target focus during native command-menu teardown");
+  b::d_ShowWindow(&target,true,nullptr);
+ }
+ {
   // FFVI can cancel back to Attack and reopen its retained controller
   // without a ShowWindow edge. Exercise both native Init speech routes.
   spoken.clear();

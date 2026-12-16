@@ -1,5 +1,7 @@
 # Native FFPR durable memory
 
+**December 16 Zozo clock and target closing.** FFVI's local build includes the settable Inn clock in the Objects list from nearby Zozo floors and silences the stale target refresh after Attack confirmation. Both regressions passed offline and gameplay confirmation is open. [Clock and local delivery](docs/re/ZOZO_CLOCK_REWARD_20261103.md#december-16-clock-missing-from-objects). [Battle focus evidence](docs/re/BATTLE_FEEDBACK_20261023.md#december-16-ffvi-target-speech-during-close).
+
 **December 16 navigation latency.** The verified fix is installed in FFVI. The reported Figaro and Zozo replay calculations completed within 20 ms, with the original routes and exit distances preserved. FFVI gameplay timing remains open. The record includes slower vehicle cases from the shared offline benchmark. [Navigation latency checkpoint](docs/re/NAVIGATION_LATENCY_20261216.md).
 
 **December 16 FFVI field follow-up.** Storyline offers optional character scenes from native party and progress receipts. Figaro's world routes use the relocated doors. An independent inventory worker keeps its long scan out of the Autowalk queue. Kohlingen's herbalist rooms have specific titles, and Zozo's clue clock explains the route to the inn. [Source and verification record](docs/re/FF6_CHARACTER_SCENES_20261216.md).

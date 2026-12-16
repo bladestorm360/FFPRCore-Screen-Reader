@@ -1,5 +1,13 @@
 # Battle damage resources, Swap and condition feedback
 
+## December 16 FFVI target speech during close
+
+The owner reported the enemy name repeating while Attack's target overlay and command menu closed. Earlier logs include Leaf Bunny at 162770.343 and 162770.593, both submitted by the mod. FFVI's `EnemysUpdate` can invoke a confirm or cancel callback and then tail-call `SelectContent` in that same update. The shared reader used to treat every such callback as a live selection. After teardown cleared its saved focus, the final callback could reopen the mod's target state and read the just-selected enemy again.
+
+The shared battle reader now retires FFVI target focus at native target exit and accepted command entry. Only a fresh target input or initialization opens the next selection. The native selection callback still runs during teardown, and the mod ignores its stale speech update. Normal movement between targets and re-entry on the same enemy still speak. The native parent input hooks at RVAs `420EF0` and `420DD0` also cover side-attack targeting, whose enemy initializers publish through their own native calls. The exact native evidence remains outside Git in `../tools/ff6-clock-target-20261216`.
+
+The battle focus replay passed target exit followed by the native cursor refresh, accepted Attack followed by window teardown, same-target re-entry, and side-enemy entry through the parent input state. The command-commit fixture now links the enemy-part description provider it inherited from the shared focus fixture. All six titles passed its commit, cancel and next-actor checks. The exact tested build is installed in FFVI, and listening confirmation remains open. [Local delivery and receipts](ZOZO_CLOCK_REWARD_20261103.md#december-16-clock-missing-from-objects).
+
 ## December 14 battle target menu re-entry
 
 The FFVI Guard Leader log shows an Attack target entry without speech,
