@@ -22,6 +22,7 @@ std::optional<int> value(int category, int index, const Flags& flags, const std:
     }
     if (category == 14 && index == 401) return flags.party_mini;
     // Only source-qualified character branches use owned active-corps bits.
+    if (category == 15 && index == 2 && flags.party_locke) return *flags.party_locke?1:0;
     if (category == 15 && index == 6 && flags.party_sabin) return *flags.party_sabin?1:0;
     if (category == 15 && index == 12 && flags.party_gau) return *flags.party_gau?1:0;
     if (category == 15 && index == 1 && flags.party_terra) return *flags.party_terra?1:0;
@@ -217,6 +218,21 @@ bool Resolver::sunk_walse_tower_entrance(int source_map, int entity, int destina
 
 bool Resolver::active(const baked::Submap& sm, const baked::Object& object, bool obstacle)
 {
+    if (baked::game_number() == 6 && object.type == baked::ObjType::GotoMap && object.b == 1) {
+        // These are two placements of the same native castle doors. The
+        // native surface branches depend only on these known receipts, even
+        // when the earlier Deathgaze placement leaves the full Ruin initializer opaque.
+        if (sm.first_map_id == 1 && object.a == 21 &&
+            (object.entity_id() == 209 || object.entity_id() == 210) &&
+            baked::str(object.group) == L"ev_e_0278")
+            return (scenario_value(24) == 0 || scenario_value(138) == 1) &&
+                   scenario_value(142) == (object.ty == 48 ? 1 : 0);
+        if (sm.first_map_id == 2 && object.a == 247 &&
+            (object.entity_id() == 154 || object.entity_id() == 155) &&
+            baked::str(object.group) == L"ev_e_0674")
+            return scenario_value(336) == 1 && scenario_value(425) == 0 &&
+                   scenario_value(337) == (object.ty == 58 ? 1 : 0);
+    }
     if (baked::game_number() == 6 && ff6_scripted_exits::has_branch(sm.first_map_id) && baked::world_exit(object)) {
         const auto* branch = ff6_scripted_exits::branch(sm.first_map_id, object.entity_id(), baked::str(object.name));
         if (branch && object.a != branch->destination(scenario_value(branch->receipt))) return false;

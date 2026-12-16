@@ -861,8 +861,8 @@ void figaro_entrance_states()
         return actor.type == baked::ObjType::GotoMap && actor.a == 21 && actor.b == 1 &&
             (actor.entity_id() == 209 || actor.entity_id() == 210);
     };
-    exdeath_routes::check(std::count_if(actors.begin(), actors.end(), is_figaro) == 2,
-                          "both authored World of Balance Figaro entrances are present");
+    exdeath_routes::check(std::count_if(actors.begin(), actors.end(), is_figaro) == 4,
+                          "both native positions of the two Figaro entrances are baked");
     const auto verify = [&](int submerged, int defended, bool expected) {
         Ff6Receipts receipts;
         receipts.fill(0);
@@ -880,6 +880,41 @@ void figaro_entrance_states()
     verify(0, 0, true);
     verify(1, 0, false);
     verify(1, 1, true);
+
+    for (const auto& [world_id, castle, receipt, first, east, west] : std::array{
+            std::tuple{1,21,142,209,Cell{1,65,76},Cell{1,31,48}},
+            std::tuple{2,247,337,154,Cell{1,81,85},Cell{1,52,58}}}) {
+        const auto& world_map = *baked::submap_by_map_id(world_id);
+        for (int relocated : {0,1}) {
+            const Cell door = relocated ? west : east;
+            const Arrival arrival{world_id, {1,door.x,door.y+2}};
+            Ff6Receipts receipts;
+            receipts.fill(0);
+            receipts[0] = receipts[14] = receipts[24] = receipts[138] = 1;
+            if (world_id == 2) receipts[297] = receipts[306] = receipts[336] = 1;
+            receipts[receipt] = relocated;
+            const auto flags = scene_state(receipts, arrival);
+            map_state::Resolver state(flags, fixture::records);
+            const auto check_door = [&](const auto& object) {
+                return object.type == baked::ObjType::GotoMap && object.a == castle && object.b == 1 &&
+                    (object.entity_id() == first || object.entity_id() == first + 1);
+            };
+            int active_doors = 0;
+            for (const auto& object : baked::grids(world_map).objects) {
+                if (!check_door(object) || !state.active(world_map, object)) continue;
+                ++active_doors;
+                exdeath_routes::check(object.ty == door.y, "Figaro exposes only the doors on its current side");
+                baked_nav::MapGoal goal;
+                goal.map_id = world_id;
+                goal.cell = {1, object.tx, object.ty};
+                goal.entity_id = object.entity_id();
+                goal.raw_name = baked::object_identifier(object);
+                const auto leg = exdeath_routes::route(world_id, arrival.cell, flags, goal, TargetKind::Transition);
+                exdeath_routes::check(leg.path.success, "the world map can route directly into the selected Figaro entrance");
+            }
+            exdeath_routes::check(active_doors == 2, "both current-side Figaro entrance tiles are active");
+        }
+    }
 }
 
 void blackjack_cargo_exit_states()
@@ -1464,6 +1499,7 @@ int main(int argc, char** argv)
         ruin_tomb();
         ruin_branches();
         party_scene_contacts();
+        storyline_character_branches();
     });
     worker.join();
     std::printf("FFVI Storyline: %d checks, %d production legs, %d failures, %d worker-native calls\n",

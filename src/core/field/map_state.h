@@ -98,6 +98,8 @@ std::optional<bool> has_dried_meat();
 struct Ff6ReunionState {
     std::optional<int> active_members, area_one;
     std::optional<bool> relm_active, mog_active, has_ichigeki, ichigeki_chest_open;
+    std::optional<bool> locke_active, strago_active, sabin_active, gau_active, terra_active, cyan_active, edgar_active,
+        shadow_active;
 };
 // Explicit Storyline request. Read only the native values needed by eligible
 // reunion branches and copy them before any route work goes to the worker.

@@ -32,6 +32,8 @@ ESPER_FILTERS = {
 }
 FF6_SCENE_PARTY_BRANCHES = {
     'Map_20051_4': ('9f4f3b020f37c37710991f8b979c32c6f40960897a8db739b1002da4e380d151', {5: (5, 8)}),
+    'Map_20131_3': ('a5ad830f51024b838197e7357aef754d51e06ab2a018b7d19acad6de19d6d241', {4: (2, 6)}),
+    'Map_20131_5': ('1ca648e20e346f030631d654363439534ba840eb7cffb83de34b4d4fadd96919', {1: (2, 3)}),
     'Map_20371_4': ('f5bf936375c99c4e67b54434d32e1c55baefd990c32405a94fca6aafc58937c0', {5: (5, 8)}),
     'Map_20460': ('218483bf3350cf99d42aa9d05b17e830e3ed7428a02e0b62052fc98647ed79d4', {10: (8, 13), 11: (9, 13)}),
 }
@@ -245,8 +247,8 @@ def initializer_code(script,game,region):
                 '魔大陸遠景１のみ表示','魔大陸遠景１フェードアウト','シャドウタイマー設定'):
             code.append([0])
         elif index in scene_branches:
-            # Native fall-through requires active Edgar in Figaro, or active
-            # Strago and Relm in Thamasa. Unknown membership branches both ways.
+            # Native scene actors are exposed only for active party members.
+            # Unknown membership branches both ways.
             character, fallback = scene_branches[index]
             assert op == 'BranchByCharacter' and ints[:4] == [character, 1, 0, fallback]
             code.append([2, 15, character, 0, -1, 0, fallback])

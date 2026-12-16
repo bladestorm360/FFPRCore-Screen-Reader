@@ -12237,7 +12237,7 @@
               "layer": 1,
               "kind": "spot",
               "label": "Passage",
-              "text": "Continue through the passage.",
+              "text": "This clock gives a clue. The clock you can set is in the inn.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }

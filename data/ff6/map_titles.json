@@ -57,8 +57,11 @@
   "100": {
     "owner": "レイチェル"
   },
+  "101": {
+    "text": "Herbalist's House"
+  },
   "102": {
-    "text": "House"
+    "text": "Herbalist's Basement"
   },
   "142": {
     "owner": "ローラ"
@@ -105,8 +108,11 @@
   "251": {
     "text": "Bedroom"
   },
+  "266": {
+    "text": "Herbalist's House"
+  },
   "267": {
-    "text": "House"
+    "text": "Herbalist's Basement"
   },
   "278": {
     "owner": "ローラ"

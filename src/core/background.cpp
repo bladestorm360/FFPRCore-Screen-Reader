@@ -14,12 +14,13 @@ struct Queue {
     HANDLE wake = nullptr;
     bool started = false;
     int priority = THREAD_PRIORITY_BELOW_NORMAL;
+    const char* timing_label = "background.data";
 };
 Queue& queue(Lane lane)
 {
     // The proxy and worker live until process exit. Avoid CRT teardown destroying
     // a mutex/queue while the native worker is still unwinding its last task.
-    static auto* queues = new std::array<Queue, 4>;
+    static auto* queues = new std::array<Queue, static_cast<size_t>(Lane::Count)>;
     return (*queues)[static_cast<size_t>(lane)];
 }
 
@@ -37,7 +38,7 @@ DWORD WINAPI worker(void* context)
                 work = std::move(q.work.front());
                 q.work.pop_front();
             }
-            hooks::guarded("background.data", [&] { work(); });
+            hooks::guarded(q.timing_label, [&] { work(); });
         }
     }
 }
@@ -53,11 +54,12 @@ int install() { prepare(); return 0; }
 core::Install s_install{"Workers", &install, 9};
 }
 void prepare() {
-    for (Lane lane : {Lane::Data, Lane::Compute, Lane::Io, Lane::Navigation}) {
+    for (Lane lane : {Lane::Data, Lane::Compute, Lane::Io, Lane::Navigation, Lane::NavigationInventory}) {
         auto& q = queue(lane);
         // Interactive navigation must not sit behind text/buffer preparation or
         // lose CPU priority while the player is waiting for each key response.
         if (lane == Lane::Navigation) q.priority = THREAD_PRIORITY_NORMAL;
+        if (lane == Lane::NavigationInventory) q.timing_label = "background.navigation_inventory";
         (void)start(q);
     }
 }

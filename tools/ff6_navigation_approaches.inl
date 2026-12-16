@@ -206,4 +206,76 @@ void party_scene_contacts()
     }
 }
 
+void storyline_character_branches()
+{
+    using exdeath_routes::check;
+    Ff6Receipts receipts;
+    receipts.fill(0);
+    receipts[0] = receipts[14] = receipts[24] = receipts[41] = receipts[138] = receipts[142] = 1;
+    map_state::Ff6ReunionState party;
+    party.edgar_active = party.sabin_active = party.locke_active = party.shadow_active = party.strago_active = true;
+    const auto stage = [&](BranchId id, int map) {
+        const auto branches = ff6_character_scenes(receipts, map, party);
+        for (const auto& branch : branches)
+            if (branch.id == id) return branch.stage;
+        return Stage{};
+    };
+    const auto reaches = [&](BranchId id, Arrival from, int actor) {
+        const auto objective = stage(id, from.map).objective;
+        if (!objective) return false;
+        auto flags = scene_state(receipts, from);
+        flags.party_edgar = party.edgar_active;
+        flags.party_sabin = party.sabin_active;
+        flags.party_locke = party.locke_active;
+        flags.party_strago = party.strago_active;
+        flags.party_relm = party.relm_active;
+        flags.party_cyan = party.cyan_active;
+        flags.active_party_members = party.active_members;
+        for (const auto& target : contacts(*objective, from.map)) {
+            if (target.goal.entity_id != actor) continue;
+            const auto result = exdeath_routes::route(from.map, from.cell, flags, target.goal, target.kind);
+            std::printf("Character scene %d from map %d to actor %d: %d %s\n", int(id), from.map, actor,
+                result.path.success, text::to_utf8(result.path.error).c_str());
+            if (result.path.success) return true;
+        }
+        return false;
+    };
+
+    check(reaches(BranchId::FigaroBrothers, {22,{2,8,14}}, 0), "Figaro routes to the north exit that starts Sabin's visit");
+    party.sabin_active = false;
+    check(!stage(BranchId::FigaroBrothers, 22).objective, "Figaro's introductory exit requires both brothers");
+    receipts[140] = 1;
+    check(reaches(BranchId::FigaroBrothers, {25,{2,8,24}}, 0), "the same branch reaches the alternate rest prompt after Sabin leaves");
+    party.edgar_active.reset();
+    check(!stage(BranchId::FigaroBrothers, 25).objective, "unknown Edgar status cannot offer the alternate rest scene");
+    receipts[141] = 1;
+    check(stage(BranchId::FigaroBrothers, 25).complete, "the flashback receipt retires only its branch");
+
+    check(reaches(BranchId::LockeMemories, {100,{2,7,16}}, 4), "Locke reaches the flashback contact at Rachel's house");
+    check(reaches(BranchId::LockeBasement, {102,{1,12,11}}, 6), "Locke reaches the distinct basement conversation");
+    receipts[144] = 1;
+    check(stage(BranchId::LockeMemories, 102).complete && stage(BranchId::LockeBasement, 102).objective,
+          "Rachel's two scenes have independent completion records");
+    party.sabin_active = true;
+    check(reaches(BranchId::DuncansWife, {63,{2,5,13}}, 1), "Sabin's South Figaro scene reaches Duncan's wife");
+    check(reaches(BranchId::ShadowDreams, {98,{1,14,19}}, 5), "Shadow's optional dream attempt reaches the native innkeeper");
+
+    receipts[297] = receipts[306] = 1;
+    party.gau_active = party.relm_active = party.cyan_active = true;
+    party.active_members = 4;
+    receipts[365] = 1;
+    check(reaches(BranchId::GauCottage, {314,{2,9,16}}, 3), "Gau and Sabin can start the full cottage scene");
+    check(reaches(BranchId::DuncanTraining, {272,{1,13,13}}, 18), "active Sabin can reach Duncan's training scene");
+    check(reaches(BranchId::ThamasaVisit, {305,{1,23,46}}, 105), "Strago and Relm can reach the Thamasa scene");
+    check(reaches(BranchId::CyanDream, {300,{1,7,16}}, -1), "the Doma branch stages the party immediately south of the dream trigger");
+    party.active_members = 3;
+    check(!stage(BranchId::CyanDream, 300).objective, "Doma's dream entrance requires four active party members");
+    receipts[435] = receipts[451] = 1;
+    check(stage(BranchId::CyanDream, 534).local_guide && stage(BranchId::CyanFamilyMemoryOne, 534).objective &&
+          stage(BranchId::CyanFamilyMemoryTwo, 534).objective, "the dream guide and both optional memories remain independent choices");
+    receipts[452] = 1;
+    check(stage(BranchId::CyanFamilyMemoryOne, 534).complete && stage(BranchId::CyanFamilyMemoryTwo, 534).objective,
+          "one optional Doma memory never completes the other");
+}
+
 } // namespace

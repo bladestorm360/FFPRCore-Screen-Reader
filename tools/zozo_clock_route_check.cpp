@@ -8,16 +8,17 @@ int main(){
  const auto bytes=read("data/ff6/maps.bin");if(!baked::load(bytes.data(),bytes.size())||!json::parse(read("data/ff6/mapstate.json"),fixture::records))return 2;
  fixture::game_id=game::Id::FF6;g_loaded=g_prepared=true;int failures=0,transfers=0;
  const auto expect=[&](bool value,const char* why){if(!value){++failures;std::printf("FAIL %s\n",why);}};
- struct Case{int map,point,score,entity;bool possible=true;bool candidates=false;};
+ struct Case{int map,point,score,entity;bool possible=true;bool candidates=false;std::optional<Cell> start;};
  const std::vector<Case> cases{{386,1,0,11},{386,1,1,11},{386,1,2,11},{386,1,3,14},{386,2,0,14},{386,2,3,14},{387,1,0,-1},
- {386,1,0,14,false},{386,1,3,11,false},{386,1,0,11,true,true},{386,1,3,14,true,true},{386,2,0,14,true,true}};
+ {386,1,0,14,false},{386,1,3,11,false},{386,1,0,11,true,true},{386,1,3,14,true,true},{386,2,0,14,true,true},
+ {387,1,0,-1,true,false,Cell{1,9,9}}}; // The Weapon Shop's clue clock approach.
  for(const auto test:cases){
   map_state::Flags flags;flags.scenario.fill(0);flags.global.fill(0);flags.local.fill(0);flags.area.fill(0);flags.treasure.fill(0);flags.current_area_id=38;flags.current_map_id=test.map;flags.local[1]=test.score;flags.global[5]=1;
   map_state::Resolver state(flags,fixture::records);const auto* map=baked::submap_by_map_id(test.map);const auto* point=point_in(*map,test.point,state);if(!point)return 2;
   const auto goal=[&](int entity){GuideTarget t;t.kind=entity<0?TargetKind::Spot:TargetKind::Interact;t.goal.map_id=386;t.goal.entity_id=entity;t.goal.avoid_other_events=true;t.goal.allow_scripted_crossings=true;
    if(entity<0){t.goal.cell={1,7,23};return t;}
    for(const auto& o:baked::grids(*baked::submap_by_map_id(386)).objects)if(o.type!=baked::ObjType::PointIn&&o.type!=baked::ObjType::Warp&&o.entity_id()==entity){t.goal.cell={o.layer,o.tx,o.ty};t.goal.raw_name=baked::object_identifier(o);}return t;};
-  int mid=test.map;Cell at{point->layer,point->tx,point->ty};bool reached=false;
+  int mid=test.map;Cell at=test.start.value_or(Cell{point->layer,point->tx,point->ty});bool reached=false;
   for(int leg=0;leg<12;++leg){
    auto current=flags;current.current_map_id=mid;RouteSnapshot s(map_state::Resolver(current,fixture::records));s.map_id=mid;s.submap=baked::submap_by_map_id(mid);s.layer=at.layer;s.position=world_of_cell(*s.submap,at);s.vehicle={true,1,baked::transport(1)->type,{}};s.vehicle_shortcuts=false;s.locale=L"en";
    auto selected=goal(test.entity);s.goal=selected.goal;s.kind=selected.kind;if(test.candidates)s.candidates={goal(11),goal(14)};

@@ -1043,6 +1043,9 @@ void apply_filter() {
             captured = true;
         }
         const auto origin = input->sort ? std::optional<Vec3>(input->player) : std::nullopt;
+        // An inventory can search many remote exits. Its owned snapshot
+        // must not hold up an explicit route or a walking continuation.
+        const auto lane = navigation_filtered ? background::Lane::NavigationInventory : background::Lane::Navigation;
         worker_job::start(g_filter_work, std::move(*input), &filter_worker::build_categories,
             [entities, generation, selection_revision, map_id, continued_map, continued_x, continued_y, continued_id, continued_raw, origin, captured_at, navigation_filtered, vehicle](Categories filtered) {
                 if (generation != g_filter_generation || map_id != current_map_id_or_user_data()) return;
@@ -1132,7 +1135,7 @@ void apply_filter() {
                     }
                     return false;
                 }, "EntityScanner.FilterPublish", INT_MAX);
-            }, background::Lane::Navigation);
+            }, lane);
         return false;
     }, "EntityScanner.FilterCapture", INT_MAX);
 }

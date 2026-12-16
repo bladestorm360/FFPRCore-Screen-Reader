@@ -173,6 +173,7 @@ std::optional<unsigned> active_party_roles(void* user,std::optional<int>* member
         if(status==11)roles|=64u;
         if(status==9)roles|=128u;
         if(status==5)roles|=256u;
+        if(status==4)roles|=512u;
         ++members;
     }
     // Native BranchByNumOfMember iterates the same current corps and counts
@@ -303,8 +304,16 @@ Ff6ReunionState ff6_reunion_state(int origin_map, bool need_party, bool need_wea
     if (need_party) {
         auto* user = il2cpp::read_static_ptr(kLockeUser.get(), "instance");
         if (const auto roles = active_party_roles(user, &state.active_members)) {
+            state.locke_active = (*roles & 1u) != 0;
+            state.strago_active = (*roles & 2u) != 0;
+            state.sabin_active = (*roles & 4u) != 0;
+            state.gau_active = (*roles & 8u) != 0;
+            state.terra_active = (*roles & 16u) != 0;
+            state.cyan_active = (*roles & 32u) != 0;
             state.mog_active = (*roles & 64u) != 0;
             state.relm_active = (*roles & 128u) != 0;
+            state.edgar_active = (*roles & 256u) != 0;
+            state.shadow_active = (*roles & 512u) != 0;
         }
     }
     if (need_weapon) {

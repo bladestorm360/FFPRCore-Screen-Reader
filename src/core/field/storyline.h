@@ -67,7 +67,10 @@ enum class BranchId {
     Campaign, Pyramid, IslandShrine, GreatSeaTrench, IstoryFalls, Rift,
     Sabin, Terra, Cyan, Gau, Shadow, Relm, Strago, Mog, Umaro, Gogo, Locke, KefkasTower,
     RescueLenna, RecoverAirship, ForkTower, RescueCid,
-    LockeScenario, BanonScenario, SabinScenario
+    LockeScenario, BanonScenario, SabinScenario,
+    FigaroBrothers, DuncansWife, LockeMemories, LockeBasement, ShadowDreams,
+    DuncanTraining, GauCottage, ThamasaVisit, CyanDream, CyanFamilyMemoryOne, CyanFamilyMemoryTwo,
+    StragoAndGungho, AncientCastleDiary
 };
 struct Branch {
     BranchId id;
@@ -106,6 +109,8 @@ Stage ff6_stage(const Ff6Receipts& scenario, int origin_map, std::optional<bool>
                 std::optional<int> returners_escort_local = {});
 std::vector<Branch> ff6_branches(const Ff6Receipts& scenario, int origin_map,
                                  const map_state::Ff6ReunionState& state);
+std::vector<Branch> ff6_character_scenes(const Ff6Receipts& scenario, int origin_map,
+                                          const map_state::Ff6ReunionState& state);
 
 // The saved receipts select the quest. The player's browse selection can skip
 // advice without inventing a completion flag for an ordinary conversation.

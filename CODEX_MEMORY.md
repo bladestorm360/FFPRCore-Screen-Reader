@@ -1,5 +1,7 @@
 # Native FFPR durable memory
 
+**December 16 FFVI field follow-up.** Storyline offers optional character scenes from native party and progress receipts. Figaro's world routes use the relocated doors. An independent inventory worker keeps its long scan out of the Autowalk queue. Kohlingen's herbalist rooms have specific titles, and Zozo's clue clock explains the route to the inn. [Source and verification record](docs/re/FF6_CHARACTER_SCENES_20261216.md).
+
 **December 15 description queue.** FFVI now has the camp, Doma, Phantom
 Train, Baren Falls, Gau, Crescent Mountain, Narshe reunion and Narshe
 victory descriptions through Terra's flight and the party's return to

@@ -185,6 +185,7 @@ Stage ff1_stage(const Ff1Receipts& scenario, int origin_map)
 #include "storyline_ff5.inl"
 #include "storyline_ff6.inl"
 #include "storyline_ff6_branches.inl"
+#include "storyline_ff6_character_scenes.inl"
 
 Objective Selection::resolve(const Objective& objective, const std::optional<Objective>& hint, bool cycle)
 {

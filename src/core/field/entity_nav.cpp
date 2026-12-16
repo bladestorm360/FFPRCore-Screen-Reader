@@ -186,12 +186,24 @@ StorylineView storyline_view(int direction = 0, bool inspect = false)
         stage = storyline::ff6_stage(receipts, map, meat, escort);
         if (map == 584) {
             branches = storyline::ff6_branches(receipts, map, {});
-        } else if (receipts[297] == 1 && receipts[306] == 1) {
-            const bool falcon = receipts[353] == 1 && receipts[591] == 0;
-            const bool need_party = falcon && (receipts[370] == 0 ||
+        } else {
+            const bool ruin_travel = receipts[297] == 1 && receipts[306] == 1;
+            const bool falcon = ruin_travel && receipts[353] == 1 && receipts[591] == 0;
+            const bool need_reunion_party = falcon && (receipts[370] == 0 ||
                 (receipts[391] == 1 && receipts[392] == 0) || (receipts[393] == 1 && receipts[398] == 0));
             const bool need_weapon = falcon && receipts[298] == 1 && receipts[372] == 1 && receipts[375] == 0;
-            branches = storyline::ff6_branches(receipts, map, map_state::ff6_reunion_state(map, need_party, need_weapon));
+            const bool need_scene_party = receipts[0] == 1 && (receipts[41] == 1 || ruin_travel);
+            const auto state = need_scene_party || need_reunion_party || need_weapon || ruin_travel ?
+                map_state::ff6_reunion_state(map, need_scene_party || need_reunion_party, need_weapon) :
+                map_state::Ff6ReunionState{};
+            if (ruin_travel) branches = storyline::ff6_branches(receipts, map, state);
+            auto scenes = storyline::ff6_character_scenes(receipts, map, state);
+            // Keep an already-selected scene's completion/unavailability
+            // receipt, even if it was the last playable optional destination.
+            if (branches.empty() && std::any_of(scenes.begin(), scenes.end(), [](const auto& scene) {
+                    return scene.stage.objective.has_value() || scene.id == g_storyline_branch.id;
+                })) branches.push_back({storyline::BranchId::Campaign, {}, stage});
+            if (!branches.empty()) branches.insert(branches.end(), scenes.begin(), scenes.end());
         }
     }
     const auto slot = !branches.empty() || g_storyline_save_slot ?
@@ -201,7 +213,7 @@ StorylineView storyline_view(int direction = 0, bool inspect = false)
         auto selection = g_storyline_branch;
         if (slot && slot != g_storyline_save_slot) {
             int preferred = key.empty() ? 0 : settings::get_int(key.c_str(), 0);
-            if (preferred < 0 || preferred > static_cast<int>(storyline::BranchId::SabinScenario)) preferred = 0;
+            if (preferred < 0 || preferred > static_cast<int>(storyline::BranchId::AncientCastleDiary)) preferred = 0;
             selection.id = static_cast<storyline::BranchId>(preferred);
         }
         const auto previous = selection.id;

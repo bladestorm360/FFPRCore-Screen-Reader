@@ -1,0 +1,37 @@
+# FFVI optional character scenes in Storyline
+
+Use the usual destination keys in Storyline to browse optional character scenes alongside the main campaign. A scene becomes selectable when its native progress and active-party requirements are met. The names identify the character and place without giving away what happens. The game owns scene choices, party changes, payments and dialogue. A native completion receipt removes the scene from the selectable destinations in the current save.
+
+| Destination | Native entry and completion |
+| --- | --- |
+| Edgar and Sabin at Figaro Castle | After Narshe's defense, the north passage in Figaro 1F runs the visit when both brothers are active. A temporary party change and receipt 140 enable the alternate bedroom rest prompt with Edgar active. The end of the flashback sets 141. Both castle layouts use the same sequence. |
+| Sabin visits Duncan's wife | The active-Sabin conversation at South Figaro map 63, actor 1, records 100. |
+| Locke's memories in Kohlingen | Active Locke opens the scene at Rachel's house, map 100, actor 4, and the conversation in the herbalist's basement, map 102, actor 6. The scenes use separate receipts 144 and 145. The later Rachel route remains part of the Phoenix Cave reunion. |
+| Rest at an inn with Shadow | A paid rest at Kohlingen's inn when Shadow is active can play the next dream. The inn selects the four dreams in order through receipts 465–468, with a random check before each one. A rest can end without a dream. |
+| Train with Duncan as Sabin | The cabin approach reaches map 272, actor 18, when Sabin is active. Receipt 464 records the completed training. |
+| Gau and Sabin visit the cottage | Both active characters allow the complete native cottage and shopping sequence. Map 314, actor 3, starts it, and the return cell in the sequence records 470. |
+| Strago talks with Gungho | The World of Balance conversation at map 180, actor 47, follows native receipt 282 and requires active Strago. The conversation records 283. |
+| Strago and Relm visit Thamasa | Their visit begins at either of the two native town triggers on map 305 and sets 457. The next route leads to Ebot's Rock and uses the existing coral and Hidon guide. The conclusion sets 461. |
+| Rest with Cyan at Doma Castle | Bring Cyan in a full active party after his reunion. The route reaches the floor tile south of the dream bed. Once the dream starts, this branch hands off to the existing dream guides. Receipt 455 marks the end of the character episode. |
+| Cyan's family memories | The two optional outdoor scenes on Dreamscape map 534 have their own native contacts and receipts 452 and 453. Each remains an independent choice within the Doma episode. |
+| Terra reads the diary in the Ancient Castle | Inside the castle, Terra's version of the diary interaction starts at map 518, actor 6. Receipt 430 is the native record that the diary was read. |
+
+World of Ruin recruitment and mandatory scenes such as Setzer's memory of Darill continue to use their existing Storyline entries. The copied party data comes from the existing bounded active-corps reader. Kohlingen's two map initializers now accept the already-observed Locke role when projecting their native actor groups. Unknown membership does not authorize a scene. No scene flag is written by the mod.
+
+## Figaro routes and Kohlingen names
+
+The owner's return through Figaro B1 waited 2,360 ms for the route. Its calculation took 43 ms. The route had spent 2,290 ms behind the inventory's remote exit scan. A later request without that scan ahead of it took 84 ms total. The inventory now runs on a separate below-normal-priority worker, leaving the interactive navigation queue available for route starts and continuations. The worker test holds an inventory scan open and checks that the route's queue can still complete work.
+
+The original world bake omitted the castle's relocated doors. The World of Balance initializer relocates native doors 209 and 210, and the World of Ruin initializer relocates doors 154 and 155. The bake retains the native eastern and western positions. The resolver uses the known castle surface and relocation flags before accepting a doorway. The decoded comparison preserves terrain, transport and masters across all 638 maps. Only the four door placements change between the two world maps.
+
+Kohlingen map 101 contains the Green Beret and the stair to the room where the herbalist keeps Rachel. It is the Herbalist's House. Its lower floor and the two World of Ruin copies share the corresponding house and basement names. Rachel's house is a separate building.
+
+## Zozo clock guide
+
+The owner's request started beside the clue clock in the weapon shop, map 387. The guide took the exit to the street toward the inn, map 386. It recalculated the inn route after the intervening battle, before a movement command cancelled the walk. The first step now explains that the clock in the weapon shop gives a clue and that the clock players can set is in the inn. The existing native exit, choice and chest sequence remains the same.
+
+## Offline verification
+
+The first Figaro replay found that the World of Ruin map initializer can stop at native Deathgaze placement before reaching the later castle branch. The doorway now reads the exact surface and relocation receipts directly. The rerun passed 441 Storyline assertions over 535 production route legs with zero worker-native calls. A seven-contact supplement reached the World of Ruin innkeeper, Gungho, the diary and all four native pads for Cyan's two additional memories. The 638-map bake matched the extracted collision grids. Gameplay confirmation and post-install timing remain open.
+
+The Zozo replay passed 13 route cases, including the actual clue-clock approach, and four floor continuations. The guide model checked 715 physical identities and the guide controller passed. The inventory barrier test, all-six browse and geometry checks, and DLL startup smoke also passed. The startup host resolved all 47 exports and loaded the same DLL as the installed copy. Defender reported no detections across the 22 exact payload files. The scanner could not verify exclusion status. No local signing certificate was available. FFVI's installed payload matched all 22 scanned hashes, and 28 protected file states matched the preflight. The candidate and receipts are under `build_check/ff6-field-followup-20261216`.

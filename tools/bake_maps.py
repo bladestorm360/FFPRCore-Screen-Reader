@@ -661,6 +661,34 @@ def bake_game(game, out_dir, check=False):
                     y=y//2*16, w=16, h=16, name='', group='mod_navigation_precision',
                     props=dict(half_x=x, half_y=y, passage=-100000-passage['id'], order=order)))
 
+    if game == 'ff6':
+        # The native world initializer moves these same step-on doors. Keep
+        # both poses in the graph so its exit indexes can find either one.
+        for submap, group, doors, setters in (
+            ('Map_10010', 'ev_e_0278', (209, 210), ((114, 115), (137, 138))),
+            ('Map_10020', 'ev_e_0674', (154, 155), ((), (81, 82))),
+        ):
+            native = scripts_by_key[(submap, 'sc_' + submap.lower())]['mnemonics']
+            layout = by_sub[submap]
+            for i, entity in enumerate(doors):
+                (door,) = [obj for obj in layout if obj['type_name'] == 'GotoMap' and
+                           obj['group'] == group and obj['props'].get('entity_id') == entity]
+                for poses in setters:
+                    if not poses:
+                        continue  # the Ruin's eastern doors keep their authored positions
+                    setup = native[poses[i]]
+                    _, actor, body = setup['operands']['iValues'][:3]
+                    assert setup['mnemonic'] == 'SetPuppet' and actor == entity
+                    move = native[body + 1]
+                    x, y = move['operands']['iValues'][:2]
+                    assert move['mnemonic'] == 'SetPos' and native[body + 2]['mnemonic'] == 'Exit'
+                    pose = dict(door, tx=x, ty=y + 1, x=x * 16, y=(y + 1) * 16)
+                    assert door.get('gid') is not None and tile_row(pose) == y
+                    if poses == setters[0]:
+                        layout[layout.index(door)] = pose
+                    else:
+                        layout.append(pose)
+
     def pack_object(o):
         t = o["type_name"]
         p = o["props"] or {}
