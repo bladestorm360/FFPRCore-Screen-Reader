@@ -1300,6 +1300,28 @@ int main()
         require(!read(), "the other visible merchant in the same costume cannot claim the hidden shopkeeper's page");
         renderer.visible = true;
         put(property, "scriptId", nullptr);
+
+        load_party_page(game::Id::FF4, 7, L"sc_e_0034_2", L"E0034_02_007_a_14");
+        put(property, "entityId", reinterpret_cast<void*>(23));
+        put(other_property, "entityId", reinterpret_cast<void*>(24));
+        texture.value = L"sactx-64x64-Uncompressed-MO_FF4_P009_C00-12345678";
+        other_texture.value = L"sactx-64x64-Uncompressed-MO_FF4_P010_C00-12345678";
+        actor_reads = 0;
+        require(read() && actor_reads == 2 &&
+                    spoken == L"Field appearance mo_ff4_p009_c00 Field appearance mo_ff4_p010_c00",
+                "the twins' joint spell page describes both visible costumes in one request");
+        other_renderer.visible = false;
+        require(!read(), "the joint caption cannot be attributed to one drawn twin alone");
+
+        load_party_page(game::Id::FF6, 21, L"sc_npc_20050_2", L"N001_C00_021_02_01");
+        put(property, "entityId", reinterpret_cast<void*>(297));
+        put(other_property, "entityId", reinterpret_cast<void*>(549));
+        texture.value = L"sactx-64x64-Uncompressed-MO_FF6_N001_C00-12345678";
+        other_texture.value = texture.value;
+        require(read() && spoken == L"Field appearance mo_ff6_n001_c00",
+                "the unnamed Figaro soldier's native talk page describes the active costume");
+        put(property, "entityId", reinterpret_cast<void*>(300));
+        require(!read(), "a different guard in the same uniform cannot claim the unnamed speaker page");
         put(actor2, "Property", nullptr);
         put(actor2, "spriteRenderer", nullptr);
     }

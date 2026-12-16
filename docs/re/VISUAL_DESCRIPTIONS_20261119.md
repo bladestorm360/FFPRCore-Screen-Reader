@@ -23,6 +23,7 @@ sequence already has partial coverage.
 - The [Forest of Moore fire](#queued-december-8-ffv-forest-of-moore-fire-scene), [Guardian Tree sequences](#guardian-tree-animation-coverage) and [Castle Exdeath scene with Krile and the werewolves](#queued-december-8-ffv-castle-exdeath-scene-with-krile-and-the-werewolves) passed offline and are installed in FFV.
 - The [FFV Exdeath finale and ending](#queued-december-11-ffv-exdeath-finale-and-ending), including the four scripted report battles, credit animations and final save, passed its offline checks and is installed in FFV.
 - [Xezat's fleet and the Barrier Tower](#fleet-and-barrier-tower-coverage) passed their scene and battle replays and are installed in FFV through the submarine handoff.
+- [Six-game speaker review](#december-15-six-game-speaker-review-results) accounts for every remaining named caption and adds verified sprites to unlabelled conversations.
 
 ### December 15 FFVI Imperial Camp and Cyan's introduction
 
@@ -2169,9 +2170,9 @@ verified 27 protected file states. Gameplay confirmation is pending.
 See `build_check/ffpr-speaker-bindings-20261215/`. FFII–FFV are included
 in the offline checks and await the consolidated speaker delivery.
 
-The named-page review still has 708 placements to resolve across all six
-games. Untagged pages need their own review for visible speakers. Native
-producer and visibility evidence determine which of those pages can use I.
+This checkpoint left 708 named placements across all six games. The
+later passes reviewed those and the untagged pages against native
+producer and visibility evidence.
 
 ### December 15 story variants and temporary speakers
 
@@ -2200,10 +2201,53 @@ registered Steam library, so local delivery for those titles is pending
 an installed target. Verification is in
 `build_check/ffpr-speaker-stages-20261215/`. Gameplay confirmation is open.
 
-Seventeen named FFVI pages still need a placement decision. The other
-remaining named pages are in FFII–FFV. The external audit records pages
-whose speaker is offscreen, including the two sets of guards heard outside
-Arvis's room and Cid's remembered voice at the cliff.
+This checkpoint left seventeen named FFVI pages for the closing pass,
+along with the remaining pages in FFII–FFV. The external audit records
+offscreen voices, including the guards outside Arvis's room and Cid's
+remembered voice at the cliff.
+
+### December 15 six-game speaker review results
+
+The audit covers 12,436 extracted scripted field page placements and
+2,471 direct conversations. The 954 outstanding named placements have
+882 new sprite bindings, ten existing exact bindings, and 62 documented
+scenery voices, offscreen voices or unused placements. Another 925
+unlabelled pages now have an independently verified sprite owner. The
+remaining unlabelled inventory includes system text, narration, scenery
+and captions with no proven visible speaker in the available data. Its
+per-game page records and reasons are retained outside Git under
+`../tools/dialogue_sprite_audit_20261215/`.
+
+| Game | New named pages | New unlabelled pages |
+| --- | ---: | ---: |
+| I | 41 | 119 |
+| II | 109 | 18 |
+| III | 131 | 100 |
+| IV | 166 | 179 |
+| V | 86 | 219 |
+| VI | 349 | 290 |
+
+The local catalogue comparison verified all 1,807 new bindings against
+native pages and descriptions in all 12 languages. It also verified
+every original placed and party speaker binding. Script-owned context
+distinguishes reused text by the NPC's placed identity, costume and
+active native script. The Final Fantasy IV twins, Doga and Unei, and the
+FFVI Espers can share a caption across independently drawn sprites. On I,
+the reader validates their whole cast in one bounded pass through the
+current map's actor list and reads their descriptions in sequence.
+
+The focused replay covers individual, alternate, unnamed and shared
+speakers, including incorrect costumes and hidden actors. The replay
+also exercises transition gates and ordinary pagination. See
+`../tools/dialogue_sprite_audit_20261215/verify_speaker_delta.py` for the
+complete catalogue comparison, the recorded scope and native evidence.
+
+The final shared build is installed and hash-verified in FFV and FFVI.
+Startup smoke resolved 47 exports, Defender passed the 22-file payload,
+and both installs preserved 28 protected file states each. The first four
+games are absent from the registered Steam library and were verified
+offline. The build, scan and installation receipts are in
+`build_check/ffpr-speaker-audit-20261215/`. Gameplay confirmation is open.
 
 ## December 2 FFV Underground Waterway rescue
 

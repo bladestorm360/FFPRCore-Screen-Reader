@@ -20,11 +20,13 @@ and departure, the credit animations and all four scripted report
 battles are installed. The final save speech passed the scripted
 menu replay. I describes Neo Exdeath's four live target regions in
 FFV. The fleet and Barrier Tower through the submarine handoff are
-installed, including Enkidu's entrance. The six-game speaker review
-is the remaining part of the description queue. A 246-page binding pass
-is verified offline and installed in FFVI, including more camp, Doma and
-opera speakers. The remaining pages are under review.
-[Temporary speakers and story variants](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-15-story-variants-and-temporary-speakers).
+installed, including Enkidu's entrance. The six-game speaker audit
+accounts for the remaining named pages and added 1,807 bindings with
+descriptions in all 12 languages. The catalogue comparison verified all
+original speaker bindings. The final build is installed and hash-verified
+in FFV and FFVI. FFI–FFIV were verified offline and have no current local
+Steam installation. Gameplay confirmation is open.
+[Six-game speaker results](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-15-six-game-speaker-review-results).
 [FFV movement registration and delivery](docs/re/VISUAL_DESCRIPTIONS_20261119.md#ffv-movement-cue-registration).
 [Scope, verification and queue](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-15-description-queue-resume).
 

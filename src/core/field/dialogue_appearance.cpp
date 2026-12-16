@@ -153,16 +153,39 @@ void* script_owned_speaker(void* controller, const json::Value& row, int script)
     return matches(target) ? target : unique_actor(controller, matches);
 }
 
+constexpr size_t cast_limit = 11;
+
+void* fully_drawn_cast(void* controller, std::span<const int> entities, const auto& expected_art)
+{
+    auto* list = ref::rd<void*>(controller, r::fEntityList);
+    const int count = unity::list_count(list);
+    if (count < 1 || count > (game::is(game::Id::FF6) ? 512 : 64)) return nullptr;
+    std::array<void*, cast_limit> drawn{};
+    for (int index = 0; index < count; ++index) {
+        auto* actor = unity::list_at(list, index);
+        if (!kSpriteEntity.is(actor)) continue;
+        const int entity = ref::rd<int>(::field::entity_property(actor), r::fPropEntityId);
+        if (entity <= 0) continue;
+        const auto match = std::ranges::find(entities, entity);
+        if (match == entities.end() || !::field::live_entity(actor)) continue;
+        const size_t slot = static_cast<size_t>(match - entities.begin());
+        if (drawn[slot] || !displayed::renderer_visible(ref::rd<void*>(actor, fRenderer)) ||
+            visible_art(actor) != expected_art(slot)) return nullptr;
+        drawn[slot] = actor;
+    }
+    const std::span required(drawn.data(), entities.size());
+    return std::ranges::all_of(required, [](void* actor) { return actor != nullptr; }) ? drawn[0] : nullptr;
+}
+
 void* matching_cast_actor(void* controller, const json::Value& entry)
 {
     // Exact rows fix the atlas as well as the actor. Generic lines can
     // list several speakers who must all be drawn in that same atlas.
-    constexpr size_t cast_limit = 11;
     const auto* ids = entry.get(L"actors");
     const auto* art = entry.get(L"art");
     const auto* alternate = entry.get(L"alternate");
     if (!ids || ids->type != json::Value::Type::Array || ids->arr.empty() ||
-        ids->arr.size() > (game::is(game::Id::FF6) ? cast_limit : 4) ||
+        ids->arr.size() > cast_limit ||
         !art || !art->is_string() || art->s.empty()) return nullptr;
 
     std::array<int, cast_limit> entities{};
@@ -193,25 +216,48 @@ void* matching_cast_actor(void* controller, const json::Value& entry)
         return unique_actor(controller, matches, max_actors);
     }
 
-    auto* list = ref::rd<void*>(controller, r::fEntityList);
-    const int count = unity::list_count(list);
-    if (count < 1 || count > max_actors) return nullptr;
-    std::array<void*, cast_limit> drawn{};
-    for (int index = 0; index < count; ++index) {
-        auto* actor = unity::list_at(list, index);
-        if (!kSpriteEntity.is(actor)) continue;
-        const int entity = ref::rd<int>(::field::entity_property(actor), r::fPropEntityId);
-        if (entity <= 0) continue;
-        const auto match = std::ranges::find(entities, entity);
-        if (match == entities.end()) continue;
-        if (!::field::live_entity(actor)) continue;
-        const size_t slot = static_cast<size_t>(match - entities.begin());
-        if (drawn[slot] || !displayed::renderer_visible(ref::rd<void*>(actor, fRenderer)) ||
-            visible_art(actor) != art->s) return nullptr;
-        drawn[slot] = actor;
+    return fully_drawn_cast(controller, std::span(entities).first(ids->arr.size()),
+                           [art](size_t) -> const std::wstring& { return art->s; });
+}
+
+const json::Value* speaker_page(int map, const std::wstring& script, const std::wstring& message)
+{
+    const auto* tables = data::game_json("appearances").get(L"field_dialogue");
+    const auto* pages = tables ? tables->get(std::to_wstring(map)) : nullptr;
+    const auto* binding = pages ? pages->get(script) : nullptr;
+    return binding ? binding->get(message) : nullptr;
+}
+
+std::wstring mixed_speaker_description(void* controller, const json::Value& row)
+{
+    // A joint caption names several drawn characters with distinct art.
+    // Attribute the whole caption only after every exact placement matches.
+    const auto* cast = row.get(L"group");
+    constexpr size_t mixed_limit = 6;
+    if (!cast || cast->type != json::Value::Type::Array || cast->arr.size() < 2 ||
+        cast->arr.size() > mixed_limit) return {};
+    std::array<int, mixed_limit> identities{};
+    std::array<const json::Value*, mixed_limit> costumes{};
+    for (size_t index = 0; index < cast->arr.size(); ++index) {
+        const auto& member = cast->arr[index];
+        const auto* id = member.get(L"actor");
+        const auto* art = member.get(L"art");
+        const int entity = id ? speaker_entity(*id) : 0;
+        if (entity <= 0 || !art || !art->is_string() || art->s.empty() ||
+            std::ranges::find(identities, entity) != identities.end()) return {};
+        identities[index] = entity;
+        costumes[index] = art;
     }
-    const std::span required(drawn.data(), ids->arr.size());
-    return std::ranges::all_of(required, [](void* actor) { return actor != nullptr; }) ? drawn[0] : nullptr;
+    if (!fully_drawn_cast(controller, std::span(identities).first(cast->arr.size()),
+                         [&costumes](size_t i) -> const std::wstring& { return costumes[i]->s; })) return {};
+    std::wstring text;
+    for (size_t index = 0; index < cast->arr.size(); ++index) {
+        const auto key = L"Field appearance " + costumes[index]->s;
+        if (!modtext::has(key)) return {};
+        if (!text.empty()) text += L' ';
+        text += T(key);
+    }
+    return text;
 }
 
 void* scripted_talk_actor(void* controller, void* action, const std::wstring& message, std::wstring active = {})
@@ -296,13 +342,9 @@ void* scripted_talk_actor(void* controller, void* action, const std::wstring& me
     // Import only unique placed actors verified for the caption's native
     // speaker. A continuation can replace the original EventActionScript's
     // script, so data bindings require the currently executing field script.
-    const auto* tables = data::game_json("appearances").get(L"field_dialogue");
-    const auto* pages = tables ? tables->get(std::to_wstring(map)) : nullptr;
-    if (!pages) return nullptr;
     if (active.empty()) active = active_field_script();
     if (active.empty()) return nullptr;
-    const auto* binding = pages->get(active);
-    const auto* row = binding ? binding->get(message) : nullptr;
+    const auto* row = speaker_page(map, active, message);
     if (!row) return nullptr;
     if (row->is_object()) {
         if (const auto* owner = row->get(L"npcScript")) {
@@ -592,7 +634,15 @@ bool read_dialogue_appearance()
     const bool scripted = kScriptAction.is(action) || !active.empty();
     auto art = visible_art(scripted ? scripted_talk_actor(controller, action, message, active)
                                     : direct_talk_actor(controller, message));
-    if (art.empty() && !active.empty()) art = party_speaker_art(controller, message);
+    if (art.empty() && !active.empty()) {
+        if (const auto* row = speaker_page(::field::current_map_id(), active, message); row && row->is_object()) {
+            if (const auto group = mixed_speaker_description(controller, *row); !group.empty()) {
+                say(group, true);
+                return true;
+            }
+        }
+        art = party_speaker_art(controller, message);
+    }
     if (art.empty()) return false;
     const auto key = L"Field appearance " + art;
     if (!modtext::has(key)) return false;

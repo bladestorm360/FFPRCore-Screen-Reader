@@ -3693,6 +3693,76 @@
       },
       "sc_e_0003_2": {
         "MSG_HELPSERA_03": 33
+      },
+      "sc_npc_30011_1": {
+        "MSG_CHS_01": {
+          "actors": [
+            10
+          ],
+          "art": "mo_ff1_n036_c00"
+        },
+        "MSG_CHS_02": {
+          "actors": [
+            10
+          ],
+          "art": "mo_ff1_n036_c00"
+        }
+      },
+      "sc_npc_30011_2": {
+        "MSG_CHS_01": {
+          "actors": [
+            11
+          ],
+          "art": "mo_ff1_n036_c00"
+        },
+        "MSG_CHS_06": {
+          "actors": [
+            11
+          ],
+          "art": "mo_ff1_n036_c00"
+        }
+      },
+      "sc_npc_30011_3": {
+        "MSG_CHS_01": {
+          "actors": [
+            12
+          ],
+          "art": "mo_ff1_n036_c00"
+        },
+        "MSG_CHS_08": {
+          "actors": [
+            12
+          ],
+          "art": "mo_ff1_n036_c00"
+        }
+      },
+      "sc_npc_30011_4": {
+        "MSG_CHS_01": {
+          "actors": [
+            13
+          ],
+          "art": "mo_ff1_n036_c00"
+        },
+        "MSG_CHS_10": {
+          "actors": [
+            13
+          ],
+          "art": "mo_ff1_n036_c00"
+        }
+      },
+      "sc_npc_30011_5": {
+        "MSG_CHS_01": {
+          "actors": [
+            14
+          ],
+          "art": "mo_ff1_n036_c00"
+        },
+        "MSG_CHS_12": {
+          "actors": [
+            14
+          ],
+          "art": "mo_ff1_n036_c00"
+        }
       }
     },
     "120": {
@@ -3701,7 +3771,19 @@
         "MSG_LAST_04": 6,
         "MSG_LAST_05": 6,
         "MSG_LAST_06": 6,
-        "MSG_LAST_07": 6
+        "MSG_LAST_07": 6,
+        "MSG_LAST_01": {
+          "actors": [
+            6
+          ],
+          "art": "mo_ff1_n038_c00"
+        },
+        "MSG_LAST_02": {
+          "actors": [
+            6
+          ],
+          "art": "mo_ff1_n038_c00"
+        }
       }
     },
     "12": {
@@ -3761,7 +3843,13 @@
         "MSG_DWF_CAV_09": 28
       },
       "sc_npc_20051_6": {
-        "MSG_DWF_CAV_09": 28
+        "MSG_DWF_CAV_09": 28,
+        "MSG_DWF_CAV_14": {
+          "actors": [
+            1
+          ],
+          "art": "mo_ff1_n112_c00"
+        }
       },
       "sc_e_0015": {
         "MSG_CANAL_01": {
@@ -3828,6 +3916,48 @@
           ],
           "art": "mo_ff1_n023_c00"
         }
+      },
+      "sc_npc_20051_3": {
+        "MSG_DWF_CAV_04": {
+          "actors": [
+            35
+          ],
+          "art": "mo_ff1_n112_c00"
+        },
+        "MSG_DWF_CAV_05": {
+          "actors": [
+            35
+          ],
+          "art": "mo_ff1_n112_c00"
+        }
+      },
+      "sc_npc_20051_4": {
+        "MSG_DWF_CAV_07": {
+          "actors": [
+            34
+          ],
+          "art": "mo_ff1_n112_c00"
+        },
+        "MSG_DWF_CAV_08": {
+          "actors": [
+            34
+          ],
+          "art": "mo_ff1_n112_c00"
+        }
+      },
+      "sc_npc_20051_5": {
+        "MSG_DWF_CAV_07": {
+          "actors": [
+            30
+          ],
+          "art": "mo_ff1_n112_c00"
+        },
+        "MSG_DWF_CAV_12": {
+          "actors": [
+            30
+          ],
+          "art": "mo_ff1_n112_c00"
+        }
       }
     },
     "34": {
@@ -3846,6 +3976,12 @@
             127
           ],
           "art": "mo_ff1_n026_c00"
+        },
+        "MSG_MMD_CTY_05": {
+          "actors": [
+            125
+          ],
+          "art": "mo_ff1_n026_c00"
         }
       },
       "sc_npc_20090_9": {
@@ -3860,6 +3996,118 @@
             75
           ],
           "art": "mo_ff1_n112_c00"
+        }
+      },
+      "sc_npc_20090_10": {
+        "MSG_MMD_CTY_15": {
+          "actors": [
+            77
+          ],
+          "art": "mo_ff1_n102_c00"
+        },
+        "MSG_MMD_CTY_16": {
+          "actors": [
+            77
+          ],
+          "art": "mo_ff1_n102_c00"
+        }
+      },
+      "sc_npc_20090_2": {
+        "MSG_MMD_CTY_07": {
+          "actors": [
+            67
+          ],
+          "art": "mo_ff1_n104_c00"
+        },
+        "MSG_MMD_CTY_08": {
+          "actors": [
+            67
+          ],
+          "art": "mo_ff1_n104_c00"
+        }
+      },
+      "sc_npc_20090_3": {
+        "MSG_MMD_CTY_01": {
+          "actors": [
+            68
+          ],
+          "art": "mo_ff1_n102_c00"
+        },
+        "MSG_MMD_CTY_02": {
+          "actors": [
+            68
+          ],
+          "art": "mo_ff1_n102_c00"
+        }
+      },
+      "sc_npc_20090_4": {
+        "MSG_MMD_CTY_05": {
+          "actors": [
+            69
+          ],
+          "art": "mo_ff1_n102_c00"
+        },
+        "MSG_MMD_CTY_06": {
+          "actors": [
+            69
+          ],
+          "art": "mo_ff1_n102_c00"
+        }
+      },
+      "sc_npc_20090_5": {
+        "MSG_MMD_CTY_23": {
+          "actors": [
+            70
+          ],
+          "art": "mo_ff1_n102_c00"
+        },
+        "MSG_MMD_CTY_24": {
+          "actors": [
+            70
+          ],
+          "art": "mo_ff1_n102_c00"
+        }
+      },
+      "sc_npc_20090_6": {
+        "MSG_MMD_CTY_03": {
+          "actors": [
+            72
+          ],
+          "art": "mo_ff1_n102_c00"
+        },
+        "MSG_MMD_CTY_04": {
+          "actors": [
+            72
+          ],
+          "art": "mo_ff1_n102_c00"
+        }
+      },
+      "sc_npc_20090_7": {
+        "MSG_MMD_CTY_05": {
+          "actors": [
+            73
+          ],
+          "art": "mo_ff1_n103_c00"
+        },
+        "MSG_MMD_CTY_14": {
+          "actors": [
+            73
+          ],
+          "art": "mo_ff1_n103_c00"
+        }
+      },
+      "sc_npc_20090_8": {
+        "MSG_MMD_CTY_20": {
+          "actors": [
+            74
+          ],
+          "art": "mo_ff1_n102_c00"
+        },
+        "MSG_MMD_CTY_21": {
+          "actors": [
+            74
+          ],
+          "art": "mo_ff1_n102_c00"
         }
       }
     },
@@ -3895,42 +4143,125 @@
     },
     "41": {
       "sc_npc_20110_10": {
-        "MSG_CLK_CTY_02": 32
+        "MSG_CLK_CTY_02": 32,
+        "MSG_CLK_CTY_03": {
+          "actors": [
+            32
+          ],
+          "art": "mo_ff1_n102_c00"
+        }
       },
       "sc_npc_20110_2": {
-        "MSG_CLK_CTY_20": 42
+        "MSG_CLK_CTY_20": 42,
+        "MSG_CLK_CTY_21": {
+          "actors": [
+            42
+          ],
+          "art": "mo_ff1_n104_c00"
+        }
       },
       "sc_npc_20110_3": {
-        "MSG_CLK_CTY_17": 40
+        "MSG_CLK_CTY_17": 40,
+        "MSG_CLK_CTY_18": {
+          "actors": [
+            40
+          ],
+          "art": "mo_ff1_n104_c00"
+        }
       },
       "sc_npc_20110_4": {
-        "MSG_CLK_CTY_15": 39
+        "MSG_CLK_CTY_15": 39,
+        "MSG_CLK_CTY_16": {
+          "actors": [
+            39
+          ],
+          "art": "mo_ff1_n104_c00"
+        }
       },
       "sc_npc_20110_5": {
-        "MSG_CLK_CTY_13": 38
+        "MSG_CLK_CTY_13": 38,
+        "MSG_CLK_CTY_14": {
+          "actors": [
+            38
+          ],
+          "art": "mo_ff1_n104_c00"
+        }
       },
       "sc_npc_20110_6": {
-        "MSG_CLK_CTY_11": 37
+        "MSG_CLK_CTY_11": 37,
+        "MSG_CLK_CTY_12": {
+          "actors": [
+            37
+          ],
+          "art": "mo_ff1_n104_c00"
+        }
       },
       "sc_npc_20110_7": {
-        "MSG_CLK_CTY_09": 36
+        "MSG_CLK_CTY_09": 36,
+        "MSG_CLK_CTY_10": {
+          "actors": [
+            36
+          ],
+          "art": "mo_ff1_n104_c00"
+        }
       },
       "sc_npc_20110_8": {
-        "MSG_CLK_CTY_07": 35
+        "MSG_CLK_CTY_07": 35,
+        "MSG_CLK_CTY_08": {
+          "actors": [
+            35
+          ],
+          "art": "mo_ff1_n104_c00"
+        }
       },
       "sc_npc_20110_9": {
-        "MSG_CLK_CTY_05": 34
+        "MSG_CLK_CTY_05": 34,
+        "MSG_CLK_CTY_06": {
+          "actors": [
+            34
+          ],
+          "art": "mo_ff1_n104_c00"
+        }
+      },
+      "sc_e_0022": {
+        "MSG_CLK_CTY_22": {
+          "actors": [
+            56,
+            57,
+            58
+          ],
+          "art": "mo_ff1_n104_c00",
+          "alternate": true
+        }
       }
     },
     "52": {
       "sc_npc_20130_1": {
-        "MSG_ORK_CTY_12": 36
+        "MSG_ORK_CTY_12": 36,
+        "MSG_ORK_CTY_13": {
+          "actors": [
+            36
+          ],
+          "art": "mo_ff1_n104_c00"
+        }
       },
       "sc_npc_20130_2": {
-        "MSG_ORK_CTY_15": 38
+        "MSG_ORK_CTY_15": 38,
+        "MSG_ORK_CTY_16": {
+          "actors": [
+            38
+          ],
+          "art": "mo_ff1_n024_c00"
+        }
       },
       "sc_npc_20130_3": {
-        "MSG_ORK_CTY_06": 42
+        "MSG_ORK_CTY_06": 42,
+        "MSG_ORK_CTY_07": {
+          "actors": [
+            42
+          ],
+          "art": "mo_ff1_n110_c00"
+        }
       }
     },
     "59": {
@@ -3940,12 +4271,208 @@
     },
     "60": {
       "sc_npc_20150_1": {
-        "MSG_GAI_CTY_10": 69
+        "MSG_GAI_CTY_10": 69,
+        "MSG_GAI_CTY_11": {
+          "actors": [
+            69
+          ],
+          "art": "mo_ff1_n110_c00"
+        }
+      },
+      "sc_e_0029": {
+        "MSG_GAI_CTY_13": {
+          "actors": [
+            89
+          ],
+          "art": "mo_ff1_n113_c00"
+        }
       }
     },
     "70": {
       "sc_e_0035": {
         "MSG_RFE_CTY_13": 130
+      },
+      "sc_npc_20160_1": {
+        "MSG_RFE_CTY_01": {
+          "actors": [
+            103
+          ],
+          "art": "mo_ff1_n031_c00"
+        },
+        "MSG_RFE_CTY_12": {
+          "actors": [
+            103
+          ],
+          "art": "mo_ff1_n031_c00"
+        }
+      },
+      "sc_npc_20160_10": {
+        "MSG_RFE_CTY_01": {
+          "actors": [
+            112
+          ],
+          "art": "mo_ff1_n031_c00"
+        },
+        "MSG_RFE_CTY_06": {
+          "actors": [
+            112
+          ],
+          "art": "mo_ff1_n031_c00"
+        }
+      },
+      "sc_npc_20160_11": {
+        "MSG_RFE_CTY_01": {
+          "actors": [
+            113
+          ],
+          "art": "mo_ff1_n031_c00"
+        },
+        "MSG_RFE_CTY_14": {
+          "actors": [
+            113
+          ],
+          "art": "mo_ff1_n031_c00"
+        }
+      },
+      "sc_npc_20160_12": {
+        "MSG_RFE_CTY_01": {
+          "actors": [
+            114
+          ],
+          "art": "mo_ff1_n031_c00"
+        },
+        "MSG_RFE_CTY_04": {
+          "actors": [
+            114
+          ],
+          "art": "mo_ff1_n031_c00"
+        }
+      },
+      "sc_npc_20160_13": {
+        "MSG_RFE_CTY_01": {
+          "actors": [
+            115
+          ],
+          "art": "mo_ff1_n031_c00"
+        },
+        "MSG_RFE_CTY_15": {
+          "actors": [
+            115
+          ],
+          "art": "mo_ff1_n031_c00"
+        }
+      },
+      "sc_npc_20160_2": {
+        "MSG_RFE_CTY_01": {
+          "actors": [
+            106
+          ],
+          "art": "mo_ff1_n031_c00"
+        },
+        "MSG_RFE_CTY_02": {
+          "actors": [
+            106
+          ],
+          "art": "mo_ff1_n031_c00"
+        }
+      },
+      "sc_npc_20160_3": {
+        "MSG_RFE_CTY_01": {
+          "actors": [
+            107
+          ],
+          "art": "mo_ff1_n031_c00"
+        },
+        "MSG_RFE_CTY_03": {
+          "actors": [
+            107
+          ],
+          "art": "mo_ff1_n031_c00"
+        }
+      },
+      "sc_npc_20160_4": {
+        "MSG_RFE_CTY_01": {
+          "actors": [
+            108
+          ],
+          "art": "mo_ff1_n031_c00"
+        },
+        "MSG_RFE_CTY_08": {
+          "actors": [
+            108
+          ],
+          "art": "mo_ff1_n031_c00"
+        }
+      },
+      "sc_npc_20160_5": {
+        "MSG_RFE_CTY_01": {
+          "actors": [
+            109
+          ],
+          "art": "mo_ff1_n031_c00"
+        },
+        "MSG_RFE_CTY_09": {
+          "actors": [
+            109
+          ],
+          "art": "mo_ff1_n031_c00"
+        }
+      },
+      "sc_npc_20160_6": {
+        "MSG_RFE_CTY_01": {
+          "actors": [
+            110
+          ],
+          "art": "mo_ff1_n031_c00"
+        },
+        "MSG_RFE_CTY_07": {
+          "actors": [
+            110
+          ],
+          "art": "mo_ff1_n031_c00"
+        }
+      },
+      "sc_npc_20160_7": {
+        "MSG_RFE_CTY_01": {
+          "actors": [
+            105
+          ],
+          "art": "mo_ff1_n031_c00"
+        },
+        "MSG_RFE_CTY_10": {
+          "actors": [
+            105
+          ],
+          "art": "mo_ff1_n031_c00"
+        }
+      },
+      "sc_npc_20160_8": {
+        "MSG_RFE_CTY_01": {
+          "actors": [
+            104
+          ],
+          "art": "mo_ff1_n031_c00"
+        },
+        "MSG_RFE_CTY_11": {
+          "actors": [
+            104
+          ],
+          "art": "mo_ff1_n031_c00"
+        }
+      },
+      "sc_npc_20160_9": {
+        "MSG_RFE_CTY_01": {
+          "actors": [
+            111
+          ],
+          "art": "mo_ff1_n031_c00"
+        },
+        "MSG_RFE_CTY_05": {
+          "actors": [
+            111
+          ],
+          "art": "mo_ff1_n031_c00"
+        }
       }
     },
     "78": {
@@ -3961,7 +4488,27 @@
     },
     "81": {
       "sc_e_0018": {
-        "MSG_GIANT_RUBYEAT_01": 11
+        "MSG_GIANT_RUBYEAT_01": 11,
+        "MSG_GIA_CAV_01": {
+          "actors": [
+            13
+          ],
+          "art": "mo_ff1_n033_c00"
+        }
+      },
+      "sc_npc_30041_1": {
+        "MSG_GIA_CAV_01": {
+          "actors": [
+            13
+          ],
+          "art": "mo_ff1_n033_c00"
+        },
+        "MSG_GIANT_RUBYEAT_01": {
+          "actors": [
+            11
+          ],
+          "art": "mo_ff1_n033_c00"
+        }
       }
     },
     "2": {
@@ -3977,6 +4524,118 @@
             48
           ],
           "art": "mo_ff1_n011_c00"
+        }
+      },
+      "sc_npc_20011_1": {
+        "MSG_KON_CAS_05": {
+          "actors": [
+            13
+          ],
+          "art": "mo_ff1_n101_c00"
+        },
+        "MSG_KON_CAS_06": {
+          "actors": [
+            13
+          ],
+          "art": "mo_ff1_n101_c00"
+        }
+      },
+      "sc_npc_20011_2": {
+        "MSG_KON_CAS_07": {
+          "actors": [
+            14
+          ],
+          "art": "mo_ff1_n101_c00"
+        },
+        "MSG_KON_CAS_08": {
+          "actors": [
+            14
+          ],
+          "art": "mo_ff1_n101_c00"
+        }
+      },
+      "sc_npc_20011_3": {
+        "MSG_KON_CAS_05": {
+          "actors": [
+            15
+          ],
+          "art": "mo_ff1_n101_c00"
+        },
+        "MSG_KON_CAS_06": {
+          "actors": [
+            15
+          ],
+          "art": "mo_ff1_n101_c00"
+        }
+      },
+      "sc_npc_20011_4": {
+        "MSG_KON_CAS_13": {
+          "actors": [
+            16
+          ],
+          "art": "mo_ff1_n104_c00"
+        },
+        "MSG_KON_CAS_16": {
+          "actors": [
+            16
+          ],
+          "art": "mo_ff1_n104_c00"
+        }
+      },
+      "sc_npc_20011_5": {
+        "MSG_KON_CAS_13": {
+          "actors": [
+            17
+          ],
+          "art": "mo_ff1_n104_c00"
+        },
+        "MSG_KON_CAS_14": {
+          "actors": [
+            17
+          ],
+          "art": "mo_ff1_n104_c00"
+        }
+      },
+      "sc_npc_20011_6": {
+        "MSG_KON_CAS_11": {
+          "actors": [
+            18
+          ],
+          "art": "mo_ff1_n110_c00"
+        },
+        "MSG_KON_CAS_12": {
+          "actors": [
+            18
+          ],
+          "art": "mo_ff1_n110_c00"
+        }
+      },
+      "sc_npc_20011_7": {
+        "MSG_KON_CAS_09": {
+          "actors": [
+            19
+          ],
+          "art": "mo_ff1_n103_c00"
+        },
+        "MSG_KON_CAS_10": {
+          "actors": [
+            19
+          ],
+          "art": "mo_ff1_n103_c00"
+        }
+      },
+      "sc_npc_20011_9": {
+        "MSG_KON_CAS_03": {
+          "actors": [
+            1
+          ],
+          "art": "mo_ff1_n013_c00"
+        },
+        "MSG_KON_CAS_04": {
+          "actors": [
+            1
+          ],
+          "art": "mo_ff1_n013_c00"
         }
       }
     },
@@ -4090,6 +4749,20 @@
           "art": "mo_ff1_n010_c00",
           "alternate": true
         }
+      },
+      "sc_npc_20011_11": {
+        "MSG_KON_CAS_23": {
+          "actors": [
+            3
+          ],
+          "art": "mo_ff1_n101_c00"
+        },
+        "MSG_KON_CAS_08": {
+          "actors": [
+            3
+          ],
+          "art": "mo_ff1_n101_c00"
+        }
       }
     },
     "32": {
@@ -4141,6 +4814,162 @@
           ],
           "art": "mo_ff1_n018_c00",
           "alternate": true
+        }
+      }
+    },
+    "13": {
+      "sc_npc_20040_2": {
+        "MSG_PBK_03": {
+          "actors": [
+            21
+          ],
+          "art": "mo_ff1_n108_c00"
+        },
+        "MSG_PBK_04": {
+          "actors": [
+            21
+          ],
+          "art": "mo_ff1_n108_c00"
+        }
+      },
+      "sc_npc_20040_3": {
+        "MSG_PBK_01": {
+          "actors": [
+            37
+          ],
+          "art": "mo_ff1_n102_c00"
+        },
+        "MSG_PBK_02": {
+          "actors": [
+            37
+          ],
+          "art": "mo_ff1_n102_c00"
+        }
+      }
+    },
+    "22": {
+      "sc_npc_20060_1": {
+        "MSG_ELF_CTY_09": {
+          "actors": [
+            53
+          ],
+          "art": "mo_ff1_n021_c00"
+        },
+        "MSG_ELF_CTY_02": {
+          "actors": [
+            53
+          ],
+          "art": "mo_ff1_n021_c00"
+        }
+      },
+      "sc_npc_20060_2": {
+        "MSG_ELF_CTY_12": {
+          "actors": [
+            52
+          ],
+          "art": "mo_ff1_n020_c00"
+        },
+        "MSG_ELF_CTY_15": {
+          "actors": [
+            52
+          ],
+          "art": "mo_ff1_n020_c00"
+        }
+      },
+      "sc_npc_20060_3": {
+        "MSG_ELF_CTY_05": {
+          "actors": [
+            50
+          ],
+          "art": "mo_ff1_n021_c00"
+        },
+        "MSG_ELF_CTY_02": {
+          "actors": [
+            50
+          ],
+          "art": "mo_ff1_n021_c00"
+        }
+      },
+      "sc_npc_20060_4": {
+        "MSG_ELF_CTY_07": {
+          "actors": [
+            49
+          ],
+          "art": "mo_ff1_n021_c00"
+        },
+        "MSG_ELF_CTY_08": {
+          "actors": [
+            49
+          ],
+          "art": "mo_ff1_n021_c00"
+        }
+      },
+      "sc_npc_20060_5": {
+        "MSG_ELF_CTY_03": {
+          "actors": [
+            48
+          ],
+          "art": "mo_ff1_n021_c00"
+        },
+        "MSG_ELF_CTY_04": {
+          "actors": [
+            48
+          ],
+          "art": "mo_ff1_n021_c00"
+        }
+      },
+      "sc_npc_20060_6": {
+        "MSG_ELF_CTY_12": {
+          "actors": [
+            47
+          ],
+          "art": "mo_ff1_n020_c00"
+        },
+        "MSG_ELF_CTY_13": {
+          "actors": [
+            47
+          ],
+          "art": "mo_ff1_n020_c00"
+        }
+      },
+      "sc_npc_20060_7": {
+        "MSG_ELF_CTY_01": {
+          "actors": [
+            46
+          ],
+          "art": "mo_ff1_n021_c00"
+        },
+        "MSG_ELF_CTY_02": {
+          "actors": [
+            46
+          ],
+          "art": "mo_ff1_n021_c00"
+        }
+      }
+    },
+    "103": {
+      "sc_npc_30081_1": {
+        "MSG_SEA_DAN_06": {
+          "actors": [
+            49
+          ],
+          "art": "mo_ff1_n027_c00"
+        },
+        "MSG_SEA_DAN_07": {
+          "actors": [
+            49
+          ],
+          "art": "mo_ff1_n027_c00"
+        }
+      }
+    },
+    "104": {
+      "sc_e_0026": {
+        "MSG_GET_WARPCUBE_02": {
+          "actors": [
+            21
+          ],
+          "art": "mo_ff1_n032_c00"
         }
       }
     }
