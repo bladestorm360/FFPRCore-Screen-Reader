@@ -15,21 +15,26 @@ int main(){
  prepare_floating_connections();
  map_state::Flags flags;flags.scenario.fill(1);flags.global.fill(1);flags.treasure.fill(1);flags.current_map_id=1;flags.current_area_id=1;
  int failures=0;const auto expect=[&](bool ok,const char* why){if(!ok){++failures;std::printf("FAIL %s\n",why);}};
- expect(g_floating_connections&&g_floating_connections->world==world,"actual world1 connector facts prepare without native work");
- if(g_floating_connections) {
+ const auto* connections=g_floating_connections[0];
+ expect(connections&&connections->world==world,"actual world1 connector facts prepare without native work");
+ if(connections) {
   baked_route::Reach proof;proof.submap=world;proof.width=grid.width;proof.height=grid.height;
   proof.dist[0].assign(static_cast<size_t>(grid.width)*grid.height,0xffff);
   int complete=0;
-  for(const auto& [index,connection]:g_floating_connections->rooms) {
+  for(const auto& [index,connection]:connections->rooms) {
    const auto* room=baked::submap_at(index);expect(room&&!connection.unknown,"every current interior closure is complete");
    if(!room||connection.unknown)continue;++complete;
    std::fill(proof.dist[0].begin(),proof.dist[0].end(),uint16_t(0xffff));
    if(!connection.returns.empty()) {
-    expect(!floating_connection_dominated(*room,proof,0),"an unknown/unreached return pocket always preserves its connector");
+    expect(!floating_connection_dominated(*room,*world,proof,0),"an unknown/unreached return pocket always preserves its connector");
     for(const auto& cell:connection.returns)proof.dist[0][static_cast<size_t>(cell.y)*grid.width+cell.x]=1;
-    expect(floating_connection_dominated(*room,proof,0),"all returns already reached at lower/equal cost prove a detour redundant");
+    expect(floating_connection_dominated(*room,*world,proof,0),"all returns already reached at lower/equal cost prove a detour redundant");
+    for(const int candidate:connection.rooms) {
+      const auto* goal=baked::submap_at(candidate);
+      expect(goal&&!floating_connection_dominated(*room,*goal,proof,0),"a connector containing the interior target remains eligible");
+    }
     const auto& first=connection.returns.front();proof.dist[0][static_cast<size_t>(first.y)*grid.width+first.x]=2;
-    expect(!floating_connection_dominated(*room,proof,0),"a potentially shorter interior shortcut is preserved even when both pockets are reachable");
+    expect(!floating_connection_dominated(*room,*world,proof,0),"a potentially shorter interior shortcut is preserved even when both pockets are reachable");
    }
   }
   std::printf("Floating connections: %d complete real interior closures; missing pocket and cheaper shortcut controls retained\n",complete);

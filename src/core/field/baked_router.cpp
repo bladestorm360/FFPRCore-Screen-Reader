@@ -83,6 +83,11 @@ const baked::Object* to_layer_at(const baked::Grids& g, int x, int y)
 
 int layer_after(const baked::Grids& g, int from_layer, int x, int y)
 {
+    if (g.entity_index_prepared) {
+        if (g.layer_switches.empty() || !baked::in_bounds(g,x,y)) return from_layer;
+        const auto layer=g.layer_switches[static_cast<size_t>(y)*g.width+x];
+        return layer ? layer-1 : from_layer;
+    }
     const baked::Object* o = to_layer_at(g, x, y);
     if (!o) return from_layer;
     if (o->a >= 0 && o->a <= 2) return o->a;
@@ -197,7 +202,7 @@ bool terminal_transition(const Request& r,const baked::Grids& g,const Cell& cell
     const int bits=mask[static_cast<size_t>(cell.y)*g.width+cell.x];
     return (bits&2) || ((bits&1)&&(!world||r.vehicle_group<=0||native_ground_entry(r.vehicle_type)));
 }
-bool edge_allowed(const Request& r, const baked::Grids& g, const Cell& from, const Cell& to) {
+static bool edge_allowed_direction(const Request& r,const baked::Grids& g,const Cell& from,const Cell& to,int direction) {
     const bool world = r.submap && r.submap->world;
     // FFV Library B1's eastern layer switch changes layer on contact. Its
     // ground tile blocks the north face; the open upper tile cannot grant
@@ -217,7 +222,8 @@ bool edge_allowed(const Request& r, const baked::Grids& g, const Cell& from, con
     // A door/warp terminates this map leg. It stays usable as the actual goal,
     // including a graph-selected exit; ignoring scene hazards cannot bypass it.
     if(terminal_transition(r,g,to)&&!((r.goals_open||r.terminal_goal)&&is_goal_cell(r,to)))return false;
-    const int dir = step_direction(from,to,r.submap?baked::wrap_width(*r.submap):0,r.submap?baked::wrap_height(*r.submap):0);
+    const int dir = direction >= 0 ? direction :
+        step_direction(from,to,r.submap?baked::wrap_width(*r.submap):0,r.submap?baked::wrap_height(*r.submap):0);
     if (dir < 0 || (world && dir >= 4) || !direction_allowed(r,from,to,dir,&g)) return false;
     // Entering a current does not constrain the approach. Once inside,the
     // game's Gimmick state owns exactly this cardinal displacement;manual
@@ -247,6 +253,10 @@ bool edge_allowed(const Request& r, const baked::Grids& g, const Cell& from, con
     return dir<4 && !target && r.goals_open && is_goal_cell(r,to)&&(!forced||terminal_transition(r,g,to));
 }
 
+bool edge_allowed(const Request& r,const baked::Grids& g,const Cell& from,const Cell& to) {
+    return edge_allowed_direction(r,g,from,to,-1);
+}
+
 namespace {
 
 bool hazardous(const Request& r,const baked::Grids& g,const Cell& cell,bool respect_ignore=true) {
@@ -265,22 +275,31 @@ int edge_distance(const Request& request,const baked::Grids& grid,const Cell& fr
 
 /// Cardinal edges and native stair diagonals; `visit(next)` returns false to stop.
 template <typename F>
-void neighbours(const Request& r, const baked::Grids& g, const Cell& from, F&& visit)
+void neighbours(const Request& r, const baked::Grids& g, const Cell& from, F&& visit, const Reach* visited = nullptr)
 {
-    for (int dir=0; dir<(r.submap && r.submap->world ? 4 : 8); ++dir) {
+    const bool world = r.submap && r.submap->world;
+    const int wrap_x = r.submap ? baked::wrap_width(*r.submap) : 0;
+    const int wrap_y = r.submap ? baked::wrap_height(*r.submap) : 0;
+    // Tiny wrapped axes can collapse diagonals or have ambiguous headings.
+    // Keep their original direction rule.
+    const bool known_direction = (!wrap_x||wrap_x>=3)&&(!wrap_y||wrap_y>=3);
+    for (int dir=0; dir<(world ? 4 : 8); ++dir) {
         const auto& d = kDirs[dir];
         Cell n{from.layer, from.x + d[0], from.y + d[1]};
         if (r.submap) {
-            if(baked::wrap_width(*r.submap)>0)n.x = (n.x + g.width) % g.width;
-            if(baked::wrap_height(*r.submap)>0)n.y = (n.y + g.height) % g.height;
+            if (wrap_x && (n.x<0||n.x>=g.width)) n.x = (n.x+g.width)%g.width;
+            if (wrap_y && (n.y<0||n.y>=g.height)) n.y = (n.y+g.height)%g.height;
             if (n.x == from.x && n.y == from.y) continue;
         }
         if (!baked::in_bounds(g, n.x, n.y)) continue;
         // A ToLayer cell moves the player to its other layer; the step counts when the cell is
         // open on either layer (the collision grids of a stairway overlap at its ends).
-        const int nl = r.submap && r.submap->world ? from.layer : layer_after(g, from.layer, n.x, n.y);
+        const int nl = world ? from.layer : layer_after(g, from.layer, n.x, n.y);
         Cell moved{nl, n.x, n.y};
-        if (!edge_allowed(r, g, from, moved)) continue;
+        // In a unit-cost flood every previously reached cell already has its
+        // shortest distance. Avoid repeating its collision and selector tests.
+        if (visited && visited->reachable(moved)) continue;
+        if (!edge_allowed_direction(r,g,from,moved,known_direction ? dir : -1)) continue;
         bool ok = open(r, g, moved);
         if (!ok && nl != from.layer && open(r, g, n)) ok = true;
         if (!ok && r.goals_open && is_goal_cell(r, moved)) ok = true;   // a closed goal cell (town tile)
@@ -325,24 +344,36 @@ size_t successors(const Request& request,const Cell& from,std::array<Cell,8>& ce
     return count;
 }
 
-size_t world_predecessors(const Request& r,const Cell& to,std::array<Cell,8>& cells,bool cardinal_only) {
+namespace {
+size_t world_predecessors_impl(const Request& r,const Cell& to,std::array<Cell,8>& cells,bool cardinal_only,
+                               const std::vector<int32_t>* reached) {
     if(!r.submap||!r.submap->world||(mountain_vehicle(r)&&!cardinal_only))return 0;
     const auto& grid=baked::grids(*r.submap);
     if(!baked::in_bounds(grid,to.x,to.y))return 0;
-    // These are neighbours' destination predicates. Reverse traversal never
-    // assumes that a one-way collider, terminal or hazard is symmetric.
-    if((!open(r,grid,to)&&!(r.goals_open&&is_goal_cell(r,to)))||blocked_by_caller(r,to)||
-       (trap_cell(r,grid,to)&&!(r.allow_trap_goal&&is_goal_cell(r,to)))||
-       (hazardous(r,grid,to)&&!is_goal_cell(r,to)))return 0;
     size_t count=0;
+    bool admitted=false;
     for(int direction=0;direction<4;++direction) {
         const auto& delta=kDirs[direction];
         const Cell from{to.layer,(to.x+delta[0]+grid.width)%grid.width,
                                 (to.y+delta[1]+grid.height)%grid.height};
-        if(from==to||!edge_allowed(r,grid,from,to))continue;
+        if(from==to||(reached&&(*reached)[static_cast<size_t>(from.y)*grid.width+from.x]>=0))continue;
+        // Check the destination once, only if this tile can expand the
+        // reverse frontier. Keep one-way faces in their forward direction.
+        if (!admitted) {
+            if((!open(r,grid,to)&&!(r.goals_open&&is_goal_cell(r,to)))||blocked_by_caller(r,to)||
+               (trap_cell(r,grid,to)&&!(r.allow_trap_goal&&is_goal_cell(r,to)))||
+               (hazardous(r,grid,to)&&!is_goal_cell(r,to)))return 0;
+            admitted=true;
+        }
+        if(!edge_allowed(r,grid,from,to))continue;
         cells[count++]=from;
     }
     return count;
+}
+}
+
+size_t world_predecessors(const Request& r,const Cell& to,std::array<Cell,8>& cells,bool cardinal_only) {
+    return world_predecessors_impl(r,to,cells,cardinal_only,nullptr);
 }
 
 // Keep the state search beside the shared neighbour implementation so every
@@ -545,6 +576,37 @@ Route find_plain(const Request& r)
     using Item = std::tuple<int,int,int>; // crossings, f, state
     std::priority_queue<Item, std::vector<Item>, std::greater<Item>> frontier;
     std::vector<int32_t> world_remaining;
+    const int wrap_x=baked::wrap_width(*r.submap),wrap_y=baked::wrap_height(*r.submap);
+    std::vector<uint8_t> world_edges(r.submap->world&&!mountain&&g.width>2&&g.height>2 ? static_cast<size_t>(total) : 0);
+    const auto expand = [&](const Cell& from, auto&& visit) {
+        // World movement predicates depend on the tile edge, while the search
+        // separately ranks up to four arrival headings at that same tile.
+        // Reuse proven edges within this request, with their original order.
+        if (!world_edges.empty()) {
+            auto& mask=world_edges[static_cast<size_t>(from.y)*g.width+from.x];
+            if (mask) {
+                for (int direction=0;direction<4;++direction) if(mask&(1<<direction)) {
+                    auto next=Cell{from.layer,from.x+kDirs[direction][0],from.y+kDirs[direction][1]};
+                    if (wrap_x && (next.x<0||next.x>=g.width)) next.x=(next.x+g.width)%g.width;
+                    if (wrap_y && (next.y<0||next.y>=g.height)) next.y=(next.y+g.height)%g.height;
+                    visit(next,direction);
+                }
+                return;
+            }
+            mask=16;
+            neighbours(r,g,from,[&](const Cell& next) {
+                const int direction=step_direction(from,next,wrap_x,wrap_y);
+                mask|=static_cast<uint8_t>(1<<direction);
+                visit(next,direction);
+                return true;
+            });
+            return;
+        }
+        neighbours(r,g,from,[&](const Cell& next) {
+            visit(next,mountain?direction_towards(from,next,g.width,g.height):step_direction(from,next,wrap_x,wrap_y));
+            return true;
+        });
+    };
     auto h = [&](const Cell& c) {
         return (world_remaining.empty()?heuristic(c):world_remaining[static_cast<size_t>(c.y)*g.width+c.x])*kStep;
     };
@@ -560,11 +622,9 @@ Route find_plain(const Request& r)
         }
     };
     // The start has no direction: its exits cost a step each, never a turn.
-    neighbours(r, g, start, [&](const Cell& next) {
-        const int direction=mountain?direction_towards(start,next,g.width,g.height):step_direction(start,next,baked::wrap_width(*r.submap),baked::wrap_height(*r.submap));
+    expand(start, [&](const Cell& next, int direction) {
         const int distance=mountain?edge_distance(r,g,start,next):1;
         relax(next,direction,kStep*distance,(distance>1||(prefer_cardinal&&direction>=4))?1:0,-1);
-        return true;
     });
     int expansions = 0;
     int goal_state = -1;
@@ -593,7 +653,7 @@ Route find_plain(const Request& r)
             for(size_t index=0;index<pending.size();++index) {
                 if(r.cancelled&&r.cancelled())return out;
                 const auto to=pending[index];std::array<Cell,8> previous;
-                const auto count=world_predecessors(r,to,previous,true);
+                const auto count=world_predecessors_impl(r,to,previous,true,&world_remaining);
                 for(size_t i=0;i<count;++i) {
                     const auto from=previous[i];auto& value=world_remaining[static_cast<size_t>(from.y)*g.width+from.x];
                     if(value>=0)continue;
@@ -635,11 +695,9 @@ Route find_plain(const Request& r)
         profile.detail.expansions=expansions;
 #endif
         if (r.max_expansions > 0 && expansions > r.max_expansions) break;
-        neighbours(r, g, cur, [&](const Cell& next) {
-            const int nd = mountain?direction_towards(cur,next,g.width,g.height):step_direction(cur,next,baked::wrap_width(*r.submap),baked::wrap_height(*r.submap));
+        expand(cur, [&](const Cell& next, int nd) {
             const int distance=mountain?edge_distance(r,g,cur,next):1;
             relax(next,nd,gcost+kStep*distance+(nd!=dir?kTurn:0),count+((distance>1||(prefer_cardinal&&nd>=4))?1:0),st);
-            return true;
         });
     }
     if (goal_state < 0) return out;
@@ -813,7 +871,7 @@ Reach flood_plain(const Request& r, const std::vector<Cell>& starts, const std::
                 if (weighted) q.push({nc,dn,node_of(g,next)}); else fifo.push(next);
             }
             return true;
-        });
+        }, weighted ? nullptr : &out);
     }
     return out;
 }

@@ -992,7 +992,7 @@ void apply_filter() {
         continued_id = input->continued_entity_id;
     auto obstacles = std::make_shared<EntityCursor>(); // native pointers remain in this closure
     obstacles->cache_frame_roots=game::is(game::Id::FF3)&&map_id==1;
-    frame::every_frame([entities, input, obstacles, captured = false, next = size_t(0), generation, selection_revision, map_id, continued_map, continued_x, continued_y, continued_id, continued_raw, captured_at, navigation_filtered, vehicle]() mutable {
+    auto capture_rows = [entities, input, obstacles, captured = false, next = size_t(0), generation, selection_revision, map_id, continued_map, continued_x, continued_y, continued_id, continued_raw, captured_at, navigation_filtered, vehicle]() mutable {
         if (generation != g_filter_generation) return false;
         if (!ffpr::system::is_field_navigation_ready() || map_id != current_map_id_or_user_data()) { cancel_filter(); return false; }
         CaptureBudget budget;
@@ -1064,7 +1064,7 @@ void apply_filter() {
                 auto result = std::make_shared<Categories>(std::move(filtered));
                 auto handles = std::make_shared<std::array<std::vector<EntityPtr>, kCategoryCount>>(); // native owner registry only
                 auto audio_handles=std::make_shared<std::vector<EntityPtr>>();
-                frame::every_frame([entities, result, handles, named = size_t(0), ordered = size_t(0), view = size_t(0),
+                auto publish_rows = [entities, result, handles, named = size_t(0), ordered = size_t(0), view = size_t(0),
                                     audio_handles,audio_next=size_t(0),generation, selection_revision, map_id, continued_map, continued_x, continued_y, continued_id, continued_raw, origin, captured_at, navigation_filtered, vehicle]() mutable {
                     if (generation != g_filter_generation) return false;
                     if (!ffpr::system::is_field_navigation_ready() || map_id != current_map_id_or_user_data()) {
@@ -1134,10 +1134,12 @@ void apply_filter() {
                         LOGF("[EntityScanner] destination kept through the transition: %ls", name.c_str());
                     }
                     return false;
-                }, "EntityScanner.FilterPublish", INT_MAX);
+                };
+                if (publish_rows()) frame::every_frame(std::move(publish_rows), "EntityScanner.FilterPublish", INT_MAX);
             }, lane);
         return false;
-    }, "EntityScanner.FilterCapture", INT_MAX);
+    };
+    if (capture_rows()) frame::every_frame(std::move(capture_rows), "EntityScanner.FilterCapture", INT_MAX);
 }
 
 void clear_selected_identifier()
@@ -1352,9 +1354,18 @@ void schedule_scan()
     };
     auto scan = std::make_shared<Scan>();
     scan->revision = g_state_revision;
-    frame::every_frame([scan, generation]() mutable {
+    const auto session = ffpr::system::main_game_generation();
+    frame::every_frame([scan, generation, session]() mutable {
         if (generation != g_scan_generation) return false;
-        if (!ffpr::system::is_field_navigation_ready()) { g_scan_running = false; return false; }
+        if (session != ffpr::system::main_game_generation()) { g_scan_running = false; return false; }
+        if (!ffpr::system::is_field_navigation_ready()) {
+            // A queued Player state can precede native readiness. Retain the
+            // scan only before taking any native observations; map and battle
+            // boundaries retire this generation independently.
+            if (!scan->map_id) return true;
+            g_scan_running = false;
+            return false;
+        }
         if (ffpr::fieldnav::map_transition::is_screen_fading()) return true;
         if (!baked_nav::prepared()) return true; // atomic readiness only, never parse/wait
         if (!scan->map_id) {
@@ -1415,7 +1426,7 @@ void schedule_scan()
                     if (!ffpr::system::is_field_navigation_ready()) { g_scan_running = false; return; }
                     auto builder = std::make_shared<RemoteBuilder>(std::move(objects));
                     builder->input.cancelled = [generation] { return generation != g_scan_generation; };
-                    frame::every_frame([map_id, started, generation, builder,filter_mode]() mutable {
+                    auto format_remote = [map_id, started, generation, builder,filter_mode]() mutable {
                         if (generation != g_scan_generation) return false;
                         if (map_id != current_map_id_or_user_data()) { g_scan_running = false; return false; }
                         if (!ffpr::system::is_field_navigation_ready()) { g_scan_running = false; return false; }
@@ -1435,7 +1446,8 @@ void schedule_scan()
                                     map_id, g_entity_map.size(), g_remote.size(), (frame::now() - started) * 1000);
                             });
                         return false;
-                    }, "EntityScanner.ScanRemote", INT_MAX);
+                    };
+                    if (format_remote()) frame::every_frame(std::move(format_remote), "EntityScanner.ScanRemote", INT_MAX);
                 });
             return false;
         }

@@ -1467,7 +1467,8 @@ int main(int argc, char** argv)
     print_navigation_states = argc == 2 && std::string_view(argv[1]) == "--navigation-states";
     const bool diagnose = argc == 5 && std::string_view(argv[4]) == "--diagnose";
     const bool audit = (argc == 4 || diagnose) && std::string_view(argv[1]) == "--navigation-approaches";
-    if (argc != 1 && !print_navigation_states && !audit) return 2;
+    const bool latency = argc == 2 && std::string_view(argv[1]) == "--latency";
+    if (argc != 1 && !print_navigation_states && !audit && !latency) return 2;
     std::setvbuf(stdout, nullptr, _IONBF, 0);
     const auto read = [](const char* path) {
         std::ifstream input(path, std::ios::binary);
@@ -1476,7 +1477,13 @@ int main(int argc, char** argv)
     const auto maps = read("data/ff6/maps.bin");
     if (!baked::load(maps.data(), maps.size()) || !json::parse(read("data/ff6/mapstate.json"), fixture::records)) return 2;
     fixture::game_id = game::Id::FF6;
+    baked_nav::prepare_floating_connections();
     baked_nav::g_loaded = baked_nav::g_prepared = true;
+    if (latency) {
+        std::thread worker(&navigation_latency_cases);
+        worker.join();
+        return fixture::wrong_owner || exdeath_routes::failures ? 1 : 0;
+    }
     if (audit) {
         int status = 2;
         std::thread worker([&] { status = audit_approaches(argv[2],argv[3],diagnose); });

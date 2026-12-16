@@ -1208,7 +1208,9 @@ int main() {
                 Categories categories;
                 std::thread exit_worker([&] {
                     const auto began=std::chrono::steady_clock::now(); categories=build_categories(input);
-                    worst_exit_ms=std::max(worst_exit_ms,std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-began).count());
+                    const double ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-began).count();
+                    worst_exit_ms=std::max(worst_exit_ms,ms);
+                    if (ms>25.0) std::printf("Slow category build: FF%d map %d %.3f ms\n",number,map->first_map_id,ms);
                 }); exit_worker.join();
                 auto movement=walk_request(*map,cell_of(*map,copied.position,1));
                 std::map<int,int> minimum;
@@ -1300,7 +1302,10 @@ int main() {
                 }
                 std::thread vehicle_worker([&] {
                     const auto started=std::chrono::steady_clock::now(); result=plan_snapshot(onboard);
-                    worst_vehicle_ms=std::max(worst_vehicle_ms,std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-started).count());
+                    const double ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-started).count();
+                    worst_vehicle_ms=std::max(worst_vehicle_ms,ms);
+                    if (ms>25.0) std::printf("Slow onboard route: FF%d map %d transport %d [%d,%d] to [%d,%d] %.3f ms\n",
+                        number,map->first_map_id,row.id,start.x,start.y,target.x,target.y,ms);
                 }); vehicle_worker.join();
                 if(!result.path.success) std::printf("FAIL FF%d world %d vehicle %d type %d group %d: onboard destination (%d,%d)\n",number,index,row.id,row.type,row.group,target.x,target.y);
                 expect(result.path.success, "representative boarded vehicles reach their world-map land destination"); ++vehicle_cases;

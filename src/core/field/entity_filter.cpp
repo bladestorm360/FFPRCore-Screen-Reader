@@ -312,19 +312,29 @@ static Categories categories_impl(FilterInput& input) {
     if (input.navigation) {
         std::vector<baked_nav::ExitTarget> targets;
         std::vector<size_t> indices;
-        std::map<ExitGroup,int> world_exit_counts;
-        if(!input.reachable_only&&input.exits)for(const auto& row:input.rows)
-            if(row.available&&row.kind==Kind::MapExit)++world_exit_counts[exit_group(row,input)];
+        std::map<ExitGroup,int> exit_counts;
+        std::unordered_map<std::wstring,int> pad_counts, event_counts;
+        const auto included = [&](const FilterRow& row) {
+            return row.available && (!input.reachable_only || !row.story_gated);
+        };
+        for (const auto& row : input.rows) {
+            check_cancelled(input);
+            if (!included(row)) continue;
+            if (input.exits && groupable_exit(row,input)) ++exit_counts[exit_group(row,input)];
+            if (input.pads && !row.pad.empty()) ++pad_counts[row.pad];
+            if (input.events && !row.event_group.empty()) ++event_counts[row.event_group];
+        }
         for (size_t i=0; i<input.rows.size(); ++i) {
             check_cancelled(input);
             const auto& row = input.rows[i];
-            if (!row.available || (row.kind != Kind::MapExit && (!input.events || row.event_group.empty()))) continue;
-            // Literal discovery never prunes by distance and sorts by physical
-            // location. Only repeated exit/event groups need routes here.
-            // Explicit selection/browse still captures/proves the real route.
-            if(!input.reachable_only&&row.kind==Kind::MapExit&&
-               (!input.events||row.event_group.empty())&&
-               (!input.exits||world_exit_counts[exit_group(row,input)]<=1))continue;
+            const bool world_filter = row.kind == Kind::MapExit && input.reachable_only && input.world;
+            const bool compare = included(row);
+            // Live world exits also publish ungrouped wall-tone contacts.
+            if (!compare && !(row.available && world_filter && !row.remote_map)) continue;
+            const bool exits = compare && input.exits && groupable_exit(row,input) && exit_counts.at(exit_group(row,input)) > 1;
+            const bool pads = compare && row.kind == Kind::MapExit && input.pads && !row.pad.empty() && pad_counts.at(row.pad) > 1;
+            const bool events = compare && input.events && !row.event_group.empty() && event_counts.at(row.event_group) > 1;
+            if (!world_filter && !exits && !pads && !events) continue;
             targets.push_back({row.position,row.remote_map,row.destination,{row.cell_layer,row.cell_x,row.cell_y},
                 row.kind==Kind::MapExit && row.pad.empty() ? TargetKind::Transition : TargetKind::Infer});
             indices.push_back(i);

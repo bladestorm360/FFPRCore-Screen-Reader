@@ -1,6 +1,88 @@
 // Included by the FFVI campaign fixture after its production planner is available.
 namespace {
 
+void navigation_latency_cases()
+{
+    using namespace std::chrono;
+    using namespace baked_nav;
+    Ff6Receipts receipts;
+    receipts.fill(0);
+    for (int flag : {0,14,24,41,50,136,137,138,142}) receipts[flag] = 1;
+    const Arrival shop{387,{1,9,9}};
+    const auto flags = scene_state(receipts,shop);
+    map_state::Resolver state(flags,fixture::records);
+    const auto inventory = connected_objects_snapshot(shop.map,state,{});
+    std::map<std::pair<int,int>,int> groups;
+    for (const auto& row : inventory) if (row.type == baked::ObjType::GotoMap || row.world_exit)
+        ++groups[{row.map_id,row.dest_map_id}];
+    std::vector<ExitTarget> exits;
+    for (const auto& row : inventory) {
+        if ((row.type != baked::ObjType::GotoMap && !row.world_exit) || groups[{row.map_id,row.dest_map_id}] < 2) continue;
+        const auto* floor = baked::submap_by_map_id(row.map_id);
+        exits.push_back({world_of_cell(*floor,row.cell),row.map_id,row.dest_map_id,row.cell,TargetKind::Transition});
+    }
+    const auto elapsed = [](auto start) { return duration<double,std::milli>(steady_clock::now()-start).count(); };
+    const std::vector<int> baseline{71,113,117,52,-1,80,94,143,169,212,293,240,96,95,94,93,92,91,103,-1,54,329,329,-1,-1};
+    for (int repeat=0;repeat<3;++repeat) {
+        ExitSnapshot capture(true,map_state::Resolver(flags,fixture::records));
+        auto& route = capture.route;
+        route.map_id = shop.map;
+        route.submap = baked::submap_by_map_id(shop.map);
+        route.layer = shop.cell.layer;
+        route.position = world_of_cell(*route.submap,shop.cell);
+        route.vehicle = {true,1,1,{}};
+        baked_route::reset_work_profile();
+        const auto start = steady_clock::now();
+        const auto distances = exit_distances(capture,exits,{});
+        const double ms = elapsed(start);
+        exdeath_routes::check(distances == baseline,"Zozo exit grouping preserves all 25 reference distances");
+        std::printf("Latency Zozo grouped exits %zu %.3f ms",exits.size(),ms);
+        for (const auto distance : distances) std::printf(" %d",distance);
+        std::puts("");
+        const auto work=baked_route::work_profile();
+        std::printf("  grid work: %d finds %.3f ms, %d floods %.3f ms\n",work.find_calls,work.find_ms,work.flood_calls,work.flood_ms);
+    }
+    struct Leg { Arrival origin; int next, steps; };
+    for (const auto& [origin,next,steps] : {Leg{{23,{2,9,12}},22,5},Leg{{21,{1,28,40}},1,3},Leg{{1,{1,31,50}},383,177}}) {
+        const auto objective = ff6_stage(receipts,origin.map).objective;
+        if (!objective) continue;
+        for (const auto& target : contacts(*objective,origin.map)) {
+            baked_route::reset_work_profile();
+            const auto start = steady_clock::now();
+            const auto planned = exdeath_routes::route(origin.map,origin.cell,scene_state(receipts,origin),target.goal,target.kind);
+            const double ms=elapsed(start);
+            exdeath_routes::check(planned.path.success&&planned.path.next_map_id==next&&planned.path.step_count==steps,
+                "the Figaro to Zozo journey keeps its verified first leg");
+            std::printf("Latency Storyline from %d to %d next %d %d steps %.3f ms %d\n",origin.map,target.goal.map_id,
+                planned.path.next_map_id,planned.path.step_count,ms,planned.path.success);
+            const auto work=baked_route::work_profile();
+            std::printf("  grid work: %d finds %.3f ms, %d floods %.3f ms\n",work.find_calls,work.find_ms,work.flood_calls,work.flood_ms);
+        }
+    }
+    const auto chest=std::find_if(inventory.begin(),inventory.end(),[](const auto& row) {
+        return row.map_id==386 && row.cell.x==20 && row.cell.y==14 && row.type==baked::ObjType::TreasureBox;
+    });
+    exdeath_routes::check(chest!=inventory.end(),"the reported Zozo Inn chest is present in the projected list");
+    if (chest!=inventory.end()) {
+        RouteSnapshot snapshot(map_state::Resolver(flags,fixture::records));
+        snapshot.map_id=shop.map;
+        snapshot.submap=baked::submap_by_map_id(shop.map);
+        snapshot.layer=shop.cell.layer;
+        snapshot.position=world_of_cell(*snapshot.submap,shop.cell);
+        snapshot.vehicle={true,1,1,{}};
+        snapshot.projected_origin=true;
+        snapshot.goal.map_id=chest->map_id;
+        snapshot.goal.cell=chest->cell;
+        snapshot.goal.entity_id=chest->entity_id;
+        snapshot.goal.raw_name=chest->raw_name;
+        snapshot.kind=TargetKind::Interact;
+        const auto start=steady_clock::now();
+        const auto browse=plan_browse_snapshot(snapshot);
+        std::printf("Latency Zozo Inn chest browse %.3f ms, direct %d, via %d, reason %ls\n",
+            elapsed(start),browse.route.direct,browse.route.via_map_id,browse.route.reason.c_str());
+    }
+}
+
 TargetKind audit_target_kind(baked::ObjType type, int mode)
 {
     using Type = baked::ObjType;

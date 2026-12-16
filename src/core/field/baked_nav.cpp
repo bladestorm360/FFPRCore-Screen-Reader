@@ -9,10 +9,13 @@
 #include <cstdlib>
 #include <climits>
 #include <atomic>
+#include <map>
+#include <set>
 #include <unordered_map>
 #include <unordered_set>
 #include <queue>
 #include <tuple>
+#include <utility>
 #include "baked_nav.h"
 #include "ff5_istory_b5.h"
 #include "storyline.h"
@@ -1939,31 +1942,37 @@ bool boarding_route(const baked::Submap& sm, const baked::Grids& g, const baked_
         if (!leg2.found) {
             if (!land) land=baked_route::flood(from_target,goals);
             const auto reachable_ride = baked_route::flood(ride);
+            const auto pair=game::is(game::Id::FF5)?ff5_submarine_pair(sm.first_map_id):SubmersibleMaps{};
+            const bool prefer_shore=riding&&sm.first_map_id==pair.surface&&row->id==pair.sailing;
             int best_landing = INT_MAX,best_walking=INT_MAX,best_crossings=INT_MAX;
             for (int y = 0; y < g.height; ++y) {
                 if (walk.cancelled && walk.cancelled()) return false;
                 for (int x = 0; x < g.width; ++x) {
                     Cell here{walk.start.layer, x, y};
-                    if (!land->reachable(here) || !baked_route::open(foot, g, here)) continue;
+                    const int walking=land->distance(here);
+                    if(walking<0)continue;
+                    if(sails) {
+                        if(prefer_shore&&walking>best_walking)continue;
+                        // Even before verifying the shore, the final walk and
+                        // the ship's walk-off step are part of its cost.
+                        if((!prefer_shore||walking==best_walking)&&walking+1>=best_landing)continue;
+                    }
+                    if (!baked_route::open(foot, g, here)) continue;
                     if(baked_route::terminal_transition(foot,g,here))continue;
                     const int attr = baked_route::terrain_at(foot, g, x, y);
+                    if (row->landing_group > 0 && !baked::group_lands(row->landing_group, attr)) continue;
                     if (sails) {
                         // A water cell beside this land cell, where the ship may stop.
                         for (const auto& d : kSide) {
                             Cell w{walk.start.layer, x + d[0], y + d[1]};
                             w.x = (w.x + g.width) % g.width; w.y = (w.y + g.height) % g.height;
                             const int distance = reachable_ride.distance(w);
-                            if (distance < 0 || !baked_route::transport_layer_open(ride,g,group,w.x,w.y)) continue;
-                            if (row->landing_group > 0 && !baked::group_lands(row->landing_group, attr)) continue;
-                            if (!baked_route::direction_allowed(foot, w, here)) continue;
-                            const int walking = land->distance(here);
+                            if (distance < 0) continue;
                             const int cost = distance + 1 + walking;
-                            const auto pair=game::is(game::Id::FF5)?ff5_submarine_pair(sm.first_map_id):SubmersibleMaps{};
-                            const bool prefer_shore=riding&&sm.first_map_id==pair.surface&&row->id==pair.sailing;
-                            if ((prefer_shore&&walking<best_walking)||
-                                ((!prefer_shore||walking==best_walking)&&cost<best_landing)) {
-                                best_walking=walking;best_landing=cost;ride.goals={w};land_start=here;
-                            }
+                            if ((!prefer_shore||walking==best_walking)&&cost>=best_landing)continue;
+                            if (!baked_route::transport_layer_open(ride,g,group,w.x,w.y)) continue;
+                            if (!baked_route::direction_allowed(foot, w, here)) continue;
+                            best_walking=walking;best_landing=cost;ride.goals={w};land_start=here;
                         }
                     } else {
                         if (std::find(occupied.begin(), occupied.end(), here) != occupied.end()) continue;
@@ -1972,9 +1981,7 @@ bool boarding_route(const baked::Submap& sm, const baked::Grids& g, const baked_
                         // A zero-length flight cannot make that step a shortcut.
                         if (distance < 0 || (new_airship&&distance==0) ||
                             !baked_route::transport_layer_open(ride,g,group,x,y)) continue;
-                        if (row->landing_group > 0 && !baked::group_lands(row->landing_group, attr)) continue;
-                        const int cost = distance + land->distance(here);
-                        const int walking=land->distance(here);
+                        const int cost = distance + walking;
                         const int crossings=reachable_ride.crossings(here);
                         // Choose an ordinary-flight landing before a mountain
                         // shortcut. For equal crossing/tile costs prefer the
@@ -2739,6 +2746,42 @@ static void protect_forest_treasures(baked_route::Request& request)
         request.blocked.push_back({1,33,33});
 }
 
+namespace {
+// An indoor arrival's flood is independent of the chosen FFVI exit in a
+// single owned snapshot. Grouping the list used to flood the same floors for
+// every sibling. Keep geometry and results local to this group or route proof.
+struct IndoorRouteFloods {
+    using Key = std::tuple<int,int,int,int,bool,bool>;
+    struct Entry {
+        baked_route::Request request;
+        baked_route::Reach reach;
+        std::unordered_map<const baked::Object*,int> edge_distances;
+    };
+    const RouteSnapshot* owner = g_route_snapshot;
+    std::map<Key,Entry> arrivals;
+    std::map<std::pair<const baked::Submap*,int>,const baked::Object*> entry_points;
+    std::map<const baked::Submap*,std::vector<Edge>> edges;
+    std::set<std::tuple<const baked::Object*,bool,bool>> verified_first_exits;
+    size_t cells = 0;
+    bool distances_only = false;
+    IndoorRouteFloods* parent;
+    IndoorRouteFloods();
+    ~IndoorRouteFloods();
+    Entry* keep(const Key& key, const baked_route::Request& request, baked_route::Reach& reach) {
+        const auto size = reach.dist[0].size() + reach.dist[1].size() + reach.dist[2].size();
+        // Connected areas can include several full town floors. Bound the
+        // cached 16-bit distance storage to 4 MiB per owned calculation.
+        constexpr size_t max_cells=2*1024*1024;
+        if (!reach.submap || planning_cancelled() || arrivals.size() >= 128 || size > max_cells - cells) return nullptr;
+        cells += size;
+        return &arrivals.emplace(key, Entry{request,std::move(reach),{}}).first->second;
+    }
+};
+thread_local IndoorRouteFloods* g_indoor_floods = nullptr;
+IndoorRouteFloods::IndoorRouteFloods() : parent(std::exchange(g_indoor_floods,this)) {}
+IndoorRouteFloods::~IndoorRouteFloods() { g_indoor_floods = parent; }
+}
+
 CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool with_gates, bool allow_traps, bool with_npcs, bool with_remote_npcs,
     const std::vector<const baked::Object*>* world_targets, std::vector<int>* distances,const baked_route::Reach* current_world_reach,
     bool to_world_departure)
@@ -2750,6 +2793,9 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
     const bool strict=goal.avoid_other_events;
     if(strict&&(here->world||there->world||goal.allow_world_transit))return out;
     const bool batch=world_targets&&distances;
+    auto* indoor = g_route_snapshot && g_indoor_floods && g_indoor_floods->owner == g_route_snapshot && game::is(game::Id::FF6) &&
+        !here->world && !there->world && !strict && !goal.allow_world_transit && !to_world_departure
+        ? g_indoor_floods : nullptr;
     if(batch&&(!here->world||here!=there||world_targets->size()>512))return out;
     const bool stair_chest = !batch && baron_stair_chest(goal);
     const int sibling = batch ? 0 : ronka_chest_sibling(goal);
@@ -2789,12 +2835,21 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
         };
         const bool shared_world1=g_route_snapshot&&game::is(game::Id::FF3)&&here->world&&
             planning_map_id()==1&&there==here&&gh.entity_index_prepared;
+        // On foot, a return to already reachable world terrain cannot improve
+        // the first world leg. Preserve vehicle and cross-world planning.
+        const auto world_vehicle=here->world?planning_vehicle():VehicleState{};
+        const bool ff6_foot_world=g_route_snapshot&&game::is(game::Id::FF6)&&here->world&&
+            (!there->world||there==here)&&gh.entity_index_prepared&&
+            (!world_vehicle.valid||world_vehicle.type==1)&&
+            (!g_route_snapshot->vehicle_shortcuts||g_route_snapshot->vehicles.empty())&&
+            !g_route_snapshot->projected_origin&&!g_route_snapshot->anticipated_release;
+        const bool bound_world_returns=shared_world1||ff6_foot_world;
         // Retry changes later-floor NPC policy, not copied flags/initializers.
         // Share this worker-owned resolver's pure projection caches within the
         // same world1 request instead of decoding every visited room twice.
         std::optional<map_state::Resolver> copied_state;
-        if(!shared_world1)copied_state.emplace(planning_state());
-        auto& state=shared_world1?g_route_snapshot->state:*copied_state;
+        if(!bound_world_returns&&!indoor)copied_state.emplace(planning_state());
+        auto& state=(bound_world_returns||indoor)?g_route_snapshot->state:*copied_state;
         const bool drakenvale_switch = !batch && game::is(game::Id::FF5) &&
             goal.map_id == kDrakenvaleSwitchCave && goal.cell == kDrakenvaleSwitch &&
             (goal.entity_id == -1 || goal.entity_id == 6) && state.scenario_value(kDrakenvalePassageFlag) == 0;
@@ -2846,12 +2901,10 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
         int goal_steps = 0;
         int visited = 0;
         bool visited_goal_map = false;
-        // Only the initial world1 flood can dominate a later world1 return:
+        // Only the initial world flood can dominate a later return:
         // it has no extra used transitions/traps and therefore retains every
         // continuation available to that later arrival. Do not compare two
         // later histories or discard a newly reached land pocket (Maze exit).
-        // Other worlds and cross-world goals keep their existing graph policy.
-        const bool bound_world_returns=shared_world1;
         baked_route::Reach initial_world_reach;
         const bool cache_origin=bound_world_returns&&!g_route_snapshot->projected_origin&&
             !g_route_snapshot->anticipated_release&&g_route_snapshot->vehicles.size()<=32&&g_route_snapshot->auto_groups.size()<=32;
@@ -2892,15 +2945,24 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
                 if(previous>=0&&previous<=cur.cost)continue;
             }
             const baked::Grids& g = baked::grids(*sm);
-            baked_route::Request req = walk_request(*sm, cur.at);
-            if (sm == here) {
-                apply_origin(req);
-            } else map_state::add_obstacles(state, *sm, req, with_gates, false, with_remote_npcs);
-            protect_ronka_treasures(req, goal);
-            protect_forest_treasures(req);
-            // Keep destinations behind a visible event available; warn on the actual leg.
-            req.ignore_hazards = !strict;
-            req.avoid_automatic = strict;
+            const IndoorRouteFloods::Key indoor_key{cur.submap,cur.at.layer,cur.at.x,cur.at.y,
+                                                    with_gates,sm==here?with_npcs:with_remote_npcs};
+            IndoorRouteFloods::Entry* indoor_entry = nullptr;
+            if (indoor) {
+                const auto cached = indoor->arrivals.find(indoor_key);
+                if (cached != indoor->arrivals.end()) indoor_entry = &cached->second;
+            }
+            auto fresh_request = indoor_entry ? baked_route::Request{} : walk_request(*sm, cur.at);
+            auto& req = indoor_entry ? indoor_entry->request : fresh_request;
+            if (!indoor_entry) {
+                if (sm == here) apply_origin(req);
+                else map_state::add_obstacles(state, *sm, req, with_gates, false, with_remote_npcs);
+                protect_ronka_treasures(req, goal);
+                protect_forest_treasures(req);
+                // Keep destinations behind a visible event available; warn on the actual leg.
+                req.ignore_hazards = !strict;
+                req.avoid_automatic = strict;
+            }
             if (crystal_contact && ronka_routes::crystal_floor(sm->first_map_id)) {
                 req.goals = {ronka_routes::kCrystalContact};
                 req.terminal_goal = true;
@@ -2921,7 +2983,8 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
             }
             const auto* borrowed=current_world_reach?current_world_reach:cached_origin.get();
             const bool reused_origin=bound_world_returns&&best==0&&borrowed&&borrowed->submap==here;
-            baked_route::Reach reach = reused_origin?*borrowed:baked_route::flood(req);
+            baked_route::Reach fresh = indoor_entry ? baked_route::Reach{} :
+                reused_origin ? *borrowed : baked_route::flood(req);
             if(best==0&&sm->world&&!reused_origin) {
                 // A world destination can require entering a dungeon and
                 // returning to another land pocket (Crystal Tower beyond the
@@ -2941,30 +3004,30 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
                     // for its terminal edge and let reconstruction validate
                     // the native submarine entry/disembark action.
                     world_mode(req);req.goals_open=false;live.apply_transport(req,with_gates);
-                    reach=baked_route::flood(req);
+                    fresh=baked_route::flood(req);
                 } else if(model&&baked_route::native_ground_entry(model->type)&&model->type!=5) {
                     // Boko and Magitek enter native ground doors while riding.
                     // Use their actual movement mask, not an assumed foot leg.
                     auto ride=req;world_mode(ride);live.apply_transport(ride,with_gates);
-                    reach=baked_route::flood(ride);
+                    fresh=baked_route::flood(ride);
                 } else if(leave_current) {
                     auto ride=req;world_mode(ride);live.apply_transport(ride,with_gates);
-                    reach=land_after_ride(ride,baked_route::flood(ride));
-                    if(game::is(game::Id::FF3)&&g_route_snapshot&&g_route_snapshot->vehicle_shortcuts&&reach.submap) {
+                    fresh=land_after_ride(ride,baked_route::flood(ride));
+                    if(game::is(game::Id::FF3)&&g_route_snapshot&&g_route_snapshot->vehicle_shortcuts&&fresh.submap) {
                         auto foot=req;foot.transportation_id=0;
-                        const auto parked=parked_vehicle_reach(foot,reach);
-                        if(parked.submap)for(size_t i=0;i<reach.dist[0].size()&&i<parked.dist[0].size();++i) {
+                        const auto parked=parked_vehicle_reach(foot,fresh);
+                        if(parked.submap)for(size_t i=0;i<fresh.dist[0].size()&&i<parked.dist[0].size();++i) {
                             if(planning_cancelled())return out;
-                            reach.dist[0][i]=std::min(reach.dist[0][i],parked.dist[0][i]);
+                            fresh.dist[0][i]=std::min(fresh.dist[0][i],parked.dist[0][i]);
                         }
                     }
                 } else if((!vehicle.valid||(model&&model->type==1))&&g_route_snapshot&&g_route_snapshot->vehicle_shortcuts) {
-                    const auto parked=parked_vehicle_reach(req,reach);
+                    const auto parked=parked_vehicle_reach(req,fresh);
                     // Assistance adds legal landfalls; it must never discard
                     // ordinary walking when no parked craft is usable.
-                    if(parked.submap&&reach.submap)for(size_t i=0;i<reach.dist[0].size()&&i<parked.dist[0].size();++i) {
+                    if(parked.submap&&fresh.submap)for(size_t i=0;i<fresh.dist[0].size()&&i<parked.dist[0].size();++i) {
                         if(planning_cancelled())return out;
-                        reach.dist[0][i]=std::min(reach.dist[0][i],parked.dist[0][i]);
+                        fresh.dist[0][i]=std::min(fresh.dist[0][i],parked.dist[0][i]);
                     }
                 }
             }
@@ -2972,8 +3035,10 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
                 state.scenario_value(74) == 0 && cur.via && cur.via->type == baked::ObjType::GotoMap) {
                 const auto* exit_room = baked::submap_at(states[static_cast<size_t>(cur.parent)].submap);
                 if (exit_room && (exit_room->first_map_id == 244 || exit_room->first_map_id == 249))
-                    add_meteorite_drake_reach(*sm, req, reach);
+                    add_meteorite_drake_reach(*sm, req, fresh);
             }
+            if (indoor && !indoor_entry) indoor_entry = indoor->keep(indoor_key,req,fresh);
+            const auto& reach = indoor_entry ? indoor_entry->reach : fresh;
             if(bound_world_returns&&best==0) {
                 initial_world_reach=reach;
                 // Traps and remote-NPC retry change graph edges/later floors,
@@ -3042,7 +3107,18 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
                     break;
                 }
             }
-            for (const Edge& e : edges_of(g, sm == here ? planning_map_id() : sm->first_map_id)) {
+            std::vector<Edge> fresh_edges;
+            const auto* edges = &fresh_edges;
+            const int edge_map = sm == here ? planning_map_id() : sm->first_map_id;
+            if (indoor) {
+                if (const auto existing=indoor->edges.find(sm); existing!=indoor->edges.end()) {
+                    edges = &existing->second;
+                } else if (indoor->edges.size()<128) {
+                    edges = &indoor->edges.emplace(sm,edges_of(g,edge_map)).first->second;
+                }
+            }
+            if (edges == &fresh_edges) fresh_edges = edges_of(g,edge_map);
+            for (const Edge& e : *edges) {
                 // A player already on the contact can have flood distance
                 // zero even when entering it is blocked. Exclude the scene edge too.
                 if (g_route_snapshot && g_route_snapshot->protect_forest_chests && sm->first_map_id == 377 &&
@@ -3096,10 +3172,23 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
                 const bool reenter = (stair_chest && sm->first_map_id == 20 && e.object->entity_id() == 3 &&
                     e.dest_map_id == 17 && e.dest_point == 3 && cur.at == kBaronStair) ||
                     occupied_return_door(*sm, *e.object, cur.at) || pad_reentry;
-                const int d = reenter ? (return_door_step(req, cur.at, pad_reentry) ? 2 : -1) :
-                    distance_to_object(req, reach, *e.object, cur.at.layer, sm->world);
+                const auto measure = [&] {
+                    return reenter ? (return_door_step(req, cur.at, pad_reentry) ? 2 : -1) :
+                        distance_to_object(req, reach, *e.object, cur.at.layer, sm->world);
+                };
+                int d;
+                if (indoor_entry && indoor_entry->edge_distances.size() < 128) {
+                    auto [cached,inserted]=indoor_entry->edge_distances.try_emplace(e.object);
+                    if (inserted) cached->second=measure();
+                    d=cached->second;
+                } else d=measure();
                 if (d < 0) continue;
-                const baked::Object* arrival = point_in(*dest, e.dest_point, state);
+                const baked::Object* arrival;
+                if (indoor && indoor->entry_points.size() < 512) {
+                    auto [cached,inserted]=indoor->entry_points.try_emplace({dest,e.dest_point},nullptr);
+                    if (inserted) cached->second=point_in(*dest,e.dest_point,state);
+                    arrival=cached->second;
+                } else arrival=point_in(*dest,e.dest_point,state);
                 if (!arrival) continue;
                 Cell at{arrival->layer, arrival->tx, arrival->ty};
                 if (dest->world) at.layer = 1;
@@ -3110,7 +3199,7 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
                 // the initial legal world reach. Preserve all multi-pocket
                 // connections whenever any return remains outside that reach.
                 if(bound_world_returns&&sm==here&&!dest->world&&
-                   floating_connection_dominated(*dest,initial_world_reach,cost))continue;
+                   floating_connection_dominated(*dest,*there,initial_world_reach,cost))continue;
                 // keep the cheapest arrival per (map, cell)
                 bool known = false;
                 for (size_t i = 0; i < states.size(); ++i) {
@@ -3164,6 +3253,14 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
         // Walk back to the first hop taken from the start state.
         int first = goal_state;
         while (first >= 0 && states[static_cast<size_t>(first)].parent > 0) first = states[static_cast<size_t>(first)].parent;
+        const auto first_exit_key=std::tuple{states[static_cast<size_t>(first)].via,with_gates,with_npcs};
+        if (indoor && indoor->distances_only && goal_state != 0 && indoor->verified_first_exits.contains(first_exit_key)) {
+            // The same exact first contact was already reconstructed in this
+            // observation. Exit grouping needs only the total proved distance.
+            out.steps_total=goal_steps;
+            out.found=true;
+            return out;
+        }
         std::vector<Phase> phases;
         baked_route::Request req = walk_request(*here, start);
         req.avoid_automatic = strict;
@@ -3350,6 +3447,8 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
             out.event_on_route|=event_on_route(phase.cells,req.hazards,req.goals,&movement);}
         out.steps_here = phase_steps(phases);
         out.steps_total = goal_steps;
+        if (indoor && indoor->distances_only && indoor->verified_first_exits.size() < 128)
+            indoor->verified_first_exits.insert(first_exit_key);
         return out;
     });
 }
@@ -4057,20 +4156,22 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
                 vehicle_journey_route(*sm, g, alternate, alternate.goals, equivalent_landing, aerial);
             }
         }
-        // An aircraft already in use can often land directly at this world
+        // A vehicle already in use can often land directly at this world
         // destination. Prove that before exploring unrelated dungeon returns.
-        std::vector<Phase> owned_flight;
+        std::vector<Phase> ridden_approach;
         if (!route.found && sm->world)
-            ff5_sailing_airship_route(*sm, g, req, req.goals, owned_flight, aerial);
-        const bool tried_owned_flight = !route.found && sm->world && game::is(game::Id::FF5) &&
-            owned_flight.empty() && req.vehicle_group > 0 && ff5_flight(req.transportation_id, req.vehicle_type);
-        if (tried_owned_flight) boarding_route(*sm, g, req, req.goals, owned_flight, aerial);
+            ff5_sailing_airship_route(*sm, g, req, req.goals, ridden_approach, aerial);
+        const bool ff6_landing = game::is(game::Id::FF6) &&
+            (req.vehicle_type == kTransportShip || req.vehicle_type == 3 || req.vehicle_type == 8);
+        const bool tried_ridden_approach = !route.found && sm->world && ridden_approach.empty() && req.vehicle_group > 0 &&
+            (ff6_landing || (game::is(game::Id::FF5) && ff5_flight(req.transportation_id, req.vehicle_type)));
+        if (tried_ridden_approach) boarding_route(*sm, g, req, req.goals, ridden_approach, aerial);
         const bool magnetic_cavern = magnetic_cavern_target(g_route_snapshot->goal, kind);
         const bool meteorite_detour = game::is(game::Id::FF5) && sm->world && map_id == 1 &&
             g_route_snapshot->state.scenario_value(74) == 0;
         // A native vehicle-action pad must be reached aboard an allowed craft.
         // A walking graph can otherwise rank an unrelated dungeon return first.
-        const bool world_dungeon_return = !action_pad && !magnetic_cavern && !route.found && owned_flight.empty() && equivalent_landing.empty() && sm->world &&
+        const bool world_dungeon_return = !action_pad && !magnetic_cavern && !route.found && ridden_approach.empty() && equivalent_landing.empty() && sm->world &&
             (meteorite_detour || (parked_airship&&req.vehicle_group==0) ||
             ((kind == TargetKind::Transition || kind == TargetKind::Infer) &&
             std::any_of(g.objects.begin(), g.objects.end(), [&](const auto& object) {
@@ -4125,8 +4226,8 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
             phases.push_back(std::move(*same_floor_door_approach));
         } else if(!equivalent_landing.empty()) {
             phases=std::move(equivalent_landing);
-        } else if(!owned_flight.empty()) {
-            phases=std::move(owned_flight);
+        } else if(!ridden_approach.empty()) {
+            phases=std::move(ridden_approach);
         } else if(world_return&&world_return->found&&!world_return->phases.empty()&&
            std::any_of(equivalents.begin(),equivalents.end(),[&](const auto* entrance) {
                return world_return->next_map_id==entrance->a&&world_return->trap_entity==entrance->entity_id()&&
@@ -4169,7 +4270,7 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
             // Prove the ordinary approach first. The Village's qualified
             // underwater connection belongs before an exhaustive unrelated
             // dungeon-return search or repeated failed vehicle combinations.
-            bool direct_tried=tried_owned_flight;
+            bool direct_tried=tried_ridden_approach;
             if(village) {
                 direct_tried=true;
                 if(!boarding_route(*sm,g,req,req.goals,phases,aerial)&&
@@ -5344,6 +5445,7 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
         // Derived patrol geometry belongs to this state/snapshot only. Never
         // retain it in Pending: a changed assignment must prove its route again.
         MapGoal across_goal=goal;
+        IndoorRouteFloods indoor_proofs;
         if(!remote_npc_cells.empty())across_goal.cells=std::move(remote_npc_cells);
         // After the Levistone, let the native Ice Cave exits determine the
         // first leg. The island requires a drop. B1's other component can
@@ -5356,7 +5458,19 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
             return find_across(map_handle, player, across_goal, true, traps, npcs, !ice_departure,
                                nullptr, nullptr, nullptr, ice_departure);
         };
-        CrossLeg leg = plan_across(ice_departure);
+        CrossLeg leg;
+        if (game::is(game::Id::FF6) && goal.storyline && map_id >= 21 && map_id <= 35 &&
+            !(goal.map_id >= 21 && goal.map_id <= 35) && !goal.avoid_other_events && g_route_snapshot &&
+            g_route_snapshot->state.scenario_value(297) == 0 && g_route_snapshot->state.scenario_value(142) == 1) {
+            // The two active border exits of the relocated castle share the
+            // same Kohlingen arrival. Prove the current walking leg here and
+            // plan from the actual arrival once the world has loaded.
+            auto departure=across_goal;
+            departure.allow_world_transit=true;
+            leg = find_across(map_handle, player, departure, true, false, true, true,
+                              nullptr, nullptr, nullptr, true);
+        }
+        if (!leg.found) leg = plan_across(ice_departure);
         if (!ice_departure && !leg.found && !leg.incomplete) leg = plan_across(true);
         if(!leg.found&&!leg.incomplete) {
             const auto live=live_blockers(*here,baked::grids(*here),{});
@@ -6691,7 +6805,7 @@ void request_browse_route(MapGoal goal, TargetKind kind, std::function<void(Brow
     auto entities = std::make_shared<EntityCursor>(); // native-owner closure only
     entities->cache_frame_roots=game::is(game::Id::FF3)&&snapshot->map_id==1;
     snapshot->native_ms=(frame::now()-requested_at)*1000;
-    frame::every_frame([snapshot, entities, publish = std::move(publish)]() mutable {
+    auto capture = [snapshot, entities, publish = std::move(publish)]() mutable {
         const double native_started=frame::now();
         if (snapshot->epoch->load() != snapshot->generation) return false;
         if (!ffpr::system::is_field_navigation_ready() || field::current_map_id() != snapshot->map_id) {
@@ -6721,14 +6835,16 @@ void request_browse_route(MapGoal goal, TargetKind kind, std::function<void(Brow
                 }
                 // In particular, do not commit_plan: browsing must not redirect a
                 // beacon/autowalk, remember a destination or consume a trap receipt.
-                if(result.map_id==1&&game::is(game::Id::FF3))
+                const double total_ms = (frame::now()-result.requested_at)*1000;
+                if(total_ms > 25.0 || (result.map_id==1&&game::is(game::Id::FF3)))
                     LOGF("[BakedNav] browse ready map %d: capture %.3f ms (%u slices, native %.3f ms), queue %.3f ms, compute %.3f ms, total %.3f ms, fixed-border %u",
-                         result.map_id,result.capture_ms,result.capture_slices,result.native_ms,result.queue_ms,result.compute_ms,(frame::now()-result.requested_at)*1000,result.fixed_border_reads);
+                         result.map_id,result.capture_ms,result.capture_slices,result.native_ms,result.queue_ms,result.compute_ms,total_ms,result.fixed_border_reads);
                 apply_storyline_spoiler(result.route.reason, result.storyline_spoiler_key);
                 publish(std::move(result.route));
             }, background::Lane::Navigation);
         return false;
-    }, "BakedNav.BrowseCapture", INT_MAX);
+    };
+    if (capture()) frame::every_frame(std::move(capture), "BakedNav.BrowseCapture", INT_MAX);
 }
 
 struct ExitSnapshot {
@@ -7089,6 +7205,8 @@ std::vector<int> exit_distances(ExitSnapshot& capture, const std::vector<ExitTar
     auto& snapshot = capture.route;
     snapshot.cancelled = cancelled;
     SnapshotScope scope(snapshot);
+    IndoorRouteFloods indoor_distances;
+    indoor_distances.distances_only=true;
     const auto* sm = snapshot.submap;
     const auto& g = baked::grids(*sm);
     auto req = walk_request(*sm,cell_of(*sm,snapshot.position,snapshot.layer));
@@ -7479,29 +7597,15 @@ static void request_route_impl(MapGoal goal, TargetKind kind, std::wstring name,
                     }
                     return;
                 }
-                const auto name = result.path.next_map_id > 0 ? resolve_map_name_by_id(result.path.next_map_id) : std::wstring();
-                if (result.path.next_map_id <= 0) {
-                    // Same-floor routes already have their complete worker text.
-                    // Do not add another queue/frame round trip to every request.
-                    commit_plan(result);
-                    apply_storyline_spoiler(result.path.reason, result.path.storyline_spoiler_key);
-                    publish(std::move(result.path));
-                    return;
-                }
-                struct Finish { Planned result; std::wstring name; };
-                worker_job::start(g_route_owner, Finish{std::move(result), name},
-                    [](Finish& finish) { resolve_plan_name(finish.result, finish.name); return std::move(finish.result); },
-                    [serial, publish = std::move(publish)](Planned finished) mutable {
-                        if (serial != g_request_serial) return;
-                        g_request_pending = false;
-                        if (!still_current(finished)) {
-                            if (finished.map_id == field::current_map_id() && ffpr::system::is_field_navigation_ready())
-                                request_route_impl(std::move(finished.goal), finished.kind, std::move(finished.name), std::move(publish), finished.keep_destination, std::move(finished.candidates),std::move(finished.anticipated_release),std::move(finished.defense));
-                            return;
-                        }
-                        commit_plan(finished);
-                        publish(std::move(finished.path));
-                    }, background::Lane::Navigation);
+                // The route and phases already exist. Resolve the exit wording
+                // on this ready owner callback without another worker/frame hop.
+                const double publish_started = frame::now();
+                if (result.path.next_map_id > 0)
+                    resolve_plan_name(result, resolve_map_name_by_id(result.path.next_map_id));
+                else apply_storyline_spoiler(result.path.reason, result.path.storyline_spoiler_key);
+                result.native_ms += (frame::now()-publish_started)*1000;
+                commit_plan(result);
+                publish(std::move(result.path));
             }, background::Lane::Navigation);
         return false;
     };

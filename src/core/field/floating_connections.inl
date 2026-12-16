@@ -5,21 +5,20 @@
 struct FloatingConnection {
     bool unknown=false;
     std::vector<Cell> returns;
+    std::vector<int> rooms;
 };
 struct FloatingConnections {
     const baked::Submap* world=nullptr;
     std::unordered_map<int,FloatingConnection> rooms;
 };
-const FloatingConnections* g_floating_connections=nullptr; // immutable after Data readiness
+std::array<const FloatingConnections*,2> g_floating_connections{}; // process-lifetime bake facts, immutable after Data readiness
 
-void prepare_floating_connections() try {
-    g_floating_connections=nullptr;
-    if(baked::game_number()!=3)return;
-    const auto* world=baked::submap_by_map_id(1);
+std::unique_ptr<const FloatingConnections> prepare_world_connections(int map_id) {
+    const auto* world=baked::submap_by_map_id(map_id);
     const int count=baked::submap_count();
-    if(!world||!world->world||count<=0||count>4096)return;
+    if(!world||!world->world||count<=0||count>4096)return {};
     auto prepared=std::make_unique<FloatingConnections>();prepared->world=world;
-    for(const auto& entry:edges_of(baked::grids(*world),1)) {
+    for(const auto& entry:edges_of(baked::grids(*world),map_id)) {
         const auto* root=baked::submap_by_map_id(entry.dest_map_id);
         if(!root||root->world)continue;
         const int root_index=baked::submap_index(root);
@@ -58,20 +57,35 @@ void prepare_floating_connections() try {
                 seen[static_cast<size_t>(index)]=1;pending.push_back(index);
             }
         }
+        if(!facts.unknown) {
+            std::sort(pending.begin(),pending.end());
+            facts.rooms=std::move(pending);
+        }
         prepared->rooms.emplace(root_index,std::move(facts));
     }
-    g_floating_connections=prepared.release(); // process-lifetime prepared bake owner
+    return prepared;
+}
+
+void prepare_floating_connections() try {
+    if(baked::game_number()==3||baked::game_number()==6)g_floating_connections[0]=prepare_world_connections(1).release();
+    if(baked::game_number()==6)g_floating_connections[1]=prepare_world_connections(2).release();
 } catch(...) {
     // This optional static proof must never hold navigation readiness hostage.
     // The established full graph remains the safe fallback on preparation fault.
-    g_floating_connections=nullptr;
+    g_floating_connections={};
     LOGF("[BakedNav] fixed-world connection proof unavailable; full graph retained");
 }
 
-bool floating_connection_dominated(const baked::Submap& room,const baked_route::Reach& initial,int entered_cost) {
-    if(!g_floating_connections||g_floating_connections->world!=initial.submap||entered_cost<0||entered_cost>=INT_MAX-1)return false;
-    const auto found=g_floating_connections->rooms.find(baked::submap_index(&room));
-    if(found==g_floating_connections->rooms.end()||found->second.unknown)return false;
+bool floating_connection_dominated(const baked::Submap& room,const baked::Submap& goal,
+                                   const baked_route::Reach& initial,int entered_cost) {
+    if(!initial.submap||entered_cost<0||entered_cost>=INT_MAX-1)return false;
+    const int map=initial.submap->first_map_id;
+    if(map<1||map>static_cast<int>(g_floating_connections.size()))return false;
+    const auto& connections=g_floating_connections[static_cast<size_t>(map-1)];
+    if(!connections||connections->world!=initial.submap)return false;
+    const auto found=connections->rooms.find(baked::submap_index(&room));
+    if(found==connections->rooms.end()||found->second.unknown)return false;
+    if(!goal.world&&std::binary_search(found->second.rooms.begin(),found->second.rooms.end(),baked::submap_index(&goal)))return false;
     // Every return needs at least one further transition (+1), regardless of
     // the interior's gates, walking distance, trap choices or NPC policy.
     const int earliest_return=entered_cost+1;

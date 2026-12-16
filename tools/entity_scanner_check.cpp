@@ -141,6 +141,7 @@ namespace ffpr { void say(std::wstring_view, bool) { fixture::native(); } }
 namespace ffpr::system {
 bool is_field_navigation_ready() { fixture::native(); return fixture::ready; }
 bool input_transition_blocked() { fixture::native(); return fixture::transition; }
+uint64_t main_game_generation() { return 1; }
 }
 namespace ffpr::fieldnav::map_transition { bool is_screen_fading() { fixture::native(); return false; } }
 namespace modtext {
@@ -1253,7 +1254,14 @@ int main(int argc, char** argv) {
             scanner::invalidate_map();scanner::clear_selection();
             fixture::map=map;scanner::set_category(Category::MapExits);
             const auto previous_projections=fixture::world_projections;
+            fixture::ready=false;
             scanner::refresh_state();
+            const auto native_reads=fixture::native_reads;
+            fixture::tick();
+            expect(scanner::g_scan_running && fixture::native_reads==native_reads+1 &&
+                fixture::navigation.empty() && fixture::compute.empty(),
+                "queued map scan survives the readiness gap without reading field data or starting a worker");
+            fixture::ready=true;
             for (int i=0; i<30 && !g_filter_pending; ++i) {
                 fixture::tick();
                 if (!g_filter_pending) fixture::work();

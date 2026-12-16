@@ -283,6 +283,14 @@ const Grids& grids(const Submap& s)
                 if(o.type!=ObjType::CurrentArea)g->objects_by_entity[o.entity_id()].push_back(g->objects.size());
                 if(world_exit(o))g->world_exits[o.entity_id()].push_back(g->objects.size());
                 if(o.type==ObjType::TransitionHelper)g->transition_helpers[o.entity_id()].push_back(g->objects.size());
+                if (!s.world && o.type == ObjType::ToLayer && o.a >= 0 && o.a <= 2 && cells) {
+                    if (g->layer_switches.empty()) g->layer_switches.resize(cells);
+                    for (int y=std::max(0,int(o.ty));y<std::min(g->height,int(o.ty)+o.th);++y)
+                        for (int x=std::max(0,int(o.tx));x<std::min(g->width,int(o.tx)+o.tw);++x) {
+                            auto& layer=g->layer_switches[static_cast<size_t>(y)*g->width+x];
+                            if (!layer) layer=static_cast<uint8_t>(o.a+1);
+                        }
+                }
                 if (s.world && ((o.type == ObjType::TransportationEventAction && (o.a || o.b)) ||
                     (s.first_map_id == 1 && ff3_airship_boulder(o))))
                     for(int y=std::max(0,int(o.ty));y<std::min(g->height,int(o.ty)+o.th);++y)
