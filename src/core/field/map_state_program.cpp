@@ -9,6 +9,7 @@
 
 namespace field::map_state {
 namespace {
+constexpr int zozo_inn = 386;
 int number(const json::Value& v) { return static_cast<int>(v.n); }
 using Key = std::pair<int, int>;
 std::optional<int> value(int category, int index, const Flags& flags, const std::map<Key, std::optional<int>>& shadow)
@@ -45,9 +46,7 @@ std::optional<bool> compare(int op, int a, int b)
     default: return {};
     }
 }
-}
-
-Selection project(const json::Value& record, const Flags& input)
+Selection project_floor(const json::Value& record, const Flags& input, bool fresh_zozo_inn)
 {
     // Selector-only metadata must not turn a missing initializer into a known
     // empty group set. Preserve the prior conservative unknown projection.
@@ -60,16 +59,13 @@ Selection project(const json::Value& record, const Flags& input)
     if (!same_area) flags.area.fill({});
     bool same_map=false;
     const auto* maps=record.get(L"map_ids");
-    if (maps)
+    if (maps && !fresh_zozo_inn)
         for (const auto& map:maps->arr) same_map |= number(map)==input.current_map_id && input.current_map_id>0;
-    if (!same_map) {
-        flags.local.fill({});
-        // Entering the Zozo Inn from another floor in Zozo clears map locals
-        // before its initializer tests the clock score. Project that fresh
-        // arrival so the settable clock can be listed and approached remotely.
-        if (same_area && input.current_map_id>0 && maps && maps->arr.size()==1 &&
-            number(maps->arr.front())==386 && baked::game_number()==6) flags.local[1]=0;
-    }
+    if (!same_map) flags.local.fill({});
+    // Both native MapInitialize branches clear map locals before the Inn
+    // tests the clock score. A future load starts fresh even if a quickload
+    // left the interpreter's bank unowned or still tagged with the Inn.
+    if (fresh_zozo_inn) flags.local[1]=0;
     // A reviewed current-room program can preserve actions taken after the
     // native initializer. Remote routes still project the original reload.
     const auto* current_code = same_map ? record.get(L"current_code") : nullptr;
@@ -204,13 +200,33 @@ Selection project(const json::Value& record, const Flags& input)
     }
     return agreed.value_or(Selection{});
 }
+}
+
+Selection project(const json::Value& record, const Flags& input)
+{
+    return project_floor(record, input, false);
+}
+
+void Resolver::set_loaded_floor(int map_id)
+{
+    if (baked::game_number() != 6) return;
+    const bool fresh_zozo_inn = map_id > 0 && map_id != zozo_inn;
+    if (fresh_zozo_inn == fresh_zozo_inn_) return;
+    fresh_zozo_inn_ = fresh_zozo_inn;
+    const auto* inn = baked::submap_by_map_id(zozo_inn);
+    if (!inn) return;
+    const int index = baked::submap_index(inn);
+    cache_.erase(index);
+    transitions_.erase(index * 2);
+    transitions_.erase(index * 2 + 1);
+}
 
 const Selection& Resolver::selection(const baked::Submap& sm)
 {
     const int id = baked::submap_index(&sm);
     if (auto it = cache_.find(id); it != cache_.end()) return it->second;
     const auto* record = records_.get(baked::name_of(sm));
-    auto selected = record ? project(*record, flags_) : Selection{};
+    auto selected = record ? project_floor(*record, flags_, fresh_zozo_inn_ && sm.first_map_id == zozo_inn) : Selection{};
     // SetEntities enables groups additively. A later callback proves presence
     // of those groups, not absence of earlier ones, nor actor placement/show
     // changes. Preserve the initializer's certainty and effective-actor facts.

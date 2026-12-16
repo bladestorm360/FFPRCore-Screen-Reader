@@ -22,6 +22,7 @@ int filter_mode=-1,world_projections=0,vehicle_id=0;
 std::array<std::optional<int>,1024> scenario_flags;
 int scenario_reads=0;
 std::vector<field::baked_nav::RemoteObject> world_rows;
+std::vector<field::baked_nav::RemoteObject> connected_rows;
 std::optional<field::baked_nav::AirTransitionTarget> air_target;
 std::optional<field::baked_nav::AirTransitionTarget> story_target;
 std::optional<field::baked_nav::AirTransitionTarget> surface_target;
@@ -200,6 +201,7 @@ std::wstring resolve_map_name(int map) {
     case 272: return fixture::selected_game == game::Id::FF5 ? L"Library of the Ancients" : L"";
     case 345:
     case 654: return L"Kuza, the Sealed Castle";
+    case 386: return L"Zozo Inn";
     default: return L"";
     }
 }
@@ -243,7 +245,7 @@ bool cell_at(void*, unity::Vec3 position, baked_route::Cell& cell) { fixture::na
 bool pending_goal(MapGoal& goal, TargetKind& kind, std::wstring& name) { fixture::native(); if (!fixture::has_goal) return false; goal=fixture::goal; kind=TargetKind::Transition; name=L"World"; return true; }
 bool request_pending() { fixture::native(); return fixture::route_pending; }
 void request_reachability(bool, std::function<void()> ready) { fixture::native(); ready(); }
-std::vector<RemoteObject> connected_objects_snapshot(int, map_state::Resolver&,std::function<bool()>) { return {}; }
+std::vector<RemoteObject> connected_objects_snapshot(int, map_state::Resolver&,std::function<bool()>) { return fixture::connected_rows; }
 std::vector<RemoteObject> world_objects_snapshot(int,map_state::Resolver&,std::function<bool()>) {++fixture::world_projections;return fixture::world_rows;}
 }
 namespace field::map_state {
@@ -1067,6 +1069,53 @@ int main(int argc, char** argv) {
         expect(scripted==221,"all221 IV/V/VI scripted world occurrences exercise the actual scanner");
         fixture::manual_object=fixture::capture_cells=false;fixture::captured_object_type=0;fixture::captured_class="FieldEntity";fixture::captured_go_name=L"Entity";
         std::printf("IV/V/VI native scanner: %d actual scripted world events\n",scripted);
+    }
+    {
+        // The clock route replay exercises the real topology projection.
+        // Feed its baked object here through the scanner's publish and browse stages.
+        const auto read=[](const char* path) {
+            std::ifstream source(path,std::ios::binary);
+            return std::string(std::istreambuf_iterator<char>(source),{});
+        };
+        scanner::invalidate_map();
+        scanner::clear_selection();
+        fixture::selected_game=game::Id::FF6;
+        fixture::map=387;
+        fixture::filter_mode=ui::prefs::kFilterCurrentMap;
+        fixture::candidates.clear();
+        fixture::has_goal=fixture::air_capture=false;
+        const auto bytes=read("data/ff6/maps.bin");
+        if(!baked::load(bytes.data(),bytes.size())||
+           !json::parse(read("data/ff6/eventlabels.json"),fixture::event_metadata)) return 2;
+        fixture::real_event_labels=true;
+        const auto* inn=baked::submap_by_map_id(386);
+        if(!inn)return 2;
+        const auto& objects=baked::grids(*inn).objects;
+        const auto clock=std::find_if(objects.begin(),objects.end(),[](const auto& actor) {
+            return actor.type==baked::ObjType::Entity&&actor.entity_id()==11;
+        });
+        if(clock==objects.end())return 2;
+        baked_nav::RemoteObject projected_clock;
+        projected_clock.map_id=386;
+        projected_clock.entity_id=clock->entity_id();
+        projected_clock.type=clock->type;
+        projected_clock.cell={clock->layer,clock->tx,clock->ty};
+        projected_clock.raw_name=baked::object_identifier(*clock);
+        projected_clock.group=baked::str(clock->group);
+        projected_clock.event_type=L"Interactive Object";
+        fixture::connected_rows={projected_clock};
+        scanner::set_category(Category::Objects);
+        scanner::schedule_scan();
+        for(int i=0;(scanner::g_scan_running||g_filter_pending)&&i<100;++i){fixture::tick();fixture::work();}
+        const auto selected=scanner::current_entity();
+        expect(selected&&selected->category()==Category::Objects&&selected->name==L"Clock"&&
+            selected->floor_name==L"Zozo Inn"&&selected->remote_map_id==386&&selected->entity_id==11&&
+            selected->cell_layer==projected_clock.cell.layer&&selected->cell_x==projected_clock.cell.x&&
+            selected->cell_y==projected_clock.cell.y,
+            "the Current Map Objects list publishes and selects the real Clock with separate floor context");
+        fixture::connected_rows.clear();
+        fixture::real_event_labels=false;
+        fixture::filter_mode=-1;
     }
     {
         scanner::invalidate_map();fixture::selected_game=game::Id::FF3;fixture::map=4;

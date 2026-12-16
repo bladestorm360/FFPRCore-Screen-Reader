@@ -1,6 +1,8 @@
 # Native FFPR durable memory
 
-**December 16 Zozo clock and target closing.** FFVI's local build includes the settable Inn clock in the Objects list from nearby Zozo floors and silences the stale target refresh after Attack confirmation. Both regressions passed offline and gameplay confirmation is open. [Clock and local delivery](docs/re/ZOZO_CLOCK_REWARD_20261103.md#december-16-clock-missing-from-objects). [Battle focus evidence](docs/re/BATTLE_FEEDBACK_20261023.md#december-16-ffvi-target-speech-during-close).
+**December 16 Zozo clock follow-up.** The owner's quickload exposed a gap in the first repair. The remote Inn projection now uses the captured field identity, including when the interpreter's bank receipts are unset or stale. The tested build is installed in FFVI. Gameplay confirmation remains open. [Clock and verification](docs/re/ZOZO_CLOCK_REWARD_20261103.md#december-16-follow-up-after-quickload).
+
+**December 16 target closing.** FFVI's local build silences the stale target refresh after Attack confirmation. The regression passed offline and gameplay confirmation is open. [Battle focus evidence](docs/re/BATTLE_FEEDBACK_20261023.md#december-16-ffvi-target-speech-during-close).
 
 **December 16 navigation latency.** The verified fix is installed in FFVI. The reported Figaro and Zozo replay calculations completed within 20 ms, with the original routes and exit distances preserved. FFVI gameplay timing remains open. The record includes slower vehicle cases from the shared offline benchmark. [Navigation latency checkpoint](docs/re/NAVIGATION_LATENCY_20261216.md).
 

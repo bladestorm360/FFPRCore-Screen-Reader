@@ -1,12 +1,49 @@
 # Zozo clock, native choices and hidden reward
 
+## December 16 follow-up after quickload
+
+The installed revision was active in the owner's new log. After a quickload
+into the Weapon Shop, the scanner projected 18 floors and 92 remote objects.
+The Inn's treasure appeared in the list, while the settable clock remained
+missing from Objects. The log records the loaded Weapon Shop floor, without
+the interpreter bank's own map and area values.
+
+The first repair required the copied interpreter map and saved area to agree.
+Its test assigned those values explicitly. Against that repair, the new replay
+reproduced seven failures with missing or stale bank receipts across the Weapon
+Shop and Zozo street. Both native MapInitialize branches clear map locals before
+the Inn tests the clock score. The scan and route planner now supply the captured
+field identity to the shared map-state resolver. For the Inn alone, projection
+from another floor models a fresh score of zero, even if the interpreter still
+tags its bank with the Inn's ID. The loaded Inn continues to use its local
+state, including hiding the clock after the passage opens.
+
+The route replay exercises the real connected-floor object projection and
+selection route. The scanner replay supplies the exact baked projected actor
+at the inventory handoff and exercises the Current Map Objects list through
+selection. The object label is **Clock** and the room name is separate.
+
+All five focused checks passed. The route replay found the clock in all five
+origin and bank-state combinations. It also passed the original 13 cases and
+four floor continuations. The startup host resolved all 47 exports. Defender
+reported no detections on the 22 exact payload files. Its exclusion status was
+unavailable and no local signing certificate was available. The FFVI
+installation matched all 22 payload hashes and 28 protected file states. The
+DLL SHA-256 is `ef3423f6b265cf65ddeb6a155b246a2f745b4ebdbacaa0cace810c0a936598af`.
+Gameplay confirmation remains open. Receipts are in
+`build_check/ff6-zozo-clock-followup-20261216`.
+
 ## December 16 clock missing from Objects
 
 The owner's current log is in the weapon shop. Its cross-floor Objects list included the clue clock and left out the settable Inn clock. The replay reproduced both the missing row and the failed route when requesting that exact clock as an ordinary object. The Inn was already in the connected floor list, with its treasure chest listed separately.
 
 On a fresh arrival from within Zozo, FFVI `FieldController.MapInitialize` calls `DataStorage.ClearMapLocal` before the Inn's initializer runs. On the installed native binary this is the same-area branch at RVA `30AD6E`, and it clears the map-local bank. The projection previously treated the remote clock's score as unknown, so its initializer could leave the clock's visibility undecided and the Objects list omitted it. The shared resolver now applies the verified fresh-arrival value for that score when projecting this room from another floor of Zozo. The loaded Inn still follows its native score, including hiding the clock when the passage opens.
 
-The same replay went from two failures to zero. The Inn clock now appears as an Interactive Object in the projected list, and selecting it leads through the street from the weapon shop. The clock stays hidden on the opened floor, and all thirteen existing guidance cases with four floor continuations pass. The seven focused checks, startup smoke, exact 22-file Defender scan and local FFVI installation checks passed. All 28 protected file states matched the preflight. Gameplay confirmation is pending. Receipts are in `build_check/ff6-clock-target-20261216`.
+That replay went from two failures to zero using matching map and area values.
+The seven focused checks, startup smoke, exact 22-file Defender scan and local
+FFVI installation checks passed. All 28 protected file states matched the
+preflight. The later quickload exposed the remaining gap above. Receipts for
+the first repair are in `build_check/ff6-clock-target-20261216`.
 
 The old static solution correctly identified the clock and6:10:50, but ended
 at an opened-door waypoint. The new sixteenth FFVI story recipe continues to

@@ -4785,6 +4785,7 @@ std::vector<RemoteObject> connected_objects_snapshot(int map_id, map_state::Reso
     const baked::Submap* here = baked::submap_by_map_id(map_id);
     if (!here || here->world) return out;
     return hooks::guarded_r("BakedNav.ConnectedObjects", out, [&] {
+        state.set_loaded_floor(map_id);
         const std::vector<Floor> floors = connected_floors(here, map_id, state, cancelled, true);
         const auto returns=remote_return_doors(here,map_id,floors,state,cancelled);
         for (const Floor& f : floors) {
@@ -5823,6 +5824,7 @@ struct SnapshotScope {
     Pending* pending;
     explicit SnapshotScope(RouteSnapshot& snapshot)
         : old(g_route_snapshot), active(g_active), pending(g_pending) {
+        snapshot.state.set_loaded_floor(snapshot.map_id);
         g_route_snapshot = &snapshot; g_active = &snapshot.active; g_pending = &snapshot.pending;
         snapshot.live_transitions.reset(); // changed owned obstacle fixtures/captures cannot retain old trigger masks
         snapshot.transport_rules.reset();snapshot.transport_rules_prepared=false;

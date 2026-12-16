@@ -129,6 +129,9 @@ class Resolver {
 public:
     Resolver();
     explicit Resolver(Flags flags, const json::Value& records) : flags_(std::move(flags)), records_(records) {}
+    // Use the captured field identity for verified arrival rules. The
+    // interpreter's map ID only identifies the copied local bank.
+    void set_loaded_floor(int map_id);
     // Unknown variants are excluded from destinations and included as possible obstacles.
     bool active(const baked::Submap& sm, const baked::Object& object, bool obstacle = false);
     std::optional<bool> treasure_opened(const baked::Submap& sm, const baked::Object& object) const;
@@ -177,6 +180,7 @@ private:
     const Selection& selection(const baked::Submap& sm);
     Flags flags_;
     const json::Value& records_;
+    bool fresh_zozo_inn_ = false;
     // Positive native observations are additive, never a complete inventory.
     // Merge lazily with initializer facts on the navigation worker; capture
     // only copies the bounded native-owned group set.
