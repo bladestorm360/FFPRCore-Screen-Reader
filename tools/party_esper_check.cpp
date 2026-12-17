@@ -368,8 +368,10 @@ int main(){using namespace fixture;background::prepare();int failed=0;auto expec
   set(details,"targetCharacter",&character);
   spoken.clear();ffpr::ff6::d_equip_stone(&details,&character,&selected_id,true,nullptr);
   expect(spoken.empty(),"opening the magicite transfer prompt does not speak an uncommitted change");
+  details.active=false;
   ffpr::ff6::d_equip_stone(&details,&character,&selected_id,false,nullptr);
-  expect(spoken==std::vector<std::wstring>{L"Equipped"},"confirm reads successful magicite assignment");
+  expect(spoken==std::vector<std::wstring>{L"Equipped"},"direct list confirm reads successful assignment even when the details controller is hidden");
+  details.active=true;
   spoken.clear();ffpr::ff6::d_equip_stone_init(&details,nullptr);
   expect(spoken==std::vector<std::wstring>{L"Equipped"},"accepted transfer reads one successful assignment");
   selected_id=0;spoken.clear();ffpr::ff6::d_equip_stone(&details,&character,&selected_id,false,nullptr);

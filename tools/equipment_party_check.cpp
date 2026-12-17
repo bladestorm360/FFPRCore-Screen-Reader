@@ -239,6 +239,8 @@ int main(){background::prepare();using namespace fixture;using namespace ffpr::m
   detail_view.fields["statusContentList"]=&extra_stats;
   detail_view.fields.erase("abilityContentList");detail_view.fields.erase("magicContentList");
   equipment.animation=nullptr;
+  item_icon.text["nameText"]=L"Mythril Sword";
+  ffpr::menus::d_all_attributes(&element_row,false,nullptr);
  }
  Node page_visible,page_hidden,eligible,ineligible,eligible_view,ineligible_view,can,cannot;
  List pages{&page_visible,&page_hidden},eligible_rows{&eligible},ineligible_rows{&ineligible};

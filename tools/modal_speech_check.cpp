@@ -425,14 +425,16 @@ int main() {
         fixture::StoryLines pages{L"We have to hurry."};
         std::wstring actor = L"Bartz";
         fixture::DialogueWindow window{&pages, nullptr, &actor};
+        o_SetContent = +[](void*, void*, const void*) {};
+        o_Close = +[](void*, const void*) {};
         for (bool description_already_submitted : {false, true}) {
             fixture::output.clear();
-            clear_state();
+            d_Close(&window, nullptr);
             // Standalone visual cues publish through this same queue on the
             // first visible frame. The real page producer follows immediately.
             ffpr::say_queued(L"The Wind Crystal shatters.");
             if (description_already_submitted) fixture::drain();
-            set_content_postfix(&window);
+            d_SetContent(&window, &pages, nullptr);
             playing_init_postfix(&window);
             fixture::drain();
             expect(fixture::output.size() == 2 && fixture::output[0].text == "The Wind Crystal shatters." &&
@@ -441,9 +443,9 @@ int main() {
                    "native dialogue queues behind both pending and already submitted scene speech");
         }
         fixture::output.clear();
-        clear_state();
+        d_Close(&window, nullptr);
         fixture::dialogue_cue = L"Cid puts down the hammer.";
-        set_content_postfix(&window);
+        d_SetContent(&window, &pages, nullptr);
         playing_init_postfix(&window);
         fixture::dialogue_cue.clear();
         std::wstring caption = L"Later that day.";
@@ -453,7 +455,7 @@ int main() {
                fixture::output[1].text == "Later that day." && !fixture::output[0].interrupt && !fixture::output[1].interrupt,
                "an in-page description leads its dialogue, and the next native caption queues behind both");
         fixture::output.clear();
-        clear_state();
+        d_Close(&window, nullptr);
     }
     {
         using namespace ffpr::dialogue;

@@ -218,7 +218,9 @@ void confirm_stone_change(void* self, void* character, const auto& native) {
         ~ConfirmationScope() { g_equip_in_progress = false; }
     } scope;
     const int before = hooks::guarded_r("FF6.Esper.ConfirmBefore", -1, [=] {
-        return kDetails.is(self) && unity::active_in_hierarchy(self) ? equipped_stone(character) : -1;
+        // The list's direct confirmation also calls the details controller,
+        // which can be hidden while it applies the native change.
+        return frame::on_main_thread() && kDetails.is(self) ? equipped_stone(character) : -1;
     });
     native();
     if (before < 0) return;
