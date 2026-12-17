@@ -244,7 +244,7 @@ std::wstring_view selection_label_key(const Stage& selected, bool spoilers)
     if (!selected.objective)
         return selected.complete ? L"Storyline complete" : L"No Storyline objective available";
     if (spoilers) return selected.objective->label;
-    return selected.advice && selected.advice->id == selected.objective->id ? L"Clue" : L"Destination";
+    return selected.advice && selected.advice->id == selected.objective->id ? L"Clue" : L"Main storyline";
 }
 
 std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int origin_map, Ff5RouteContext context)

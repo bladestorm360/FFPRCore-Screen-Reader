@@ -14,6 +14,7 @@
 #include "../unity.h"
 #include "../ui_util.h"
 #include <climits>
+#include <iterator>
 #include <memory>
 #include <unordered_map>
 
@@ -113,10 +114,11 @@ bool capture(void* equipment, bool announce)
     frame::every_frame([window, equipment, detail, generation, state] {
         if (generation != g_generation || ui::state_tag(window, fState) != 7 || !displayed::container_visible(equipment)) return false;
         static const char* tables[] = {"statusContentList", "abilityContentList", "magicContentList", "attributeContentList"};
+        constexpr int status = 0, ability = 1, attributes = 3, table_count = std::size(tables);
         field::CaptureBudget budget;
         void* view = displayed::field(detail, "view");
-        while (state->table < 4 && budget.available()) {
-            if (!displayed::container_visible(detail)) { state->table = 4; state->index = 0; break; }
+        while (state->table < table_count && budget.available()) {
+            if (!displayed::container_visible(detail)) { state->table = table_count; state->index = 0; break; }
             void* list = displayed::field(view, tables[state->table]);
             const int count = unity::list_count(list);
             if (count < 0 || count > 64) { ui::review::clear(); return false; }
@@ -126,21 +128,32 @@ bool capture(void* equipment, bool announce)
             if (!displayed::container_visible(row)) continue;
             auto line = displayed::text_field(row, "nameText");
             if (line.empty()) continue;
-            if (state->table == 3) {
+            if (state->table == attributes) {
                 void* icons = displayed::field(row, "iconsList");
                 const int icon_count = unity::list_count(icons);
                 if (icon_count < 0 || icon_count > 16) { ui::review::clear(); return false; }
+                const auto label_size = line.size();
                 for (int i = 0; i < icon_count; ++i) {
                     auto value = attribute_icon(controller, unity::list_at(icons, i));
                     if (!value.empty()) line += L" " + value;
                 }
+                if (line.size() == label_size) continue;
             } else {
+                std::wstring value;
+                if (state->table == ability) {
+                    auto* value_text = displayed::field(row, "valueText");
+                    if (!displayed::equipment_ability_active(value_text)) continue;
+                    value = displayed::text(value_text);
+                } else {
+                    value = displayed::text_field(row, "valueText");
+                }
+                if (value.empty() || (state->table == status && value == L"0")) continue;
                 line += displayed::text_field(row, "separationText") + L" " + displayed::text_field(row, "plusText") +
-                    displayed::text_field(row, "valueText");
+                    value;
             }
             state->rows.push_back(std::move(line));
         }
-        if (state->table < 4) return true;
+        if (state->table < table_count) return true;
         void* pages = displayed::field(equipment, "equipableList");
         const int page_count = unity::list_count(pages);
         if (page_count < 0 || page_count > 8) { ui::review::clear(); return false; }

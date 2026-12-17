@@ -66,7 +66,19 @@ il2cpp::Method*Method::get(){return reinterpret_cast<il2cpp::Method*>(ptr());}
 int32_t Field::get(){fixture::native();if(std::string(cls.name)=="StatusWindowContentViewBase"&&std::string(cls.ns)=="Serial.Template.UI.KeyInput")return fixture::offset(std::string(name)=="defaultCursorParent"?"nativeDefaultParent":"nativeFocusParent");if(std::string(name)=="<IsFocus>k__BackingField")return offsetof(fixture::Node,focused);if(std::string(name)=="callerCommandId")return offsetof(fixture::Node,command);if(std::string(name)=="<ContentId>k__BackingField")return offsetof(fixture::Node,id);if(std::string(name)=="<IsOwned>k__BackingField")return offsetof(fixture::Node,owned);return fixture::offset(name);}
 void call_failed_note(const char*){std::abort();}
 }
-namespace il2cpp {bool read_static_int(Class*,const char* name,int& value){fixture::native();value=std::string(name)=="Gray"?static_cast<int>(0xff999999u):fixture::red_palette;return fixture::palette_ready&&(std::string(name)=="Red"||std::string(name)=="Gray");}Class*object_class(Object*){fixture::native();return reinterpret_cast<Class*>(1);}int32_t field_offset(Class*,const char*n){fixture::native();return fixture::offset(n);}void*resolve_icall(const char*){return nullptr;}}
+namespace il2cpp {
+bool read_static_int(Class*,const char* name,int& value){
+ fixture::native();
+ if(!fixture::palette_ready)return false;
+ const std::string_view palette=name;
+ if(palette=="White")value=static_cast<int>(0xffffffffu);
+ else if(palette=="Gray")value=static_cast<int>(0xff999999u);
+ else if(palette=="Red")value=fixture::red_palette;
+ else return false;
+ return true;
+}
+Class*object_class(Object*){fixture::native();return reinterpret_cast<Class*>(1);}int32_t field_offset(Class*,const char*n){fixture::native();return fixture::offset(n);}void*resolve_icall(const char*){return nullptr;}
+}
 namespace unity {
 bool alive(void*p){fixture::native();return p&&static_cast<fixture::Node*>(p)->alive;}bool active_in_hierarchy(void*p){return alive(p)&&static_cast<fixture::Node*>(p)->active&&(!static_cast<fixture::Node*>(p)->parent||active_in_hierarchy(static_cast<fixture::Node*>(p)->parent));}
 void*transform(void*p){fixture::native();return p;}void*parent(void*p){fixture::native();return p?static_cast<fixture::Node*>(p)->parent:nullptr;}void*get_component(void*p,ref::Class& k){fixture::native();if(!p)return nullptr;if(std::string(k.name)=="EffectReactionInspector")return fixture::get(*static_cast<fixture::Node*>(p),"inspector");if(std::string(k.name)=="Renderer")return static_cast<fixture::Node*>(p)->kind==8?p:fixture::get(*static_cast<fixture::Node*>(p),"renderer");return p;}void*get_component_in_parent(void*p,ref::Class&){return parent(p);}
@@ -193,6 +205,17 @@ int main(){using namespace fixture;background::prepare();int failed=0;auto expec
   expect(!displayed::field_spell_unavailable(&spell),"unknown palette stays silent");
   palette_ready=true;set(icon,"nameText",nullptr);
   expect(!displayed::field_spell_unavailable(&spell)&&!displayed::field_spell_unavailable(nullptr),"missing labels stay silent");
+ }
+ {
+  Node value=make_text(L"OK");
+  expect(displayed::equipment_ability_active(&value),"the equipment ability's native white value represents an active property");
+  value.r=value.g=value.b=153.0f/255.0f;
+  expect(!displayed::equipment_ability_active(&value),"native gray loses the ability even when the visible word stays OK");
+  value.r=value.g=value.b=1.f;value.alpha=0.f;
+  expect(!displayed::equipment_ability_active(&value),"a faded ability value does not qualify");
+  value.alpha=1.f;palette_ready=false;
+  expect(!displayed::equipment_ability_active(&value),"unavailable native palette does not certify an ability");
+  palette_ready=true;
  }
  // Actual character formatter/detail consumer, with the eight current-only MP
  // cells shown in FF1/III. Native cursor ownership retires I without comparing

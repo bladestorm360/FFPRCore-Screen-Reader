@@ -32,10 +32,11 @@ std::vector<Branch> ff6_character_scenes(const Ff6Receipts& scenario, int map,
     const bool ruin_travel = ruin && scenario[306] == 1;
     std::vector<Branch> branches;
     branches.reserve(13);
+    // Reaching a scene's prerequisites does not expose its title in spoiler-free browsing.
     const auto add = [&](BranchId id, std::wstring_view name, int receipt, bool eligible, Stage stage) {
-        if (scenario[receipt] == 1) branches.push_back({id, name, {{}, {}, true}, true});
+        if (scenario[receipt] == 1) branches.push_back({id, name, {{}, {}, true}});
         else if (eligible && scenario[receipt] == 0 && stage.objective)
-            branches.push_back({id, name, std::move(stage), true});
+            branches.push_back({id, name, std::move(stage)});
     };
 
     add(BranchId::FigaroBrothers, kFigaroBrothers, 141,

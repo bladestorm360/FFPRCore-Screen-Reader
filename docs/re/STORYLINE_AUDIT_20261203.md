@@ -1,5 +1,25 @@
 # Storyline route audit across the six Pixel Remasters
 
+## December 17 spoiler-free destination labels
+
+The owner's FFVI log shows the two available character scenes announced by
+name with Storyline spoilers off. The scene provider had marked its titles
+as public, using the same exemption as the native scenario chooser.
+
+The shared labeler now uses **Main storyline** for the generic campaign
+destination across all six games, including a campaign with one available
+destination. Additional private choices use **Side story 1**, **Side story 2**
+and so on. Numbering follows the current choices while the saved selection
+uses the branch ID. Scene titles appear with Storyline spoilers
+enabled. FFVI's scenario selection room continues to name the choices the
+game already presents, and an optional hint uses its **Clue** label.
+
+The browse and Storyline fixtures passed, including the two reported scenes,
+spoiler toggles, and list renumbering on completion. All twelve language
+entries, startup and exact-payload checks passed. FFV was installed and
+verified. FFVI was running at that checkpoint. Evidence is in
+`build_check/ffpr-story-labels-item-bonuses-20261217`.
+
 ## Queue resumed after V1.2
 
 The owner asked to complete the existing queue, then finish the full FFVI

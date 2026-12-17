@@ -27,6 +27,7 @@ unity::Vec3 player_position;
 field::baked::Submap world{};
 field::VehicleState vehicle;
 std::vector<int> completed_story_flags;
+field::map_state::Ff6ReunionState reunion_state;
 std::optional<int> save_slot;
 std::map<std::string, int> selected_by_save;
 std::optional<int> escort_local;
@@ -177,7 +178,7 @@ void read_scenario_flags(std::span<std::optional<int>> flags) {
 }
 void read_keyword_flags(int, std::span<std::optional<bool>> flags) { std::fill(flags.begin(),flags.end(),std::nullopt); }
 std::optional<bool> has_dried_meat() { return {}; }
-Ff6ReunionState ff6_reunion_state(int, bool, bool) { return {}; }
+Ff6ReunionState ff6_reunion_state(int, bool, bool) { return fixture::reunion_state; }
 }
 namespace field::scanner {
 void remember_selection() {} void clear_selection() {}
@@ -556,6 +557,47 @@ int main() {
            "completing the selected scenario removes only that choice");
     field::g_storyline_branch = {};
     field::g_storyline_save_slot.reset();
+    fixture::map_id = 22;
+    fixture::completed_story_flags = {0, 41, 138};
+    fixture::reunion_state.edgar_active = true;
+    fixture::reunion_state.sabin_active = true;
+    field::g_current_category = fixture::category = field::Category::Storyline;
+    field::announce_entity_only();
+    expect(fixture::output.back().parts == std::vector<std::wstring>{L"Main storyline (1 of 3)"},
+           "the campaign is the default alongside the available character scenes");
+    field::cycle(true);
+    expect(field::g_storyline_branch.id == field::storyline::BranchId::FigaroBrothers &&
+           fixture::output.back().parts == std::vector<std::wstring>{L"Side story 1 (2 of 3)"},
+           "the Figaro scene has a generic side-story label with spoilers off");
+    fixture::storyline_spoilers = true;
+    field::announce_entity_only();
+    expect(fixture::output.back().parts == std::vector<std::wstring>{L"Edgar and Sabin at Figaro Castle (2 of 3)"},
+           "enabling spoilers reveals the title of the same selected Figaro scene");
+    fixture::storyline_spoilers = false;
+    field::cycle(true);
+    expect(field::g_storyline_branch.id == field::storyline::BranchId::DuncansWife &&
+           fixture::output.back().parts == std::vector<std::wstring>{L"Side story 2 (3 of 3)"},
+           "the second available character scene also hides its title");
+    fixture::storyline_spoilers = true;
+    field::announce_entity_only();
+    expect(fixture::output.back().parts == std::vector<std::wstring>{L"Sabin visits Duncan's wife (3 of 3)"},
+           "the explicit spoiler setting reveals the second selected title");
+    fixture::storyline_spoilers = false;
+    field::announce_entity_only();
+    expect(fixture::output.back().parts == std::vector<std::wstring>{L"Side story 2 (3 of 3)"},
+           "turning spoilers off hides the title again without changing the selection");
+    fixture::completed_story_flags.push_back(141);
+    field::announce_entity_only();
+    expect(field::g_storyline_branch.id == field::storyline::BranchId::DuncansWife &&
+           fixture::output.back().parts == std::vector<std::wstring>{L"Side story 1 (2 of 2)"},
+           "finishing another scene renumbers the list but keeps the selected side story");
+    fixture::completed_story_flags.push_back(100);
+    field::announce_entity_only();
+    expect(fixture::output.back().parts == std::vector<std::wstring>{L"Storyline destination complete", L"Main storyline"},
+           "the single remaining campaign destination still uses the main-storyline label");
+    fixture::reunion_state = {};
+    field::g_storyline_branch = {};
+    field::g_storyline_save_slot.reset();
     fixture::game_id = game::Id::FF5;
     fixture::map_id = 19;
     fixture::save_slot = 1;
@@ -568,7 +610,7 @@ int main() {
            "branching starts on the current campaign and hides future names by default");
     field::cycle(false);
     expect(field::g_storyline_branch.id == field::storyline::BranchId::IstoryFalls &&
-           fixture::output.back().parts == std::vector<std::wstring>{L"Branch 5 (6 of 6)"},
+           fixture::output.back().parts == std::vector<std::wstring>{L"Side story 5 (6 of 6)"},
            "the actual previous-destination command wraps to the final branch and speaks its position");
     fixture::save_slot = 2;
     fixture::selected_by_save["StorylineDestinationSlot2"] = static_cast<int>(field::storyline::BranchId::Rift);
@@ -582,7 +624,7 @@ int main() {
            "moving backward keeps distinct branches with a shared prerequisite");
     field::cycle(false);
     expect(field::g_storyline_branch.id == field::storyline::BranchId::RescueCid &&
-           fixture::output.back().parts == std::vector<std::wstring>{L"Branch 3 (4 of 6)"},
+           fixture::output.back().parts == std::vector<std::wstring>{L"Side story 3 (4 of 6)"},
            "Cid's separate destination stays generic with spoilers off");
     fixture::storyline_spoilers = true;
     field::announce_entity_only();

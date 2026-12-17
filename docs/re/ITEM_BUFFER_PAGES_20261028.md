@@ -1,5 +1,30 @@
 # Equipment information page readiness
 
+## December 17 active equipment properties
+
+The player's Barrier Ring screenshot and FFVI review log agree on the
+visible Magic bonus. The three weapon permissions are dimmed in the game,
+yet the buffer read all three retained OK values. The same buffer also
+included zero modifiers and empty elemental categories.
+
+The Items equipment details buffer includes nonzero stat modifiers,
+applicable magic values and elemental categories with a highlighted
+icon. It includes an ability when the rendered value uses the game's
+active palette. Native `ItemEquipmentAbilityContentController.SetIsOK`
+uses TextColors.White for true and TextColors.Gray for false in the
+installed FFV and FFVI binaries. The matching metadata identifies the
+shared palette and controller in all six titles. FFVI's three native
+ability producers call the controller for the item's actual permissions.
+This reads the current UI color through the existing bounded capture.
+There is no cached per-item state or new observation hook.
+
+The actual-source renderer and buffer fixtures passed. The ring fixture
+retains Magic +2. An active weapon permission, negative modifier and magic
+value also pass, and a reused gray OK value is excluded. Startup and the
+22-file Defender scan passed. FFV was installed and verified. FFVI was
+running at that checkpoint. Evidence is in
+`build_check/ffpr-story-labels-item-bonuses-20261217`.
+
 Human follow-up: Protect Ring initially lists eligible jobs, but after a native
 page change only Page 2/2 remains, including when returning to Page 1/2.
 This is a scoped correctness follow-up to the closed equipment buffer, preserving

@@ -517,19 +517,19 @@
     "th": "เนื้อเรื่องหลัก",
     "pt": "História principal"
   },
-  "Branch {0}": {
-    "en": "Branch {0}",
-    "ja": "分岐{0}",
-    "fr": "Branche {0}",
-    "it": "Percorso {0}",
-    "de": "Handlungszweig {0}",
-    "es": "Rama {0}",
-    "ko": "분기 {0}",
-    "zht": "分支{0}",
-    "zhc": "分支{0}",
-    "ru": "Ветка {0}",
-    "th": "เส้นทางที่ {0}",
-    "pt": "Ramo {0}"
+  "Side story {0}": {
+    "en": "Side story {0}",
+    "ja": "サイドストーリー {0}",
+    "fr": "Histoire secondaire {0}",
+    "it": "Storia secondaria {0}",
+    "de": "Nebengeschichte {0}",
+    "es": "Historia secundaria {0}",
+    "ko": "사이드 스토리 {0}",
+    "zht": "支線劇情 {0}",
+    "zhc": "支线剧情 {0}",
+    "ru": "Побочная история {0}",
+    "th": "เนื้อเรื่องเสริม {0}",
+    "pt": "História secundária {0}"
   },
   "Storyline destination complete": {
     "en": "Storyline destination complete",

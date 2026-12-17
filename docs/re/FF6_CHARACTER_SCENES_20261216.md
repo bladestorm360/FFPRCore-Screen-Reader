@@ -1,6 +1,6 @@
 # FFVI optional character scenes in Storyline
 
-Use the usual destination keys in Storyline to browse optional character scenes alongside the main campaign. A scene becomes selectable when its native progress and active-party requirements are met. The names identify the character and place without giving away what happens. The game owns scene choices, party changes, payments and dialogue. A native completion receipt removes the scene from the selectable destinations in the current save.
+Use the usual destination keys in Storyline to browse optional character scenes alongside the main campaign. A scene becomes selectable when its native progress and active-party requirements are met. With spoilers off, the list uses numbered **Side story** labels. The **Storyline spoilers** setting reveals the character and place in each title. The game owns scene choices, party changes, payments and dialogue. A native completion receipt removes the scene from the selectable destinations in the current save. [Shared destination labels](STORYLINE_AUDIT_20261203.md#december-17-spoiler-free-destination-labels).
 
 | Destination | Native entry and completion |
 | --- | --- |

@@ -258,9 +258,7 @@ std::wstring storyline_label(const StorylineView& view)
             label = T(view.branch_name_key);
         }
     } else if (!spoilers && view.branch_number > 0) {
-        label = TF(L"Branch {0}", {std::to_wstring(view.branch_number)});
-    } else if (!spoilers && view.total > 1) {
-        label = T(L"Main storyline");
+        label = TF(L"Side story {0}", {std::to_wstring(view.branch_number)});
     }
     if (label.empty()) label = T(storyline::selection_label_key(view.stage, spoilers));
     if (view.total > 1)
