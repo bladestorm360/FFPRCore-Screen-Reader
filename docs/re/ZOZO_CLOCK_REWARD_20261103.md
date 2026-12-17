@@ -1,5 +1,26 @@
 # Zozo clock, native choices and hidden reward
 
+## December 17 clock choices by label
+
+The owner's normal playthrough confirmed that the Weapon Shop lists the
+settable clock as Clock with Zozo Inn as floor context. Autowalk reached the
+Inn and the player reached the clock menu. The first and repeated guide
+announcements still gave the numbered menu slots.
+
+Both clock guides now identify the native choice labels for the three hands.
+In English the labels are **(6:00)**, **(0:10)** and **(0:00:50)**. The
+offline choice verifier checks the selected native message keys against the
+game's message tables and the guide text in all 12 supported languages. The
+model checks how the wording is delivered, and the controller checks repeated
+guidance during the native choice without additional reads or routing.
+
+The focused model and controller checks passed. The startup host resolved all
+47 exports. Defender reported no detections on the 22 scanned payload files.
+Defender exclusion status and a local signing certificate were unavailable.
+The installed FFVI payload matched all 22 hashes and 28 protected file states.
+Gameplay confirmation of the updated speech remains open. Evidence is in
+`build_check/ff6-clock-choice-labels-20261217`.
+
 ## December 16 follow-up after quickload
 
 The installed revision was active in the owner's new log. After a quickload
@@ -60,8 +81,8 @@ real386 Point1 from the hint floor, then resolves current local actor state.
 It never borrows map-local1 from another floor to declare the wall open.
 
 Native sc_e_0299 starts local1 at zero. Its three selections have6/5/5 options.
-Exact branch/counter operands prove that only zero-based2/0/4, spoken positions
-3/1/5, increment all three correct answers. All150 combinations are checked;
+Exact branch/counter operands prove that only zero-based menu indices 2/0/4
+increment all three correct answers. All150 combinations are checked;
 only that sequence reaches local1=3. Partial values1/2 are scores rather than
 the current question, so the mod never mistakes a wrong answer for a menu phase.
 The existing solution6:10:50 is preserved in all twelve supported languages.
@@ -81,8 +102,8 @@ the wall reaches the chest without a detour through the outside control.
 
 ## Controls, ownership and bounded work
 
-Shift+G provides the current route and instruction. At the clock, it gives
-6:10:50 and positions3/1/5. While the native choice/dialogue owns focus,
+Shift+G provides the current route and instruction. At the clock, it names
+the choice for each hand. While the native choice/dialogue owns focus,
 Shift+G repeats the last successfully published instruction. It does not route,
 advance the menu, read flags, submit a worker or suppress repeated speech.
 The existing bounded512-character owned solution cache is extended only to
@@ -133,8 +154,9 @@ Ten exact original discoveries bring coverage to822 logical/854 physical;
 The current16-guide bounded model capacity is full; any actual additional guide
 must retain a finite validated bound and all earlier model coverage.
 
-After final delivery, use Shift+G from either clock floor. Choose3, then1, then5
-when the hour/minute/second prompts appear; Shift+G can repeat this instruction.
+Use Shift+G from either clock floor. In English, choose (6:00) for the hour
+hand, (0:10) for the minute hand and (0:00:50) for the second hand.
+Shift+G can repeat this instruction during the choice.
 Once the wall opens, request guidance to the chest and collect it. Completion
 must follow the native collection, and returning with the chest already opened
 must not ask for the clock again. No hidden coordinates or visual inspection

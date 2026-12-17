@@ -11,6 +11,8 @@
 #include <chrono>
 #include <limits>
 namespace fixture {
+constexpr wchar_t clock_instruction[] =
+    L"Choose (6:00) for the hour hand, (0:10) for the minute hand, and (0:00:50) for the second hand.";
 DWORD owner=GetCurrentThreadId();int wrong_owner=0,party_events=0,retired=0,requests=0;
 bool ready=true;int map=498;std::wstring scene=L"Field";
 int verbosity=-1,floating_control=155;
@@ -262,7 +264,7 @@ Plan plan(const Snapshot& input){
  if(input.map==431||input.map==631){field::baked_nav::GuideTarget target;target.goal.map_id=input.map;target.goal.entity_id=fixture::floating_control;target.instruction=L"Choose the second option.";out.targets.push_back(target);return out;}
  if(input.map==445&&fixture::door_wait){out.owzer_door_wait=true;out.note=L"Left door preview";return out;}
  if(input.map==504){field::baked_nav::GuideTarget roof;roof.goal.map_id=504;roof.goal.cell={1,37,12};roof.kind=field::TargetKind::Spot;if(input.player==field::baked_route::Cell{1,9,19}){roof.goal.cell={1,9,20};out.finish_on_exit=505;out.roof_timed=false;}else out.roof_timed=true;out.targets.push_back(roof);out.roof_start=input.player;return out;}
- field::baked_nav::GuideTarget target;target.goal.map_id=input.map==386?386:input.map==466?466:498;target.goal.cell={1,4,5};target.goal.entity_id=input.map==386?11:input.map==466?0:42;target.instruction=input.map==386?L"Set the clock to 6:10:50. Choose options 3, 1, 5.":input.map==466?L"Examine the gravestone. Choose Yes, then options 4, 1, 2, 1.":L"Guide";out.targets.push_back(target);
+ field::baked_nav::GuideTarget target;target.goal.map_id=input.map==386?386:input.map==466?466:498;target.goal.cell={1,4,5};target.goal.entity_id=input.map==386?11:input.map==466?0:42;target.instruction=input.map==386?fixture::clock_instruction:input.map==466?L"Examine the gravestone. Choose Yes, then options 4, 1, 2, 1.":L"Guide";out.targets.push_back(target);
  if(input.map==318){out.defense.emplace();for(int id:{18,19}){field::baked_nav::MapGoal goal;goal.map_id=318;goal.entity_id=id;out.defense->enemies.push_back(goal);}}
  if(fixture::released_refresh){target.goal.entity_id=108;out.targets.insert(out.targets.begin(),target);}if(fixture::held_plate){out.anticipated_release=input.flags;out.anticipated_release->area[1]=0;out.hold_note=L"Stay on this switch";}return out;
 }
@@ -597,7 +599,7 @@ int main(){
     }
     {
         stop(false);fixture::map=386;fixture::ready=true;fixture::choice=fixture::dialogue=false;next(true);fixture::flush();
-        auto result=std::move(fixture::route);field::PathInfo path;path.success=true;path.guidance_index=0;path.guidance=L"Set the clock to 6:10:50. Choose options 3, 1, 5.";if(result)result(path);
+        auto result=std::move(fixture::route);field::PathInfo path;path.success=true;path.guidance_index=0;path.guidance=fixture::clock_instruction;if(result)result(path);
         expect(g_last_goal&&g_last_goal->map_id==386&&g_last_goal->entity_id==11&&!g_repeat_instruction.empty(),"only the actually published clock control owns its cached solution");
         fixture::choice=true;fixture::ready=false;const auto reads=fixture::state_reads,requests=fixture::requests;const auto lines=fixture::speech.size();next(true);next(true);
         expect(fixture::state_reads==reads&&fixture::requests==requests&&fixture::speech.size()==lines+2&&fixture::speech.back()==path.guidance,"every explicit clock-choice repeat speaks the solution without flags, routes, workers or text deduplication");

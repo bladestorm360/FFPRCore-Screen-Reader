@@ -431,7 +431,14 @@ int main(){
     });owzer_worker.join();
     std::thread clock_worker([&]{
         Snapshot s;s.locale=L"en";s.map=386;s.flags.scenario.fill(0);s.flags.global.fill(0);s.flags.area.fill(0);s.flags.local.fill(0);s.flags.treasure.fill(0);s.flags.current_area_id=38;s.flags.current_map_id=386;s.player={1,7,23};
-        for(int score=0;score<=3;++score){s.flags.local[1]=score;++plans;auto p=plan(s);expect(p.supported&&!p.finished&&!p.unknown&&p.targets.size()==2&&has_target(p,386,11)&&has_target(p,386,14),"clock and actual reward remain explicit physical operations; solving the clock alone never finishes the guide");}
+        for(int score=0;score<=3;++score){
+            s.flags.local[1]=score;++plans;auto p=plan(s);
+            expect(p.supported&&!p.finished&&!p.unknown&&p.targets.size()==2&&has_target(p,386,11)&&has_target(p,386,14),
+                "clock and actual reward remain explicit physical operations; solving the clock alone never finishes the guide");
+            expect(!p.targets.empty()&&p.targets.front().instruction==
+                L"Choose (6:00) for the hour hand, (0:10) for the minute hand, and (0:00:50) for the second hand.",
+                "the guide identifies each clock choice by the label spoken in its native menu");
+        }
         s.map=387;s.flags.current_map_id=387;s.player={1,9,9};++plans;auto p=plan(s);
         expect(p.supported&&!p.finished&&p.targets.size()==1&&has_target(p,386,-1)&&
             p.targets.front().instruction==L"This clock gives a clue. The clock you can set is in the inn.",

@@ -15,7 +15,7 @@
           "y": 20,
           "layer": 1,
           "examine": true,
-          "text": "Set the clock to 6:10:50",
+          "text": "Choose (6:00) for the hour hand, (0:10) for the minute hand, and (0:00:50) for the second hand.",
           "entity": 11,
           "raw": "上の建物で時計を6時10分50秒に合わせると隠し扉",
           "done_local": 1,
@@ -12259,7 +12259,7 @@
               "raw": "上の建物で時計を6時10分50秒に合わせると隠し扉",
               "group": "entity_default",
               "kind": "interact",
-              "text": "Set the clock to 6:10:50. Choose options 3, 1, 5.",
+              "text": "Choose (6:00) for the hour hand, (0:10) for the minute hand, and (0:00:50) for the second hand.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             },

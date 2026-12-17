@@ -27,6 +27,10 @@ exists, omit the detail. Native options still speak as displayed. On the Lethe
 River, only the actual fork pop-ups qualify for a guide hint, and that hint
 gives the current direction only.
 
+Owner update, December 17. In puzzle guidance, name choices by their native
+menu labels so the player can recognize them while browsing. A numerical
+value printed on a choice is part of its label.
+
 ## Battle animation descriptions
 
 Owner update, December 4. Reserve additional battle animation narration for

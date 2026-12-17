@@ -1,6 +1,6 @@
 # Native FFPR durable memory
 
-**December 16 Zozo clock follow-up.** The owner's quickload exposed a gap in the first repair. The remote Inn projection now uses the captured field identity, including when the interpreter's bank receipts are unset or stale. The tested build is installed in FFVI. Gameplay confirmation remains open. [Clock and verification](docs/re/ZOZO_CLOCK_REWARD_20261103.md#december-16-follow-up-after-quickload).
+**December 17 Zozo clock.** The owner's playthrough confirmed the cross-floor listing and arrival at the Inn. FFVI now has the verified guide wording that names the native choice for each hand in all 12 supported languages. Gameplay confirmation of the revised wording remains open. [Clock and verification](docs/re/ZOZO_CLOCK_REWARD_20261103.md#december-17-clock-choices-by-label).
 
 **December 16 target closing.** FFVI's local build silences the stale target refresh after Attack confirmation. The regression passed offline and gameplay confirmation is open. [Battle focus evidence](docs/re/BATTLE_FEEDBACK_20261023.md#december-16-ffvi-target-speech-during-close).
 
