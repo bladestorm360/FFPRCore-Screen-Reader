@@ -360,6 +360,8 @@ int main(){using namespace fixture;background::prepare();int failed=0;auto expec
  Node replacement;replacement.id=2;stone_name.value=L"Ramuh";spoken.clear();ffpr::ff6::d_DetailsUpdateView(&details,nullptr,&replacement,nullptr);tick();expect(contains(L"Ramuh, Equipped"),"native details highlight change announces the newly selected Esper and its equip marker");
  {
   Node character;int selected_id=1;
+  const auto previous_owner=frame::g_main_tid;
+  frame::g_main_tid=GetCurrentThreadId();
   extra_methods["get_MagicStoneId"]=reinterpret_cast<void*>(+[](void* object,const void*){return static_cast<Node*>(object)->id;});
   ffpr::ff6::o_equip_stone=+[](void*,void* member,void* chosen,bool popup,const void*){
       if(!popup)static_cast<Node*>(member)->id=*static_cast<int*>(chosen);
@@ -378,6 +380,7 @@ int main(){using namespace fixture;background::prepare();int failed=0;auto expec
   ffpr::ff6::d_equip_stone(&details,&character,&selected_id,false,nullptr);
   expect(spoken==std::vector<std::wstring>{L"Unequipped"},"only a real change to an empty slot announces unequipped");
   extra_methods.erase("get_MagicStoneId");
+  frame::g_main_tid=previous_owner;
  }
 
  // Same cursor, two native pages: return must rebuild without a SelectContent callback.
