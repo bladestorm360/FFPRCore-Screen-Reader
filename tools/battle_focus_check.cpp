@@ -940,6 +940,10 @@ int main(){using namespace fixture;namespace b=ffpr::battle;int failures=0;auto 
  for(int n=1;n<=6;++n){fixture::game=static_cast<game::Id>(n);spoken.clear();b::d_EnemyAll(&target,nullptr);b::d_PlayerAll(&target,nullptr);b::d_All(&target,nullptr);expect(spoken==std::vector<std::wstring>{L"All enemies",L"All allies",L"All allies and enemies"},"all-six whole-side entry is audible with no cursor or movement callback");}
  expect(b::mEnemyAll.cls.games==game::kAll && b::mPlayerAll.cls.games==game::kAll,"group targeting hook registration covers all six games");
  fixture::game=game::Id::FF6;for(bool restricted:{false,true}){side_only=restricted;spoken.clear();b::d_SidePlayerAll(&target,nullptr);b::d_SideEnemyAll(&target,nullptr);expect(spoken==std::vector<std::wstring>{restricted?L"All allies on this side":L"All allies",restricted?L"All enemies on this side":L"All enemies"},"FF6 separate side-entry phases announce the actual selected group");}
+ const int previous_range=target.state;
+ target.state=13;spoken.clear();b::d_EnemyAll(&target,nullptr);b::d_SideEnemyAll(&target,nullptr);
+ expect(spoken==std::vector<std::wstring>{L"One random enemy",L"One random enemy"},"FF6 Fang describes a single random target in both enemy group cursor layouts");
+ target.state=previous_range;
  // Real fields have distinct lifetimes: playerDataList is the last click/
  // SelectContent cache; TargetPlayerList owns this command's eligible targets.
  // Reproduce Giant's Gloves -> Strength Tonic without aliasing those fields.

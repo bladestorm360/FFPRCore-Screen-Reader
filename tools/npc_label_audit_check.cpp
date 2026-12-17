@@ -64,11 +64,18 @@ int main(int argc, char** argv)
             std::tuple{38, 103, L"sc_e_0071:NPC9帝国兵（緑色）", L"Imperial Soldier"},
             std::tuple{38, 103, L"sc_e_0071:NPC9帝国兵", L"Imperial Soldier"},
             std::tuple{7, 15, L"ステータス状態（とうめい等）の説明を受ける", L"Instructor"},
+            std::tuple{395, 26, L"ガウ:仲間が集結、塔を降り、セリスロックを含むPTを編成", L"Gau"},
+            std::tuple{395, 27, L"マッシュ:仲間が集結、塔を降り、セリスロックを含むPTを編成", L"Sabin"},
+            std::tuple{395, 28, L"エドガー:仲間が集結、塔を降り、セリスロックを含むPTを編成", L"Edgar"},
+            std::tuple{395, 29, L"カイエン:仲間が集結、塔を降り、セリスロックを含むPTを編成", L"Cyan"},
+            std::tuple{395, 30, L"セリス:仲間が集結、塔を降り、セリスロックを含むPTを編成", L"Celes"},
+            std::tuple{395, 44, L"ロック:仲間が集結、塔を降り、セリスロックを含むPTを編成", L"Locke"},
         };
         for (const auto& [map, actor, raw, english] : actors) {
             const auto scope = L"@actor/" + std::to_wstring(map) + L"/" + std::to_wstring(actor) + L"/" + raw;
             const auto* role = fixture::dictionary.get(scope);
             if (!role) role = fixture::dictionary.get(raw);
+            if (!role) role = fixture::dictionary.get(std::wstring(L"@npc-mask/") + raw);
             for (const auto* locale : {L"en", L"ja", L"fr", L"it", L"de", L"es", L"ko", L"zht", L"zhc", L"ru", L"th", L"pt"}) {
                 fixture::language = locale;
                 const auto* expected = role ? role->get(locale) : nullptr;
@@ -77,6 +84,21 @@ int main(int argc, char** argv)
                 if (!expected || expected->s.empty() || local.base != expected->s || remote.base != local.base ||
                     (fixture::language == L"en" && local.base != english)) {
                     std::printf("FAIL FFVI actor %d on map %d in local and remote lookup\n", actor, map);
+                    return 1;
+                }
+            }
+        }
+        const auto* terra = fixture::dictionary.get(L"ティナ");
+        for (const auto* locale : {L"en", L"ja", L"fr", L"it", L"de", L"es", L"ko", L"zht", L"zhc", L"ru", L"th", L"pt"}) {
+            fixture::language = locale;
+            for (const auto* raw : {
+                    L"NPCティナ(トランス):最上階でティナと再会、ラムウが魔石になる",
+                    L"ティナ(トランス):最上階でティナと再会、ラムウが魔石になる"}) {
+                const auto* expected = terra ? terra->get(locale) : nullptr;
+                if (!expected || expected->s.empty() ||
+                    field::npc_display_label(field::translate_entity_name_for_actor(raw, 395, 1)).base != expected->s ||
+                    field::npc_display_label_snapshot(field::translate_entity_name_snapshot(raw, 395, 1)).base != expected->s) {
+                    std::puts("FAIL Zozo Terra uses only her localized name in interaction and navigation");
                     return 1;
                 }
             }

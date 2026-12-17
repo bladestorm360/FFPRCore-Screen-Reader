@@ -13,3 +13,13 @@ The runtime Events category uses these mod descriptions exclusively. It never fa
 These labels deliberately avoid predicting a battle, a character's arrival/departure, an item obtained/lost or any event outcome. Position/direction remains available to distinguish nearby triggers. `event_label_overrides.json` may supply reviewed exact-name descriptions from the safe vocabulary; the generator checks that vocabulary. New/unmatched identifiers keep a neutral runtime fallback.
 
 The audit covers 12,513 extracted candidate objects, including scenery later excluded by the native scanner. Generated labels cover every nonempty candidate identifier. Gameplay confirmation of their usefulness remains user-side.
+
+## Zozo rooftop NPCs
+
+The FFVI rooftop encounter and regrouping scripts decorate the NPC's internal
+name with information about what happens later. Exact `@npc-mask/` aliases in
+the FFVI translation catalog substitute the character's localized name before
+NPC formatting. The interaction prompt, current-floor scan, and cross-floor
+scan all use this lookup. The aliases cover Terra and the six possible
+regrouping actors on map 395. The internal script identifiers still identify
+their native actors and routes.

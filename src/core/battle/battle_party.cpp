@@ -205,6 +205,11 @@ std::wstring submenu_slot(int index)
 void announce_slot(int slot)
 {
     if (slot < 1 || slot > 5) return;
+    if (!in_battle()) {
+        const auto action = "FieldMenu.PartySlot" + std::to_string(slot);
+        actions::run(action.c_str());
+        return;
+    }
     const auto content = rows();
     void* visible = slot <= static_cast<int>(content.size()) ? content[slot - 1] : nullptr;
     const auto line = visible ? read_row(visible) : submenu_slot(slot - 1);

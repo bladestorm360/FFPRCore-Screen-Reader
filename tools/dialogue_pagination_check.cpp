@@ -173,6 +173,7 @@ namespace ffpr {
 void say(std::wstring_view text, bool interrupt) { spoken.emplace_back(text, interrupt); }
 namespace dialogue {
 std::wstring action_cue_at_dialogue() { ++cue_reads; return {}; }
+std::wstring field_leader_speaker_name() { return {}; }
 }
 }
 

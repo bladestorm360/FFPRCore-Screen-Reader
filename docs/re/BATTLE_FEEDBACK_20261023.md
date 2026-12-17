@@ -1,5 +1,22 @@
 # Battle damage resources, Swap and condition feedback
 
+## December 17 FFVI Fang and Tools
+
+Fang is ability 124 and uses FFVI's RandomEnemy range 13. The native target
+controller highlights the pool of possible enemies and makes one random
+selection. The shared target reader uses the range inside both enemy group
+entries and announces One random enemy. It also owns the enemy announcements
+formerly duplicated by the FFVI adapter.
+
+The owner's Dadaluma log records two native Chainsaw actions. Action 64 has
+no ability and initiates the Tools item. Action 65 carries ability 205, which
+produces the actual execution and its result. The native Tools command is
+command 14 and uses `MSG_CMD_NAME_10`. The shared battle reader uses that
+command identity and the absence of an ability to retire the setup's name
+from both announcement paths. The native name presenter still runs and the
+tool ability supplies the announcement. Inventory use, Tools browsing, and
+damage and miss outcomes use their own producers.
+
 ## December 16 FFVI target speech during close
 
 The owner reported the enemy name repeating while Attack's target overlay and command menu closed. Earlier logs include Leaf Bunny at 162770.343 and 162770.593, both submitted by the mod. FFVI's `EnemysUpdate` can invoke a confirm or cancel callback and then tail-call `SelectContent` in that same update. The shared reader used to treat every such callback as a live selection. After teardown cleared its saved focus, the final callback could reopen the mod's target state and read the just-selected enemy again.

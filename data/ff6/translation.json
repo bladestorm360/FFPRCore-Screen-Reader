@@ -8609,19 +8609,19 @@
     "th": "ไปต่อด้วยบันไดเลื่อน (6 ช่อง)",
     "pt": "Seguir pela escada rolante (6 casas)"
   },
-  "エドガー:仲間が集結、塔を降り、セリスロックを含むPTを編成": {
-    "ja": "",
-    "en": "Edgar: Allies Gather, Descend Tower, Form Party with Celes and Locke",
-    "fr": "Edgar : les alliés se rassemblent, descente de la tour, équipe avec Celes et Locke",
-    "it": "Edgar: gli alleati si riuniscono, discesa dalla torre, gruppo con Celes e Locke",
-    "de": "Edgar: Verbündete sammeln sich, Abstieg vom Turm, Gruppe mit Celes und Locke",
-    "es": "Edgar: los aliados se reúnen, descenso de la torre, grupo con Celes y Locke",
-    "ko": "Edgar: 동료 집결, 탑에서 내려와 Celes와 Locke를 포함한 파티 편성",
-    "zht": "Edgar：同伴集結，下塔，編成含Celes與Locke的隊伍",
-    "zhc": "Edgar：同伴集结，下塔，编成含Celes与Locke的队伍",
-    "ru": "Edgar: сбор союзников, спуск с башни, отряд с Celes и Locke",
-    "th": "Edgar: เพื่อนรวมตัว ลงจากหอคอย จัดปาร์ตี้กับCelesและLocke",
-    "pt": "Edgar: os aliados se reúnem, descida da torre, grupo com Celes e Locke"
+  "@npc-mask/エドガー:仲間が集結、塔を降り、セリスロックを含むPTを編成": {
+    "en": "Edgar",
+    "ja": "エドガー",
+    "fr": "Edgar",
+    "it": "Edgar",
+    "de": "Edgar",
+    "es": "Edgar",
+    "ko": "에드거",
+    "zht": "埃德加",
+    "zhc": "埃德加",
+    "ru": "Эдгар",
+    "th": "เอ็ดการ์",
+    "pt": "Edgar"
   },
   "エドガー_チョコボ前": {
     "ja": "",
@@ -8721,19 +8721,19 @@
     "th": "Cyan (อีเวนต์ 0247)",
     "pt": "Cyan (evento 0247)"
   },
-  "カイエン:仲間が集結、塔を降り、セリスロックを含むPTを編成": {
-    "ja": "",
-    "en": "Cyan: Allies Gather, Descend Tower, Form Party with Celes and Locke",
-    "fr": "Cyan : les alliés se rassemblent, descente de la tour, équipe avec Celes et Locke",
-    "it": "Cyan: gli alleati si riuniscono, discesa dalla torre, gruppo con Celes e Locke",
-    "de": "Cyan: Verbündete sammeln sich, Abstieg vom Turm, Gruppe mit Celes und Locke",
-    "es": "Cyan: los aliados se reúnen, descenso de la torre, grupo con Celes y Locke",
-    "ko": "Cyan: 동료 집결, 탑에서 내려와 Celes와 Locke를 포함한 파티 편성",
-    "zht": "Cyan：同伴集結，下塔，編成含Celes與Locke的隊伍",
-    "zhc": "Cyan：同伴集结，下塔，编成含Celes与Locke的队伍",
-    "ru": "Cyan: сбор союзников, спуск с башни, отряд с Celes и Locke",
-    "th": "Cyan: เพื่อนรวมตัว ลงจากหอคอย จัดปาร์ตี้กับCelesและLocke",
-    "pt": "Cyan: os aliados se reúnem, descida da torre, grupo com Celes e Locke"
+  "@npc-mask/カイエン:仲間が集結、塔を降り、セリスロックを含むPTを編成": {
+    "en": "Cyan",
+    "ja": "カイエン",
+    "fr": "Cyan",
+    "it": "Cyan",
+    "de": "Cyan",
+    "es": "Cyan",
+    "ko": "카이엔",
+    "zht": "凱嚴",
+    "zhc": "凯严",
+    "ru": "Кайен",
+    "th": "ไคเอ็น",
+    "pt": "Cyan"
   },
   "カイエンに話しかけパーティー編成へ（1パーティー編成）": {
     "en": "Cyan",
@@ -8833,19 +8833,19 @@
     "th": "เกา (อีเวนต์ 0247)",
     "pt": "Gau (evento 0247)"
   },
-  "ガウ:仲間が集結、塔を降り、セリスロックを含むPTを編成": {
-    "ja": "",
-    "en": "Gau: Allies Gather, Descend Tower, Form Party with Celes and Locke",
-    "fr": "Gau : les alliés se rassemblent, descente de la tour, équipe avec Celes et Locke",
-    "it": "Gau: gli alleati si riuniscono, discesa dalla torre, gruppo con Celes e Locke",
-    "de": "Gau: Verbündete sammeln sich, Abstieg vom Turm, Gruppe mit Celes und Locke",
-    "es": "Gau: los aliados se reúnen, descenso de la torre, grupo con Celes y Locke",
-    "ko": "가우: 동료 집결, 탑에서 내려와 Celes와 Locke를 포함한 파티 편성",
-    "zht": "卡乌：同伴集結，下塔，編成含Celes與Locke的隊伍",
-    "zhc": "卡乌：同伴集结，下塔，编成含Celes与Locke的队伍",
-    "ru": "Гау: сбор союзников, спуск с башни, отряд с Celes и Locke",
-    "th": "เกา: เพื่อนรวมตัว ลงจากหอคอย จัดปาร์ตี้กับCelesและLocke",
-    "pt": "Gau: os aliados se reúnem, descida da torre, grupo com Celes e Locke"
+  "@npc-mask/ガウ:仲間が集結、塔を降り、セリスロックを含むPTを編成": {
+    "en": "Gau",
+    "ja": "ガウ",
+    "fr": "Gau",
+    "it": "Gau",
+    "de": "Gau",
+    "es": "Gau",
+    "ko": "가우",
+    "zht": "嘎嗚",
+    "zhc": "嘎呜",
+    "ru": "Гау",
+    "th": "เกาว์",
+    "pt": "Gau"
   },
   "ガウに話しかけパーティー編成へ（1パーティー編成）": {
     "en": "Gau",
@@ -10135,19 +10135,19 @@
     "th": "Setzer: ความทรงจำ 2",
     "pt": "Setzer: lembrança 2"
   },
-  "セリス:仲間が集結、塔を降り、セリスロックを含むPTを編成": {
-    "ja": "",
-    "en": "Celes: Allies Gather, Descend Tower, Form Party with Celes and Locke",
-    "fr": "Celes : les alliés se rassemblent, descente de la tour, équipe avec Celes et Locke",
-    "it": "Celes: gli alleati si riuniscono, discesa dalla torre, gruppo con Celes e Locke",
-    "de": "Celes: Verbündete sammeln sich, Abstieg vom Turm, Gruppe mit Celes und Locke",
-    "es": "Celes: los aliados se reúnen, descenso de la torre, grupo con Celes y Locke",
-    "ko": "Celes: 동료 집결, 탑에서 내려와 Celes와 Locke를 포함한 파티 편성",
-    "zht": "Celes：同伴集結，下塔，編成含Celes與Locke的隊伍",
-    "zhc": "Celes：同伴集结，下塔，编成含Celes与Locke的队伍",
-    "ru": "Celes: сбор союзников, спуск с башни, отряд с Celes и Locke",
-    "th": "Celes: เพื่อนรวมตัว ลงจากหอคอย จัดปาร์ตี้กับCelesและLocke",
-    "pt": "Celes: os aliados se reúnem, descida da torre, grupo com Celes e Locke"
+  "@npc-mask/セリス:仲間が集結、塔を降り、セリスロックを含むPTを編成": {
+    "en": "Celes",
+    "ja": "セリス",
+    "fr": "Celes",
+    "it": "Celes",
+    "de": "Celes",
+    "es": "Celes",
+    "ko": "셀리스",
+    "zht": "塞麗絲",
+    "zhc": "塞丽丝",
+    "ru": "Селес",
+    "th": "เซลีส",
+    "pt": "Celes"
   },
   "セリスで舞台へ、正しいセリフを選択する（３回）": {
     "ja": "",
@@ -10443,19 +10443,33 @@
     "th": "Terra (อีเวนต์ 0546)",
     "pt": "Terra (evento 0546)"
   },
-  "ティナ(トランス):最上階でティナと再会、ラムウが魔石になる": {
-    "ja": "",
-    "en": "Terra (Trance): Reunite with Terra, Ramuh Becomes Magicite",
-    "fr": "Terra en transe : retrouvailles avec Terra, Ramuh devient Magilithe",
-    "it": "Terra in trance: ricongiungimento con Terra, Ramuh diventa Magiliti",
-    "de": "Trance-Terra: Wiedersehen mit Terra, Ramuh wird zu Maginit",
-    "es": "Terra en trance: reencuentro con Terra, Lamú se convierte en Magicitas",
-    "ko": "트랜스 티나: Terra와 재회, 라무가 마석로",
-    "zht": "出神蒂娜：與Terra重逢，拉姆化為魔石",
-    "zhc": "出神蒂娜：与Terra重逢，拉姆化为魔石",
-    "ru": "Транс Терра: встреча с Terra, Раму становится магицитом (Магицит)",
-    "th": "ทรานซ์เทอร์ร่า: พบTerraอีกครั้ง รามูห์กลายเป็นศิลาเวท",
-    "pt": "Trance Terra: reencontro com Terra, Ramuh vira Magicita"
+  "@npc-mask/NPCティナ(トランス):最上階でティナと再会、ラムウが魔石になる": {
+    "en": "Terra",
+    "ja": "ティナ",
+    "fr": "Terra",
+    "it": "Terra",
+    "de": "Terra",
+    "es": "Terra",
+    "ko": "티나",
+    "zht": "蒂娜",
+    "zhc": "蒂娜",
+    "ru": "Терра",
+    "th": "เทอร์รา",
+    "pt": "Terra"
+  },
+  "@npc-mask/ティナ(トランス):最上階でティナと再会、ラムウが魔石になる": {
+    "en": "Terra",
+    "ja": "ティナ",
+    "fr": "Terra",
+    "it": "Terra",
+    "de": "Terra",
+    "es": "Terra",
+    "ko": "티나",
+    "zht": "蒂娜",
+    "zhc": "蒂娜",
+    "ru": "Терра",
+    "th": "เทอร์รา",
+    "pt": "Terra"
   },
   "ティナ_キラキラ": {
     "ja": "",
@@ -11633,19 +11647,19 @@
     "th": "Sabin (อีเวนต์ 0247)",
     "pt": "Sabin (evento 0247)"
   },
-  "マッシュ:仲間が集結、塔を降り、セリスロックを含むPTを編成": {
-    "ja": "",
-    "en": "Sabin: Allies Gather, Descend Tower, Form Party",
-    "fr": "Sabin : les alliés se rassemblent, descente de la tour, équipe avec Celes et Locke",
-    "it": "Sabin: gli alleati si riuniscono, discesa dalla torre, gruppo con Celes e Locke",
-    "de": "Sabin: Verbündete sammeln sich, Abstieg vom Turm, Gruppe mit Celes und Locke",
-    "es": "Sabin: los aliados se reúnen, descenso de la torre, grupo con Celes y Locke",
-    "ko": "Sabin: 동료 집결, 탑에서 내려와 Celes와 Locke를 포함한 파티 편성",
-    "zht": "Sabin：同伴集結，下塔，編成含Celes與Locke的隊伍",
-    "zhc": "Sabin：同伴集结，下塔，编成含Celes与Locke的队伍",
-    "ru": "Sabin: сбор союзников, спуск с башни, отряд с Celes и Locke",
-    "th": "Sabin: เพื่อนรวมตัว ลงจากหอคอย จัดปาร์ตี้กับCelesและLocke",
-    "pt": "Sabin: os aliados se reúnem, descida da torre, grupo com Celes e Locke"
+  "@npc-mask/マッシュ:仲間が集結、塔を降り、セリスロックを含むPTを編成": {
+    "en": "Sabin",
+    "ja": "マッシュ",
+    "fr": "Sabin",
+    "it": "Sabin",
+    "de": "Sabin",
+    "es": "Sabin",
+    "ko": "매시",
+    "zht": "馬修",
+    "zhc": "马修",
+    "ru": "Сабин",
+    "th": "ซาบิน",
+    "pt": "Sabin"
   },
   "マッシュと会話し子供救助へ": {
     "ja": "",
@@ -12151,19 +12165,19 @@
     "th": "Locke (อีเวนต์ 0546)",
     "pt": "Locke (evento 0546)"
   },
-  "ロック:仲間が集結、塔を降り、セリスロックを含むPTを編成": {
-    "ja": "",
-    "en": "Locke: Allies Gather, Descend Tower, Form Party",
-    "fr": "Locke : les alliés se rassemblent, descente de la tour, équipe avec Celes et Locke",
-    "it": "Locke: gli alleati si riuniscono, discesa dalla torre, gruppo con Celes e Locke",
-    "de": "Locke: Verbündete sammeln sich, Abstieg vom Turm, Gruppe mit Celes und Locke",
-    "es": "Locke: los aliados se reúnen, descenso de la torre, grupo con Celes y Locke",
-    "ko": "Locke: 동료 집결, 탑에서 내려와 Celes와 Locke를 포함한 파티 편성",
-    "zht": "Locke：同伴集結，下塔，編成含Celes與Locke的隊伍",
-    "zhc": "Locke：同伴集结，下塔，编成含Celes与Locke的队伍",
-    "ru": "Locke: сбор союзников, спуск с башни, отряд с Celes и Locke",
-    "th": "Locke: เพื่อนรวมตัว ลงจากหอคอย จัดปาร์ตี้กับCelesและLocke",
-    "pt": "Locke: os aliados se reúnem, descida da torre, grupo com Celes e Locke"
+  "@npc-mask/ロック:仲間が集結、塔を降り、セリスロックを含むPTを編成": {
+    "en": "Locke",
+    "ja": "ロック",
+    "fr": "Locke",
+    "it": "Locke",
+    "de": "Lock",
+    "es": "Locke",
+    "ko": "로크",
+    "zht": "洛克",
+    "zhc": "洛克",
+    "ru": "Локк",
+    "th": "ล็อค",
+    "pt": "Locke"
   },
   "ロック_チョコボ前": {
     "ja": "",

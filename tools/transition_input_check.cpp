@@ -14,6 +14,7 @@ bool soundscape=true;int single_key=-1;
 bool interception=true,focused=true;
 bool guide_active=false,choice_repeat=false,information=false,key_help=false;
 bool shop=false,shop_panel=false;
+bool party_overview=false;
 bool text_input=false;
 int terrain_field_reads=0, terrain_battle_reads=0;
 struct Controller { void* player=reinterpret_cast<void*>(1); } controller;
@@ -57,6 +58,7 @@ bool is(const char* name) {
     if (std::strcmp(name, "GameStatePatches.IsFieldNavigationReady") == 0) return !fixture::blocked;
     if(std::strcmp(name,"BattleStateHelper.IsInBattle")==0)return fixture::battle;
     if(std::strcmp(name,"ReviewBuffer.IsInformation")==0)return fixture::information;
+    if(std::strcmp(name,"FieldMenu.PartyOverviewActive")==0)return fixture::party_overview&&!fixture::blocked;
     if(std::strcmp(name,"ShopMenuTracker.IsShopMenuActive")==0||std::strcmp(name,"ShopMenuTracker.ValidateState")==0)return fixture::shop;
     if(std::strcmp(name,"ShopPartyReader.IsPanelShown")==0)return fixture::shop&&fixture::shop_panel;
     if(std::strcmp(name,"KeyHelpReader.IsScreenActive")==0)return fixture::key_help;
@@ -305,6 +307,18 @@ int main() {
     fixture::last_action.clear();fixture::execute(K::Alpha2,M::None,input::Context::Battle);
     expect(fixture::last_action=="BattleParty.Slot2","remapping slot1 cannot steal slot2");
     b::reset(first);
+    input::add_binding(K::Slash,M::None,C::BattleParty,"BattleParty.Slot1","Main overview slot test");
+    fixture::menu_active=true;fixture::party_overview=true;fixture::single_key=int(K::Slash);fixture::last_action.clear();
+    input::update();
+    expect(fixture::last_action=="BattleParty.Slot1","the main menu overview uses the existing battle party binding");
+    fixture::single_key=-2;input::update();
+    fixture::party_overview=false;fixture::single_key=int(K::Slash);fixture::last_action.clear();input::update();
+    expect(fixture::last_action.empty(),"another menu cannot use the party overview binding");
+    fixture::single_key=-2;input::update();
+    fixture::menu_active=false;fixture::party_overview=true;fixture::single_key=int(K::Slash);fixture::last_action.clear();
+    input::update();
+    expect(fixture::last_action=="WaypointHandler.PathfindToCurrentWaypoint","the field waypoint shortcut takes precedence over a stale overview");
+    fixture::party_overview=false;fixture::single_key=-2;input::update();
     // Native Opera owns only guide information; loading/field actions remain
     // blocked. Exercise actual dispatch, saved remaps and release ownership.
     fixture::blocked=true;fixture::trigger=0;fixture::single_key=int(K::G);fixture::modifier=1;

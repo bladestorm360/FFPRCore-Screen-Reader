@@ -114,6 +114,7 @@ namespace actions { void define(const char*, Fn) {} bool defined(const char*) { 
 namespace queries { void define(const char*, std::function<bool()>) {} std::wstring text(const char*) { return {}; } }
 namespace ffpr::dialogue {
 std::wstring action_cue_at_dialogue() { return fixture::dialogue_cue; }
+std::wstring field_leader_speaker_name() { return {}; }
 std::wstring action_cue_at_scroll(int, float, int) { return {}; }
 std::wstring action_cue_at_fade(int) { return {}; }
 }

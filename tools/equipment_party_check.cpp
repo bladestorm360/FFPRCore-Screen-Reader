@@ -79,7 +79,7 @@ namespace ref {
 Class::Class(const char*n,const char*c,uint8_t g,const char*a):ns(n),name(c),games(g),assembly(a){}
 Method::Method(Class&c,const char*n,int a):cls(c),name(n),argc(a){} Field::Field(Class&c,const char*n,const char*a):cls(c),name(n),alt(a){}
 bool Class::is(void*p){fixture::native();return p!=nullptr;}void*Method::ptr(){fixture::native();return std::string(name)=="get_TypeId"?reinterpret_cast<void*>(&fixture::shop_type):nullptr;}il2cpp::Method*Method::get(){return nullptr;}
-int32_t Field::get(){fixture::native();std::string n=name;if(n=="<IsActive>k__BackingField")return offsetof(fixture::Node,enabled);if(n=="<ContentId>k__BackingField")return offsetof(fixture::Node,id);if(n=="iconTextView")return offsetof(fixture::Node,animation);if(n=="shopListItemContentView")return offsetof(fixture::Node,view);if(n=="nameText"||n=="priceText")return offsetof(fixture::Node,description);if(n=="attributeType")return offsetof(fixture::Node,id);if(n=="contentList"||n=="contentDataList"||n=="targetSelectContentList")return offsetof(fixture::Node,list);if(n=="view")return offsetof(fixture::Node,view);if(n=="descriptionText")return offsetof(fixture::Node,description);if(n=="currentEffect")return offsetof(fixture::Node,effect);if(n=="animationController")return offsetof(fixture::Node,animation);return -1;}
+int32_t Field::get(){fixture::native();std::string n=name;if(n=="<IsActive>k__BackingField")return offsetof(fixture::Node,enabled);if(n=="<ContentId>k__BackingField"||n=="<ItemType>k__BackingField")return offsetof(fixture::Node,id);if(n=="iconTextView"||n=="targetData")return offsetof(fixture::Node,animation);if(n=="shopListItemContentView")return offsetof(fixture::Node,view);if(n=="nameText"||n=="priceText")return offsetof(fixture::Node,description);if(n=="attributeType")return offsetof(fixture::Node,id);if(n=="contentList"||n=="contentDataList"||n=="targetSelectContentList")return offsetof(fixture::Node,list);if(n=="view")return offsetof(fixture::Node,view);if(n=="descriptionText")return offsetof(fixture::Node,description);if(n=="currentEffect")return offsetof(fixture::Node,effect);if(n=="animationController")return offsetof(fixture::Node,animation);return -1;}
 std::wstring rd_str(void*p,Field&){fixture::native();return p?static_cast<fixture::Node*>(p)->name:L"";}void call_failed_note(const char*){std::abort();}
 }
 namespace hooks {bool attach_raw(ref::Method&m,void* detour,void** original){
@@ -103,7 +103,7 @@ std::vector<std::wstring> charge_lines(void*){return {};}
 bool container_visible(void*p){return unity::active_in_hierarchy(p);}bool visible(void*p){return container_visible(p)&&static_cast<fixture::Node*>(p)->enabled;}bool world_visible(void*p){return visible(p);}void*image_sprite(void*p){return visible(p)?p:nullptr;}
 void*field(void*p,const char*n){fixture::native();if(!p)return nullptr;auto&o=*static_cast<fixture::Node*>(p);if(std::string(n)=="view")return o.view;if(std::string(n)=="contentList")return o.list;auto i=o.fields.find(n);return i==o.fields.end()?nullptr:i->second;}
 std::wstring text(void*p){return visible(p)?static_cast<fixture::Node*>(p)->name:L"";}std::wstring text_field(void*p,const char*n){fixture::native();if(!container_visible(p))return {};auto&node=*static_cast<fixture::Node*>(p);auto f=node.fields.find(n);if(f!=node.fields.end())return text(f->second);auto i=node.text.find(n);return i==node.text.end()?L"":i->second;}
-bool equipment_ability_active(void*p){return visible(p)&&static_cast<fixture::Node*>(p)->has;}
+std::optional<bool> equipment_ability_enabled(void*p){return visible(p)?std::optional<bool>(static_cast<fixture::Node*>(p)->has):std::nullopt;}
 std::wstring focused_row_text(void* component) { return text(component); }
 std::vector<std::wstring>texts(void*){return {};}std::wstring comparison_arrow(void*){return {};}std::wstring character(void*p){return text_field(p,"nameText")+L", HP "+text_field(p,"currentHpText")+L"/"+text_field(p,"maxHpText")+L", MP "+text_field(p,"currentMpText");}std::wstring conditions(void*){return {};}
 }
@@ -206,11 +206,12 @@ int main(){background::prepare();using namespace fixture;using namespace ffpr::m
  for(int n=1;n<=6;++n){fixture::game=static_cast<game::Id>(n);for(bool autodetail:{false,true}){bools["AutoDetail"]=autodetail;spoken.clear();ffpr::menus::d_enter(&item_window,nullptr);ffpr::menus::d_window_update(&item_window,nullptr);tick();expect(spoken[0]==L"Mythril Sword"&&contains(L"Attack +12")==autodetail&&contains(L"Attack element Fire")==autodetail,"all-six extra item screen reads visible stats/icons only with Autodetail");spoken.clear();ui::review::next();expect(contains(L"Attack +12"),"extra item stats stay in arrow buffer with Autodetail off");spoken.clear();desc_view.text["descriptionText"]=L"Attack +12";ffpr::menus::capture(&equipment,false);tick();spoken.clear();ui::review::details();expect(contains(L"Mythril Sword")&&contains(L"Attack +12"),"extra-screen I reads the complete current-screen buffer");desc_view.text["descriptionText"]=L"A light sword.";}}
  ffpr::menus::d_all_attributes(&element_row,false,nullptr);spoken.clear();ffpr::menus::d_enter(&item_window,nullptr);ffpr::menus::d_window_update(&item_window,nullptr);tick();ui::review::last();ui::review::previous();expect(!contains(L"Fire"),"gray elemental icons are never disclosed as active item properties");
  {
-  Node zero_stat,zero_view,ability_row,ability_view,ability_value,magic_row,magic_view;
+  Node item_data,zero_stat,zero_view,ability_row,ability_view,ability_value,magic_row,magic_view;
+  equipment.animation=&item_data;item_data.id=3;
   List stats{&zero_stat,&extra_row},abilities{&ability_row},magic{&magic_row};
   zero_stat.view=&zero_view;zero_view.text={{"nameText",L"Defense"},{"valueText",L"0"}};
   ability_row.view=&ability_view;ability_view.text["nameText"]=L"Bushido Blade";
-  ability_view.fields["valueText"]=&ability_value;ability_value.name=L"OK";ability_value.has=false;
+  ability_view.fields["valueText"]=&ability_value;ability_value.name=L"OK";ability_value.has=true;
   magic_row.view=&magic_view;magic_view.text["nameText"]=L"Fira";
   detail_view.fields["statusContentList"]=&stats;
   detail_view.fields["abilityContentList"]=&abilities;
@@ -223,17 +224,21 @@ int main(){background::prepare();using namespace fixture;using namespace ffpr::m
          "a ring reads its active bonus without inactive ability, zero stat, empty element or magic rows");
   ui::review::first();spoken.clear();ui::review::next();
   expect(contains(L"Magic +2"),"the first property available to arrow review is applicable");
-  item_icon.text["nameText"]=L"Mythril Sword";extra_view.text={{"nameText",L"Agility"},{"plusText",L"-"},{"valueText",L"2"}};
+  item_data.id=2;item_icon.text["nameText"]=L"Burning Fist";
+  extra_view.text={{"nameText",L"Agility"},{"plusText",L"-"},{"valueText",L"2"}};
+  ffpr::menus::d_one_attribute(&element_row,1,nullptr);
   ability_value.has=true;magic_view.text["valueText"]=L"10%";
   ffpr::menus::capture(&equipment,false);tick();spoken.clear();ui::review::details();
   expect(contains(L"Agility -2")&&contains(L"Bushido Blade OK")&&contains(L"Fira 10%"),
          "active abilities, negative modifiers and applicable magic values survive an item switch");
   ability_value.has=false;
   ffpr::menus::capture(&equipment,false);tick();spoken.clear();ui::review::details();
-  expect(!contains(L"Bushido Blade"),"reused OK text cannot retain the previous item's active ability");
+  expect(contains(L"Bushido Blade No")&&!contains(L"Bushido Blade OK")&&contains(L"Attack element Fire"),
+         "the weapon announces dimmed compatibility as No and retains highlighted elemental damage");
   extra_view.text={{"nameText",L"Attack"},{"plusText",L"+"},{"valueText",L"12"}};
   detail_view.fields["statusContentList"]=&extra_stats;
   detail_view.fields.erase("abilityContentList");detail_view.fields.erase("magicContentList");
+  equipment.animation=nullptr;
  }
  Node page_visible,page_hidden,eligible,ineligible,eligible_view,ineligible_view,can,cannot;
  List pages{&page_visible,&page_hidden},eligible_rows{&eligible},ineligible_rows{&ineligible};

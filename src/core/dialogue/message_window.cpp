@@ -203,6 +203,7 @@ void playing_init_postfix(void* self)
 
     const std::wstring speaker = ref::rd_str(self, fSpeakerValue);
     if (!text::is_blank(speaker)) g_current_speaker = clean_message(speaker);
+    else if (g_last_text.empty() && page == 0) g_current_speaker = clean_message(field_leader_speaker_name());
     const bool first_segment = g_last_text.empty();
     g_last_text = g_current_speaker.empty() ? text_ : g_current_speaker + L": " + text_;
     if (!g_current_speaker.empty() && dedup::text(kCtxSpeaker, g_current_speaker, dedup::Scope::Dialogue)) {

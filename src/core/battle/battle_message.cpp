@@ -71,6 +71,7 @@ ref::Method mEndFinishingState{kActExec, "EndFinishingState", 0};
 ref::Field fInStagingActData{kActExec, "inStagingBattleActData"};
 ref::Class kActData{"Last.Battle", "BattleActData"};
 ref::Field fAttackUnitData{kActData, "<AttackUnitData>k__BackingField"};
+ref::Field fActionCommand{kActData, "<Command>k__BackingField"};
 ref::Field fStatTargets{kActData, "<TargetUnitDatas>k__BackingField"};
 ref::Field fContinuousFight{kActData, "ContinuousFight"};
 ref::Field fActAbilities{kActData, "abilityList"};
@@ -232,6 +233,14 @@ int ff6_action_ability_id(void* act)
     return ability ? ref::call<int32_t>(mBushidoAbilityId, ability) : 0;
 }
 
+bool ff6_tool_item_setup(void* act, int ability)
+{
+    // The Tools selection enters as an item action before the actual tool
+    // ability runs in a separate action. Keep the ability's speech and results.
+    return act && game::is(game::Id::FF6) && ability == 0 &&
+           command_mes_id(ref::rd<void*>(act, fActionCommand)) == L"MSG_CMD_NAME_10";
+}
+
 bool follows_activation(int continuous_fight, int ability)
 {
     // The generic attack chain has OnTheWay and Last markers. Bushido's
@@ -244,7 +253,8 @@ using ViewActionMessage_t=bool(*)(void* act,const void* mi);
 ViewActionMessage_t o_ViewActionMessage=nullptr;
 bool d_ViewActionMessage(void* act,const void* mi) {
     const bool child=hooks::guarded_r("Battle.ContinuationName",false,[&]{
-        return follows_activation(ff6_continuous_fight(act), ff6_action_ability_id(act)) ||
+        const int ability = ff6_action_ability_id(act);
+        return follows_activation(ff6_continuous_fight(act), ability) || ff6_tool_item_setup(act, ability) ||
             action_effects::redundant_boost_use(act);
     });
     // Source classification only, not a queued-speech scope. Native UI still
@@ -272,7 +282,8 @@ void d_InitActionState(void* self, const void* mi)
         const int continuous_fight = ff6_continuous_fight(act);
         const int ability = ff6_action_ability_id(act);
         const bool continuation = follows_activation(continuous_fight, ability);
-        const auto action=continuation ? ActionSpeech{} : action_speech(act);
+        const bool name_owned_elsewhere = continuation || ff6_tool_item_setup(act, ability);
+        const auto action=name_owned_elsewhere ? ActionSpeech{} : action_speech(act);
         const auto& description=action.text;
         LOGF("[Battle Action] action=%llu frame=%llu continuous=%d ability=%d continuation=%d",
             g_battle_action, frame::count(), continuous_fight, ability, int(continuation));
@@ -280,7 +291,7 @@ void d_InitActionState(void* self, const void* mi)
         stat_feedback::observe_action(unit,actor,ref::rd<void*>(act,fStatTargets));
         const bool artillery=action_effects::invincible_artillery_action();
         if(artillery)actor.clear(); // anonymous support has no character name
-        if (!continuation) {
+        if (!name_owned_elsewhere) {
             if(action.scripted_motion)message_line::scripted_motion_started(actor, description);
             else if(!action_effects::redundant_boost_use(act))action_started(actor, description);
         }

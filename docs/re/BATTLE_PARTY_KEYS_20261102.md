@@ -1,4 +1,17 @@
-# Battle-only party check keys
+# Party check keys in battle and the main menu
+
+## December 17 main menu party overview
+
+The five battle-party bindings also work on the native main menu overview.
+`field_menu.cpp` qualifies the active menu controller in the native Menu
+state and command-selection phase. It reads the `Non` status window's row
+by slot index on demand. The current rendered name qualifies the row and the
+displayed UI reader supplies HP, MP or active spell charges and the visible
+levels before experience to the next level. The overview check rejects other
+menu phases, popups and transition frames. The field context retains the
+waypoint bindings.
+
+## November 2 battle controls
 
 Owner requested slots1–5 on Slash, Period, Comma, M, N, freeing native keyboard
 L/R2/3. Checks must work in native battle submenus and keep existing non-active

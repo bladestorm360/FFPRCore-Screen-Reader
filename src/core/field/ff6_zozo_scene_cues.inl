@@ -1,0 +1,17 @@
+    // The rooftop conversation, transformation, magicite pickup and descent.
+    // Match the scene's own instruction and actor so ordinary travel stays quiet.
+    Cue{game::Id::FF6, 395, 1, 172, L"sc_e_0302", L"Zozo Terra flickers", CueTrigger::PlayAnim, L"mo_ff6_p015", {}, 0, 0.5},
+    Cue{game::Id::FF6, 395, 0, 258, L"sc_e_0302", L"Zozo Ramuh appears", CueTrigger::Lerp, {}, {}, 0, 0.5, CueEvidence::CameraMove},
+    Cue{game::Id::FF6, 395, 2, 450, L"sc_e_0302", L"Zozo Ramuh staff tap", CueTrigger::PlayAnim, L"mo_ff6_n051_c00", {}, 0, 0.5},
+    Cue{game::Id::FF6, 395, 2, 421, L"sc_e_0302_4", L"Zozo Ramuh waves staff", CueTrigger::PlayAnim, L"mo_ff6_n051_c00", {}, 0, 0.5},
+    Cue{game::Id::FF6, 395, 0, 77, L"sc_e_0302_4", L"Zozo meeting white flashes", CueTrigger::Flash},
+    Cue{game::Id::FF6, 395, 24, 471, L"sc_e_0302_4", L"Zozo companions' magicite drifts down", CueTrigger::MoveTo, L"mo_ff6_b005_c00", {}, 0, 0.5},
+    Cue{game::Id::FF6, 395, 0, 95, L"sc_e_0302_4", L"Zozo Ramuh transformation light", CueTrigger::ColorFade},
+    Cue{game::Id::FF6, 395, 21, 549, L"sc_e_0302_4", L"Zozo Ramuh's magicite appears", CueTrigger::Show, L"mo_ff6_b005_c00", {}, 0, 0.5, CueEvidence::SpriteShow},
+    Cue{game::Id::FF6, 395, -1001, 563, L"sc_e_0302_4", L"Zozo leader slumps", CueTrigger::CueAnim, {}, {}, 0, 0.5, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 395, 21, 40, L"sc_e_0303", L"Zozo Ramuh's magicite approaches", CueTrigger::Move, L"mo_ff6_b005_c00", {}, 0, 0.5},
+    Cue{game::Id::FF6, 383, 0, 207, L"sc_e_0307_1", L"Zozo tower stairs", CueTrigger::Lerp, {}, {}, 0, 0.5, CueEvidence::CameraMove},
+    Cue{game::Id::FF6, 383, 0, 312, L"sc_e_0307_1", L"Zozo tower stairs", CueTrigger::Lerp, {}, {}, 0, 0.5, CueEvidence::CameraMove},
+    Cue{game::Id::FF6, 383, 0, 536, L"sc_e_0307_1", L"Zozo tower lower route", CueTrigger::Lerp, {}, {}, 0, 0.5, CueEvidence::CameraMove},
+    Cue{game::Id::FF6, 383, 155, 544, L"sc_e_0307_1", L"Zozo Locke raises a hand", CueTrigger::PlayAnim, L"mo_ff6_p002", {}, 0, 0.5},
+    Cue{game::Id::FF6, 383, -4, 642, L"sc_e_0307_1", L"Zozo Shadow jumps away", CueTrigger::Lerp, {}, {}, 0, 0.5, CueEvidence::PlayerDraw},

@@ -25,6 +25,9 @@ ref::Method mEnter{kWindow, "EquipmentInit", 0};
 ref::Method mWindowUpdate{kWindow, "UpdateController", 0};
 ref::Field fState{kWindow, "stateMachine"};
 ref::Class kEquipment{"Last.UI.KeyInput", "ItemEquipmentController"};
+ref::Field fTargetData{kEquipment, "targetData"};
+ref::Class kItemData{"Last.UI", "ItemListContentData"};
+ref::Field fItemType{kItemData, "<ItemType>k__BackingField"};
 ref::Method mPage{kEquipment, "SetPage", 1}, mUpdate{kEquipment, "UpdateView", 2};
 ref::Method mPanelDescription{kEquipment, "SetDescriptionText", 1};
 ref::Method mParameterFlag{kEquipment, "SetParameterFlag", 1};
@@ -98,6 +101,9 @@ bool capture(void* equipment, bool announce)
     if (name.empty()) return false;
     const auto quantity = displayed::text_field(selected, "countText");
     if (!quantity.empty()) name += L", " + TF(L"quantity {0}", {quantity});
+    // Read the type owned by this exact detail panel. Ability eligibility
+    // applies to weapons; the native panel also paints those rows for relics.
+    const bool weapon = ref::rd<int32_t>(ref::rd<void*>(equipment, fTargetData), fItemType) == 2;
     g_owner = equipment;
     const auto generation = ++g_generation;
     frame::cancel_label("ItemEquipment.Capture");
@@ -111,7 +117,7 @@ bool capture(void* equipment, bool announce)
     struct Capture { int table = 0, index = 0, page = 0, restore = 0; std::vector<std::wstring> rows; };
     auto state = std::make_shared<Capture>();
     state->restore = options.restore_index;
-    frame::every_frame([window, equipment, detail, generation, state] {
+    frame::every_frame([window, equipment, detail, generation, state, weapon] {
         if (generation != g_generation || ui::state_tag(window, fState) != 7 || !displayed::container_visible(equipment)) return false;
         static const char* tables[] = {"statusContentList", "abilityContentList", "magicContentList", "attributeContentList"};
         constexpr int status = 0, ability = 1, attributes = 3, table_count = std::size(tables);
@@ -119,6 +125,7 @@ bool capture(void* equipment, bool announce)
         void* view = displayed::field(detail, "view");
         while (state->table < table_count && budget.available()) {
             if (!displayed::container_visible(detail)) { state->table = table_count; state->index = 0; break; }
+            if (state->table == ability && !weapon) { ++state->table; state->index = 0; continue; }
             void* list = displayed::field(view, tables[state->table]);
             const int count = unity::list_count(list);
             if (count < 0 || count > 64) { ui::review::clear(); return false; }
@@ -142,8 +149,10 @@ bool capture(void* equipment, bool announce)
                 std::wstring value;
                 if (state->table == ability) {
                     auto* value_text = displayed::field(row, "valueText");
-                    if (!displayed::equipment_ability_active(value_text)) continue;
+                    const auto enabled = displayed::equipment_ability_enabled(value_text);
                     value = displayed::text(value_text);
+                    if (!enabled || value.empty()) continue;
+                    if (!*enabled) value = T(L"No");
                 } else {
                     value = displayed::text_field(row, "valueText");
                 }

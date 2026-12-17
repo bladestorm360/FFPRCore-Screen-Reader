@@ -377,10 +377,10 @@ void update()
     { timing::Scope part("Input controller dispatch");
       const Context context = determine_context(false);
       // Native item/magic comparisons may own an Information review buffer.
-      // Party checks overlay those battle contexts only; field/global bindings
-      // keep these physical keys everywhere else. No context is promoted to Battle.
+      // The field menu owns these same shortcuts only on its party overview.
       bindings::battle_party_context(context==Context::Battle||
-          ((context==Context::Information||context==Context::Status)&&queries::is("BattleStateHelper.IsInBattle")));
+          ((context==Context::Information||context==Context::Status)&&queries::is("BattleStateHelper.IsInBattle"))||
+          (context==Context::Global&&queries::is("FieldMenu.PartyOverviewActive")));
       const bool repeat=queries::is("PuzzleGuide.CanRepeatDuringEvent");
       const bool unavailable=context!=Context::Field||queries::is("GameStatePatches.IsInputTransitionBlocked");
       bindings::owned_guide_context(repeat,(repeat||unavailable)&&queries::is("PuzzleGuide.IsActive"));

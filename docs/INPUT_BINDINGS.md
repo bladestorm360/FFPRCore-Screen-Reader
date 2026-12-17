@@ -1,5 +1,12 @@
 # Input bindings
 
+On the main menu's party overview, `/`, `.`, `,`, `M`, and `N` read the five
+party slots in order. They use the same per-slot keyboard assignments as
+battle. Each shortcut reads the selected slot's visible values, including spell
+charges when the game displays them. Level and job level precede experience to
+the next level. Field bindings such as the waypoint keys own those keys again
+on returning to the map.
+
 **Keyboard remapping source/focused/documentation Closed, November4:** existing
 per-game catalog/editor now checks new gameplay assignments against current
 native keys/modifiers, preserves rejected values, and uses the effective

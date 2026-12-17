@@ -44,17 +44,22 @@ ref::Field fStatusDefaultAnchor{kStatusKeyView, "defaultCursorParent"};
 ref::Field fStatusFocusAnchor{kStatusKeyView, "focusCursorParent"};
 struct Color { float r, g, b, a; };
 
-bool text_uses_palette(void* component, const char* palette)
+std::optional<Color> text_color(void* component)
 {
-    if (!container_visible(component) || !ref::call<bool>(mEnabled, component) || !mColor) return false;
+    if (!container_visible(component) || !ref::call<bool>(mEnabled, component) || !mColor) return {};
+    const auto color = ref::call<Color>(mColor, component);
+    return color.a > 0 ? std::optional{color} : std::nullopt;
+}
+
+bool matches_text_palette(Color color, const char* palette)
+{
     int packed = 0;
     if (!il2cpp::read_static_int(kTextColors.get(), palette, packed)) return false;
     const auto expected = static_cast<uint32_t>(packed);
-    const auto color = ref::call<Color>(mColor, component);
     const auto matches = [](float value, unsigned byte) {
         return std::fabs(value - byte / 255.0f) < 0.5f / 255.0f;
     };
-    return color.a > 0 && (expected >> 24) != 0 &&
+    return (expected >> 24) != 0 &&
            matches(color.r, expected & 255) && matches(color.g, (expected >> 8) & 255) &&
            matches(color.b, (expected >> 16) & 255);
 }
@@ -249,9 +254,9 @@ std::wstring character_overview(void* content, void* window)
     auto line = target(content);
     auto add = [&](std::wstring value) { if (!value.empty()) line += (line.empty() ? L"" : L", ") + value; };
     add(text_field(view, "jobNameText"));
-    add(pair(view, "fixedNextText", "nextExpText"));
     add(pair(view, "fixedLevelText", "currentLevelText"));
     add(pair(view, "fixedJobLevel", "jobLevelText"));
+    add(pair(view, "fixedNextText", "nextExpText"));
     add(formation_row(window, content));
     return line;
 }
@@ -335,13 +340,18 @@ bool field_spell_unavailable(void* content)
     auto* name = ref::rd<void*>(icon, fSpellName);
     // The native list paints the spell name. Charge or cost labels can have
     // their own colors. Read the focused row before scroll-culling catches up.
-    return text_uses_palette(name, "Gray");
+    const auto color = text_color(name);
+    return color && matches_text_palette(*color, "Gray");
 }
 
-bool equipment_ability_active(void* value)
+std::optional<bool> equipment_ability_enabled(void* value)
 {
     // The panel always shows its localized OK text. Native SetIsOK assigns
     // TextColors::White to the enabled value and TextColors::Gray otherwise.
-    return text_uses_palette(value, "White");
+    const auto color = text_color(value);
+    if (!color) return {};
+    if (matches_text_palette(*color, "White")) return true;
+    if (matches_text_palette(*color, "Gray")) return false;
+    return {};
 }
 }

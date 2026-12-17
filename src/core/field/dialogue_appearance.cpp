@@ -56,6 +56,16 @@ ref::Field fCompanionPuppet{kCompanionController, "companionPuppetEntity"};
 ref::Class kSharedArtController{"Last.Map", "FieldController", game::kFF6};
 ref::Method mResidentSlot{kSharedArtController, "GetResidentPartyEntityId", 1};
 ref::Method mPartyPuppet{kSharedArtController, "GetPartyPuppetEntity", 1};
+ref::Class kLeaderSaveManager{"Last.Map", "SaveMapManager", game::kFF6};
+ref::Method mLeaderSaveManager{kLeaderSaveManager, "get_Instance", 0};
+ref::Field fLeaderSaveData{kLeaderSaveManager, "<SaveData>k__BackingField"};
+ref::Class kLeaderSaveData{"Last.Map", "SaveMapData", game::kFF6};
+ref::Field fPlayableCorps{kLeaderSaveData, "playableCharacterCorpsId"};
+ref::Class kLeaderUserData{"Last.Management", "UserDataManager", game::kFF6};
+ref::Method mLeaderUserData{kLeaderUserData, "Instance", 0};
+ref::Method mLeaderMember{kLeaderUserData, "GetMemberData", 1};
+ref::Class kLeaderCharacter{"Last.Data.User", "OwnedCharacterData", game::kFF6};
+ref::Method mLeaderName{kLeaderCharacter, "get_Name", 0};
 
 ref::Class kSpriteEntity{"Last.Entity.Field", "FieldSpriteEntity"};
 ref::Field fRenderer{kSpriteEntity, "spriteRenderer"};
@@ -82,6 +92,15 @@ std::wstring active_field_script()
     auto* interpreter = ref::instance(kInterpreter);
     return ref::rd<bool>(interpreter, fScriptWorking) && ref::rd<bool>(interpreter, fRunningFieldScript)
         ? ref::rd_str_bounded(interpreter, fActiveScript, 48) : std::wstring{};
+}
+
+bool is_verified_leader_page(std::wstring_view message)
+{
+    // These unnamed pages take the leader's branch in Zozo. The second
+    // has a separate, already named Gau line in the original script.
+    return game::is(game::Id::FF6) && ::field::current_map_id() == 395 &&
+           (message == L"E0302_00_395_a_13" || message == L"E0302_00_395_a_17") &&
+           active_field_script() == L"sc_e_0302";
 }
 
 bool matches_direct_talk(void* actor, const std::wstring& message)
@@ -613,6 +632,23 @@ std::wstring ready_battle_cue()
     return {};
 }
 } // namespace
+
+std::wstring field_leader_speaker_name()
+{
+    if (!game::is(game::Id::FF6) || !frame::on_main_thread() || battle::in_battle() ||
+        queries::is("GameStatePatches.IsInputTransitionBlocked") || ::field::current_map_id() != 395 ||
+        !is_verified_leader_page(field_message_key())) return {};
+    // BranchByLeader obtains the current playable corps index from SaveMap
+    // and resolves it with UserDataManager.GetMemberData. The owned name
+    // includes any custom rename and follows changes to the active leader.
+    auto* save = ref::rd<void*>(ref::call_static<void*>(mLeaderSaveManager), fLeaderSaveData);
+    if (!kLeaderSaveData.is(save) || !fPlayableCorps) return {};
+    const int index = ref::rd<int>(save, fPlayableCorps);
+    if (index < 0 || index >= 64) return {};
+    auto* user = ref::call_static<void*>(mLeaderUserData);
+    auto* member = user ? ref::call<void*>(mLeaderMember, user, index) : nullptr;
+    return kLeaderCharacter.is(member) ? ref::call_str(mLeaderName, member) : std::wstring{};
+}
 
 bool read_dialogue_appearance()
 {

@@ -178,6 +178,7 @@ void observe_ff5_old_appearance(void*){++fixture::aging_observations;}
 void retire_ff5_old_appearance(void*){++fixture::aging_retirements;}
 void reset_ff5_old_appearance(){}
 std::wstring unit_name(void*p){return p?static_cast<fixture::Node*>(p)->name:L"Unknown";}
+std::wstring command_mes_id(void*p){return p?static_cast<fixture::Node*>(p)->name:std::wstring();}
 ActionSpeech action_speech(void* p)
 {
     return {p ? static_cast<fixture::Node*>(p)->name : L"", false};
@@ -395,6 +396,20 @@ int main(){using namespace fixture;namespace b=ffpr::battle;namespace s=b::speci
   flush_action();
   expect(native_name_calls==6&&spoken.size()==2&&spoken.back()==result.name,
          "separate native messages retain their UI and speech");
+  {
+   Node edgar,tools,item,setup,activation,chainsaw;
+   edgar.name=L"Edgar";tools.name=L"MSG_CMD_NAME_10";item.name=L"MSG_CMD_NAME_02";
+   setup.name=activation.name=L"Chainsaw";setup.actor=activation.actor=&edgar;
+   setup.command=activation.command=&tools;chainsaw.id=205;
+   List abilities{&chainsaw};activation.abilities=&abilities;
+   spoken.clear();execution.act=&setup;b::d_InitActionState(&execution,nullptr);flush_action();
+   expect(spoken.empty(),"Tools item setup stays silent even when the native game presents the name");
+   execution.act=&activation;b::d_InitActionState(&execution,nullptr);flush_action();
+   expect(spoken==std::vector<std::wstring>{L"Edgar: Chainsaw"},"the separate Tools technique activation is announced once");
+   setup.command=&item;setup.name=L"Potion";spoken.clear();execution.act=&setup;
+   b::d_InitActionState(&execution,nullptr);flush_action();
+   expect(spoken==std::vector<std::wstring>{L"Edgar: Potion"},"the Item command retains its activation speech");
+  }
   for (const auto [activation, first_followup, name] :
        {std::tuple{127,1383,L"Flurry"}, std::tuple{130,1386,L"Tempest"}}) {
    Node ability,act;

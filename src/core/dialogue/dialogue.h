@@ -15,6 +15,8 @@
 //            "PopupState.Clear"
 // Main thread only, like the C# originals.
 namespace ffpr::dialogue {
+// Optional field caption attribution for an exact script and message page.
+std::wstring field_leader_speaker_name();
 
 /// One native opening/update event, bounded wait for rendered body, cancelled on close.
 void read_popup_when_ready(void* popup, const char* context, std::function<std::wstring()> reader,

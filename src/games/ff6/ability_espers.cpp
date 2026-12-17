@@ -29,6 +29,11 @@ ref::Method mGetContent{kScroll, "GetContentObject", 1};
 ref::Class kDetails{"Serial.FF6.UI.KeyInput", "MagicStoneDetailsController", k6};
 ref::Method mDetailsShow{kDetails, "Show", 3}, mDetailsUpdateView{kDetails, "UpdateView", 2};
 ref::Method mDetailsReady{kDetails, "WaitInputInit", 0};
+ref::Method mEquipStone{kDetails, "EquipMagicStone", 3}, mEquipStoneInit{kDetails, "EquipMagicStoneInit", 0};
+ref::Class kDetailsBase{"Serial.FF6.UI", "MagicStoneDetailsControllerBase", k6};
+ref::Field fEquipCharacter{kDetailsBase, "targetCharacter"};
+ref::Class kEquipCharacter{"Last.Data.User", "OwnedCharacterData", k6};
+ref::Method mEquippedStone{kEquipCharacter, "get_MagicStoneId", 0};
 ref::Class kWindow{"Serial.FF6.UI.KeyInput", "AbilityWindowController", k6};
 ref::Method mWindowActive{kWindow, "SetActive", 1};
 void* g_list_controller = nullptr, *g_details_controller = nullptr, *g_last_controller = nullptr;
@@ -198,6 +203,45 @@ void d_details_ready(void* self, const void* mi) {
         if (kDetails.is(self)) schedule_details(self);
     });
 }
+
+thread_local bool g_equip_in_progress = false;
+int equipped_stone(void* character) {
+    return kEquipCharacter.is(character) && mEquippedStone ? ref::call<int>(mEquippedStone, character) : -1;
+}
+void confirm_stone_change(void* self, void* character, const auto& native) {
+    if (g_equip_in_progress) {
+        native();
+        return;
+    }
+    struct ConfirmationScope {
+        ConfirmationScope() { g_equip_in_progress = true; }
+        ~ConfirmationScope() { g_equip_in_progress = false; }
+    } scope;
+    const int before = hooks::guarded_r("FF6.Esper.ConfirmBefore", -1, [=] {
+        return kDetails.is(self) && unity::active_in_hierarchy(self) ? equipped_stone(character) : -1;
+    });
+    native();
+    if (before < 0) return;
+    hooks::guarded("FF6.Esper.ConfirmAfter", [=] {
+        // The native character data changes synchronously. Opening or declining
+        // the transfer popup and browsing never change this value.
+        const int after = equipped_stone(character);
+        if (after >= 0 && after != before) ffpr::say(T(after ? L"Equipped" : L"Unequipped"));
+    });
+}
+using Equip = void (*)(void*, void*, void*, bool, const void*);
+Equip o_equip_stone;
+Ready o_equip_stone_init;
+void d_equip_stone(void* self, void* character, void* candidates, bool popup, const void* mi) {
+    confirm_stone_change(self, character, [&] { o_equip_stone(self, character, candidates, popup, mi); });
+}
+void d_equip_stone_init(void* self, const void* mi) {
+    auto* character = hooks::guarded_r("FF6.Esper.ConfirmCharacter", static_cast<void*>(nullptr), [=] {
+        return kDetails.is(self) ? ref::rd<void*>(self, fEquipCharacter) : nullptr;
+    });
+    confirm_stone_change(self, character, [&] { o_equip_stone_init(self, mi); });
+}
+
 using Active = void (*)(void*, bool, const void*);
 Active o_window_active;
 void d_window_active(void* self, bool active, const void* mi) {
@@ -211,6 +255,8 @@ int install() {
         (hooks::attach(mDetailsShow, &d_DetailsShow, &o_DetailsShow) ? 1 : 0) +
         (hooks::attach(mDetailsUpdateView, &d_DetailsUpdateView, &o_DetailsUpdateView) ? 1 : 0) +
         (hooks::attach(mDetailsReady, &d_details_ready, &o_details_ready) ? 1 : 0) +
+        (hooks::attach(mEquipStone, &d_equip_stone, &o_equip_stone) ? 1 : 0) +
+        (hooks::attach(mEquipStoneInit, &d_equip_stone_init, &o_equip_stone_init) ? 1 : 0) +
         (hooks::attach(mWindowActive, &d_window_active, &o_window_active) ? 1 : 0);
 }
 core::Install s_install{"FF6.AbilityEspers", &install, 521, k6};

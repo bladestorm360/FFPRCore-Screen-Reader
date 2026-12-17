@@ -150,6 +150,7 @@ void observe_ff5_old_appearance(void*){}
 void retire_ff5_old_appearance(void*){}
 void reset_ff5_old_appearance(){}
 std::wstring unit_name(void*p){return p?static_cast<fixture::Node*>(p)->name:L"Unknown";}
+std::wstring command_mes_id(void*){return {};}
 ActionSpeech action_speech(void*){return {};}
 void action_actor_started(void*){}void action_actor_finished(){}
 void* unit_parameter(void*p){return p;}void* unit_info(void*p){return p;}void* info_parameter(void*p){return p;}void* info_functions(void*p){return p?static_cast<fixture::Node*>(p)->functions:nullptr;}

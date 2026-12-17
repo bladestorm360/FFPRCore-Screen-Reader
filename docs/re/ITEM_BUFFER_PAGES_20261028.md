@@ -2,6 +2,13 @@
 
 ## December 17 active equipment properties
 
+The follow-up distinguishes dimming from applicability. The equipment panel's
+current `targetData.ItemType` identifies weapons. A weapon's white compatibility
+value is the native OK and its gray value speaks the localized No. Other
+equipment omits all three weapon compatibility rows. Hidden values and unknown
+palette states produce no compatibility entry. The Burning Fist log confirms
+that the existing highlighted Damage Type icon reads Fire.
+
 The player's Barrier Ring screenshot and FFVI review log agree on the
 visible Magic bonus. The three weapon permissions are dimmed in the game,
 yet the buffer read all three retained OK values. The same buffer also

@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <chrono>
 #include "../src/core/frame.cpp"
+#include "../src/core/system/field_menu.cpp"
 #include "../src/core/background.cpp"
 #include "../src/core/displayed_ui.cpp"
 #include "../src/core/battle/battle_party.cpp"
@@ -29,6 +30,7 @@ std::map<std::string,void*> extra_methods;
 std::map<std::string,std::wstring> guards;
 std::vector<int32_t> blitz_commands;
 std::map<std::string,std::function<std::wstring()>> text_queries;
+std::map<std::string,std::function<bool()>> bool_queries;
 std::map<std::string,actions::Fn> party_actions;
 std::map<events::Kind,std::vector<events::Handler>> status_events;
 std::map<input::Key,std::string> party_keys;
@@ -87,6 +89,7 @@ std::vector<void*>texts(void*p,bool){fixture::native();auto* list=p?static_cast<
 void*get_component_in_children(void*p,ref::Class&,bool){fixture::native();return p?fixture::get(*static_cast<fixture::Node*>(p),"child_renderer"):nullptr;}
 std::wstring name(void* p){return p?static_cast<fixture::Node*>(p)->value:L"";}
 int list_count(void*p){fixture::native();if(p==&fixture::blitz_commands)return static_cast<int>(fixture::blitz_commands.size());return p?static_cast<int>(static_cast<fixture::List*>(p)->size()):0;}void*list_at(void*p,int i){fixture::native();return p&&i>=0&&i<list_count(p)?(*static_cast<fixture::List*>(p))[i]:nullptr;}
+void* dict_reference(void* dictionary,int32_t key){return list_at(dictionary,key);}
 }
 namespace unity {int array_length(void*p){return list_count(p);}void*array_at(void*p,int i){return list_at(p,i);}}
 namespace unity {bool enumerate_bounded(void*p,std::vector<void*>&out,int bound){fixture::native();out.clear();if(!p||list_count(p)>bound)return false;out=*static_cast<fixture::List*>(p);return true;}}
@@ -133,13 +136,14 @@ namespace modtext {bool has(std::wstring_view key){return key.starts_with(L"Fiel
     return text::format(v==L"BossVisual.AtomosPullPercent"?L"Atomos pull {0}%":v,a);
 }}
 namespace ui {int state_tag(void*p,ref::Field&){fixture::native();return p?static_cast<fixture::Node*>(p)->command:-1;}std::wstring menu_position(const std::wstring&s,int,int){return s;}int cursor_index(void*p){return p?static_cast<fixture::Node*>(p)->id:-1;}}
-namespace actions {void define(const char*name,Fn fn){fixture::party_actions[name]=std::move(fn);}bool run(const char*){return false;}}
-namespace queries {void define(const char*,std::function<bool()>){} }
+namespace actions {void define(const char*name,Fn fn){fixture::party_actions[name]=std::move(fn);}bool run(const char* name){auto it=fixture::party_actions.find(name);if(it==fixture::party_actions.end())return false;it->second();return true;}}
+namespace queries {void define(const char* name,std::function<bool()> fn){fixture::bool_queries[name]=std::move(fn);} }
 namespace queries {
+bool is(const char* name){auto it=fixture::bool_queries.find(name);return it!=fixture::bool_queries.end()&&it->second();}
 void define_text(const char* name,std::function<std::wstring()> fn){fixture::text_queries[name]=std::move(fn);}
 std::wstring text(const char* name){auto it=fixture::text_queries.find(name);return it==fixture::text_queries.end()?std::wstring{}:it->second();}
 }
-namespace ffpr::system {bool is_main_menu_state(){return fixture::main_menu;}}
+namespace ffpr::system {bool is_main_menu_state(){return fixture::main_menu;}void wait_and_read_cursor(void*){}}
 namespace events {void on(Kind kind,Handler fn){fixture::status_events[kind].push_back(std::move(fn));} }
 namespace menu_state {bool is_active(const char* name){return fixture::active_menus.contains(name);}}
 namespace input {void add_binding(Key key,Mod,Context context,const char*action,const char*){if(context==Context::BattleParty)fixture::party_keys[key]=action;}}
@@ -208,13 +212,13 @@ int main(){using namespace fixture;background::prepare();int failed=0;auto expec
  }
  {
   Node value=make_text(L"OK");
-  expect(displayed::equipment_ability_active(&value),"the equipment ability's native white value represents an active property");
+  expect(displayed::equipment_ability_enabled(&value)==true,"the equipment ability's native white value represents an active property");
   value.r=value.g=value.b=153.0f/255.0f;
-  expect(!displayed::equipment_ability_active(&value),"native gray loses the ability even when the visible word stays OK");
+  expect(displayed::equipment_ability_enabled(&value)==false,"native gray disables the ability even when the visible word stays OK");
   value.r=value.g=value.b=1.f;value.alpha=0.f;
-  expect(!displayed::equipment_ability_active(&value),"a faded ability value does not qualify");
+  expect(!displayed::equipment_ability_enabled(&value).has_value(),"a faded ability value does not qualify");
   value.alpha=1.f;palette_ready=false;
-  expect(!displayed::equipment_ability_active(&value),"unavailable native palette does not certify an ability");
+  expect(!displayed::equipment_ability_enabled(&value).has_value(),"unavailable native palette does not certify an ability");
   palette_ready=true;
  }
  // Actual character formatter/detail consumer, with the eight current-only MP
@@ -234,7 +238,7 @@ int main(){using namespace fixture;background::prepare();int failed=0;auto expec
   for(auto id:{game::Id::FF1,game::Id::FF3}){
    fixture::game=id;autodetail=false;spoken.clear();
    auto brief=displayed::character_overview(&r,&window);
-   expect(brief==L"Corrad, HP 36/47, Warrior, Next Level in 54, Lv. 3, Job Level 1","short overview puts job/TNL after vitals and excludes all MP charges/scalar");
+   expect(brief==L"Corrad, HP 36/47, Warrior, Lv. 3, Job Level 1, Next Level in 54","short overview gives visible levels before next-level experience and excludes all MP charges/scalar");
    ui::character_row::announce(&r,&cursor,brief,&window);
    expect(spoken==std::vector<std::wstring>{brief},"Autodetail off produces one short row");
    auto detail=ui::character_row::details();
@@ -301,6 +305,32 @@ int main(){using namespace fixture;background::prepare();int failed=0;auto expec
  ffpr::battle::g_execution_player=nullptr;
  // Exercise the registered battle I query with the native active member/target.
  ffpr::battle::install();
+ {
+  ffpr::system::install();
+  Node menu, group, panel, character, view, empty, not_shown;
+  Node name=make_text(L"Cyan"), hp=make_text(L"571"), max_hp=make_text(L"897"),
+       lv=make_text(L"23"), level=make_text(L"Lv."), exp=make_text(L"3839"), next=make_text(L"Next Level in");
+  next.active=true;not_shown.active=false;not_shown.value=L"999";
+  List groups{&group},panels{&panel},rows{&empty,&character};
+  set(menu,"<IsOpne>k__BackingField",reinterpret_cast<void*>(1));
+  set(menu,"subMenuList",&groups);set(group,"<SubMenuList>k__BackingField",&panels);
+  set(panel,"contentList",&rows);set(character,"view",&view);view.kind=3;
+  set(view,"nameText",&name);set(view,"currentHpText",&hp);set(view,"maxHpText",&max_hp);
+  set(view,"fixedLevelText",&level);set(view,"currentLevelText",&lv);set(view,"fixedNextText",&next);set(view,"nextExpText",&exp);
+  set(view,"currentMpText",&not_shown);owners["MainMenuController"]=&menu;
+  battle_active=false;spoken.clear();
+  expect(queries::is("FieldMenu.PartyOverviewActive"),"the open native overview owns the slot shortcuts");
+  actions::run("BattleParty.Slot1");actions::run("BattleParty.Slot2");
+  expect(spoken==std::vector<std::wstring>{L"Cyan, HP 571/897, Lv. 23, Next Level in 3839"},
+      "overview slot keys respect native row indices, actual vitals and displayed level ordering");
+  spoken.clear();menu.command=1;actions::run("BattleParty.Slot2");
+  expect(!queries::is("FieldMenu.PartyOverviewActive")&&spoken.empty(),"main menu subpanes give up the overview slot keys");
+  menu.command=0;active_menus.insert(menu_state::POPUP);actions::run("BattleParty.Slot2");
+  expect(!queries::is("FieldMenu.PartyOverviewActive")&&spoken.empty(),"a popup cannot borrow the background overview");
+  active_menus.erase(menu_state::POPUP);main_menu=false;actions::run("BattleParty.Slot2");
+  expect(!queries::is("FieldMenu.PartyOverviewActive")&&spoken.empty(),"the field cannot borrow the cached menu slot keys");
+  owners.erase("MainMenuController");main_menu=true;battle_active=true;
+ }
  std::array<Node,8> battle_counts;List battle_charges;
  for(auto& cell:battle_counts){cell=make_text(L"2");battle_charges.push_back(&cell);}set(view,"currentLvMpTextList",&battle_charges);
  for(auto id:{game::Id::FF1,game::Id::FF3}) {
@@ -328,6 +358,25 @@ int main(){using namespace fixture;background::prepare();int failed=0;auto expec
  set(ability_window,"magicStoneDetailsController",&details);
  ffpr::ff6::o_DetailsShow=&show;ffpr::ff6::o_DetailsUpdateView=&details_update;spoken.clear();ffpr::ff6::d_DetailsShow(&details,nullptr,nullptr,nullptr,nullptr);ffpr::ff6::d_DetailsUpdateView(&details,nullptr,nullptr,nullptr);tick();tick();spoken.clear();ui::review::details();expect(contains(L"Alexander, Equipped")&&contains(L"Holy, 100%, x 2, Mastered")&&contains(L"At level up: Strength + 2")&&contains(L"MP Cost 45"),"acquired page buffer includes every rendered progress/rate/bonus/description/cost field");spoken.clear();ui::review::next();expect(contains(L"Progress, Acquisition Rate"),"arrows browse the assembled page without changing native Esper selection");
  Node replacement;replacement.id=2;stone_name.value=L"Ramuh";spoken.clear();ffpr::ff6::d_DetailsUpdateView(&details,nullptr,&replacement,nullptr);tick();expect(contains(L"Ramuh, Equipped"),"native details highlight change announces the newly selected Esper and its equip marker");
+ {
+  Node character;int selected_id=1;
+  extra_methods["get_MagicStoneId"]=reinterpret_cast<void*>(+[](void* object,const void*){return static_cast<Node*>(object)->id;});
+  ffpr::ff6::o_equip_stone=+[](void*,void* member,void* chosen,bool popup,const void*){
+      if(!popup)static_cast<Node*>(member)->id=*static_cast<int*>(chosen);
+  };
+  ffpr::ff6::o_equip_stone_init=+[](void* view,const void*){static_cast<Node*>(get(*static_cast<Node*>(view),"targetCharacter"))->id=2;};
+  set(details,"targetCharacter",&character);
+  spoken.clear();ffpr::ff6::d_equip_stone(&details,&character,&selected_id,true,nullptr);
+  expect(spoken.empty(),"opening the magicite transfer prompt does not speak an uncommitted change");
+  ffpr::ff6::d_equip_stone(&details,&character,&selected_id,false,nullptr);
+  expect(spoken==std::vector<std::wstring>{L"Equipped"},"confirm reads successful magicite assignment");
+  spoken.clear();ffpr::ff6::d_equip_stone_init(&details,nullptr);
+  expect(spoken==std::vector<std::wstring>{L"Equipped"},"accepted transfer reads one successful assignment");
+  selected_id=0;spoken.clear();ffpr::ff6::d_equip_stone(&details,&character,&selected_id,false,nullptr);
+  ffpr::ff6::d_equip_stone(&details,&character,&selected_id,false,nullptr);
+  expect(spoken==std::vector<std::wstring>{L"Unequipped"},"only a real change to an empty slot announces unequipped");
+  extra_methods.erase("get_MagicStoneId");
+ }
 
  // Same cursor, two native pages: return must rebuild without a SelectContent callback.
  Node list_cursor;set(esper,"selectCursor",&list_cursor);

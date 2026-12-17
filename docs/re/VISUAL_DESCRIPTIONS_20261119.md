@@ -2206,6 +2206,30 @@ along with the remaining pages in FFII–FFV. The external audit records
 offscreen voices, including the guards outside Arvis's room and Cid's
 remembered voice at the cliff.
 
+### December 17 Zozo rooftop and descent
+
+Map 395's `sc_e_0302` uses a placed Terra with art `mo_ff6_p015`; the
+generic party-speaker entry for her opening page had the wrong owner. The
+exact page now uses placed actor 1 and checks the current renderer. Ramuh's
+initial conversation pages already point to actor 2 and his robed sprite.
+The owner's log confirmed a later Ramuh page. A hidden renderer cannot
+describe either sprite.
+
+The native speaker table leaves two verified leader pages blank. Their
+script branches and the leader's staged action identify the speaker. On
+those pages only, the reader looks up the active corps index using the same
+native save and member source as FFVI `BranchByLeader`. It speaks the owned
+character's current name and uses it in repeat speech. Native printed names
+take priority and other blank captions retain their native presentation.
+
+The scene cue registry covers Terra flickering, the camera turning toward
+Ramuh, his staff movements, screen flashes, the descending magicite, the
+transformation and pickup, and the crew's reactions. The tower descent has
+two stage tracks depending on Gau's presence. Both descend on map 383
+through `sc_e_0307_1`, and the shared lower landing includes Locke's gesture
+and Shadow's optional departure. The exact animation, actor motion, camera
+or flash proof uses the existing `scene_effect_cues.cpp` readiness checks.
+
 ### December 15 six-game speaker review results
 
 The audit covers 12,436 extracted scripted field page placements and

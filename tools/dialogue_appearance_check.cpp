@@ -29,6 +29,9 @@ Node* manager = nullptr;
 Node* player_map = nullptr;
 Node* message_client = nullptr;
 Node* battle_interpreter = nullptr;
+Node* leader_manager = nullptr;
+Node* leader_user_data = nullptr;
+std::vector<Node*> leader_members;
 bool owner_thread = true;
 bool dialogue_open = true;
 bool visual_descriptions = true;
@@ -122,6 +125,15 @@ il2cpp::Method* Method::get()
 void* Method::ptr()
 {
     const std::string_view method = name;
+    if (std::string_view(cls.name) == "SaveMapManager" && method == "get_Instance")
+        return reinterpret_cast<void*>(+[](const void*) { return leader_manager; });
+    if (std::string_view(cls.name) == "UserDataManager" && method == "Instance")
+        return reinterpret_cast<void*>(+[](const void*) { return leader_user_data; });
+    if (method == "GetMemberData") return reinterpret_cast<void*>(+[](void*, int index, const void*) -> Node* {
+        return index >= 0 && static_cast<size_t>(index) < leader_members.size() ? leader_members[index] : nullptr;
+    });
+    if (std::string_view(cls.name) == "OwnedCharacterData" && method == "get_Name")
+        return reinterpret_cast<void*>(+[](void* member, const void*) { return member; });
     if (method == "Instance") return reinterpret_cast<void*>(&client);
     if (method == "get_pc") return reinterpret_cast<void*>(+[](void*, const void*) { return instruction; });
     if (method == "IsFirstClock") return reinterpret_cast<void*>(+[](void*, const void*) { return first_clock; });
@@ -134,6 +146,7 @@ void* Method::ptr()
 }
 void* instance(Class& cls) { return std::string_view(cls.name) == "Integrator" ? battle_interpreter : manager; }
 void call_failed_note(const char*) { std::abort(); }
+std::wstring str(void* object) { return object ? static_cast<Node*>(object)->value : std::wstring{}; }
 std::wstring rd_str_bounded(void* object, Field& field, size_t size)
 {
     const auto* text = rd<Node*>(object, field);
@@ -1074,6 +1087,44 @@ int main()
     renderer.visible = false;
     require(!read(), "the exact costume cannot describe a hidden actor");
     renderer.visible = true;
+
+    {
+        std::ifstream catalog("data/ff6/appearances.json", std::ios::binary);
+        require(json::parse(std::string(std::istreambuf_iterator<char>(catalog), {}), fixture_appearances),
+                "load the shipped Zozo dialogue sprites");
+        current_map = 395;
+        battle_script.value = L"sc_e_0302";
+        id.value = L"E0302_00_395_a_01";
+        put(property, "entityId", reinterpret_cast<void*>(1));
+        texture.value = L"sactx-64x64-Uncompressed-MO_FF6_P015-12345678";
+        require(read() && spoken == L"Field appearance mo_ff6_p015", "Zozo opening describes the scene's drawn Terra");
+        renderer.visible = false;
+        require(!read(), "Zozo opening honors Terra renderer visibility");
+        renderer.visible = true;
+        id.value = L"E0302_00_395_a_03";
+        put(property, "entityId", reinterpret_cast<void*>(2));
+        texture.value = L"sactx-64x64-Uncompressed-MO_FF6_N051_C00-12345678";
+        require(read() && spoken == L"Field appearance mo_ff6_n051_c00", "Ramuh's first page describes him when visible");
+        renderer.visible = false;
+        require(!read(), "Ramuh's first page stays silent when his sprite is hidden");
+        renderer.visible = true;
+
+        Node save_manager, save, user, cyan, edgar;
+        save.type = "SaveMapData";
+        cyan.type = edgar.type = "OwnedCharacterData";
+        cyan.value = L"Cyan"; edgar.value = L"A custom name";
+        put(save_manager, "<SaveData>k__BackingField", &save);
+        put(save, "playableCharacterCorpsId", nullptr);
+        leader_manager = &save_manager; leader_user_data = &user; leader_members = {&cyan, &edgar};
+        id.value = L"E0302_00_395_a_17";
+        require(ffpr::dialogue::field_leader_speaker_name() == L"Cyan", "the unlabelled Zozo page uses the active leader");
+        put(save, "playableCharacterCorpsId", reinterpret_cast<void*>(1));
+        require(ffpr::dialogue::field_leader_speaker_name() == L"A custom name", "leader attribution follows the selected corps and custom name");
+        id.value = L"E0302_00_395_a_04";
+        require(ffpr::dialogue::field_leader_speaker_name().empty(), "an unverified blank caption is left alone");
+        leader_manager = leader_user_data = nullptr; leader_members.clear();
+        put(property, "entityId", reinterpret_cast<void*>(553));
+    }
 
     // Direct Talk's immediate task retires before the independent native
     // message coroutine. Exercise that lifetime in each game's shared reader.
