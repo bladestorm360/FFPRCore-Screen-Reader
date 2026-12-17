@@ -245,7 +245,14 @@ static bool edge_allowed_direction(const Request& r,const baked::Grids& g,const 
     };
     const int source = mask(from);
     int target = mask(to);
-    if (!target && to.layer != from.layer) target = mask({from.layer,to.x,to.y});
+    if (to.layer != from.layer) {
+        // Zozo's half tiles close specific faces at the foot of a stair.
+        // Enter on the current collision plane, then switch for the climb.
+        // The Upper tile at the Relic Shop stair would otherwise allow its
+        // blocked north approach and the native controller would stop there.
+        const bool zozo_stair = r.submap && r.submap->first_map_id == 383 && baked::game_number() == 6;
+        if (zozo_stair || !target) target = mask({from.layer,to.x,to.y});
+    }
     // A native arrival may already occupy a closed exit tile. It can leave it,
     // but closed tiles never invent a diagonal connection.
     if (!(source & kBits[dir]) && (source || dir>=4)) return false;

@@ -1,5 +1,35 @@
 # Remaining map-audit findings and evidence limits
 
+## December 17 FFVI Zozo rooftop route
+
+The owner's route to the first Zozo 6F chest left the Relic Shop and returned
+to Zozo 1F. The log shows a ten-step leg followed by a retry, before the
+party reached a rooftop jump. The matching offline route bent south into
+the stair at (35,55), where the entry face on Ground is closed. The collision
+asset permits entry from the west. The former route tested the north face
+of Upper, the layer reached after entering the stair. The same shortcut
+also affected the stairs leading toward the first jump.
+
+On Zozo 1F, the planner now checks the incoming collision plane before
+applying a stair's layer change. The rule is shared by route calculation
+and tile-by-tile Autowalk validation. The planner uses the diagonal
+stair steps and eight baked rooftop events. A rooftop leg ends on its
+native trigger and the route resumes from the observed same-map landing
+through the existing transition handler.
+
+The focused replay starts at the Armor Shop, inside the Relic Shop and
+outside its upper exit. It selects the actual chest actor, follows the
+production route follower over each leg and applies the observed transfer
+receipts for both jumps and the intervening doors. All three journeys
+reached the chest. The Zozo/Jidoor replay passed 215 assertions, and the
+shared route-worker and Zozo clock checks passed. The build also passed
+isolated startup and the exact-payload Defender scan. All 22 installed
+payload hashes and 28 protected file states matched their receipts.
+The installed DLL SHA-256 is
+`29e8f9fd86abe690b78985ad45212bdbb6f8ff9258e357acd069edf77a72aba8`.
+Gameplay confirmation of the corrected rooftop route remains open. Evidence is in
+`build_check/ff6-zozo-rooftops-20261217`.
+
 ## November 19 gameplay fixes and accessibility follow-up
 
 The owner authorized implementation and local deployment of the documented
