@@ -1,5 +1,7 @@
 # Native FFPR durable memory
 
+**December 17 Fang overlay follow-up.** FFVI uses the same enemy group highlight for Fang and an ability that hits the whole enemy group. The owner asked the mod to speak All enemies for that shared display. [Native overlay evidence](docs/re/BATTLE_FEEDBACK_20261023.md#december-17-ffvi-fang-and-tools).
+
 **December 17 Zozo and menu follow-up.** Terra and the rooftop regrouping NPCs use name-only labels. The scene work covers Terra's opening sprite, verified blank leader captions, the Ramuh transformation and the descent. [Labels](docs/EVENT_LABELS.md#zozo-rooftop-npcs) · [Scene evidence](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-17-zozo-rooftop-and-descent). The main menu shares the battle vitals shortcuts, weapons read dimmed permissions as No, and FFVI magicite confirms changes. [Party keys](docs/re/BATTLE_PARTY_KEYS_20261102.md#december-17-main-menu-party-overview) · [Equipment](docs/re/ITEM_BUFFER_PAGES_20261028.md#december-17-active-equipment-properties). Fang and Chainsaw use the actual targeting and activation states. [Battle evidence](docs/re/BATTLE_FEEDBACK_20261023.md#december-17-ffvi-fang-and-tools).
 
 **December 17 Zozo rooftop route.** The main map checks the Ground entry face before switching to Upper on Zozo stairs. Three complete replays reached the reported 6F chest through both native lower rooftop jumps. The verified build is installed in FFVI. Gameplay confirmation remains open. [Route evidence](docs/re/MAP_AUDIT_FOLLOWUPS_20261028.md#december-17-ffvi-zozo-rooftop-route).

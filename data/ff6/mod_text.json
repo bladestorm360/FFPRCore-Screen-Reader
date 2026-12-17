@@ -5837,20 +5837,6 @@
     "th": "ถอดออกแล้ว",
     "pt": "Desequipado"
   },
-  "One random enemy": {
-    "en": "One random enemy",
-    "ja": "ランダムな敵1体",
-    "fr": "Un ennemi au hasard",
-    "it": "Un nemico casuale",
-    "de": "Ein zufälliger Gegner",
-    "es": "Un enemigo al azar",
-    "ko": "무작위 적 한 명",
-    "zht": "隨機一名敵人",
-    "zhc": "随机一名敌人",
-    "ru": "Один случайный враг",
-    "th": "ศัตรูแบบสุ่มหนึ่งตัว",
-    "pt": "Um inimigo aleatório"
-  },
   "Find Terra at the top of Zozo": {
     "en": "Find Terra at the top of Zozo",
     "ja": "ゾゾの最上階でティナを見つける",

@@ -2,11 +2,15 @@
 
 ## December 17 FFVI Fang and Tools
 
-Fang is ability 124 and uses FFVI's RandomEnemy range 13. The native target
-controller highlights the pool of possible enemies and makes one random
-selection. The shared target reader uses the range inside both enemy group
-entries and announces One random enemy. It also owns the enemy announcements
-formerly duplicated by the FFVI adapter.
+Fang is ability 124 and uses FFVI's RandomEnemy range 13. The native
+`GetDefaultState` and `SetDefaultTarget` route both AllEnemy (4) and
+RandomEnemy (13) to the same enemy group state. The group and side-group
+initializers use the same enemy cursor and list highlight calls for both
+ranges. Their range checks for single targets, party targets and side-only
+groups yield the same results for 4 and 13. The owner asked the mod to mirror
+the displayed highlight, so both now speak All enemies. Fang's battle
+execution still selects one enemy at random. The shared reader owns the
+announcement once per group entry.
 
 The owner's Dadaluma log records two native Chainsaw actions. Action 64 has
 no ability and initiates the Tools item. Action 65 carries ability 205, which

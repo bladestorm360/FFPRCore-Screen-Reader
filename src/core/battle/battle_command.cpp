@@ -85,7 +85,6 @@ ref::Method mEnemySideAttackPlayerInit{kTargetSelectFF6, "EnemySideAttackPlayerI
 ref::Method mSidePlayerAll{kTargetSelectFF6, "SideAttackPlayerAllInit", 0},
             mSideEnemyAll{kTargetSelectFF6, "EnemySideAttackEnemyAllInit", 0};
 ref::Field fRangeType{kTargetSelectFF6, "rangeType"};
-constexpr int kRandomEnemy = 13; // FFVI AbilityRangeType::RandomEnemy.
 ref::Class kTargetUtility{"Last.Systems", "BattleTargetSelectUtility", game::kFF6};
 ref::Method mPlayerSideOnly{kTargetUtility, "IsPlayerSingleSideAll", 1},
             mEnemySideOnly{kTargetUtility, "IsEnemySingleSideAll", 1};
@@ -574,11 +573,8 @@ void d_EnemyAll(void* self, const void* mi)
 {
     o_EnemyAll(self, mi);
     hooks::guarded("BattleTarget.EnemyAll", [self] {
-        if (!in_battle()) return;
-        // FFVI uses the group cursor to confirm random targeting. The cursor
-        // set is the pool of possible targets, not the set the skill will hit.
-        const bool random_enemy = kTargetSelectFF6.is(self) && ref::rd<int32_t>(self, fRangeType) == kRandomEnemy;
-        announce_group(self, T(random_enemy ? L"One random enemy" : L"All enemies"));
+        // FFVI renders the same group highlight for AllEnemy and RandomEnemy.
+        announce_group(self, T(L"All enemies"));
     });
 }
 void d_All(void* self, const void* mi) {
@@ -597,12 +593,7 @@ void d_SideEnemyAll(void* self, const void* mi) {
     o_SideEnemyAll(self, mi);
     hooks::guarded("BattleTarget.SideEnemyAll", [self] {
         if (!in_battle() || !kTargetSelectFF6.is(self)) return;
-        const int range = ref::rd<int32_t>(self, fRangeType);
-        if (range == kRandomEnemy) {
-            announce_group(self, T(L"One random enemy"));
-            return;
-        }
-        const bool side_only = ref::call_static<bool>(mEnemySideOnly, range);
+        const bool side_only = ref::call_static<bool>(mEnemySideOnly, ref::rd<int32_t>(self, fRangeType));
         announce_group(self, T(side_only ? L"All enemies on this side" : L"All enemies"));
     });
 }
