@@ -20,7 +20,7 @@ NATIVE = {
     'Take it': 'E0082_00_050_c_01', 'Wind the clock': 'E0083_00_052_c_01',
     'Hop aboard': 'E0248_00_095_c_02', 'Send it': 'E0225_00_088_c_01',
     'Jump': 'E0218_00_375_c_01', 'Sure!': 'E0731_00_383_c_01',
-    'Take the wheel': 'E0412_00_119_c_01', 'Wait': 'E0607_00_431_c_02',
+    'Wait': 'E0607_00_431_c_02',
     'Gotta wait for Shadow…': 'E0607_00_431_c_04',
     'Straight': 'E0141_00_345_c_01', 'Left': 'E1048_00_347_c_02',
     'WEHT': 'E0696_00_466_c_04', 'DLRO': 'E0696_00_466_c_01',
@@ -64,7 +64,7 @@ def choice_rows():
         guide = lambda *options: CHOOSE[lang].format(', '.join(names[opt] for opt in options))
 
         for name in ('Yes', 'Flick the switch', 'Courage', 'Remove disguise', 'Remove her bindings',
-                     'Take it', 'Wind the clock', 'Hop aboard', 'Send it', 'Jump', 'Take the wheel'):
+                     'Take it', 'Wind the clock', 'Hop aboard', 'Send it', 'Jump'):
             add(6, CHOOSE['en'].format(name), lang, guide(name))
         add(6, 'Lethe first fork choice', lang, guide('Straight'))
         add(6, 'Lethe second fork choice', lang, guide('Left'))

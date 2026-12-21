@@ -123,7 +123,8 @@ traversal. The physical control and its initializer visibility are unchanged.
 The worker proves the continuation using one owned future context at the saved
 enabled craft4/world1 cell, then returns only the real current-floor approach
 and manual flight action. It retains the final destination and actual pending
-arrival. Before284, Fly is the first menu option; after284 it is the second.
+arrival. The route ends at the helm interaction. The shared choice reader
+speaks Take the wheel and the other options as the player browses the menu.
 The guest903-unset branch has no menu and uses its native SetVehicle22,93.
 Unknown ownership or a missing owned-aircraft pose cannot invent a departure.
 Exit eligibility and selected directions use the same reviewed expansion.

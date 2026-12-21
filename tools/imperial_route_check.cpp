@@ -145,13 +145,19 @@ int main(){
  f.party_terra=true;f.active_party_members=2;f.scenario[225]=1;check(!model(f,at).supported,"later225 phase retires this party guide");
  f=floating_fixture::flags();f.scenario.fill(0);check(port_walk(f)&&port_walk(f,false),"Albrook preserves the real alternate port route around the local pushback");f.scenario[257]=1;check(port_walk(f),"native257 retires the Albrook local guard");f.scenario[257]=0;f.scenario[284]=1;check(port_walk(f),"native284's later phase also removes the local pushback");
  f=floating_fixture::flags();f.scenario.fill(0);f.scenario[178]=1;f.scenario[194]=1;f.scenario[226]=1;f.scenario[282]=1;f.treasure[903]=1;
+ const auto helm_handoff=[](const field::PathInfo& path){
+  if(path.walk_phases.empty())return false;
+  const auto& end=path.walk_phases.back();
+  return end.manual_after&&end.action_after==L"Interact to fly the airship.";
+ };
+ check(!ffpr::ff6::story::supported_map(119),"the Blackjack flight deck does not advertise a puzzle guide");
  p=fly(f,{1,151,74});check(p.path.success&&p.path.next_map_id==1&&p.pending.goal.map_id==1&&p.pending.goal.cell==Cell{1,138,203},"Blackjack proves actual saved-pose continuation and retains final destination");
  check(p.pending.incoming_transition&&p.pending.incoming_transition->arrival==Cell{1,151,74},"flight receipt uses actual saved pose, never fallback Narshe PointIn1");
- check(!p.path.walk_phases.empty()&&p.path.walk_phases.back().manual_after&&p.path.walk_phases.back().action_after.find(L"Choose Take the wheel.")!=std::wstring::npos,"ordinary flight menu names Take the wheel before284");
- f.scenario[284]=1;p=fly(f,{1,76,45});check(p.path.success&&p.pending.incoming_transition&&p.pending.incoming_transition->arrival==Cell{1,76,45}&&p.path.walk_phases.back().action_after.find(L"Choose Take the wheel.")!=std::wstring::npos,"moved aircraft and the same named flight choice in the later menu are both respected");
+ check(helm_handoff(p.path),"the ordinary route hands off to the native helm interaction");
+ f.scenario[284]=1;p=fly(f,{1,76,45});check(p.path.success&&p.pending.incoming_transition&&p.pending.incoming_transition->arrival==Cell{1,76,45}&&helm_handoff(p.path),"the later route reaches the moved aircraft and leaves the menu to the choice reader");
  p=fly(f,{1,151,74},false);check(!p.path.success,"missing owned aircraft pose cannot invent a world departure");
  f.treasure[903].reset();check(!fly(f,{1,151,74}).path.success,"unknown flight ownership cannot invent a native branch");
- f.treasure[903]=0;p=fly(f,{1,151,74},false);check(p.path.success&&p.pending.incoming_transition&&p.pending.incoming_transition->arrival==Cell{1,22,93}&&p.path.walk_phases.back().action_after.find(L"Choose")==std::wstring::npos,"native guest branch uses actual SetVehicle22,93 and has no menu");
+ f.treasure[903]=0;p=fly(f,{1,151,74},false);check(p.path.success&&p.pending.incoming_transition&&p.pending.incoming_transition->arrival==Cell{1,22,93}&&helm_handoff(p.path),"the guest interaction uses the native SetVehicle22,93 continuation");
  check(!fly(f,{1,151,74},false,true).path.success,"cancellation stops flight expansion");
  int dynamic=0;for(const auto& o:baked::grids(*baked::submap_by_map_id(119)).objects)dynamic+=(o.type==baked::ObjType::Warp&&(o.d&baked::kBlackjackSavedFlight))!=0;check(dynamic==1,"only exact native Blackjack control owns dynamic flight metadata");
  for(const auto& e:edges_of(baked::grids(*baked::submap_by_map_id(119)),119))check(!(e.object->d&baked::kBlackjackSavedFlight),"ordinary graph cannot certify a false static Narshe landing");

@@ -1495,8 +1495,8 @@ guides and in FFVI's choice and navigation readers. Wording now uses the
 localized option labels from the extracted menu text for the relevant scripts.
 The FFV Jachol chest and Sandworm prompts use the game's ordinary Yes answer.
 In FFVI this covers the South Figaro sequences, letters, Rust Rid, Lethe
-River, Serpent Trench, Sealed Gate, Darill's epitaph, the Blackjack helm,
-the Floating Continent, Ebot's Rock, the Dreamscape and the Yeti's cave.
+River, Serpent Trench, Sealed Gate, Darill's epitaph, the Floating Continent,
+Ebot's Rock, the Dreamscape and the Yeti's cave.
 Zozo's clock already used the displayed times.
 
 At Vector, the existing native Select observer recognizes the Returner's
@@ -1508,9 +1508,8 @@ speaks the actual displayed answer for the current soldier receipts.
 
 Darill's four inscription choices remove each used entry. The authored
 instruction therefore gives the original option labels in solution order.
-The Blackjack uses the same Take the wheel label in both menus, as verified
-in `Map_20170/sc_e_BJoutboard`. The Floating Continent return prompt's
-native selection zero enters the airship branch. Declining returns the
+The Floating Continent return prompt's native selection zero enters the
+airship branch. Declining returns the
 party to the ledge. The escape guidance names both of the game's wait
 labels because that menu changes after the initial wait.
 
@@ -1522,6 +1521,22 @@ passed. Each installed copy in FFV and FFVI matched all 22 scanned payload
 files and preserved 28 protected file states. Defender reported no detections.
 The exclusion query was unverified. Evidence is under
 `build_check/named-puzzle-choices-20261221`. Gameplay confirmation remains open.
+
+#### December 21 Blackjack helm instructions
+
+The Blackjack flight deck uses ordinary navigation. When a route needs the
+airship to depart, the route stops at the helm and tells the player to interact.
+The shared choice reader announces the choices when the player opens that menu.
+The named-choice update had added a separate Take the wheel cue to the route.
+The route now leaves the choice wording to the native menu. The helm continues
+to lead to the actual saved position of the airship.
+
+Offline checks exercised both owned-airship menus and the guest flight, native
+choice speech and the existing Storyline routes. All passed. Startup smoke passed,
+the 22 installed FFVI files matched the Defender-scanned payload, and all 28
+protected file states were preserved. Defender reported no detections. The
+exclusion query was unverified. Evidence is under
+`build_check/blackjack-native-helm-20261221`. Gameplay confirmation remains open.
 
 ### December 11 FFVI Maduin's memory
 
