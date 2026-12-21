@@ -29,9 +29,27 @@ in his conversation. They use the existing visibility and scene checks.
 Before the first stage approach, guided Autowalk stops facing the score on
 map 113. Press Confirm to read it, or start Autowalk again to proceed. The stop
 is recorded when reached during the current game session. Reading the score
-does not set a native progression flag. The active lyric choice reads its
-heading alongside the initial visible option. Standalone copies of the heading
-wait silently for an actual choice.
+does not set a native progression flag.
+
+The December 21 playthrough logged a standalone lyric heading at `173236.750`.
+The game's Opera client writes the same native message ID for a staged caption
+and a real question. Both use the Opera window, whereas the previous check
+looked for the field window. The native show path for lyric choices selects a
+dedicated controller of the ordinary multiple-choice class.
+
+The dialogue reader leaves that exact heading to the choice reader. On opening
+the native Opera choice controller, the reader verifies the active controller,
+both visible lyric options, and the currently rendered Opera heading. It then
+speaks the heading with the initial option. The other Opera captions and later
+focus changes keep their regular speech. No copy of the heading is retained for
+a later menu.
+
+The dialogue appearance, pagination, modal speech, battle focus and native
+Opera checks passed. The focused build verified 79 embedded resources. Native
+startup smoke passed, and Defender reported no detections on the 22-file
+payload. The scanner's exclusion query was unverified. Installation matched
+all staged hashes and preserved 28 protected file states. Receipts are in
+`build_check/ff6-opera-lyric-prompt-20261221`. Gameplay confirmation is pending.
 
 ## Figaro routes and Kohlingen names
 

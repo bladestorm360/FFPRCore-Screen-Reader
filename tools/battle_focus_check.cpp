@@ -315,7 +315,7 @@ bool input_transition_blocked() { return false; }
 }
 namespace ffpr::menus {std::wstring spell_description(void*){return L"Removes poison.";}std::wstring spell_name(void*p){return p?static_cast<fixture::Node*>(p)->name:L"";}void set_last_announced_ability(void*){}}
 
-namespace ffpr::dialogue {std::wstring read_focused_button(void*,ref::Field&,ref::Field&){return {};}void read_popup_when_ready(void*,const char*,std::function<std::wstring()>,std::function<bool()>){ }
+namespace ffpr::dialogue {std::wstring displayed_opera_lyric_heading(){return {};}std::wstring read_focused_button(void*,ref::Field&,ref::Field&){return {};}void read_popup_when_ready(void*,const char*,std::function<std::wstring()>,std::function<bool()>){ }
 bool read_dialogue_appearance(){
     if (!fixture::dialogue_details) return false;
     ffpr::say(L"NPC appearance", true);

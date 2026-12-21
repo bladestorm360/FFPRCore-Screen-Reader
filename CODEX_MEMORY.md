@@ -1,5 +1,7 @@
 # Native FFPR durable memory
 
+**December 21 Opera prompt follow-up.** The lyric heading now comes from the rendered Opera window while both options are visible on its active choice controller. The revised build passed the focused checks and is installed in FFVI. [Native producer and verification](docs/re/FF6_CHARACTER_SCENES_20261216.md#opera-house).
+
 **December 21 navigation and Opera House.** Indoor route reuse and quiet Autowalk waits are verified across all six games. FFVI adds the two optional Shadow stops, relic-shop and Impresario names, the optional score pause, and the visible lyric menu heading. The tested build is installed in FFV and FFVI. [Navigation and delivery](docs/re/NAVIGATION_LATENCY_20261216.md#december-21-shared-indoor-routing) · [FFVI scene and routing details](docs/re/FF6_CHARACTER_SCENES_20261216.md#opera-house).
 
 **December 17 Fang overlay follow-up.** FFVI uses the same enemy group highlight for Fang and an ability that hits the whole enemy group. The owner asked the mod to speak All enemies for that shared display. [Native overlay evidence](docs/re/BATTLE_FEEDBACK_20261023.md#december-17-ffvi-fang-and-tools).

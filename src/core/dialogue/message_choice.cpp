@@ -23,6 +23,10 @@ struct ChoiceView {
 };
 ChoiceView g_select("MessageSelectController", 1), g_multiple("MessageMultipleController", 0);
 ref::Method mMultipleEnable{g_multiple.type, "SetEnable", 1};
+ref::Class kChoiceManager{"Last.Management", "MessageChoiceWindowManager", game::kFF6};
+ref::Field fCurrentChoice{kChoiceManager, "currentController"};
+ref::Field fOperaChoice{kChoiceManager, "operaController"};
+ref::Field fChoiceOpen{kChoiceManager, "isOpen"};
 ChoiceView* g_view = nullptr;
 void* g_owner = nullptr;
 void* g_cursor = nullptr;
@@ -39,6 +43,11 @@ void retire()
     frame::cancel_label(kChoiceRead);
 }
 
+std::wstring choice_text(void* rows, int index)
+{
+    return displayed::text_field(displayed::field(unity::list_at(rows, index), "view"), "text");
+}
+
 void queue_read(ChoiceView& view, void* self, bool entering)
 {
     const auto generation = ++g_generation;
@@ -52,12 +61,16 @@ void queue_read(ChoiceView& view, void* self, bool entering)
         const int count = unity::list_count(rows);
         if (g_index < 0) g_index = ui::cursor_index(g_cursor);
         if (g_index < 0 || g_index >= count) return true;
-        const auto value = displayed::text_field(displayed::field(unity::list_at(rows, g_index), "view"), "text");
+        const auto value = choice_text(rows, g_index);
         if (value.empty()) return true;
         auto option = ui::menu_position(value, g_index, count);
-        if (entering) {
-            auto heading = take_opera_lyric_heading();
-            if (count == 2 && !heading.empty()) option = std::move(heading) + L" " + option;
+        if (entering && &view == &g_multiple && game::is(game::Id::FF6) && count == 2) {
+            auto* manager = ref::instance(kChoiceManager);
+            if (ref::rd<bool>(manager, fChoiceOpen) && self == ref::rd<void*>(manager, fCurrentChoice) &&
+                self == ref::rd<void*>(manager, fOperaChoice) && !choice_text(rows, 1 - g_index).empty()) {
+                auto heading = displayed_opera_lyric_heading();
+                if (!heading.empty()) option = std::move(heading) + L" " + option;
+            }
         }
         ffpr::say(option, !entering);
         return false;

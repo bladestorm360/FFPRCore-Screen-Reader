@@ -205,6 +205,7 @@ void* get_component(void* p, ref::Class&) { return p; }
 namespace displayed {
 bool visible(void* p) { return p && static_cast<Node*>(p)->visible; }
 bool renderer_visible(void* p) { return visible(p); }
+std::wstring text(void* p) { return visible(p) ? static_cast<Node*>(p)->value : std::wstring{}; }
 }
 namespace frame {
 bool on_main_thread() { return owner_thread; }
@@ -632,6 +633,29 @@ int main()
     put(window, "view", &view);
     put(view, "messageText", &message);
     put(client, "<CurrentMessageId>k__BackingField", &id);
+    {
+        Node opera_window;
+        current_game = game::Id::FF6;
+        id.value = L"E0318_00_118_a_02";
+        message.value = L"Lyric choice heading.";
+        put(window_manager, "operaWindowController", &opera_window);
+        put(opera_window, "view", &view);
+        require(!ffpr::dialogue::opera_lyric_heading(&window_manager), "the field window does not own the Opera heading");
+        put(window_manager, "currentWindowController", &opera_window);
+        message.visible = false;
+        require(ffpr::dialogue::opera_lyric_heading(&window_manager) &&
+            ffpr::dialogue::displayed_opera_lyric_heading().empty(), "an undrawn Opera heading is recognized but cannot be spoken");
+        message.visible = true;
+        require(ffpr::dialogue::displayed_opera_lyric_heading() == message.value,
+            "the dedicated window supplies its rendered heading without requiring a field map ID");
+        id.value = L"MSG_OTHER_OPERA_TEXT";
+        require(!ffpr::dialogue::opera_lyric_heading(&window_manager) &&
+            ffpr::dialogue::displayed_opera_lyric_heading().empty(), "other Opera captions keep their ordinary producer");
+        put(window_manager, "currentWindowController", &window);
+        put(window_manager, "operaWindowController", nullptr);
+        id.value = L"MSG_FIELD_DIALOGUE";
+        current_game = game::Id::FF1;
+    }
     put(property, "messageKey", &id);
     put(property, "scriptId", nullptr);
     for (auto* candidate : {&actor, &actor2}) {

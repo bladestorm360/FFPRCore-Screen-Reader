@@ -22,6 +22,7 @@ namespace r = ::field::r;
 ref::Class kManager{"Last.Message", "MessageWindowManager"};
 ref::Field fFieldWindow{kManager, "fieldWindowController"};
 ref::Field fBattleWindow{kManager, "battleWindowController"};
+ref::Field fOperaWindow{kManager, "operaWindowController"};
 ref::Field fCurrentWindow{kManager, "currentWindowController"};
 ref::Class kWindow{"Last.Message", "MessageWindowController"};
 ref::Field fView{kWindow, "view"};
@@ -650,17 +651,26 @@ std::wstring field_leader_speaker_name()
     return kLeaderCharacter.is(member) ? ref::call_str(mLeaderName, member) : std::wstring{};
 }
 
+static void* opera_lyric_window(void* manager)
+{
+    if (!game::is(game::Id::FF6)) return nullptr;
+    auto* window = ref::rd<void*>(manager, fCurrentWindow);
+    if (!window || window != ref::rd<void*>(manager, fOperaWindow)) return nullptr;
+    // OperaMessageWindowClient uses the shared message ID with window type Opera.
+    // The coroutine can stage the same caption without showing any choices.
+    auto* client = ref::call_static<void*>(mClient);
+    return ref::rd_str_bounded(client, fMessageId, 96) == L"E0318_00_118_a_02" ? window : nullptr;
+}
+
 bool opera_lyric_heading(void* manager)
 {
-    if (!game::is(game::Id::FF6)) return false;
-    const int map = ::field::current_map_id();
-    if (map != 576 && map != 118) return false;
-    auto* window = ref::rd<void*>(manager, fCurrentWindow);
-    if (!window || window != ref::rd<void*>(manager, fFieldWindow)) return false;
-    // The Opera coroutine can start this caption before opening a lyric menu.
-    // The native message ID identifies it even if nothing is visible yet.
-    auto* client = ref::call_static<void*>(mClient);
-    return ref::rd_str_bounded(client, fMessageId, 96) == L"E0318_00_118_a_02";
+    return opera_lyric_window(manager) != nullptr;
+}
+
+std::wstring displayed_opera_lyric_heading()
+{
+    auto* window = opera_lyric_window(ref::instance(kManager));
+    return displayed::text(ref::rd<void*>(ref::rd<void*>(window, fView), fMessageText));
 }
 
 bool read_dialogue_appearance()

@@ -1,6 +1,5 @@
 #include <algorithm>
 #include <string>
-#include <utility>
 #include <vector>
 #include "core.h"
 #include "dedup.h"
@@ -194,8 +193,6 @@ std::wstring press_segment_text(void* self, int page)
     return segment_text(start, end);
 }
 
-std::wstring g_opera_lyric_heading;
-
 void playing_init_postfix(void* self)
 {
     if (!g_in_dialogue || g_lines.empty() || !fCurrentPageNumber) return;
@@ -203,11 +200,9 @@ void playing_init_postfix(void* self)
     if (page < 0 || page >= kMaxLines) return;
     std::wstring text_ = g_waits.empty() ? ordinary_page_text(page) : press_segment_text(self, page);
     if (text_.empty()) return;
-    if (opera_lyric_heading(self)) {
-        g_opera_lyric_heading = std::move(text_);
-        return;
-    }
-    g_opera_lyric_heading.clear();
+    // The lyric choice reader owns the Opera heading. A caption by itself
+    // can be part of staging and must not announce a chance to choose.
+    if (opera_lyric_heading(self)) return;
 
     const std::wstring speaker = ref::rd_str(self, fSpeakerValue);
     if (!text::is_blank(speaker)) g_current_speaker = clean_message(speaker);
@@ -274,19 +269,12 @@ int install()
 
     queries::define("MessageWindowPatches.IsInDialogue", [] { return g_in_dialogue; });
     actions::define("MessageWindowPatches.RepeatLastDialogue", [] { repeat_last_dialogue(); });
-    for (auto event : {events::Kind::MapChanging, events::Kind::BattleEntering, events::Kind::TitleScreen})
-        events::on(event, [] { g_opera_lyric_heading.clear(); });
     return n;
 }
 
 core::Install s_install{"MessageWindow", &install, 100};
 
 } // namespace
-
-std::wstring take_opera_lyric_heading()
-{
-    return std::exchange(g_opera_lyric_heading, {});
-}
 
 bool in_dialogue() { return g_in_dialogue; }
 

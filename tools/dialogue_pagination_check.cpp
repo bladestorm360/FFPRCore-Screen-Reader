@@ -163,7 +163,6 @@ bool text(const char*, std::wstring_view value, Scope)
 }
 }
 namespace events {
-void on(Kind, Handler) {}
 void fire(Kind kind)
 {
     require(kind == Kind::DialogueClosed, "native close publishes dialogue reset");
@@ -344,18 +343,11 @@ int main()
         play(manager, 0, 0);
         require(spoken.empty(), "an Opera heading without a choice stays silent");
         close(manager);
-        require(ffpr::dialogue::take_opera_lyric_heading() == heading.value &&
-                ffpr::dialogue::take_opera_lyric_heading().empty(),
-                "the visible choice reader can consume the heading exactly once after native dialogue closes");
-        open(manager, content);
-        play(manager, 0, 0);
-        close(manager);
         opera_heading = false;
         content.lines.items = {&ordinary};
         open(manager, content);
         play(manager, 0, 0);
-        require(spoken == std::vector<Speech>{{ordinary.value, false}} && ffpr::dialogue::take_opera_lyric_heading().empty(),
-                "unrelated dialogue speaks normally and clears an orphan Opera heading");
+        require(spoken == std::vector<Speech>{{ordinary.value, false}}, "ordinary Opera dialogue still speaks");
         close(manager);
     }
     std::printf("Dialogue pagination: %d checks across all six game layouts\n", assertions);

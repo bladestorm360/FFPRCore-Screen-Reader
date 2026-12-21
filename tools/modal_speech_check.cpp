@@ -56,6 +56,8 @@ struct DialogueWindow {
 std::wstring dialogue_cue;
 game::Id game_id = game::Id::FF4;
 struct ChoiceWindow {int* cursor; std::vector<std::wstring>* rows; bool visible = true;};
+struct OperaChoiceManager {void* active = nullptr; void* opera = nullptr; bool open = false;} opera_choice;
+std::wstring rendered_lyric_heading;
 void multiple_show(void* self,const void*) {*static_cast<ChoiceWindow*>(self)->cursor = 0;}
 void select_show(void* self,int32_t index,const void*) {*static_cast<ChoiceWindow*>(self)->cursor = index;}
 void choice_enable(void*,bool,const void*) {}
@@ -115,6 +117,8 @@ namespace queries { void define(const char*, std::function<bool()>) {} std::wstr
 namespace ffpr::dialogue {
 std::wstring action_cue_at_dialogue() { return fixture::dialogue_cue; }
 std::wstring field_leader_speaker_name() { return {}; }
+bool opera_lyric_heading(void*) { return false; }
+std::wstring displayed_opera_lyric_heading() { return fixture::rendered_lyric_heading; }
 std::wstring action_cue_at_scroll(int, float, int) { return {}; }
 std::wstring action_cue_at_fade(int) { return {}; }
 }
@@ -163,7 +167,11 @@ Class::Class(const char* n, const char* c, uint8_t g, const char* a) : ns(n), na
 bool Class::is(void*) { return std::strcmp(name,"MessageSelectController")==0 || std::strcmp(name,"MessageMultipleController")==0 || std::strcmp(name, fixture::naming_popup ? fixture::naming_popup : "JobChangePopup") == 0; }
 Field::Field(Class& c, const char* n, const char* a) : cls(c), name(n), alt(a) {}
 Method::Method(Class& c, const char* n, int a) : cls(c), name(n), argc(a) {}
+void* instance(Class&) { return &fixture::opera_choice; }
 int32_t Field::get() {
+    if (std::strcmp(name, "currentController") == 0) return offsetof(fixture::OperaChoiceManager, active);
+    if (std::strcmp(name, "operaController") == 0) return offsetof(fixture::OperaChoiceManager, opera);
+    if (std::strcmp(name, "isOpen") == 0) return offsetof(fixture::OperaChoiceManager, open);
     if (std::strcmp(name, "messageList") == 0) return offsetof(fixture::DialogueWindow, lines);
     if (std::strcmp(name, "newPageLineList") == 0) return offsetof(fixture::DialogueWindow, page_breaks);
     if (std::strcmp(name, "spekerValue") == 0) return offsetof(fixture::DialogueWindow, speaker);
@@ -284,6 +292,37 @@ int main() {
         expect(fixture::output.size() == 4 && fixture::popup_ready, "hidden choice waits for ready rendering");
         auto stale=fixture::popup_ready;d_select_close(&native,nullptr);native.visible=true;
         expect(stale && !stale() && g_owner == nullptr, "closing the popup invalidates pending speech and guide ownership");
+        fixture::output.clear();fixture::timing.clear();
+
+        fixture::game_id = game::Id::FF6;
+        fixture::StoryLines lyrics{L"First lyric", L"Second lyric"};
+        native.rows = &lyrics;
+        fixture::rendered_lyric_heading = L"Lyric choice heading.";
+        fixture::opera_choice = {&native, &native, true};
+        native.visible = false;
+        d_multiple_show(&native,nullptr);speak_due();
+        expect(fixture::output.empty(), "a staged Opera heading stays silent before the choice becomes visible");
+        native.visible = true;
+        speak_due();
+        expect(fixture::output.size() == 1 && fixture::output.back().text == "Lyric choice heading. First lyric",
+               "the live Opera heading accompanies the first visible option");
+        d_multiple_focus(&native,1,nullptr);speak_due();
+        expect(fixture::output.size() == 2 && fixture::output.back().text == "Second lyric", "focus reads just the new option");
+        lyrics[1].clear();
+        d_multiple_show(&native,nullptr);speak_due();
+        expect(fixture::output.back().text == "First lyric", "a missing second option cannot release the heading");
+        lyrics[1] = L"Second lyric";
+        fixture::opera_choice.open = false;
+        d_multiple_show(&native,nullptr);speak_due();
+        expect(fixture::output.back().text == "First lyric", "a closed Opera controller cannot release the heading");
+        fixture::opera_choice = {&native, nullptr, true};
+        d_multiple_show(&native,nullptr);speak_due();
+        expect(fixture::output.back().text == "First lyric", "an ordinary two-option choice cannot borrow the heading");
+        fixture::opera_choice = {&native, &native, true};
+        fixture::rendered_lyric_heading.clear();
+        d_multiple_show(&native,nullptr);speak_due();
+        expect(fixture::output.back().text == "First lyric", "the choices can open while the Opera heading is hidden");
+        d_multiple_close(&native,nullptr);
         fixture::output.clear();fixture::timing.clear();
     }
     fixture::game_id = game::Id::FF6;
