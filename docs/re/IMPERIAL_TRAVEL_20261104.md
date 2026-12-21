@@ -21,13 +21,14 @@ previously Closed designs remain unchanged.
 
 ## Vector: complete navigation guide and actual factory variants
 
-`vector_infiltration` is Navigation guidance on143 before194. Shift+G routes to
-the real old man61, gives the native first-option Yes answer, waits for actual
-local1, routes to crate60, then routes from the crate's full final landing to a
-real factory entrance28/29/30. Minimal still gives directions/action only; the
-existing eligible-map entry notice and independent puzzle-type preferences
-apply. Cached Yes repeats during its actual native choice without another
-snapshot, search, input or text-content deduplication.
+`vector_infiltration` is Navigation guidance on map 143 before scenario 194.
+Shift+G and Storyline route to the Returner (entity 61). The approach
+instruction names him. After contact the game asks if the party is ready, and
+the native choice reader speaks the displayed Yes and No. The guide waits for
+the game's acceptance receipt (local 1) before routing to crate 60. It then
+routes from the crate's final landing to factory entrances 28 through 30.
+The existing eligible-map entry notice and independent puzzle-type preferences
+apply.
 
 The crate's final player pose is57,34 Ground. Earlier Upper positions in the
 choreography are not valid arrivals. One exact graph-only same-map passage and

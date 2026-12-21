@@ -9,7 +9,9 @@ def author(o):
   room,name=locator.split('/');body=o.SCRIPTS[room,name]['mnemonics']
   assert hashlib.sha256(json.dumps(body,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()==wanted,locator
  c,f,r,t=o.condition,o.flag,o.rule,o.target
- vector=[r([f(523),c('local',1,0)],t(143,61,'Choose the first option.','ev_e_0373')),
+ # The approach can be announced at map entry. The actor's native prompt
+ # and choice menu speak their own question and answers after contact.
+ vector=[r([f(523),c('local',1,0)],t(143,61,'Talk to {0}.','ev_e_0373')),
          r([f(523),c('local',1,1)],t(143,60,'Continue to {0}, then request guidance again.','ev_e_0374')),
          dict(when=[f(523,1)],targets=[t(143,i,'Continue through the passage.','entity_default')for i in(28,29,30)],finish_on_exit=396)]
  # These are different puzzle purposes: Vector's actual physical distraction

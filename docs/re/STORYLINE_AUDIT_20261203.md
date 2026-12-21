@@ -1464,6 +1464,30 @@ no detections. The exclusion query was unverified. Evidence is under
 `build_check/ff6-vector-handoff-20261221`. Gameplay confirmation remains
 open.
 
+#### December 21 Vector approach announcement
+
+The next owner log shows one Storyline handoff at 1555.625 and the local
+Autowalk start at 1555.656. The authored approach immediately says
+“Choose the first option.” Movement follows, with several replans before a
+destination change at 1557.921. A later route starts at layer 1, cell 37,51,
+inside Vector. No choice appeared during that portion of the route.
+
+The first leg now uses the localized instruction to talk to the Returner.
+The native prompt and answers belong to the dialogue and choice readers.
+The guide has no answer cached for that approach. Script 401 on Map_20210
+asks whether the party is ready after the Returner offers to distract the
+guards. Choosing Yes sets local 1 and enables the crate interaction.
+
+The Imperial replay passed 130 assertions. Routes from the entrance and the
+owner's later position both reach the verified Returner interaction. The
+accepted route continues through the crate and the first playable factory
+arrival. The Storyline replay passed 449 checks over 539 production legs.
+The guide runtime, native Autowalk and dialogue paging checks passed. Startup
+smoke passed, all 22 installed FFVI files matched the Defender-scanned
+payload, and all 28 protected file states were preserved. Defender reported
+no detections. The exclusion query was unverified. Records are under
+`build_check/ff6-vector-approach-20261221`. Gameplay confirmation remains open.
+
 ### December 11 FFVI Maduin's memory
 
 The mine-cart escape leads into a sequence with eight native progression

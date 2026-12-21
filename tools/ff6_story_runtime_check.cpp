@@ -258,7 +258,16 @@ Plan plan(const Snapshot& input){
     target.kind=field::TargetKind::Interact;
     out.targets.push_back(target);return out;
  }
- if(input.map==143||input.map==162||input.map==41||input.map==48||input.map==50||input.map==52||input.map==60||input.map==626||input.map==218){field::baked_nav::GuideTarget target;target.goal.map_id=input.map;target.goal.entity_id=fixture::floating_control;target.instruction=input.map==60||input.map==41||input.map==218?L"Choose the second option.":L"Choose the first option.";out.targets.push_back(target);return out;}
+ if(input.map==143) {
+    field::baked_nav::GuideTarget target;
+    target.goal.map_id=143;
+    target.goal.entity_id=fixture::floating_control;
+    target.kind=field::TargetKind::Interact;
+    target.instruction=L"Talk to Returner.";
+    out.targets.push_back(target);
+    return out;
+ }
+ if(input.map==162||input.map==41||input.map==48||input.map==50||input.map==52||input.map==60||input.map==626||input.map==218){field::baked_nav::GuideTarget target;target.goal.map_id=input.map;target.goal.entity_id=fixture::floating_control;target.instruction=input.map==60||input.map==41||input.map==218?L"Choose the second option.":L"Choose the first option.";out.targets.push_back(target);return out;}
  if(input.map==407){Plan::BridgeCrossing bridge;bridge.mode=fixture::bridge_mode;bridge.phase=0;bridge.immediate=fixture::bridge_immediate;bridge.cells={input.player,{1,input.player.x+1,input.player.y}};out.bridge=std::move(bridge);out.note=L"Bridge preview";return out;}
  if(input.map==408){field::baked_nav::GuideTarget target;target.goal.map_id=408;target.goal.entity_id=34;target.instruction=L"Choose the first option.";out.targets.push_back(target);return out;}
  if(input.map==19&&input.flags.scenario[137]==1&&input.flags.scenario[138]==0) {
@@ -687,7 +696,7 @@ int main(){
     events::fire(events::Kind::BattleEntering);events::fire(events::Kind::BattleEnd);
     for(int mid:{311,305,310,305,310}){events::fire(events::Kind::MapChanging);fixture::map=mid;events::fire(events::Kind::MapChanged);expect(fixture::step&&!fixture::step()&&g_active,"early Hidon scene maps cannot complete without461");}
     fixture::flags.scenario[461]=1;fixture::ready=false;events::fire(events::Kind::MapChanged);expect(fixture::step&&fixture::step()&&g_active,"final Hidon receipt still waits for field readiness");fixture::ready=true;expect(!fixture::step()&&!g_active,"final ready461 completes the whole native scene chain");fixture::finish_scenario=-1;
-    for(auto [mid,control]:{std::pair{60,1},std::pair{50,11},std::pair{50,6},std::pair{52,1},std::pair{41,12},std::pair{48,19},std::pair{218,5},std::pair{143,61}}){
+    for(auto [mid,control]:{std::pair{60,1},std::pair{50,11},std::pair{50,6},std::pair{52,1},std::pair{41,12},std::pair{48,19},std::pair{218,5}}){
         stop(false);fixture::map=mid;fixture::floating_control=control;fixture::ready=true;next(true);fixture::flush();
         auto delivered=std::move(fixture::route);field::PathInfo selected;selected.success=true;selected.guidance_index=0;selected.guidance=mid==60||mid==41||mid==218?L"Choose the second option.":L"Choose the first option.";if(delivered)delivered(selected);
         fixture::choice=true;fixture::ready=false;const auto reads=fixture::state_reads,calls=fixture::requests,lines=static_cast<int>(fixture::speech.size());next(true);next(true);
@@ -713,11 +722,23 @@ int main(){
         fixture::flush();
         auto deliver=std::move(fixture::route);
         field::PathInfo path;path.success=true;path.guidance_index=0;path.step_count=1;path.description=L"1 North";
+        path.guidance=L"Talk to Returner.";
         path.walk_phases.resize(1);path.walk_phases.front().cells={{1,45,42},{1,45,41}};
         const auto before=fixture::walk_starts;
+        const auto lines=fixture::speech.size();
         if(deliver)deliver(std::move(path));
         expect(fixture::walk_starts==before+int(walking)&&(!walking||fixture::walk_entity==61),
                "Vector local entry follows the explicit Storyline walking intent");
+        expect(fixture::speech.size()==lines+1&&fixture::speech.back()==
+               (walking?L"Talk to Returner.":L"1 North Talk to Returner."),
+               "Vector's approach speaks only the instruction to talk to the Returner");
+        fixture::ready=false;
+        fixture::dialogue=true;
+        expect(!epitaph_repeat_available(),"Vector conversation has no cached approach or choice to repeat");
+        fixture::choice=true;
+        expect(!epitaph_repeat_available(),"Vector leaves the native answer menu to the native choice reader");
+        fixture::choice=fixture::dialogue=false;
+        fixture::ready=true;
         stop(false);
     }
     fixture::walk_enabled=false;g_storyline_route=false;

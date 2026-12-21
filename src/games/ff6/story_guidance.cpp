@@ -78,7 +78,7 @@ bool repeat_solution_goal(const field::baked_nav::MapGoal& goal) {
         (goal.map_id==540&&goal.entity_id==2)||(goal.map_id==60&&goal.entity_id==1)||(goal.map_id==41&&goal.entity_id==12)||
         (goal.map_id==50&&(goal.entity_id==11||goal.entity_id==6))||(goal.map_id==52&&goal.entity_id==1)||
         (goal.map_id==48&&goal.entity_id==19)||(goal.map_id==218&&goal.entity_id==5)||(goal.map_id==88&&goal.entity_id==10)||
-        (goal.map_id==377&&(goal.entity_id==1||goal.entity_id==2))||(goal.map_id==143&&goal.entity_id==61);
+        (goal.map_id==377&&(goal.entity_id==1||goal.entity_id==2));
 }
 bool epitaph_repeat_available() {
     // Native tomb/clock/bridge/airship/coral choices own their focus. Repeat only the last

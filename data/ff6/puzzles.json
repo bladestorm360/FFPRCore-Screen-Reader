@@ -28590,7 +28590,7 @@
               "raw": "老人",
               "group": "ev_e_0373",
               "kind": "interact",
-              "text": "Choose the first option.",
+              "text": "Talk to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false

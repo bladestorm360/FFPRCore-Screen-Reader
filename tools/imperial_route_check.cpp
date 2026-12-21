@@ -92,10 +92,26 @@ int main(){
  fixture::game_id=game::Id::FF6;g_loaded=g_prepared=true;
  sabin_tent();
  auto f=floating_fixture::flags();f.scenario.fill(0);f.party_terra=false;f.active_party_members=2;f.current_map_id=143;context(f);Cell at=entrance(143,1);
- auto p=guided(f,at);check(p.path.success&&p.goal.entity_id==61&&!p.path.required_trap,"Vector begins with the real old man");check(model(f,at).targets[0].instruction==L"Choose the first option.","native Yes is the first option");
- check(model(f,at).targets[0].goal.entity_id==61,"refusal cannot invent the native distraction");
- const auto oldman_path=p;p=factory(f,at);check(!p.path.success&&p.path.reason==L"Story gated","ordinary directions cannot cross factory detection regions before the real distraction");
- for(const auto& phase:oldman_path.path.walk_phases)if(!phase.cells.empty())at=phase.cells.back();f.local[1]=1;
+ const auto opening=model(f,at);
+ check(opening.targets.size()==1&&opening.targets[0].goal.entity_id==61&&
+       opening.targets[0].instruction.starts_with(L"Talk to ")&&opening.targets[0].instruction.find(L"{0}")==std::wstring::npos,
+       "Vector names the native contact and leaves the answer to the choice menu");
+ const auto entry=at;
+ for(const Cell start:{entry,Cell{1,37,51}}) {
+  const auto approach=guided(f,start);
+  const auto& path=approach.path;
+  check(path.success&&path.step_count>0&&approach.goal.entity_id==61&&!path.required_trap&&
+        !path.walk_phases.empty()&&path.walk_phases.back().arrival_interaction&&
+        path.walk_phases.back().arrival_interaction->entity_id==61,
+        "both Vector entry and the reported partial walk reach the native Returner interaction");
+  if(start==entry&&path.success&&!path.walk_phases.empty()&&!path.walk_phases.back().cells.empty())
+   at=path.walk_phases.back().cells.back();
+ }
+ const auto without_answer=model(f,at);
+ check(!without_answer.targets.empty()&&without_answer.targets[0].goal.entity_id==61,
+       "reaching the Returner without accepting does not invent the native distraction");
+ auto p=factory(f,at);check(!p.path.success&&p.path.reason==L"Story gated","ordinary directions cannot cross factory detection regions before the real distraction");
+ f.local[1]=1;
  p=factory(f,at);check(p.path.success&&p.path.next_map_id==143&&!p.path.required_trap,"after real Yes ordinary directions use the actual crate landing, not guard detection");
  const auto crate=p.pending.incoming_transition;
  check(crate&&crate->entity_id==60&&crate->arrival==Cell{1,57,34},"the crate handoff preserves the native landing");
