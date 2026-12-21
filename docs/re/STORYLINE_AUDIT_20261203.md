@@ -1488,6 +1488,41 @@ payload, and all 28 protected file states were preserved. Defender reported
 no detections. The exclusion query was unverified. Records are under
 `build_check/ff6-vector-approach-20261221`. Gameplay confirmation remains open.
 
+#### December 21 Named guide choices
+
+The six-game audit found positional choice instructions in the FFV and FFVI
+guides and in FFVI's choice and navigation readers. Wording now uses the
+localized option labels from the extracted menu text for the relevant scripts.
+The FFV Jachol chest and Sandworm prompts use the game's ordinary Yes answer.
+In FFVI this covers the South Figaro sequences, letters, Rust Rid, Lethe
+River, Serpent Trench, Sealed Gate, Darill's epitaph, the Blackjack helm,
+the Floating Continent, Ebot's Rock, the Dreamscape and the Yeti's cave.
+Zozo's clock already used the displayed times.
+
+At Vector, the existing native Select observer recognizes the Returner's
+question by `E0373_00_143_a_03`. An active guide aimed at that Returner arms
+one speech event. The choice reader says “Choose Yes” after both rows are
+visible. Focus changes use ordinary choice speech. The field guide still
+names the Returner on approach. At the palace, an early-exit guide request
+speaks the actual displayed answer for the current soldier receipts.
+
+Darill's four inscription choices remove each used entry. The authored
+instruction therefore gives the original option labels in solution order.
+The Blackjack uses the same Take the wheel label in both menus, as verified
+in `Map_20170/sc_e_BJoutboard`. The Floating Continent return prompt's
+native selection zero enters the airship branch. Declining returns the
+party to the ledge. The escape guidance names both of the game's wait
+labels because that menu changes after the initial wait.
+
+The 12-locale catalog check and all 14 offline production checks passed.
+The Vector fixtures cover the exact prompt, inactive guidance and a choice
+whose second row is still hidden. The FFV owner and model checks exercise the
+Sandworm staging route and the encounter answer separately. Startup smoke
+passed. Each installed copy in FFV and FFVI matched all 22 scanned payload
+files and preserved 28 protected file states. Defender reported no detections.
+The exclusion query was unverified. Evidence is under
+`build_check/named-puzzle-choices-20261221`. Gameplay confirmation remains open.
+
 ### December 11 FFVI Maduin's memory
 
 The mine-cart escape leads into a sequence with eight native progression

@@ -3,8 +3,6 @@ from pathlib import Path
 import json,hashlib,sys
 ROOT=Path(__file__).resolve().parents[1]
 CONTACT='Talk to {0}.'
-FIRST='Choose the first option.'
-SECOND='Choose the second option.'
 def author(o):
  manifest=json.loads((ROOT/'docs/re/south_figaro_native_20261104.json').read_text(encoding='utf-8'))
  for locator,wanted in manifest['source_script_hashes'].items():
@@ -57,7 +55,7 @@ def author(o):
  rules.append(r([f(57),f(56),f(55,1),f(52,1),c('map',0,60),c('local',1,1)],o.entrance(61,2)))
  rules.append(r([f(57),f(56),f(55,1),c('map',0,61,'ne')],o.entrance(61,1)))
  rules.append(r([f(57),f(56),f(55,1),c('map',0,61)],t(61,1,'Talk to {0}.','ev_e_0075')))
- rules.append(r([f(57),f(56,1)],t(60,1,SECOND,'ev_e_0076')))
+ rules.append(r([f(57),f(56,1)],t(60,1,'Choose Courage.','ev_e_0076')))
  # The password's purpose is the basement passage into the northern town
  # pocket. Use its actual arrivals before approaching the mansion; a shorter
  # hypothetical town route can stop at an imperial guard instead.
@@ -69,11 +67,11 @@ def author(o):
  rules.append(r([f(57,1),f(58),c('map',0,46),c('local',1)],*[t(46,i,'Continue to {0}, then request guidance again.','ev_e_0038_1')for i in(7,8,9,10)]))
  # The mansion corridor's costume-removal choice is a real blocking operation
  # before the Celes sighting, distinct from freeing Celes after that scene.
- for disguise in (52,53):rules.append(r([f(57,1),f(58),f(disguise,1)],t(48,19,FIRST,'ev_e_0077')))
+ for disguise in (52,53):rules.append(r([f(57,1),f(58),f(disguise,1)],t(48,19,'Choose Remove disguise.','ev_e_0077')))
  rules.append(r([f(57,1),f(58)],*[t(48,i,'Continue to {0}, then request guidance again.','ev_e_0078')for i in(1,21)]))
- rules.append(r([f(58,1),f(59)],t(50,11,FIRST,'ev_e_0079')))
- rules.append(r([f(59,1),f(60)],t(50,6,FIRST,'ev_e_0082')))
- rules.append(r([f(60,1),f(61)],t(52,1,FIRST,'entity_default')))
+ rules.append(r([f(58,1),f(59)],t(50,11,'Choose Remove her bindings.','ev_e_0079')))
+ rules.append(r([f(59,1),f(60)],t(50,6,'Choose Take it.','ev_e_0082')))
+ rules.append(r([f(60,1),f(61)],t(52,1,'Choose Wind the clock.','entity_default')))
  rules.append(r([f(61,1),f(62)],t(55,1,'Continue to {0}, then request guidance again.','ev_e_0084')))
  rules.append(r([f(62,1),c('map',0,55)],o.entrance(38,14)))
  rules.append(r([f(62,1),c('map',0,38)],o.entrance(1,5)))

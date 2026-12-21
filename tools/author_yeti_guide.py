@@ -2,9 +2,9 @@
 from pathlib import Path
 import hashlib,json,sys
 ROOT=Path(__file__).resolve().parents[1]
-ENTRY='Choose the first option to jump into the cave.'
+ENTRY='Choose Yes.'
 FALL='Operate the switch to fall into the chamber below.'
-SKULL='Choose the first option to take the magicite, then win the battle.'
+SKULL='Choose Yes to take the magicite, then win the battle.'
 MOG='Bring Mog in the active party before talking to the yeti.'
 def sha(v):return hashlib.sha256(json.dumps(v,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
 def author(o):

@@ -323,6 +323,20 @@ int main() {
         expect(install_choice_fixture() == 8 && fixture::native_opera_open && fixture::native_multiple_show,
                "FFVI installs the native Opera manager opening and shared widget show hooks");
         if (!fixture::native_opera_open || !fixture::native_multiple_show) return 1;
+        begin_vector_choice(true);
+        yes_no[1].clear();
+        d_select_show(&native,0,nullptr);speak_due();
+        expect(fixture::output.empty(), "Vector gives no answer until both choice rows are visible");
+        yes_no[1]=L"No";speak_due();
+        expect(fixture::output.size()==1&&fixture::output.back().text=="Choose Yes.",
+               "Vector names the affirmative response when the native menu opens");
+        d_select_close(&native,nullptr);
+        d_select_show(&native,1,nullptr);speak_due();
+        expect(fixture::output.size()==2&&fixture::output.back().text=="No",
+               "a later ordinary selection does not inherit Vector's hint");
+        d_select_close(&native,nullptr);
+        fixture::output.clear();fixture::timing.clear();
+
         fixture::StoryLines lyrics{L"First lyric", L"Second lyric"};
         native.rows = &lyrics;
         fixture::native_lyric_heading = L"Lyric choice heading.";

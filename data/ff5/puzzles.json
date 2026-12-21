@@ -6174,7 +6174,7 @@
         "x": 26,
         "y": 10,
         "layer": 1,
-        "text": "Examine the chest. Choose the first option to open the passage."
+        "text": "Examine the chest. Choose Yes to open the passage."
       },
       "treasure_a": {
         "map": 285,

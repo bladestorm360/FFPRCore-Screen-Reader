@@ -5,6 +5,7 @@
 #include "../displayed_ui.h"
 #include "../frame.h"
 #include "../hooks.h"
+#include "../modtext.h"
 #include "../system/cursor_event.h"
 #include "../ui_util.h"
 #include "../unity.h"
@@ -35,6 +36,8 @@ unsigned g_generation = 0;
 int g_index = -1;
 bool g_pending_opera_lyric_heading = false;
 void* g_opera_lyric_choice = nullptr; // identity only, from the native Opera opening
+bool g_pending_vector_choice = false;
+bool g_vector_choice = false;
 const char* const kChoiceRead = "MessageChoice.Read";
 constexpr int kChoiceReadyFrames = 3;
 constexpr int kLyricOptions = 2;
@@ -44,6 +47,7 @@ void retire()
     g_view = nullptr;
     g_owner = g_cursor = nullptr;
     g_index = -1;
+    g_vector_choice = false;
     ++g_generation;
     frame::cancel_label(kChoiceRead);
 }
@@ -69,6 +73,18 @@ void queue_read(ChoiceView& view, void* self, bool entering)
         if (g_index < 0 || g_index >= count) return true;
         const auto value = choice_text(rows, g_index);
         if (value.empty()) return true;
+        if (entering && g_vector_choice && count >= 2) {
+            // This exact Select's affirmative response is row zero. Wait for
+            // both native rows; a pending or closed popup owns no speech.
+            const auto yes = choice_text(rows, 0);
+            const auto no = choice_text(rows, 1);
+            if (yes.empty() || no.empty()) {
+                if (remaining > 0) return true;
+            } else {
+                ffpr::say(TF(L"Choose {0}.", {yes}), false);
+                return false;
+            }
+        }
         auto option = ui::menu_position(value, g_index, count);
         if (self == g_opera_lyric_choice && &view == &g_multiple &&
             count >= kLyricOptions && g_index < kLyricOptions) {
@@ -101,6 +117,7 @@ void opened(ChoiceView& view, void* self)
         g_owner = self;
         g_cursor = ref::rd<void*>(self, view.cursor);
         g_index = ui::cursor_index(g_cursor);
+        g_vector_choice = std::exchange(g_pending_vector_choice, false);
         queue_read(view, self, true);
     });
 }
@@ -181,7 +198,7 @@ int install()
     queries::define("MessageChoice.OwnsCursor", [] {return g_cursor && g_cursor == cursor::current().cursor;});
     cursor::add_suppressor("MessageChoice.OwnsCursor");
     for (auto event : {events::Kind::MapChanging, events::Kind::BattleEntering, events::Kind::TitleScreen})
-        events::on(event, [] { begin_opera_lyric_choice(false); retire(); });
+        events::on(event, [] { begin_opera_lyric_choice(false); begin_vector_choice(false); retire(); });
     const bool a = hooks::attach(g_select.show, &d_select_show, &o_select_show);
     const bool b = hooks::attach(g_select.close, &d_select_close, &o_select_close);
     const bool c = hooks::attach(g_select.focus, &d_select_focus, &o_select_focus);
@@ -202,5 +219,17 @@ void begin_opera_lyric_choice(bool has_heading)
 {
     g_pending_opera_lyric_heading = has_heading;
     g_opera_lyric_choice = nullptr;
+}
+
+void begin_vector_choice(bool guided)
+{
+    g_pending_vector_choice = guided;
+}
+
+std::wstring visible_choice_label(int index)
+{
+    if (!frame::on_main_thread() || !g_view || index < 0 || !displayed::container_visible(g_owner)) return {};
+    void* rows = ref::rd<void*>(g_owner, g_view->contents);
+    return index < unity::list_count(rows) ? choice_text(rows, index) : std::wstring{};
 }
 }

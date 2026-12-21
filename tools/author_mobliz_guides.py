@@ -13,7 +13,7 @@ def author(o):
  rules=[r([f(502)],t(90,9,'Talk to {0}.','entity_default'))]
  for read,paid,reply,letter in ((503,504,505,8),(506,507,508,7),(509,510,511,6),(512,513,514,5),(515,516,None,4)):
   rules.append(r([f(read)],t(90,letter,'Read {0}.')))
-  rules.append(r([f(paid)],t(88,10,'Choose the first option.','entity_default')))
+  rules.append(r([f(paid)],t(88,10,'Choose Send it.','entity_default')))
   if reply is not None:
    # Any real shop-close callback supplies this one next-letter receipt. A
    # menu visit is sufficient; neither a purchase nor elapsed time is required.

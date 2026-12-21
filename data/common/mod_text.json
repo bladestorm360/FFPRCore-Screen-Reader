@@ -22158,20 +22158,6 @@
     "pt": "Atravesse na tartaruga e peça orientação novamente.",
     "th": "ขี่เต่าข้ามไปแล้วขอคำแนะนำอีกครั้ง"
   },
-  "Examine the gravestone. Choose Yes, then options 4, 1, 2, 1.": {
-    "en": "Examine the gravestone. Choose Yes, then options 4, 1, 2, 1.",
-    "ja": "墓石を調べて「はい」を選び、続く選択肢を4番、1番、2番、1番の順に選んでください。",
-    "fr": "Examinez la pierre tombale. Choisissez Oui, puis les options 4, 1, 2, 1.",
-    "it": "Esamina la lapide. Scegli Sì, poi le opzioni 4, 1, 2, 1.",
-    "de": "Untersuche den Grabstein. Wähle Ja, dann die Optionen 4, 1, 2, 1.",
-    "es": "Examina la lápida. Elige Sí y luego las opciones 4, 1, 2, 1.",
-    "ko": "묘비를 조사하세요. 예를 선택한 다음 4, 1, 2, 1번 항목을 차례로 선택하세요.",
-    "zht": "調查墓碑。選擇「是」，然後依序選第4、1、2、1項。",
-    "zhc": "调查墓碑。选择“是”，然后依次选第4、1、2、1项。",
-    "ru": "Осмотрите надгробие. Выберите «Да», затем варианты 4, 1, 2, 1.",
-    "pt": "Examine a lápide. Escolha Sim e depois as opções 4, 1, 2, 1.",
-    "th": "สำรวจป้ายหลุมศพ เลือกใช่ แล้วเลือกตัวเลือก 4, 1, 2, 1 ตามลำดับ"
-  },
   "Read the diary.": {
     "en": "Read the diary.",
     "ja": "日記を読んでください。",
@@ -22227,20 +22213,6 @@
     "ru": "Для часовой стрелки выберите (6:00), для минутной — (0:10), для секундной — (0:00:50).",
     "pt": "Escolha (6:00) para o ponteiro das horas, (0:10) para o dos minutos e (0:00:50) para o dos segundos.",
     "th": "เลือก (6:00) สำหรับเข็มชั่วโมง (0:10) สำหรับเข็มนาที และ (0:00:50) สำหรับเข็มวินาที"
-  },
-  "Operate {0}. Choose the first option, then request guidance again.": {
-    "en": "Operate {0}. Choose the first option, then request guidance again.",
-    "ja": "{0}を操作してください。最初の選択肢を選び、もう一度ガイドを呼び出してください。",
-    "fr": "Actionnez {0}. Choisissez la première option, puis redemandez le guidage.",
-    "it": "Aziona {0}. Scegli la prima opzione, poi richiedi di nuovo la guida.",
-    "de": "Betätige {0}. Wähle die erste Option und fordere dann erneut die Führung an.",
-    "es": "Acciona {0}. Elige la primera opción y vuelve a solicitar la guía.",
-    "ko": "{0}을 조작하세요. 첫 번째 항목을 선택한 뒤 안내를 다시 요청하세요.",
-    "zht": "操作{0}。選第一項，然後再次請求引導。",
-    "zhc": "操作{0}。选第一项，然后再次请求引导。",
-    "ru": "Используйте {0}. Выберите первый вариант, затем снова запросите подсказку.",
-    "pt": "Acione {0}. Escolha a primeira opção e solicite as orientações novamente.",
-    "th": "ใช้งาน {0} เลือกตัวเลือกแรก แล้วขอคำแนะนำอีกครั้ง"
   },
   "Examine {0}, then request guidance again.": {
     "en": "Examine {0}, then request guidance again.",
@@ -22396,34 +22368,6 @@
     "pt": "Evento obrigatório",
     "th": "ต้องผ่านเหตุการณ์"
   },
-  "At the airship prompt, choose the second option to stay here, then request guidance again.": {
-    "en": "At the airship prompt, choose the second option to stay here, then request guidance again.",
-    "ja": "飛空艇の選択肢では2番目を選んでここに残り、もう一度ガイドを呼び出してください。",
-    "fr": "Au choix de l’aéronef, choisissez la deuxième option pour rester ici, puis redemandez le guide.",
-    "it": "Alla scelta dell’aeronave, scegli la seconda opzione per restare qui, poi richiedi di nuovo la guida.",
-    "de": "Wähle beim Luftschiff die zweite Option, um hierzubleiben. Rufe dann die Hilfe erneut auf.",
-    "es": "En la elección del barco volador, elige la segunda opción para quedarte y vuelve a pedir la guía.",
-    "ko": "비공정 선택에서 두 번째 항목을 골라 이곳에 남은 뒤 안내를 다시 요청하세요.",
-    "zht": "在飛空艇選項中選擇第二項留在此處，然後再次請求引導。",
-    "zhc": "在飞空艇选项中选择第二项留在此处，然后再次请求引导。",
-    "ru": "В меню воздушного корабля выберите второй вариант, чтобы остаться, затем снова вызовите подсказку.",
-    "pt": "Na escolha da aeronave, selecione a segunda opção para ficar aqui e peça o guia novamente.",
-    "th": "เมื่อมีตัวเลือกเรือเหาะ ให้เลือกข้อที่สองเพื่ออยู่ที่นี่ แล้วขอคำแนะนำอีกครั้ง"
-  },
-  "At the airship prompt, choose the second option to wait for Shadow. Stay at the edge until he arrives.": {
-    "en": "At the airship prompt, choose the second option to wait for Shadow. Stay at the edge until he arrives.",
-    "ja": "飛空艇の選択肢では2番目を選んでシャドウを待ちます。到着するまで崖の端にいてください。",
-    "fr": "Au choix de l’aéronef, choisissez la deuxième option pour attendre Shadow. Restez au bord jusqu’à son arrivée.",
-    "it": "Alla scelta dell’aeronave, scegli la seconda opzione per aspettare Shadow. Resta sul bordo fino al suo arrivo.",
-    "de": "Wähle beim Luftschiff die zweite Option, um auf Shadow zu warten. Bleibe bis zu seiner Ankunft am Rand.",
-    "es": "En la elección del barco volador, elige la segunda opción para esperar a Shadow. Quédate al borde hasta que llegue.",
-    "ko": "비공정 선택에서 두 번째 항목을 골라 섀도를 기다리세요. 도착할 때까지 가장자리에 머무르세요.",
-    "zht": "在飛空艇選項中選擇第二項等待暗影。留在邊緣直到他到達。",
-    "zhc": "在飞空艇选项中选择第二项等待暗影。留在边缘直到他到达。",
-    "ru": "В меню воздушного корабля выберите второй вариант, чтобы ждать Шэдоу. Оставайтесь у края до его прихода.",
-    "pt": "Na escolha da aeronave, selecione a segunda opção para esperar Shadow. Fique na borda até ele chegar.",
-    "th": "เมื่อมีตัวเลือกเรือเหาะ ให้เลือกข้อที่สองเพื่อรอชาโดว์ อยู่ที่ขอบจนกว่าเขาจะมาถึง"
-  },
   "That chest is cut off after the collapse. Continue to {0}.": {
     "en": "That chest is cut off after the collapse. Continue to {0}.",
     "ja": "崩壊により、その宝箱には到達できません。{0}へ進んでください。",
@@ -22521,34 +22465,6 @@
     "ru": "Добавьте Страго в активный отряд, прежде чем кормить сундук.",
     "pt": "Coloque Strago no grupo ativo antes de alimentar o baú.",
     "th": "ให้สตราโกอยู่ในปาร์ตี้ที่ใช้งานก่อนป้อนปะการังให้หีบ"
-  },
-  "Choose the second option to keep the coral, then request guidance again.": {
-    "en": "Choose the second option to keep the coral, then request guidance again.",
-    "ja": "2番目の選択肢でサンゴを手元に残し、再度案内を求めてください。",
-    "fr": "Choisissez la deuxième option pour garder le corail, puis redemandez conseil.",
-    "it": "Scegli la seconda opzione per tenere il corallo, poi richiedi indicazioni.",
-    "de": "Wähle die zweite Option, um die Korallen zu behalten. Fordere dann erneut Hinweise an.",
-    "es": "Elige la segunda opción para conservar el coral y vuelve a pedir indicaciones.",
-    "ko": "두 번째 선택지로 산호를 보관한 뒤 다시 안내를 요청하세요.",
-    "zht": "選擇第二個選項保留珊瑚，然後再次要求指引。",
-    "zhc": "选择第二个选项保留珊瑚，然后再次请求指引。",
-    "ru": "Выберите второй вариант, чтобы сохранить кораллы, затем снова запросите подсказку.",
-    "pt": "Escolha a segunda opção para guardar o coral e peça orientação novamente.",
-    "th": "เลือกตัวเลือกที่สองเพื่อเก็บปะการังไว้ แล้วขอคำแนะนำอีกครั้ง"
-  },
-  "Choose the first option to feed at least 22 coral at once.": {
-    "en": "Choose the first option to feed at least 22 coral at once.",
-    "ja": "1番目の選択肢で、22個以上のサンゴを一度に渡してください。",
-    "fr": "Choisissez la première option pour donner au moins 22 coraux à la fois.",
-    "it": "Scegli la prima opzione per dare almeno 22 coralli in una volta.",
-    "de": "Wähle die erste Option, um mindestens 22 Korallen auf einmal zu verfüttern.",
-    "es": "Elige la primera opción para dar al menos 22 corales de una vez.",
-    "ko": "첫 번째 선택지로 산호를 한 번에 22개 이상 주세요.",
-    "zht": "選擇第一個選項，一次餵食至少22個珊瑚。",
-    "zhc": "选择第一个选项，一次喂食至少22个珊瑚。",
-    "ru": "Выберите первый вариант, чтобы отдать не менее 22 кораллов за раз.",
-    "pt": "Escolha a primeira opção para dar pelo menos 22 corais de uma vez.",
-    "th": "เลือกตัวเลือกแรกเพื่อป้อนปะการังอย่างน้อย 22 ชิ้นในครั้งเดียว"
   },
   "Use the warp to try another room, then request guidance again.": {
     "en": "Use the warp to try another room, then request guidance again.",
@@ -22717,48 +22633,6 @@
     "ru": "Используйте кражу против {0}, чтобы получить солдатскую форму, затем снова запросите подсказку после боя.",
     "pt": "Use Roubar contra {0} para conseguir o disfarce de soldado e peça orientação novamente após a batalha.",
     "th": "ใช้ขโมยกับ {0} เพื่อรับชุดปลอมตัวทหาร แล้วขอคำแนะนำอีกครั้งหลังการต่อสู้"
-  },
-  "Choose the first option.": {
-    "en": "Choose the first option.",
-    "ja": "1番目の選択肢を選んでください。",
-    "fr": "Choisissez la première option.",
-    "it": "Scegli la prima opzione.",
-    "de": "Wähle die erste Option.",
-    "es": "Elige la primera opción.",
-    "ko": "첫 번째 선택지를 고르세요.",
-    "zht": "選擇第一個選項。",
-    "zhc": "选择第一个选项。",
-    "ru": "Выберите первый вариант.",
-    "pt": "Escolha a primeira opção.",
-    "th": "เลือกตัวเลือกแรก"
-  },
-  "Choose the second option.": {
-    "en": "Choose the second option.",
-    "ja": "2番目の選択肢を選んでください。",
-    "fr": "Choisissez la deuxième option.",
-    "it": "Scegli la seconda opzione.",
-    "de": "Wähle die zweite Option.",
-    "es": "Elige la segunda opción.",
-    "ko": "두 번째 선택지를 고르세요.",
-    "zht": "選擇第二個選項。",
-    "zhc": "选择第二个选项。",
-    "ru": "Выберите второй вариант.",
-    "pt": "Escolha a segunda opção.",
-    "th": "เลือกตัวเลือกที่สอง"
-  },
-  "Choose the second option. Use Steal against {0} to take the merchant disguise, then request guidance after battle.": {
-    "en": "Choose the second option. Use Steal against {0} to take the merchant disguise, then request guidance after battle.",
-    "ja": "2番目の選択肢を選んでください。 {0}に「ぬすむ」を使って商人の服を奪い、戦闘後に再度案内を求めてください。",
-    "fr": "Choisissez la deuxième option. Utilisez Voler sur {0} pour prendre le déguisement de marchand, puis redemandez conseil après le combat.",
-    "it": "Scegli la seconda opzione. Usa Ruba contro {0} per ottenere il travestimento da mercante, poi richiedi indicazioni dopo la battaglia.",
-    "de": "Wähle die zweite Option. Benutze Stehlen gegen {0}, um die Händlerverkleidung zu erhalten. Fordere nach dem Kampf erneut Hinweise an.",
-    "es": "Elige la segunda opción. Usa Robar contra {0} para conseguir el disfraz de mercader y vuelve a pedir indicaciones después del combate.",
-    "ko": "두 번째 선택지를 고르세요. {0}에게 훔치기를 사용해 상인 변장을 얻은 뒤 전투 후 다시 안내를 요청하세요.",
-    "zht": "選擇第二個選項。 對{0}使用偷竊取得商人服裝，戰鬥後再次要求指引。",
-    "zhc": "选择第二个选项。 对{0}使用偷窃取得商人服装，战斗后再次请求指引。",
-    "ru": "Выберите второй вариант. Используйте кражу против {0}, чтобы получить одежду торговца, затем снова запросите подсказку после боя.",
-    "pt": "Escolha a segunda opção. Use Roubar contra {0} para conseguir o disfarce de mercador e peça orientação novamente após a batalha.",
-    "th": "เลือกตัวเลือกที่สอง ใช้ขโมยกับ {0} เพื่อรับชุดปลอมตัวพ่อค้า แล้วขอคำแนะนำอีกครั้งหลังการต่อสู้"
   },
   "Puzzle guide active": {
     "en": "Puzzle guide active",
@@ -26553,5 +26427,19 @@
     "ru": "Приговор, отсчёт: {0}",
     "th": "คำสาปมรณะ นับถอยหลัง {0}",
     "pt": "Condenação, contagem regressiva: {0}"
+  },
+  "Choose {0}.": {
+    "en": "Choose {0}.",
+    "ja": "「{0}」を選んでください。",
+    "fr": "Choisissez « {0} ».",
+    "it": "Scegli «{0}».",
+    "de": "Wähle „{0}“.",
+    "es": "Elige «{0}».",
+    "ko": "‘{0}’을(를) 고르세요.",
+    "zht": "選擇「{0}」。",
+    "zhc": "选择“{0}”。",
+    "ru": "Выберите «{0}».",
+    "th": "เลือก “{0}”",
+    "pt": "Escolha “{0}”."
   }
 }

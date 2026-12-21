@@ -2,8 +2,8 @@
 from pathlib import Path
 import hashlib,json,sys
 ROOT=Path(__file__).resolve().parents[1]
-STAY='At the airship prompt, choose the second option to stay here, then request guidance again.'
-WAIT='At the airship prompt, choose the second option to wait for Shadow. Stay at the edge until he arrives.'
+STAY='At the airship prompt, choose No to stay here.'
+WAIT='Choose Wait or Gotta wait for Shadow to stay at the edge.'
 MISSED='That chest is cut off after the collapse. Continue to {0}.'
 
 def author(o):

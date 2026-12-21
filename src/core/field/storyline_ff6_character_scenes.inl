@@ -4,7 +4,7 @@ constexpr std::wstring_view kFigaroBrothers = L"Edgar and Sabin at Figaro Castle
 constexpr std::wstring_view kLockeMemories = L"Locke's memories in Kohlingen";
 constexpr std::wstring_view kLockeBasement = L"Locke at the herbalist's house";
 constexpr std::wstring_view kDomaDream = L"Rest with Cyan at Doma Castle";
-constexpr std::wstring_view kRestFirstOption = L"Choose the first option to rest.";
+constexpr std::wstring_view kRestChoice = L"Choose Yes.";
 
 Stage figaro_brothers_scene(const Ff6Receipts& scenario, const map_state::Ff6ReunionState& state)
 {
@@ -16,7 +16,7 @@ Stage figaro_brothers_scene(const Ff6Receipts& scenario, const map_state::Ff6Reu
         return {ff6_event(140, kFigaroBrothers, ruin ? 248 : 22, 0).target};
     if (scenario[140] == 1) {
         auto objective = ff6_event(141, kFigaroBrothers, ruin ? 251 : 25, 0).target;
-        objective.instruction = kRestFirstOption;
+        objective.instruction = kRestChoice;
         return {objective};
     }
     return {};
@@ -105,7 +105,7 @@ std::vector<Branch> ff6_character_scenes(const Ff6Receipts& scenario, int map,
 
     const bool in_dream = in_range(map, 520, 538) && scenario[435] == 1 && scenario[455] == 0;
     auto bed = ff6_spot(435, kDomaDream, 300, {1,7,16}).target;
-    bed.instruction = L"Move one step north into the bed, then choose the first option to rest.";
+    bed.instruction = L"Move one step north into the bed, then choose Yes to rest.";
     add(BranchId::CyanDream, kDomaDream, 455,
         in_dream || (ruin_travel && scenario[365] == 1 && scenario[435] == 0 &&
                     state.cyan_active == true && state.active_members == 4),

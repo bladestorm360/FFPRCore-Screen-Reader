@@ -6,7 +6,7 @@ from ff5_rule_resources import update_header
 R=Path(__file__).resolve().parents[1];D=R.parent/'tools/mapdump'
 RIDE='Let the current carry you, then request guidance again.'
 STEP='Step South, then request guidance again.'
-FIGHT='Choose the first option, then win the battle.'
+FIGHT='Choose Yes, then win the battle.'
 RETRY='Interact, then request guidance again.'
 def author():
  proof=json.loads((R/'docs/re/ff5_desert_native_20261105.json').read_text(encoding='utf-8'));policy=json.loads((R/'build_check/ff5_desert_policy.json').read_text(encoding='utf-8'));assert len(policy['rows'])==2 and all(len(r)==8192 for r in policy['rows'])

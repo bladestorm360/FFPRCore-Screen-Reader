@@ -14,7 +14,7 @@ def author(owner):
     prefix=[c('map',0,577,'ne')]
     for mid,entity,receipt,text,script in((458,1,341,'Examine the gravestone',None),(459,1,342,'Raise the water, then request guidance again.',None),
         (464,0,346,'Examine the gravestone',720),(464,0,347,'Examine the gravestone',721),(464,0,348,'Examine the gravestone',722),(464,0,349,'Examine the gravestone',723),
-        (466,0,350,'Examine the gravestone. Choose Yes, then options 4, 1, 2, 1.',724)):
+        (466,0,350,'Examine the gravestone. Choose Yes, then WEHT, DLRO, QSSI, ERAU.',724)):
         rules.append(rule([*prefix,flag(receipt)],t(mid,entity,text,script=script)))
         prefix.append(flag(receipt,1))
     rules.append(rule([*prefix,c('treasure',169)],t(461,9,'Open the chest.')));prefix.append(c('treasure',169,1))

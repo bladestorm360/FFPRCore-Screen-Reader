@@ -154,9 +154,9 @@ std::vector<Branch> ff6_branches(const Ff6Receipts& scenario, int map,
         if (stage.objective->id == ff6_id(358)) {
             if (scenario[529] == 1) {
                 stage.objective = ff6_contact(358, kFindCyan, 278, 14).target;
-                stage.objective->instruction = L"Choose the first option.";
+                stage.objective->instruction = L"Choose Yes.";
             } else {
-                stage.objective->instruction = L"Choose the first option to read the letter, then the first option to deliver the reply.";
+                stage.objective->instruction = L"Choose Yes to read the letter, then Yes to deliver the reply.";
             }
         }
         if (stage.objective->map >= 383) {

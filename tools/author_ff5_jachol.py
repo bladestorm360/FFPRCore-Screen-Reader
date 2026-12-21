@@ -7,7 +7,7 @@ OPERATE='Operate the switch.'
 LIVE='Go now. Operate the skull switch.'
 WAIT='Wait for the skull switch to appear.'
 STAGE='Wait here for the skull switch.'
-DOOR='Examine the chest. Choose the first option to open the passage.'
+DOOR='Examine the chest. Choose Yes to open the passage.'
 OPEN='Open the chest.'
 CLIMB='Examine the wall to climb out.'
 def author():

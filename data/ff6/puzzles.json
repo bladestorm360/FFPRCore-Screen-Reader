@@ -7036,7 +7036,7 @@
               "raw": "石碑に文字刻むと宝箱ヒント",
               "group": "entity_default",
               "kind": "interact",
-              "text": "Examine the gravestone. Choose Yes, then options 4, 1, 2, 1.",
+              "text": "Examine the gravestone. Choose Yes, then WEHT, DLRO, QSSI, ERAU.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -11560,7 +11560,7 @@
               "raw": "sc_e_0727:手紙",
               "group": "ev_e_0727",
               "kind": "interact",
-              "text": "Choose the first option to read the letter, then the first option to deliver the reply.",
+              "text": "Choose Yes to read the letter, then Yes to deliver the reply.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -11583,7 +11583,7 @@
               "raw": "ローラ",
               "group": "entity_default",
               "kind": "interact",
-              "text": "Choose the first option.",
+              "text": "Choose Yes.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -11954,7 +11954,7 @@
               "raw": "NPC4男性（紺ターバン",
               "group": "entity_default",
               "kind": "interact",
-              "text": "Choose the first option to buy Rust Rid for 1000 gil.",
+              "text": "Choose “Sure!” to buy Rust Rid for 1000 gil.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -12790,7 +12790,7 @@
               "raw": "調べる毎に橋出現/消える",
               "group": "entity_default",
               "kind": "interact",
-              "text": "Operate {0}. Choose the first option, then request guidance again.",
+              "text": "Operate {0}. Choose Flick the switch, then request guidance again.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -16957,7 +16957,7 @@
               "raw": "飛空艇がきて戻るか選択",
               "group": "entity_default",
               "kind": "spot",
-              "text": "At the airship prompt, choose the second option to stay here, then request guidance again.",
+              "text": "At the airship prompt, choose No to stay here.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -17009,7 +17009,7 @@
               "raw": "飛空艇がきて戻るか選択",
               "group": "entity_default",
               "kind": "spot",
-              "text": "At the airship prompt, choose the second option to stay here, then request guidance again.",
+              "text": "At the airship prompt, choose No to stay here.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -17751,7 +17751,7 @@
               "raw": "飛空艇に乗るか選択",
               "group": "entity_default",
               "kind": "spot",
-              "text": "At the airship prompt, choose the second option to wait for Shadow. Stay at the edge until he arrives.",
+              "text": "Choose Wait or Gotta wait for Shadow to stay at the edge.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -18313,7 +18313,7 @@
               "raw": "飛空艇がきて戻るか選択",
               "group": "entity_default",
               "kind": "spot",
-              "text": "At the airship prompt, choose the second option to stay here, then request guidance again.",
+              "text": "At the airship prompt, choose No to stay here.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -18365,7 +18365,7 @@
               "raw": "飛空艇がきて戻るか選択",
               "group": "entity_default",
               "kind": "spot",
-              "text": "At the airship prompt, choose the second option to stay here, then request guidance again.",
+              "text": "At the airship prompt, choose No to stay here.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -19107,7 +19107,7 @@
               "raw": "飛空艇に乗るか選択",
               "group": "entity_default",
               "kind": "spot",
-              "text": "At the airship prompt, choose the second option to wait for Shadow. Stay at the edge until he arrives.",
+              "text": "Choose Wait or Gotta wait for Shadow to stay at the edge.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -19685,7 +19685,7 @@
               "raw": "通せんぼ宝箱が腹が減っている（初回）",
               "group": "ev_e_0943",
               "kind": "spot",
-              "text": "Choose the first option to feed at least 22 coral at once.",
+              "text": "Choose Yes to feed at least 22 coral at once.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             }
@@ -19731,7 +19731,7 @@
               "raw": "通せんぼ宝箱が腹が減っている（初回）",
               "group": "ev_e_0943",
               "kind": "spot",
-              "text": "Choose the second option to keep the coral, then request guidance again.",
+              "text": "Choose No to keep the coral, then request guidance again.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             }
@@ -19823,7 +19823,7 @@
               "raw": "通せんぼ宝箱が腹が減っている（初回）",
               "group": "ev_e_0943",
               "kind": "spot",
-              "text": "Choose the first option to feed at least 22 coral at once.",
+              "text": "Choose Yes to feed at least 22 coral at once.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             }
@@ -19875,7 +19875,7 @@
               "raw": "通せんぼ宝箱が腹が減っている（初回）",
               "group": "ev_e_0943",
               "kind": "spot",
-              "text": "Choose the second option to keep the coral, then request guidance again.",
+              "text": "Choose No to keep the coral, then request guidance again.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             }
@@ -22217,7 +22217,7 @@
               "raw": "sc_e_0076:NPC1男の子",
               "group": "ev_e_0076",
               "kind": "interact",
-              "text": "Choose the second option.",
+              "text": "Choose Courage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -23196,7 +23196,7 @@
               "raw": "sc_e_0077:服を脱ぐかどうか選択",
               "group": "ev_e_0077",
               "kind": "spot",
-              "text": "Choose the first option.",
+              "text": "Choose Remove disguise.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -23231,7 +23231,7 @@
               "raw": "sc_e_0077:服を脱ぐかどうか選択",
               "group": "ev_e_0077",
               "kind": "spot",
-              "text": "Choose the first option.",
+              "text": "Choose Remove disguise.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -23300,7 +23300,7 @@
               "raw": "セリス:ev_e_0079",
               "group": "ev_e_0079",
               "kind": "interact",
-              "text": "Choose the first option.",
+              "text": "Choose Remove her bindings.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -23329,7 +23329,7 @@
               "raw": "NPC2帝国兵",
               "group": "ev_e_0082",
               "kind": "interact",
-              "text": "Choose the first option.",
+              "text": "Choose Take it.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -23358,7 +23358,7 @@
               "raw": "sc_e_0083：時計",
               "group": "entity_default",
               "kind": "interact",
-              "text": "Choose the first option.",
+              "text": "Choose Wind the clock.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -25518,7 +25518,7 @@
               "raw": "①商人",
               "group": "entity_default",
               "kind": "interact",
-              "text": "Choose the second option.",
+              "text": "Choose Hop aboard.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -26873,7 +26873,7 @@
               "raw": "sc_e_0225:NPC1初心者の館の男",
               "group": "entity_default",
               "kind": "interact",
-              "text": "Choose the first option.",
+              "text": "Choose Send it.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -26975,7 +26975,7 @@
               "raw": "sc_e_0225:NPC1初心者の館の男",
               "group": "entity_default",
               "kind": "interact",
-              "text": "Choose the first option.",
+              "text": "Choose Send it.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -27077,7 +27077,7 @@
               "raw": "sc_e_0225:NPC1初心者の館の男",
               "group": "entity_default",
               "kind": "interact",
-              "text": "Choose the first option.",
+              "text": "Choose Send it.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -27179,7 +27179,7 @@
               "raw": "sc_e_0225:NPC1初心者の館の男",
               "group": "entity_default",
               "kind": "interact",
-              "text": "Choose the first option.",
+              "text": "Choose Send it.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -27281,7 +27281,7 @@
               "raw": "sc_e_0225:NPC1初心者の館の男",
               "group": "entity_default",
               "kind": "interact",
-              "text": "Choose the first option.",
+              "text": "Choose Send it.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -27934,7 +27934,7 @@
               "raw": "sc_e_0270:蛇の道を通りニケアへ（再訪）",
               "group": "ev_e_0270",
               "kind": "spot",
-              "text": "Choose the first option.",
+              "text": "Choose Jump.",
               "avoid_other_events": true,
               "allow_world_transit": false,
               "allow_scripted_crossings": true
@@ -27945,7 +27945,7 @@
               "raw": "sc_e_0270:蛇の道を通りニケアへ（再訪）",
               "group": "ev_e_0270",
               "kind": "spot",
-              "text": "Choose the first option.",
+              "text": "Choose Jump.",
               "avoid_other_events": true,
               "allow_world_transit": false,
               "allow_scripted_crossings": true
@@ -28885,7 +28885,7 @@
               "layer": 1,
               "kind": "spot",
               "label": "Passage",
-              "text": "Move one step north into the bed, then choose the first option to rest.",
+              "text": "Move one step north into the bed, then choose Yes to rest.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -29685,7 +29685,7 @@
               "raw": "崖上から飛び降りるか選択",
               "group": "ev_e_0781",
               "kind": "spot",
-              "text": "Choose the first option to jump into the cave.",
+              "text": "Choose Yes.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -29714,7 +29714,7 @@
               "raw": "ウーマロの部屋で魔石ミドガルズオルム入手、ゆきおとことバトル",
               "group": "ev_e_0789",
               "kind": "interact",
-              "text": "Choose the first option to take the magicite, then win the battle.",
+              "text": "Choose Yes to take the magicite, then win the battle.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -30611,8 +30611,11 @@
     "south_figaro_infiltration": {
       "kind": "navigation",
       "other": [
-        "Choose the first option.",
-        "Choose the second option.",
+        "Choose Courage.",
+        "Choose Remove disguise.",
+        "Choose Remove her bindings.",
+        "Choose Take it.",
+        "Choose Wind the clock.",
         "Fight {0}."
       ],
       "maps": [
@@ -30856,7 +30859,7 @@
       "kind": "navigation",
       "other": [
         "Defeat {0}. Contact starts this encounter; request guidance again after battle.",
-        "Choose the first option to take the magicite, then win the battle.",
+        "Choose Yes to take the magicite, then win the battle.",
         "Bring Mog in the active party before talking to the yeti."
       ],
       "maps": [

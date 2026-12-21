@@ -31,7 +31,7 @@ def author(o):
  rules.append(r([f(329)],t(218,6,'Continue to {0}, then request guidance again.','ev_e_0662')))
  # A player can leave South Figaro before speaking to Gerad. At Nikeah's port
  # the repeat captain requires the second option, unlike the first boarding.
- rules.append(r([f(330),c('map',0,214,'ge'),c('map',0,219,'lt')],t(218,5,'Choose the second option.','entity_default')))
+ rules.append(r([f(330),c('map',0,214,'ge'),c('map',0,219,'lt')],t(218,5,'Choose Hop aboard.','entity_default')))
  rules.append(r([f(330)],t(222,11,'Talk to {0}.','ev_e_0665')))
  rules.append(r([f(331),c('map',0,447,'ge'),c('map',0,455,'lt')],t(452,6,'Talk to {0}.','ev_e_0666')))
  world_target=t(452,6,'Talk to {0}.','ev_e_0666');world_target['allow_world_transit']=True

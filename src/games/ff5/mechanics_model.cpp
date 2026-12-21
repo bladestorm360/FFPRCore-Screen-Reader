@@ -323,12 +323,12 @@ library::Plan desert(const Snapshot& s,const json::Value& root){
   if(!*intro){
    field::baked_nav::GuideTarget t;t.goal.map_id=286;t.goal.entity_id=-1;t.goal.cell={2,53,13};t.kind=field::TargetKind::Spot;
    t.instruction=T(L"Step South, then request guidance again.");
-   if(s.policy.other)t.instruction+=L" "+T(L"Choose the first option, then win the battle.");return add(std::move(t));
+   if(s.policy.other)t.instruction+=L" "+T(L"Choose Yes, then win the battle.");return add(std::move(t));
   }
   auto retry=fixed(L"retry");if(!retry)return unknown();
   // The exact initializer moves this native NPC from its off-map home after
   // intro287;the complete callback59 retires it. No new native read is needed.
-  retry->goal.cell={2,55,13};retry->instruction=T(s.policy.other?L"Choose the first option, then win the battle.":L"Interact, then request guidance again.");return add(std::move(*retry));
+  retry->goal.cell={2,55,13};retry->instruction=T(s.policy.other?L"Choose Yes, then win the battle.":L"Interact, then request guidance again.");return add(std::move(*retry));
  }
  const auto later=s.flags.scenario[63];if(!later||(*later!=0&&*later!=1)||s.player.layer!=2||s.player.x<0||s.player.x>=64||s.player.y<0||s.player.y>=64)return unknown();
  const auto* rows=data->get(L"rows");if(!rows||rows->arr.size()!=2||rows->arr[*later].s.size()!=8192)return unknown();

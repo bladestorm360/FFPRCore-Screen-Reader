@@ -54,7 +54,7 @@ bool try_blackjack_journey(const MapGoal& goal,TargetKind kind,const std::wstrin
     auto phases=snapshot.active.phases;
     auto& last=phases.back();last.manual_after=true;
     last.action_after=T(L"Interact to fly the airship.");
-    if(!guest)last.action_after+=L" "+T(*continent?L"Choose the second option.":L"Choose the first option.");
+    if(!guest)last.action_after+=L" "+T(L"Choose Take the wheel.");
     set_active(119,goal.cell,goal.map_id,phases,1);fill_result(*snapshot.submap,phases,out);out.next_map_id=1;
     remember_destination(goal,kind,name);
     if(g_pending) {

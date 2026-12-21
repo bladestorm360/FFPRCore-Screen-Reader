@@ -3,8 +3,8 @@ from pathlib import Path
 import hashlib,json,sys
 from ordinary_interaction_fixtures import retired_recipes
 ROOT=Path(__file__).resolve().parents[1]
-READ='Choose the first option to read the letter, then the first option to deliver the reply.'
-BUY='Choose the first option to buy Rust Rid for 1000 gil.'
+READ='Choose Yes to read the letter, then Yes to deliver the reply.'
+BUY='Choose “Sure!” to buy Rust Rid for 1000 gil.'
 LETTER='Deliver Lola’s reply to the pigeon in Maranda, then return to Zozo.'
 DRAGON='Optional: operate this switch to release the dragon, then win the battle.'
 
@@ -15,7 +15,7 @@ def author(o):
  c,f,r,t=o.condition,o.flag,o.rule,o.target;go='Continue to {0}, then request guidance again.'
  letters=[r([f(357)],t(278,14,go,'entity_default')),
           r([f(358),f(529)],t(278,15,READ,'ev_e_0727')),
-          r([f(358)],t(278,14,'Choose the first option.','entity_default')),
+          r([f(358)],t(278,14,'Choose Yes.','entity_default')),
           r([],t(274,69,go,'ev_e_0725'))]
  letters[-1]['finish_on_scenario']=359
  main=[dict(when=[f(361),f(359)],note=LETTER),

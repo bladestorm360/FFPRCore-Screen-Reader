@@ -3,8 +3,8 @@ from pathlib import Path
 import hashlib,json,sys
 ROOT=Path(__file__).resolve().parents[1]
 PARTY='Bring Strago in the active party before feeding the chest.'
-KEEP='Choose the second option to keep the coral, then request guidance again.'
-FEED='Choose the first option to feed at least 22 coral at once.'
+KEEP='Choose No to keep the coral, then request guidance again.'
+FEED='Choose Yes to feed at least 22 coral at once.'
 WARP='Use the warp to try another room, then request guidance again.'
 
 def author(o):

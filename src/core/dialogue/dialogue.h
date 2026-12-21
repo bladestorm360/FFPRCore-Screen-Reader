@@ -23,6 +23,10 @@ bool opera_lyric_heading(void* message_manager);
 // The native Opera question supplies the heading independently of its caption window.
 void begin_opera_lyric_choice(bool has_heading);
 std::wstring opera_lyric_heading_text();
+/// Arm one opening after the verified Vector question starts its native Select.
+void begin_vector_choice(bool guided);
+/// Read an actual visible row from the current native choice, on the owner thread.
+std::wstring visible_choice_label(int index);
 
 /// One native opening/update event, bounded wait for rendered body, cancelled on close.
 void read_popup_when_ready(void* popup, const char* context, std::function<std::wstring()> reader,

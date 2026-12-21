@@ -147,8 +147,8 @@ int main(){
  f=floating_fixture::flags();f.scenario.fill(0);f.scenario[178]=1;f.scenario[194]=1;f.scenario[226]=1;f.scenario[282]=1;f.treasure[903]=1;
  p=fly(f,{1,151,74});check(p.path.success&&p.path.next_map_id==1&&p.pending.goal.map_id==1&&p.pending.goal.cell==Cell{1,138,203},"Blackjack proves actual saved-pose continuation and retains final destination");
  check(p.pending.incoming_transition&&p.pending.incoming_transition->arrival==Cell{1,151,74},"flight receipt uses actual saved pose, never fallback Narshe PointIn1");
- check(!p.path.walk_phases.empty()&&p.path.walk_phases.back().manual_after&&p.path.walk_phases.back().action_after.find(L"Choose the first option.")!=std::wstring::npos,"ordinary flight menu uses first option before284");
- f.scenario[284]=1;p=fly(f,{1,76,45});check(p.path.success&&p.pending.incoming_transition&&p.pending.incoming_transition->arrival==Cell{1,76,45}&&p.path.walk_phases.back().action_after.find(L"Choose the second option.")!=std::wstring::npos,"moved aircraft and later second-option Fly are both respected");
+ check(!p.path.walk_phases.empty()&&p.path.walk_phases.back().manual_after&&p.path.walk_phases.back().action_after.find(L"Choose Take the wheel.")!=std::wstring::npos,"ordinary flight menu names Take the wheel before284");
+ f.scenario[284]=1;p=fly(f,{1,76,45});check(p.path.success&&p.pending.incoming_transition&&p.pending.incoming_transition->arrival==Cell{1,76,45}&&p.path.walk_phases.back().action_after.find(L"Choose Take the wheel.")!=std::wstring::npos,"moved aircraft and the same named flight choice in the later menu are both respected");
  p=fly(f,{1,151,74},false);check(!p.path.success,"missing owned aircraft pose cannot invent a world departure");
  f.treasure[903].reset();check(!fly(f,{1,151,74}).path.success,"unknown flight ownership cannot invent a native branch");
  f.treasure[903]=0;p=fly(f,{1,151,74},false);check(p.path.success&&p.pending.incoming_transition&&p.pending.incoming_transition->arrival==Cell{1,22,93}&&p.path.walk_phases.back().action_after.find(L"Choose")==std::wstring::npos,"native guest branch uses actual SetVehicle22,93 and has no menu");

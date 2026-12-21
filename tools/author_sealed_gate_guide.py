@@ -2,7 +2,7 @@
 from pathlib import Path
 import json,hashlib,sys
 ROOT=Path(__file__).resolve().parents[1]
-CHOICE='Operate {0}. Choose the first option, then request guidance again.'
+CHOICE='Operate {0}. Choose Flick the switch, then request guidance again.'
 def author(o):
  m=json.loads((ROOT/'docs/re/sealed_gate_native_20261103.json').read_text(encoding='utf-8'))
  for locator,wanted in m['script_sha256'].items():

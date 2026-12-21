@@ -34,7 +34,7 @@ int main(){
  for(const auto row:{std::array{503,504,505,8},std::array{506,507,508,7},std::array{509,510,511,6},std::array{512,513,514,5},std::array{515,516,-1,4}}){
   goal=next(f,at);check(goal==std::optional{std::pair{90,row[3]}},"each current animated letter has a valid trap-free path");if(!goal)break;
   f.scenario[size_t(row[0])]=1;goal=next(f,at);check(goal==std::optional{std::pair{88,10}},"read letter routes to the real postman across floors");if(!goal)break;
-  auto p=model(f,at);check(p.targets.size()==1&&p.targets[0].instruction==L"Choose the first option.","native refusal/insufficient funds leaves the same payment objective");
+  auto p=model(f,at);check(p.targets.size()==1&&p.targets[0].instruction==L"Choose Send it.","native refusal/insufficient funds leaves the same payment objective");
   f.scenario[size_t(row[1])]=1;
   if(row[2]>=0){goal=next(f,at);check(goal&&(goal->first==86||goal->first==87||goal->first==91),"native shop-close reply has a reachable physical shopkeeper");if(!goal)break;f.scenario[size_t(row[2])]=1;}
  }

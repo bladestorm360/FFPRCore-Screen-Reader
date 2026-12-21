@@ -3409,7 +3409,7 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
                 p.action_after = T(L"Wait here for the jump.");
             if(o.d&baked::kSerpentRightJunction) {
                 p.action_after=TF(L"Step on {0}.",{T(L"Passage")});
-                if(o.d&baked::kSerpentDiveChoice)p.action_after+=L" "+T(L"Choose the first option.");
+                if(o.d&baked::kSerpentDiveChoice)p.action_after+=L" "+T(L"Choose Jump.");
                 p.action_after+=L" "+T(L"Choose Right at the junction.");
                 p.manual_after=true; // Native menu/timed arrow, no input automation.
             }

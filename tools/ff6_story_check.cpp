@@ -389,7 +389,7 @@ int main(){
         const auto check=[&](int map,int goal_map,int entity){s.map=map;s.flags.current_map_id=map;++plans;auto p=plan(s);expect(p.supported&&!p.finished&&!p.unknown&&p.targets.size()==1&&has_target(p,goal_map,entity),"Darill receipt selects the next complete puzzle/story objective");return p;};
         check(456,458,1);s.flags.scenario[341]=1;check(458,459,1);s.flags.scenario[342]=1;
         for(int bit=346;bit<=349;++bit){const auto p=check(464,464,0);expect(p.targets[0].goal.raw_name==L"石碑を調べる"+std::to_wstring(bit-345),"all four distinct epitaph actors retain their exact identities");s.flags.scenario[bit]=1;}
-        const auto answer=check(466,466,0);expect(answer.targets[0].instruction==L"Examine the gravestone. Choose Yes, then options 4, 1, 2, 1.","actual shrinking menus use native4/1/2/1, not a guessed reversed order");
+        const auto answer=check(466,466,0);expect(answer.targets[0].instruction==L"Examine the gravestone. Choose Yes, then WEHT, DLRO, QSSI, ERAU.","shrinking menus retain the native inscription order by label");
         s.flags.scenario[350]=1;check(466,461,9);s.flags.treasure[169]=1;check(461,463,24);
         s.flags.scenario[343]=1;check(463,463,1);s.flags.scenario[344]=1;check(463,463,22);
         s.flags.area[1]=1;check(463,468,4);s.flags.scenario[352]=1;check(468,468,5);
@@ -512,7 +512,7 @@ int main(){
         Snapshot s;s.locale=L"en";s.map=466;s.flags.scenario.fill(0);s.flags.treasure.fill(0);s.flags.area.fill(0);s.flags.local.fill(0);s.flags.global.fill(0);
         for(int bit:{341,342,346,347,348,349})s.flags.scenario[bit]=1;
         s.guidance={true,false};auto p=plan(s);
-        expect(p.targets.size()==1&&p.targets[0].instruction.find(L"4, 1, 2, 1")!=std::wstring::npos&&p.puzzle_types==1,
+        expect(p.targets.size()==1&&p.targets[0].instruction.find(L"WEHT, DLRO, QSSI, ERAU")!=std::wstring::npos&&p.puzzle_types==1,
                "the epitaph combination unlocks a passage and stays in navigation");
         s.guidance={false,true};p=plan(s);
         expect(p.targets.empty(),"the old Other type cannot publish the tomb traversal");
@@ -531,7 +531,7 @@ int main(){
         auto p=plan(s);expect(p.targets.size()==1&&p.targets[0].goal.entity_id==9,"letters start with the actual wounded soldier");s.flags.scenario[502]=1;
         for(const auto row:{std::array{503,504,505,8},std::array{506,507,508,7},std::array{509,510,511,6},std::array{512,513,514,5},std::array{515,516,-1,4}}) {
             p=plan(s);expect(p.targets.size()==1&&p.targets[0].goal.map_id==90&&p.targets[0].goal.entity_id==row[3]&&p.puzzle_types==2,"each native letter is its exact current animated target");
-            s.flags.scenario[size_t(row[0])]=1;p=plan(s);expect(p.targets.size()==1&&p.targets[0].goal.map_id==88&&p.targets[0].instruction==L"Choose the first option.","read receipt leads to the actual postman/first-option payment");
+            s.flags.scenario[size_t(row[0])]=1;p=plan(s);expect(p.targets.size()==1&&p.targets[0].goal.map_id==88&&p.targets[0].instruction==L"Choose Send it.","read receipt leads to the actual postman/Send it payment");
             const auto unchanged=plan(s);expect(unchanged.targets.size()==1&&unchanged.targets[0].goal.entity_id==10,"refusal or failed payment cannot advance without a native paid receipt");
             s.flags.scenario[size_t(row[1])]=1;
             if(row[2]>=0){p=plan(s);expect(p.targets.size()==4&&p.targets[0].instruction.find(L"close the shop menu")!=std::wstring::npos,"waiting reply is obtained from real shop-close callbacks");s.flags.scenario[size_t(row[2])]=1;}

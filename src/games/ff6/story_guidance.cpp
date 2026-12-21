@@ -621,6 +621,10 @@ int install() {
     });
     queries::define("GameModule.HasPuzzleGuide",[]{return river_fork_map()!=0||serpent::choice_available()||palace::choice_available()||supported_map(field::current_map_id());});
     queries::define("GameModule.PuzzleGuideActive",[]{return g_active;});
+    queries::define("GameModule.GuidesVectorReturner",[]{
+        return g_active&&policy().navigation&&g_last_goal&&
+            g_last_goal->map_id==143&&g_last_goal->entity_id==61;
+    });
     queries::define("GameModule.PuzzleGuideRepeatDuringEvent",[]{return !g_storyline_route&&epitaph_repeat_available();});
     queries::define("GameModule.PuzzleGuideReadyDuringEvent",[]{return river_fork_map()!=0||serpent::choice_available()||palace::choice_available()||(g_active&&g_roof_pending.has_value());});
     events::on(events::Kind::MapChanging,[]{++g_context;g_work.interrupt();g_walk_endpoint.reset();g_roof_pending.reset();g_roof_resume=false;g_repeat_instruction.clear();cancel_owzer();});

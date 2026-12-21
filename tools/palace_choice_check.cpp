@@ -12,6 +12,7 @@ struct Operands {void* strings=nullptr;};
 struct Mnemonic {void* opcode=nullptr;void* operands=nullptr;};
 struct Core {void* counter=nullptr;void* instructions=nullptr;void* current=nullptr;};
 int originals=0,local_reads=0,cases=0,failures=0;
+bool vector_hint=false;
 void check(bool pass,const char* name){++cases;if(!pass){++failures;std::printf("FAIL %s\n",name);}}
 int original(void*,const void*){++originals;return 17;}
 fixture::RoofName key(std::wstring_view s){fixture::RoofName out;out.length=int(s.size());std::copy(s.begin(),s.end(),out.chars);out.chars[s.size()]=0;return out;}
@@ -30,6 +31,10 @@ struct NativeQuestion {
     }
     void observe(){check(ffpr::ff6::palace::d_select(&core,nullptr)==17,"native Select result is preserved");}
 };
+}
+namespace ffpr::dialogue {
+void begin_vector_choice(bool guided) {palace_fixture::vector_hint=guided;}
+std::wstring visible_choice_label(int index) {return index==0?L"Yes":index==1?L"No":L"";}
 }
 namespace field::map_state {
 std::optional<int> local_value(int map,int index){fixture::native();++palace_fixture::local_reads;return map==fixture::map?fixture::flags.local[size_t(index)]:std::nullopt;}
@@ -60,7 +65,6 @@ int main(){
       {L"E0502_07_177_c_01",L"E0502_07_177_c_02",L""},
       {L"E0502_08_177_c_01",L"E0502_08_177_c_02",L""},
       {L"E0504_00_177_c_01",L"E0504_00_177_c_02",L"E0504_00_177_c_03"}};
-    const auto ordinal=[](int n){return n==1?L"Choose the first option.":L"Choose the second option.";};
     for(int menu=0;menu<9;++menu){
         if(menu>=5&&menu<=7)q.set({ids[menu][0],ids[menu][1]});
         else q.set({ids[menu][0],ids[menu][1],ids[menu][2]},menu==4?L"E0502_04_177_a_01":L"");
@@ -72,9 +76,9 @@ int main(){
         check(!choice_available()&&choice_instruction().empty(),"banquet continuation and optional combat are outside navigation guidance");
     }
     fixture::map=176;events::fire(events::Kind::MapChanged);q.set({},L"E0474_00_999_a_25");q.observe();
-    check(choice_instruction()==ordinal(2),"early tour exit returns to unvisited soldiers");
+    check(choice_instruction()==L"Choose No.","early tour exit names the displayed answer that returns to unvisited soldiers");
     for(int i=230;i<=253;++i)fixture::flags.scenario[size_t(i)]=1;
-    check(choice_instruction()==ordinal(1),"early finish is advised only after all24 native receipts");
+    check(choice_instruction()==L"Choose Yes.","early finish names the displayed answer only after all24 native receipts");
     fixture::flags.scenario[241].reset();check(choice_instruction()==L"Story guidance is waiting for current game state.","unknown soldier receipt does not certify the full tour");
     fixture::nav_guidance=false;const int before_reads=fixture::scalar_reads;check(choice_instruction()==L"Navigation puzzle guidance is off"&&fixture::scalar_reads==before_reads,"disabled tour type reads no flags and reveals no answer");fixture::nav_guidance=true;
     fixture::map=177;events::fire(events::Kind::MapChanged);q.set({ids[0][0],ids[0][1],ids[0][2]});q.observe();
@@ -92,6 +96,19 @@ int main(){
     q.set({ids[0][0],ids[0][1],ids[0][2]});q.keys[0].length=32;q.observe();check(!choice_available(),"overlong source key cannot leave a partial answer");
     q.set({ids[0][0],ids[0][1],ids[0][2]});q.options.resize(5);q.observe();check(!choice_available(),"truncated native option array fails closed");q.options.resize(6);
     q.set({ids[0][0],ids[0][1],ids[0][2]});q.observe();events::fire(events::Kind::MapChanging);check(!choice_available(),"map lifetime retires native question ownership");
+    fixture::map=143;events::fire(events::Kind::MapChanged);
+    ffpr::ff6::story::g_active=true;
+    ffpr::ff6::story::g_last_goal.emplace();
+    ffpr::ff6::story::g_last_goal->map_id=143;
+    ffpr::ff6::story::g_last_goal->entity_id=61;
+    q.set({},L"E0373_00_143_a_03");q.observe();
+    check(vector_hint&&!choice_available(),"the actual Returner question arms the native Vector read only");
+    q.set({},L"fixture_unrelated_question");q.observe();
+    check(!vector_hint,"another Select on the same map cannot reuse the hint");
+    ffpr::ff6::story::g_active=false;
+    q.set({},L"E0373_00_143_a_03");q.observe();
+    check(!vector_hint,"ordinary Returner dialogue keeps ordinary choice speech with the guide inactive");
+    events::fire(events::Kind::MapChanging);
     fixture::map=1;events::fire(events::Kind::MapChanged);const int outside=fixture::string_reads;d_select(&q.core,nullptr);
     check(fixture::string_reads==outside&&!choice_available(),"unrelated maps perform no question capture");
     check(fixture::wrong_owner==0&&originals>=10000,"all observation is owner-only and preserves every original Select call");

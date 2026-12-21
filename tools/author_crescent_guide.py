@@ -19,7 +19,7 @@ def author(o):
  # who skipped a cave on the first dive must progress normally before retrying.
  rules.append(dict(when=[f(521,1),f(138)],note='Return after the battle at Narshe.'))
  rules.append(r([c('map',0,378)],o.entrance(377,1)))
- rules.append(r([c('map',0,377)],*[t(377,i,'Choose the first option.','ev_e_0270')for i in(1,2)]))
+ rules.append(r([c('map',0,377)],*[t(377,i,'Choose Jump.','ev_e_0270')for i in(1,2)]))
  rules.append(r([c('map',0,379),c('treasure',112)],t(379,4,'Open the chest.','entity_default')))
  rules.append(r([c('map',0,379)],t(379,0,'Continue to {0}, then request guidance again.','entity_default')))
  # This is the current area's resettable water state, not permanent74. A

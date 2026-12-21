@@ -1,5 +1,7 @@
 # Native FFPR durable memory
 
+**December 21 Named choices.** The Vector guide says “Choose Yes” when the Returner's menu is visible. FFV and FFVI guide answers use their displayed labels in all 12 locales, including the changing helm menu and Darill's epitaph. Offline verification passed and the build is installed in both games. [Choice evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-21-named-guide-choices).
+
 **December 21 Vector Autowalk.** Storyline hands the ready arrival to the local walking guide. The approach names the Returner, and the game reads his question and Yes and No at contact. Routes from the entrance and the reported position reached the Returner offline. Verified and installed in FFVI. [Storyline and verification](docs/re/STORYLINE_AUDIT_20261203.md#december-21-vector-approach-announcement).
 
 **December 21 Opera and airships.** The player's log confirmed the first lyric heading after the nine-widget fix. Visual cues now follow the native Opera cameras, field actors and the music-only Blackjack flight through landing. Ctrl+T reads FFVI's battle countdown. The Blackjack and Falcon have distinct room names and native helm contacts. Offline verification passed and the build is installed in FFVI. [FFVI source and verification](docs/re/FF6_CHARACTER_SCENES_20261216.md#opera-house).

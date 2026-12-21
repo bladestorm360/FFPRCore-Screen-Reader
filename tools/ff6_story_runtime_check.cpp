@@ -11,6 +11,18 @@
 #include <chrono>
 #include <limits>
 namespace fixture {
+const wchar_t* infiltration_choice(int map, int id) {
+    switch(map) {
+    case 41: return L"Take the merchant disguise.";
+    case 48: return L"Choose Remove disguise.";
+    case 50: return id==11?L"Choose Remove her bindings.":L"Choose Take it.";
+    case 52: return L"Choose Wind the clock.";
+    case 60: return L"Choose Courage.";
+    case 218: return L"Choose Hop aboard.";
+    default: return L"Talk to the soldier.";
+    }
+}
+
 constexpr wchar_t clock_instruction[] =
     L"Choose (6:00) for the hour hand, (0:10) for the minute hand, and (0:00:50) for the second hand.";
 DWORD owner=GetCurrentThreadId();int wrong_owner=0,party_events=0,retired=0,requests=0;
@@ -251,7 +263,7 @@ Plan plan(const Snapshot& input){
     target.kind=field::TargetKind::Spot;
     out.targets.push_back(target);return out;
  }
- if(input.map==88){field::baked_nav::GuideTarget target;target.goal.map_id=88;target.goal.entity_id=10;target.instruction=L"Choose the first option.";out.targets.push_back(target);return out;}
+ if(input.map==88){field::baked_nav::GuideTarget target;target.goal.map_id=88;target.goal.entity_id=10;target.instruction=L"Choose Send it.";out.targets.push_back(target);return out;}
  if(input.map==345||input.map==346){
     field::baked_nav::GuideTarget target;
     target.goal.map_id=input.map;target.goal.entity_id=input.map==345?12:1;
@@ -267,9 +279,9 @@ Plan plan(const Snapshot& input){
     out.targets.push_back(target);
     return out;
  }
- if(input.map==162||input.map==41||input.map==48||input.map==50||input.map==52||input.map==60||input.map==626||input.map==218){field::baked_nav::GuideTarget target;target.goal.map_id=input.map;target.goal.entity_id=fixture::floating_control;target.instruction=input.map==60||input.map==41||input.map==218?L"Choose the second option.":L"Choose the first option.";out.targets.push_back(target);return out;}
+ if(input.map==162||input.map==41||input.map==48||input.map==50||input.map==52||input.map==60||input.map==626||input.map==218){field::baked_nav::GuideTarget target;target.goal.map_id=input.map;target.goal.entity_id=fixture::floating_control;target.instruction=fixture::infiltration_choice(input.map, target.goal.entity_id);out.targets.push_back(target);return out;}
  if(input.map==407){Plan::BridgeCrossing bridge;bridge.mode=fixture::bridge_mode;bridge.phase=0;bridge.immediate=fixture::bridge_immediate;bridge.cells={input.player,{1,input.player.x+1,input.player.y}};out.bridge=std::move(bridge);out.note=L"Bridge preview";return out;}
- if(input.map==408){field::baked_nav::GuideTarget target;target.goal.map_id=408;target.goal.entity_id=34;target.instruction=L"Choose the first option.";out.targets.push_back(target);return out;}
+ if(input.map==408){field::baked_nav::GuideTarget target;target.goal.map_id=408;target.goal.entity_id=34;target.instruction=L"Choose Flick the switch.";out.targets.push_back(target);return out;}
  if(input.map==19&&input.flags.scenario[137]==1&&input.flags.scenario[138]==0) {
     field::baked_nav::GuideTarget target;
     target.goal.map_id=19;
@@ -278,11 +290,11 @@ Plan plan(const Snapshot& input){
     out.finish_on_scenario=138;
     return out;
  }
- if(input.map==540){field::baked_nav::GuideTarget target;target.goal.map_id=540;target.goal.entity_id=2;target.instruction=L"Choose the first option to feed at least 22 coral at once.";out.targets.push_back(target);return out;}
- if(input.map==431||input.map==631){field::baked_nav::GuideTarget target;target.goal.map_id=input.map;target.goal.entity_id=fixture::floating_control;target.instruction=L"Choose the second option.";out.targets.push_back(target);return out;}
+ if(input.map==540){field::baked_nav::GuideTarget target;target.goal.map_id=540;target.goal.entity_id=2;target.instruction=L"Choose Yes to feed at least 22 coral at once.";out.targets.push_back(target);return out;}
+ if(input.map==431||input.map==631){field::baked_nav::GuideTarget target;target.goal.map_id=input.map;target.goal.entity_id=fixture::floating_control;target.instruction=L"At the airship prompt, choose No to stay here.";out.targets.push_back(target);return out;}
  if(input.map==445&&fixture::door_wait){out.owzer_door_wait=true;out.note=L"Left door preview";return out;}
  if(input.map==504){field::baked_nav::GuideTarget roof;roof.goal.map_id=504;roof.goal.cell={1,37,12};roof.kind=field::TargetKind::Spot;if(input.player==field::baked_route::Cell{1,9,19}){roof.goal.cell={1,9,20};out.finish_on_exit=505;out.roof_timed=false;}else out.roof_timed=true;out.targets.push_back(roof);out.roof_start=input.player;return out;}
- field::baked_nav::GuideTarget target;target.goal.map_id=input.map==386?386:input.map==466?466:498;target.goal.cell={1,4,5};target.goal.entity_id=input.map==386?11:input.map==466?0:42;target.instruction=input.map==386?fixture::clock_instruction:input.map==466?L"Examine the gravestone. Choose Yes, then options 4, 1, 2, 1.":L"Guide";out.targets.push_back(target);
+ field::baked_nav::GuideTarget target;target.goal.map_id=input.map==386?386:input.map==466?466:498;target.goal.cell={1,4,5};target.goal.entity_id=input.map==386?11:input.map==466?0:42;target.instruction=input.map==386?fixture::clock_instruction:input.map==466?L"Examine the gravestone. Choose Yes, then WEHT, DLRO, QSSI, ERAU.":L"Guide";out.targets.push_back(target);
  if(input.map==318){out.defense.emplace();for(int id:{18,19}){field::baked_nav::MapGoal goal;goal.map_id=318;goal.entity_id=id;out.defense->enemies.push_back(goal);}}
  if(fixture::released_refresh){target.goal.entity_id=108;out.targets.insert(out.targets.begin(),target);}if(fixture::held_plate){out.anticipated_release=input.flags;out.anticipated_release->area[1]=0;out.hold_note=L"Stay on this switch";}return out;
 }
@@ -502,7 +514,7 @@ int main(){
     fixture::map=466;next(true);fixture::flush();fixture::route(path);const auto epitaph_route=fixture::route;
     fixture::ready=false;fixture::choice=true;const int epitaph_reads=fixture::state_reads,epitaph_requests=fixture::requests;const auto epitaph_speech=fixture::speech.size();
     expect(queries::is("GameModule.PuzzleGuideRepeatDuringEvent"),"actual published epitaph instruction enables native-choice repeat");next(true);next(true);
-    expect(fixture::speech.size()==epitaph_speech+2&&fixture::speech.back()==L"Examine the gravestone. Choose Yes, then options 4, 1, 2, 1.","each explicit native-choice request repeats the exact owned answer without deduplication");
+    expect(fixture::speech.size()==epitaph_speech+2&&fixture::speech.back()==L"Examine the gravestone. Choose Yes, then WEHT, DLRO, QSSI, ERAU.","each explicit native-choice request repeats the exact owned answer without deduplication");
     expect(fixture::state_reads==epitaph_reads&&fixture::requests==epitaph_requests&&fixture::jobs.empty(),"epitaph repeat observes no flags, worker or route");
     fixture::choice=false;fixture::dialogue=true;next(true);expect(fixture::speech.size()==epitaph_speech+3,"initial Yes dialogue can repeat the same instruction");
     fixture::map=577;expect(!queries::is("GameModule.PuzzleGuideRepeatDuringEvent"),"another map cannot reuse an epitaph instruction");fixture::map=466;stop(false);expect(!queries::is("GameModule.PuzzleGuideRepeatDuringEvent")&&g_repeat_instruction.empty(),"stop clears the owned epitaph repeat");const auto stopped_epitaph=fixture::speech.size();epitaph_route(path);expect(fixture::speech.size()==stopped_epitaph&&g_repeat_instruction.empty(),"late epitaph result cannot restore cancelled output");fixture::dialogue=false;fixture::ready=true;
@@ -662,7 +674,7 @@ int main(){
         actions::run("GameModule.GuidedWalkArrived");
         expect(step&&!step()&&g_active,"settled bridge arrival requests the next guide leg");
         stop(false);walk_enabled=false;owner_cell={1,8,4};
-        stop(false);map=408;next(true);flush();auto delivered=std::move(fixture::route);field::PathInfo selected;selected.success=true;selected.guidance_index=0;selected.guidance=L"Choose the first option.";if(delivered)delivered(selected);
+        stop(false);map=408;next(true);flush();auto delivered=std::move(fixture::route);field::PathInfo selected;selected.success=true;selected.guidance_index=0;selected.guidance=L"Choose Flick the switch.";if(delivered)delivered(selected);
         fixture::choice=true;fixture::ready=false;const auto reads=state_reads,calls=requests;lines=fixture::speech.size();next(true);next(true);
         expect(state_reads==reads&&requests==calls&&fixture::speech.size()==lines+2&&fixture::speech.back()==selected.guidance,"native bridge choice repeats only its cached instruction without snapshots, routing or text deduplication");
         events::fire(events::Kind::MapChanging);expect(!epitaph_repeat_available(),"bridge-choice cache retires on the native map boundary");fixture::choice=false;fixture::ready=true;stop(false);
@@ -676,7 +688,7 @@ int main(){
     expect(!fixture::speech.empty()&&fixture::speech.back().find(L"Puzzle guide:")==std::wstring::npos&&fixture::speech.back().find(L"Operate the switch.")!=std::wstring::npos,"FFVI default Minimal retains directions/action and omits activation metadata");stop(false);
     for(int mid:{431,631})for(int control:{155,11}){
         stop(false);fixture::map=mid;fixture::floating_control=control;next(true);fixture::flush();
-        auto delivered=std::move(fixture::route);field::PathInfo selected;selected.success=true;selected.guidance_index=0;selected.guidance=L"Choose the second option.";if(delivered)delivered(selected);
+        auto delivered=std::move(fixture::route);field::PathInfo selected;selected.success=true;selected.guidance_index=0;selected.guidance=L"At the airship prompt, choose No to stay here.";if(delivered)delivered(selected);
         fixture::choice=true;fixture::ready=false;const int reads=fixture::state_reads,calls=fixture::requests;const auto lines=fixture::speech.size();next(true);next(true);
         expect(fixture::state_reads==reads&&fixture::requests==calls&&fixture::speech.size()==lines+2&&fixture::speech.back()==selected.guidance,"both Floating Continent airship choices repeat owned instructions on both aliases without native snapshots or routes");
         g_last_goal->entity_id=71;expect(!epitaph_repeat_available(),"the nearby boss cannot inherit an airship-choice instruction");g_last_goal->entity_id=control;
@@ -692,13 +704,13 @@ int main(){
     expect(fixture::step&&fixture::step()&&g_active,"final191 still waits for native field readiness");fixture::ready=true;
     expect(!fixture::step()&&!g_active&&fixture::speech.back()==L"Puzzle guide finished","only final ready191 finishes the complete native escape chain");fixture::finish_exit=0;fixture::exit_through.clear();
     stop(false);fixture::map=540;fixture::finish_scenario=461;fixture::flags.scenario[461]=0;next(true);fixture::flush();
-    {auto delivered=std::move(fixture::route);field::PathInfo selected;selected.success=true;selected.guidance_index=0;selected.guidance=L"Choose the first option to feed at least 22 coral at once.";if(delivered)delivered(selected);fixture::choice=true;fixture::ready=false;const auto reads=fixture::state_reads,calls=fixture::requests;const auto lines=fixture::speech.size();next(true);next(true);expect(fixture::state_reads==reads&&fixture::requests==calls&&fixture::speech.size()==lines+2&&fixture::speech.back()==selected.guidance,"coral choice repeats owned instructions without reads or routing");fixture::choice=false;fixture::ready=true;}
+    {auto delivered=std::move(fixture::route);field::PathInfo selected;selected.success=true;selected.guidance_index=0;selected.guidance=L"Choose Yes to feed at least 22 coral at once.";if(delivered)delivered(selected);fixture::choice=true;fixture::ready=false;const auto reads=fixture::state_reads,calls=fixture::requests;const auto lines=fixture::speech.size();next(true);next(true);expect(fixture::state_reads==reads&&fixture::requests==calls&&fixture::speech.size()==lines+2&&fixture::speech.back()==selected.guidance,"coral choice repeats owned instructions without reads or routing");fixture::choice=false;fixture::ready=true;}
     events::fire(events::Kind::BattleEntering);events::fire(events::Kind::BattleEnd);
     for(int mid:{311,305,310,305,310}){events::fire(events::Kind::MapChanging);fixture::map=mid;events::fire(events::Kind::MapChanged);expect(fixture::step&&!fixture::step()&&g_active,"early Hidon scene maps cannot complete without461");}
     fixture::flags.scenario[461]=1;fixture::ready=false;events::fire(events::Kind::MapChanged);expect(fixture::step&&fixture::step()&&g_active,"final Hidon receipt still waits for field readiness");fixture::ready=true;expect(!fixture::step()&&!g_active,"final ready461 completes the whole native scene chain");fixture::finish_scenario=-1;
     for(auto [mid,control]:{std::pair{60,1},std::pair{50,11},std::pair{50,6},std::pair{52,1},std::pair{41,12},std::pair{48,19},std::pair{218,5}}){
         stop(false);fixture::map=mid;fixture::floating_control=control;fixture::ready=true;next(true);fixture::flush();
-        auto delivered=std::move(fixture::route);field::PathInfo selected;selected.success=true;selected.guidance_index=0;selected.guidance=mid==60||mid==41||mid==218?L"Choose the second option.":L"Choose the first option.";if(delivered)delivered(selected);
+        auto delivered=std::move(fixture::route);field::PathInfo selected;selected.success=true;selected.guidance_index=0;selected.guidance=fixture::infiltration_choice(mid,control);if(delivered)delivered(selected);
         fixture::choice=true;fixture::ready=false;const auto reads=fixture::state_reads,calls=fixture::requests,lines=static_cast<int>(fixture::speech.size());next(true);next(true);
         expect(fixture::state_reads==reads&&fixture::requests==calls&&fixture::speech.size()==size_t(lines+2)&&fixture::speech.back()==selected.guidance,"infiltration choice repeats its actually published instruction without native reads, routing or deduplication");
         events::fire(events::Kind::MapChanging);expect(!epitaph_repeat_available(),"infiltration choice cache cannot cross a native floor change");fixture::choice=false;fixture::ready=true;

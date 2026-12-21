@@ -20537,20 +20537,6 @@
     "pt": "Espere aqui pelo interruptor de caveira.",
     "th": "รอสวิตช์กะโหลกที่นี่"
   },
-  "Examine the chest. Choose the first option to open the passage.": {
-    "en": "Examine the chest. Choose the first option to open the passage.",
-    "ja": "宝箱を調べ、最初の選択肢を選んで通路を開いてください。",
-    "fr": "Examinez le coffre. Choisissez la première option pour ouvrir le passage.",
-    "it": "Esamina il forziere. Scegli la prima opzione per aprire il passaggio.",
-    "de": "Untersuche die Truhe. Wähle die erste Option, um den Durchgang zu öffnen.",
-    "es": "Examina el cofre. Elige la primera opción para abrir el paso.",
-    "ko": "상자를 조사하고 첫 번째 선택지로 통로를 여세요.",
-    "zht": "調查寶箱，選擇第一個選項以開啟通道。",
-    "zhc": "调查宝箱，选择第一个选项以开启通道。",
-    "ru": "Осмотрите сундук. Выберите первый вариант, чтобы открыть проход.",
-    "pt": "Examine o baú. Escolha a primeira opção para abrir a passagem.",
-    "th": "ตรวจสอบหีบ เลือกตัวเลือกแรกเพื่อเปิดทาง"
-  },
   "Examine the wall to climb out.": {
     "en": "Examine the wall to climb out.",
     "ja": "壁を調べて登ってください。",
@@ -20662,20 +20648,6 @@
     "ru": "Сделайте шаг на юг и снова запросите подсказку.",
     "pt": "Dê um passo ao sul e peça orientação novamente.",
     "th": "ก้าวไปทางใต้หนึ่งก้าว แล้วขอคำแนะนำอีกครั้ง"
-  },
-  "Choose the first option, then win the battle.": {
-    "en": "Choose the first option, then win the battle.",
-    "ja": "最初の選択肢を選び、戦闘に勝ってください。",
-    "fr": "Choisissez la première option, puis gagnez le combat.",
-    "it": "Scegli la prima opzione, poi vinci la battaglia.",
-    "de": "Wähle die erste Option und gewinne den Kampf.",
-    "es": "Elige la primera opción y gana la batalla.",
-    "ko": "첫 번째 선택지를 고른 뒤 전투에서 승리하세요.",
-    "zht": "選擇第一個選項，然後贏得戰鬥。",
-    "zhc": "选择第一个选项，然后赢得战斗。",
-    "ru": "Выберите первый вариант и победите в бою.",
-    "pt": "Escolha a primeira opção e vença a batalha.",
-    "th": "เลือกตัวเลือกแรก แล้วชนะการต่อสู้"
   },
   "Interact, then request guidance again.": {
     "en": "Interact, then request guidance again.",
@@ -23896,5 +23868,33 @@
     "ru": "Отряд снова собирается за своим предводителем.",
     "th": "ทุกคนกลับมารวมตัวกันด้านหลังผู้นำ",
     "pt": "O grupo volta a se reunir atrás de seu líder."
+  },
+  "Examine the chest. Choose Yes to open the passage.": {
+    "en": "Examine the chest. Choose Yes to open the passage.",
+    "ja": "宝箱を調べてください。 「はい」を選んでください。",
+    "fr": "Examinez le coffre. Choisissez « Oui ».",
+    "it": "Esamina il forziere. Scegli «Sì».",
+    "de": "Untersuche die Truhe. Wähle „Ja“.",
+    "es": "Examina el cofre. Elige «Sí».",
+    "ko": "상자를 조사하세요. ‘예’을(를) 고르세요.",
+    "zht": "調查寶箱。 選擇「是」。",
+    "zhc": "调查宝箱。 选择“是”。",
+    "ru": "Осмотрите сундук. Выберите «Да».",
+    "th": "สำรวจหีบ เลือก “ใช่”",
+    "pt": "Examine o baú. Escolha “Sim”."
+  },
+  "Choose Yes, then win the battle.": {
+    "en": "Choose Yes, then win the battle.",
+    "ja": "「はい」を選んでください。 戦闘に勝ってください。",
+    "fr": "Choisissez « Oui ». Remportez le combat.",
+    "it": "Scegli «Sì». Vinci la battaglia.",
+    "de": "Wähle „Ja“. Gewinne den Kampf.",
+    "es": "Elige «Sí». Gana el combate.",
+    "ko": "‘예’을(를) 고르세요. 전투에서 이기세요.",
+    "zht": "選擇「是」。 贏得戰鬥。",
+    "zhc": "选择“是”。 赢得战斗。",
+    "ru": "Выберите «Да». Выиграйте бой.",
+    "th": "เลือก “ใช่” ชนะการต่อสู้",
+    "pt": "Escolha “Sim”. Vença a batalha."
   }
 }

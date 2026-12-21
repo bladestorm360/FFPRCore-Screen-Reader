@@ -8,7 +8,7 @@ from pathlib import Path
 import hashlib,json,sys
 ROOT=Path(__file__).resolve().parents[1]
 PARTY='Bring Cyan in a full four-character active party.'
-REST='Move one step north into the bed, then choose the first option to rest.'
+REST='Move one step north into the bed, then choose Yes to rest.'
 POSSESSION='Fight the boss. When it vanishes, knock out and revive allies one at a time until it returns. Keep one ally alive. Attack the boss when it returns; repeat if needed.'
 def sha(value):return hashlib.sha256(json.dumps(value,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
 def author(o):

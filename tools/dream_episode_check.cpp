@@ -37,7 +37,7 @@ int main(){using namespace dream_fixture;std::setvbuf(stdout,nullptr,_IONBF,0);
  expect(!raw(f,520,55,at).path.success,"ordinary routing cannot cross a missing-Cyan dream entrance");
  f.party_cyan=true;f.active_party_members=3;expect(model(f,at).note==L"Bring Cyan in a full four-character active party.","three active characters do not start the dream");
  expect(!raw(f,520,55,at).path.success,"ordinary routing cannot cross the incomplete-party dream entrance");
- f.active_party_members=4;auto plan=model(f,at);expect(plan.targets.size()==1&&plan.targets[0].goal.entity_id==-1&&plan.targets[0].instruction==L"Move one step north into the bed, then choose the first option to rest.","qualified entry uses the correct south-side bed waypoint");
+ f.active_party_members=4;auto plan=model(f,at);expect(plan.targets.size()==1&&plan.targets[0].goal.entity_id==-1&&plan.targets[0].instruction==L"Move one step north into the bed, then choose Yes to rest.","qualified entry uses the correct south-side bed waypoint");
  const auto navigation=field::puzzle_policy::navigation_only(true);
  auto entry_guidance=model(f,at,navigation);
  expect(entry_guidance.targets.size()==1&&entry_guidance.targets[0].goal.entity_id==-1&&
