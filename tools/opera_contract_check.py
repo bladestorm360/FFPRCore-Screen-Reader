@@ -12,10 +12,13 @@ NATIVE=ROOT.parent/'tools/ff6_story_20261023/native.txt'
 def verify_payload(path):
  data=path.read_bytes()
  for label in (b'FF6.Opera.SelectMessage', b'MessageChoice.PlayOpera',
-               b'[Opera] lyric heading queued with choice (%d pooled widgets)'):
+               b'[Opera] lyric heading queued with choice (%d pooled widgets)',
+               b'OperaController.PlayOperaOpening.MoveNext', b'OperaController.PlayOperaStage.MoveNext',
+               b'OperaController.PlayDanceStage.MoveNext',
+               b'BirdViewAirShipAutoMoveController.MoveTask.MoveNext'):
   if label+b'\0' not in data:
    raise SystemExit(f'Opera delivery is missing {label.decode()} in {path.name}')
- print('Opera payload contract: question factory, native choice opening, and heading submission are linked')
+ print('Opera payload contract: choice heading, cinematic motion and flight hooks are linked')
 
 def main():
  lines=NATIVE.read_text(encoding='utf-8').splitlines()

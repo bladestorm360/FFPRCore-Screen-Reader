@@ -1,5 +1,15 @@
 # Map labels for untitled sub-maps
 
+## FFVI airship rooms
+
+The Blackjack's six maps use Flight Deck, Lounge, Lower Passage, Engine
+Room, Cabin and Boarding Room. The map master assigns them to the same
+area. The deck contains the helm, the lounge contains the coin toss and
+crew member, and the lower passage connects the lounge, engine room and
+boarding room. The boarding room contains the shop and recovery NPC.
+The Falcon's four maps use Flight Deck, Main Cabin, Side Cabin and Lower
+Cabin. These room labels also distinguish map exits and remote destinations.
+
 ## December 1 FFV NPC world annotations
 
 The owner's log recorded `Old Man (purple) - World2` in Carwen (map 112).

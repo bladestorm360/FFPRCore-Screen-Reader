@@ -7,7 +7,6 @@
 #include "ff5_internal.h"
 #include "karnak_escape.h"
 #include "../../core/core.h"
-#include "../../core/displayed_ui.h"
 #include "../../core/game.h"
 #include "../../core/hooks.h"
 #include "../../core/modtext.h"
@@ -20,6 +19,7 @@
 #include "../../core/field/field_api.h"
 #include "../../core/field/map_state.h"
 #include "../../core/input/input.h"
+#include "../../core/ui/battle_timer_reader.h"
 #include "../../core/ui/mod_ui.h"
 
 namespace ffpr::ff5 {
@@ -35,17 +35,6 @@ ref::Field fGlobalTimer{kTimerManager, "<GrobalTimer>k__BackingField"};
 ref::Class kTimerStructure{"Last.Timer", "TimerStructure", k5};
 ref::Field fTimer{kTimerStructure, "<Timer>k__BackingField"};
 
-ref::Class kBattleTimerManager{"Last.Management", "BattleScreenTimerManager", k5};
-ref::Field fBattleTimerController{kBattleTimerManager, "timerController"};
-ref::Class  kScreenTimer{"Last.UI", "ScreenTimerController", k5};
-ref::Field  fScreenTimerView{kScreenTimer, "view"};
-ref::Class  kScreenTimerView{"Last.UI", "ScreenTimerView", k5};
-ref::Field  fPlayTimeMinuteText{kScreenTimerView, "playTimeMinuteText"};
-ref::Field  fPlayTimeSecondText{kScreenTimerView, "playTimeSecondText"};
-ref::Field  fCanvasGroup{kScreenTimerView, "canvasGroup"};
-ref::Class  kCanvasGroup{"UnityEngine", "CanvasGroup", k5};
-ref::Method mCanvasGroupAlpha{kCanvasGroup, "get_alpha", 0};
-
 ref::Class  kFieldTimer{"Last.UI.Common.Map", "FieldGrobalTimer", k5};
 ref::Field  fFieldTimerKeyText{kFieldTimer, "keyText"};
 ref::Field  fFieldTimerTouchText{kFieldTimer, "touchText"};
@@ -59,58 +48,12 @@ void d_update_timers(void* self, int32_t state, const void* mi)
     o_update_timers(self, timer_update_state(state, ui::mod_menu::is_open()), mi);
 }
 
-/// int.TryParse (invariant digits, optional sign and surrounding whitespace).
-bool try_parse_int(const std::wstring& s, int& out)
-{
-    std::wstring t = text::trim(s);
-    if (t.empty()) return false;
-    size_t i = 0;
-    bool neg = false;
-    if (t[0] == L'+' || t[0] == L'-') {
-        neg = t[0] == L'-';
-        i = 1;
-    }
-    if (i >= t.size()) return false;
-    long long v = 0;
-    for (; i < t.size(); ++i) {
-        if (t[i] < L'0' || t[i] > L'9') return false;
-        v = v * 10 + (t[i] - L'0');
-        if (v > 2147483648LL) return false;
-    }
-    if (neg) v = -v;
-    if (v > 2147483647LL || v < -2147483648LL) return false;
-    out = static_cast<int>(v);
-    return true;
-}
-
-/// FormatTimeString.
-std::wstring format_time(const std::wstring& minutes, const std::wstring& seconds)
-{
-    std::wstring result;
-    int min = 0, sec = 0;
-    if (!minutes.empty() && try_parse_int(minutes, min) && min > 0) {
-        result += text::num(min);
-        result += min == 1 ? L" " + T(L"minute") : L" " + T(L"minutes");
-    }
-    if (!seconds.empty() && try_parse_int(seconds, sec)) {
-        if (!result.empty()) result += L" ";
-        result += text::num(sec);
-        result += sec == 1 ? L" " + T(L"second") : L" " + T(L"seconds");
-    }
-    if (result.empty()) {
-        if (!minutes.empty()) result += minutes;
-        if (!minutes.empty() && !seconds.empty()) result += L":";
-        if (!seconds.empty()) result += seconds;
-    }
-    return result;
-}
-
 /// FormatFieldTimerString.
 std::wstring format_field_timer(const std::wstring& s)
 {
     size_t colon = s.find(L':');
     if (colon != std::wstring::npos && s.find(L':', colon + 1) == std::wstring::npos)
-        return format_time(s.substr(0, colon), s.substr(colon + 1));
+        return battle_timer::format_time(s.substr(0, colon), s.substr(colon + 1));
     return TF(L"Timer: {0}", {s});
 }
 
@@ -119,16 +62,16 @@ void announce_active_timers()
 {
     std::wstring announcement;
     int count = 0;
-    for (void* timer : field::cache::get_all(kScreenTimer)) {
-        void* view = timer ? ref::rd<void*>(timer, fScreenTimerView) : nullptr;
+    for (void* timer : field::cache::get_all(battle_timer::kScreenTimer)) {
+        void* view = timer ? ref::rd<void*>(timer, battle_timer::fScreenTimerView) : nullptr;
         if (!view) continue;
-        void* group = ref::rd<void*>(view, fCanvasGroup);
-        if (!group || !(ref::call<float>(mCanvasGroupAlpha, group) > 0.0f)) continue;
-        std::wstring minutes = text_of(ref::rd<void*>(view, fPlayTimeMinuteText));
-        std::wstring seconds = text_of(ref::rd<void*>(view, fPlayTimeSecondText));
+        void* group = ref::rd<void*>(view, battle_timer::fCanvasGroup);
+        if (!group || !(ref::call<float>(battle_timer::mCanvasGroupAlpha, group) > 0.0f)) continue;
+        std::wstring minutes = text_of(ref::rd<void*>(view, battle_timer::fPlayTimeMinuteText));
+        std::wstring seconds = text_of(ref::rd<void*>(view, battle_timer::fPlayTimeSecondText));
         if (minutes.empty() && seconds.empty()) continue;
         if (count > 0) announcement += L". ";
-        announcement += format_time(minutes, seconds);
+        announcement += battle_timer::format_time(minutes, seconds);
         ++count;
     }
     for (void* timer : field::cache::get_all(kFieldTimer)) {
@@ -143,37 +86,6 @@ void announce_active_timers()
     ffpr::say(count > 0 ? announcement : T(L"No active timers"), true);
 }
 
-std::wstring displayed_battle_time()
-{
-    // The native battle menu owns and updates this one widget. Read its
-    // initialized singleton slot without running the getter or scanning UI.
-    auto* singleton = il2cpp::class_parent(kBattleTimerManager.get());
-    auto* manager = il2cpp::read_static_ptr(singleton, "instance");
-    if (!kBattleTimerManager.is(manager) || !unity::alive(manager)) return {};
-
-    auto* timer = ref::rd<void*>(manager, fBattleTimerController);
-    if (!displayed::container_visible(timer)) return {};
-    auto* view = ref::rd<void*>(timer, fScreenTimerView);
-    if (!displayed::container_visible(view)) return {};
-    auto* group = ref::rd<void*>(view, fCanvasGroup);
-    if (!unity::alive(group) || !(ref::call<float>(mCanvasGroupAlpha, group) > 0.0f)) return {};
-
-    const auto minutes = displayed::text(ref::rd<void*>(view, fPlayTimeMinuteText));
-    const auto seconds = displayed::text(ref::rd<void*>(view, fPlayTimeSecondText));
-    int min = 0, sec = 0;
-    if (!try_parse_int(minutes, min) || min < 0 || !try_parse_int(seconds, sec) || sec < 0 || sec > 59) return {};
-    return format_time(minutes, seconds);
-}
-
-void announce_battle_timer()
-{
-    // Battle submenus can own the Information or Status input context while
-    // the native timer is still visible. Input drops the chord during loads.
-    if (!battle::battle_presentation_ready()) return;
-    const auto time = hooks::guarded_r("FF5.TimerHelper.AnnounceBattleTimer", std::wstring{}, displayed_battle_time);
-    ffpr::say(time.empty() ? T(L"No battle timer displayed") : time, true);
-}
-
 int install()
 {
     actions::define("TimerHelper.AnnounceActiveTimers", [] {
@@ -183,7 +95,6 @@ int install()
         });
         if (!ok) ffpr::say(T(L"Error reading timers"), true);
     });
-    actions::define("TimerHelper.AnnounceBattleTimer", &announce_battle_timer);
     queries::define("FF5.KarnakEscape.Active", [] {
         if ((!queries::is("GameStatePatches.IsFieldNavigationReady") && !battle::battle_presentation_ready()) ||
             !::ff5::karnak::is_castle(field::current_map_id())) return false;
@@ -192,8 +103,7 @@ int install()
     });
     input::add_binding(input::Key::T, input::Mod::None, input::Context::Global, "TimerHelper.AnnounceActiveTimers",
                        "Announce active timers");
-    input::add_binding(input::Key::T, input::Mod::Ctrl, input::Context::Global, "TimerHelper.AnnounceBattleTimer",
-                       "Read battle timer");
+    battle_timer::install("FF5.TimerHelper.AnnounceBattleTimer");
     return hooks::attach(mUpdateTimers, &d_update_timers, &o_update_timers) ? 1 : 0;
 }
 

@@ -145,6 +145,75 @@ int main() {
             expect(flags.scenario[177]==1,"the complete Opera phase/route consumer reaches its actual final story receipt");
             std::printf("Opera episode%d actions%d hops%d rats%d final%d\n",episode,actions,hops,rats,flags.scenario[177].value_or(-1));
         }
+        map_state::Flags flags;
+        flags.scenario.fill(0);flags.global.fill(0);flags.local.fill(0);flags.area.fill(0);
+        flags.scenario[178]=1;flags.global[5]=1;
+        const auto route=[&](int map,Cell from,const MapGoal& goal,TargetKind kind){
+            flags.current_map_id=map;
+            flags.current_area_id=map>=268?5:map==1?1:3;
+            RouteSnapshot snapshot(map_state::Resolver(flags,fixture::records));
+            snapshot.submap=baked::submap_by_map_id(map);
+            snapshot.map_id=map;snapshot.layer=from.layer;
+            snapshot.position=world_of_cell(*snapshot.submap,from);
+            snapshot.locale=L"en";snapshot.vehicle={true,1,1,{}};
+            snapshot.goal=goal;snapshot.kind=kind;
+            return plan_snapshot(snapshot);
+        };
+        const auto action=[&](int map,int entity,const wchar_t* group,Cell from){
+            const auto* target=object(map,entity,group);
+            expect(target!=nullptr,"airship interaction has a native contact in the bake");
+            if (!target) return;
+            MapGoal goal;goal.map_id=map;goal.entity_id=entity;
+            goal.raw_name=baked::object_identifier(*target);goal.cell=cell(*target);
+            goal.object_type=static_cast<int>(target->type);
+            const auto result=route(map,from,goal,TargetKind::Interact);
+            std::printf("Ship interaction map%d/%d from %d,%d L%d to %d,%d L%d: success%d next%d: %s\n",
+                map,entity,from.x,from.y,from.layer,goal.cell.x,goal.cell.y,goal.cell.layer,result.path.success,
+                result.path.next_map_id,text::to_utf8(result.path.reason+L" / "+result.path.error).c_str());
+            expect(result.path.success&&!result.path.next_map_id&&!result.path.walk_phases.empty()&&
+                result.path.walk_phases.back().arrival_interaction.has_value(),"airship action reaches a Confirm stance");
+        };
+        action(1,216,L"ev_e_0347",{1,138,203});
+        flags.current_map_id=119;flags.current_area_id=3;
+        const auto* helm=object(119,9,L"ev_e_0421");
+        expect(helm && !map_state::Resolver(flags,fixture::records).active(*baked::submap_by_map_id(119),*helm),
+               "the Blackjack has no active helm before the factory escape");
+        flags.scenario[194]=1;
+        expect(helm && map_state::Resolver(flags,fixture::records).active(*baked::submap_by_map_id(119),*helm),
+               "the Blackjack initializer exposes the helm after the factory escape");
+        action(119,9,L"ev_e_0421",{2,14,6});
+        flags.scenario[286]=1;
+        flags.current_map_id=268;flags.current_area_id=5;
+        map_state::Resolver falcon_state(flags,fixture::records);
+        for(const int id:{1,2}){
+            const auto* arrival=point_in(*baked::submap_by_map_id(268),id,falcon_state);
+            expect(arrival!=nullptr,"Falcon deck has the native stair and boarding arrivals");
+            if(arrival)action(268,4,L"entity_default",cell(*arrival));
+        }
+
+        // From the room's approach in the latest log the scripted door
+        // should carry progression into the engine room exactly once.
+        const auto* engine=baked::submap_by_map_id(122);
+        const auto* door=object(121,9,L"entity_default");
+        flags.current_map_id=121;flags.current_area_id=3;
+        map_state::Resolver engine_state(flags,fixture::records);
+        const auto* engine_entry=point_in(*engine,1,engine_state);
+        expect(door&&engine_entry,"engine room has the native door and landing");
+        if(door&&engine_entry){
+            MapGoal goal;goal.map_id=121;goal.cell=cell(*door);goal.entity_id=9;
+            goal.raw_name=baked::object_identifier(*door);goal.object_type=int(door->type);
+            const auto result=route(121,{2,8,12},goal,TargetKind::Transition);
+            const auto& transfer=result.pending.incoming_transition;
+            std::printf("Engine door at %d,%d L%d: success%d next%d source%d dest%d: %s\n",
+                goal.cell.x,goal.cell.y,goal.cell.layer,result.path.success,result.path.next_map_id,
+                transfer?transfer->entity_id:-1,transfer?transfer->destination:-1,
+                text::to_utf8(result.path.reason+L" / "+result.path.error).c_str());
+            const auto& phases=result.path.walk_phases;
+            expect(result.path.success && !phases.empty() && !phases.back().cells.empty() &&
+                   phases.back().cells.back()==goal.cell && (!transfer || (transfer->destination==122 &&
+                   transfer->entity_id==9 && transfer->arrival==cell(*engine_entry))),
+                   "the selected engine-room exit reaches its native threshold");
+        }
     });worker.join();
     expect(!fixture::wrong_owner,"Opera phase and route consumers invoke no native API on workers");
     std::printf("Opera route check: %d failures\n",failures);return failures?1:0;

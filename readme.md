@@ -288,7 +288,7 @@ These are the native default previous/next-character controls. If you remapped t
 - FFII: I in Ask/Learn and key-term lists reads the selected term's description.
 - FFIII: I in job selection reads the displayed Equippable equipment types.
 - In FFIV–FFVI, T outside battle reads the active countdown.
-- FFV: Ctrl+T reads the on-screen battle countdown. Use T for turn order.
+- FFV and FFVI: Ctrl+T reads the on-screen battle countdown. Use T for turn order.
 - FFI-VI: extra equipment/item detail screens support arrow-key review; native page controls remain available.
 
 ### Game controller

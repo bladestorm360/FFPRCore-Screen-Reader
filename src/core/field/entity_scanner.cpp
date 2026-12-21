@@ -326,6 +326,40 @@ bool leaves_floor(int origin, int destination) {
     return destination > 0 && destination != origin;
 }
 
+bool ff6_blackjack_model(int map, int id, int type, std::wstring_view raw)
+{
+    return map == 1 && id == 219 && type == int(baked::ObjType::AnimEntity) && raw == L"帝国兵領のブラックジャック号";
+}
+
+Detection ff6_airship_detector(Context& c)
+{
+    if (!game::is(game::Id::FF6)) return not_handled();
+    const auto type = c.object_type();
+    if (type != int(baked::ObjType::Entity) && type != int(baked::ObjType::AnimEntity) &&
+        type != int(baked::ObjType::Event)) return not_handled();
+    auto* property = c.property();
+    if (!property || r::fPropEntityId.get() < 0) return not_handled();
+    const auto id = ref::rd<int32_t>(property, r::fPropEntityId);
+    if (id != 4 && id != 9 && id != 216 && id != 219) return not_handled();
+    const auto map = current_map_id_or_user_data();
+    if (map != 1 && map != 119 && map != 121 && map != 268) return not_handled();
+    const auto raw = ref::rd_str(property, r::fPropName);
+    if (const int destination = ff6_scripted_exits::blackjack_door_destination(map, id, type, raw)) {
+        const auto name = resolve_map_name(destination);
+        auto exit = make_exit(c, TF(L"Exit to {0}", {name}), destination, name);
+        exit->audio_exit = exit->audio_door = true;
+        return detected(std::move(exit));
+    }
+    if (ff6_airship_helm(map, id, type, raw)) return detected(make_event(c, L"Interactive Object"));
+    if (ff6_blackjack_model(map, id, type, raw)) return skip();
+    if (!ff6_blackjack_contact(map, id, type, raw)) return not_handled();
+
+    // Follow the scripted contact's native approach and interaction.
+    auto entity = make_event(c, L"Event");
+    entity->event_type = L"Vehicle";
+    return detected(std::move(entity));
+}
+
 /// GotoMapDetector (50): map exits (GotoMapEventEntity, ObjectType 3).
 /// (PropertyTelepoPoint).
 Detection goto_map_detector(Context& c)
@@ -666,7 +700,7 @@ Detection interactive_detector(Context& c)
 using Detector = Detection (*)(Context&);
 // Sorted by priority: 0, 10, 20, 50, 60, 70, 80, 90, 100, 110, 120, 130.
 const Detector kDetectors[] = {
-    &player_filter, &vehicle_detector, &visual_effect_filter, &goto_map_detector, &treasure_detector,
+    &player_filter, &vehicle_detector, &visual_effect_filter, &ff6_airship_detector, &goto_map_detector, &treasure_detector,
     &npc_detector, &save_point_detector, &transport_detector, &door_stairs_detector, &to_layer_detector,
     &event_trigger_detector, &interactive_detector,
 };
@@ -831,7 +865,26 @@ struct RemoteBuilder {
                 if (!expected.empty() && expected==object.raw_name) continue;
             }
             RemoteRow row; row.object = object; row.floor = resolve_map_name(object.map_id);
-            if(object.world_exit) {
+            if (game::is(game::Id::FF6)) {
+                const auto type = int(object.type);
+                if (ff6_blackjack_model(object.map_id, object.entity_id, type, object.raw_name)) continue;
+                if (const int dest = ff6_scripted_exits::blackjack_door_destination(
+                        object.map_id, object.entity_id, type, object.raw_name)) {
+                    row.object.world_exit = true;
+                    row.object.dest_map_id = dest;
+                    row.destination = resolve_map_name(dest);
+                    input.rows.push_back(std::move(row));
+                    continue;
+                }
+                if (ff6_blackjack_contact(object.map_id, object.entity_id, type, object.raw_name)) {
+                    row.object.world_exit = false;
+                    row.object.event_type = L"Vehicle";
+                } else if (ff6_airship_helm(object.map_id, object.entity_id, type, object.raw_name)) {
+                    row.object.world_exit = false;
+                    row.object.event_type = L"Interactive Object";
+                }
+            }
+            if(row.object.world_exit) {
                 if(object.dest_map_id==0 || leaves_floor(object.map_id,object.dest_map_id)) {
                     const auto* target=baked::submap_by_map_id(object.dest_map_id);
                     row.destination=object.dest_map_id==0||(target&&target->world)?T(L"World Map"):resolve_map_name(object.dest_map_id);

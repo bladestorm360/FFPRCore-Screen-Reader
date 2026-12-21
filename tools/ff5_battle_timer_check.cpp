@@ -58,7 +58,7 @@ namespace il2cpp {
 int parent_slot;
 Class* class_parent(Class* cls)
 {
-    return cls == ffpr::ff5::kBattleTimerManager.get() ? reinterpret_cast<Class*>(&parent_slot) : nullptr;
+    return cls == ffpr::battle_timer::kBattleTimerManager.get() ? reinterpret_cast<Class*>(&parent_slot) : nullptr;
 }
 void* read_static_ptr(Class* cls, const char* name)
 {
@@ -146,13 +146,13 @@ int main()
         ++checks;
         if (!ok) { ++failures; std::printf("FAIL: %s\n", description); }
     };
-    const auto check_field_reader=[&](int (*install)(),int expected_hooks) {
+    const auto check_field_reader=[&](int (*install)(),int expected_hooks,bool has_battle_timer) {
         handlers.clear();
         chords.clear();
         check(install()==expected_hooks,"timer readout installs with the expected native owner");
         const auto& field_chord=chords.at("TimerHelper.AnnounceActiveTimers");
         check(field_chord.key==input::Key::T&&field_chord.mod==input::Mod::None,"plain T reads active timers");
-        check(chords.size()==size_t(expected_hooks+1)&&handlers.size()==chords.size(),
+        check(chords.size()==size_t(1+has_battle_timer)&&handlers.size()==chords.size(),
               "the timer owner only registers timer readout actions");
         field_timer.minutes=&field_digits;
         field_digits.value=L"01:23";
@@ -162,9 +162,11 @@ int main()
         field_timer_visible=false;
         field_scans=0;
     };
-    check_field_reader(ffpr::ff4::install,0);
-    check_field_reader(ffpr::ff6::install,0);
-    check_field_reader(ffpr::ff5::install,1);
+    check_field_reader(ffpr::ff4::install,0,false);
+    check_field_reader(ffpr::ff6::install,0,true);
+    const auto ff6_battle_timer = handlers.at("TimerHelper.AnnounceBattleTimer");
+    check(chords.at("TimerHelper.AnnounceBattleTimer").mod == input::Mod::Ctrl, "FFVI binds Ctrl+T in battle");
+    check_field_reader(ffpr::ff5::install,1,true);
     const auto& chord = chords.at("TimerHelper.AnnounceBattleTimer");
     check(chord.key == input::Key::T && chord.mod == input::Mod::Ctrl, "battle timer uses Ctrl+T");
     const auto native_state=[&](int state,int expected,const char* description) {
@@ -226,9 +228,13 @@ int main()
     seconds.value = L"46";
     read_timer();
     check(spoken == L"1 minute 46 seconds", "each request reads the current display");
+    ff6_battle_timer();
+    check(spoken == L"1 minute 46 seconds" && field_scans == 0, "FFVI Ctrl+T reads the displayed battle timer");
     timer.shown = false;
     read_timer();
     check(spoken == hidden, "hidden timer controller suppresses its old text");
+    ff6_battle_timer();
+    check(spoken == hidden, "FFVI Ctrl+T suppresses hidden countdowns");
     timer.shown = true;
     group.alpha = 0.f;
     read_timer();

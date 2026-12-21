@@ -63,6 +63,24 @@
   "102": {
     "text": "Herbalist's Basement"
   },
+  "119": {
+    "text": "Flight Deck"
+  },
+  "120": {
+    "text": "Lounge"
+  },
+  "121": {
+    "text": "Lower Passage"
+  },
+  "122": {
+    "text": "Engine Room"
+  },
+  "123": {
+    "text": "Cabin"
+  },
+  "124": {
+    "text": "Boarding Room"
+  },
   "142": {
     "owner": "ローラ"
   },
@@ -113,6 +131,18 @@
   },
   "267": {
     "text": "Herbalist's Basement"
+  },
+  "268": {
+    "text": "Flight Deck"
+  },
+  "269": {
+    "text": "Main Cabin"
+  },
+  "270": {
+    "text": "Side Cabin"
+  },
+  "271": {
+    "text": "Lower Cabin"
   },
   "278": {
     "owner": "ローラ"

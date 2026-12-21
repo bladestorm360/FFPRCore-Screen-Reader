@@ -83,7 +83,7 @@ std::wstring scene_interaction_label(void* entity)
     static constexpr std::wstring_view physical[] = {
         L"Altar", L"Bed", L"Bell", L"Book", L"Bookshelf", L"Bridge", L"Bucket", L"Cave entrance",
         L"Chain", L"Chest", L"Crystal", L"Door", L"Elevator", L"Engine", L"Escalator", L"Flame",
-        L"Fountain", L"Gate", L"Hole", L"Iron gate", L"Ladder", L"Left", L"Lever", L"Locked Treasure Chest", L"Magic Circle", L"Mirror",
+        L"Fountain", L"Gate", L"Helm", L"Hole", L"Iron gate", L"Ladder", L"Left", L"Lever", L"Locked Treasure Chest", L"Magic Circle", L"Mirror",
         L"Moving platform", L"Orb", L"Passage", L"Passage barrier", L"Piano", L"Pot", L"Right", L"Rock",
         L"Save Point", L"Stairs", L"Statue", L"Switch", L"Sword", L"Tablet", L"Telescope",
         L"Treasure Chest", L"Tree Roots", L"Urn", L"Vent", L"Wall", L"Warp Tile", L"Water current", L"Well", L"Window",
@@ -93,7 +93,8 @@ std::wstring scene_interaction_label(void* entity)
         // FFV's reviewed labels identify physical return controls. Other
         // titles also use these names for scripted vehicle acquisition.
         if (std::ranges::find(physical, name) != std::end(physical) ||
-            ((name == L"Airship" || name == L"Submarine") && game::is(game::Id::FF5)))
+            ((name == L"Airship" || name == L"Submarine") && game::is(game::Id::FF5)) ||
+            (name == L"Blackjack" && game::is(game::Id::FF6)))
             return label_text(label->s);
     }
     return T(L"Scene trigger");

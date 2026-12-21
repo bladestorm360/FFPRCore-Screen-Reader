@@ -70,8 +70,76 @@ question. The focused build verified 79 embedded resources and the linked
 choice reader. Isolated startup smoke passed. Defender reported no detections
 on the 22-file payload. The scanner's exclusion query was unverified.
 Installation matched all staged hashes and preserved 28 protected file states.
-Receipts are in `build_check/ff6-opera-nine-row-20261221`. Gameplay
-confirmation is pending.
+Receipts are in `build_check/ff6-opera-nine-row-20261221`. The owner's
+subsequent run spoke the first lyric heading with the choice at 187239.937.
+
+### Performance, aftermath and landing descriptions
+
+The OperaController plays its cinematic roots on map 576. The main field
+script observer could only see the theatre and post-show scenes. The mod
+now reads the opening, stage, aria and waltz playback on their respective
+coroutine callbacks. The staged sequences use the native director clock.
+The aria verses, Draco's dance and the balcony use the active Animator
+clip and normalized time. A cue needs the selected root, an active camera
+and a clear screen. Timed input prompts take priority, and stale motion
+cues expire after a clock jump. The callback does not write game state.
+
+The field cues follow the dressing room, backstage, the rafters and retry
+branch, the fall onto the stage, Ultros's retreat, Setzer's entrance,
+the curtain, the airship cabin, the coin toss and the deck. The scene
+`sc_e_0347_2` starts a 41-second automatic Blackjack flight on map 575.
+Its own movement coroutine drives the three music-only cues. The landing
+description waits for the world-map reveal in `sc_e_0347_3`. This flight
+is distinct from Terra's earlier transformation.
+
+Source locators and extraction receipts are in
+`../tools/ff6-opera-descriptions-20261221` outside the repository.
+The evidence includes the Opera animation curve and sprite tracks,
+the compiled camera and Animator bindings, and the field and flight
+commands. The cue strings are available in all 12 supported languages.
+
+### Blackjack and Falcon navigation
+
+The latest log reached a false remote Event at map 121, cell 8,11, then
+crossed back through the same doorway. Entity 9 belongs to the exit into
+map 122. Native script 1061 goes there on both branches and can play an
+arrival scene on the early visit. The live scan and cross-floor list now
+use a Map Exit at that threshold. The visible interaction label is Door.
+
+On world map 1, entity 216 is the actionable Blackjack boarding contact.
+It is listed as Blackjack in Vehicles and uses the normal Confirm
+approach. The adjacent parked model, entity 219, is scenery. Its world
+placement and later relocations are still owned by the game's map script.
+
+The decks expose Helm under Objects when the native control is present.
+The Blackjack's deck script enables group `ev_e_0421` after receipt 194
+and withholds it during the first Imperial landing and later disabled
+phases. The Falcon's helm is an ordinary deck object. Its cabin contacts
+all connect through native GotoMap doors. [Room labels](../MAP_LABELS.md#ffvi-airship-rooms)
+
+### Battle timer
+
+FFVI's earlier timer installation registered plain T only. Ctrl+T now
+reuses the FFV reader for `BattleScreenTimerManager`. It reads the native
+visible minute and second labels in battle, independent of field timers.
+Hidden, faded or incomplete widgets are rejected.
+
+### December 21 offline replay
+
+The six focused checks passed. The playback fixture exercised all 40
+opening, stage, aria and waltz cues through the observed native clock
+interfaces. The field fixture replayed the 22 added field placements and
+the three flight cues. The 40 timer assertions cover the new FFVI binding
+and the existing FFV and FFIV timer behavior. The scanner and production
+router replays checked the Blackjack boarding and helm interactions, the
+engine-room exit, and approaches to the Falcon helm from both native deck
+arrivals. The build verified 79 embedded resources and passed startup smoke.
+Defender reported zero detections on the 22-file payload. The exclusion
+query was unverified and no local signing certificate was available. All
+installed hashes matched the scanned files, and all 28 protected file
+states were preserved. Local evidence is in
+`build_check/ff6-opera-airships-20261221`. Timing and speech delivery in a
+new gameplay run remain unverified.
 
 ## Figaro routes and Kohlingen names
 

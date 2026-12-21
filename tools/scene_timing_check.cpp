@@ -119,6 +119,13 @@ bool attach_raw(ref::Method& method, void*, void**)
     return true;
 }
 void note_fault(const char*) { std::abort(); }
+bool attach_addr(void*, const char*, void*, void**) { return false; }
+}
+namespace il2cpp {
+Class* find_nested_prefix(Class*, const char*) { return nullptr; }
+int32_t field_offset(Class*, const char*) { return -1; }
+Method* find_method(Class*, const char*, int) { return nullptr; }
+void* method_pointer(Method*) { return nullptr; }
 }
 namespace modtext { std::wstring T(std::wstring_view key) { return std::wstring(key); } }
 namespace ffpr { void say(std::wstring_view key, bool) { fixture::spoken_cues.emplace_back(key); } }
@@ -150,6 +157,7 @@ Class::Class(const char* n, const char* c, uint8_t g, const char* a) : ns(n), na
 Field::Field(Class& c, const char* n, const char* a) : cls(c), name(n), alt(a) {}
 Method::Method(Class& c, const char* n, int a) : cls(c), name(n), argc(a) {}
 bool Class::is(void* object) { return object == &fixture::puppet || object == &fixture::effect; }
+il2cpp::Class* Class::get() { return nullptr; }
 int32_t Field::get() { return off_; }
 il2cpp::Method* Method::get() { return nullptr; }
 void* Method::ptr() {
@@ -991,6 +999,38 @@ int main()
         expect(spoken_cues.size() == before, "attract mode and unknown opening state stay silent");
     }
     attract = 0;
+    {
+        struct FlightClock { float required = 41.f, elapsed = 0.f; } clock;
+        blackjack_required_offset = offsetof(FlightClock, required);
+        blackjack_elapsed_offset = offsetof(FlightClock, elapsed);
+        native_blackjack_move = +[](void*, const void*) { ++forwarded; return true; };
+        const auto& flight = cue_for(L"Opera description Blackjack flies over the green land");
+        select(flight);
+        const auto before = spoken_cues.size();
+        invoke(flight);
+        expect(blackjack_flight_generation == 0, "another vehicle cannot arm the Blackjack's flight");
+        vehicle_id = 4;
+        invoke(flight);
+        expect(blackjack_flight_generation == generation, "the native automation command arms the Blackjack flight");
+        clock.elapsed = 1.99f;
+        blackjack_move(&clock, nullptr);
+        expect(spoken_cues.size() == before, "flight cue waits for the native movement clock");
+        for (const auto seconds : {2.04f,18.04f,34.04f}) {
+            clock.elapsed = seconds;
+            blackjack_move(&clock, nullptr);
+            blackjack_move(&clock, nullptr);
+        }
+        expect(spoken_cues.size() == before + 3 && spoken_cues.back() == L"Opera description Blackjack continues toward the coast",
+               "all three music-only cues fire once from their native flight positions");
+        select(flight);
+        vehicle_id = 4;
+        invoke(flight);
+        ++generation;
+        clock.elapsed = 2.04f;
+        blackjack_move(&clock, nullptr);
+        expect(spoken_cues.size() == before + 3 && blackjack_flight_generation == 0,
+               "an interrupted scene cannot play the flight cues");
+    }
     std::ifstream catalog("data/ff6/mod_text.json", std::ios::binary);
     const std::string catalog_text{std::istreambuf_iterator<char>(catalog), {}};
     std::ifstream ff5_catalog("data/ff5/mod_text.json", std::ios::binary);
@@ -999,6 +1039,7 @@ int main()
     const std::string common_catalog_text{std::istreambuf_iterator<char>(common_catalog), {}};
     int opening_cues = 0;
     int opera_cues = 0;
+    int opera_field_cues = 0;
     int camp_cues = 0;
     int train_cues = 0;
     int veldt_cues = 0;
@@ -1064,6 +1105,7 @@ int main()
             ++group->replayed;
         } else if (cue.title == game::Id::FF6) {
             if (cue.script == L"sc_e_0315" && cue.map == 112) ++opera_cues;
+            else if (cue.text.starts_with(L"Opera description ") && cue.trigger != CueTrigger::StartFlight) ++opera_field_cues;
             else if (cue.text.starts_with(L"Phantom Train ")) ++train_cues;
             else if (cue.text.starts_with(L"Baren ") || cue.text.starts_with(L"Gau ") ||
                      cue.text.starts_with(L"Crescent ")) ++veldt_cues;
@@ -1161,6 +1203,7 @@ int main()
     }
     expect(train_cues == 68, "the train scene replay covers the escape, detachment, Siegfried and post-battle farewell");
     expect(opera_cues == 14, "all Impresario scene actions use exact commands and visible motion or pose evidence");
+    expect(opera_field_cues == 22, "all new Opera field cues use native commands through the world-map arrival");
     expect(veldt_cues == 76, "the Veldt replay covers Baren Falls, Gau's introduction and recruitment, and the cave scenes");
     expect(reunion_cues == 38, "the Narshe replay covers the reunion, Imperial orders, climb, and attack");
     expect(victory_cues == 50, "the victory replay covers the cliffs, esper, Trance flight and Jun's House");

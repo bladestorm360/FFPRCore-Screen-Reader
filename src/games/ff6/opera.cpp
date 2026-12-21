@@ -15,17 +15,22 @@
 // "changed from false to true" test at the moment it happens. The coroutine steps run only
 // while the opera event plays. All three bodies have one RVA each in FF6's dump.cs.
 // As in the C#, nothing is spoken unless OperaController.isPlaying.
+#include <cmath>
+#include <cstddef>
 #include <cstdint>
+#include <span>
 #include "../../core/core.h"
 #include "../../core/dialogue/dialogue.h"
 #include "../../core/frame.h"
 #include "../../core/game.h"
 #include "../../core/hooks.h"
 #include "../../core/il2cpp.h"
+#include "../../core/fieldnav/map_transition.h"
 #include "../../core/log.h"
 #include "../../core/modtext.h"
 #include "../../core/refs.h"
 #include "../../core/say.h"
+#include "../../core/ui/preferences.h"
 #include "../../core/unity.h"
 
 namespace ffpr::ff6 {
@@ -89,6 +94,11 @@ void* opera_of(void* state_machine, int32_t this_offset)
     return il2cpp::read_field<void*>(state_machine, this_offset);
 }
 
+void* coroutine_move_next(const char* prefix, int32_t& this_offset,
+                          const char* camera = nullptr, int32_t* camera_offset = nullptr);
+
+#include "opera_scene_motion.inl"
+
 bool d_EventMoveNext(void* self, const void* mi)
 {
     void* opera = opera_of(self, g_event_this);
@@ -103,6 +113,7 @@ bool d_EventMoveNext(void* self, const void* mi)
         // Its delayed failure timer is not a prompt producer. Observe each
         // native inactive->active occurrence, never speech-content equality.
         if(!prompt_before&&prompt_after)ffpr::say(T(L"Opera action: confirm now."));
+        observe_opera_motion(OperaSequence::Aria, self, opera, result, prompt_after);
     });
     return result;
 }
@@ -119,7 +130,8 @@ bool d_TimerMoveNext(void* self, const void* mi)
 }
 
 /// A coroutine's MoveNext and its <>4__this offset, by the coroutine's name.
-void* coroutine_move_next(const char* prefix, int32_t& this_offset)
+void* coroutine_move_next(const char* prefix, int32_t& this_offset,
+                          const char* camera, int32_t* camera_offset)
 {
     il2cpp::Class* outer = kOperaController.get();
     il2cpp::Class* sm = outer ? il2cpp::find_nested_prefix(outer, prefix) : nullptr;
@@ -128,6 +140,7 @@ void* coroutine_move_next(const char* prefix, int32_t& this_offset)
         return nullptr;
     }
     this_offset = il2cpp::field_offset(sm, "<>4__this");
+    if (camera_offset) *camera_offset = il2cpp::field_offset(sm, camera);
     il2cpp::Method* m = il2cpp::find_method(sm, "MoveNext", 0);
     if (!m || this_offset < 0) {
         LOGF("[Opera] coroutine %s: MoveNext or <>4__this missing", prefix);
@@ -141,7 +154,8 @@ int install()
     int n = 0;
     if (hooks::attach(mOnClickInteractiveIcon, &d_OnClickInteractiveIcon, &o_OnClickInteractiveIcon)) ++n;
     if (hooks::attach(mSelectMessage, &d_SelectMessage, &o_SelectMessage)) ++n;
-    if (void* p = coroutine_move_next("<PlayOperaEvent>d__", g_event_this)) {
+    if (void* p = coroutine_move_next("<PlayOperaEvent>d__", g_event_this, "<camera>5__3",
+        &opera_camera_offsets[static_cast<size_t>(OperaSequence::Aria)])) {
         if (hooks::attach_addr(p, "OperaController.PlayOperaEvent.MoveNext", reinterpret_cast<void*>(&d_EventMoveNext),
                                reinterpret_cast<void**>(&o_EventMoveNext))) ++n;
     }
@@ -150,7 +164,15 @@ int install()
                                reinterpret_cast<void*>(&d_TimerMoveNext), reinterpret_cast<void**>(&o_TimerMoveNext))) ++n;
     }
     if (n < 4) LOGF("[Opera] %d of 4 opera hooks installed", n);
-    return n;
+    const int scenes =
+        int(OperaPlaybackHook<OperaSequence::Opening>::attach("<PlayOperaOpening>d__",
+            "OperaController.PlayOperaOpening.MoveNext", "<camera>5__2")) +
+        int(OperaPlaybackHook<OperaSequence::Stage>::attach("<PlayOperaStage>d__",
+            "OperaController.PlayOperaStage.MoveNext", "<camera>5__3")) +
+        int(OperaPlaybackHook<OperaSequence::Waltz>::attach("<PlayDanceStage>d__",
+            "OperaController.PlayDanceStage.MoveNext", "<camera>5__4"));
+    if (scenes < 3) LOGF("[Opera] %d of 3 additional scene motion hooks installed", scenes);
+    return n + scenes;
 }
 
 core::Install s_install{"FF6.Opera", &install, 510, game::kFF6};

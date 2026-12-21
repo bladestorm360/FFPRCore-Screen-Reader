@@ -85,7 +85,16 @@ namespace ref {
 Class::Class(const char*n,const char*c,uint8_t g,const char*a):ns(n),name(c),games(g),assembly(a){}
 Field::Field(Class&c,const char*n,const char*a):cls(c),name(n),alt(a){}
 Method::Method(Class&c,const char*n,int a):cls(c),name(n),argc(a){}
-void* Method::ptr(){fixture::native();return std::string(cls.name)=="SaveMapManager"&&std::string(name)=="get_Instance"?reinterpret_cast<void*>(&fixture::save_instance):nullptr;}
+#ifdef FFPR_OPERA_MOTION_FIXTURE
+void* opera_motion_method(const char* name);
+#endif
+void* Method::ptr(){
+    fixture::native();
+#ifdef FFPR_OPERA_MOTION_FIXTURE
+    if (auto* method=opera_motion_method(name)) return method;
+#endif
+    return std::string(cls.name)=="SaveMapManager"&&std::string(name)=="get_Instance"?reinterpret_cast<void*>(&fixture::save_instance):nullptr;
+}
 il2cpp::Method* Method::get(){fixture::native();return nullptr;}
 int32_t Field::get(){fixture::native();auto at=fixture::offsets.find(name);return at==fixture::offsets.end()?-1:at->second;}
 bool Class::is(void* p){fixture::native();return p!=nullptr;}

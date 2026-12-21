@@ -908,6 +908,54 @@ int main(int argc, char** argv) {
         fixture::event_translation={};
     }
     {
+        std::ifstream labels("data/ff6/eventlabels.json");
+        const std::string json_text((std::istreambuf_iterator<char>(labels)),{});
+        expect(json::parse(json_text,fixture::event_metadata),"FFVI boarding identity catalog loads");
+        fixture::selected_game=game::Id::FF6;fixture::real_event_labels=true;fixture::map=1;
+        fixture::talk.id=216;fixture::talk.object_type=fixture::captured_object_type=5;
+        fixture::talk.name=L"帝国兵領からブラックジャック号へのGotoMap";
+        Context boarding;boarding.fe=&fixture::object;boarding.is_event_trigger=true;
+        const auto live=ff6_airship_detector(boarding);
+        expect(live.result==Result::Detected && live.entity && live.entity->name==L"Blackjack" &&
+               live.entity->category()==Category::Vehicles &&
+               navigation_target_kind(live.entity->kind,live.entity->category())==TargetKind::Interact &&
+               scene_interaction_label(&fixture::object)==L"Blackjack",
+               "Blackjack boarding remains an interaction and is named in Vehicles and at the contact");
+        baked_nav::RemoteObject contact, model;
+        contact.map_id=model.map_id=1;contact.entity_id=216;model.entity_id=219;
+        contact.type=baked::ObjType::Entity;model.type=baked::ObjType::AnimEntity;
+        contact.raw_name=fixture::talk.name;model.raw_name=L"帝国兵領のブラックジャック号";
+        contact.world_exit=true;contact.dest_map_id=124;model.event_type=L"Interactive Object";
+        RemoteBuilder builder({contact,model});while(builder.step()){}
+        const auto rows=build_remote(builder.input);
+        expect(rows.size()==1&&rows[0]->category()==Category::Vehicles&&rows[0]->name==L"Blackjack",
+               "the copied destination keeps only the native boarding contact");
+        fixture::talk.id=219;fixture::talk.object_type=fixture::captured_object_type=10;fixture::talk.name=model.raw_name;
+        Context parked;parked.fe=&fixture::object;
+        expect(ff6_airship_detector(parked).result==Result::Skip,"the parked display model adds no Objects row");
+        fixture::map=121;fixture::talk.id=9;fixture::talk.object_type=fixture::captured_object_type=2;
+        fixture::talk.name=L"GotoMap&セッツァーとシドの会話イベント";
+        Context engine_room;engine_room.fe=&fixture::object;engine_room.is_event_trigger=true;
+        const auto door=ff6_airship_detector(engine_room);
+        expect(door.entity && door.entity->category()==Category::MapExits && door.entity->dest_map_id==122 &&
+               scene_interaction_label(&fixture::object)==L"Door","the native engine room transfer is a door and exit");
+        contact.map_id=121;contact.entity_id=9;contact.type=baked::ObjType::Event;
+        contact.raw_name=fixture::talk.name;contact.world_exit=false;contact.event_type=L"Event";
+        RemoteBuilder door_builder({contact});while(door_builder.step()){}
+        const auto doors=build_remote(door_builder.input);
+        expect(doors.size()==1&&doors[0]->category()==Category::MapExits&&doors[0]->dest_map_id==122,
+               "a copied engine-room door never becomes an Event goal on its own threshold");
+        for(const auto& [map,id,raw] : {std::tuple{119,9,L"飛空艇を操縦"},std::tuple{268,4,L"飛空艇を発進するか選択"}}) {
+            fixture::map=map;fixture::talk.id=id;fixture::talk.name=raw;
+            fixture::talk.object_type=fixture::captured_object_type=5;
+            Context helm;helm.fe=&fixture::object;
+            const auto result=ff6_airship_detector(helm);
+            expect(result.entity&&result.entity->category()==Category::Objects&&result.entity->name==L"Helm"&&
+                   scene_interaction_label(&fixture::object)==L"Helm","the active native helm is an actionable Object on both ships");
+        }
+        fixture::talk.object_type=0;fixture::real_event_labels=false;
+    }
+    {
         std::ifstream f("data/ff3/maps.bin",std::ios::binary);const std::string bytes((std::istreambuf_iterator<char>(f)),{});
         expect(baked::load(bytes.data(),bytes.size()),"FFIII border audit loads the actual bake");
         std::ifstream labels("data/ff3/eventlabels.json");const std::string json_text((std::istreambuf_iterator<char>(labels)),{});

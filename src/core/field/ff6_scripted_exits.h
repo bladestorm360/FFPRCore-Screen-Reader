@@ -41,4 +41,11 @@ constexpr const Branch* branch(int map, int actor, std::wstring_view raw)
         return &phantom_forest;
     return nullptr;
 }
+
+// Both branches of the engine-room door go to 122. The first visit
+// supplies an arrival scene; subsequent visits use the same landing.
+constexpr int blackjack_door_destination(int map, int id, int type, std::wstring_view raw)
+{
+    return map == 121 && id == 9 && type == 2 && raw == L"GotoMap&セッツァーとシドの会話イベント" ? 122 : 0;
+}
 }

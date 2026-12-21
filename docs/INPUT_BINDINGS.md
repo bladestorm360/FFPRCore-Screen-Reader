@@ -356,7 +356,7 @@ Autowalk recognizes only the selected layout's navigation key or the common Slas
 Minus/Equals category aliases and the FF3-FF6 field 9 beacon alias are removed; F6 is shared.
 FF3's status R and FF5's landing-ping shortcut are removed to follow FF1. Landing pings
 remain in the shared menu in FF1/FF2/FF3/FF5. F5, F6, F7 and F8 retain their
-existing roles. FFIV–FFVI use T to read the active field countdown. FFV uses
+existing roles. FFIV–FFVI use T to read the active field countdown. FFV and FFVI use
 Ctrl+T to read the displayed battle countdown.
 
 Game-specific bindings include those timer readouts and FFVI's field H

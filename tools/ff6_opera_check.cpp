@@ -1,13 +1,23 @@
 // check-sources: text.cpp
 // Real opera detours share the native-boundary harness, without game/UI input.
 #define main story_runtime_fixture_main
+#define FFPR_OPERA_MOTION_FIXTURE
 #include "ff6_story_runtime_check.cpp"
+#undef FFPR_OPERA_MOTION_FIXTURE
 #undef main
 #include "../src/games/ff6/opera.cpp"
 namespace fixture {
-struct Opera {bool playing=true,clicked=false,failed=false,timeup=false;void* canvas=nullptr;};
-struct State {void* opera;};
+struct Opera {
+    bool playing=true,clicked=false,failed=false,timeup=false;
+    void* canvas=nullptr;
+    bool* object=nullptr;
+    double* director=nullptr;
+    double* animator=nullptr;
+};
+struct State {void* opera; bool* camera=nullptr;};
 bool canvas=false;int phase=0;
+bool scene_fade=false, scene_change=false;
+std::wstring shot_name;
 bool lyric_heading = false;
 int questions = 0;
 void* question(void* self, void*, void*, float, bool, const void*) { ++questions; return self; }
@@ -19,9 +29,22 @@ bool event_step(void* state,const void*){
     return true;
 }
 bool timer_step(void* state,const void*){static_cast<Opera*>(static_cast<State*>(state)->opera)->timeup=true;return true;}
+double director_time(void* object,const void*){return *static_cast<double*>(object);}
+ffpr::ff6::OperaAnimatorState animator_state(void* object,int layer,const void*){
+    if(layer!=0)std::abort();
+    return {0,0,0,static_cast<float>(*static_cast<double*>(object)/100.0),100.f,1.f,1.f,0,0};
+}
+bool camera_enabled(void* object,const void*){return *static_cast<bool*>(object);}
 }
 namespace ffpr::dialogue { void begin_opera_lyric_choice(bool has_heading) { fixture::lyric_heading = has_heading; } }
 namespace ref { std::wstring str(void* value) { const auto* s=static_cast<fixture::RoofName*>(value);return {s->chars,static_cast<size_t>(s->length)}; } }
+void* ref::opera_motion_method(const char* name){
+    const std::string_view method=name;
+    if(method=="get_time")return reinterpret_cast<void*>(&fixture::director_time);
+    if(method=="get_enabled")return reinterpret_cast<void*>(&fixture::camera_enabled);
+    if(method=="GetCurrentAnimatorStateInfo")return reinterpret_cast<void*>(&fixture::animator_state);
+    return nullptr;
+}
 namespace il2cpp {
 Class* find_nested_prefix(Class*,const char*){return nullptr;}
 int32_t field_offset(Class*,const char*){return -1;}
@@ -29,7 +52,15 @@ Method* find_method(Class*,const char*,int){return nullptr;}
 void* method_pointer(Method*){return nullptr;}
 }
 namespace hooks {bool attach_addr(void*,const char*,void*,void**){return false;} }
-namespace unity {bool active_self(void* object){fixture::native();return object&&*static_cast<bool*>(object);} }
+namespace unity {
+bool active_self(void* object){fixture::native();return object&&*static_cast<bool*>(object);}
+bool active_in_hierarchy(void* object){return active_self(object);}
+std::wstring name(void*){return fixture::shot_name;}
+}
+namespace ffpr::fieldnav::map_transition {
+bool is_state_changing(){return fixture::scene_change;}
+bool is_screen_fading(){return fixture::scene_fade;}
+}
 int main(){
     int failures=story_runtime_fixture_main();
     auto expect=[&](bool v,const char* name){if(!v){++failures;std::printf("FAIL %s\n",name);}};
@@ -73,6 +104,56 @@ int main(){
     expect(fixture::speech.size()==before_guide && fixture::jobs.size()==jobs,
            "Puzzle Guide keeps lyric solutions out of the native choice");
     fixture::choice=false;fixture::ready=true;
+    {
+        using namespace ffpr::ff6;
+        fixture::offsets["currentObject"]=offsetof(fixture::Opera,object);
+        fixture::offsets["currentTimeline"]=offsetof(fixture::Opera,director);
+        fixture::offsets["currentAnimator"]=offsetof(fixture::Opera,animator);
+        bool visible=true;
+        double seconds=0;
+        opera.playing=true;
+        opera.object=&visible;
+        opera.director=opera.animator=&seconds;
+        state.camera=&visible;
+        for(auto& offset:opera_camera_offsets) offset=offsetof(fixture::State,camera);
+        size_t described=0;
+        for(const auto& shot:opera_shots){
+            const auto step=[&](bool running=true,bool prompt=false){
+                observe_opera_motion(shot.sequence,&state,&opera,running,prompt);
+            };
+            seconds=0;
+            fixture::shot_name=std::wstring(shot.object)+L" (Clone)";
+            step();
+            for(const auto& cue:shot.cues){
+                const auto before=fixture::speech.size();
+                seconds=cue.seconds-0.1;
+                step();
+                seconds=cue.seconds+0.1;
+                fixture::scene_fade=true;
+                step();
+                fixture::scene_fade=false;
+                step(true,true);
+                expect(fixture::speech.size()==before,"motion waits for the native shot, fade and prompt");
+                step();
+                step();
+                expect(fixture::speech.size()==before+1&&fixture::speech.back()==cue.text,
+                       "the director or animator clock emits the visible cue once");
+                ++described;
+            }
+            step(false);
+        }
+        expect(described>=39,"all authored shots and their cues are replayed");
+        const auto before=fixture::speech.size();
+        fixture::shot_name=L"ALL_ROOT07";
+        seconds=0;
+        observe_opera_motion(OperaSequence::Aria,&state,&opera,true,false);
+        seconds=86.;
+        observe_opera_motion(OperaSequence::Aria,&state,&opera,true,false);
+        expect(fixture::speech.size()==before+1&&fixture::speech.back()==L"Opera description Maria turns from the balcony",
+               "a native clock jump drops outdated cues instead of queuing them");
+        observe_opera_motion(OperaSequence::Aria,&state,&opera,false,false);
+        opera.object=nullptr;
+    }
     const auto began=std::chrono::steady_clock::now();
     opera.playing=true;opera.failed=false;fixture::phase=1;
     for(int i=0;i<7200;++i)ffpr::ff6::d_EventMoveNext(&state,nullptr);

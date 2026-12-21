@@ -154,6 +154,10 @@ std::wstring rd_str_bounded(void* object, Field& field, size_t size)
 }
 } // namespace ref
 namespace il2cpp {
+Class* find_nested_prefix(Class*, const char*) { return nullptr; }
+int32_t field_offset(Class*, const char*) { return -1; }
+Method* find_method(Class*, const char*, int) { return nullptr; }
+void* method_pointer(Method*) { return nullptr; }
 void* invoke_raw(Method* method, void*, void** args, int argc)
 {
     require(method && argc == 1, "one exact boxed party identity lookup");
@@ -232,6 +236,7 @@ int every_frame(Step step, const char*, int frames)
 namespace core { Install::Install(const char* n,int(*f)(),int o,uint8_t g):name(n),fn(f),order(o),games(g){} }
 namespace hooks {
 bool attach_raw(ref::Method&, void*, void**) { return false; }
+bool attach_addr(void*, const char*, void*, void**) { return false; }
 void note_fault(const char*) { std::abort(); }
 }
 namespace queries { bool is(const char*) { return transition; } }

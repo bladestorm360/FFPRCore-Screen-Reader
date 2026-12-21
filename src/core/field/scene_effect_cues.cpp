@@ -39,6 +39,7 @@ ref::Class kScreenEffect{"Last.Interpreter.Instructions", "External.Misc", game:
 ref::Method mScreenEffect{kScreenEffect, "ScreenEffect", 1};
 ref::Class kFlightScene{"Last.Interpreter.Instructions", "External.AirShipAutoManipulate", game::kFF6};
 ref::Method mStartFlight{kFlightScene, "StartAirShipAutoManipulate", 1};
+ref::Class kBirdFlight{"Last.Map", "BirdViewAirShipAutoMoveController", game::kFF6};
 ref::Class kCore{"Last.Interpreter", "Core"}, kPuppetCore{"Last.Interpreter", "PuppetCore"};
 ref::Method mFirstClock{kCore, "IsFirstClock", 0}, mProgramCounter{kCore, "get_pc", 0};
 ref::Field fCoreId{kCore, "<coreID>k__BackingField"};
@@ -925,6 +926,60 @@ int screen_effect(void* core, const void* method)
     return result;
 }
 
+using FlightMoveNext = bool (*)(void*, const void*);
+FlightMoveNext native_blackjack_move = nullptr;
+int32_t blackjack_required_offset = -1, blackjack_elapsed_offset = -1;
+uint64_t blackjack_flight_generation = 0;
+size_t blackjack_flight_cue = 0;
+constexpr float blackjack_flight_duration = 41.f;
+
+bool blackjack_move(void* self, const void* method)
+{
+    const auto result = native_blackjack_move(self, method);
+    if (!blackjack_flight_generation || !frame::on_main_thread() ||
+        il2cpp::read_field<float>(self, blackjack_required_offset) != blackjack_flight_duration) return result;
+    hooks::guarded("SceneEffects.BlackjackFlight", [&] {
+        constexpr float times[] = {2.f, 18.f, 34.f};
+        constexpr const wchar_t* lines[] = {
+            L"Opera description Blackjack flies over the green land",
+            L"Opera description the landscape scrolls beneath the Blackjack",
+            L"Opera description Blackjack continues toward the coast",
+        };
+        if (!result) {
+            blackjack_flight_generation = 0;
+            return;
+        }
+        const auto elapsed = il2cpp::read_field<float>(self, blackjack_elapsed_offset);
+        if (blackjack_flight_cue >= std::size(times) || !(elapsed >= times[blackjack_flight_cue])) return;
+        if (cue_generation(CueTrigger::StartFlight) != blackjack_flight_generation ||
+            ::field::current_map_id() != 575 || ::field::current_vehicle_id() != 4) {
+            blackjack_flight_generation = 0;
+            return;
+        }
+        const size_t cue = blackjack_flight_cue++;
+        if (elapsed - times[cue] > 1.5f || !ui::prefs::visual_descriptions_enabled() ||
+            fieldnav::map_transition::is_screen_fading()) return;
+        if (auto* interpreter = running_scene(); interpreter &&
+            ref::rd_str_bounded(interpreter, fScript, 48) == L"sc_e_0347_2") {
+            say(T(lines[cue]), false);
+        }
+    });
+    return result;
+}
+
+bool hook_blackjack_flight()
+{
+    auto* type = kBirdFlight.get();
+    auto* move = type ? il2cpp::find_nested_prefix(type, "<MoveTask>d__") : nullptr;
+    if (!move) return false;
+    blackjack_required_offset = il2cpp::field_offset(move, "requiredSec");
+    blackjack_elapsed_offset = il2cpp::field_offset(move, "<elapsedSec>5__2");
+    auto* method = il2cpp::find_method(move, "MoveNext", 0);
+    return blackjack_required_offset >= 0 && blackjack_elapsed_offset >= 0 && method &&
+        hooks::attach_addr(il2cpp::method_pointer(method), "BirdViewAirShipAutoMoveController.MoveTask.MoveNext",
+            reinterpret_cast<void*>(&blackjack_move), reinterpret_cast<void**>(&native_blackjack_move));
+}
+
 int start_flight(void* core, const void* method)
 {
     constexpr int trance = 7;
@@ -933,11 +988,21 @@ int start_flight(void* core, const void* method)
     uint64_t generation = 0;
     if (frame::on_main_thread()) hooks::guarded("SceneEffects.TranceFlightBefore", [&] {
         index = current_cue(core, CueTrigger::StartFlight, core_index, generation);
-        if (index != cues.size() && ::field::current_vehicle_id() != trance) index = cues.size();
+        if (index != cues.size()) {
+            const auto id = cues[index].map == 575 ? 4 : trance;
+            if (::field::current_vehicle_id() != id) index = cues.size();
+        }
     });
     const int result = native_start_flight(core, method);
     if (index != cues.size()) hooks::guarded("SceneEffects.TranceFlightAfter", [&] {
         queued[index] = true;
+        if (cues[index].map == 575) {
+            if (native_blackjack_move) {
+                blackjack_flight_generation = generation;
+                blackjack_flight_cue = 0;
+            }
+            return;
+        }
         const auto deadline = frame::now() + cues[index].observe_seconds;
         const auto observe = [index, generation, deadline](bool delayed) {
             if ((delayed && frame::now() > deadline) || cue_generation(CueTrigger::StartFlight) != generation ||
@@ -1042,7 +1107,10 @@ int install_effect_cues()
     }
     if (game::is(game::Id::FF6)) {
         if (hooks::attach(mStartFlight, &start_flight, &native_start_flight)) ++count;
+        if (hook_blackjack_flight()) ++count;
         events::on(events::Kind::TitleScreen, [] { opening_is_new_game = false; });
+        for (auto event : {events::Kind::TitleScreen, events::Kind::MapChanging, events::Kind::BattleEntering})
+            events::on(event, [] { blackjack_flight_generation = 0; });
     }
     if (game::in(game::kFF5 | game::kFF6) &&
         hooks::attach(mRoute, &motion<CueTrigger::Route, native_route>, &native_route)) ++count;
