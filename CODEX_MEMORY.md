@@ -1,5 +1,7 @@
 # Native FFPR durable memory
 
+**December 21 Vector Autowalk.** The ready Vector arrival transfers Storyline's walk into the local guide before the cross-map walker submits another route. The Albrook journey, Vector bypass and factory landing passed offline and the fix is installed in FFVI. [Storyline and verification](docs/re/STORYLINE_AUDIT_20261203.md#december-21-vector-autowalk-handoff).
+
 **December 21 Opera and airships.** The player's log confirmed the first lyric heading after the nine-widget fix. Visual cues now follow the native Opera cameras, field actors and the music-only Blackjack flight through landing. Ctrl+T reads FFVI's battle countdown. The Blackjack and Falcon have distinct room names and native helm contacts. Offline verification passed and the build is installed in FFVI. [FFVI source and verification](docs/re/FF6_CHARACTER_SCENES_20261216.md#opera-house).
 
 **December 21 navigation and Opera House.** Indoor route reuse and quiet Autowalk waits are verified across all six games. FFVI adds the two optional Shadow stops, relic-shop and Impresario names, the optional score pause, and the visible lyric menu heading. The tested build is installed in FFV and FFVI. [Navigation and delivery](docs/re/NAVIGATION_LATENCY_20261216.md#december-21-shared-indoor-routing) · [FFVI scene and routing details](docs/re/FF6_CHARACTER_SCENES_20261216.md#opera-house).

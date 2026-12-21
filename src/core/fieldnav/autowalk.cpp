@@ -103,6 +103,7 @@ int g_map = 0, g_next_map = 0, g_width = 0, g_height = 0;
 Route* g_route = nullptr;
 field::baked_nav::MapGoal* g_goal = nullptr;
 std::wstring g_storyline_arrival_instruction;
+bool (*g_storyline_arrival)() = nullptr;
 field::TargetKind g_kind = field::TargetKind::Spot;
 std::wstring* g_name = nullptr;
 double g_progress_at = 0;
@@ -886,6 +887,7 @@ int install()
             // MapChanged means construction finished; native input/fading can still be
             // unavailable. An event-bound readiness wait replaces the old one-shot timer.
             if (!g_transition.can_resume(context_ok() && controller_ok(field::player()))) return true;
+            if (g_storyline_arrival && g_storyline_arrival()) return false;
             if (g_keep_destination && game::is(game::Id::FF5) &&
                 field::current_map_id() == field::pyramid_routes::timed_floor &&
                 field::pyramid_routes::timed_passage_chest(g_goal->map_id,g_goal->entity_id,g_goal->cell) &&
@@ -966,6 +968,7 @@ static void stop_walk(bool announce, bool keep_pending)
     g_field_action_wait.reset();
     g_step_contact.reset();
     g_storyline_arrival_instruction.clear();
+    g_storyline_arrival = nullptr;
     g_timed_step.reset();
     g_crossing_window.reset();
     g_last_prerequisite.reset();
@@ -1069,7 +1072,7 @@ void start(const field::PathInfo& path, const field::baked_nav::MapGoal* goal, f
     begin(path);
 }
 
-void request_storyline(std::vector<field::baked_nav::GuideTarget> candidates)
+void request_storyline(std::vector<field::baked_nav::GuideTarget> candidates, bool (*on_arrival)())
 {
     cancel();
     if (!context_ok() || candidates.empty()) return;
@@ -1079,7 +1082,7 @@ void request_storyline(std::vector<field::baked_nav::GuideTarget> candidates)
     const auto generation = g_walk_generation;
     auto goals = candidates;
     field::baked_nav::request_storyline_guidance(std::move(candidates),
-        [generation, goals = std::move(goals)](field::PathInfo path) {
+        [generation, on_arrival, goals = std::move(goals)](field::PathInfo path) {
             if (!g_planning || generation != g_walk_generation || !context_ok()) return;
             g_planning = false;
             const int index = path.guidance_index;
@@ -1089,7 +1092,10 @@ void request_storyline(std::vector<field::baked_nav::GuideTarget> candidates)
             }
             const auto& selected = goals[index];
             start(path, &selected.goal, selected.kind);
-            if (active()) g_storyline_arrival_instruction = selected.instruction;
+            if (active()) {
+                g_storyline_arrival_instruction = selected.instruction;
+                g_storyline_arrival = on_arrival;
+            }
         }, true);
 }
 bool start_timed_step(const field::PathInfo& path, std::function<std::optional<bool>(double)> window,

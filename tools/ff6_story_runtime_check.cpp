@@ -707,7 +707,21 @@ int main(){
     events::fire(events::Kind::MapChanging);fixture::map=249;events::fire(events::Kind::MapChanged);fixture::flags.scenario[336]=1;
     expect(fixture::step&&fixture::step()&&g_active,"final336 cannot speak until the castle is actually ready");
     fixture::ready=true;expect(!fixture::step()&&!g_active,"native ready336 finishes the complete Gerad journey after249-world2-249");fixture::finish_scenario=-1;
-    stop(false);fixture::map=143;fixture::floating_control=28;fixture::finish_exit=396;next(true);fixture::flush();fixture::ready=false;events::fire(events::Kind::MapChanging);fixture::map=396;events::fire(events::Kind::MapChanged);
+    stop(false);fixture::map=143;fixture::floating_control=61;fixture::walk_enabled=true;
+    for(const bool walking:{false,true}) {
+        actions::run(walking?"GameModule.StorylineWalk":"GameModule.StorylineRoute");
+        fixture::flush();
+        auto deliver=std::move(fixture::route);
+        field::PathInfo path;path.success=true;path.guidance_index=0;path.step_count=1;path.description=L"1 North";
+        path.walk_phases.resize(1);path.walk_phases.front().cells={{1,45,42},{1,45,41}};
+        const auto before=fixture::walk_starts;
+        if(deliver)deliver(std::move(path));
+        expect(fixture::walk_starts==before+int(walking)&&(!walking||fixture::walk_entity==61),
+               "Vector local entry follows the explicit Storyline walking intent");
+        stop(false);
+    }
+    fixture::walk_enabled=false;g_storyline_route=false;
+    fixture::map=143;fixture::floating_control=28;fixture::finish_exit=396;next(true);fixture::flush();fixture::ready=false;events::fire(events::Kind::MapChanging);fixture::map=396;events::fire(events::Kind::MapChanged);
     expect(fixture::step&&fixture::step()&&g_active,"Vector final factory arrival waits for native field readiness");fixture::ready=true;expect(!fixture::step()&&!g_active,"ready actual396 completes Vector entry");fixture::finish_exit=0;
     stop(false);fixture::map=88;const int letters_routes=fixture::requests;
     next(true);fixture::flush();

@@ -142,7 +142,7 @@ bool ready() {
         !queries::is("GameStatePatches.IsInputTransitionBlocked") &&
         !queries::is("BattleStateHelper.IsInBattle") && !menu_state::any_active();
 }
-void next(bool explicit_request);
+void next(bool explicit_request, bool allow_walk = true);
 void stop(bool announce);
 void release_roof(bool explicit_request);
 void forget_walk() {
@@ -320,12 +320,12 @@ void release_roof(bool explicit_request) {
         ffpr::say(T(L"Go now."),true,{speech::Feature::Directions,requested,requested});
     });
 }
-void next(bool explicit_request) {
+void next(bool explicit_request, bool allow_walk) {
     if(!policy().any()){stop(false);if(explicit_request)ffpr::say(T(L"Puzzle guidance is off"),true);return;}
     // A guide can first be requested while a native choice owns input. Arm
     // the next field leg without sending input to the choice itself.
-    const auto walk_after_choice = [explicit_request] {
-        return (explicit_request || (g_active && g_follow_walk)) && ui::prefs::autowalk_enabled();
+    const auto walk_after_choice = [explicit_request, allow_walk] {
+        return (explicit_request ? allow_walk : (g_active && g_follow_walk)) && ui::prefs::autowalk_enabled();
     };
     if (const int map = river_fork_map()) {
         if (!explicit_request) return;
@@ -360,7 +360,7 @@ void next(bool explicit_request) {
     }
     if(epitaph_repeat_available()) {ffpr::say(g_repeat_instruction,explicit_request);return;}
     if(explicit_request&&ready()) {
-        g_follow_walk=ui::prefs::autowalk_enabled();
+        g_follow_walk=allow_walk&&ui::prefs::autowalk_enabled();
         if(g_follow_walk&&autowalk::following_guide())return;
     }
     if(g_active&&g_bridge_pending) {
@@ -576,6 +576,10 @@ int install() {
         g_storyline_route=false;next(true);
     });});
     actions::define("GameModule.StorylineRoute",[]{hooks::guarded("FF6.StoryGuide.StorylineRoute",[]{
+        if(!g_storyline_route)stop(false);
+        g_storyline_route=true;next(true,false);
+    });});
+    actions::define("GameModule.StorylineWalk",[]{hooks::guarded("FF6.StoryGuide.StorylineWalk",[]{
         if(!g_storyline_route)stop(false);
         g_storyline_route=true;next(true);
     });});

@@ -37,6 +37,9 @@ bool autowalk=false;
 bool walk_active=false;
 int walk_stops=0;
 int puzzle_requests=0, walk_requests=0;
+bool ff6_guide_available=false;
+bool (*storyline_arrival)()=nullptr;
+std::string guide_request;
 field::baked_route::Cell player_cell{1,0,0};
 int scans = 0, cache_reads = 0;
 int refreshes=0,scan_cancels=0,invalidations=0,view_invalidations=0,map_id=1;
@@ -90,7 +93,17 @@ std::wstring TF(std::wstring_view value, std::initializer_list<std::wstring> arg
     return result;
 }
 }
-namespace actions { bool defined(const char*) { return false; } bool run(const char* name) { if(std::strcmp(name,"Mod.RestartEntityBeacon")==0)++fixture::beacon_requests;if(std::strcmp(name,"GameModule.PuzzleGuide")==0)++fixture::puzzle_requests;return true; } void define(const char* name, Fn fn) {if(std::strcmp(name,"EntityScanner.MainMenuOpening")==0)fixture::main_menu_opening=std::move(fn);} }
+namespace actions {
+bool defined(const char* name) { return fixture::ff6_guide_available && std::string_view(name) == "GameModule.PuzzleGuide"; }
+bool run(const char* name) {
+    if (std::strcmp(name,"Mod.RestartEntityBeacon")==0) ++fixture::beacon_requests;
+    if (std::strcmp(name,"GameModule.PuzzleGuide")==0) ++fixture::puzzle_requests;
+    if (fixture::ff6_guide_available && std::string_view(name).starts_with("GameModule.Storyline"))
+        fixture::guide_request=name;
+    return true;
+}
+void define(const char* name, Fn fn) {if(std::strcmp(name,"EntityScanner.MainMenuOpening")==0)fixture::main_menu_opening=std::move(fn);}
+}
 namespace queries {
 bool is(const char* name) {
     if (std::strcmp(name, "GameStatePatches.IsInputTransitionBlocked") == 0) return fixture::transition;
@@ -119,7 +132,17 @@ int get_int(const char* key, int fallback) {
 }
 void set_int(const char* key, int value) { fixture::selected_by_save[key] = value; }
 }
-namespace ffpr::fieldnav::autowalk { bool active() { return fixture::walk_active; } bool stop_requested() { return false; } void cancel(bool) { if (fixture::walk_active) ++fixture::walk_stops; fixture::walk_active=false; } void request(field::baked_nav::MapGoal, field::TargetKind, std::wstring, bool, bool) { ++fixture::walk_requests; } void request_storyline(std::vector<field::baked_nav::GuideTarget>) { ++fixture::walk_requests; } }
+namespace ffpr::fieldnav::autowalk {
+bool active() { return fixture::walk_active; }
+bool stop_requested() { return false; }
+void cancel(bool) { if (fixture::walk_active) ++fixture::walk_stops; fixture::walk_active=false; }
+void request(field::baked_nav::MapGoal, field::TargetKind, std::wstring, bool, bool) { ++fixture::walk_requests; }
+void request_storyline(std::vector<field::baked_nav::GuideTarget>, bool (*on_arrival)()) {
+    ++fixture::walk_requests;
+    fixture::storyline_arrival=on_arrival;
+    fixture::walk_active=true;
+}
+}
 namespace ffpr::fieldnav::audio_loops { void restart_beacon() { ++fixture::beacon_requests; } }
 namespace ffpr::system {
 bool is_field_navigation_ready() { return fixture::field_ready && !fixture::battle; }
@@ -158,8 +181,20 @@ std::wstring format_steps(float distance) { return text::num(int(distance / 16))
 std::wstring direction_name(unity::Vec3, unity::Vec3 delta) { return delta.x > 0 ? L"East" : L"West"; }
 }
 namespace field::baked {
-const Submap* submap_by_map_id(int id) { return id == fixture::map_id ? &fixture::world : nullptr; }
-const Grids& grids(const Submap&) { static const Grids room; return room; }
+const Submap vector_room{.first_map_id=143};
+const Submap* submap_by_map_id(int id) {
+    if (fixture::ff6_guide_available && id==143) return &vector_room;
+    return id == fixture::map_id ? &fixture::world : nullptr;
+}
+const Grids& grids(const Submap& map) {
+    static const Grids empty;
+    static const Grids vector=[] {
+        Grids room;
+        room.objects.push_back(Object{.type=ObjType::NPC,.layer=1,.tx=45,.ty=39,.tw=1,.th=1,.c=61});
+        return room;
+    }();
+    return &map==&vector_room ? vector : empty;
+}
 std::wstring object_identifier(const Object&) { return {}; }
 std::wstring str(uint32_t) { return {}; }
 }
@@ -598,6 +633,31 @@ int main() {
     fixture::reunion_state = {};
     field::g_storyline_branch = {};
     field::g_storyline_save_slot.reset();
+    fixture::map_id = 1;
+    fixture::completed_story_flags = {0,50,136,137,138,140,141,142,143,144,145,
+        148,149,150,151,152,153,155,156,157,158,159,160,161,162,163,165,166,167,168,174,177,178};
+    fixture::ff6_guide_available = true;
+    fixture::autowalk = true;
+    field::route_to_storyline(true, frame::now());
+    const auto handoff = fixture::storyline_arrival;
+    expect(handoff && field::g_storyline_route && field::g_storyline_route->contact_map==143,
+           "the Storyline command keeps the Vector entrance and its walking continuation");
+    fixture::map_id=125;
+    expect(handoff && !handoff() && fixture::guide_request.empty(),"the intermediate Albrook arrival leaves the walk in charge");
+    fixture::map_id=143;
+    fixture::field_ready=false;
+    expect(handoff && !handoff() && fixture::walk_active,"Vector cannot hand off during loading");
+    fixture::field_ready=true;
+    const auto stops=fixture::walk_stops;
+    expect(handoff && handoff() && fixture::walk_stops==stops+1 &&
+           fixture::guide_request=="GameModule.StorylineWalk",
+           "the ready Vector arrival releases the incoming walk and asks the guide to walk");
+    expect(handoff && !handoff(),"a duplicate arrival cannot start the same guide twice");
+    field::route_to_storyline(false, frame::now());
+    expect(fixture::guide_request=="GameModule.StorylineRoute",
+           "a manual directions request stays manual while Autowalk is enabled");
+    fixture::ff6_guide_available=false;
+    field::retire_storyline_route();
     fixture::game_id = game::Id::FF5;
     fixture::map_id = 19;
     fixture::save_slot = 1;

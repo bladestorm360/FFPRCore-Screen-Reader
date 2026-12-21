@@ -10,7 +10,10 @@ bool following_guide();
 bool stop_requested();
 void request(field::baked_nav::MapGoal goal, field::TargetKind kind, std::wstring name,
              bool keep_destination = true, bool announce_start = true);
-void request_storyline(std::vector<field::baked_nav::GuideTarget> candidates);
+// An optional Storyline owner can take over at a verified field arrival
+// before the walker requests another leg for the previous destination.
+void request_storyline(std::vector<field::baked_nav::GuideTarget> candidates,
+                       bool (*on_arrival)() = nullptr);
 void start(const field::PathInfo& path, const field::baked_nav::MapGoal* goal = nullptr,
            field::TargetKind kind = field::TargetKind::Spot, const std::wstring& name = L"",
            bool keep_destination = true, bool announce_start = true);

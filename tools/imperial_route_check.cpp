@@ -97,9 +97,15 @@ int main(){
  const auto oldman_path=p;p=factory(f,at);check(!p.path.success&&p.path.reason==L"Story gated","ordinary directions cannot cross factory detection regions before the real distraction");
  for(const auto& phase:oldman_path.path.walk_phases)if(!phase.cells.empty())at=phase.cells.back();f.local[1]=1;
  p=factory(f,at);check(p.path.success&&p.path.next_map_id==143&&!p.path.required_trap,"after real Yes ordinary directions use the actual crate landing, not guard detection");
+ const auto crate=p.pending.incoming_transition;
+ check(crate&&crate->entity_id==60&&crate->arrival==Cell{1,57,34},"the crate handoff preserves the native landing");
  p=guided(f,at);check(p.path.success&&p.goal.entity_id==60&&!p.path.required_trap,"actual distraction exposes a reachable crate trigger");
  f.scenario[523]=1;at={1,57,34};p=guided(f,at);check(p.path.success&&p.goal.map_id==143&&p.goal.entity_id>=28&&p.goal.entity_id<=30&&!p.path.required_trap,"actual final crate landing reaches a real factory entrance without a false trap");
  auto advice=model(f,at);check(advice.finish_on_exit==396,"entry guide finishes at the actual first factory arrival");
+ p=factory(f,at);
+ const auto factory_arrival=p.pending.incoming_transition;
+ check(p.path.success&&p.path.next_map_id==396&&factory_arrival&&factory_arrival->arrival==entrance(396,1),
+       "after the crate, the original destination remains reachable through the native factory landing");
  f.scenario[523]=0;f.local[1]=0;advice=model(f,at);check(advice.targets[0].goal.entity_id==61,"guard aftermath's reset returns to real distraction instead of a stale crate step");
  const auto* vector=baked::submap_by_map_id(143);int doors=0;
  for(int phase=0;phase<3;++phase){if(phase<2)f.scenario[194]=phase;else f.scenario[194].reset();map_state::Resolver state(f,fixture::records);int early=0,late=0;

@@ -69,7 +69,7 @@ map_state::Flags scene_state(const Ff6Receipts& receipts, const Arrival& origin)
 }
 
 std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const Objective& objective,
-                              std::span<const int> absent_zozo_npcs = {})
+                              std::span<const int> absent_zozo_npcs = {}, int guide_arrival = 0)
 {
     std::set<std::tuple<int,int,int,int,bool>> visited;
     baked_nav::Pending pending;
@@ -261,6 +261,7 @@ std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const
         origin.map = transfer->destination;
         origin.cell = transfer->arrival;
         origin.local1.reset();
+        if (origin.map == guide_arrival && ff6_stage(receipts, origin.map).local_guide) return origin;
     }
     return {};
 }
@@ -632,11 +633,16 @@ void scenario_approaches()
     if (!setzer) return;
 
     const auto infiltration = ff6_stage(receipts, factory.map);
-    const auto crate_guide = infiltration.objective ? replay(receipts, factory, *infiltration.objective) : std::nullopt;
-    const bool old_man = crate_guide && crate_guide->map == 143 && ff6_stage(receipts, 143).local_guide;
-    exdeath_routes::check(old_man && receipts[180] == 0,
+    const auto crate_guide = infiltration.objective ? replay(receipts, factory, *infiltration.objective, {}, 143) : std::nullopt;
+    const bool entered_vector = crate_guide && crate_guide->map == 143 && crate_guide->cell == Cell{1,32,61};
+    exdeath_routes::check(entered_vector && receipts[180] == 0,
                           "the continental route reaches the Vector guide with the optional healer untouched");
-    if (!old_man) return;
+    const Arrival albrook{129,{2,20,24}};
+    const auto from_port = infiltration.objective ? replay(receipts, albrook, *infiltration.objective, {}, 143) : std::nullopt;
+    exdeath_routes::check(from_port && from_port->map == 143 && from_port->cell == Cell{1,32,61} &&
+                          ff6_stage(receipts, from_port->map).local_guide,
+                          "the logged Albrook room reaches the native Vector guide landing through the world map");
+    if (!entered_vector) return;
 
     // The Vector guide replay separately reaches the old man, exercises
     // native Yes and the usable crate. Its landing grants receipt 523.

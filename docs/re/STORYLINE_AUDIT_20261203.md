@@ -1435,6 +1435,35 @@ Installed DLL SHA-256
 Evidence is under `build_check/ff6-vector-factory-20261211`.
 The next replay begins at the first controllable scene in Maduin's memory.
 
+#### December 21 Vector Autowalk handoff
+
+The owner's log at 197181 starts Storyline Autowalk in Albrook map 129
+at layer 2, cell 20,24. The route continues through Albrook map 125 and
+the overworld. The 197202 arrival in Vector reaches its expected PointIn
+at layer 1, cell 32,61. The incoming walker plans a leg toward the
+Returner while the local Storyline guide independently requests the
+guard-distraction route. The latter speaks a manual directions chunk.
+
+The FFVI Storyline walker now offers a ready arrival to its current
+objective before replanning. The handoff checks the same selected branch
+and contact map, then retires the incoming walk before the local guide
+captures the landing. Ordinary intermediate maps keep the incoming
+walker. The local guide takes the original walking intent, and a manual
+Storyline directions request speaks directions independently of the
+Autowalk preference. Native choices keep their original controls.
+
+The offline Storyline replay passed 449 checks over 539 production legs.
+Both the reported Albrook start and the post-opera landing reach Vector
+PointIn 1. The Imperial replay passed 129 assertions, including the
+Returner interaction, the crate transfer, and the first playable factory
+arrival. The owner and guide fixtures confirmed a single handoff after
+native input readiness and separate manual and walking entry points.
+Startup smoke passed. All 22 installed files matched the Defender-scanned
+payload and all 28 protected file states were preserved. Defender reported
+no detections. The exclusion query was unverified. Evidence is under
+`build_check/ff6-vector-handoff-20261221`. Gameplay confirmation remains
+open.
+
 ### December 11 FFVI Maduin's memory
 
 The mine-cart escape leads into a sequence with eight native progression

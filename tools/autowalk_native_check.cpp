@@ -1835,5 +1835,35 @@ int main(){
     a::request_storyline(candidates);auto obsolete=fixture::route_results.back();a::cancel();obsolete(chosen);
     expect(!a::active(),"a cancelled Storyline candidate cannot start movement when its result arrives");
  }
+ {
+    fixture::game=game::Id::FF6;
+    fixture::map_id=1;fixture::cell={1,120,188};fixture::controller.mode=0;
+    fixture::ready=fixture::focus=fixture::edge_open=true;fixture::player.moving=false;
+    fixture::vehicle={};fixture::auto_walk=true;fixture::step();
+    fixture::waits.clear();
+    static int handoffs=0;
+    a::request_storyline({{{143,{1,32,61}},field::TargetKind::Spot,{}}},+[]{
+        ++handoffs;
+        a::cancel();
+        return true;
+    });
+    field::PathInfo entrance;
+    entrance.success=true;entrance.guidance_index=0;entrance.step_count=1;entrance.next_map_id=143;
+    entrance.walk_phases.resize(1);entrance.walk_phases.front().cells={{1,120,188},{1,120,187}};
+    fixture::route_results.back()(entrance);
+    events::fire(events::Kind::MapChanging);
+    fixture::map_id=143;fixture::cell={1,32,61};fixture::ready=false;
+    events::fire(events::Kind::MapChanged);
+    const auto pump=[] {
+        auto waits=std::move(fixture::waits);fixture::waits.clear();
+        for(auto& step:waits)if(step())fixture::waits.push_back(std::move(step));
+    };
+    const auto requests=fixture::requests;
+    pump();
+    expect(handoffs==0 && fixture::requests==requests,"the incoming Storyline walk does no planning while Vector loads");
+    fixture::ready=true;fixture::step();pump();pump();
+    expect(handoffs==1 && fixture::requests==requests && !a::active(),
+           "the ready Vector handoff runs once before a second route can claim movement");
+ }
  std::printf("Autowalk native input, vehicle waits and route refresh: %d failures\n",failures);return failures?1:0;
 }

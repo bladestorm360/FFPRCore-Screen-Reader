@@ -277,6 +277,22 @@ void announce_storyline(const StorylineView& view, speech::Timing timing = {}, s
 
 void route_to_storyline(bool walking, double requested_at, bool automatic = false);
 
+bool hand_storyline_walk_to_guide()
+{
+    if (g_current_category != Category::Storyline || !g_storyline_route ||
+        !g_storyline_route->walking || g_storyline_route->local_guide ||
+        g_storyline_route->contact_map != current_map_id() || !ui::prefs::autowalk_enabled() ||
+        !ensure_field_context(false)) return false;
+    const auto view = storyline_view(0, true);
+    if (view.branch != g_storyline_route->branch || !view.stage.objective ||
+        !view.stage.local_guide || !view.notice.empty()) return false;
+    // Release the incoming walk before the guide captures the landing tile.
+    // Two route owners must not plan or move from this arrival concurrently.
+    ffpr::fieldnav::autowalk::cancel();
+    route_to_storyline(true, frame::now(), true);
+    return true;
+}
+
 void review_storyline_on_field_return()
 {
     if (g_current_category != Category::Storyline ||
@@ -309,6 +325,10 @@ void review_storyline_on_field_return()
             const auto route = *g_storyline_route;
             const bool active = route.walking ? ui::prefs::autowalk_enabled() && ffpr::fieldnav::autowalk::active() :
                 ui::prefs::auto_route_readout() && readout::current(route.readout_token);
+            // The FFVI walker owns this arrival until the native controller
+            // is usable. Its continuation then delegates before replanning.
+            if (route.walking && game::is(game::Id::FF6) && !route.local_guide && view.stage.local_guide &&
+                current_map_id() != route.origin_map && current_map_id() == route.contact_map) return false;
             if (active) route_to_storyline(route.walking, frame::now(), true);
         }
         return false;
@@ -328,10 +348,11 @@ void route_to_storyline(bool walking, double requested_at, bool automatic)
         speak(T(stage.instruction));
         return;
     }
-    if (view.ordinal > 0)
+    if (view.ordinal > 0 || (walking && game::is(game::Id::FF6)))
         g_storyline_route = StorylineRoute{view.branch, *objective, walking, stage.local_guide, 0, current_map_id()};
     if (stage.local_guide && actions::defined("GameModule.PuzzleGuide")) {
         readout::cancel();
+        if (walking && game::is(game::Id::FF6) && actions::run("GameModule.StorylineWalk")) return;
         if (!actions::run("GameModule.StorylineRoute")) actions::run("GameModule.PuzzleGuide");
         return;
     }
@@ -385,7 +406,8 @@ void route_to_storyline(bool walking, double requested_at, bool automatic)
         if (g_storyline_route) {
             for (auto& candidate : candidates)
                 if (!candidate.instruction.empty()) candidate.instruction = T(candidate.instruction);
-            ffpr::fieldnav::autowalk::request_storyline(std::move(candidates));
+            ffpr::fieldnav::autowalk::request_storyline(std::move(candidates),
+                game::is(game::Id::FF6) ? &hand_storyline_walk_to_guide : nullptr);
             return;
         }
         auto target = std::move(candidates.front());
