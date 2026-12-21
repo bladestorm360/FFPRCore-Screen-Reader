@@ -17,6 +17,8 @@
 // As in the C#, nothing is spoken unless OperaController.isPlaying.
 #include <cstdint>
 #include "../../core/core.h"
+#include "../../core/dialogue/dialogue.h"
+#include "../../core/frame.h"
 #include "../../core/game.h"
 #include "../../core/hooks.h"
 #include "../../core/il2cpp.h"
@@ -38,6 +40,7 @@ ref::Field  fFailed{kOperaController, "isFailedInteractiveIconButton"};
 ref::Field  fTimeup{kOperaController, "isInteractiveTimeup"};
 ref::Field  fInteractiveCanvas{kOperaController, "interactiveIconCanvasObject"};
 ref::Method mOnClickInteractiveIcon{kOperaController, "OnClickInteractiveIcon", 0};
+ref::Method mSelectMessage{kOperaController, "SelectMessage", 4};
 // <>4__this of each coroutine state machine (resolved at install).
 int32_t g_event_this = -1;
 int32_t g_timer_this = -1;
@@ -51,6 +54,22 @@ bool action_prompt(void* opera) {
 
 using OnClick_t = void (*)(void* self, const void* mi);
 OnClick_t o_OnClickInteractiveIcon = nullptr;
+
+using SelectMessage_t = void* (*)(void*, void*, void*, float, bool, const void*);
+SelectMessage_t o_SelectMessage = nullptr;
+
+void* d_SelectMessage(void* self, void* message_id, void* option_ids, float limit_time, bool auto_close, const void* mi)
+{
+    auto* selection = o_SelectMessage(self, message_id, option_ids, limit_time, auto_close, mi);
+    if (frame::on_main_thread()) hooks::guarded("FF6.Opera.SelectMessage", [&] {
+        // The factory creates a coroutine. Its caller starts it after this
+        // returns, so the header's identity is ready before the choices open.
+        const auto length = il2cpp::read_field<int32_t>(message_id, il2cpp::kStringLengthOff);
+        dialogue::begin_opera_lyric_choice(selection && length == static_cast<int32_t>(dialogue::kOperaLyricHeadingId.size()) &&
+            ref::str(message_id) == dialogue::kOperaLyricHeadingId && unity::array_length(option_ids) == 2);
+    });
+    return selection;
+}
 
 void d_OnClickInteractiveIcon(void* self, const void* mi)
 {
@@ -121,6 +140,7 @@ int install()
 {
     int n = 0;
     if (hooks::attach(mOnClickInteractiveIcon, &d_OnClickInteractiveIcon, &o_OnClickInteractiveIcon)) ++n;
+    if (hooks::attach(mSelectMessage, &d_SelectMessage, &o_SelectMessage)) ++n;
     if (void* p = coroutine_move_next("<PlayOperaEvent>d__", g_event_this)) {
         if (hooks::attach_addr(p, "OperaController.PlayOperaEvent.MoveNext", reinterpret_cast<void*>(&d_EventMoveNext),
                                reinterpret_cast<void**>(&o_EventMoveNext))) ++n;
@@ -129,7 +149,7 @@ int install()
         if (hooks::attach_addr(p, "OperaController.StartOperaInteractiveTimer.MoveNext",
                                reinterpret_cast<void*>(&d_TimerMoveNext), reinterpret_cast<void**>(&o_TimerMoveNext))) ++n;
     }
-    if (n < 3) LOGF("[Opera] %d of 3 opera hooks installed", n);
+    if (n < 4) LOGF("[Opera] %d of 4 opera hooks installed", n);
     return n;
 }
 

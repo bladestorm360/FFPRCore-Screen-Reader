@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include <string_view>
 #include <functional>
 #include "refs.h"
 
@@ -17,8 +18,11 @@
 namespace ffpr::dialogue {
 // Optional field caption attribution for an exact script and message page.
 std::wstring field_leader_speaker_name();
+inline constexpr std::wstring_view kOperaLyricHeadingId = L"E0318_00_118_a_02";
 bool opera_lyric_heading(void* message_manager);
-std::wstring displayed_opera_lyric_heading();
+// The native Opera question supplies the heading independently of its caption window.
+void begin_opera_lyric_choice(bool has_heading);
+std::wstring opera_lyric_heading_text();
 
 /// One native opening/update event, bounded wait for rendered body, cancelled on close.
 void read_popup_when_ready(void* popup, const char* context, std::function<std::wstring()> reader,

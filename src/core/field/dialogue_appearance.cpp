@@ -14,6 +14,7 @@
 #include <array>
 #include <limits>
 #include <span>
+#include "../text.h"
 
 namespace ffpr::dialogue {
 namespace {
@@ -651,26 +652,21 @@ std::wstring field_leader_speaker_name()
     return kLeaderCharacter.is(member) ? ref::call_str(mLeaderName, member) : std::wstring{};
 }
 
-static void* opera_lyric_window(void* manager)
+bool opera_lyric_heading(void* manager)
 {
-    if (!game::is(game::Id::FF6)) return nullptr;
+    if (!game::is(game::Id::FF6)) return false;
     auto* window = ref::rd<void*>(manager, fCurrentWindow);
-    if (!window || window != ref::rd<void*>(manager, fOperaWindow)) return nullptr;
+    if (!window || window != ref::rd<void*>(manager, fOperaWindow)) return false;
     // OperaMessageWindowClient uses the shared message ID with window type Opera.
     // The coroutine can stage the same caption without showing any choices.
     auto* client = ref::call_static<void*>(mClient);
-    return ref::rd_str_bounded(client, fMessageId, 96) == L"E0318_00_118_a_02" ? window : nullptr;
+    return ref::rd_str_bounded(client, fMessageId, 96) == kOperaLyricHeadingId;
 }
 
-bool opera_lyric_heading(void* manager)
+std::wstring opera_lyric_heading_text()
 {
-    return opera_lyric_window(manager) != nullptr;
-}
-
-std::wstring displayed_opera_lyric_heading()
-{
-    auto* window = opera_lyric_window(ref::instance(kManager));
-    return displayed::text(ref::rd<void*>(ref::rd<void*>(window, fView), fMessageText));
+    const auto message = ::field::get_message(std::wstring{kOperaLyricHeadingId}, true);
+    return message == kOperaLyricHeadingId ? std::wstring{} : ::text::clean(message);
 }
 
 bool read_dialogue_appearance()

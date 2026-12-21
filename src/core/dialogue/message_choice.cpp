@@ -27,12 +27,16 @@ ref::Class kChoiceManager{"Last.Management", "MessageChoiceWindowManager", game:
 ref::Field fCurrentChoice{kChoiceManager, "currentController"};
 ref::Field fOperaChoice{kChoiceManager, "operaController"};
 ref::Field fChoiceOpen{kChoiceManager, "isOpen"};
+ref::Method mPlayOpera{kChoiceManager, "PlayOpera", 1};
 ChoiceView* g_view = nullptr;
 void* g_owner = nullptr;
 void* g_cursor = nullptr;
 unsigned g_generation = 0;
 int g_index = -1;
+bool g_pending_opera_lyric_heading = false;
+void* g_opera_lyric_choice = nullptr; // identity only, from the native Opera opening
 const char* const kChoiceRead = "MessageChoice.Read";
+constexpr int kChoiceReadyFrames = 3;
 
 void retire()
 {
@@ -54,8 +58,9 @@ void queue_read(ChoiceView& view, void* self, bool entering)
     frame::cancel_label(kChoiceRead);
     // Native Show/SetForcusIndex may run just before Unity populates its text.
     // Bound the read to this occurrence and leave the native choice controls alone.
-    auto read = [&view, self, generation, entering] {
+    auto read = [&view, self, generation, entering, remaining = kChoiceReadyFrames]() mutable {
         if (generation != g_generation || self != g_owner) return false;
+        --remaining;
         if (!displayed::container_visible(self)) return true;
         void* rows = ref::rd<void*>(self, view.contents);
         const int count = unity::list_count(rows);
@@ -64,18 +69,21 @@ void queue_read(ChoiceView& view, void* self, bool entering)
         const auto value = choice_text(rows, g_index);
         if (value.empty()) return true;
         auto option = ui::menu_position(value, g_index, count);
-        if (entering && &view == &g_multiple && game::is(game::Id::FF6) && count == 2) {
-            auto* manager = ref::instance(kChoiceManager);
-            if (ref::rd<bool>(manager, fChoiceOpen) && self == ref::rd<void*>(manager, fCurrentChoice) &&
-                self == ref::rd<void*>(manager, fOperaChoice) && !choice_text(rows, 1 - g_index).empty()) {
-                auto heading = displayed_opera_lyric_heading();
+        if (self == g_opera_lyric_choice && &view == &g_multiple && count == 2) {
+            // The Opera menu may finish drawing its options on different frames.
+            // Use the existing opening window, then fall back to the focused row.
+            const bool both_visible = !choice_text(rows, 1 - g_index).empty();
+            if (!both_visible && remaining > 0) return true;
+            g_opera_lyric_choice = nullptr;
+            if (both_visible) {
+                auto heading = opera_lyric_heading_text();
                 if (!heading.empty()) option = std::move(heading) + L" " + option;
             }
         }
         ffpr::say(option, !entering);
         return false;
     };
-    frame::every_frame(std::move(read), kChoiceRead, 3);
+    frame::every_frame(std::move(read), kChoiceRead, kChoiceReadyFrames);
 }
 
 void opened(ChoiceView& view, void* self)
@@ -93,9 +101,25 @@ void opened(ChoiceView& view, void* self)
 using Index = void (*)(void*, int32_t, const void*);
 using Simple = void (*)(void*, const void*);
 using Enable = void (*)(void*, bool, const void*);
+using PlayOpera = void (*)(void*, void*, const void*);
 Index o_select_show, o_select_focus, o_multiple_focus;
 Simple o_select_close, o_multiple_show, o_multiple_close;
 Enable o_multiple_enable;
+PlayOpera o_play_opera;
+
+void d_play_opera(void* manager, void* values, const void* mi)
+{
+    const bool has_heading = frame::on_main_thread() && std::exchange(g_pending_opera_lyric_heading, false);
+    o_play_opera(manager, values, mi);
+    if (!has_heading) return;
+    hooks::guarded("MessageChoice.PlayOpera", [&] {
+        // PlayOpera selects the dedicated controller and requests the Select
+        // state. Show runs afterward, when that controller is populated.
+        auto* opera = ref::rd<void*>(manager, fOperaChoice);
+        if (opera && opera == ref::rd<void*>(manager, fCurrentChoice) && ref::rd<bool>(manager, fChoiceOpen))
+            g_opera_lyric_choice = opera;
+    });
+}
 
 void d_select_show(void* self, int32_t index, const void* mi)
 {
@@ -116,11 +140,13 @@ void d_select_close(void* self, const void* mi)
 }
 void d_multiple_close(void* self, const void* mi)
 {
+    if (self == g_opera_lyric_choice) g_opera_lyric_choice = nullptr;
     if (self == g_owner) retire();
     o_multiple_close(self, mi);
 }
 void d_multiple_enable(void* self, bool enable, const void* mi)
 {
+    if (!enable && self == g_opera_lyric_choice) g_opera_lyric_choice = nullptr;
     if (!enable && self == g_owner) retire();
     o_multiple_enable(self, enable, mi);
 }
@@ -148,7 +174,7 @@ int install()
     queries::define("MessageChoice.OwnsCursor", [] {return g_cursor && g_cursor == cursor::current().cursor;});
     cursor::add_suppressor("MessageChoice.OwnsCursor");
     for (auto event : {events::Kind::MapChanging, events::Kind::BattleEntering, events::Kind::TitleScreen})
-        events::on(event, &retire);
+        events::on(event, [] { begin_opera_lyric_choice(false); retire(); });
     const bool a = hooks::attach(g_select.show, &d_select_show, &o_select_show);
     const bool b = hooks::attach(g_select.close, &d_select_close, &o_select_close);
     const bool c = hooks::attach(g_select.focus, &d_select_focus, &o_select_focus);
@@ -156,10 +182,17 @@ int install()
     const bool e = hooks::attach(g_multiple.close, &d_multiple_close, &o_multiple_close);
     const bool f = hooks::attach(g_multiple.focus, &d_multiple_focus, &o_multiple_focus);
     const bool g = hooks::attach(mMultipleEnable, &d_multiple_enable, &o_multiple_enable);
+    const bool opera = game::is(game::Id::FF6) && hooks::attach(mPlayOpera, &d_play_opera, &o_play_opera);
     g_select.installed = a && b && c;
     g_multiple.installed = d && e && f && g;
-    return int(a) + int(b) + int(c) + int(d) + int(e) + int(f) + int(g);
+    return int(a) + int(b) + int(c) + int(d) + int(e) + int(f) + int(g) + int(opera);
 }
 core::Install s_install{"MessageChoice", &install, 101};
+}
+
+void begin_opera_lyric_choice(bool has_heading)
+{
+    g_pending_opera_lyric_heading = has_heading;
+    g_opera_lyric_choice = nullptr;
 }
 }

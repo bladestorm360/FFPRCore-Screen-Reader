@@ -24,6 +24,11 @@ def main():
                              (0xD202E1,0xD20325,0xD2036E))):
   assert [literal(a),literal(b)]==[f'E0318_0{q}_118_c_01',f'E0318_0{q}_118_c_02']
   assert literal(bad)==f'E0318_0{q}_118_c_0{1 if q==1 else 2}'
+ # The same localized ID is used once as a caption and supplied separately
+ # to the first native question. Only the latter operation opens choices.
+ assert literal(0xD1F279)==literal(0xD1FC28)=='E0318_00_118_a_02'
+ for origin,target in ((0xD1F29D,0xB0FAB0),(0xD1FC42,0xD19030)):
+  assert ins[0x180000000+origin]==('call',hex(0x180000000+target))
  # Equality with each reviewed bad ID is the branch reaching the single shared
  # failure factory; inequality continues the performance. The middle question
  # takes its failure branch directly; the outer two first check animation time.
@@ -34,5 +39,5 @@ def main():
  provenance=json.loads((ROOT.parent/'tools/puzzle_audit_20261030/ff6_opera/provenance.json').read_text())
  assert provenance['dll_sha256']=='0029a22ed933aa3b6ea3b1290060502267f514d61ba6e6619308d844557f2ffd'
  assert provenance['dump_sha256']=='38aa9c54abe1c712ffd3c6e88a893ea6428f6df7001718b754b21afba7f4a61b'
- print('Opera external source contract: three ordered two-option arrays, failure IDs/branches, correct positions1/2/1; native source remains external')
+ print('Opera external source contract: native heading used by the caption and first question, three two-option arrays, and their failure branches match')
 if __name__=='__main__':main()

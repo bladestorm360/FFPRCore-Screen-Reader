@@ -8,6 +8,9 @@ namespace fixture {
 struct Opera {bool playing=true,clicked=false,failed=false,timeup=false;void* canvas=nullptr;};
 struct State {void* opera;};
 bool canvas=false;int phase=0;
+bool lyric_heading = false;
+int questions = 0;
+void* question(void* self, void*, void*, float, bool, const void*) { ++questions; return self; }
 bool event_step(void* state,const void*){
     auto* opera=static_cast<Opera*>(static_cast<State*>(state)->opera);
     if(phase==0)canvas=true;
@@ -17,6 +20,8 @@ bool event_step(void* state,const void*){
 }
 bool timer_step(void* state,const void*){static_cast<Opera*>(static_cast<State*>(state)->opera)->timeup=true;return true;}
 }
+namespace ffpr::dialogue { void begin_opera_lyric_choice(bool has_heading) { fixture::lyric_heading = has_heading; } }
+namespace ref { std::wstring str(void* value) { const auto* s=static_cast<fixture::RoofName*>(value);return {s->chars,static_cast<size_t>(s->length)}; } }
 namespace il2cpp {
 Class* find_nested_prefix(Class*,const char*){return nullptr;}
 int32_t field_offset(Class*,const char*){return -1;}
@@ -34,6 +39,19 @@ int main(){
         {"isInteractiveTimeup",offsetof(fixture::Opera,timeup)},
         {"interactiveIconCanvasObject",offsetof(fixture::Opera,canvas)}};
     fixture::Opera opera;opera.canvas=&fixture::canvas;fixture::State state{&opera};
+    ffpr::ff6::o_SelectMessage=&fixture::question;
+    fixture::RoofName heading;
+    heading.length=static_cast<int32_t>(ffpr::dialogue::kOperaLyricHeadingId.size());
+    std::copy(ffpr::dialogue::kOperaLyricHeadingId.begin(),ffpr::dialogue::kOperaLyricHeadingId.end(),heading.chars);
+    std::vector<void*> lyrics{&heading,&heading};
+    fixture::speech.clear();
+    expect(ffpr::ff6::d_SelectMessage(&opera,&heading,&lyrics,3.f,true,nullptr)==&opera && fixture::lyric_heading &&
+           fixture::questions==1 && fixture::speech.empty(),"the native first question supplies a heading without speaking before the choice opens");
+    ffpr::ff6::d_SelectMessage(&opera,nullptr,&lyrics,3.f,true,nullptr);
+    expect(!fixture::lyric_heading,"a subsequent question with no native heading clears the earlier question");
+    lyrics.pop_back();
+    ffpr::ff6::d_SelectMessage(&opera,&heading,&lyrics,3.f,true,nullptr);
+    expect(!fixture::lyric_heading,"a choice without the expected pair does not arm the lyric heading");
     ffpr::ff6::g_event_this=ffpr::ff6::g_timer_this=0;
     ffpr::ff6::o_EventMoveNext=&fixture::event_step;ffpr::ff6::o_TimerMoveNext=&fixture::timer_step;
     fixture::speech.clear();ffpr::ff6::d_EventMoveNext(&state,nullptr);
