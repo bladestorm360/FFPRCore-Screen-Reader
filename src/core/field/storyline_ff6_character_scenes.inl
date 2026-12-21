@@ -54,6 +54,20 @@ std::vector<Branch> ff6_character_scenes(const Ff6Receipts& scenario, int map,
     add(BranchId::LockeBasement, kLockeBasement, 145, balance_kohlingen && scenario[146] == 0,
         {ff6_contact(145, kLockeBasement, 102, 6).target});
 
+    // The cabin actor disappears after accepting the offer or leaving the
+    // Phantom Train. Kohlingen's separate paid offer ends before the opera.
+    auto cabin = ff6_contact(71, L"Invite Shadow to travel with Sabin", 73, 20).target;
+    cabin.instruction = L"Accept the offer to travel together.";
+    add(BranchId::ShadowAtCabin, L"MSG_CHAR_NAME_04", 71,
+        !ruin && scenario[103] == 1 && scenario[135] == 0 && scenario[123] == 0 &&
+        state.sabin_active == true && state.shadow_active == false, {cabin});
+
+    auto hire = ff6_contact(147, L"Hire Shadow in Kohlingen", 98, 2).target;
+    hire.instruction = L"Choose to hire him for 3,000 gil.";
+    add(BranchId::HireShadowKohlingen, L"MSG_CHAR_NAME_04", 147,
+        !ruin && scenario[138] == 1 && scenario[158] == 0 && state.shadow_active == false &&
+        state.active_members && *state.active_members < 4, {hire});
+
     constexpr std::wstring_view shadow = L"Rest at an inn with Shadow";
     auto inn = ff6_contact(468, shadow, ruin ? 263 : 98, ruin ? 4 : 5,
                            ruin ? Type::ShopNPC : Type::NPC).target;

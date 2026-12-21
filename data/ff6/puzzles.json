@@ -2674,6 +2674,44 @@
               165,
               "eq",
               0
+            ],
+            [
+              "opera_score_pause",
+              0,
+              "eq",
+              1
+            ]
+          ],
+          "targets": [
+            {
+              "map": 113,
+              "entity": 1,
+              "raw": "台本",
+              "group": "ev_e_0317",
+              "kind": "interact",
+              "text": "Read {0}."
+            }
+          ]
+        },
+        {
+          "when": [
+            [
+              "scenario",
+              159,
+              "eq",
+              1
+            ],
+            [
+              "scenario",
+              160,
+              "eq",
+              0
+            ],
+            [
+              "scenario",
+              165,
+              "eq",
+              0
             ]
           ],
           "targets": [
@@ -2684,6 +2722,50 @@
               "group": "ev_e_0318",
               "kind": "spot",
               "text": "Enter the stage."
+            }
+          ]
+        },
+        {
+          "when": [
+            [
+              "scenario",
+              159,
+              "eq",
+              1
+            ],
+            [
+              "scenario",
+              160,
+              "eq",
+              1
+            ],
+            [
+              "scenario",
+              164,
+              "eq",
+              1
+            ],
+            [
+              "scenario",
+              165,
+              "eq",
+              0
+            ],
+            [
+              "opera_score_pause",
+              0,
+              "eq",
+              1
+            ]
+          ],
+          "targets": [
+            {
+              "map": 113,
+              "entity": 1,
+              "raw": "台本",
+              "group": "ev_e_0317",
+              "kind": "interact",
+              "text": "Read {0}."
             }
           ]
         },

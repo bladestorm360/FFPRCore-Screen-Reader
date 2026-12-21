@@ -55,6 +55,7 @@ bool g_storyline_route=false;
 constexpr int kNarsheLightMap = 320;
 bool g_light_guide=false;
 uint64_t g_south_figaro_cider_clue_session=0;
+std::optional<uint64_t> g_opera_score_offer_session;
 std::optional<field::baked_route::Cell> g_walk_endpoint,g_timed_origin;
 int g_finish_on_exit=0;
 std::vector<int> g_finish_through;
@@ -512,7 +513,26 @@ void next(bool explicit_request) {
                     fieldnav::audio_loops::set_guide_beacon(kNarsheLightMap,path.walk_phases.front().cells);
                 if(path.success&&repeat_solution_goal(*g_last_goal)&&instruction.size()<=512)
                     {g_repeat_instruction=instruction;g_repeat_types=types;}
-                if(g_follow_walk&&ui::prefs::autowalk_enabled()&&
+                const bool score_here=field::current_map_id()==113 && chosen.goal.map_id==113 &&
+                    chosen.goal.entity_id==1 && chosen.goal.raw_name==L"台本";
+                if (score_here && g_follow_walk && ui::prefs::autowalk_enabled() && path.success &&
+                    !path.next_map_id && !path.walk_phases.empty()) {
+                    auto& end=path.walk_phases.back();
+                    if (end.arrival_interaction && end.arrival_interaction->entity_id==1 && !end.cells.empty()) {
+                        // Keep the facing and release native input at the score.
+                        // No interaction or replanning can confirm it for the player.
+                        end.arrival_interaction.reset();
+                        end.manual_after=false;
+                        autowalk::start(path,nullptr,field::TargetKind::Spot,{},false);
+                        if (autowalk::following_guide()) {
+                            g_walk_endpoint=end.cells.back();
+                            g_timed_origin.reset();
+                            guide_readout.cancel();
+                            return;
+                        }
+                    }
+                }
+                if(!score_here&&g_follow_walk&&ui::prefs::autowalk_enabled()&&
                     (explicit_request||path.step_count>0)&&
                     autowalk::start_guide_leg(path,chosen.goal,chosen.kind,!g_light_guide||explicit_request)) {
                     const auto& end=path.walk_phases.back();
@@ -565,9 +585,16 @@ int install() {
         const auto endpoint=std::exchange(g_walk_endpoint,std::nullopt);
         const auto origin=std::exchange(g_timed_origin,std::nullopt);
         field::baked_route::Cell at;
-        if(ready()&&field::baked_nav::player_cell(field::map_handle(),field::player(),at)&&
-           (at==*endpoint||(origin&&at==*origin)))
-            schedule_refresh();
+        if(!ready()||!field::baked_nav::player_cell(field::map_handle(),field::player(),at)||
+           (at!=*endpoint&&(!origin||at!=*origin)))return;
+        if (g_last_goal && field::current_map_id()==113 && g_last_goal->map_id==113 &&
+            g_last_goal->entity_id==1 && g_last_goal->raw_name==L"台本") {
+            g_opera_score_offer_session=system::main_game_generation();
+            stop(false);
+            ffpr::say(T(L"You can read the score here. Start Autowalk again when ready."),false);
+            return;
+        }
+        schedule_refresh();
     });
     actions::define("GameModule.GuidedWalkCancelled",[]{stop(false);});
     actions::define("GameModule.AutowalkDisabled",[]{
@@ -604,6 +631,7 @@ int install() {
     events::on(events::Kind::SceneLoaded,[]{
         if(field::scene_name()!=L"Title")return;
         g_south_figaro_cider_clue_session=0;
+        g_opera_score_offer_session.reset();
         stop(false);g_slot=g_pending_slot=-1;g_refresh=g_party_cleanup=false;
         frame::cancel_label("FF6.StoryGuide.Ready");
     });
@@ -651,6 +679,7 @@ core::Install s_install{"FF6.StoryGuide",&install,515,game::kFF6};
 Snapshot capture_snapshot() {
     Snapshot snapshot;snapshot.map=field::current_map_id();snapshot.flags=field::map_state::snapshot();snapshot.locale=modtext::lang();
     snapshot.south_figaro_cider_clue=g_south_figaro_cider_clue_session==system::main_game_generation();
+    snapshot.offer_opera_score=g_follow_walk&&g_opera_score_offer_session!=system::main_game_generation();
     snapshot.guidance=policy();
     if(!field::baked_nav::player_cell(field::map_handle(),field::player(),snapshot.player))snapshot.map=0;
     capture_parties(snapshot);capture_roof_timer(snapshot);return snapshot;

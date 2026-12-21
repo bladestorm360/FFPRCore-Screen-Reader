@@ -29,7 +29,7 @@ ref::Class kSceneSpritePuppet{"Last.Interpreter.Instructions", "Puppet", game::k
 ref::Method mLookAt{kSceneSpritePuppet, "LookAt", 1}, mHide{kSceneSpritePuppet, "Hide", 1};
 ref::Class kFlightPuppet{"Last.Interpreter.Instructions", "Puppet", game::kFF2 | game::kFF4 | game::kFF5};
 ref::Method mMoveBirdView{kFlightPuppet, "MoveBirdView", 1};
-ref::Class kFader{"Last.Interpreter.Instructions", "External.Fader", game::kFF4 | game::kFF5};
+ref::Class kFader{"Last.Interpreter.Instructions", "External.Fader", game::kFF4 | game::kFF5 | game::kFF6};
 ref::Method mColorFade{kFader, "ColorFade", 1};
 ref::Class kSceneFader{"Last.Interpreter.Instructions", "External.Fader", game::kFF5 | game::kFF6};
 ref::Method mFadeIn{kSceneFader, "FadeIn", 1}, mFlash{kSceneFader, "Flash", 1};
@@ -439,6 +439,7 @@ constexpr std::array cues{
 #include "ff5_fleet_deck_scene_cues.inl"
 #include "ff5_barrier_tower_scene_cues.inl"
 #include "ff6_opening_scene_cues.inl"
+#include "ff6_opera_scene_cues.inl"
 #include "ff6_phantom_train_scene_cues.inl"
 #include "ff6_veldt_scene_cues.inl"
 #include "ff6_narshe_reunion_scene_cues.inl"

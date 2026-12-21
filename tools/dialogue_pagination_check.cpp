@@ -49,6 +49,7 @@ actions::Fn repeat;
 std::function<bool()> in_dialogue;
 int assertions = 0;
 int cue_reads = 0;
+bool opera_heading = false;
 
 void require(bool pass, const char* what)
 {
@@ -162,6 +163,7 @@ bool text(const char*, std::wstring_view value, Scope)
 }
 }
 namespace events {
+void on(Kind, Handler) {}
 void fire(Kind kind)
 {
     require(kind == Kind::DialogueClosed, "native close publishes dialogue reset");
@@ -174,6 +176,7 @@ void say(std::wstring_view text, bool interrupt) { spoken.emplace_back(text, int
 namespace dialogue {
 std::wstring action_cue_at_dialogue() { ++cue_reads; return {}; }
 std::wstring field_leader_speaker_name() { return {}; }
+bool opera_lyric_heading(void*) { return opera_heading; }
 }
 }
 
@@ -328,6 +331,31 @@ int main()
         play(manager, 0, 2);
         require(spoken.size() == 3 && spoken.back() == Speech{L"Wait for the signal.", false},
             "second advance reads the final line");
+        close(manager);
+    }
+    {
+        running_game = game::Id::FF6;
+        NativeString heading(L"Lyric choice heading."), ordinary(L"Continue the performance.");
+        NativeManager content, manager;
+        content.lines.items = {&heading};
+        spoken.clear();
+        opera_heading = true;
+        open(manager, content);
+        play(manager, 0, 0);
+        require(spoken.empty(), "an Opera heading without a choice stays silent");
+        close(manager);
+        require(ffpr::dialogue::take_opera_lyric_heading() == heading.value &&
+                ffpr::dialogue::take_opera_lyric_heading().empty(),
+                "the visible choice reader can consume the heading exactly once after native dialogue closes");
+        open(manager, content);
+        play(manager, 0, 0);
+        close(manager);
+        opera_heading = false;
+        content.lines.items = {&ordinary};
+        open(manager, content);
+        play(manager, 0, 0);
+        require(spoken == std::vector<Speech>{{ordinary.value, false}} && ffpr::dialogue::take_opera_lyric_heading().empty(),
+                "unrelated dialogue speaks normally and clears an orphan Opera heading");
         close(manager);
     }
     std::printf("Dialogue pagination: %d checks across all six game layouts\n", assertions);

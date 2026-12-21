@@ -124,7 +124,7 @@ public:
                 if (move.goal_edge && !p.arrival_interaction) move.field_action_script = p.field_action_script;
                 return move;
             }
-            if (p.wait_for_npc) return {Result::Wait, {}, 0, 0, p.action_after};
+            if (p.wait_for_npc) return {Result::Wait};
             if (p.manual_after || phase_ + 1 == phases_.size()) {
                 Step arrival{p.manual_after ? Result::Action : Result::Arrived, at, 0, 0,
                     p.manual_after ? p.action_after : p.arrival_facing, false, p.arrival_direction};

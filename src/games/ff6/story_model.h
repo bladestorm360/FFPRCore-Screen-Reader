@@ -17,6 +17,7 @@ struct Snapshot {
     std::function<bool()> cancelled; // owned epoch only; no native pointers
     std::optional<float> roof_seconds; // exact current0850 timer, copied on native owner
     bool south_figaro_cider_clue = false; // observed dialogue, with no native save flag
+    bool offer_opera_score = false; // this Autowalk session has not stopped at the optional score
 };
 struct Plan {
     struct BridgeCrossing {

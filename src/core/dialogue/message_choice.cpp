@@ -1,5 +1,6 @@
 // Native choice menus set focus directly on Show, without a Cursor.NextIndex event.
 #include <utility>
+#include "dialogue.h"
 #include "../core.h"
 #include "../displayed_ui.h"
 #include "../frame.h"
@@ -53,7 +54,12 @@ void queue_read(ChoiceView& view, void* self, bool entering)
         if (g_index < 0 || g_index >= count) return true;
         const auto value = displayed::text_field(displayed::field(unity::list_at(rows, g_index), "view"), "text");
         if (value.empty()) return true;
-        ffpr::say(ui::menu_position(value, g_index, count), !entering);
+        auto option = ui::menu_position(value, g_index, count);
+        if (entering) {
+            auto heading = take_opera_lyric_heading();
+            if (count == 2 && !heading.empty()) option = std::move(heading) + L" " + option;
+        }
+        ffpr::say(option, !entering);
         return false;
     };
     frame::every_frame(std::move(read), kChoiceRead, 3);

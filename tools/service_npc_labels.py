@@ -31,6 +31,11 @@ ROLE_TEXT = {
  'shopkeeper': ('Shopkeeper','店主','Commerçant','Negoziante','Händler','Tendero','상점 주인','店主','店主','Торговец','เจ้าของร้าน','Lojista'),
 }
 
+# FFVI's own area-name vocabulary (MSG_ARA_NAME_05).
+FF6_RELIC_SHOP = ('Relic Shop', 'アクセサリー屋', 'mercerie', 'Accessori', 'Galanterieware',
+                 'Preseas', '액세서리 상점', '飾品店', '饰品店', 'Лавка артефактов',
+                 'ร้านขายของที่ระลึก', 'Loja de Relíquias')
+
 def sha(path):
     value = hashlib.sha256()
     with path.open('rb') as source:
@@ -67,11 +72,13 @@ def main():
         for row in review['rows']:
             identity = (row['submap'], row['entity'], row['raw'])
             assert (row['type'], row['script_id'], row['product_group']) in source_objects[identity]
-            if not row['correct']: continue
+            relic_shop = game == 'ff6' and row['role'] == 'accessories'
+            if not row['correct'] and not relic_shop: continue
             # An exact key must not rename a non-NPC sharing those identifiers.
             assert all(kind in (6, 17) for kind, _, _ in source_objects[identity])
             key = actor_key(row)
-            texts = dict(zip(LANGS, ROLE_TEXT[row['role']], strict=True))
+            words = FF6_RELIC_SHOP if relic_shop else ROLE_TEXT[row['role']]
+            texts = dict(zip(LANGS, words, strict=True))
             assert all(texts.values())
             assert key not in expected_keys or expected_keys[key] == texts, ('Conflicting roles', game, key)
             expected_keys[key] = texts
@@ -86,7 +93,7 @@ def main():
             path.write_text(json.dumps(dictionary, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
         changed += len(expected_keys)
         print(game, len(review['rows']), 'services reviewed,', len(expected_keys), 'exact actor corrections, 12 languages')
-    assert changed == 223
-    print('Service names: 485 reviewed, 223 corrected. Exact native identities and primary hashes match.')
+    assert changed == 228
+    print('Service names: 485 reviewed, 228 corrected. Exact native identities and primary hashes match.')
 
 if __name__ == '__main__': main()

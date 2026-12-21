@@ -152,10 +152,10 @@ for bounded native capture plus Navigation computation. It owns one pending requ
 a retry time/deadline and a walk generation. cancel retires that generation and
 requests; battle/party events release movement immediately. A late completion
 cannot revive a cancelled or newer walk. A native veto or a two-second stalled
-tile requests a fresh detour. One semantic notice belongs to the continuous wait
-episode; no string comparison or text-content deduplication is used. Publishing
-a route alone cannot reset the30-second limit: actual native displacement does.
-No interaction/confirm input is synthesized for a wait.
+tile requests a fresh detour. Autowalk retries quietly, including when Speak
+autowalk path is enabled on a temporary approach. Manual directions still give
+the named wait instruction. Actual native displacement resets the 30-second
+limit. A wait releases movement without pressing Confirm.
 
 baked_nav build_corner marks the terminal wait corner missing without marking
 arrival. Both current-map and remote-goal followers then use their existing

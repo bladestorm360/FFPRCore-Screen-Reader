@@ -46,3 +46,35 @@ The full route worker check reported zero routing failures, with no sampled FFVI
 The focused build passed nine checks and verified all 79 embedded resources. The FFVI campaign fixture covered 441 assertions over 535 production legs with zero worker-native calls. The isolated startup test resolved and forwarded all 47 HID exports. Microsoft Defender reported no detections on the exact 22-file payload. Exclusions were unverified and no local signing certificate was available. The FFVI Steam installation matched all 22 hashes and all 28 protected file states matched their preflight values. No game was launched.
 
 The installed DLL SHA-256 is `4ccc657b100f494f5da6d280a107ea9cf1a56f94687a0ca10d19378e4e99ef72`. The previous local release is reproducible from `a3f1801cbb3723e80e4abd7a929cc1572e27067d`. The final timings, candidate, scan and installation receipts are under `build_check/ffpr-navigation-latency-20261216`.
+# December 21 shared indoor routing
+
+FFI through VI now reuse indoor tile floods, native entry-point lookups and
+exit approach distances during a single route proof or exit listing. The
+cache stays with the copied observation and separates gate and NPC policies.
+Projected origins, strict event avoidance, world travel, the Baron stair
+chest and the explicit Ronka crystal approach use their existing searches.
+Native exit eligibility and each route's first leg are still checked.
+
+`browse_route_check` compares shared and separate searches on real baked
+map connections in all six games. `npc_gate_check` checks the manual wait
+directions and `autowalk_native_check` checks quiet retries on the native
+input path. These checks cover owned calculations and input contracts.
+They leave end-to-end game responsiveness to ordinary gameplay evidence.
+
+Zozo's December 17 loaded-floor and rooftop changes made the December 16 exit
+list stale. An isolated replay with the preceding planner and current room data
+returned the same 23 exit distances as the candidate in all three runs. The
+worker samples were 16.1–17.7 ms for the preceding planner and 11.2–14.1 ms for
+the candidate. The three selected first legs also matched. These are offline
+worker samples under the resource cap. Native input and audible timing are
+still open.
+
+The focused build passed nine checks and verified 79 resources. The FFVI
+Storyline replay covered 537 production legs, and the Opera replay covered the
+optional score pause and all eight performance, retry and arrival episodes.
+The startup smoke passed. Microsoft Defender reported no detections on the
+exact 22-file payload. The exclusion query was unverified. Local FFV and FFVI
+installations matched every staged hash and preserved 28 protected file
+states each. The installed SHA-256 is
+`5b48e5a739ee7c093a54ffe3cefdf8e2b14deb05cdec4ba475fe46f395146cfe`.
+Receipts are under `build_check/ffpr-navigation-opera-20261221`.

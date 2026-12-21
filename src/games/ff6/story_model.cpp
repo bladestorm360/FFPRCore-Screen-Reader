@@ -44,6 +44,7 @@ std::optional<int> state_value(const Snapshot& state,const std::wstring& bank,in
     if(bank==L"mog"&&index==0&&state.flags.party_mog)return *state.flags.party_mog?1:0;
     if(bank==L"members"&&index==0)return state.flags.active_party_members;
     if(bank==L"south_figaro_cider_clue"&&index==0)return state.south_figaro_cider_clue ? 1 : 0;
+    if(bank==L"opera_score_pause"&&index==0)return state.offer_opera_score ? 1 : 0;
     return {};
 }
 // Unknown is distinct from false: missing live state must not certify an action.
@@ -94,7 +95,7 @@ std::optional<Target> target(const json::Value& row) {
         goal.raw_name=field::baked::object_identifier(*found);
         out.is_npc=found->type==field::baked::ObjType::NPC||found->type==field::baked::ObjType::ShopNPC;
         if(out.is_npc) {
-            out.label=field::translate_entity_name_snapshot(goal.raw_name);
+            out.label=field::translate_entity_name_snapshot(goal.raw_name,goal.map_id,goal.entity_id);
             out.npc=field::npc_display_label_snapshot(out.label);
         } else if(found->type==field::baked::ObjType::TreasureBox)out.label=T(L"Treasure Chest");
         else out.label=field::safe_event_label(goal.raw_name,L"Interactive Object",goal.map_id,goal.entity_id,static_cast<int>(found->type));

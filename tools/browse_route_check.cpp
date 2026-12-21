@@ -1927,6 +1927,56 @@ template<class Expect> void check_baron_stair_chest(Expect expect)
 }
 }
 
+namespace {
+bool check_indoor_route_reuse()
+{
+    using namespace field;
+    using namespace baked_nav;
+    for (int i = 0; i < baked::submap_count(); ++i) {
+        const auto* room = baked::submap_at(i);
+        if (room->world || room->first_map_id <= 0) continue;
+        const auto& grid = baked::grids(*room);
+        const auto at = std::find_if(grid.objects.begin(), grid.objects.end(), [](const baked::Object& object) {
+            return object.type == baked::ObjType::PointIn;
+        });
+        if (at == grid.objects.end()) continue;
+
+        RouteSnapshot snapshot(map_state::Resolver(map_state::Flags{}, fixture::records));
+        snapshot.submap = room;
+        snapshot.map_id = room->first_map_id;
+        snapshot.layer = at->layer;
+        snapshot.position = world_of_cell(*room, {at->layer, at->tx, at->ty});
+        snapshot.locale = L"en";
+        SnapshotScope context(snapshot);
+        for (const auto& edge : edges_of(grid, snapshot.map_id)) {
+            const auto* next = baked::submap_by_map_id(edge.dest_map_id);
+            if (!next || next == room || next->world || edge.warp) continue;
+            const auto* landing = point_in(*next, edge.dest_point, snapshot.state);
+            if (!landing) continue;
+            MapGoal goal;
+            goal.map_id = edge.dest_map_id;
+            goal.cell = {landing->layer, landing->tx, landing->ty};
+            const auto separate = find_across(nullptr, nullptr, goal);
+            if (!separate.found || separate.next_map_id != edge.dest_map_id) continue;
+
+            IndoorRouteFloods shared;
+            const auto first = find_across(nullptr, nullptr, goal);
+            const auto arrivals = shared.arrivals.size();
+            const auto repeat = find_across(nullptr, nullptr, goal, true, true);
+            std::printf("FF%d indoor cache: map %d to %d, %zu distinct floods, %d steps\n",
+                baked::game_number(), snapshot.map_id, repeat.next_map_id, arrivals, repeat.steps_total);
+            return arrivals >= 2 && shared.arrivals.size() == arrivals && first.found && repeat.found &&
+                repeat.next_map_id == separate.next_map_id && first.steps_total == separate.steps_total &&
+                repeat.steps_total == separate.steps_total && repeat.cells == separate.cells &&
+                std::any_of(shared.arrivals.begin(), shared.arrivals.end(), [](const auto& entry) {
+                    return !entry.second.edge_distances.empty();
+                });
+        }
+    }
+    return false;
+}
+}
+
 int main() {
     using namespace field::baked_nav;
     int failures=0, direct_games=0, detours=0;
@@ -1941,6 +1991,10 @@ int main() {
         expect(field::baked::load(storage.back().data(),storage.back().size()),"real game bake loads");
         for(int i=0;i<field::baked::submap_count();++i)field::baked::grids(*field::baked::submap_at(i));
         g_loaded=true;g_prepared=true;
+        bool indoor_ok = false;
+        std::thread indoor_worker([&] { indoor_ok = check_indoor_route_reuse(); });
+        indoor_worker.join();
+        expect(indoor_ok, "each game reuses native indoor landings with identical route geometry");
         if(number==5) { check_ff5_water_pushbacks(expect); check_ff5_flight_landings(expect); check_ff5_parked_bird_shortcut(expect); check_ff5_ronka_landing_event(expect); check_ff5_merged_flight_autowalk(expect); check_ff5_rift_autowalk(expect); check_ff5_rift_desert_walk(expect); check_ff5_phantom_village_and_boko(expect); }
         if(number==4) {
             check_ff4_lunar_subterrane_exits(expect);

@@ -998,6 +998,7 @@ int main()
     std::ifstream common_catalog("data/common/mod_text.json", std::ios::binary);
     const std::string common_catalog_text{std::istreambuf_iterator<char>(common_catalog), {}};
     int opening_cues = 0;
+    int opera_cues = 0;
     int camp_cues = 0;
     int train_cues = 0;
     int veldt_cues = 0;
@@ -1062,7 +1063,8 @@ int main()
             if (group == std::end(ff5_groups)) continue;
             ++group->replayed;
         } else if (cue.title == game::Id::FF6) {
-            if (cue.text.starts_with(L"Phantom Train ")) ++train_cues;
+            if (cue.script == L"sc_e_0315" && cue.map == 112) ++opera_cues;
+            else if (cue.text.starts_with(L"Phantom Train ")) ++train_cues;
             else if (cue.text.starts_with(L"Baren ") || cue.text.starts_with(L"Gau ") ||
                      cue.text.starts_with(L"Crescent ")) ++veldt_cues;
             else if (cue.text.starts_with(L"Narshe reunion ") ||
@@ -1158,6 +1160,7 @@ int main()
         std::printf("FAIL the %s scene has %d cues, expected %d\n", group.scene, group.replayed, group.expected);
     }
     expect(train_cues == 68, "the train scene replay covers the escape, detachment, Siegfried and post-battle farewell");
+    expect(opera_cues == 14, "all Impresario scene actions use exact commands and visible motion or pose evidence");
     expect(veldt_cues == 76, "the Veldt replay covers Baren Falls, Gau's introduction and recruitment, and the cave scenes");
     expect(reunion_cues == 38, "the Narshe replay covers the reunion, Imperial orders, climb, and attack");
     expect(victory_cues == 50, "the victory replay covers the cliffs, esper, Trance flight and Jun's House");
@@ -1278,8 +1281,8 @@ int main()
         }
     }
 
-    std::printf("Scene phases: %d FFVI opening cues, %d train cues, %d Veldt cues, %d Narshe reunion cues, %d Narshe victory cues",
-                opening_cues, train_cues, veldt_cues, reunion_cues, victory_cues);
+    std::printf("Scene phases: %d FFVI opening cues, %d Opera cues, %d train cues, %d Veldt cues, %d Narshe reunion cues, %d Narshe victory cues",
+                opening_cues, opera_cues, train_cues, veldt_cues, reunion_cues, victory_cues);
     for (const auto& group : ff5_groups) std::printf(", %d %s cues", group.replayed, group.scene);
     std::printf(", %d failures\n", failures);
     return failures ? 1 : 0;

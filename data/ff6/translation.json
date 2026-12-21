@@ -197,17 +197,17 @@
   },
   "アクセサリー屋": {
     "ja": "アクセサリー屋",
-    "en": "Accessory Shop",
-    "fr": "Boutique d'accessoires",
-    "it": "Negozio accessori",
-    "de": "Accessoire-Laden",
-    "es": "Tienda de accesorios",
-    "ko": "액세서리점",
+    "en": "Relic Shop",
+    "fr": "mercerie",
+    "it": "Accessori",
+    "de": "Galanterieware",
+    "es": "Preseas",
+    "ko": "액세서리 상점",
     "zht": "飾品店",
     "zhc": "饰品店",
-    "ru": "Лавка аксессуаров",
-    "th": "ร้านเครื่องประดับ",
-    "pt": "Loja de Acessórios"
+    "ru": "Лавка артефактов",
+    "th": "ร้านขายของที่ระลึก",
+    "pt": "Loja de Relíquias"
   },
   "アルテマウエポン": {
     "ja": "アルテマウエポン",
@@ -2171,7 +2171,7 @@
   },
   "台本": {
     "ja": "台本",
-    "en": "Script",
+    "en": "Opera Score",
     "fr": "Scénario",
     "it": "Copione",
     "de": "Drehbuch",
@@ -13580,18 +13580,18 @@
     "pt": "Mercador: durante o evento"
   },
   "商人（アクセサリー屋）フラグ分岐後": {
-    "ja": "",
-    "en": "Merchant (Accessory Shop) After Flag",
-    "fr": "Marchand (Boutique d'accessoires) (après le drapeau)",
-    "it": "Mercante (Negozio accessori) (dopo il flag)",
-    "de": "Händler (Accessoire-Laden) (nach dem Flag)",
-    "es": "Mercader (Tienda de accesorios) (tras la bandera)",
-    "ko": "상인 (액세서리점) (플래그 분기 후)",
-    "zht": "商人（飾品店）（旗標分歧後）",
-    "zhc": "商人（饰品店）（标志分歧后）",
-    "ru": "Торговец (Лавка аксессуаров) (после флага)",
-    "th": "พ่อค้า (ร้านเครื่องประดับ) (หลังแฟล็ก)",
-    "pt": "Mercador (Loja de Acessórios) (após a flag)"
+    "ja": "アクセサリー屋",
+    "en": "Relic Shop",
+    "fr": "mercerie",
+    "it": "Accessori",
+    "de": "Galanterieware",
+    "es": "Preseas",
+    "ko": "액세서리 상점",
+    "zht": "飾品店",
+    "zhc": "饰品店",
+    "ru": "Лавка артефактов",
+    "th": "ร้านขายของที่ระลึก",
+    "pt": "Loja de Relíquias"
   },
   "商人（武器屋）フラグ分岐後": {
     "ja": "",
@@ -21644,18 +21644,18 @@
     "pt": "Marinheiro"
   },
   "①商人（アクセサリー屋）フラグ分岐前": {
-    "ja": "①商人（アクセサリー屋）フラグ分岐前",
-    "en": "Merchant (Accessory Shop)",
-    "fr": "Marchand (Boutique d'accessoires)",
-    "it": "Mercante (Negozio accessori)",
-    "de": "Händler (Accessoire-Laden)",
-    "es": "Mercader (Tienda de accesorios)",
-    "ko": "상인 (액세서리점)",
-    "zht": "商人（飾品店）",
-    "zhc": "商人（饰品店）",
-    "ru": "Торговец (Лавка аксессуаров)",
-    "th": "พ่อค้า (ร้านเครื่องประดับ)",
-    "pt": "Mercador (Loja de Acessórios)"
+    "ja": "アクセサリー屋",
+    "en": "Relic Shop",
+    "fr": "mercerie",
+    "it": "Accessori",
+    "de": "Galanterieware",
+    "es": "Preseas",
+    "ko": "액세서리 상점",
+    "zht": "飾品店",
+    "zhc": "饰品店",
+    "ru": "Лавка артефактов",
+    "th": "ร้านขายของที่ระลึก",
+    "pt": "Loja de Relíquias"
   },
   "①商人（道具屋）フラグ分岐前": {
     "ja": "①商人（道具屋）フラグ分岐前",
@@ -22120,18 +22120,18 @@
     "pt": "Nelapa"
   },
   "@actor/40/6/NPC1商人": {
-    "en": "Accessory Shop",
+    "en": "Relic Shop",
     "ja": "アクセサリー屋",
-    "fr": "Boutique d’accessoires",
-    "it": "Negozio di accessori",
-    "de": "Accessoire-Laden",
-    "es": "Tienda de accesorios",
-    "ko": "액세서리점",
+    "fr": "mercerie",
+    "it": "Accessori",
+    "de": "Galanterieware",
+    "es": "Preseas",
+    "ko": "액세서리 상점",
     "zht": "飾品店",
     "zhc": "饰品店",
-    "ru": "Магазин аксессуаров",
-    "th": "ร้านเครื่องประดับ",
-    "pt": "Loja de Acessórios"
+    "ru": "Лавка артефактов",
+    "th": "ร้านขายของที่ระลึก",
+    "pt": "Loja de Relíquias"
   },
   "@actor/59/7/NPC1商人": {
     "en": "Weapon Shop",
@@ -22260,18 +22260,18 @@
     "pt": "Loja de Itens"
   },
   "@actor/91/16/通常時：アクセサリー屋": {
-    "en": "Accessory Shop",
+    "en": "Relic Shop",
     "ja": "アクセサリー屋",
-    "fr": "Boutique d’accessoires",
-    "it": "Negozio di accessori",
-    "de": "Accessoire-Laden",
-    "es": "Tienda de accesorios",
-    "ko": "액세서리점",
+    "fr": "mercerie",
+    "it": "Accessori",
+    "de": "Galanterieware",
+    "es": "Preseas",
+    "ko": "액세서리 상점",
     "zht": "飾品店",
     "zhc": "饰品店",
-    "ru": "Магазин аксессуаров",
-    "th": "ร้านเครื่องประดับ",
-    "pt": "Loja de Acessórios"
+    "ru": "Лавка артефактов",
+    "th": "ร้านขายของที่ระลึก",
+    "pt": "Loja de Relíquias"
   },
   "@actor/92/66/NPC8商人": {
     "en": "Weapon Shop",
@@ -22316,18 +22316,18 @@
     "pt": "Loja de Armaduras"
   },
   "@actor/92/69/NPC10男の子": {
-    "en": "Accessory Shop",
+    "en": "Relic Shop",
     "ja": "アクセサリー屋",
-    "fr": "Boutique d’accessoires",
-    "it": "Negozio di accessori",
-    "de": "Accessoire-Laden",
-    "es": "Tienda de accesorios",
-    "ko": "액세서리점",
+    "fr": "mercerie",
+    "it": "Accessori",
+    "de": "Galanterieware",
+    "es": "Preseas",
+    "ko": "액세서리 상점",
     "zht": "飾品店",
     "zhc": "饰品店",
-    "ru": "Магазин аксессуаров",
-    "th": "ร้านเครื่องประดับ",
-    "pt": "Loja de Acessórios"
+    "ru": "Лавка артефактов",
+    "th": "ร้านขายของที่ระลึก",
+    "pt": "Loja de Relíquias"
   },
   "@actor/93/6/NPC1商人": {
     "en": "Innkeeper",
@@ -22456,18 +22456,18 @@
     "pt": "Estalajadeiro"
   },
   "@actor/610/0/NPC1商人": {
-    "en": "Accessory Shop",
+    "en": "Relic Shop",
     "ja": "アクセサリー屋",
-    "fr": "Boutique d’accessoires",
-    "it": "Negozio di accessori",
-    "de": "Accessoire-Laden",
-    "es": "Tienda de accesorios",
-    "ko": "액세서리점",
+    "fr": "mercerie",
+    "it": "Accessori",
+    "de": "Galanterieware",
+    "es": "Preseas",
+    "ko": "액세서리 상점",
     "zht": "飾品店",
     "zhc": "饰品店",
-    "ru": "Магазин аксессуаров",
-    "th": "ร้านเครื่องประดับ",
-    "pt": "Loja de Acessórios"
+    "ru": "Лавка артефактов",
+    "th": "ร้านขายของที่ระลึก",
+    "pt": "Loja de Relíquias"
   },
   "@actor/126/4/①商人（道具屋）": {
     "en": "Item Shop",
@@ -22498,18 +22498,18 @@
     "pt": "Loja de Armas"
   },
   "@actor/128/9/⑭商人（アクセサリー屋）": {
-    "en": "Accessory Shop",
+    "en": "Relic Shop",
     "ja": "アクセサリー屋",
-    "fr": "Boutique d’accessoires",
-    "it": "Negozio di accessori",
-    "de": "Accessoire-Laden",
-    "es": "Tienda de accesorios",
-    "ko": "액세서리점",
+    "fr": "mercerie",
+    "it": "Accessori",
+    "de": "Galanterieware",
+    "es": "Preseas",
+    "ko": "액세서리 상점",
     "zht": "飾品店",
     "zhc": "饰品店",
-    "ru": "Магазин аксессуаров",
-    "th": "ร้านเครื่องประดับ",
-    "pt": "Loja de Acessórios"
+    "ru": "Лавка артефактов",
+    "th": "ร้านขายของที่ระลึก",
+    "pt": "Loja de Relíquias"
   },
   "@actor/129/3/①商人（防具屋）": {
     "en": "Armor Shop",
@@ -22568,18 +22568,18 @@
     "pt": "Loja de Itens"
   },
   "@actor/135/0/①お婆さん（アクセサリー屋）": {
-    "en": "Accessory Shop",
+    "en": "Relic Shop",
     "ja": "アクセサリー屋",
-    "fr": "Boutique d’accessoires",
-    "it": "Negozio di accessori",
-    "de": "Accessoire-Laden",
-    "es": "Tienda de accesorios",
-    "ko": "액세서리점",
+    "fr": "mercerie",
+    "it": "Accessori",
+    "de": "Galanterieware",
+    "es": "Preseas",
+    "ko": "액세서리 상점",
     "zht": "飾品店",
     "zhc": "饰品店",
-    "ru": "Магазин аксессуаров",
-    "th": "ร้านเครื่องประดับ",
-    "pt": "Loja de Acessórios"
+    "ru": "Лавка артефактов",
+    "th": "ร้านขายของที่ระลึก",
+    "pt": "Loja de Relíquias"
   },
   "@actor/136/3/④お婆さん（防具屋）": {
     "en": "Armor Shop",
@@ -22736,18 +22736,18 @@
     "pt": "Loja de Armas"
   },
   "@actor/197/8/①商人（アクセサリー屋）": {
-    "en": "Accessory Shop",
+    "en": "Relic Shop",
     "ja": "アクセサリー屋",
-    "fr": "Boutique d’accessoires",
-    "it": "Negozio di accessori",
-    "de": "Accessoire-Laden",
-    "es": "Tienda de accesorios",
-    "ko": "액세서리점",
+    "fr": "mercerie",
+    "it": "Accessori",
+    "de": "Galanterieware",
+    "es": "Preseas",
+    "ko": "액세서리 상점",
     "zht": "飾品店",
     "zhc": "饰品店",
-    "ru": "Магазин аксессуаров",
-    "th": "ร้านเครื่องประดับ",
-    "pt": "Loja de Acessórios"
+    "ru": "Лавка артефактов",
+    "th": "ร้านขายของที่ระลึก",
+    "pt": "Loja de Relíquias"
   },
   "@actor/198/10/①商人（宿屋）": {
     "en": "Armor Shop",
@@ -22792,18 +22792,18 @@
     "pt": "Loja de Itens"
   },
   "@actor/204/0/①お婆さん（アクセサリー屋）": {
-    "en": "Accessory Shop",
+    "en": "Relic Shop",
     "ja": "アクセサリー屋",
-    "fr": "Boutique d’accessoires",
-    "it": "Negozio di accessori",
-    "de": "Accessoire-Laden",
-    "es": "Tienda de accesorios",
-    "ko": "액세서리점",
+    "fr": "mercerie",
+    "it": "Accessori",
+    "de": "Galanterieware",
+    "es": "Preseas",
+    "ko": "액세서리 상점",
     "zht": "飾品店",
     "zhc": "饰品店",
-    "ru": "Магазин аксессуаров",
-    "th": "ร้านเครื่องประดับ",
-    "pt": "Loja de Acessórios"
+    "ru": "Лавка артефактов",
+    "th": "ร้านขายของที่ระลึก",
+    "pt": "Loja de Relíquias"
   },
   "@actor/205/3/④お婆さん（防具屋）": {
     "en": "Armor Shop",
@@ -22876,18 +22876,18 @@
     "pt": "Loja de Armaduras"
   },
   "@actor/214/70/⑩男の子（アクセサリー屋）": {
-    "en": "Accessory Shop",
+    "en": "Relic Shop",
     "ja": "アクセサリー屋",
-    "fr": "Boutique d’accessoires",
-    "it": "Negozio di accessori",
-    "de": "Accessoire-Laden",
-    "es": "Tienda de accesorios",
-    "ko": "액세서리점",
+    "fr": "mercerie",
+    "it": "Accessori",
+    "de": "Galanterieware",
+    "es": "Preseas",
+    "ko": "액세서리 상점",
     "zht": "飾品店",
     "zhc": "饰品店",
-    "ru": "Магазин аксессуаров",
-    "th": "ร้านเครื่องประดับ",
-    "pt": "Loja de Acessórios"
+    "ru": "Лавка артефактов",
+    "th": "ร้านขายของที่ระลึก",
+    "pt": "Loja de Relíquias"
   },
   "@actor/215/6/①商人（宿屋）": {
     "en": "Innkeeper",
@@ -22904,18 +22904,18 @@
     "pt": "Estalajadeiro"
   },
   "@actor/221/0/①商人（アクセサリー屋）": {
-    "en": "Accessory Shop",
+    "en": "Relic Shop",
     "ja": "アクセサリー屋",
-    "fr": "Boutique d’accessoires",
-    "it": "Negozio di accessori",
-    "de": "Accessoire-Laden",
-    "es": "Tienda de accesorios",
-    "ko": "액세서리점",
+    "fr": "mercerie",
+    "it": "Accessori",
+    "de": "Galanterieware",
+    "es": "Preseas",
+    "ko": "액세서리 상점",
     "zht": "飾品店",
     "zhc": "饰品店",
-    "ru": "Магазин аксессуаров",
-    "th": "ร้านเครื่องประดับ",
-    "pt": "Loja de Acessórios"
+    "ru": "Лавка артефактов",
+    "th": "ร้านขายของที่ระลึก",
+    "pt": "Loja de Relíquias"
   },
   "@actor/240/0/①商人（武器屋）": {
     "en": "Weapon Shop",
@@ -23840,5 +23840,89 @@
     "ru": "Сайан",
     "th": "ไซอัน",
     "pt": "Cyan"
+  },
+  "@actor/112/21/ダンチョーにセリスを代役を提案、オペラが上演開始": {
+    "ja": "ダンチョー",
+    "en": "Impresario",
+    "fr": "Imprésario",
+    "it": "Impresario",
+    "de": "Impresario",
+    "es": "Empresario",
+    "ko": "단장",
+    "zht": "團長",
+    "zhc": "团长",
+    "ru": "Импресарио",
+    "th": "ผู้จัดการ",
+    "pt": "Empresário"
+  },
+  "@actor/11/6/アクセサリー屋：初期": {
+    "en": "Relic Shop",
+    "ja": "アクセサリー屋",
+    "fr": "mercerie",
+    "it": "Accessori",
+    "de": "Galanterieware",
+    "es": "Preseas",
+    "ko": "액세서리 상점",
+    "zht": "飾品店",
+    "zhc": "饰品店",
+    "ru": "Лавка артефактов",
+    "th": "ร้านขายของที่ระลึก",
+    "pt": "Loja de Relíquias"
+  },
+  "@actor/11/7/アクセサリー屋：魔導研究所後": {
+    "en": "Relic Shop",
+    "ja": "アクセサリー屋",
+    "fr": "mercerie",
+    "it": "Accessori",
+    "de": "Galanterieware",
+    "es": "Preseas",
+    "ko": "액세서리 상점",
+    "zht": "飾品店",
+    "zhc": "饰品店",
+    "ru": "Лавка артефактов",
+    "th": "ร้านขายของที่ระลึก",
+    "pt": "Loja de Relíquias"
+  },
+  "@actor/183/0/①商人（アクセサリー屋）フラグ分岐後": {
+    "en": "Relic Shop",
+    "ja": "アクセサリー屋",
+    "fr": "mercerie",
+    "it": "Accessori",
+    "de": "Galanterieware",
+    "es": "Preseas",
+    "ko": "액세서리 상점",
+    "zht": "飾品店",
+    "zhc": "饰品店",
+    "ru": "Лавка артефактов",
+    "th": "ร้านขายของที่ระลึก",
+    "pt": "Loja de Relíquias"
+  },
+  "@actor/289/3/アクセサリー屋": {
+    "en": "Relic Shop",
+    "ja": "アクセサリー屋",
+    "fr": "mercerie",
+    "it": "Accessori",
+    "de": "Galanterieware",
+    "es": "Preseas",
+    "ko": "액세서리 상점",
+    "zht": "飾品店",
+    "zhc": "饰品店",
+    "ru": "Лавка артефактов",
+    "th": "ร้านขายของที่ระลึก",
+    "pt": "Loja de Relíquias"
+  },
+  "@actor/308/0/アクセサリー屋": {
+    "en": "Relic Shop",
+    "ja": "アクセサリー屋",
+    "fr": "mercerie",
+    "it": "Accessori",
+    "de": "Galanterieware",
+    "es": "Preseas",
+    "ko": "액세서리 상점",
+    "zht": "飾品店",
+    "zhc": "饰品店",
+    "ru": "Лавка артефактов",
+    "th": "ร้านขายของที่ระลึก",
+    "pt": "Loja de Relíquias"
   }
 }

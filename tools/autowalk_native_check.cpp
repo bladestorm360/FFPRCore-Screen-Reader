@@ -38,7 +38,7 @@ bool review_key=false;
 float review_stick=0.f;
 field::baked::Grids rift_grid;
 int cancel_key=0;
-bool automatic_readout=false, transition_blocked=false, pose_ready=true;
+bool automatic_readout=false, speak_walk_path=false, transition_blocked=false, pose_ready=true;
 int pose_reads=0, obstacle_queries=0;
 unity::Vec3 attempted_destination{};
 game::Id game=game::Id::FF1;
@@ -215,7 +215,7 @@ bool is(const char* name) {
     return key == "NavigationTargetTracker.IsEntity" && fixture::selected_target.valid;
 }
 }
-namespace settings {int get_int(const char*,int d){return d;} bool get_bool(const char*k,bool d){const std::string_view key=k;if(key==ui::prefs::kAutowalk)return fixture::auto_walk;if(key==ui::prefs::kAutoInteract)return fixture::auto_interact;if(key==ui::prefs::kAutoRouteReadout)return fixture::automatic_readout;return d;}void set_bool(const char*,bool){} }
+namespace settings {int get_int(const char*,int d){return d;} bool get_bool(const char*k,bool d){const std::string_view key=k;if(key==ui::prefs::kAutowalk)return fixture::auto_walk;if(key==ui::prefs::kAutoInteract)return fixture::auto_interact;if(key==ui::prefs::kAutoRouteReadout)return fixture::automatic_readout;if(key==ui::prefs::kSpeakAutowalkPath)return fixture::speak_walk_path;return d;}void set_bool(const char*,bool){} }
 namespace data {
 const json::Value& game_json(const char*) {
     static const auto records = [] {
@@ -1493,6 +1493,7 @@ int main(){
  field::PathInfo waiting=p;waiting.step_count=0;waiting.npc_approach=true;waiting.walk_phases.resize(1);
  waiting.walk_phases.front()={};waiting.walk_phases.front().cells={{1,2,1}};
  waiting.walk_phases.front().wait_for_npc=true;waiting.walk_phases.front().action_after=L"Wait for Black Mage to move.";
+ waiting.full_description=waiting.walk_phases.front().action_after;
  for(int number=1;number<=6;++number) {
   fixture::game=game::Id(number);fixture::cell={1,2,1};fixture::edge_open=false;
   a::start(p,&goal);const int before=fixture::requests;
@@ -1504,13 +1505,16 @@ int main(){
   expect(fixture::requests==before+1&&a::active(),"pending worker cannot accumulate duplicate reroutes or move on the old path");
   fixture::route_results.back()(detour);fixture::edge_open=true;auto rerouted=a::d_InputAxis(nullptr,nullptr);
   expect(rerouted.x==0&&rerouted.y==-1&&a::active(),"fresh detour resumes through native movement without walking into the old obstruction");
-  a::cancel();a::start(waiting,&goal);a::d_InputAxis(nullptr,nullptr);a::input_updated();
   const auto notice_count=[&]{return std::count(fixture::spoken.begin(),fixture::spoken.end(),L"Wait for Black Mage to move.");};
-  const auto notices=notice_count();expect(notices>0,"temporary doorway supplies its wait notice");
+  const auto notices=notice_count();
+  fixture::speak_walk_path=true;
+  a::cancel();a::start(waiting,&goal);a::d_InputAxis(nullptr,nullptr);a::input_updated();
+  fixture::speak_walk_path=false;
+  expect(notice_count()==notices,"Autowalk starts a temporary approach silently even with path speech enabled");
   fixture::route_results.back()(waiting);const int first=fixture::requests;
   fixture::seconds+=.25;a::input_updated();expect(fixture::requests==first,"temporary wait retries are rate bounded");
   fixture::seconds+=.3;a::input_updated();expect(fixture::requests==first+1,"temporary wait obtains a new actor snapshot after its retry interval");
-  a::input_updated();expect(fixture::requests==first+1&&notice_count()==notices,"one in-flight retry and one semantic wait notice are retained");
+  a::input_updated();expect(fixture::requests==first+1&&notice_count()==notices,"one in-flight retry with no wait speech");
   auto stale=fixture::route_results.back();fixture::manual=true;a::input_updated();fixture::manual=false;
   expect(!a::active(),"manual input cancels a doorway retry immediately");
   a::start(detour,&goal);stale(waiting);auto still_current=a::d_InputAxis(nullptr,nullptr);

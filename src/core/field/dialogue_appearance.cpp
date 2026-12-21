@@ -650,6 +650,19 @@ std::wstring field_leader_speaker_name()
     return kLeaderCharacter.is(member) ? ref::call_str(mLeaderName, member) : std::wstring{};
 }
 
+bool opera_lyric_heading(void* manager)
+{
+    if (!game::is(game::Id::FF6)) return false;
+    const int map = ::field::current_map_id();
+    if (map != 576 && map != 118) return false;
+    auto* window = ref::rd<void*>(manager, fCurrentWindow);
+    if (!window || window != ref::rd<void*>(manager, fFieldWindow)) return false;
+    // The Opera coroutine can start this caption before opening a lyric menu.
+    // The native message ID identifies it even if nothing is visible yet.
+    auto* client = ref::call_static<void*>(mClient);
+    return ref::rd_str_bounded(client, fMessageId, 96) == L"E0318_00_118_a_02";
+}
+
 bool read_dialogue_appearance()
 {
     if (!frame::on_main_thread() || !in_dialogue() || !ui::prefs::visual_descriptions_enabled() ||

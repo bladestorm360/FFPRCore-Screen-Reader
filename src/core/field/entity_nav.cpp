@@ -213,7 +213,7 @@ StorylineView storyline_view(int direction = 0, bool inspect = false)
         auto selection = g_storyline_branch;
         if (slot && slot != g_storyline_save_slot) {
             int preferred = key.empty() ? 0 : settings::get_int(key.c_str(), 0);
-            if (preferred < 0 || preferred > static_cast<int>(storyline::BranchId::AncientCastleDiary)) preferred = 0;
+            if (preferred < 0 || preferred > static_cast<int>(storyline::BranchId::HireShadowKohlingen)) preferred = 0;
             selection.id = static_cast<storyline::BranchId>(preferred);
         }
         const auto previous = selection.id;

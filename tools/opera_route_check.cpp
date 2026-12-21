@@ -44,13 +44,15 @@ int main() {
             expect(entrance!=nullptr,"Opera exterior native entrance exists");if(!entrance)continue;
             Cell at=cell(*entrance);std::optional<MapGoal> pending;
             std::optional<Cell> stagehand;
-            std::set<std::tuple<int,int,int,int,uint32_t>> visited;
+            bool score_offered=false;
+            std::set<std::tuple<int,int,int,int,uint32_t,bool>> visited;
             for(int leg=0;leg<128&&flags.scenario[177]!=1;++leg) {
                 uint32_t progress=0;for(int bit=156;bit<=177;++bit)progress|=static_cast<uint32_t>(flags.scenario[static_cast<size_t>(bit)].value_or(0))<<(bit-156);
-                if(!visited.insert({map,at.layer,at.x,at.y,progress}).second){std::printf("Opera cycle case%d map%d at%d,%d\n",episode,map,at.x,at.y);break;}
+                if(!visited.insert({map,at.layer,at.x,at.y,progress,score_offered}).second){std::printf("Opera cycle case%d map%d at%d,%d\n",episode,map,at.x,at.y);break;}
                 if(flags.current_map_id!=map){flags.local.fill(0);stagehand.reset();}
                 flags.current_map_id=map;flags.current_area_id=39;
                 ffpr::ff6::story::Snapshot state;state.map=map;state.player=at;state.flags=flags;state.locale=L"en";
+                state.offer_opera_score=episode==0&&!score_offered;
                 const auto guide=ffpr::ff6::story::plan(state);
                 expect(guide.finish_on_scenario==177,"every playable Opera phase retains its actual completion receipt");
                 if(guide.targets.empty()){std::printf("Opera no target case%d map%d note%s\n",episode,map,text::to_utf8(guide.note).c_str());break;}
@@ -109,7 +111,14 @@ int main() {
                 } else if(map==113&&(actor==6||actor==12)) {
                     flags.scenario[static_cast<size_t>(actor==6?159:164)]=1;
                     const auto* celes=object(113,actor);expect(celes!=nullptr,"Celes's native rehearsal position exists");if(!celes)break;at=cell(*celes);
+                } else if(map==113&&actor==1) {
+                    expect(episode==0&&!score_offered&&out.path.walk_phases.back().arrival_interaction.has_value(),
+                           "Autowalk can stop at a real reading stance before the stage");
+                    // A new Autowalk request can continue without reading or changing any native flag.
+                    score_offered=true;
+                    pending.reset();
                 } else if(map==113&&actor==7) {
+                    expect(episode!=0||score_offered,"the first Autowalk reaches the score before the stage");
                     // Actual lyric/action producer is checked separately. The
                     // successful scene returns98,10/Ground and sets165, not160.
                     flags.scenario[165]=1;const auto* stage=object(113,7);if(!stage)break;at=cell(*stage);++at.x;at.layer=1;hops+=2;

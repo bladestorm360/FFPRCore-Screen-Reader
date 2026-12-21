@@ -22,7 +22,9 @@ void navigation_latency_cases()
         exits.push_back({world_of_cell(*floor,row.cell),row.map_id,row.dest_map_id,row.cell,TargetKind::Transition});
     }
     const auto elapsed = [](auto start) { return duration<double,std::milli>(steady_clock::now()-start).count(); };
-    const std::vector<int> baseline{71,113,117,52,-1,80,94,143,169,212,293,240,96,95,94,93,92,91,103,-1,54,329,329,-1,-1};
+    // The loaded-floor projection and rooftop stair fixes changed the earlier
+    // 25-row sample. These 23 distances also match the preceding planner.
+    const std::vector<int> baseline{71,113,117,52,-1,80,94,145,171,214,295,242,96,95,94,93,92,91,105,337,337,-1,-1};
     for (int repeat=0;repeat<3;++repeat) {
         ExitSnapshot capture(true,map_state::Resolver(flags,fixture::records));
         auto& route = capture.route;
@@ -35,7 +37,7 @@ void navigation_latency_cases()
         const auto start = steady_clock::now();
         const auto distances = exit_distances(capture,exits,{});
         const double ms = elapsed(start);
-        exdeath_routes::check(distances == baseline,"Zozo exit grouping preserves all 25 reference distances");
+        exdeath_routes::check(distances == baseline,"Zozo exit grouping preserves all 23 reference distances");
         std::printf("Latency Zozo grouped exits %zu %.3f ms",exits.size(),ms);
         for (const auto distance : distances) std::printf(" %d",distance);
         std::puts("");
@@ -341,6 +343,27 @@ void storyline_character_branches()
     party.sabin_active = true;
     check(reaches(BranchId::DuncansWife, {63,{2,5,13}}, 1), "Sabin's South Figaro scene reaches Duncan's wife");
     check(reaches(BranchId::ShadowDreams, {98,{1,14,19}}, 5), "Shadow's optional dream attempt reaches the native innkeeper");
+
+    party.shadow_active = false;
+    receipts[103] = 1;
+    check(reaches(BranchId::ShadowAtCabin, {73,{1,10,15}}, 20), "the Sabin side story reaches the optional cabin recruitment");
+    check(!stage(BranchId::HireShadowKohlingen, 98).objective,
+          "the paid hire needs a known party count");
+    party.active_members = 3;
+    check(reaches(BranchId::HireShadowKohlingen, {98,{1,14,19}}, 2),
+          "the Kohlingen side story reaches the native paid hire with a free slot");
+    party.active_members = 4;
+    check(!stage(BranchId::HireShadowKohlingen, 98).objective, "a full party cannot hire Shadow");
+    party.active_members = 3;
+    receipts[158] = 1;
+    check(!stage(BranchId::HireShadowKohlingen, 98).objective, "the paid offer ends with its native story flag");
+    receipts[158] = 0;
+    receipts[123] = 1;
+    check(!stage(BranchId::ShadowAtCabin, 73).objective, "the cabin actor vanishes once the train is left");
+    receipts[123] = 0;
+    receipts[71] = receipts[147] = 1;
+    check(stage(BranchId::ShadowAtCabin, 73).complete && stage(BranchId::HireShadowKohlingen, 98).complete,
+          "both optional joins retire from their own native receipts");
 
     receipts[297] = receipts[306] = 1;
     party.gau_active = party.relm_active = party.cyan_active = true;

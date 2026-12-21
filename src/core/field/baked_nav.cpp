@@ -2747,9 +2747,9 @@ static void protect_forest_treasures(baked_route::Request& request)
 }
 
 namespace {
-// An indoor arrival's flood is independent of the chosen FFVI exit in a
-// single owned snapshot. Grouping the list used to flood the same floors for
-// every sibling. Keep geometry and results local to this group or route proof.
+// Ordinary indoor arrivals with the same obstacle policies have the same
+// reach in a single snapshot. Share their work between sibling destinations
+// and route proofs. Goal-specific geometry uses its own uncached search.
 struct IndoorRouteFloods {
     using Key = std::tuple<int,int,int,int,bool,bool>;
     struct Entry {
@@ -2793,13 +2793,14 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
     const bool strict=goal.avoid_other_events;
     if(strict&&(here->world||there->world||goal.allow_world_transit))return out;
     const bool batch=world_targets&&distances;
-    auto* indoor = g_route_snapshot && g_indoor_floods && g_indoor_floods->owner == g_route_snapshot && game::is(game::Id::FF6) &&
-        !here->world && !there->world && !strict && !goal.allow_world_transit && !to_world_departure
-        ? g_indoor_floods : nullptr;
     if(batch&&(!here->world||here!=there||world_targets->size()>512))return out;
     const bool stair_chest = !batch && baron_stair_chest(goal);
     const int sibling = batch ? 0 : ronka_chest_sibling(goal);
     const bool crystal_contact = !batch && game::is(game::Id::FF5) && ronka_crystal_contact(goal);
+    auto* indoor = g_route_snapshot && g_indoor_floods && g_indoor_floods->owner == g_route_snapshot &&
+        !g_route_snapshot->projected_origin && !here->world && !there->world && !strict &&
+        !goal.allow_world_transit && !to_world_departure && !stair_chest && !crystal_contact
+        ? g_indoor_floods : nullptr;
     const auto* target_vehicle=baked::transport(goal.transportation_id);
     const bool parked_airship_goal=there->world&&target_vehicle&&ff4_airship(target_vehicle->type);
     std::vector<int> target_traps;

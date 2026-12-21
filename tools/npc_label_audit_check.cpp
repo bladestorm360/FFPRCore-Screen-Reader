@@ -70,6 +70,8 @@ int main(int argc, char** argv)
             std::tuple{395, 29, L"カイエン:仲間が集結、塔を降り、セリスロックを含むPTを編成", L"Cyan"},
             std::tuple{395, 30, L"セリス:仲間が集結、塔を降り、セリスロックを含むPTを編成", L"Celes"},
             std::tuple{395, 44, L"ロック:仲間が集結、塔を降り、セリスロックを含むPTを編成", L"Locke"},
+            std::tuple{610, 0, L"NPC1商人", L"Relic Shop"},
+            std::tuple{112, 21, L"ダンチョーにセリスを代役を提案、オペラが上演開始", L"Impresario"},
         };
         for (const auto& [map, actor, raw, english] : actors) {
             const auto scope = L"@actor/" + std::to_wstring(map) + L"/" + std::to_wstring(actor) + L"/" + raw;
@@ -302,7 +304,7 @@ int main(int argc, char** argv)
             const auto live = field::npc_display_label(field::translate_entity_name_for_actor(raw,map,actor)).base;
             const auto copied = field::npc_display_label_snapshot(field::translate_entity_name_snapshot(raw,map,actor)).base;
             if (live != copied) { ++failures; std::puts("FAIL service live/snapshot identity mismatch"); }
-            if (row.get(L"correct")->b) {
+            if (row.get(L"correct")->b || (game == "ff6" && row.get(L"role")->s == L"accessories")) {
                 const auto key = L"@actor/" + std::to_wstring(map) + L"/" + std::to_wstring(actor) + L"/" + raw;
                 const auto* entry = fixture::dictionary.get(key);
                 const auto* localized = entry ? entry->get(lang) : nullptr;

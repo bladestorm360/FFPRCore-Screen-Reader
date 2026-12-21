@@ -1,0 +1,16 @@
+    // The Opera House conversation uses parallel puppet tracks. Bind each
+    // description to the actor's visible action in the native script.
+    Cue{game::Id::FF6, 112, 21, 140, L"sc_e_0315", L"Opera Impresario leads the group", CueTrigger::MoveTo, L"mo_ff6_n037_c00"},
+    Cue{game::Id::FF6, 112, 21, 212, L"sc_e_0315", L"Opera Impresario paces", CueTrigger::CueAnim, L"mo_ff6_n037_c00"},
+    Cue{game::Id::FF6, 112, 33, 244, L"sc_e_0315", L"Opera Celes throws up her hands", CueTrigger::CueAnim, L"mo_ff6_p007"},
+    Cue{game::Id::FF6, 112, 21, 311, L"sc_e_0315", L"Opera Impresario hurries across the hall", CueTrigger::MoveTo, L"mo_ff6_n037_c00"},
+    Cue{game::Id::FF6, 112, -2, 461, L"sc_e_0315", L"Opera Locke raises a finger", CueTrigger::PlayAnim, {}, {}, 0, 0, CueEvidence::PlayerDraw},
+    Cue{game::Id::FF6, 112, 33, 474, L"sc_e_0315", L"Opera Celes startles", CueTrigger::PlayAnim, L"mo_ff6_p007"},
+    Cue{game::Id::FF6, 112, 21, 494, L"sc_e_0315", L"Opera Impresario jumps", CueTrigger::PlayAnim, L"mo_ff6_n037_c00"},
+    Cue{game::Id::FF6, 112, 33, 509, L"sc_e_0315", L"Opera Celes paces", CueTrigger::CueAnim, L"mo_ff6_p007"},
+    Cue{game::Id::FF6, 112, 33, 546, L"sc_e_0315", L"Opera Celes reels back", CueTrigger::Move, L"mo_ff6_p007"},
+    Cue{game::Id::FF6, 112, 33, 574, L"sc_e_0315", L"Opera Celes enters the dressing room", CueTrigger::MoveTo, L"mo_ff6_p007"},
+    Cue{game::Id::FF6, 112, 23, 641, L"sc_e_0315", L"Opera Ultros peeks out", CueTrigger::Move, L"mo_ff6_n041_c00"},
+    Cue{game::Id::FF6, 112, 24, 662, L"sc_e_0315", L"Opera the letter flutters", CueTrigger::Lerp, L"mo_ff6_b003_c00"},
+    Cue{game::Id::FF6, 112, 21, 721, L"sc_e_0315", L"Opera Impresario follows the party", CueTrigger::MoveTo, L"mo_ff6_n037_c00"},
+    Cue{game::Id::FF6, 112, 23, 730, L"sc_e_0315", L"Opera Ultros slips away", CueTrigger::Move, L"mo_ff6_n041_c00"},

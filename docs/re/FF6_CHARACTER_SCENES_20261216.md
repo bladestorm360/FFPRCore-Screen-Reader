@@ -8,6 +8,8 @@ Use the usual destination keys in Storyline to browse optional character scenes 
 | Sabin visits Duncan's wife | The active-Sabin conversation at South Figaro map 63, actor 1, records 100. |
 | Locke's memories in Kohlingen | Active Locke opens the scene at Rachel's house, map 100, actor 4, and the conversation in the herbalist's basement, map 102, actor 6. The scenes use separate receipts 144 and 145. The later Rachel route remains part of the Phoenix Cave reunion. |
 | Rest at an inn with Shadow | A paid rest at Kohlingen's inn when Shadow is active can play the next dream. The inn selects the four dreams in order through receipts 465–468, with a random check before each one. A rest can end without a dream. |
+| Recruit Shadow during Sabin's scenario | The cabin's actor 20 on map 73 offers to travel together. Receipt 71 completes this branch. The actor is removed once the Phantom Train has been left. |
+| Hire Shadow in Kohlingen | The inn's actor 2 on map 98 offers to join for 3,000 gil when the active party has an open slot. Receipt 147 records payment and recruitment. The opportunity closes when receipt 158 is set. |
 | Train with Duncan as Sabin | The cabin approach reaches map 272, actor 18, when Sabin is active. Receipt 464 records the completed training. |
 | Gau and Sabin visit the cottage | Both active characters allow the complete native cottage and shopping sequence. Map 314, actor 3, starts it, and the return cell in the sequence records 470. |
 | Strago talks with Gungho | The World of Balance conversation at map 180, actor 47, follows native receipt 282 and requires active Strago. The conversation records 283. |
@@ -17,6 +19,19 @@ Use the usual destination keys in Storyline to browse optional character scenes 
 | Terra reads the diary in the Ancient Castle | Inside the castle, Terra's version of the diary interaction starts at map 518, actor 6. Receipt 430 is the native record that the diary was read. |
 
 World of Ruin recruitment and mandatory scenes such as Setzer's memory of Darill continue to use their existing Storyline entries. The copied party data comes from the existing bounded active-corps reader. Kohlingen's two map initializers now accept the already-observed Locke role when projecting their native actor groups. Unknown membership does not authorize a scene. No scene flag is written by the mod.
+
+## Opera House
+
+Navigation, interaction speech and guide directions identify actor 21 on map
+112 as the Impresario. Fourteen descriptions follow the native puppet tracks
+in his conversation. They use the existing visibility and scene checks.
+
+Before the first stage approach, guided Autowalk stops facing the score on
+map 113. Press Confirm to read it, or start Autowalk again to proceed. The stop
+is recorded when reached during the current game session. Reading the score
+does not set a native progression flag. The active lyric choice reads its
+heading alongside the initial visible option. Standalone copies of the heading
+wait silently for an actual choice.
 
 ## Figaro routes and Kohlingen names
 

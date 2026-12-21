@@ -71,6 +71,8 @@ Autowalk turns you toward an interaction target when you arrive. **Auto-interact
 
 During a walk, an automatic door can briefly take control. Autowalk waits for it to open and continues toward your original destination, including routes that cross floors. This works with Auto-interact off.
 
+Autowalk pauses or finds a detour when a moving NPC blocks the way. Manual directions can identify the NPC to wait for. In FFVI's Opera House, guided Autowalk stops at the score before the performance. Read it if you wish, then start Autowalk again.
+
 Autowalk also resumes toward the same destination after battle, once field movement returns. With Auto-interact on, it opens your selected unopened chest from the correct stance.
 
 You can read the current entity during Autowalk. If Next or Previous Entity wraps back to the same entry, the walk continues. Selecting a different entity stops the old walk.

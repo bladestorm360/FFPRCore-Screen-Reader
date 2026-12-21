@@ -70,7 +70,7 @@ enum class BranchId {
     LockeScenario, BanonScenario, SabinScenario,
     FigaroBrothers, DuncansWife, LockeMemories, LockeBasement, ShadowDreams,
     DuncanTraining, GauCottage, ThamasaVisit, CyanDream, CyanFamilyMemoryOne, CyanFamilyMemoryTwo,
-    StragoAndGungho, AncientCastleDiary
+    StragoAndGungho, AncientCastleDiary, ShadowAtCabin, HireShadowKohlingen
 };
 struct Branch {
     BranchId id;

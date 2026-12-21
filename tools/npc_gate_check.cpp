@@ -141,6 +141,9 @@ int main() {
         expect(end.wait_for_npc&&!end.manual_after&&end.arrival_direction<0&&
             end.action_after.find(L"Wait for ")==0&&end.action_after.find(L"Interact")==std::wstring::npos,
             "open doorway approach waits for the patrol instead of claiming a gatekeeper interaction");
+        expect(doorway.path.description.find(end.action_after)!=std::wstring::npos &&
+            doorway.path.full_description.find(end.action_after)!=std::wstring::npos,
+            "requested manual directions include the patrol wait");
         ffpr::fieldnav::autowalk::Route walk;walk.set(doorway.path.walk_phases,45,41,false);
         for(const auto& cell:end.cells)expect(walk.next(cell).result==(cell==end.cells.back()?
             ffpr::fieldnav::autowalk::Result::Wait:ffpr::fieldnav::autowalk::Result::Move),"temporary approach terminates in Wait, never Action or Arrived");

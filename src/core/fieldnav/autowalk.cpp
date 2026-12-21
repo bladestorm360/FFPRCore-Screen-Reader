@@ -90,11 +90,10 @@ bool g_planning = false;
 bool g_keep_destination = true;
 // Native input only marks a blocked edge. The existing owner update requests
 // one fresh snapshot at a time; the Navigation worker does every detour search.
-// A wait episode has bounded duration and never repeats its spoken notice.
-bool g_replan_needed=false, g_wait_announced=false;
+// Temporary waits retry silently. Their instructions belong to manual routing.
+bool g_replan_needed=false;
 double g_retry_at=0, g_retry_until=0;
 uint64_t g_walk_generation=0;
-std::wstring g_wait_instruction;
 enum class BattlePause { None, Fighting, Returning };
 BattlePause g_battle_pause = BattlePause::None;
 bool g_exit_approach = false;
@@ -353,17 +352,19 @@ void begin(const field::PathInfo& path, bool speak_path=true)
     // token even on the final floor until arrival/cancellation, so it and the beacon select
     // the same target rather than the first entry on that floor.
     if (g_has_goal && g_keep_destination) field::baked_nav::remember_destination(*g_goal, g_kind, *g_name);
-    if (speak_path && ui::prefs::speak_autowalk_path_enabled())
+    // A temporary prefix ends in a manual wait instruction. Announce the
+    // usable route if a subsequent attempt finds a way through.
+    if (speak_path && ui::prefs::speak_autowalk_path_enabled() &&
+        !path.walk_phases.empty() && !path.walk_phases.back().wait_for_npc)
         ffpr::say(path.full_description.empty() ? path.description : path.full_description, false);
 }
 
-void retry_obstacle(std::wstring instruction={})
+void retry_obstacle()
 {
     g_step_contact.reset();
     if(!g_replan_needed && g_retry_at<frame::now())g_retry_at=frame::now();
     if(g_retry_until==0)g_retry_until=frame::now()+30.0;
     g_replan_needed=true;
-    if(!instruction.empty())g_wait_instruction=std::move(instruction);
 }
 
 void replan_from_current_position()
@@ -568,7 +569,7 @@ unity::Vec2 axis(unity::Vec2 native)
         // Publishing another route to the same vetoed edge is not progress.
         // Only an actual completed displacement resets the retry episode.
         if(!(at==g_last_cell)) {
-            g_retry_at=g_retry_until=0;g_wait_announced=false;g_wait_instruction.clear();
+            g_retry_at=g_retry_until=0;
         }
         g_last_cell = at; g_have_cell = true; g_progress_at = frame::now();
     }
@@ -689,8 +690,10 @@ unity::Vec2 axis(unity::Vec2 native)
         }
         return wanted;
     }
-    if(step.result==Result::Wait && g_has_goal) {
-        retry_obstacle(step.instruction);return {};
+    if(step.result==Result::Wait) {
+        if (g_has_goal) retry_obstacle();
+        else cancel();
+        return {};
     }
     if (step.result == Result::Arrived && !step.interaction && g_next_map > 0 && g_has_goal) {
         g_transition.begin(frame::now()); return {};
@@ -953,7 +956,7 @@ static void stop_walk(bool announce, bool keep_pending)
     g_planning = false;
     g_active = false;
     ++g_walk_generation;
-    g_replan_needed=g_wait_announced=false;g_retry_at=g_retry_until=0;g_wait_instruction.clear();
+    g_replan_needed=false;g_retry_at=g_retry_until=0;
     g_rift_slide.reset();
     g_rift_sand = nullptr;
     g_turning=false;
@@ -1203,9 +1206,8 @@ void input_updated()
             return;
         }
         g_field_action_wait.reset();
-        g_replan_needed = g_wait_announced = false;
+        g_replan_needed = false;
         g_retry_at = g_retry_until = 0;
-        g_wait_instruction.clear();
         retry_obstacle();
     }
     if (queries::is("BattleStateHelper.IsInBattle") || menu_state::any_active()
@@ -1235,9 +1237,8 @@ void input_updated()
         clear_vehicle_handoff();
         g_boundary_deadline = 0;
         g_active = true;
-        g_replan_needed = g_wait_announced = false;
+        g_replan_needed = false;
         g_retry_at = g_retry_until = 0;
-        g_wait_instruction.clear();
         retry_obstacle();
     }
     if(g_replan_needed) {
@@ -1246,9 +1247,6 @@ void input_updated()
         if(g_planning || frame::now()<g_retry_at || !context_ok())return;
         auto* player=field::player();
         if(!controller_ok(player) || ref::call<bool>(mIsMoving,player))return;
-        if(!g_wait_announced&&!g_wait_instruction.empty()) {
-            ffpr::say(g_wait_instruction,false);g_wait_announced=true;
-        }
         g_planning=true;
         const auto generation=g_walk_generation;
         field::baked_nav::request_route(*g_goal,g_kind,*g_name,[generation](field::PathInfo path) {
@@ -1263,13 +1261,11 @@ void input_updated()
             // Standing beside the same patrol: keep zero input and retry with
             // a new capture twice a second. No growing queue or repeated speech.
             if(waiting && path.step_count==0) {
-                g_wait_instruction=terminal.action_after;g_retry_at=frame::now()+.5;
+                g_retry_at=frame::now()+.5;
                 return;
             }
             g_replan_needed=false;g_retry_at=frame::now()+.5;
-            // Announce a usable changed route under the existing path-speech
-            // setting; repeated temporary prefixes remain one wait episode.
-            begin(path,!waiting);
+            begin(path,true);
         }, g_keep_destination);
         return;
     }
