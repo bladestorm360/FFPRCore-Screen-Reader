@@ -57,12 +57,21 @@ std::wstring dialogue_cue;
 game::Id game_id = game::Id::FF4;
 struct ChoiceWindow {int* cursor; std::vector<std::wstring>* rows; bool visible = true;};
 struct OperaChoiceManager {void* active = nullptr; void* opera = nullptr; bool open = false;} opera_choice;
+void (*native_opera_open)(void*, void*, const void*) = nullptr;
+void (*native_multiple_show)(void*, const void*) = nullptr;
 std::wstring native_lyric_heading;
 void multiple_show(void* self,const void*) {*static_cast<ChoiceWindow*>(self)->cursor = 0;}
 void select_show(void* self,int32_t index,const void*) {*static_cast<ChoiceWindow*>(self)->cursor = index;}
 void choice_enable(void*,bool,const void*) {}
 void choice_close(void*,const void*) {}
-void play_opera(void*,void*,const void*) {}
+void play_opera(void* self, void* rows, const void*) {
+    auto& manager = *static_cast<OperaChoiceManager*>(self);
+    if (!manager.opera) return;
+    auto& widget = *static_cast<ChoiceWindow*>(manager.opera);
+    manager.active = &widget;
+    manager.open = true;
+    widget.rows = static_cast<StoryLines*>(rows);
+}
 struct PopupCommand { std::wstring* text = nullptr; };
 struct PopupWindow {
     int* cursor = nullptr;
@@ -189,8 +198,24 @@ std::wstring str(void* value) { return value ? *static_cast<std::wstring*>(value
 std::wstring rd_str(void* value, Field& field) { return str(rd<void*>(value, field)); }
 }
 namespace hooks {
-bool attach_raw(ref::Method& method, void*, void** original) {
-    if (std::strcmp(method.name, "SetData") == 0) *original = reinterpret_cast<void*>(&fixture::story_set);
+bool attach_raw(ref::Method& method, void* detour, void** original) {
+    if (!game::in(method.cls.games)) return false;
+    const std::string_view type = method.cls.name;
+    const std::string_view name = method.name;
+    if (type == "MessageChoiceWindowManager" && std::string_view(method.cls.ns) == "Last.Management" &&
+        name == "PlayOpera" && method.argc == 1) {
+        fixture::native_opera_open = reinterpret_cast<decltype(fixture::native_opera_open)>(detour);
+        *original = reinterpret_cast<void*>(&fixture::play_opera);
+    } else if (type == "MessageMultipleController" || type == "MessageSelectController") {
+        if (type == "MessageMultipleController" && name == "Show" && method.argc == 0) {
+            fixture::native_multiple_show = reinterpret_cast<decltype(fixture::native_multiple_show)>(detour);
+            *original = reinterpret_cast<void*>(&fixture::multiple_show);
+        } else if (name == "SetForcusIndex" || (type == "MessageSelectController" && name == "Show"))
+            *original = reinterpret_cast<void*>(&fixture::select_show);
+        else if (name == "Close") *original = reinterpret_cast<void*>(&fixture::choice_close);
+        else if (name == "SetEnable") *original = reinterpret_cast<void*>(&fixture::choice_enable);
+        else return false;
+    } else if (name == "SetData") *original = reinterpret_cast<void*>(&fixture::story_set);
     else if (std::strcmp(method.name, "PlayInit") == 0) *original = reinterpret_cast<void*>(&fixture::story_play);
     else return false;
     return true;
@@ -261,13 +286,8 @@ int main() {
     speech::init();
     {
         using namespace ffpr::dialogue;
-        g_select.installed = g_multiple.installed = true;
-        o_select_show = o_select_focus = &fixture::select_show;
-        o_multiple_show = &fixture::multiple_show;
-        o_multiple_focus = &fixture::select_show;
-        o_select_close = o_multiple_close = &fixture::choice_close;
-        o_multiple_enable = &fixture::choice_enable;
-        o_play_opera = &fixture::play_opera;
+        expect(install_choice_fixture() == 7 && !fixture::native_opera_open,
+               "other games install only the shared choice hooks");
         int index = 0;
         fixture::StoryLines fork{L"Straight", L"Left", L"Right"};
         fixture::ChoiceWindow native{&index,&fork};
@@ -296,14 +316,17 @@ int main() {
         fixture::output.clear();fixture::timing.clear();
 
         fixture::game_id = game::Id::FF6;
+        expect(install_choice_fixture() == 8 && fixture::native_opera_open && fixture::native_multiple_show,
+               "FFVI installs the native Opera manager opening and shared widget show hooks");
+        if (!fixture::native_opera_open || !fixture::native_multiple_show) return 1;
         fixture::StoryLines lyrics{L"First lyric", L"Second lyric"};
         native.rows = &lyrics;
         fixture::native_lyric_heading = L"Lyric choice heading.";
-        fixture::opera_choice = {&native, &native, true};
+        fixture::opera_choice = {nullptr, &native, false};
         native.visible = false;
         begin_opera_lyric_choice(true);
-        d_play_opera(&fixture::opera_choice,&lyrics,nullptr);
-        d_multiple_show(&native,nullptr);speak_due();
+        fixture::native_opera_open(&fixture::opera_choice,&lyrics,nullptr);
+        fixture::native_multiple_show(&native,nullptr);speak_due();
         expect(fixture::output.empty(), "a staged Opera heading stays silent before the choice becomes visible");
         native.visible = true;
         speak_due();
@@ -312,7 +335,7 @@ int main() {
         d_multiple_focus(&native,1,nullptr);speak_due();
         expect(fixture::output.size() == 2 && fixture::output.back().text == "Second lyric", "focus reads just the new option");
         begin_opera_lyric_choice(true);
-        d_play_opera(&fixture::opera_choice,&lyrics,nullptr);
+        fixture::native_opera_open(&fixture::opera_choice,&lyrics,nullptr);
         lyrics[1].clear();
         d_multiple_show(&native,nullptr);speak_due();
         expect(fixture::output.size() == 2, "the native heading waits for a later-drawn second option");
@@ -320,8 +343,8 @@ int main() {
         expect(fixture::output.back().text == "First lyric", "a missing second option cannot release the heading");
         lyrics[1] = L"Second lyric";
         begin_opera_lyric_choice(true);
-        fixture::opera_choice.open = false;
-        d_play_opera(&fixture::opera_choice,&lyrics,nullptr);
+        fixture::opera_choice = {nullptr, nullptr, false};
+        fixture::native_opera_open(&fixture::opera_choice,&lyrics,nullptr);
         d_multiple_show(&native,nullptr);speak_due();
         expect(fixture::output.back().text == "First lyric", "a closed Opera controller cannot release the heading");
         fixture::opera_choice = {&native, nullptr, true};
@@ -330,7 +353,7 @@ int main() {
         expect(fixture::output.back().text == "First lyric", "an ordinary two-option choice cannot borrow the heading");
         fixture::opera_choice = {&native, &native, true};
         begin_opera_lyric_choice(false);
-        d_play_opera(&fixture::opera_choice,&lyrics,nullptr);
+        fixture::native_opera_open(&fixture::opera_choice,&lyrics,nullptr);
         d_multiple_show(&native,nullptr);speak_due();
         expect(fixture::output.back().text == "First lyric", "a native question without a heading speaks its initial option alone");
         d_multiple_close(&native,nullptr);

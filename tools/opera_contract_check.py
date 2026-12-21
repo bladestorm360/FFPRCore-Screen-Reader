@@ -3,11 +3,20 @@
 This is original verification code. No native body or lyric is copied into the
 repository. The source archive and literal metadata remain outside every Git tree.
 """
+import argparse
 import json
 import re
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 NATIVE=ROOT.parent/'tools/ff6_story_20261023/native.txt'
+def verify_payload(path):
+ data=path.read_bytes()
+ for label in (b'FF6.Opera.SelectMessage', b'MessageChoice.PlayOpera',
+               b'[Opera] lyric heading queued with choice'):
+  if label+b'\0' not in data:
+   raise SystemExit(f'Opera delivery is missing {label.decode()} in {path.name}')
+ print('Opera payload contract: question factory, native choice opening, and heading submission are linked')
+
 def main():
  lines=NATIVE.read_text(encoding='utf-8').splitlines()
  ins={int(m[1],16):(m[2],m[3].split(' ;')[0]) for line in lines
@@ -40,4 +49,11 @@ def main():
  assert provenance['dll_sha256']=='0029a22ed933aa3b6ea3b1290060502267f514d61ba6e6619308d844557f2ffd'
  assert provenance['dump_sha256']=='38aa9c54abe1c712ffd3c6e88a893ea6428f6df7001718b754b21afba7f4a61b'
  print('Opera external source contract: native heading used by the caption and first question, three two-option arrays, and their failure branches match')
-if __name__=='__main__':main()
+if __name__=='__main__':
+ parser=argparse.ArgumentParser(description=__doc__)
+ parser.add_argument('--payload',type=Path,help='Check the linked DLL for the production producer and choice reader')
+ args=parser.parse_args()
+ if args.payload:
+  verify_payload(args.payload)
+ else:
+  main()

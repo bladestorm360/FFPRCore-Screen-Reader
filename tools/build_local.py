@@ -97,6 +97,8 @@ def main():
             run(f'{name}-{index}', [str(executable), *arguments], env)
     dll = OUT / 'hid.dll'
     run('imports-and-exports', python + ['tools/import_check.py', str(dll)], env)
+    if 'ff6_opera_check' in checks:
+        run('opera-payload', python + ['tools/opera_contract_check.py', '--payload', str(dll)], env)
     resources = verify_resources(dll)
     with dll.open('rb') as stream:
         sha256 = hashlib.file_digest(stream, 'sha256').hexdigest()

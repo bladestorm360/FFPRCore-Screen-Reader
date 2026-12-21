@@ -37,10 +37,12 @@ and a real question. Both use the Opera window, whereas the previous check
 looked for the field window. The native show path for lyric choices selects a
 dedicated controller of the ordinary multiple-choice class.
 
-The follow-up log at `176673.734` had the initial option without the heading.
-The game supplies the same message ID as the first question's heading and
-places it at the upper-left Opera anchor immediately before it opens the two
-options. The surrounding panel and the caption text have separate controls.
+The follow-up logs at `176673.734` and `180619.109` had the initial option
+without the heading. The game supplies the same message ID as the first
+question's heading and places it at the upper-left Opera anchor immediately
+before it opens the two options. The surrounding panel and caption text have
+separate controls. All three lyric questions open through the same native
+choice client and manager.
 
 The dialogue reader leaves that exact heading to the choice reader. The native
 question supplies the heading ID, and the Opera choice opening supplies the
@@ -49,12 +51,23 @@ choice reader resolves the original game heading in the active language and
 speaks it with the focused option. A question with no heading, a closed choice,
 or a native scene change releases the pending heading.
 
+The DLL used for the run at `180619.109` registered the question factory and
+seven shared choice hooks. The compiled choice object and linked DLL lacked
+the Opera choice opening hook. The focused fixture had called the detour
+directly, so it could pass despite the missing registration. The regression
+now exercises the production registrar in FFIV and FFVI and dispatches the
+opening and show through the callbacks it registers. The focused delivery
+also checks the linked payload for both Opera producers and the choice
+reader's publication site before issuing a candidate receipt.
+
 The dialogue appearance, pagination, modal speech, battle focus and native
-Opera checks passed. The focused build verified 79 embedded resources. Native
-startup smoke passed, and Defender reported no detections on the 22-file
-payload. The scanner's exclusion query was unverified. Installation matched
-all staged hashes and preserved 28 protected file states. Receipts are in
-`build_check/ff6-opera-question-20261221`. Gameplay confirmation is pending.
+Opera checks passed. The focused build verified 79 embedded resources. The
+linked-hook check failed against the previous installation and passed against
+the rebuilt and installed DLL. The isolated startup smoke passed. Defender
+reported no detections on the 22-file payload. The scanner's exclusion query
+was unverified. Installation matched all staged hashes and preserved 28
+protected file states. Receipts are in
+`build_check/ff6-opera-choice-link-20261221`. Gameplay confirmation is pending.
 
 ## Figaro routes and Kohlingen names
 

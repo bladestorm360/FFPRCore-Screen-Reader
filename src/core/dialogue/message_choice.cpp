@@ -77,7 +77,12 @@ void queue_read(ChoiceView& view, void* self, bool entering)
             g_opera_lyric_choice = nullptr;
             if (both_visible) {
                 auto heading = opera_lyric_heading_text();
-                if (!heading.empty()) option = std::move(heading) + L" " + option;
+                if (!heading.empty()) {
+                    option = std::move(heading) + L" " + option;
+                    LOGF("[Opera] lyric heading queued with choice");
+                } else {
+                    LOGF("[Opera] localized lyric heading unavailable");
+                }
             }
         }
         ffpr::say(option, !entering);
@@ -182,7 +187,8 @@ int install()
     const bool e = hooks::attach(g_multiple.close, &d_multiple_close, &o_multiple_close);
     const bool f = hooks::attach(g_multiple.focus, &d_multiple_focus, &o_multiple_focus);
     const bool g = hooks::attach(mMultipleEnable, &d_multiple_enable, &o_multiple_enable);
-    const bool opera = game::is(game::Id::FF6) && hooks::attach(mPlayOpera, &d_play_opera, &o_play_opera);
+    const bool opera = hooks::attach(mPlayOpera, &d_play_opera, &o_play_opera);
+    if (game::is(game::Id::FF6) && !opera) LOGF("[Opera] lyric choice opening hook unavailable");
     g_select.installed = a && b && c;
     g_multiple.installed = d && e && f && g;
     return int(a) + int(b) + int(c) + int(d) + int(e) + int(f) + int(g) + int(opera);
