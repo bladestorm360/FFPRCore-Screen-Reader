@@ -32,17 +32,12 @@ is recorded when reached during the current game session. Reading the score
 does not set a native progression flag.
 
 The December 21 playthrough logged a standalone lyric heading at `173236.750`.
-The game's Opera client writes the same native message ID for a staged caption
-and a real question. Both use the Opera window, whereas the previous check
-looked for the field window. The native show path for lyric choices selects a
-dedicated controller of the ordinary multiple-choice class.
-
-The follow-up logs at `176673.734` and `180619.109` had the initial option
-without the heading. The game supplies the same message ID as the first
-question's heading and places it at the upper-left Opera anchor immediately
-before it opens the two options. The surrounding panel and caption text have
-separate controls. All three lyric questions open through the same native
-choice client and manager.
+The native Opera coroutine references the heading twice. It uses it for a
+one-frame window activation during setup, then closes that window on the next
+coroutine step. It uses the same text again as the visible upper-left heading
+for the first question, with the text alpha set to 1. The two later questions
+use the same choice client and manager with no heading. The surrounding panel
+and caption text have separate controls.
 
 The dialogue reader leaves that exact heading to the choice reader. The native
 question supplies the heading ID, and the Opera choice opening supplies the
@@ -55,19 +50,28 @@ The DLL used for the run at `180619.109` registered the question factory and
 seven shared choice hooks. The compiled choice object and linked DLL lacked
 the Opera choice opening hook. The focused fixture had called the detour
 directly, so it could pass despite the missing registration. The regression
-now exercises the production registrar in FFIV and FFVI and dispatches the
-opening and show through the callbacks it registers. The focused delivery
-also checks the linked payload for both Opera producers and the choice
-reader's publication site before issuing a candidate receipt.
+exercises the production registrar in FFIV and FFVI and dispatches the opening
+and show through its registered callbacks. Focused delivery checks the linked
+payload for both Opera producers and the heading's speech event.
+
+At `185627.812` the initial option spoke alone with both hooks installed. The
+original keyboard and touch Opera prefabs each serialize nine choice widgets.
+Native `SetContentValues` activates the two rows with option text while
+retaining the widget pool. The prior exact count of two looked at that pool
+and rejected the heading. The focused fixture reproduced the failure with
+nine widgets and two options. The reader now waits for the two populated
+rows of the verified first question. The prefab reader and hash results
+remain in the local evidence workspace.
 
 The dialogue appearance, pagination, modal speech, battle focus and native
-Opera checks passed. The focused build verified 79 embedded resources. The
-linked-hook check failed against the previous installation and passed against
-the rebuilt and installed DLL. The isolated startup smoke passed. Defender
-reported no detections on the 22-file payload. The scanner's exclusion query
-was unverified. Installation matched all staged hashes and preserved 28
-protected file states. Receipts are in
-`build_check/ff6-opera-choice-link-20261221`. Gameplay confirmation is pending.
+Opera checks passed. The nine-widget replay covers an initially hidden menu,
+a later-drawn second row, an incomplete menu, and the subsequent unheaded
+question. The focused build verified 79 embedded resources and the linked
+choice reader. Isolated startup smoke passed. Defender reported no detections
+on the 22-file payload. The scanner's exclusion query was unverified.
+Installation matched all staged hashes and preserved 28 protected file states.
+Receipts are in `build_check/ff6-opera-nine-row-20261221`. Gameplay
+confirmation is pending.
 
 ## Figaro routes and Kohlingen names
 

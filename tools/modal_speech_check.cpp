@@ -59,6 +59,7 @@ struct ChoiceWindow {int* cursor; std::vector<std::wstring>* rows; bool visible 
 struct OperaChoiceManager {void* active = nullptr; void* opera = nullptr; bool open = false;} opera_choice;
 void (*native_opera_open)(void*, void*, const void*) = nullptr;
 void (*native_multiple_show)(void*, const void*) = nullptr;
+StoryLines opera_rows(9); // The shipped prefab has nine row widgets.
 std::wstring native_lyric_heading;
 void multiple_show(void* self,const void*) {*static_cast<ChoiceWindow*>(self)->cursor = 0;}
 void select_show(void* self,int32_t index,const void*) {*static_cast<ChoiceWindow*>(self)->cursor = index;}
@@ -70,7 +71,10 @@ void play_opera(void* self, void* rows, const void*) {
     auto& widget = *static_cast<ChoiceWindow*>(manager.opera);
     manager.active = &widget;
     manager.open = true;
-    widget.rows = static_cast<StoryLines*>(rows);
+    const auto& values = *static_cast<const StoryLines*>(rows);
+    std::fill(opera_rows.begin(), opera_rows.end(), std::wstring{});
+    std::copy(values.begin(), values.end(), opera_rows.begin());
+    widget.rows = &opera_rows;
 }
 struct PopupCommand { std::wstring* text = nullptr; };
 struct PopupWindow {
@@ -331,17 +335,24 @@ int main() {
         native.visible = true;
         speak_due();
         expect(fixture::output.size() == 1 && fixture::output.back().text == "Lyric choice heading. First lyric",
-               "the live Opera heading accompanies the first visible option");
+               "the heading accompanies the first choice with nine pooled widgets and two visible options");
         d_multiple_focus(&native,1,nullptr);speak_due();
         expect(fixture::output.size() == 2 && fixture::output.back().text == "Second lyric", "focus reads just the new option");
         begin_opera_lyric_choice(true);
         fixture::native_opera_open(&fixture::opera_choice,&lyrics,nullptr);
-        lyrics[1].clear();
+        fixture::opera_rows[1].clear();
         d_multiple_show(&native,nullptr);speak_due();
         expect(fixture::output.size() == 2, "the native heading waits for a later-drawn second option");
+        fixture::opera_rows[1] = lyrics[1];
+        speak_due();
+        expect(fixture::output.size() == 3 && fixture::output.back().text == "Lyric choice heading. First lyric",
+               "the heading plays as soon as the second option is readable");
+        begin_opera_lyric_choice(true);
+        fixture::native_opera_open(&fixture::opera_choice,&lyrics,nullptr);
+        fixture::opera_rows[1].clear();
+        d_multiple_show(&native,nullptr);speak_due();
         speak_due();speak_due();
         expect(fixture::output.back().text == "First lyric", "a missing second option cannot release the heading");
-        lyrics[1] = L"Second lyric";
         begin_opera_lyric_choice(true);
         fixture::opera_choice = {nullptr, nullptr, false};
         fixture::native_opera_open(&fixture::opera_choice,&lyrics,nullptr);

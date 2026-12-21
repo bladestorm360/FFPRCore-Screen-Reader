@@ -1,6 +1,6 @@
 # Native FFPR durable memory
 
-**December 21 Opera prompt follow-up.** The last playthrough exposed a stale compiled choice module in the installed DLL. The rebuilt FFVI installation contains the verified native choice-opening hook. The fixture now exercises the production registrar and focused delivery checks the linked hooks. Gameplay confirmation is pending. [Native producer and verification](docs/re/FF6_CHARACTER_SCENES_20261216.md#opera-house).
+**December 21 Opera prompt follow-up.** FFVI uses the lyric heading for one frame during window setup and again for the first lyric choice. The installed fix accepts the two visible options in the nine-widget Opera prefab. The fixture reproduced the previous failure and passed after the fix. Gameplay confirmation is pending. [Native producer and verification](docs/re/FF6_CHARACTER_SCENES_20261216.md#opera-house).
 
 **December 21 navigation and Opera House.** Indoor route reuse and quiet Autowalk waits are verified across all six games. FFVI adds the two optional Shadow stops, relic-shop and Impresario names, the optional score pause, and the visible lyric menu heading. The tested build is installed in FFV and FFVI. [Navigation and delivery](docs/re/NAVIGATION_LATENCY_20261216.md#december-21-shared-indoor-routing) · [FFVI scene and routing details](docs/re/FF6_CHARACTER_SCENES_20261216.md#opera-house).
 

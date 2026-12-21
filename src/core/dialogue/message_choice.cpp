@@ -37,6 +37,7 @@ bool g_pending_opera_lyric_heading = false;
 void* g_opera_lyric_choice = nullptr; // identity only, from the native Opera opening
 const char* const kChoiceRead = "MessageChoice.Read";
 constexpr int kChoiceReadyFrames = 3;
+constexpr int kLyricOptions = 2;
 
 void retire()
 {
@@ -69,9 +70,10 @@ void queue_read(ChoiceView& view, void* self, bool entering)
         const auto value = choice_text(rows, g_index);
         if (value.empty()) return true;
         auto option = ui::menu_position(value, g_index, count);
-        if (self == g_opera_lyric_choice && &view == &g_multiple && count == 2) {
-            // The Opera menu may finish drawing its options on different frames.
-            // Use the existing opening window, then fall back to the focused row.
+        if (self == g_opera_lyric_choice && &view == &g_multiple &&
+            count >= kLyricOptions && g_index < kLyricOptions) {
+            // The native question supplies two choices to a pool of nine widgets.
+            // Readiness comes from those two rows, even if they draw on different frames.
             const bool both_visible = !choice_text(rows, 1 - g_index).empty();
             if (!both_visible && remaining > 0) return true;
             g_opera_lyric_choice = nullptr;
@@ -79,7 +81,7 @@ void queue_read(ChoiceView& view, void* self, bool entering)
                 auto heading = opera_lyric_heading_text();
                 if (!heading.empty()) {
                     option = std::move(heading) + L" " + option;
-                    LOGF("[Opera] lyric heading queued with choice");
+                    LOGF("[Opera] lyric heading queued with choice (%d pooled widgets)", count);
                 } else {
                     LOGF("[Opera] localized lyric heading unavailable");
                 }
