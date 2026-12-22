@@ -487,7 +487,7 @@ script handoff. They have no independent major visual. Roots `0081`,
 | Doma and the Phantom Train | Added cues describe the guards falling and Cyan's family at the train. Native dialogue identifies the poisoning and farewells. |
 | Terra's transformation and Zozo | A new cue describes Terra's Esper form. Ramuh's native explanation covers her identity and the response. |
 | Opera and Blackjack | Added stage and Blackjack cues accompany the native lyrics and exchanges. |
-| Magitek Factory and Espers | Added cues describe the Esper light and Celes disappearing in the flash. Native pages identify the magicite and explain the escape. |
+| Magitek Factory and Espers | The native flash and Celes's visible escape movement trigger both descriptions. Native pages identify the magicite and explain the escape. See [Research Facility animation timing](#december-22-research-facility-animation-timing). |
 | Thamasa and Leo | An added magicite cue accompanies the earlier Leo and Kefka descriptions and the native aftermath. |
 | Floating Continent and ruin | Added cues describe the Warring Triad and smoke rising from the rupture. Native captions explain the time jump and devastation. |
 | Celes and Cid | The alternate Solitary Island paths retain their different dialogue. The cliff path cues describe the fall and Celes on the shore. |
@@ -1168,3 +1168,27 @@ describe Locke's visible merchant and soldier outfits. The initial theft
 message supplies no advance description. These cues cover the visible
 result of the change. The moment-by-moment effect animations still need
 asset and timing verification.
+
+## December 22 Research Facility animation timing
+
+The FFVI log from session `70450421` records the departure description
+as a prefix to Locke's page at `70920.937`. Both animation descriptions
+in Research Facility map 403 used that scene's dialogue producer.
+
+In `Map_30521_8/sc_e_0402`, the Esper tracks put magicite into view just
+before the first flash at instruction 8. The description now uses the
+existing native flash cue. After Kefka's warning, distortion begins at
+102. The parallel escape tracks follow. Celes's movement at 946 gives
+the departure cue its first drawn displacement while the soldiers
+move with her. Their hides precede Locke's page.
+
+Both bindings use the existing Visual descriptions setting, active field
+event checks and once-per-event ownership in `scene_effect_cues.cpp`.
+The movement check expires after half a second or when the scene ends.
+The dialogue pages use ordinary speech and on-demand speaker descriptions.
+The wording and all twelve translations come from the existing catalog.
+
+The offline checks exercise the native cue bindings and both former
+dialogue pages. The player log and local build receipts are under
+`build_check/factory-animation-timing-20261222`. Gameplay confirmation
+of the new timing is pending.

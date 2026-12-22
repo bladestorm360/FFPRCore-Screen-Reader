@@ -550,8 +550,6 @@ constexpr StagedCue staged_cues[] = {
     {game::Id::FF6, 21, L"sc_e_0036", L"E0036_00_021_a_05", L"Figaro fire Edgar leaps cue", 272, L"mo_ff6_p018", {}, true},
     {game::Id::FF6, 587, L"sc_e_0036_1", L"E0036_00_021_a_10", L"Figaro fire mechanisms cue", 0, {}, {}, true},
     {game::Id::FF6, 372, L"sc_e_0214_4", L"E0214_03_372_a_05", L"Phantom Train family boards cue", 0, {}, {}, true},
-    {game::Id::FF6, 403, L"sc_e_0402", L"E0402_00_403_a_03", L"Factory esper magicite cue", 0, {}, {}, true},
-    {game::Id::FF6, 403, L"sc_e_0402", L"E0402_00_403_a_23", L"Factory Celes flash cue", 0, {}, {}, true},
     {game::Id::FF6, 192, L"sc_e_0628_1", L"E0628_00_192_a_01", L"Celes cliff and shore cue", 0, {}, {}, true},
     {game::Id::FF6, 268, L"sc_e_0703_9", L"E0703_05_268_a_04", L"Falcon emerges cue", 0, {}, {}, true},
     {game::Id::FF6, 122, L"sc_e_1033_1", L"E1033_00_122_a_03", L"Setzer engine cue", 6, L"mo_ff6_p010"},

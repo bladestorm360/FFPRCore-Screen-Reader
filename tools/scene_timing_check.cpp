@@ -982,6 +982,54 @@ int main()
         default: return play_anim(&puppet, nullptr);
         }
     };
+    {
+        const auto& magicite = cue_for(L"Factory esper magicite cue");
+        const auto& departure = cue_for(L"Factory Celes flash cue");
+        const auto before = spoken_cues.size();
+        select(magicite);
+        puppet.pc = 23;
+        expect(flash(&puppet, nullptr) == 6 && spoken_cues.size() == before,
+               "the later Factory flash does not announce the esper transformation");
+        puppet.pc = 8;
+        first = true;
+        expect(flash(&puppet, nullptr) == 6 && spoken_cues.size() == before + 1 &&
+                   spoken_cues.back() == magicite.text,
+               "the first Factory flash announces magicite without waiting for dialogue");
+        first = true;
+        flash(&puppet, nullptr);
+        expect(spoken_cues.size() == before + 1, "the same Factory flash speaks once");
+
+        select(departure);
+        puppet.id = 9;
+        invoke(departure);
+        drawn = true;
+        effect.position.x = 1;
+        tick();
+        expect(spoken_cues.size() == before + 1, "another puppet cannot start Celes's cue");
+        puppet.id = -7;
+        expect(invoke(departure) == 4, "the departure preserves the native movement result");
+        tick();
+        expect(spoken_cues.size() == before + 1, "the scheduled movement waits for displacement");
+        drawn = false;
+        effect.position.x = 2;
+        tick();
+        expect(spoken_cues.size() == before + 1, "hidden movement does not speak");
+        drawn = true;
+        tick();
+        expect(spoken_cues.size() == before + 2 && spoken_cues.back() == departure.text,
+               "Celes's cue speaks on the first drawn movement, before the next page");
+        invoke(departure);
+        tick();
+        expect(spoken_cues.size() == before + 2, "the same departure speaks once");
+
+        select(departure);
+        invoke(departure);
+        ++generation;
+        drawn = true;
+        effect.position.x = 1;
+        tick();
+        expect(spoken_cues.size() == before + 2, "leaving the event cancels the pending departure cue");
+    }
     const auto& landscape = cue_for(L"Narshe prologue landscape cue");
     const auto& townspeople = cue_for(L"Narshe prologue townspeople cue");
     const auto& march = cue_for(L"Narshe prologue march cue");

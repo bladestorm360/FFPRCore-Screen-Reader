@@ -1,5 +1,7 @@
 # Native FFPR durable memory
 
+**December 22 Research Facility timing.** The Esper flash and Celes's visible departure now trigger their descriptions during the animation. [Native timing and verification](docs/re/VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#december-22-research-facility-animation-timing).
+
 **December 22 Factory disposal room.** The hook returns to B1, Shiva's conversation is an NPC contact, and cross-floor routing follows the moving platform back to an uncollected crystal. The native marker supplies the name at Autowalk interaction stops. [Contacts, routing and speech evidence](docs/re/MAGITEK_PASSAGES_20261104.md#december-22-disposal-room-contacts-and-crystal-return).
 
 **December 22 recurring Factory crane.** The west boarding approach stays routable while the crane is moving or at the east dock. The Research Facility chest keeps its native route through the Factory. [Crane movement and chest replay](docs/re/MAGITEK_PASSAGES_20261104.md#december-22-recurring-crane-boarding).

@@ -450,6 +450,11 @@ constexpr std::array cues{
     Cue{game::Id::FF6, 580, 7, 117, L"sc_e_0012_b", L"Frozen esper shines cue", CueTrigger::PlayAnim, L"mo_ff6_n085_c00"},
     Cue{game::Id::FF6, 50, 11, 136, L"sc_e_0079", L"Celes in the cell cue", CueTrigger::PlayAnim, L"mo_ff6_p007"},
     Cue{game::Id::FF6, 581, 8, 189, L"sc_e_0259_b", L"Terra esper form appears cue", CueTrigger::PlayAnim, L"mo_ff6_p015"},
+    // The first factory flash follows the replacement of the six espers.
+    Cue{game::Id::FF6, 403, 0, 8, L"sc_e_0402", L"Factory esper magicite cue", CueTrigger::Flash},
+    // The distortion precedes the escape. Wait for Celes to move on screen;
+    // the soldiers take their parallel tracks on the same puppet call.
+    Cue{game::Id::FF6, 403, -7, 946, L"sc_e_0402", L"Factory Celes flash cue", CueTrigger::Lerp, {}, {}, 0, 0.5, CueEvidence::PlayerDraw},
     Cue{game::Id::FF6, 607, 9, 145, L"sc_e_0558_4", L"Opera soldiers onstage cue", CueTrigger::PlayAnim, L"mo_ff6_n003_c05"},
     Cue{game::Id::FF6, 1, 255, 49, L"sc_e_0558_9", L"Blackjack lift off cue", CueTrigger::PlayAnim, L"mo_ff6_v004_c00"},
     Cue{game::Id::FF6, 180, 219, 234, L"sc_e_0555_5", L"Thamasa magicite forms cue", CueTrigger::PlayAnim, L"mo_ff6_b065_c00"},

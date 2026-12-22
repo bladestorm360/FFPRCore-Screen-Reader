@@ -782,6 +782,14 @@ int main()
     battle_script.value = L"sc_e_0075";
     require(cue().empty() && south_figaro_clues == 2, "the old man's other script cannot advance the first conversation");
     visual_descriptions = true;
+    current_map = 403;
+    const auto previous_script = script.value;
+    script.value = battle_script.value = L"sc_e_0402";
+    for (const auto* page : {L"E0402_00_403_a_03", L"E0402_00_403_a_23"}) {
+        id.value = page;
+        require(cue().empty(), "Factory dialogue leaves both animation descriptions to the scene producer");
+    }
+    script.value = previous_script;
     put(interpreter, "isFieldScript", nullptr);
     current_map = previous_map;
     in_battle = true;
