@@ -162,3 +162,37 @@ from Lower (9,27) to the 1F chest. Both and the original twelve chest routes
 and returns passed. Scanner checks use the real baked actor on both 1F map
 variants. The existing bake is byte-identical. See the source, build, and
 installation receipts under `build_check/vector-and-factory-followup-20261222`.
+
+## December 22 B1 same-floor Autowalk replay
+
+The next owner log showed the previous build repeatedly moving under the
+west stairs while routing to B1 chest actor 30. The production planner
+reproduced the 11-step route from Lower (9,27). Its first two inputs went
+west to Lower (8,27) and east back to (9,27). The second input predicted
+Upper. The real field settled at Lower (9,27), and the replan kept that same
+route. The replay also reproduced the wrong layer step from Lower (8,27).
+
+The shared step resolver now leaves lower-duct traffic below the GroundObject
+stair switch at (9,27). The Ground foot at (10,28) and Upper stair at (9,27)
+use the authored Upper diagonal faces in both directions. The corresponding
+switches are actors 94 and 77. At the top and middle of the stair, the
+lower duct switches cannot turn the solid Upper stair faces into shortcuts
+off the catwalk. This models the stair alongside the ordinary lower-duct
+exit to Ground. Exact source evidence is in the FFVI
+Map_30521_2 collision/object extraction. The matching native movement check
+resolves switch Z order through `FieldController.GetOnChangeLayerPosition`
+before checking the candidate move against the field. Autowalk continues
+to pass through that native check.
+
+When a factory walking leg settles off its route, Autowalk drops the kept
+leg before requesting one fresh route for the same destination. A repeated
+displacement at that settled position stops the walk and speaks the existing
+blocked message. The normal input owner releases the movement axis during
+replanning.
+
+The regression exercises both starts in the owner log, their full routes to
+the same-floor chest, both directions at the diagonal stair foot, the prior
+B1-to-1F replay, all 12 original chest approaches and their return routes.
+The separate native-callback fixture supplies the observed Lower settle twice
+and checks one fresh request followed by a single blocked announcement.
+Source-matched results are under `build_check/magitek-routing-audit-20261222`.

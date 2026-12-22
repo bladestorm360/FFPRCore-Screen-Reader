@@ -13,6 +13,7 @@
 #include "../modtext.h"
 #include "../say.h"
 #include "../field/baked_map.h"
+#include "../field/ff6_factory.h"
 #include "../field/ff5_submarine_pair.h"
 #include "../field/ff5_boko_lap.h"
 #include "../field/ff6_phantom_train.h"
@@ -93,6 +94,12 @@ bool g_keep_destination = true;
 // Temporary waits retry silently. Their instructions belong to manual routing.
 bool g_replan_needed=false;
 double g_retry_at=0, g_retry_until=0;
+struct FactoryDisplacement {
+    int map;
+    Cell at;
+    bool fresh_plan = true;
+};
+std::optional<FactoryDisplacement> g_factory_displacement;
 uint64_t g_walk_generation=0;
 enum class BattlePause { None, Fighting, Returning };
 BattlePause g_battle_pause = BattlePause::None;
@@ -323,6 +330,7 @@ void begin(const field::PathInfo& path, bool speak_path=true)
 {
     if (!g_route) g_route = new Route();
     g_map = field::current_map_id(); g_next_map = path.next_map_id;
+    if (g_factory_displacement && g_factory_displacement->map != g_map) g_factory_displacement.reset();
     g_rift_slide.reset();
     g_rift_sand = nullptr;
     if (g_has_goal && game::is(game::Id::FF5) && g_map == kRiftDesertMap) {
@@ -736,6 +744,16 @@ unity::Vec2 axis(unity::Vec2 native)
     }
     if (step.result == Result::OffRoute) {
         LOGF("[Autowalk] route displaced on map %d at (%d,%d) L%d",g_map,at.x,at.y,at.layer);
+        if (field::ff6_factory::local_route(g_map,g_map) && game::is(game::Id::FF6)) {
+            // A fresh route gets one chance to recover this settled mismatch.
+            // Two steps to the same bad landing still count as a loop.
+            if (g_factory_displacement && g_factory_displacement->map == g_map && g_factory_displacement->at == at) {
+                cancel();
+                ffpr::say(T(L"Autowalk blocked"));
+                return {};
+            }
+            g_factory_displacement = FactoryDisplacement{g_map,at};
+        }
         replan_from_current_position();
     } else {
         finish_arrival(step.result, step.instruction, faced);
@@ -959,6 +977,7 @@ static void stop_walk(bool announce, bool keep_pending)
     g_active = false;
     ++g_walk_generation;
     g_replan_needed=false;g_retry_at=g_retry_until=0;
+    g_factory_displacement.reset();
     g_rift_slide.reset();
     g_rift_sand = nullptr;
     g_turning=false;
@@ -1253,6 +1272,8 @@ void input_updated()
         if(g_planning || frame::now()<g_retry_at || !context_ok())return;
         auto* player=field::player();
         if(!controller_ok(player) || ref::call<bool>(mIsMoving,player))return;
+        if (g_factory_displacement && std::exchange(g_factory_displacement->fresh_plan,false))
+            field::baked_nav::discard_active_route();
         g_planning=true;
         const auto generation=g_walk_generation;
         field::baked_nav::request_route(*g_goal,g_kind,*g_name,[generation](field::PathInfo path) {

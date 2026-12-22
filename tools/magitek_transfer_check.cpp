@@ -149,6 +149,50 @@ int main(){using namespace magitek;int failures=0,cases=0,arcs=0,approaches=0;st
   const auto balcony_goal=chest_goal(396,*balcony);
   expect(follow_route(397,{0,9,27},balcony_goal,TargetKind::Interact),
          "reported B1 lower-duct displacement recovers onto the upper stair and reaches 1F",397,94);
+  const auto* west_chest=find_actor(397,baked::ObjType::TreasureBox,30);
+  if(!west_chest)return 2;
+  const auto west_goal=chest_goal(397,*west_chest);
+  const auto* b1=baked::submap_by_map_id(397);
+  const auto& b1_grid=baked::grids(*b1);
+  const Cell duct_west{0,8,27};
+  const Cell foot{1,10,28}, stair{2,9,27};
+  const auto movement=walk_request(*b1,foot);
+  expect(baked_route::layer_after_step(*b1,b1_grid,foot,stair.x,stair.y)==stair.layer&&
+         baked_route::edge_allowed(movement,b1_grid,foot,stair),
+         "the upper staircase ascends diagonally from its real ground foot",397,94);
+  expect(baked_route::layer_after_step(*b1,b1_grid,stair,foot.x,foot.y)==foot.layer&&
+         baked_route::edge_allowed(movement,b1_grid,stair,foot),
+         "the reverse staircase uses the same upper rail before switching to ground",397,77);
+  const Cell upper_turn{2,7,25}, solid_side{2,8,25};
+  expect(baked_route::layer_after_step(*b1,b1_grid,upper_turn,solid_side.x,solid_side.y)==2&&
+         !baked_route::edge_allowed(movement,b1_grid,upper_turn,solid_side),
+         "the overlapping duct switch cannot open the solid side of the catwalk",397,104);
+  expect(follow_route(397,{2,12,7},main_room,TargetKind::Spot),
+         "the upper B1 door has a complete stair return to the main floor",397,77);
+  expect(baked_route::layer_after_step(*b1,b1_grid,duct_west,9,27)==0,
+         "the observed eastbound move from the lower west duct stays on the lower plane",397,94);
+  for(Cell origin:{Cell{0,9,27},duct_west}) {
+   auto snapshot=capture(397,origin,west_goal.cell);
+   snapshot.goal=west_goal;
+   snapshot.kind=TargetKind::Interact;
+   Planned result;
+   std::thread walk([&]{result=plan_snapshot(snapshot);});
+   walk.join();
+   std::printf("B1 west chest from %d,%d,%d",origin.layer,origin.x,origin.y);
+   bool phantom_ascent=false;
+   for(const auto& phase:result.path.walk_phases) {
+    for(size_t i=0;i<phase.cells.size();++i) {
+     const auto& cell=phase.cells[i];
+     std::printf(" %d,%d,%d",cell.layer,cell.x,cell.y);
+     if(i && phase.cells[i-1]==duct_west && cell==Cell{2,9,27})phantom_ascent=true;
+    }
+   }
+   std::printf("\n");
+   const auto& phases=result.path.walk_phases;
+   const auto approach=phases.empty()?std::optional<route_progress::InteractionTarget>{}:phases.back().arrival_interaction;
+   expect(result.path.success&&!result.path.next_map_id&&!phantom_ascent&&approach&&approach->entity_id==30,
+          "same-floor chest follows the lower duct's real walking connection",397,30);
+  }
   auto inventory=capture(397,main_room.cell,{});
   std::vector<RemoteObject> remote;
   std::thread worker([&]{remote=connected_objects_snapshot(397,inventory.state,{});});

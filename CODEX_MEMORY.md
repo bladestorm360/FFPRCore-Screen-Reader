@@ -1,5 +1,7 @@
 # Native FFPR durable memory
 
+**December 22 B1 Autowalk.** A recorded same-floor chest route tried to climb the west stairs from inside an overlapping duct. The router now keeps the duct on its lower plane and uses the authored diagonal at the real stair foot. Factory Autowalk retries a displaced route once at the same settled position. [Same-floor replay and native evidence](docs/re/MAGITEK_PASSAGES_20261104.md#december-22-b1-same-floor-autowalk-replay).
+
 **December 22 factory follow-up.** Factory routing tracks the crane across room entry, keeps the correct lower-plane approach to the B1 west stair, and skips false progression diagnoses based on solid machinery. The crane is an Interactive Object. [Production replay and evidence](docs/re/MAGITEK_PASSAGES_20261104.md#december-22-opened-chest-crane-category-and-b1-stair-approach).
 
 **December 22 Vector and Magitek Factory.** The Returner uses regular dialogue and choice speech. Storyline routes to him, then to the crate after the native acceptance receipt. Factory chest routes follow the native passages and use the southern rollers to return to B1. [Vector](docs/re/STORYLINE_AUDIT_20261203.md#december-22-vector-dialogue-and-choice-speech) · [Factory](docs/re/MAGITEK_PASSAGES_20261104.md#december-22-factory-chest-access-and-return-routes).

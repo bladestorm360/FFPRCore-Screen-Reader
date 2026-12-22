@@ -40,6 +40,7 @@ field::baked::Grids rift_grid;
 int cancel_key=0;
 bool automatic_readout=false, speak_walk_path=false, transition_blocked=false, pose_ready=true;
 int pose_reads=0, obstacle_queries=0;
+int discarded_routes=0;
 unity::Vec3 attempted_destination{};
 game::Id game=game::Id::FF1;
 field::VehicleState vehicle{true,1,1,L""};
@@ -266,6 +267,7 @@ bool walk_edge(void*,void*,const baked_route::Cell&,const baked_route::Cell& to,
     return fixture::edge_open;
 }
 void clear_preview_destination(const MapGoal&) {}
+void discard_active_route(){++fixture::discarded_routes;}
 unity::Vec3 world_of(void*,const baked_route::Cell& cell){return {cell.x*16.f,-cell.y*16.f,0};}
 bool walk_precision_edge(void*,void*,const route_progress::PrecisionPoint&,const route_progress::PrecisionPoint&){++fixture::precision_queries;return fixture::edge_open;}
 void remember_destination(const MapGoal&,TargetKind,const std::wstring&){}void clear_pending(bool){++fixture::cleaned;}void cancel_requests(){++fixture::cleaned;}void request_route(MapGoal goal,TargetKind,std::wstring,std::function<void(PathInfo)> callback,bool){fixture::last_requested=std::move(goal);++fixture::requests;fixture::route_results.push_back(std::move(callback));}
@@ -1531,6 +1533,39 @@ int main(){
   a::start(waiting,&goal);a::d_InputAxis(nullptr,nullptr);a::input_updated();auto focus_stale=fixture::route_results.back();
   fixture::focus=false;a::input_updated();fixture::focus=true;focus_stale(detour);
   expect(!a::active(),"focus loss retires a pending obstacle route and its completion");
+ }
+ {
+    fixture::game=game::Id::FF6;
+    fixture::map_id=397;
+    fixture::controller.mode=0;
+    fixture::controller.enabled=fixture::ready=fixture::focus=fixture::edge_open=true;
+    const a::Cell duct{0,9,27}, west{0,8,27};
+    const field::baked_nav::MapGoal chest{397,{1,5,31},true,{},0,30};
+    field::PathInfo displaced=p;
+    displaced.walk_phases.front().cells={duct,west,{2,9,27},{0,10,27}};
+    fixture::cell=duct;
+    a::start(displaced,&chest,field::TargetKind::Interact);
+    const auto try_bad_stair=[&] {
+        expect(a::d_InputAxis(nullptr,nullptr).x==-1,"the mismodeled route first walks west under the stair");
+        fixture::cell=west;
+        expect(a::d_InputAxis(nullptr,nullptr).x==1,"it then tries to climb by walking back east");
+        fixture::cell=duct; // native settle is Lower, although the route predicted Upper
+        const auto held=a::d_InputAxis(nullptr,nullptr);
+        expect(!held.x&&!held.y,"native layer mismatch releases the movement axis");
+    };
+    const auto discarded=fixture::discarded_routes;
+    const auto requests=fixture::requests;
+    try_bad_stair();
+    a::input_updated();
+    expect(fixture::discarded_routes==discarded+1&&fixture::requests==requests+1&&
+           fixture::last_requested.entity_id==30&&a::active(),
+           "the factory mismatch requests one fresh route to the original chest");
+    fixture::route_results.back()(displaced);
+    try_bad_stair();
+    a::input_updated();
+    expect(!a::active()&&fixture::requests==requests+1&&fixture::spoken.back()==L"Autowalk blocked",
+           "the repeated factory displacement halts the loop and speaks once");
+    fixture::map_id=1;
  }
  {
     fixture::game=game::Id::FF5;fixture::map_id=525;fixture::controller.mode=0;

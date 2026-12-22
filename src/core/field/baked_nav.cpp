@@ -2433,6 +2433,11 @@ void invalidate()
     cancel_browse_route();
 }
 
+void discard_active_route()
+{
+    invalidate_active();
+}
+
 // --- across maps -----------------------------------------------------------------------------
 namespace {
 

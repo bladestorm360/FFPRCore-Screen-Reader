@@ -97,15 +97,16 @@ int layer_after(const baked::Grids& g, int from_layer, int x, int y)
 int layer_after_step(const baked::Submap& map, const baked::Grids& grid,
                      const Cell& from, int x, int y)
 {
-    // The B1 west catwalk overlaps the lower-duct switches at the top of
-    // its diagonal staircase. Keep the upper plane along the authored
-    // catwalk while letting the same switches route traffic underneath it.
-    if (from.layer == 2 && map.first_map_id == 397 && baked::game_number() == 6) {
-        const bool landing = from.y == 25 && y == 25 &&
-            from.x >= 5 && from.x <= 7 && x >= 5 && x <= 7;
-        const bool stairs = from.x - from.y == -18 && x - y == -18 &&
-            from.x >= 7 && from.x <= 9 && x >= 7 && x <= 9;
-        if ((landing || stairs) && std::abs(from.x - x) == 1) return 2;
+    if (map.first_map_id == 397 && baked::game_number() == 6) {
+        // Switch 94 belongs to the ground-to-catwalk stair. Its tile also
+        // carries a lower duct. Walking through the duct cannot climb it.
+        if (from.layer == 0 && x == 9 && y == 27) return 0;
+        if (from.layer == 2) {
+            // The lower switches overlap both the walkable upper stair and
+            // its solid side tiles. Stay on Upper until the real foot switch.
+            const bool over_duct = (y == 25 || y == 26) && x >= 6 && x <= 11;
+            if (over_duct || (y == 27 && (x == 10 || x == 11))) return 2;
+        }
     }
     return layer_after(grid, from.layer, x, y);
 }
@@ -259,7 +260,7 @@ static bool edge_allowed_direction(const Request& r,const baked::Grids& g,const 
         if (!baked::in_bounds(g,cell.x,cell.y) || cell.layer<0 || cell.layer>2 || g.collision[cell.layer].empty()) return 0;
         return static_cast<int>(g.collision[cell.layer][static_cast<size_t>(cell.y)*g.width+cell.x]);
     };
-    const int source = mask(from);
+    int source = mask(from);
     int target = mask(to);
     if (to.layer != from.layer) {
         // Zozo's half tiles close specific faces at the foot of a stair.
@@ -267,11 +268,15 @@ static bool edge_allowed_direction(const Request& r,const baked::Grids& g,const 
         // The Upper tile at the Relic Shop stair would otherwise allow its
         // blocked north approach and the native controller would stop there.
         const bool zozo_stair = r.submap && r.submap->first_map_id == 383 && baked::game_number() == 6;
-        // B1's west stair has a closed east face on the lower duct plane.
-        // Entering from that duct leaves the party below the upper stair.
-        const bool factory_stair = from.layer == 0 && to == Cell{2,9,27} && r.submap &&
-            r.submap->first_map_id == 397 && baked::game_number() == 6;
-        if (zozo_stair || factory_stair || !target) target = mask({from.layer,to.x,to.y});
+        if (zozo_stair || !target) target = mask({from.layer,to.x,to.y});
+        if (r.submap && r.submap->first_map_id == 397 && baked::game_number() == 6) {
+            // The half tiles at the foot share the same upper-plane diagonal
+            // in both directions. The switches change the player layer at
+            // the ends, while collision along the stair belongs to Upper.
+            constexpr Cell foot{1,10,28}, stair{2,9,27};
+            if (from == foot && to == stair) source = mask({2,foot.x,foot.y});
+            if (from == stair && to == foot) target = mask({2,foot.x,foot.y});
+        }
     }
     // A native arrival may already occupy a closed exit tile. It can leave it,
     // but closed tiles never invent a diagonal connection.

@@ -79,6 +79,7 @@ bool walk_edge(void* map_handle, void* player, const baked_route::Cell& from, co
 
 /// Forget the cached reachability flood (a scan or a map change).
 void invalidate();
+void discard_active_route(); // a settled movement contradicted the walking leg
 void reset_transition_history(); // native same-floor entity-group change, not a floor load
 
 // --- across maps -----------------------------------------------------------------------------
