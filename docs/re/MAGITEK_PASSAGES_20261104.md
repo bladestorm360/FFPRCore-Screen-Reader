@@ -153,7 +153,8 @@ including when revalidating a route already in progress.
 
 The crane keeps its native ID, movement, collision and manual interaction.
 Local and cross-floor discovery present the exact factory crane as an
-Interactive Object. Other native characters keep their existing categories.
+Interactive Object. The two bank crossings stay in the route graph and the
+cross-floor list contains one entry for the physical crane.
 
 The production route replay covers the opened chest from the reported
 southern position with four crane poses, and the entire B1 stair recovery

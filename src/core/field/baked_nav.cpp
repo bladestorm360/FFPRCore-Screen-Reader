@@ -4947,6 +4947,8 @@ std::vector<RemoteObject> connected_objects_snapshot(int map_id, map_state::Reso
                     break;
                 case baked::ObjType::Warp:
                     // The original trigger and its routing arc describe one event.
+                    // Both crane banks belong to the same moving native actor.
+                    if (o.d & baked::kFactoryCrane) continue;
                     if (std::any_of(g.objects.begin(), g.objects.end(), [&](const auto& original) {
                         return original.type != baked::ObjType::Warp && original.entity_id() == o.entity_id() &&
                             original.group == o.group && original.tx == o.tx && original.ty == o.ty;

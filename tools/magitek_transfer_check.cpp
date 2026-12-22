@@ -149,6 +149,16 @@ int main(){using namespace magitek;int failures=0,cases=0,arcs=0,approaches=0;st
   const auto balcony_goal=chest_goal(396,*balcony);
   expect(follow_route(397,{0,9,27},balcony_goal,TargetKind::Interact),
          "reported B1 lower-duct displacement recovers onto the upper stair and reaches 1F",397,94);
+  auto inventory=capture(397,main_room.cell,{});
+  std::vector<RemoteObject> remote;
+  std::thread worker([&]{remote=connected_objects_snapshot(397,inventory.state,{});});
+  worker.join();
+  int cranes=0;
+  for(const auto& actor:remote)if(ff6_factory::crane(actor.map_id,actor.entity_id,actor.raw_name)) {
+   ++cranes;
+   expect(actor.type==baked::ObjType::NPC,"only the physical crane supplies a destination row",396,52);
+  }
+  expect(cranes==1,"the two bank arcs do not create a second crane in the cross-floor list",396,52);
  }
  {
   const auto* room=baked::submap_by_map_id(643);
