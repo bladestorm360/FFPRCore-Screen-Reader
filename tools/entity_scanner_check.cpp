@@ -1014,6 +1014,27 @@ int main(int argc, char** argv) {
                    navigation_target_kind(room_rows[0]->kind,room_rows[0]->category())==TargetKind::Interact,
                    "the copied disposal-room contact keeps the same category and interaction approach");
         }
+        baked_nav::RemoteObject chase_entry;
+        chase_entry.map_id=18;chase_entry.entity_id=1;chase_entry.cell={1,26,51};
+        chase_entry.type=baked::ObjType::PointIn;chase_entry.raw_name=L"PointIn";chase_entry.event_type=L"Event";
+        RemoteBuilder chase_builder({chase_entry});while(chase_builder.step()){}
+        const auto chase_rows=build_remote(chase_builder.input);
+        expect(chase_rows.size()==1&&chase_rows[0]->category()==Category::Events&&
+               chase_rows[0]->name==L"Follow Lone Wolf"&&chase_rows[0]->audio_hint==L"PointIn"&&
+               navigation_target_kind(chase_rows[0]->kind,chase_rows[0]->category())==TargetKind::Infer,
+               "the north mine chase arrival has a spoiler-free Events label and its real route identity");
+        fixture::map=20;
+        for(const auto& [id,raw,name] : {
+            std::tuple{27,L"話しかけてコソドロを助ける",L"Lone Wolf"},
+            std::tuple{28,L"話しかけてモーグリを助ける",L"Mog"}
+        }) {
+            fixture::talk.id=id;fixture::talk.name=raw;
+            Context rescue;rescue.fe=&fixture::object;
+            const auto live=make_event(rescue,L"Interactive Object");
+            expect(live&&live->category()==Category::NPCs&&live->name==name&&live->entity_id==id&&
+                   reviewed_boss_name(raw,20,id,int(baked::ObjType::Entity))==name,
+                   "each native ledge interaction is named for its NPC in navigation and at the contact");
+        }
         fixture::event_translation={};
         fixture::map=3;fixture::talk.id=197;fixture::talk.object_type=fixture::captured_object_type=2;
         fixture::talk.name=L"GotoMapとインイベントsc_e_0431用トリガー";

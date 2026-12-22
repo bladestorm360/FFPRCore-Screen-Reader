@@ -89,3 +89,36 @@ assertions/11 native continuations and all current/older model/controller cases
 pass. Final three-consumer batch237.877s, peak aggregate467341312bytes,
 2GB/25%CPU/one worker,exit0/drained. Source and output identities, preservation,
 failures and receipts are in completion.json. No Main release/install is claimed.
+
+## Cross-floor Events during the chase (December 22)
+
+The owner reached the second town trigger and later followed the generic Events
+row for the light puzzle to map 320. Both were present in the owner gameplay log.
+The route planner could already reach map 18, but the remote Events snapshot
+offered no chase row there. The map 18 initializer sets the north chase trigger's
+position and visibility using local state on entry. The broad Events view now
+offers **Follow Lone Wolf** at the north mine's native PointIn 1, while the second
+town chase is complete and the north mine chase remains pending. On arrival the
+normal current-floor feed provides the actual trigger. The native receipts and
+conditions match the existing guide's chase phase. The ordinary actor validation
+rejects PointIn identities. Route selection validates this entry against the bake
+and current chase phase, then routes to its exact cell. The light-puzzle Events
+row and guide continue to work independently.
+
+The town, mine and summit chase triggers use the same localized label. The
+ledge's step-on event is labeled **Ledge**. The native decision contacts use
+**Mog** and **Lone Wolf** in NPC browsing and in the interaction prompt. The
+player still triggers the scene and makes the choice. `baked_nav` owns the
+remote arrival row and the existing event and NPC name catalogs own its speech.
+Storyline mode and the Shift+G recipes are outside this change.
+
+The route fixture uses the installed game's map bake and progression model. It
+checks the remote Events row and regular selection path from the logged town
+and light-cave positions, the following climb, and the lead's progression gates.
+The entity fixture checks labels, categories and the native choice prompts.
+Evidence is in `build_check/narshe-chase-events-20261222`. Gameplay confirmation
+belongs to the owner's playthrough.
+
+The focused production build verified 79 embedded resources. The chase fixture
+passed 29 assertions and 25 native transitions. The Narshe party gates, light
+puzzle and scanner checks also passed. These are offline results.

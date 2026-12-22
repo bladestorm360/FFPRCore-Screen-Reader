@@ -2484,6 +2484,18 @@ const baked::Object* point_in(const baked::Submap& sm, int point, map_state::Res
     return point <= 0 ? first : nullptr;
 }
 
+constexpr int kNarsheNorthMines = 18;
+constexpr int kNarsheChaseArrival = 1;
+
+bool narshe_chase_approach_pending(const map_state::Resolver& state)
+{
+    return baked::game_number() == 6 &&
+        state.scenario_value(138) == 1 && state.scenario_value(207) == 1 &&
+        state.scenario_value(211) == 1 && state.scenario_value(212) == 0 &&
+        state.scenario_value(215) == 0 && state.scenario_value(216) == 0 &&
+        state.scenario_value(297) == 0;
+}
+
 bool istory_current_arc(const baked::Submap& map, const baked::Object& object)
 {
     return (map.first_map_id == 476 || map.first_map_id == 478) && baked::game_number() == 5 &&
@@ -4829,7 +4841,11 @@ std::vector<RemoteObject> connected_objects_snapshot(int map_id, map_state::Reso
         state.set_loaded_floor(map_id);
         const std::vector<Floor> floors = connected_floors(here, map_id, state, cancelled, true);
         const auto returns=remote_return_doors(here,map_id,floors,state,cancelled);
+        // The north mines set the chase trigger's position and visibility on
+        // entry. Until that floor loads, advertise its verified arrival point.
+        const bool chase_north = narshe_chase_approach_pending(state);
         for (const Floor& f : floors) {
+            const bool chase_entrance = chase_north && f.map_id == kNarsheNorthMines;
             const baked::Grids& g = baked::grids(*f.submap);
             for (const baked::Object& original : g.objects) {
                 if (cancelled && cancelled()) return std::vector<RemoteObject>{};
@@ -4863,6 +4879,10 @@ std::vector<RemoteObject> connected_objects_snapshot(int map_id, map_state::Reso
                 r.group = baked::str(o.group);
                 r.entity_id = o.entity_id();
                 switch (o.type) {
+                case baked::ObjType::PointIn:
+                    if (!chase_entrance || o.a != kNarsheChaseArrival) continue;
+                    r.event_type = L"Event";
+                    break;
                 case baked::ObjType::NPC:
                 case baked::ObjType::ShopNPC:
                     if (!(o.d & (4 | 8))) continue;   // neither script nor action: scenery (the live rule)
@@ -5296,7 +5316,20 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
             (kind == TargetKind::Interact && ordinary_chest_goal(baked::grids(*there), goal.cell, goal.entity_id)))
             goal.examine=true;
         std::vector<Cell> remote_npc_cells;
-        if (goal.entity_id >= 0 && goal.transportation_id<=0) {
+        if (kind == TargetKind::Infer && baked::game_number() == 6 && goal.map_id == kNarsheNorthMines &&
+            goal.entity_id == kNarsheChaseArrival && goal.raw_name == L"PointIn") {
+            // This Events row is a native landing cell. PointIns have their
+            // own ID domain and never pass the live actor checks below.
+            auto state = planning_state();
+            const auto* arrival = narshe_chase_approach_pending(state) ? point_in(*there,kNarsheChaseArrival,state) : nullptr;
+            if (!arrival || arrival->entity_id() != goal.entity_id || goal.cell != Cell{arrival->layer,arrival->tx,arrival->ty}) {
+                out.reason = T(L"Destination is no longer available");
+                invalidate_active();
+                clear_pending();
+                return true;
+            }
+            goal.cells = {goal.cell};
+        } else if (goal.entity_id >= 0 && goal.transportation_id<=0) {
             auto state = planning_state();
             // While leaving Troia, the world initializer's Enterprise hide
             // call is opaque to the map projection. The very next native

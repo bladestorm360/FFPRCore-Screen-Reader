@@ -2258,6 +2258,9 @@ No native hook/capture/write/mod timer; Closed light retained. No DLL/install/
 game/probe/agent. The next source decision is now Magitek Factory; preserve Closed episodes.
 Combined Main release/delivery/gameplay remain pending.
 
+December 22 FFVI Lone Wolf Events discovery and normal route recovery from
+the light cave are documented in [Narshe Chase Guidance](docs/re/NARSHE_CHASE_GUIDANCE_20261103.md#cross-floor-events-during-the-chase-december-22).
+
 Owner gameplay confirmation, November3: FFI is confirmed beatable with the
 current mod. This supersedes the earlier tentative/old-mod completion report.
 FFII and FFIII remain owner-confirmed100% playable with mod features/map bakes.

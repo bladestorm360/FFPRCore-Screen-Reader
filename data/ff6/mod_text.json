@@ -12150,5 +12150,33 @@
     "ru": "Отдохнуть",
     "th": "พักผ่อน",
     "pt": "Descansar"
+  },
+  "Follow Lone Wolf": {
+    "en": "Follow Lone Wolf",
+    "ja": "コソドロを追う",
+    "fr": "Suivre Loup solitaire",
+    "it": "Segui Lupo solitario",
+    "de": "Einsamem Wolf folgen",
+    "es": "Sigue a Lobo solitario",
+    "ko": "소매치기 쫓기",
+    "zht": "追蹤獨狼",
+    "zhc": "追踪独狼",
+    "ru": "Следовать за Одиноким Волком",
+    "th": "ตามหมาป่าเดียวดาย",
+    "pt": "Siga Lobo Solitário"
+  },
+  "Ledge": {
+    "en": "Ledge",
+    "ja": "崖っぷち",
+    "fr": "Bord du précipice",
+    "it": "Orlo del precipizio",
+    "de": "Felskante",
+    "es": "Precipicio",
+    "ko": "절벽 끝",
+    "zht": "懸崖邊",
+    "zhc": "悬崖边",
+    "ru": "Край обрыва",
+    "th": "ขอบหน้าผา",
+    "pt": "Beira do precipício"
   }
 }
