@@ -104,11 +104,10 @@ its own connection to B1. The route out of the eastern chest area uses the
 southern moving platform and enters B1 at the native starting point.
 
 The bake follows the native player scripts for those crossings, the crane,
-the elevator and escalator, and the B1 duct return. The crane switches banks
-only after interaction. Route selection requires the observed crane on the
-bank for that direction, and the native interaction retains its exact target
-and landing. The B1 west catwalk has two upper-plane diagonal steps over the
-lower duct switches. Their upper landing stays on the catwalk, while the duct
+the elevator and escalator, and the B1 duct return. The crane travels between
+banks on a native loop. Each bank has a fixed boarding tile and a specific
+landing after Confirm. The B1 west catwalk has two upper-plane diagonal steps
+over the lower duct switches. Their upper landing stays on the catwalk, while the duct
 switches keep their ordinary behavior underneath. The planned manual crossing
 retains its exact receipt even when the first leg of a same-floor destination
 leaves for another floor. Native control and the existing arrival checks own
@@ -135,14 +134,13 @@ gameplay confirmation remains open.
 ## December 22 opened chest, crane category, and B1 stair approach
 
 The installed build's log showed the same opened chest on 1F alternate
-between a route through B1 and a false progression warning. The earlier
-planner only trusted the currently loaded crane's pose. A full return to 1F
-recreates its west-bank actor. The crossing graph now carries that bank on
-room entry and changes it when a proved crane crossing moves the actor. The
-loaded room still requires its owned observed pose. A collision-free trial
-through fixed factory machinery no longer produces or filters a progression
-label within these two floors. Actual route searches still check those solid
-objects. Vector and later facility routing retain their own rules.
+between a route through B1 and a false progression warning. An initial
+correction modeled the sampled crane bank in the crossing graph. The
+subsequent recurring-crane correction below replaces that assumption.
+A collision-free trial through fixed factory machinery no longer produces
+or filters a progression label within these two floors. Actual route
+searches still check those solid objects. Vector and later facility routing
+retain their own rules.
 
 The log also recorded the party entering B1 normally, then remaining at
 Lower (9,27) while Autowalk retried the west stairs. At that ascent, the
@@ -266,3 +264,31 @@ leaves the encounter, dialogue, pickups and actual movement to the game.
 The regression follows the logged position, the B1 arrival, the right-hand
 pickup, and the native Research Facility arrival. Evidence is under
 `build_check/research-facility-chest-20261222`.
+
+## December 22 recurring crane boarding
+
+The next owner log started the installed Research Facility fix and loaded the
+same west platform at Ground (4,25). The research chest still announced
+“Story gated.” Both B1 switch routes failed before the disposal-room check.
+The earlier replay seeded the crane at the west dock. The graph admitted
+each crossing only when the sampled crane position already matched its
+dock. That rejected the first leg while the crane was in transit or on the
+other side.
+
+Both matched 1F initializers assign recurring movement route 378 to actor
+52. The baked west and east contacts are (5,22) and (8,22). The player
+stands at (4,22) facing east or at (9,22) facing west and boards as the
+native crane arrives. The plan now uses those fixed stances, exact
+directional crossing edges and native landing receipts. A sampled docked
+pose can supply the normal automatic Confirm target. Native validation
+still checks that target at dispatch. A moving or unsampled crane yields a
+manual stop. The instruction gives the facing and tells the player to wait
+until the crane reaches the near bank before pressing Confirm. All twelve
+FFVI languages supply the instruction. The route keeps its selected
+destination through that stop.
+
+The regression follows the reported chest from the west platform with
+both docked poses, both in-transit cells and an unavailable pose sample.
+It checks the browse instruction and the crane handoff, then continues
+through the native conveyor, disposal room and research stairs to the
+chest. Evidence is under `build_check/factory-crane-cycle-20261222`.

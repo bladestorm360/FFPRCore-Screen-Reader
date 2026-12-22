@@ -1869,6 +1869,19 @@ int main(){
         fixture::route_prompts.back().first==396&&fixture::route_prompts.back().second.entity_id==39&&
         !fixture::spoken.empty()&&fixture::spoken.back().find(phase.action_after)!=std::wstring::npos,
         "the escalator stops on its control without facing and owns the exact route prompt");
+    const field::baked_nav::MapGoal research{401,{1,10,19}};
+    phase.cells={{1,4,23},{1,4,22}};
+    path.step_count=1;
+    phase.arrival_interaction.reset(); // the live crane was away from the boarding tile
+    phase.arrival_direction=1;
+    phase.action_after=L"Face East. Wait for the crane to reach your side, then press Confirm.";
+    fixture::cell=phase.cells.front();fixture::step();
+    a::start(path,&research,field::TargetKind::Interact);
+    const auto cleaned=fixture::cleaned;
+    fixture::cell=phase.cells.back();fixture::step();a::d_InputAxis(nullptr,nullptr);
+    expect(!a::active()&&fixture::cleaned==cleaned&&fixture::facing==1&&
+        fixture::spoken.back().find(phase.action_after)!=std::wstring::npos,
+        "the crane wait stops at the boarding stance and retains the selected chest");
     fixture::game=previous_game;
  }
  check_ff5_chest_confirm(expect);

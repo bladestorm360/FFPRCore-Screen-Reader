@@ -2906,22 +2906,10 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
         // Dijkstra over (sub-map, arrival cell): the whole map is flooded from the arrival once.
         struct State {
             int submap; Cell at; int cost; int parent; const baked::Object* via; int via_dest; int traps;
-            int crane_bank = 0;
         };
         std::vector<State> states;
         std::vector<int> order;   // indices sorted by cost on each pop (small graphs)
-        int crane_bank = 0;
-        const bool ff6 = baked::game_number() == 6;
-        if (ff6 && ff6_factory::first_floor(here->first_map_id) && g_route_snapshot && !projected) {
-            for (const auto& actor : g_route_snapshot->obstacles) {
-                if (actor.npc && actor.enabled && actor.navigation_available && actor.cell.layer == 1 && actor.cell.y == 22 &&
-                    ff6_factory::crane(here->first_map_id, actor.id, actor.raw_name)) {
-                    crane_bank = actor.cell.x;
-                    break;
-                }
-            }
-        }
-        states.push_back(State{baked::submap_index(here), start, 0, -1, nullptr, 0, 0, crane_bank});
+        states.push_back(State{baked::submap_index(here), start, 0, -1, nullptr, 0, 0});
         std::vector<bool> done;
         int goal_state = -1;
         int goal_steps = 0;
@@ -3145,8 +3133,6 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
             }
             if (edges == &fresh_edges) fresh_edges = edges_of(g,edge_map);
             for (const Edge& e : *edges) {
-                const bool crane = e.object->type == baked::ObjType::Warp && (e.object->d & baked::kFactoryCrane);
-                if (crane && cur.crane_bank != e.object->tx) continue;
                 // A player already on the contact can have flood distance
                 // zero even when entering it is blocked. Exclude the scene edge too.
                 if (g_route_snapshot && g_route_snapshot->protect_forest_chests && sm->first_map_id == 377 &&
@@ -3222,12 +3208,6 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
                 if (dest->world) at.layer = 1;
                 const int cost = cur.cost + d + 1;
                 const int traps = cur.traps + (trap ? 1 : 0);
-                // A room entry recreates the crane at its west bank. In the
-                // loaded room, only an observed pose or a native crossing
-                // establishes which bank can be reached from the next leg.
-                int next_bank = cur.crane_bank;
-                if (dest != sm) next_bank = ff6 && ff6_factory::first_floor(dest->first_map_id) ? 5 : 0;
-                else if (crane) next_bank = e.object->tx == 5 ? 8 : 5;
                 // A complete static over-approximation proves every possible
                 // return from this interior already costs at least as much as
                 // the initial legal world reach. Preserve all multi-pocket
@@ -3237,7 +3217,7 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
                 // Keep the cheapest arrival with the same room, pose and crossing state.
                 bool known = false;
                 for (size_t i = 0; i < states.size(); ++i) {
-                    if (states[i].submap == baked::submap_index(dest) && states[i].at == at && states[i].crane_bank == next_bank) {
+                    if (states[i].submap == baked::submap_index(dest) && states[i].at == at) {
                         known = true;
                         if ((traps < states[i].traps || (traps == states[i].traps && cost < states[i].cost)) && !(i < done.size() && done[i])) {
                             states[i].cost = cost;
@@ -3249,7 +3229,7 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
                         break;
                     }
                 }
-                if (!known) states.push_back(State{baked::submap_index(dest), at, cost, best, e.object, e.dest_map_id, traps, next_bank});
+                if (!known) states.push_back(State{baked::submap_index(dest), at, cost, best, e.object, e.dest_map_id, traps});
             }
         }
         if(batch) {
@@ -3428,9 +3408,15 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
             if(o.d&baked::kAutomaticCurrent)p.action_after=T(L"Ride the current");
             if (ff5_istory_b5::exit_drop(baked::game_number(),here->first_map_id,o.entity_id(),{o.layer,o.tx,o.ty}))
                 p.action_after = T(L"Step into the hole.");
-            if (o.d & baked::kFactoryCrane)
-                p.action_after = TF(L"Interact: {0}", {translate_entity_name_snapshot(
-                    baked::object_identifier(o), here->first_map_id, o.entity_id())});
+            const Cell contact{o.layer,o.tx,o.ty};
+            const bool crane = (o.d & baked::kFactoryCrane) != 0;
+            // The native loop returns to either bank. A sampled pose gates
+            // automatic Confirm, while routing uses the fixed boarding stance.
+            const bool crane_docked = crane && g_route_snapshot && !projected &&
+                std::any_of(g_route_snapshot->obstacles.begin(), g_route_snapshot->obstacles.end(), [&](const auto& actor) {
+                    return actor.npc && actor.enabled && actor.navigation_available && actor.applies && actor.cell == contact &&
+                        ff6_factory::crane(here->first_map_id, actor.id, actor.raw_name);
+                });
             if (o.d & baked::kFireShipElevator)
                 p.action_after = TF(L"Interact: {0}", {T(L"Elevator")});
             if (o.d & baked::kRopeCrossing) {
@@ -3451,11 +3437,21 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
             }
             if (examine_warp) {
                 annotate_facing(p, warp_goals);
-                if (interaction_actor && (p.arrival_direction >= 0 || baked::stand_on_contact(*interaction_actor)) &&
+                if (interaction_actor && (!crane || crane_docked) &&
+                    (p.arrival_direction >= 0 || baked::stand_on_contact(*interaction_actor)) &&
                     !out.random_transfer && !(o.d & (baked::kRecurringNpcSource | baked::kSerpentRightJunction))) {
                     p.arrival_interaction = route_progress::InteractionTarget{
-                        {o.layer, o.tx, o.ty}, interaction_actor->entity_id(), int(interaction_actor->type), true};
+                        contact, interaction_actor->entity_id(), int(interaction_actor->type), true};
                 }
+            }
+            if (crane) {
+                // Confirm still requires a live native target at the bank at
+                // the instant it is issued. If it moved, this is the manual
+                // instruction for the next visit to the same safe stance.
+                if (p.arrival_direction < 0) return CrossLeg{};
+                p.action_after = TF(L"Face {0}. Wait for the crane to reach your side, then press Confirm.",
+                                    {T(direction_key(p.arrival_direction))});
+                p.arrival_facing.clear();
             }
             if(o.d&baked::kRecurringNpcSource) {
                 // The native loop supplies the opening; no mod-side wait,

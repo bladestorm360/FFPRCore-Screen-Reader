@@ -45,17 +45,40 @@ Planned plan_chest(int map, const baked::Object& entry, const baked::Object& che
  return planned;
 }
 
+void observe_crane(RouteSnapshot& snapshot, int crane_x)
+{
+ if(!ff6_factory::first_floor(snapshot.map_id))return;
+ if(crane_x==0) {
+  std::erase_if(snapshot.obstacles,[](const auto& actor){return actor.npc&&actor.id==52;});
+  return;
+ }
+ for(auto& actor:snapshot.obstacles)
+  if(actor.npc&&actor.id==52) {
+   actor.cell.x=crane_x;
+   actor.movement_known=actor.wanders=true;
+  }
+}
+
+bool crane_arrival(const Phase& phase, const TrapVisit& hop, int observed_x)
+{
+ const bool west=hop.x==5;
+ const Cell stand{1,west?4:9,22};
+ const Cell landing{1,west?9:4,22};
+ if((!west&&hop.x!=8)||hop.y!=22||hop.entry!=stand||hop.arrival!=landing||
+    phase.cells.empty()||phase.cells.back()!=stand||!phase.manual_after||
+    phase.arrival_direction!=(west?1:3)||phase.action_after.find(L"Wait for the crane to reach your side")==std::wstring::npos)return false;
+ const auto& target=phase.arrival_interaction;
+ return observed_x==hop.x ? target&&target->entity_id==52&&target->continue_route&&
+     target->object_type==int(baked::ObjType::NPC)&&target->cell==Cell{1,hop.x,22} : !target;
+}
+
 bool follow_route(int map, Cell at, MapGoal goal, TargetKind kind, int opened = -1,
                   Cell* final_stance = nullptr, int crane_bank = 5)
 {
  Pending pending;
  for(int leg=0;leg<12;++leg) {
   auto snapshot=capture(map,at,goal.cell,false,opened);
-  for(auto& actor:snapshot.obstacles)
-   if(map==396&&actor.npc&&actor.id==52) {
-    actor.cell.x=crane_bank;
-    actor.enabled=crane_bank>0;
-   }
+  observe_crane(snapshot,crane_bank);
   snapshot.goal=goal;
   snapshot.kind=kind;
   snapshot.pending=std::move(pending);
@@ -82,9 +105,8 @@ bool follow_route(int map, Cell at, MapGoal goal, TargetKind kind, int opened = 
   }
   if(!handoff||handoff->destination!=path.next_map_id)return false;
   if(map==396&&handoff->entity_id==52) {
-   const auto& contact=path.walk_phases.back().arrival_interaction;
-   if(!contact||contact->cell!=Cell{1,crane_bank,22}||contact->object_type!=int(baked::ObjType::NPC))return false;
-   crane_bank=13-crane_bank;
+   if(!crane_arrival(path.walk_phases.back(),*handoff,crane_bank))return false;
+   crane_bank=13-handoff->x; // simulation of the crossing, not a graph prerequisite
   }
   if(map!=handoff->destination&&handoff->destination==396)crane_bank=5;
   map=handoff->destination;
@@ -113,7 +135,7 @@ MapGoal chest_goal(int map,const baked::Object& chest)
  return goal;
 }
 
-bool follow_research_chest(int map, Cell at, const MapGoal& goal, std::vector<int> receipts={})
+bool follow_research_chest(int map, Cell at, const MapGoal& goal, std::vector<int> receipts={}, int crane_x=5)
 {
  using Type=baked::ObjType;
  const auto has=[&](int flag){return std::find(receipts.begin(),receipts.end(),flag)!=receipts.end();};
@@ -122,6 +144,7 @@ bool follow_research_chest(int map, Cell at, const MapGoal& goal, std::vector<in
  bool jumped=false;
  for(int leg=0;leg<18;++leg) {
   auto snapshot=capture(map,at,goal.cell,false,-1,receipts);
+  observe_crane(snapshot,crane_x);
   snapshot.goal=goal;
   snapshot.kind=TargetKind::Interact;
   snapshot.pending=std::move(pending);
@@ -163,6 +186,10 @@ bool follow_research_chest(int map, Cell at, const MapGoal& goal, std::vector<in
   if(path.next_map_id) {
    if(!crossing||crossing->destination!=path.next_map_id)return false;
    const auto hop=*crossing;
+   if(ff6_factory::first_floor(map)&&hop.entity_id==52) {
+    if(!crane_arrival(*end,hop,crane_x))return false;
+    crane_x=13-hop.x;
+   }
    if(map==397&&hop.entity_id==62&&hop.arrival==Cell{1,40,30})jumped=true;
    if(map==397&&hop.destination==398&&conveyor&&!jumped)return false;
    map=hop.destination;
@@ -204,17 +231,19 @@ int main(){using namespace magitek;int failures=0,cases=0,arcs=0,approaches=0;st
  const auto* research_chest=find_actor(401,baked::ObjType::TreasureBox,6);
  if(!research_chest)return 2;
  const auto research_goal=chest_goal(401,*research_chest);
- {
+ for(int crane_x:{5,6,7,8,0}) {
   auto snapshot=capture(396,{1,4,25},research_goal.cell);
+  observe_crane(snapshot,crane_x);
   snapshot.goal=research_goal;
   snapshot.kind=TargetKind::Interact;
   BrowsePlanned result;
   std::thread worker([&]{result=plan_browse_snapshot(snapshot);});
   worker.join();
-  expect(result.route.reason!=L"Story gated"&&(result.route.via_map_id||!result.route.reason.empty()),
-         "the reported chest browse row identifies a usable first leg",396,6);
+  expect(result.route.reason.find(L"Wait for the crane to reach your side")!=std::wstring::npos,
+         "the chest browse row gives the same crane boarding instructions at any sampled pose",396,crane_x);
+  expect(follow_research_chest(396,{1,4,25},research_goal,{},crane_x),
+         "the reported route reaches the Research Facility chest at any sampled pose",396,crane_x);
  }
- expect(follow_research_chest(396,{1,4,25},research_goal),"recorded route reaches the Research Facility chest",396,6);
  expect(follow_research_chest(397,{1,22,18},research_goal),"B1 entrance reaches the Research Facility chest",397,6);
  expect(follow_research_chest(398,{1,13,10},research_goal,{183,184,185,188}),
         "right doorway needs only its own pickup before the chest route continues",398,6);

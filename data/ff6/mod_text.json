@@ -11997,6 +11997,20 @@
     "th": "เดินไปทางเหนือหนึ่งก้าวเข้าหาเตียง เลือก “ต้องการ”",
     "pt": "Dê um passo para o norte até a cama. Escolha “Sim”."
   },
+  "Face {0}. Wait for the crane to reach your side, then press Confirm.": {
+    "en": "Face {0}. Wait for the crane to reach your side, then press Confirm.",
+    "ja": "{0}を向き、クレーンがこちら側に来るのを待ってから決定ボタンを押してください。",
+    "fr": "Tournez-vous vers {0}. Attendez que la grue arrive de votre côté, puis appuyez sur Confirmer.",
+    "it": "Voltati verso {0}. Aspetta che la gru arrivi dalla tua parte, poi premi Conferma.",
+    "de": "Blicke nach {0}. Warte, bis der Kran deine Seite erreicht, und drücke dann Bestätigen.",
+    "es": "Mira hacia {0}. Espera a que la grúa llegue a tu lado y pulsa Confirmar.",
+    "ko": "{0}쪽을 보세요. 크레인이 이쪽에 올 때까지 기다린 다음 확인 버튼을 누르세요.",
+    "zht": "面向{0}。等起重機到你這一側，再按確認。",
+    "zhc": "面向{0}。等起重机到你这一侧，再按确认。",
+    "ru": "Повернитесь на {0}. Дождитесь, когда кран подойдёт к вашей стороне, и нажмите кнопку подтверждения.",
+    "th": "หันไปทาง{0} รอให้เครนมาถึงฝั่งของคุณ แล้วกดปุ่มยืนยัน",
+    "pt": "Vire para {0}. Espere o guindaste chegar ao seu lado e pressione Confirmar."
+  },
   "Choose Yes to take the magicite, then win the battle.": {
     "en": "Choose Yes to take the magicite, then win the battle.",
     "ja": "「はい」を選んでください。 戦闘に勝ってください。",

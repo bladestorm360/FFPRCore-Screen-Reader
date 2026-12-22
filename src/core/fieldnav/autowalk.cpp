@@ -409,9 +409,11 @@ void finish_arrival(Result result, std::wstring instruction, bool faced, bool pr
         game::is(game::Id::FF6) && field::ff6_phantom_train::chest(g_goal->map_id, g_goal->entity_id);
     const bool narshe_mine = prerequisite && g_has_goal && g_keep_destination &&
         game::is(game::Id::FF6) && g_map == 3 && g_goal->map_id >= 320 && g_goal->map_id <= 322;
+    const bool factory_handoff = result == Result::Action && g_has_goal && g_keep_destination &&
+        game::is(game::Id::FF6) && field::ff6_factory::local_route(g_map, g_next_map);
     auto storyline_instruction = result != Result::Action && !prerequisite && g_next_map == 0 ?
         std::move(g_storyline_arrival_instruction) : std::wstring{};
-    stop_walk(false, depth_change || forest_tree || train_chest || narshe_mine);
+    stop_walk(false, depth_change || forest_tree || train_chest || narshe_mine || factory_handoff);
     if (result == Result::Action) ffpr::say(T(L"Autowalk stopped") + L", " + instruction);
     else ffpr::say(T(L"Arrived") + (faced || instruction.empty() ? L"" : L", " + instruction), false);
     if (!storyline_instruction.empty()) ffpr::say(storyline_instruction, false);

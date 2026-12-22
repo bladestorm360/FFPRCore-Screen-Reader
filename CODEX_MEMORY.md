@@ -1,5 +1,7 @@
 # Native FFPR durable memory
 
+**December 22 recurring Factory crane.** The west boarding approach stays routable while the crane is moving or at the east dock. The Research Facility chest keeps its native route through the Factory. [Crane movement and chest replay](docs/re/MAGITEK_PASSAGES_20261104.md#december-22-recurring-crane-boarding).
+
 **December 22 Research Facility chest.** The selected chest guides the player through the B1 conveyor, disposal-room interaction and Research Facility stairs. [Chest route and native receipts](docs/re/MAGITEK_PASSAGES_20261104.md#december-22-research-facility-chest-approach).
 
 **December 22 Factory controls.** Autowalk stops on the escalator and lift control tiles for Confirm. A manual Factory route instruction owns speech for its matching interaction marker. [Native controls, route replay and vent cue](docs/re/MAGITEK_PASSAGES_20261104.md#december-22-escalator-and-lift-controls).
