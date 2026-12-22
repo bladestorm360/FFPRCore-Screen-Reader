@@ -1,5 +1,7 @@
 # Native FFPR durable memory
 
+**December 22 Research Facility chest.** The selected chest guides the player through the B1 conveyor, disposal-room interaction and Research Facility stairs. [Chest route and native receipts](docs/re/MAGITEK_PASSAGES_20261104.md#december-22-research-facility-chest-approach).
+
 **December 22 Factory controls.** Autowalk stops on the escalator and lift control tiles for Confirm. A manual Factory route instruction owns speech for its matching interaction marker. [Native controls, route replay and vent cue](docs/re/MAGITEK_PASSAGES_20261104.md#december-22-escalator-and-lift-controls).
 
 **December 22 B1 Autowalk.** A recorded same-floor chest route tried to climb the west stairs from inside an overlapping duct. The router now keeps the duct on its lower plane and uses the authored diagonal at the real stair foot. Factory Autowalk retries a displaced route once at the same settled position. [Same-floor replay and native evidence](docs/re/MAGITEK_PASSAGES_20261104.md#december-22-b1-same-floor-autowalk-replay).

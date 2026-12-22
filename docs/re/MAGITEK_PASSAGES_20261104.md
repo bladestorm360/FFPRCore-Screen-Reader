@@ -236,3 +236,33 @@ The bake comparison and route, Autowalk and native cue evidence are under
 the reported Upper approach, the native landing, the chest at (7,44), and
 all five control instances. The cue fixture covers new and already queued
 markers, a different contact, and a later reappearance.
+
+## December 22 Research Facility chest approach
+
+The owner log identifies entry 13 in the cross-floor treasure list as the
+unopened chest in Research Facility 1F, map 401, actor 6 at Ground (10,19).
+The route from Factory 1F Ground (4,25) said “Story gated.” The same log
+records opening all twelve chests on Factory 1F and B1. The Imperial Palace
+treasure in the cross-floor list belongs to a different route.
+
+The Facility chest uses treasure flag 131. Its arrival stair and its walking
+approach work before the later laboratory encounter. From Factory 1F, the
+route must first reach the B1 conveyor controls 42 or 43, follow the native
+belt and jump, and use the moving platform to the disposal room. The three
+B1 cutscene contacts share receipt 183. The script that enters the disposal
+room lands at Ground (13,10).
+
+The disposal room's east door has one approach tile. The initial encounter
+and dialogue leave Shiva on that tile. After the encounter, the conversation
+scripts replace the espers with magicite. Collecting the right-hand magicite
+sets 190 and clears the east door, which leads through the stairs, map 400,
+to Research Facility 1F. The left-hand pickup has its own flag and the
+ordinary east-door route has no prerequisite on that flag.
+
+Browse, directions and Autowalk use the same planner. The intermediate
+contact or passage keeps the selected Facility chest and the native route
+receipt. Loaded interactions use the observed actor position. The mod
+leaves the encounter, dialogue, pickups and actual movement to the game.
+The regression follows the logged position, the B1 arrival, the right-hand
+pickup, and the native Research Facility arrival. Evidence is under
+`build_check/research-facility-chest-20261222`.

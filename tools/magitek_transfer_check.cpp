@@ -4,9 +4,11 @@
 #include "route_worker_check.cpp"
 namespace magitek {
 using namespace field;using namespace baked_nav;
-RouteSnapshot capture(int map,Cell start,Cell goal,bool late=false,int opened=-1){
+RouteSnapshot capture(int map,Cell start,Cell goal,bool late=false,int opened=-1,
+                      const std::vector<int>& receipts={}){
  map_state::Flags f;f.scenario.fill(1);for(int bit=183;bit<=194;++bit)f.scenario[size_t(bit)]=0;f.scenario[297]=0;f.treasure.fill(0);f.global.fill(0);f.global[0]=2;f.global[5]=1;f.area.fill(0);f.local.fill(0);f.current_map_id=map;
  f.scenario[194]=late?1:0;
+ for(const int receipt:receipts)f.scenario[size_t(receipt)]=1;
  if(opened>=0)f.treasure[size_t(opened)]=1;
  const auto* room=baked::submap_by_map_id(map);const auto* meta=fixture::records.get(baked::str(room->name));f.current_area_id=int(meta->get(L"area_id")->n);
  RouteSnapshot s(map_state::Resolver(f,fixture::records));s.map_id=map;s.submap=room;s.layer=start.layer;s.position=world_of_cell(*room,start);s.locale=L"en";s.vehicle={true,1,baked::transport(1)->type,{}};s.vehicle_shortcuts=false;s.goal.map_id=map;s.goal.cell=goal;s.kind=TargetKind::Spot;
@@ -110,10 +112,114 @@ MapGoal chest_goal(int map,const baked::Object& chest)
  goal.object_type=int(chest.type);
  return goal;
 }
+
+bool follow_research_chest(int map, Cell at, const MapGoal& goal, std::vector<int> receipts={})
+{
+ using Type=baked::ObjType;
+ const auto has=[&](int flag){return std::find(receipts.begin(),receipts.end(),flag)!=receipts.end();};
+ Pending pending;
+ bool conveyor=false;
+ bool jumped=false;
+ for(int leg=0;leg<18;++leg) {
+  auto snapshot=capture(map,at,goal.cell,false,-1,receipts);
+  snapshot.goal=goal;
+  snapshot.kind=TargetKind::Interact;
+  snapshot.pending=std::move(pending);
+  if(map==397&&conveyor)
+   std::erase_if(snapshot.obstacles,[](const auto& actor){
+    return actor.id==42||actor.id==43||actor.id==60||actor.id==63;
+   });
+  if(map==398&&has(184))
+   for(auto& actor:snapshot.obstacles)if(actor.id==14&&actor.type==int(Type::Entity))actor.cell={1,12,9};
+  Planned planned;
+  std::thread worker([&]{planned=plan_snapshot(snapshot);});
+  worker.join();
+  const auto& path=planned.path;
+  const auto crossing=planned.pending.incoming_transition;
+  const auto* end=path.walk_phases.empty()?nullptr:&path.walk_phases.back();
+  std::printf("Research leg%d from%d/%d,%d,%d success%d next%d actor%d script%s reason%s\n",
+       leg,map,at.layer,at.x,at.y,path.success,path.next_map_id,crossing?crossing->entity_id:-1,
+       end?text::to_utf8(end->field_action_script).c_str():"",text::to_utf8(path.reason).c_str());
+  if(!path.success||!end||end->cells.empty()||path.required_trap||path.npc_approach||
+      path.reason==L"Story gated"||planned.goal.map_id!=goal.map_id||planned.goal.entity_id!=goal.entity_id) return false;
+  if(map==397&&conveyor)
+   for(const auto& phase:path.walk_phases)
+    for(size_t i=1;i<phase.cells.size();++i) {
+     const auto from=phase.cells[i-1];
+     const bool on_belt=from.layer==1&&((from.x==23&&(from.y==17||from.y==18))||
+                           (from.y==17&&from.x>=29&&from.x<=39));
+     if(on_belt&&phase.cells[i]!=Cell{1,from.x+1,from.y})return false;
+    }
+  pending=std::move(planned.pending);
+  if(pending.valid&&(pending.goal.map_id!=goal.map_id||pending.goal.entity_id!=goal.entity_id))return false;
+  if(map==397&&!has(183)&&std::any_of(end->cells.begin(),end->cells.end(),[](const Cell& cell){
+       return cell.layer==1&&cell.y==32&&cell.x>=40&&cell.x<=42;
+     })) {
+   receipts.push_back(183);
+   at={1,39,31};
+   pending.incoming_transition.reset();
+   continue;
+  }
+  if(path.next_map_id) {
+   if(!crossing||crossing->destination!=path.next_map_id)return false;
+   const auto hop=*crossing;
+   if(map==397&&hop.entity_id==62&&hop.arrival==Cell{1,40,30})jumped=true;
+   if(map==397&&hop.destination==398&&conveyor&&!jumped)return false;
+   map=hop.destination;
+   at=hop.arrival;
+   snapshot.pending=std::move(pending);
+   {
+    SnapshotScope scope(snapshot);
+    note_trap_start(hop.map_id,hop.entry);
+    record_map_arrival(map,at);
+   }
+   pending=std::move(snapshot.pending);
+   if(pending.incoming_transition)return false;
+   continue;
+  }
+  const auto& contact=end->arrival_interaction;
+  if(map==goal.map_id)return has(190)&&contact&&contact->cell==goal.cell&&contact->entity_id==goal.entity_id;
+  if(!contact||!contact->continue_route||!end->manual_after)return false;
+  at=end->cells.back();
+  if(map==397&&end->field_action_script==L"sc_e_0389"&&(contact->entity_id==42||contact->entity_id==43)) {
+   conveyor=true;
+  } else if(map==398&&contact->entity_id==13&&end->field_action_script==L"sc_e_0394") {
+   if(has(184)) receipts.push_back(185);
+   else {
+    receipts.push_back(184);
+    at.x+=5; // The native encounter moves the player east before battle.
+   }
+  } else if(map==398&&contact->entity_id==14&&end->field_action_script==L"sc_e_0397") {
+   receipts.push_back(186);
+  } else if(map==398&&contact->entity_id==1&&end->field_action_script==L"sc_e_0400") {
+   receipts.push_back(190);
+  } else return false;
+ }
+ return false;
+}
 }
 int main(){using namespace magitek;int failures=0,cases=0,arcs=0,approaches=0;std::setvbuf(stdout,nullptr,_IONBF,0);const auto read=[](const char*p){std::ifstream f(p,std::ios::binary);return std::string(std::istreambuf_iterator<char>(f),{});};
  const auto expect=[&](bool ok,const char* reason,int map,int id){++cases;if(!ok){++failures;std::printf("FAIL map%d control%d %s\n",map,id,reason);}};
  const auto bytes=read("data/ff6/maps.bin");if(!baked::load(bytes.data(),bytes.size())||!json::parse(read("data/ff6/mapstate.json"),fixture::records))return 2;fixture::game_id=game::Id::FF6;g_loaded=g_prepared=true;
+ const auto* research_chest=find_actor(401,baked::ObjType::TreasureBox,6);
+ if(!research_chest)return 2;
+ const auto research_goal=chest_goal(401,*research_chest);
+ {
+  auto snapshot=capture(396,{1,4,25},research_goal.cell);
+  snapshot.goal=research_goal;
+  snapshot.kind=TargetKind::Interact;
+  BrowsePlanned result;
+  std::thread worker([&]{result=plan_browse_snapshot(snapshot);});
+  worker.join();
+  expect(result.route.reason!=L"Story gated"&&(result.route.via_map_id||!result.route.reason.empty()),
+         "the reported chest browse row identifies a usable first leg",396,6);
+ }
+ expect(follow_research_chest(396,{1,4,25},research_goal),"recorded route reaches the Research Facility chest",396,6);
+ expect(follow_research_chest(397,{1,22,18},research_goal),"B1 entrance reaches the Research Facility chest",397,6);
+ expect(follow_research_chest(398,{1,13,10},research_goal,{183,184,185,188}),
+        "right doorway needs only its own pickup before the chest route continues",398,6);
+ expect(follow_research_chest(401,{1,33,10},research_goal,{183,184,185,188,190}),
+        "the Facility entrance reaches the chest without a later story receipt",401,6);
  {
   struct Control { int map, actor; Cell approach, landing; };
   for(const auto [map,id,start,landing]:{

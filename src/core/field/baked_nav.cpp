@@ -6001,6 +6001,7 @@ void annotate_selected_interaction(const RouteSnapshot& snapshot, PathInfo& path
 
 #include "forest_chest_routes.inl"
 #include "ff6_factory_conveyor.inl"
+#include "ff6_research_chest.inl"
 #include "ff6_phantom_train_chests.inl"
 
 void prepare_istory_spike_chest(RouteSnapshot& snapshot, PathInfo& path)
@@ -6291,7 +6292,8 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     else if ((train_chest_prerequisite = phantom_train_chests::prepare(snapshot, result.path))) {
         // The selected chest stays active through the native detachment sequence.
     }
-    else if (!prepare_narshe_mine_entrance(snapshot, result.path) &&
+    else if (!prepare_ff6_research_chest(snapshot, result.path) &&
+             !prepare_narshe_mine_entrance(snapshot, result.path) &&
              !plan_ff3_wrecked_ship_exit(snapshot, result.path) &&
              !plan_ff3_time_temple_exit(snapshot, result.path) &&
              !plan_ff3_shadows_return(snapshot, result.path) &&
