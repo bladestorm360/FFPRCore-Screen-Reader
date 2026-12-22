@@ -278,6 +278,10 @@ void request_storyline_guidance(std::vector<GuideTarget>, std::function<void(Pat
 }
 }
 namespace modtext {std::wstring T(std::wstring_view s){return std::wstring(s);}std::wstring TF(std::wstring_view s,std::initializer_list<std::wstring>a){return text::format(s,a);} }
+namespace fixture {std::vector<std::pair<int,field::route_progress::InteractionTarget>> route_prompts;}
+namespace field::interaction_cue {
+void note_route_prompt(int map,const route_progress::InteractionTarget& target){fixture::route_prompts.emplace_back(map,target);}
+}
 namespace ffpr {void say(std::wstring_view value,bool){fixture::spoken.emplace_back(value);} }
 namespace sound {void play_wall_bump(){} void play_footstep(){}}
 namespace input {
@@ -1846,6 +1850,27 @@ int main(){
     fixture::game=previous_game;
  }
  check_library_shelf_continuation(expect);
+ {
+    const auto previous_game=fixture::game;
+    fixture::game=game::Id::FF6;fixture::map_id=396;fixture::cell={2,10,52};
+    fixture::ready=fixture::focus=fixture::edge_open=true;fixture::player.moving=false;
+    fixture::controller.enabled=true;fixture::step();
+    const field::baked_nav::MapGoal chest{396,{1,7,44}};
+    field::PathInfo path;
+    path.success=true;path.step_count=1;path.next_map_id=396;path.walk_phases.resize(1);
+    auto& phase=path.walk_phases.front();
+    phase.cells={{2,10,52},{2,10,53}};phase.manual_after=true;phase.arrival_direction=-1;
+    phase.arrival_interaction=field::route_progress::InteractionTarget{{2,10,53},39,5,true};
+    phase.action_after=L"Interact: Escalator Down";
+    const auto prompts=fixture::route_prompts.size();
+    a::start(path,&chest,field::TargetKind::Interact);
+    fixture::cell=phase.cells.back();fixture::step();a::d_InputAxis(nullptr,nullptr);
+    expect(!a::active()&&fixture::route_prompts.size()==prompts+1&&
+        fixture::route_prompts.back().first==396&&fixture::route_prompts.back().second.entity_id==39&&
+        !fixture::spoken.empty()&&fixture::spoken.back().find(phase.action_after)!=std::wstring::npos,
+        "the escalator stops on its control without facing and owns the exact route prompt");
+    fixture::game=previous_game;
+ }
  check_ff5_chest_confirm(expect);
  check_ff5_ruins_chain_confirm(expect);
  check_door_continuation(expect);

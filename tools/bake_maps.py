@@ -447,6 +447,7 @@ def bake_game(game, out_dir, check=False):
     scenes = 0
     arrival_path = os.path.join(DEFAULT_OUT, game, 'warp_arrival_overrides.json')
     arrival_overrides = json.load(open(arrival_path, encoding='utf-8')) if os.path.exists(arrival_path) else []
+    stand_on_contacts = {(row['submap'], row['object_id']) for row in arrival_overrides if row.get('stand_on_contact')}
     used_arrivals = set()
 
     # --- objects per sub-map ---------------------------------------------------------------
@@ -716,6 +717,13 @@ def bake_game(game, out_dir, check=False):
         elif t in TALK_TYPES:
             a = to_int(p.get("link_object_id"))
             b = to_int(p.get("accept_action_direction"), 15) or 15
+            same_tile = (o['submap'], o['id']) in stand_on_contacts
+            if same_tile:
+                # Exact Factory controls keep the native zero mask. Their
+                # colocated action accepts a zero displacement, unlike every
+                # direction from an adjacent tile.
+                assert game == 'ff6' and t == 'Entity' and p['accept_action_direction'] == 0 and not p['collision']
+                b = 0
             if game == 'ff5' and o['submap'] == 'Map_20231_4' and c == 23:
                 # The fallen book accepts input on all sides, but its actual
                 # script exits without reading it when facing East/West. Keep
@@ -730,7 +738,7 @@ def bake_game(game, out_dir, check=False):
                 assert len(branches) == 1 and branches[0]['operands']['iValues'][:4] == [2, 12, 7, 12]
                 b &= 5
                 assert b == 5
-            flags = 0
+            flags = 128 if same_tile else 0
             if p.get("collision") is True or (t in ("NPC", "ShopNPC") and p.get("collision") is not False):
                 flags |= 1
             if p.get("all_layers"):

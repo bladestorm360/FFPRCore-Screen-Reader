@@ -12,6 +12,7 @@
 namespace fixture {
 bool worker=false,ready=true,battle=true,status_on=true,speech=true,spoilers=false;
 int wrong_owner=0,native_calls=0,map_id=0;
+field::baked_route::Cell marker_cell{1,49,48};
 std::map<int,Node*> vehicle_models;int model_count_override=-1,model_lookups=0;
 std::vector<std::function<void()>> jobs;
 json::Value labels,names,visuals;
@@ -123,6 +124,11 @@ std::wstring npc_navigation_name(void* p,const std::wstring*)
 }
 npc_names::Label npc_display_label(const std::wstring& name){return npc_names::parse(name);}
 int current_map_id_or_user_data(){fixture::native();return fixture::map_id;}
+int game_object_layer(void*){fixture::native();return 9+fixture::marker_cell.layer;}
+void* map_handle(){fixture::native();return &fixture::map_id;}
+namespace baked_nav {
+bool cell_at(void*,unity::Vec3,baked_route::Cell& cell){fixture::native();cell=fixture::marker_cell;return true;}
+}
 namespace r {
 ref::Class kPropertyEntity{"Last.Map","PropertyEntity"};
 ref::Field fPropName{kPropertyEntity,"<Name>k__BackingField"};
@@ -136,6 +142,8 @@ ref::Class kFieldNonPlayer{"Last.Entity.Field","FieldNonPlayer"};
 }
 }
 namespace unity {
+void* transform(void* p){fixture::native();return p;}
+Vec3 local_position(void*){fixture::native();return {};}
 int dict_count(void* p){fixture::native();return fixture::model_count_override>=0?fixture::model_count_override:p?int(static_cast<std::map<int,fixture::Node*>*>(p)->size()):0;}
 void* dict_reference(void* p,int32_t id){fixture::native();++fixture::model_lookups;if(!p)return nullptr;
     auto& models=*static_cast<std::map<int,fixture::Node*>*>(p);auto at=models.find(id);return at==models.end()?nullptr:at->second;}
@@ -319,6 +327,23 @@ int main(){
     interaction::d_hide(&icon,nullptr);flush();expect(spoken.empty(),"leaving interaction range cancels parked cue");
     play_near_hook();flush();expect(spoken.size()==1&&spoken[0].find(L"Iron gate")!=std::wstring::npos,"reappearing marker uses real Iron gate label");
     play_front_hook();flush();expect(spoken.size()==1,"Near to Front with same visible occurrence does not reannounce");
+    fixture::game=game::Id::FF6;fixture::map_id=397;load(6);
+    raw=L"ダクトから落ちて移動";
+    integer(property,"<ObjectType>k__BackingField",int(field::baked::ObjType::Entity));
+    integer(property,"<EntityId>k__BackingField",37);
+    integer(property,"<ActionId>k__BackingField",2);
+    integer(property,"<ScriptId>k__BackingField",392);
+    const field::route_progress::InteractionTarget vent{{1,49,48},37,5,true};
+    spoken.clear();interaction::clear();interaction::note_route_prompt(397,vent);tick();reenter();flush();
+    expect(spoken.empty(),"a new marker yields to the route prompt for the same vent");
+    interaction::clear();reenter();interaction::note_route_prompt(397,vent);flush();
+    expect(spoken.empty(),"a parked vent marker yields to a later route prompt for the same arrival");
+    ++marker_cell.x;
+    interaction::note_route_prompt(397,vent);reenter();flush();
+    expect(spoken==std::vector<std::wstring>{L"Interact: Vent"},"a different contact is still eligible to speak");
+    --marker_cell.x;
+    spoken.clear();reenter();flush();
+    expect(spoken==std::vector<std::wstring>{L"Interact: Vent"},"the vent speaks again at a later native appearance");
     fixture::game=game::Id::FF5;fixture::map_id=430;fixture::load(5);
     raw=L"sc_e_0305:上下に操作する";
     integer(property,"<ObjectType>k__BackingField",int(field::baked::ObjType::Entity));

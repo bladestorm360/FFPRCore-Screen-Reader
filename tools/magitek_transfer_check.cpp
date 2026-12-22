@@ -115,6 +115,36 @@ int main(){using namespace magitek;int failures=0,cases=0,arcs=0,approaches=0;st
  const auto expect=[&](bool ok,const char* reason,int map,int id){++cases;if(!ok){++failures;std::printf("FAIL map%d control%d %s\n",map,id,reason);}};
  const auto bytes=read("data/ff6/maps.bin");if(!baked::load(bytes.data(),bytes.size())||!json::parse(read("data/ff6/mapstate.json"),fixture::records))return 2;fixture::game_id=game::Id::FF6;g_loaded=g_prepared=true;
  {
+  struct Control { int map, actor; Cell approach, landing; };
+  for(const auto [map,id,start,landing]:{
+      Control{396,39,{2,10,52},{1,10,58}},Control{643,39,{2,10,52},{1,10,58}},
+      Control{396,45,{1,6,32},{1,6,27}},Control{643,45,{1,6,32},{1,6,27}},
+      Control{397,41,{1,41,41},{2,42,38}}}) {
+   const auto* source=find_actor(map,baked::ObjType::Entity,id);
+   if(!source)return 2;
+   const Cell contact{source->layer,source->tx,source->ty};
+   auto snapshot=capture(map,start,landing,map==643);
+   Planned result;
+   std::thread worker([&]{result=plan_snapshot(snapshot);});
+   worker.join();
+   const auto& path=result.path;
+   const auto& receipt=result.pending.incoming_transition;
+   expect(path.success&&path.next_map_id==map&&receipt&&receipt->arrival==landing,
+          "the lift or escalator is the planned transfer to the real native landing",map,id);
+   const auto* phase=path.walk_phases.empty()?nullptr:&path.walk_phases.back();
+   expect(phase&&phase->manual_after&&phase->arrival_direction<0&&!phase->cells.empty()&&
+          phase->cells.back()==contact&&phase->arrival_interaction&&
+          phase->arrival_interaction->entity_id==id&&phase->arrival_interaction->cell==contact,
+          "the native Confirm stop is on the control tile and requires no facing",map,id);
+  }
+  const auto& objects=baked::grids(*baked::submap_by_map_id(396)).objects;
+  const auto chest=std::find_if(objects.begin(),objects.end(),[](const auto& object){
+   return object.type==baked::ObjType::TreasureBox&&object.tx==7&&object.ty==44;
+  });
+  expect(chest!=objects.end()&&follow_route(396,{2,10,52},chest_goal(396,*chest),TargetKind::Interact),
+         "the recorded stalled escalator approach can continue across the landing to the selected chest",396,39);
+ }
+ {
   // The user's actual entrance, upper Ether ledge and southern Remedy chest.
   constexpr Cell entry{1,28,8}, ether{2,17,28}, remedy{1,24,52};
   const auto* stairs=find_actor(397,baked::ObjType::PointIn,1);

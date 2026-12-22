@@ -6,6 +6,7 @@ manual/automatic arc consumer owns interaction, collision and native resume.
 from pathlib import Path
 import hashlib,json,struct,sys
 ROOT=Path(__file__).resolve().parents[1]
+SAME_TILE_SCRIPTS={'sc_e_0381','sc_e_0384','sc_e_0390'}
 def sha(value):return hashlib.sha256(json.dumps(value,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
 def author(o):
  import bake_maps
@@ -25,6 +26,10 @@ def author(o):
    crane=script['name']=='sc_e_0378'
    assert not crane or (a['type_name'],entity,a['tx']-ox,bake_maps.tile_row(a)-oy)==('NPC',52,5,22)
    variants={};manual=a['type_name']=='Entity' or crane;assert manual or(a['type_name']=='Event'and entity==62 and map_id==397)
+   same_tile=script['name'] in SAME_TILE_SCRIPTS
+   if same_tile:
+    assert a['type_name']=='Entity' and a['props']['accept_action_direction']==0 and not a['props']['collision']
+    assert not any(m['mnemonic']=='BranchByPlayerDirection' for m in script['mnemonics'])
    accept=a['props'].get('accept_action_direction',15) or 15
    if script['name']=='sc_e_0383':
     # Both lower rollers finish at the native B1 entry after the scripted ride.
@@ -38,12 +43,13 @@ def author(o):
                      arrival_point=point,continuation=continuation,continuation_sha256=sha(arrival),
                      departure_sha256=sha(script),evidence='Native southern roller and playable Factory B1 entry. docs/re/MAGITEK_PASSAGES_20261104.md'))
     continue
-   for facing in range(4):
+   for facing in range(1 if same_tile else 4):
     side=(facing+2)%4
     if crane and facing not in (1,3):continue
     if manual and not(accept&(1<<side)):continue
     source_x=a['tx']+(3 if crane and facing==3 else 0)
-    dx,dy=((0,-1),(1,0),(0,1),(-1,0))[facing];start=[source_x-(dx if manual else 0),bake_maps.tile_row(a)-(dy if manual else 0),bake_maps.layer_index(a['layer'])]
+    dx,dy=((0,-1),(1,0),(0,1),(-1,0))[facing];adjacent=manual and not same_tile
+    start=[source_x-(dx if adjacent else 0),bake_maps.tile_row(a)-(dy if adjacent else 0),bake_maps.layer_index(a['layer'])]
     if not walk(start[2],start[0]-ox,start[1]-oy):continue
     ms=script['mnemonics'];pc=0;stack=[];puppets={};executed=[]
     for _ in range(256):
@@ -79,20 +85,23 @@ def author(o):
       else:assert op in('Nop','Wait','PlaySE','CueAnim','LookAt'),(script['name'],op)
      else:raise AssertionError('Unbounded player segment')
     assert walk(landing[2],landing[0]-ox,landing[1]-oy),(map_id,entity,facing,'invalid native landing',landing)
-    variants[tuple(landing)]=variants.get(tuple(landing),0)|(1<<side)
+    variants[tuple(landing)]=variants.get(tuple(landing),0)|(0 if same_tile else 1<<side)
    assert variants,(map_id,entity,'no physical operation side')
    for landing,mask in variants.items():
     row=dict(submap=room,entity_id=entity,object_id=a['id'],same_map=True,interaction_travel=manual,ordinary_travel=not manual or crane or script['name'] in('sc_e_0377','sc_e_0381','sc_e_0384','sc_e_0390','sc_e_0392'),approach_mask=mask if manual else 0,destination_map=map_id,original_point=0,continuation=script['name'],continuation_sha256=sha(script),arrival_cell=list(landing),arrival_baked_cell=[landing[0]-ox,landing[1]-oy,landing[2]],evidence='Exact factory player movement/relative layer and physical approach side; native local writes are visual flap receipts and remain native-owned. docs/re/MAGITEK_PASSAGES_20261104.md')
     if crane:
      assert mask in (2,8)
      row['factory_crane_source']=[5 if mask==8 else 8,22,1]
+    if same_tile:
+     row['stand_on_contact']=True
     rows.append(row)
  return rows
 if __name__=='__main__':
  import author_ff6_story_guides as o
  rows=author(o);p=ROOT/'data/ff6/warp_arrival_overrides.json';old=json.loads(p.read_text(encoding='utf-8'))
  for row in rows:
-  matches=[r for r in old if(r['submap'],r.get('object_id'),r.get('approach_mask',0))==(row['submap'],row['object_id'],row['approach_mask'])]
+  matches=[r for r in old if(r['submap'],r.get('object_id'))==(row['submap'],row['object_id']) and
+           (row.get('stand_on_contact') or r.get('approach_mask',0)==row['approach_mask'])]
   if'--check'in sys.argv:assert matches==[row]
   elif matches:assert len(matches)==1;old[old.index(matches[0])]=row
   else:old.append(row)

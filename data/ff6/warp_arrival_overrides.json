@@ -4514,7 +4514,7 @@
     "same_map": true,
     "interaction_travel": true,
     "ordinary_travel": true,
-    "approach_mask": 4,
+    "approach_mask": 0,
     "destination_map": 396,
     "original_point": 0,
     "continuation": "sc_e_0381",
@@ -4529,7 +4529,8 @@
       27,
       1
     ],
-    "evidence": "Exact factory player movement/relative layer and physical approach side; native local writes are visual flap receipts and remain native-owned. docs/re/MAGITEK_PASSAGES_20261104.md"
+    "evidence": "Exact factory player movement/relative layer and physical approach side; native local writes are visual flap receipts and remain native-owned. docs/re/MAGITEK_PASSAGES_20261104.md",
+    "stand_on_contact": true
   },
   {
     "submap": "Map_30521_1",
@@ -4538,7 +4539,7 @@
     "same_map": true,
     "interaction_travel": true,
     "ordinary_travel": true,
-    "approach_mask": 1,
+    "approach_mask": 0,
     "destination_map": 396,
     "original_point": 0,
     "continuation": "sc_e_0384",
@@ -4553,7 +4554,8 @@
       58,
       1
     ],
-    "evidence": "Exact factory player movement/relative layer and physical approach side; native local writes are visual flap receipts and remain native-owned. docs/re/MAGITEK_PASSAGES_20261104.md"
+    "evidence": "Exact factory player movement/relative layer and physical approach side; native local writes are visual flap receipts and remain native-owned. docs/re/MAGITEK_PASSAGES_20261104.md",
+    "stand_on_contact": true
   },
   {
     "submap": "Map_30521_1",
@@ -4616,7 +4618,7 @@
     "same_map": true,
     "interaction_travel": true,
     "ordinary_travel": true,
-    "approach_mask": 4,
+    "approach_mask": 0,
     "destination_map": 643,
     "original_point": 0,
     "continuation": "sc_e_0381",
@@ -4631,7 +4633,8 @@
       27,
       1
     ],
-    "evidence": "Exact factory player movement/relative layer and physical approach side; native local writes are visual flap receipts and remain native-owned. docs/re/MAGITEK_PASSAGES_20261104.md"
+    "evidence": "Exact factory player movement/relative layer and physical approach side; native local writes are visual flap receipts and remain native-owned. docs/re/MAGITEK_PASSAGES_20261104.md",
+    "stand_on_contact": true
   },
   {
     "submap": "Map_30521_11",
@@ -4640,7 +4643,7 @@
     "same_map": true,
     "interaction_travel": true,
     "ordinary_travel": true,
-    "approach_mask": 1,
+    "approach_mask": 0,
     "destination_map": 643,
     "original_point": 0,
     "continuation": "sc_e_0384",
@@ -4655,7 +4658,8 @@
       58,
       1
     ],
-    "evidence": "Exact factory player movement/relative layer and physical approach side; native local writes are visual flap receipts and remain native-owned. docs/re/MAGITEK_PASSAGES_20261104.md"
+    "evidence": "Exact factory player movement/relative layer and physical approach side; native local writes are visual flap receipts and remain native-owned. docs/re/MAGITEK_PASSAGES_20261104.md",
+    "stand_on_contact": true
   },
   {
     "submap": "Map_30521_11",
@@ -4694,7 +4698,7 @@
     "same_map": true,
     "interaction_travel": true,
     "ordinary_travel": true,
-    "approach_mask": 14,
+    "approach_mask": 0,
     "destination_map": 397,
     "original_point": 0,
     "continuation": "sc_e_0390",
@@ -4709,7 +4713,8 @@
       38,
       2
     ],
-    "evidence": "Exact factory player movement/relative layer and physical approach side; native local writes are visual flap receipts and remain native-owned. docs/re/MAGITEK_PASSAGES_20261104.md"
+    "evidence": "Exact factory player movement/relative layer and physical approach side; native local writes are visual flap receipts and remain native-owned. docs/re/MAGITEK_PASSAGES_20261104.md",
+    "stand_on_contact": true
   },
   {
     "submap": "Map_30521_2",

@@ -4,8 +4,10 @@
 #include "field_internal.h"
 #include "field_api.h"
 #include "baked_map.h"
+#include "baked_nav.h"
 #include "event_labels.h"
 #include "entity_translator.h"
+#include "interaction_cue.h"
 #include "../core.h"
 #include "../dialogue/dialogue.h"
 #include "../displayed_ui.h"
@@ -40,9 +42,15 @@ struct PendingCue {
 // Keep only outstanding worker ownership. Once speech is submitted the slot
 // is free, even if the icon stays visible. The native field owns the edge.
 std::array<PendingCue,64> pending;
+struct RoutePrompt {
+    route_progress::InteractionTarget target;
+    int map;
+    uint64_t frame;
+};
+std::optional<RoutePrompt> route_prompt;
 void retire(PendingCue& cue) { cue.work.cancel(); cue.icon = nullptr; }
 void hide(void* icon) { for (auto& cue : pending) if (cue.icon == icon) retire(cue); }
-void clear() { for (auto& cue : pending) retire(cue); }
+void clear() { for (auto& cue : pending) retire(cue); route_prompt.reset(); }
 bool animating(void* icon) {
     auto* key = ref::rd<void*>(icon, fAnimation);
     return key && il2cpp::read_field<int32_t>(key, il2cpp::kStringLengthOff) > 0;
@@ -102,15 +110,33 @@ Label object_label(void* object) {
     }
     return {safe_event_label(object,L"Interactive Object")};
 }
-void submit(PendingCue& cue, void* icon, void* object) {
+bool route_owns_prompt(void* object, uint64_t appearance_frame)
+{
+    // The native marker can appear one frame after the walk stops, and a
+    // newly visible renderer gets one deferred validation. Use the original
+    // appearance frame even when the label worker publishes much later.
+    if (!route_prompt || appearance_frame > route_prompt->frame + 2) return false;
+    const auto& target = route_prompt->target;
+    auto* property = entity_property(object);
+    if (!property || ref::rd<int>(property, r::fPropEntityId) != target.entity_id ||
+        object_type_of(property) != target.object_type || current_map_id_or_user_data() != route_prompt->map ||
+        game_object_layer(object) - 9 != target.cell.layer) return false;
+    auto* transform = unity::transform(object);
+    baked_route::Cell actual;
+    return transform && baked_nav::cell_at(field::map_handle(), unity::local_position(transform), actual) &&
+        actual.x == target.cell.x && actual.y == target.cell.y;
+}
+void submit(PendingCue& cue, void* icon, void* object, uint64_t appearance_frame) {
+    if (route_owns_prompt(object, appearance_frame)) { retire(cue); return; }
     struct Input { Label label; std::wstring locale; };
     worker_job::start(cue.work,Input{object_label(object),modtext::lang()},[](Input& input) {
         modtext::LocaleScope locale(input.locale);
         return Label{TF(L"Interact: {0}",{input.label.text}), input.label.spoilers};
-    },[&cue,icon,object](Label line) {
+    },[&cue,icon,object,appearance_frame](Label line) {
         cue.icon = nullptr;
         if ((!line.spoilers || ui::prefs::storyline_spoilers_enabled()) && native_appearance(icon) &&
-            ref::rd<void*>(icon, fOwner) == object && visible(icon)) ffpr::say(line.text, false);
+            ref::rd<void*>(icon, fOwner) == object && visible(icon) &&
+            !route_owns_prompt(object, appearance_frame)) ffpr::say(line.text, false);
     });
 }
 void appeared(void* icon) {
@@ -125,13 +151,14 @@ void appeared(void* icon) {
     retire(*slot);
     slot->icon = icon;
     slot->generation = slot->work.epoch()->load();
-    if (visible(icon)) { submit(*slot, icon, object); return; }
+    const auto appearance_frame = frame::count();
+    if (visible(icon)) { submit(*slot, icon, object, appearance_frame); return; }
     // Newly enabled renderers can enter the camera's visible set a frame later.
     // A single deferred validation belongs to this appearance and its owner.
-    frame::every_frame([slot, icon, object, generation = slot->generation] {
+    frame::every_frame([slot, icon, object, appearance_frame, generation = slot->generation] {
         if (slot->work.epoch()->load() != generation) return false;
         if (ui::prefs::speech_enabled() && native_appearance(icon) && ref::rd<void*>(icon, fOwner) == object && visible(icon))
-            submit(*slot, icon, object);
+            submit(*slot, icon, object, appearance_frame);
         else retire(*slot);
         return false;
     }, "Interaction.Visible", INT_MAX);
@@ -161,9 +188,10 @@ void d_draw(void* self,bool enable,const void* mi) {
 int install() {
     if (fAnimation.get() < 0) return 0;
     events::on(events::Kind::SceneLoaded,[]{if(!ffpr::system::is_field_navigation_ready())clear();});
-    events::on(events::Kind::BattleEntering,[]{for(auto& cue:pending)cue.work.interrupt();});
-    events::on(events::Kind::MapChanging,[]{for(auto& cue:pending)cue.work.interrupt();});
-    events::on(events::Kind::PartyChanging,[]{for(auto& cue:pending)cue.work.interrupt();});
+    const auto interrupt = [] { route_prompt.reset(); for (auto& cue : pending) cue.work.interrupt(); };
+    events::on(events::Kind::BattleEntering,interrupt);
+    events::on(events::Kind::MapChanging,interrupt);
+    events::on(events::Kind::PartyChanging,interrupt);
     events::on(events::Kind::MapChanged,[]{clear();});
     events::on(events::Kind::BattleStart,[]{clear();});
     int n=hooks::attach(mNear,&d_near,&o_near)?1:0;
@@ -172,5 +200,11 @@ int install() {
     return n+(hooks::attach(mDraw,&d_draw,&o_draw)?1:0);
 }
 core::Install s_install{"Field.InteractionCue",&install,116};
+}
+
+void note_route_prompt(int map_id, const route_progress::InteractionTarget& target)
+{
+    if (map_id > 0 && target.entity_id >= 0 && target.object_type >= 0)
+        route_prompt = RoutePrompt{target, map_id, frame::count()};
 }
 }

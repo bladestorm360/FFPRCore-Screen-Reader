@@ -2506,8 +2506,8 @@ int distance_to_object(const baked_route::Request& request, const baked_route::R
 {
     int best = -1;
     if (!request.submap) return best;
-    // An examined travel object is solid at its own cell. Its graph edge starts
-    // at a legal interaction approach, including a reviewed facing restriction.
+    // An examined passage uses its native Confirm position, which can be the
+    // control's own tile or a legal stance beside it.
     if(o.type==baked::ObjType::Warp && (o.d&255)!=1) {
         const auto approach=baked_route::goals_for(request,{o.layer,o.tx,o.ty},baked_route::GoalKind::Interact,&o);
         for(const auto& cell:approach.cells) {
@@ -3451,11 +3451,10 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
             }
             if (examine_warp) {
                 annotate_facing(p, warp_goals);
-                if (p.arrival_direction >= 0 && !out.random_transfer &&
-                    !(o.d & (baked::kRecurringNpcSource | baked::kSerpentRightJunction))) {
-                    if (const auto* actor = interaction_actor)
-                        p.arrival_interaction = route_progress::InteractionTarget{
-                            {o.layer, o.tx, o.ty}, actor->entity_id(), int(actor->type), true};
+                if (interaction_actor && (p.arrival_direction >= 0 || baked::stand_on_contact(*interaction_actor)) &&
+                    !out.random_transfer && !(o.d & (baked::kRecurringNpcSource | baked::kSerpentRightJunction))) {
+                    p.arrival_interaction = route_progress::InteractionTarget{
+                        {o.layer, o.tx, o.ty}, interaction_actor->entity_id(), int(interaction_actor->type), true};
                 }
             }
             if(o.d&baked::kRecurringNpcSource) {

@@ -2,6 +2,7 @@
 #include "map_state.h"
 #include "kuza_navigation.h"
 #include "ff5_boko_lap.h"
+#include "ff6_factory.h"
 #include "ff6_scripted_exits.h"
 #include <vector>
 #include <climits>
@@ -768,6 +769,8 @@ void add_obstacles(Resolver& resolver, const baked::Submap& sm, baked_route::Req
     if (!geometry_only) add_relays(resolver, sm, request);
     request.live_hazards = true;
     request.live_traps = true;
+    const bool factory = baked::game_number() == 6 &&
+        ff6_factory::local_route(sm.first_map_id, sm.first_map_id);
     using Rules=baked_route::TransportRules;
     std::shared_ptr<Rules> prepared;
     const auto mark=[&](Rules::Kind kind,const baked_route::Cell& cell,uint64_t ids) {
@@ -808,7 +811,10 @@ void add_obstacles(Resolver& resolver, const baked::Submap& sm, baked_route::Req
             (gates && !resolver.can_unlock(sm,original) && ((o.type == baked::ObjType::Entity || o.type == baked::ObjType::AnimEntity || o.type == baked::ObjType::EffectEntity) && (o.d & 1)));
         const bool collider = gates && o.type == baked::ObjType::CollisionEntity;
         const bool used=resolver.consumed(sm,original);
-        const bool terminal=baked::world_exit(o)&&!used;
+        // Factory graph edges include Confirm-operated controls. Only an
+        // automatic transfer closes a tile to the remote walking flood.
+        const bool terminal = baked::world_exit(o) && !used &&
+            (!factory || baked::transition_bits(o) != 0);
         bool trigger = baked_route::step_event(o)&&!used&&
             std::find(ordinary_contacts.begin(),ordinary_contacts.end(),&original)==ordinary_contacts.end();
         if(trigger) {

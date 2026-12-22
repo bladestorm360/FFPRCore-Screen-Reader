@@ -1215,13 +1215,13 @@ Goals goals_for(const Request& r, const Cell& target, GoalKind kind, const baked
     if (kind == GoalKind::Interact) {
         out.face = true;
         const baked::Object* object = talk ? talk : warp;
-        if (object && baked::stand_on_facing_north(*object)) {
-            // The rest prompt is reached on the bed's interaction tile.
-            // It keeps its own layer and must be walkable for this route.
+        if (object && (baked::stand_on_contact(*object) || baked::stand_on_facing_north(*object))) {
+            // Same-position Confirm owns the interaction on this tile.
             const Cell stand{object->layer, target.x, target.y};
             if (object->contains(stand.x, stand.y) && open(r, g, stand) && !terminal_transition(r, g, stand)) {
                 out.cells.push_back(stand);
-                out.arrival_facing = 0;
+                if (baked::stand_on_facing_north(*object)) out.arrival_facing = 0;
+                else out.face = false;
             }
             return out;
         }

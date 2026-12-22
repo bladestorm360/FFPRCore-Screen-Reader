@@ -196,3 +196,43 @@ B1-to-1F replay, all 12 original chest approaches and their return routes.
 The separate native-callback fixture supplies the observed Lower settle twice
 and checks one fresh request followed by a single blocked announcement.
 Source-matched results are under `build_check/magitek-routing-audit-20261222`.
+
+## December 22 escalator and lift controls
+
+The owner log confirms the B1 west chest and the return up the west stairs
+to 1F after the stair fix. The next route stopped on Upper (10,52) and said
+to interact with Escalator Down. Its control is on Upper (10,53). The two
+1F field variants have the same escalator and 1F lift controls. The B1 lift
+uses the same interaction behavior.
+
+All five control instances have a zero action direction mask and are
+walkable. In the matching FFVI build,
+`InteractiveTargetObserver.IsAcceptActionDirection` passes the difference
+between the player and control positions to
+`FieldMapObjectDefault.IsAcceptActionDirection`. That method accepts a
+zero displacement first and then tests directional bits for an adjacent
+player. The three movement scripts have no facing branch. The Factory
+passage author now simulates them from the control tile itself. The bake
+marks the five specific controls, and the planner ends the approach on
+their own tile. The player presses Confirm there. Native scripts still
+move the player and own the final landing.
+
+The return-route replay also caught an older mismatch in remote Factory
+planning. Its projected obstacle list marked every scripted trip as a
+walking boundary, including the lift on 1F when planning from B1. Remote
+Factory floods now close only automatic transfers. Physical collision and
+the actual Confirm position still govern each manual passage.
+
+The owner log also records two speech submissions for the B1 vent at Ground
+(49,48), 16 ms apart in the same speech generation. The first came from
+Autowalk's passage instruction and the second from the visible native
+interaction marker. During a manual Factory route handoff, the route owns
+the speech for that marker appearance when its map, actor, layer and tile
+match. The marker checks the same ownership if already queued for speech.
+A new appearance after leaving the control can speak again.
+
+The bake comparison and route, Autowalk and native cue evidence are under
+`build_check/factory-controls-and-prompts-20261222`. The route fixture uses
+the reported Upper approach, the native landing, the chest at (7,44), and
+all five control instances. The cue fixture covers new and already queued
+markers, a different contact, and a later reappearance.

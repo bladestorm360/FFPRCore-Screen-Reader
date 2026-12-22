@@ -14,6 +14,7 @@
 #include "../say.h"
 #include "../field/baked_map.h"
 #include "../field/ff6_factory.h"
+#include "../field/interaction_cue.h"
 #include "../field/ff5_submarine_pair.h"
 #include "../field/ff5_boko_lap.h"
 #include "../field/ff6_phantom_train.h"
@@ -422,6 +423,15 @@ void finish_arrival(Result result, std::wstring instruction, bool faced, bool pr
     }
 }
 
+void finish_interaction_arrival(Result result, std::wstring instruction, bool faced,
+                                const field::route_progress::InteractionTarget& target)
+{
+    if (result == Result::Action && target.continue_route && !instruction.empty() &&
+        game::is(game::Id::FF6) && field::ff6_factory::local_route(g_map, g_next_map))
+        field::interaction_cue::note_route_prompt(g_map, target);
+    finish_arrival(result, std::move(instruction), faced, target.continue_route);
+}
+
 void begin_interaction_arrival(const Step& step, void* player, const Cell& at)
 {
     g_interaction_approach.reset();
@@ -429,14 +439,14 @@ void begin_interaction_arrival(const Step& step, void* player, const Cell& at)
     const bool faced = step.face_direction >= 0 && field::face_player(player, step.face_direction);
     if (!faced || !ui::prefs::auto_interact_enabled() ||
         (!g_interact_hooked && !field::autowalk_uses_key_confirm(field::player_controller()))) {
-        finish_arrival(step.result, step.instruction, faced, target.continue_route);
+        finish_interaction_arrival(step.result, step.instruction, faced, target);
         return;
     }
     if (target.continue_route && g_last_prerequisite &&
         target.entity_id == g_last_prerequisite->target.entity_id &&
         target.object_type == g_last_prerequisite->target.object_type &&
         target.cell == g_last_prerequisite->target.cell && step.face_direction == g_last_prerequisite->direction) {
-        finish_arrival(step.result, step.instruction, true, target.continue_route);
+        finish_interaction_arrival(step.result, step.instruction, true, target);
         return;
     }
     const bool selected_here = !target.continue_route && g_has_goal &&
@@ -458,7 +468,7 @@ void check_interaction_arrival()
         !(at == arrival.standing_cell)) { cancel(); return; }
     if (!ui::prefs::auto_interact_enabled() || frame::now() >= arrival.deadline ||
         (g_crossing_window && frame::now() >= g_crossing_window->deadline)) {
-        finish_arrival(arrival.result, arrival.instruction, true, arrival.target.continue_route);
+        finish_interaction_arrival(arrival.result, arrival.instruction, true, arrival.target);
         return;
     }
     auto* controller = field::player_controller();
@@ -495,7 +505,7 @@ void check_interaction_arrival()
     const bool dispatched = field::confirm_autowalk_interaction(map, controller, player, action.direction,
         action.target, action.identity, candidate);
     if (!dispatched && generation == g_walk_generation && context_ok())
-        finish_arrival(action.result, std::move(action.instruction), true, action.target.continue_route);
+        finish_interaction_arrival(action.result, std::move(action.instruction), true, action.target);
 }
 
 void d_search_interactions(void* observer, const void* mi)
