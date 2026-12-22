@@ -267,7 +267,11 @@ static bool edge_allowed_direction(const Request& r,const baked::Grids& g,const 
         // The Upper tile at the Relic Shop stair would otherwise allow its
         // blocked north approach and the native controller would stop there.
         const bool zozo_stair = r.submap && r.submap->first_map_id == 383 && baked::game_number() == 6;
-        if (zozo_stair || !target) target = mask({from.layer,to.x,to.y});
+        // B1's west stair has a closed east face on the lower duct plane.
+        // Entering from that duct leaves the party below the upper stair.
+        const bool factory_stair = from.layer == 0 && to == Cell{2,9,27} && r.submap &&
+            r.submap->first_map_id == 397 && baked::game_number() == 6;
+        if (zozo_stair || factory_stair || !target) target = mask({from.layer,to.x,to.y});
     }
     // A native arrival may already occupy a closed exit tile. It can leave it,
     // but closed tiles never invent a diagonal connection.

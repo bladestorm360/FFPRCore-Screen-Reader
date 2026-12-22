@@ -98,7 +98,7 @@ static Filtered build_impl(FilterInput& input) {
     std::vector<npc_names::Entry> names,objects;
     for (auto& row : input.rows) {
         check_cancelled(input);
-        if (row.available && row.kind == Kind::NPC)
+        if (row.available && row.kind == Kind::NPC && row.category != Category::Objects)
             names.push_back({&row.name, row.label, row.remote_map, 0,
                 row.remote_map ? static_cast<float>(row.cell_x) : row.numbering_position.x,
                 row.remote_map ? static_cast<float>(row.cell_y) : -row.numbering_position.y});

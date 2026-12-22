@@ -131,3 +131,33 @@ There were 120 assertions and zero owner violations. Reproduce with
 through the shared resource runner. See `build_check/magitek_transfer_report.txt`
 and `build_check/vector-and-factory-20261222` for the offline evidence. Live
 gameplay confirmation remains open.
+
+## December 22 opened chest, crane category, and B1 stair approach
+
+The installed build's log showed the same opened chest on 1F alternate
+between a route through B1 and a false progression warning. The earlier
+planner only trusted the currently loaded crane's pose. A full return to 1F
+recreates its west-bank actor. The crossing graph now carries that bank on
+room entry and changes it when a proved crane crossing moves the actor. The
+loaded room still requires its owned observed pose. A collision-free trial
+through fixed factory machinery no longer produces or filters a progression
+label within these two floors. Actual route searches still check those solid
+objects. Vector and later facility routing retain their own rules.
+
+The log also recorded the party entering B1 normally, then remaining at
+Lower (9,27) while Autowalk retried the west stairs. At that ascent, the
+lower-plane destination has a closed east face. The upper catwalk's open
+face had allowed the planner to choose the closed lower approach. The
+shared edge check now tests the incoming plane at this particular ascent,
+including when revalidating a route already in progress.
+
+The crane keeps its native ID, movement, collision and manual interaction.
+Local and cross-floor discovery present the exact factory crane as an
+Interactive Object. Other native characters keep their existing categories.
+
+The production route replay covers the opened chest from the reported
+southern position with four crane poses, and the entire B1 stair recovery
+from Lower (9,27) to the 1F chest. Both and the original twelve chest routes
+and returns passed. Scanner checks use the real baked actor on both 1F map
+variants. The existing bake is byte-identical. See the source, build, and
+installation receipts under `build_check/vector-and-factory-followup-20261222`.

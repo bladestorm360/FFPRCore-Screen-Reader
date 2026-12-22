@@ -217,6 +217,7 @@ bool Entity::is_alive() const { fixture::native(); return game != reinterpret_ca
 bool Entity::hovercraft_is_carried() const { return false; }
 bool Entity::is_opened() const { fixture::native(); return opened; }
 Category Entity::category() const {
+    if (kind == Kind::NPC && event_type == L"Interactive Object") return Category::Objects;
     if (kind == Kind::Vehicle || (kind == Kind::Event && event_type == L"Vehicle")) return Category::Vehicles;
     return kind == Kind::TreasureChest ? Category::Chests : kind == Kind::SavePoint ? Category::SavePoints :
         kind == Kind::NPC || (kind == Kind::Event && event_type == L"NPC") ? Category::NPCs :
@@ -801,6 +802,41 @@ int main(int argc, char** argv) {
                    "native Siegfried chest uses a type-only chest label and preserves its scripted interaction");
         }
         expect(scripted_chests == 1, "the unique baked Siegfried chest exercised the live detector");
+        for (int map : {396,643}) {
+            fixture::map = map;
+            const auto& objects = baked::grids(*baked::submap_by_map_id(map)).objects;
+            const auto crane = std::find_if(objects.begin(),objects.end(),[](const auto& object) {
+                return object.type == baked::ObjType::NPC && object.entity_id() == 52;
+            });
+            expect(crane != objects.end(), "both factory maps retain the native crane actor");
+            if (crane == objects.end()) continue;
+            fixture::talk = {};
+            fixture::talk.name = baked::object_identifier(*crane);
+            fixture::talk.id = crane->entity_id();
+            fixture::talk.script = 406;
+            fixture::pose = {float(crane->tx),float(crane->ty),0};
+            fixture::captured_cell_layer = crane->layer;
+            Context context;
+            context.fe = &fixture::npc;
+            context.position = fixture::pose;
+            const auto live = npc_detector(context);
+            expect(live.result == Result::Detected && live.entity->event_type == L"Interactive Object" &&
+                navigation_target_kind(live.entity->kind,live.entity->category()) == TargetKind::Interact,
+                "live crane is listed in Objects and keeps its native manual interaction");
+            baked_nav::RemoteObject source;
+            source.map_id = map;
+            source.entity_id = crane->entity_id();
+            source.raw_name = fixture::talk.name;
+            source.type = crane->type;
+            source.cell = {crane->layer,crane->tx,crane->ty};
+            source.scripted = true;
+            RemoteBuilder builder({source});
+            builder.step();
+            const auto remote = build_remote(builder.input);
+            expect(remote.size() == 1 && remote.front()->category() == Category::Objects &&
+                remote.front()->entity_id == source.entity_id,
+                "other-floor crane also appears in Objects with the same native identity");
+        }
         fixture::captured_object_type = previous_object_type;
         fixture::scenario_flags[226].reset();
         fixture::scenario_flags[123].reset();

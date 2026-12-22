@@ -237,7 +237,9 @@ Category Entity::category() const
 {
     switch (kind) {
     case Kind::TreasureChest: return Category::Chests;
-    case Kind::NPC: return Category::NPCs;
+    // The factory crane uses a native character actor for movement and
+    // interaction. Its presentation is an object while its pose stays live.
+    case Kind::NPC: return event_type == L"Interactive Object" ? Category::Objects : Category::NPCs;
     case Kind::MapExit: return Category::MapExits;
     case Kind::Vehicle: return Category::Vehicles;
     case Kind::SavePoint: return Category::SavePoints;
@@ -364,7 +366,7 @@ std::wstring Entity::type_name() const
 {
     switch (kind) {
     case Kind::TreasureChest: return T(pickup?L"Treasure":L"Treasure Chest");
-    case Kind::NPC: return T(L"NPC");
+    case Kind::NPC: return event_type == L"Interactive Object" ? T(L"Interactive Object") : T(L"NPC");
     case Kind::MapExit: return T(L"Map Exit");
     case Kind::SavePoint: return T(L"Save Point");
     case Kind::Vehicle: return T(L"Vehicle");

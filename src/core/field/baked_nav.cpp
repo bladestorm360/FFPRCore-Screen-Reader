@@ -17,6 +17,7 @@
 #include <tuple>
 #include <utility>
 #include "baked_nav.h"
+#include "ff6_factory.h"
 #include "ff5_istory_b5.h"
 #include "storyline.h"
 #include "current_directions.h"
@@ -1437,6 +1438,9 @@ std::optional<Phase> npc_approach(baked_route::Request request,const Blockers& l
 bool owned_vehicle_goal_reachable(const baked_route::Request& movement);
 std::wstring no_route_reason(const baked::Submap& sm, const baked::Grids& g, const baked_route::Request& req, const Blockers& live)
 {
+    // A route obtained by ignoring the factory's solid rollers and railings
+    // cannot establish a story lock. Keep their physical collision in routes.
+    if (ff6_factory::local_route(sm.first_map_id, sm.first_map_id) && baked::game_number() == 6) return {};
     if (live.has_gates() || !live.fixed_npcs.empty() || !live.moving_npcs.empty()) {
         baked_route::Request without = req;
         without.blocked = live.hard(false);
@@ -2895,10 +2899,24 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
         }
 
         // Dijkstra over (sub-map, arrival cell): the whole map is flooded from the arrival once.
-        struct State { int submap; Cell at; int cost; int parent; const baked::Object* via; int via_dest; int traps; };
+        struct State {
+            int submap; Cell at; int cost; int parent; const baked::Object* via; int via_dest; int traps;
+            int crane_bank = 0;
+        };
         std::vector<State> states;
         std::vector<int> order;   // indices sorted by cost on each pop (small graphs)
-        states.push_back(State{baked::submap_index(here), start, 0, -1, nullptr, 0, 0});
+        int crane_bank = 0;
+        const bool ff6 = baked::game_number() == 6;
+        if (ff6 && ff6_factory::first_floor(here->first_map_id) && g_route_snapshot && !projected) {
+            for (const auto& actor : g_route_snapshot->obstacles) {
+                if (actor.npc && actor.enabled && actor.navigation_available && actor.cell.layer == 1 && actor.cell.y == 22 &&
+                    ff6_factory::crane(here->first_map_id, actor.id, actor.raw_name)) {
+                    crane_bank = actor.cell.x;
+                    break;
+                }
+            }
+        }
+        states.push_back(State{baked::submap_index(here), start, 0, -1, nullptr, 0, 0, crane_bank});
         std::vector<bool> done;
         int goal_state = -1;
         int goal_steps = 0;
@@ -3122,16 +3140,8 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
             }
             if (edges == &fresh_edges) fresh_edges = edges_of(g,edge_map);
             for (const Edge& e : *edges) {
-                if (e.object->type == baked::ObjType::Warp && (e.object->d & baked::kFactoryCrane)) {
-                    // Never promise a crossing based on the crane's default
-                    // editor pose. Only its observed bank can own this leg.
-                    if (sm != here || !g_route_snapshot || projected) continue;
-                    const Cell source{e.object->layer,e.object->tx,e.object->ty};
-                    if (std::none_of(g_route_snapshot->obstacles.begin(),g_route_snapshot->obstacles.end(),[&](const auto& actor){
-                        return actor.npc && actor.enabled && actor.navigation_available && actor.id == e.object->entity_id() &&
-                            actor.cell == source && actor.raw_name == baked::object_identifier(*e.object);
-                    })) continue;
-                }
+                const bool crane = e.object->type == baked::ObjType::Warp && (e.object->d & baked::kFactoryCrane);
+                if (crane && cur.crane_bank != e.object->tx) continue;
                 // A player already on the contact can have flood distance
                 // zero even when entering it is blocked. Exclude the scene edge too.
                 if (g_route_snapshot && g_route_snapshot->protect_forest_chests && sm->first_map_id == 377 &&
@@ -3207,16 +3217,22 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
                 if (dest->world) at.layer = 1;
                 const int cost = cur.cost + d + 1;
                 const int traps = cur.traps + (trap ? 1 : 0);
+                // A room entry recreates the crane at its west bank. In the
+                // loaded room, only an observed pose or a native crossing
+                // establishes which bank can be reached from the next leg.
+                int next_bank = cur.crane_bank;
+                if (dest != sm) next_bank = ff6 && ff6_factory::first_floor(dest->first_map_id) ? 5 : 0;
+                else if (crane) next_bank = e.object->tx == 5 ? 8 : 5;
                 // A complete static over-approximation proves every possible
                 // return from this interior already costs at least as much as
                 // the initial legal world reach. Preserve all multi-pocket
                 // connections whenever any return remains outside that reach.
                 if(bound_world_returns&&sm==here&&!dest->world&&
                    floating_connection_dominated(*dest,*there,initial_world_reach,cost))continue;
-                // keep the cheapest arrival per (map, cell)
+                // Keep the cheapest arrival with the same room, pose and crossing state.
                 bool known = false;
                 for (size_t i = 0; i < states.size(); ++i) {
-                    if (states[i].submap == baked::submap_index(dest) && states[i].at == at) {
+                    if (states[i].submap == baked::submap_index(dest) && states[i].at == at && states[i].crane_bank == next_bank) {
                         known = true;
                         if ((traps < states[i].traps || (traps == states[i].traps && cost < states[i].cost)) && !(i < done.size() && done[i])) {
                             states[i].cost = cost;
@@ -3228,7 +3244,7 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
                         break;
                     }
                 }
-                if (!known) states.push_back(State{baked::submap_index(dest), at, cost, best, e.object, e.dest_map_id, traps});
+                if (!known) states.push_back(State{baked::submap_index(dest), at, cost, best, e.object, e.dest_map_id, traps, next_bank});
             }
         }
         if(batch) {
@@ -4348,7 +4364,9 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
                     g_pending->incoming_transition=TrapVisit{map_id,leg.trap_entity,next_map,
                         leg.trap_x,leg.trap_y,leg.cells.back(),leg.trap_arrival};
                 }
-            } else if (!leg.incomplete && find_across(map_handle, player, around, false).found) {
+            } else if (!leg.incomplete &&
+                !(ff6_factory::local_route(map_id, around.map_id) && baked::game_number() == 6) &&
+                find_across(map_handle, player, around, false).found) {
                 reason = T(L"Story gated");
             }
             if (!leg.found && (leg.trap_repeat_blocked || leg.transition_repeat_blocked)) {
@@ -5537,7 +5555,8 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
             // A gate on a later floor matters just as much as a gate beside
             // the player. The proof planner removes only gates throughout the
             // same graph; NPCs, treasure, terrain and trap rules stay intact.
-            if (find_across(map_handle, player, across_goal, false).found) out.reason = T(L"Story gated");
+            if (!(ff6_factory::local_route(map_id, across_goal.map_id) && baked::game_number() == 6) &&
+                find_across(map_handle, player, across_goal, false).found) out.reason = T(L"Story gated");
             // The suite's no-return story replacement has no floor change on
             // this attempt. The contact itself stays reachable; only its
             // direct destination is gated until the real memory scene ends.
@@ -7106,6 +7125,7 @@ std::vector<bool> story_gate_mask(ExitSnapshot& capture, const std::vector<Story
     std::unordered_map<int,std::vector<size_t>> rows;
     for (size_t i=0;i<targets.size();++i) {
         const auto& goal=targets[i].goal;
+        if (ff6_factory::local_route(snapshot.map_id, goal.map_id) && baked::game_number() == 6) continue;
         const auto* sm=baked::submap_by_map_id(goal.map_id);
         if (!sm || goal.cell.layer<0 || goal.cell.layer>2 || !baked::in_bounds(baked::grids(*sm),goal.cell.x,goal.cell.y)) continue;
         rows[baked::submap_index(sm)].push_back(i);

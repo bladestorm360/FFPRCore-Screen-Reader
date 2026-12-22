@@ -23,6 +23,7 @@
 #include "field_api.h"
 #include "field_internal.h"
 #include "ff6_scripted_exits.h"
+#include "ff6_factory.h"
 #include "ff6_phantom_train.h"
 #include "ff6_narshe_chest.h"
 #include "ff5_flight.h"
@@ -527,7 +528,8 @@ Detection npc_detector(Context& c)
 {
     if (!r::kFieldNonPlayer.is(c.fe)) return not_handled();
     if (!npc_navigation_available(c.fe)) return skip();
-    if(baked::submap_by_map_id(current_map_id_or_user_data())) {
+    const int map = current_map_id_or_user_data();
+    if(baked::submap_by_map_id(map)) {
         baked_route::Cell cell;
         // Native staging can leave a script-bearing actor active at (30000,
         // 30000). Physical map bounds, not distance from the player, decide
@@ -546,6 +548,8 @@ Detection npc_detector(Context& c)
     }
 
     EntityPtr e = make(Kind::NPC, c, npc_navigation_name(c.fe, &c.go_name));
+    if (game::is(game::Id::FF6) && ff6_factory::crane(map, e->entity_id, e->audio_hint))
+        e->event_type = L"Interactive Object";
     e->shop = contains(c.go_lower, L"shop") || contains(c.go_lower, L"merchant");
     return detected(e);
 }
@@ -955,6 +959,8 @@ std::vector<EntityPtr> build_remote(RemoteInput& input) {
         case baked::ObjType::ShopNPC:
             entity->kind = Kind::NPC; entity->shop = object.shop;
             entity->name = row.name.empty() || row.name == L"NPC" ? T(L"NPC") : std::move(row.name);
+            if (baked::game_number() == 6 && ff6_factory::crane(object.map_id, object.entity_id, object.raw_name))
+                entity->event_type = L"Interactive Object";
             base = remote_guard_base(entity->name); break;
         case baked::ObjType::TreasureBox:
             entity->kind = Kind::TreasureChest;
@@ -1078,8 +1084,8 @@ void apply_filter() {
             row.name = entity->kind == Kind::MapExit || row.category==Category::Objects ? entity->converted_name : entity->name;
             row.event_type = entity->event_type;
             if (input->pads) row.pad = vehicle_pad_name(entity);
-            if (row.kind == Kind::NPC) row.label = npc_display_label(entity->converted_name);
-            else if(row.category==Category::Objects)row.label={row.name,-1};
+            if (row.category == Category::Objects) row.label = {row.name,-1};
+            else if (row.kind == Kind::NPC) row.label = npc_display_label(entity->converted_name);
             row.selected = entity == g_sel;
             input->rows.push_back(std::move(row));
         }
@@ -1701,7 +1707,7 @@ int capture_soundscape(sound::scape::Snapshot& output,size_t& next,uint64_t& rev
         row.id=uint64_t(reinterpret_cast<uintptr_t>(e.get()));
         switch(e->kind) {
         case Kind::TreasureChest: row.kind=sound::scape::Kind::Chest; row.opened=e->is_opened(); break;
-        case Kind::NPC: row.kind=sound::scape::Kind::NPC; break;
+        case Kind::NPC: row.kind=e->category()==Category::Objects?sound::scape::Kind::Event:sound::scape::Kind::NPC; break;
         case Kind::MapExit: row.kind=sound::scape::Kind::Exit; break;
         case Kind::SavePoint: row.kind=sound::scape::Kind::SavePoint; break;
         case Kind::Vehicle: row.kind=sound::scape::Kind::Vehicle; break;

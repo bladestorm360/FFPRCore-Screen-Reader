@@ -66,12 +66,17 @@ bool follow_route(int map, Cell at, MapGoal goal, TargetKind kind, int opened = 
               goal.map_id,goal.entity_id,leg,map,at.layer,at.x,at.y,path.success,path.next_map_id,
               handoff?handoff->entity_id:-1,path.required_trap,text::to_utf8(path.reason).c_str());
   if(!path.success||path.required_trap||path.walk_phases.empty())return false;
+  if(map==397)for(const auto& phase:path.walk_phases)
+   for(size_t i=1;i<phase.cells.size();++i)
+    if(phase.cells[i-1]==Cell{0,10,27}&&phase.cells[i]==Cell{2,9,27})return false;
   if(!path.next_map_id) {
    if(final_stance&&!path.walk_phases.back().cells.empty())*final_stance=path.walk_phases.back().cells.back();
    if(kind==TargetKind::Spot)return map==goal.map_id&&!path.walk_phases.back().cells.empty()&&
                                     path.walk_phases.back().cells.back()==goal.cell;
    const auto& contact=path.walk_phases.back().arrival_interaction;
-   return map==goal.map_id&&contact&&contact->entity_id==goal.entity_id&&contact->cell==goal.cell;
+   const auto* chest=find_actor(goal.map_id,baked::ObjType::TreasureBox,goal.entity_id);
+   return map==goal.map_id&&chest&&contact&&contact->entity_id==goal.entity_id&&
+          contact->cell==Cell{chest->layer,chest->tx,chest->ty};
   }
   if(!handoff||handoff->destination!=path.next_map_id)return false;
   if(map==396&&handoff->entity_id==52) {
@@ -79,6 +84,7 @@ bool follow_route(int map, Cell at, MapGoal goal, TargetKind kind, int opened = 
    if(!contact||contact->cell!=Cell{1,crane_bank,22}||contact->object_type!=int(baked::ObjType::NPC))return false;
    crane_bank=13-crane_bank;
   }
+  if(map!=handoff->destination&&handoff->destination==396)crane_bank=5;
   map=handoff->destination;
   at=handoff->arrival;
   snapshot.pending=std::move(planned.pending);
@@ -129,6 +135,20 @@ int main(){using namespace magitek;int failures=0,cases=0,arcs=0,approaches=0;st
   }
   expect(follow_route(396,remedy,main_room,TargetKind::Spot,125),
          "reported southern chest area exits by its real moving platform",396,40);
+  const auto* opened=find_actor(396,baked::ObjType::TreasureBox,7);
+  const auto* balcony=find_actor(396,baked::ObjType::TreasureBox,9);
+  if(!opened||!balcony)return 2;
+  for(int bank:{5,6,7,8}) {
+   auto goal=chest_goal(396,*opened);
+   // The browse request initially supplies the map's default layer. Native
+   // observation must recover the actual upper-layer chest even when open.
+   goal.cell.layer=1;
+   expect(follow_route(396,remedy,goal,TargetKind::Interact,122,nullptr,bank),
+          "reported opened chest stays reachable across crane poses and room reload",396,bank);
+  }
+  const auto balcony_goal=chest_goal(396,*balcony);
+  expect(follow_route(397,{0,9,27},balcony_goal,TargetKind::Interact),
+         "reported B1 lower-duct displacement recovers onto the upper stair and reaches 1F",397,94);
  }
  {
   const auto* room=baked::submap_by_map_id(643);
