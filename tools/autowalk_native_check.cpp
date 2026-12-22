@@ -278,11 +278,8 @@ void request_storyline_guidance(std::vector<GuideTarget>, std::function<void(Pat
 }
 }
 namespace modtext {std::wstring T(std::wstring_view s){return std::wstring(s);}std::wstring TF(std::wstring_view s,std::initializer_list<std::wstring>a){return text::format(s,a);} }
-namespace fixture {std::vector<std::pair<int,field::route_progress::InteractionTarget>> route_prompts;}
-namespace field::interaction_cue {
-void note_route_prompt(int map,const route_progress::InteractionTarget& target){fixture::route_prompts.emplace_back(map,target);}
-}
-namespace ffpr {void say(std::wstring_view value,bool){fixture::spoken.emplace_back(value);} }
+namespace fixture {bool last_speech_interrupt=false;}
+namespace ffpr {void say(std::wstring_view value,bool interrupt){fixture::spoken.emplace_back(value);fixture::last_speech_interrupt=interrupt;} }
 namespace sound {void play_wall_bump(){} void play_footstep(){}}
 namespace input {
 bool game_window_focused(){return fixture::focus;}bool suppress_game_input(){return false;}bool field_active(){return true;}bool any_key_pressed(){return fixture::manual;}bool key_pressed(Key k){return (fixture::manual && k==Key::W) || (fixture::review_key && k==Key::LeftBracket);}bool key_in_use(Key){return false;}
@@ -1730,6 +1727,7 @@ int main(){
     tree.manual_after = true;
     tree.arrival_direction = 0;
     tree.action_after = L"Interact: Tree";
+    tree.native_interaction_prompt = true;
     tree.field_action_script = L"sc_e_0260";
     tree.arrival_interaction = field::route_progress::InteractionTarget{{1,33,31},60,5,true};
     field::PathInfo forest;
@@ -1738,8 +1736,8 @@ int main(){
     a::start(forest,&chest,field::TargetKind::Interact);
     const int cleared = fixture::cleaned;
     a::d_InputAxis(nullptr,nullptr);
-    expect(!a::active() && fixture::cleaned == cleared && fixture::spoken.back() == L"Autowalk stopped, Interact: Tree",
-        "a manual Forest of Moore tree stop retains the chest destination");
+    expect(!a::active() && fixture::cleaned == cleared && fixture::spoken.back() == L"Autowalk stopped" &&
+        !fixture::last_speech_interrupt, "a manual tree stop queues status and retains the chest destination");
     fixture::map_id = 1;
  }
  {
@@ -1862,19 +1860,20 @@ int main(){
     phase.cells={{2,10,52},{2,10,53}};phase.manual_after=true;phase.arrival_direction=-1;
     phase.arrival_interaction=field::route_progress::InteractionTarget{{2,10,53},39,5,true};
     phase.action_after=L"Interact: Escalator Down";
-    const auto prompts=fixture::route_prompts.size();
+    phase.native_interaction_prompt=true;
     a::start(path,&chest,field::TargetKind::Interact);
+    const auto escalator_cleared=fixture::cleaned;
     fixture::cell=phase.cells.back();fixture::step();a::d_InputAxis(nullptr,nullptr);
-    expect(!a::active()&&fixture::route_prompts.size()==prompts+1&&
-        fixture::route_prompts.back().first==396&&fixture::route_prompts.back().second.entity_id==39&&
-        !fixture::spoken.empty()&&fixture::spoken.back().find(phase.action_after)!=std::wstring::npos,
-        "the escalator stops on its control without facing and owns the exact route prompt");
+    expect(!a::active()&&fixture::cleaned==escalator_cleared&&
+        fixture::spoken.back()==L"Autowalk stopped"&&!fixture::last_speech_interrupt,
+        "the escalator stops without interrupting the native prompt and retains the chest");
     const field::baked_nav::MapGoal research{401,{1,10,19}};
     phase.cells={{1,4,23},{1,4,22}};
     path.step_count=1;
     phase.arrival_interaction.reset(); // the live crane was away from the boarding tile
     phase.arrival_direction=1;
     phase.action_after=L"Face East. Wait for the crane to reach your side, then press Confirm.";
+    phase.native_interaction_prompt=false;
     fixture::cell=phase.cells.front();fixture::step();
     a::start(path,&research,field::TargetKind::Interact);
     const auto cleaned=fixture::cleaned;

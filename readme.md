@@ -69,6 +69,8 @@ Under F8 → Navigation, **Full route readout** defaults to Off, so directions a
 
 Autowalk turns you toward an interaction target when you arrive. **Auto-interact** under F8 → Navigation defaults to Off. Turn it on to use the game's interaction once at a planned stop. Autowalk resumes toward the selected destination after a required switch or elevator finishes. At the selected NPC, unopened chest, or interactible object, it uses the interaction and ends the walk. Handle any choices shown by the game as usual.
 
+When Autowalk stops at a manual interaction, listen for the game's interaction marker to hear the object or NPC. Autowalk still speaks route instructions such as waiting for the crane to dock.
+
 During a walk, an automatic door can briefly take control. Autowalk waits for it to open and continues toward your original destination, including routes that cross floors. This works with Auto-interact off.
 
 Autowalk pauses or finds a detour when a moving NPC blocks the way. Manual directions can identify the NPC to wait for. In FFVI's Opera House, guided Autowalk stops at the score before the performance. Read it if you wish, then start Autowalk again.

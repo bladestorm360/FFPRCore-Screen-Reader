@@ -224,16 +224,15 @@ the actual Confirm position still govern each manual passage.
 The owner log also records two speech submissions for the B1 vent at Ground
 (49,48), 16 ms apart in the same speech generation. The first came from
 Autowalk's passage instruction and the second from the visible native
-interaction marker. During a manual Factory route handoff, the route owns
-the speech for that marker appearance when its map, actor, layer and tile
-match. The marker checks the same ownership if already queued for speech.
-A new appearance after leaving the control can speak again.
+interaction marker. See the disposal-room follow-up below for the current
+interaction speech behavior.
 
 The bake comparison and route, Autowalk and native cue evidence are under
 `build_check/factory-controls-and-prompts-20261222`. The route fixture uses
 the reported Upper approach, the native landing, the chest at (7,44), and
 all five control instances. The cue fixture covers new and already queued
-markers, a different contact, and a later reappearance.
+markers, a different contact, and a later reappearance. This was the original
+speech fixture for the build before the disposal-room follow-up.
 
 ## December 22 Research Facility chest approach
 
@@ -305,3 +304,34 @@ The owner’s normal play confirmed the eastbound leg on the installed build.
 The log records the wait instruction, the native crane prompt, the
 crossing, and the route continuing toward B1. Westbound validation
 uses the offline route replay.
+
+## December 22 disposal-room contacts and crystal return
+
+The player collected Ifrit's crystal, used the contact at Ground (9,8),
+and arrived in Factory B1. Map 398's actor 16 activates the hook above
+it and takes the party to map 397 at Ground (17,28). The event catalog
+now calls the contact Hook in the Objects list and native prompt. The
+east door in the disposal room is the onward route to Research.
+
+Map 398's actor 14 is the interactive contact for Shiva's post-battle
+conversation. Its exact map, actor, native type and name identify it as
+Shiva in the NPC list. It still uses the original interaction pose and
+script. The animated crystal is a separate Object after the dialogue.
+The two pickups use independent native receipts, 189 for Ifrit and 190
+for Shiva. A selected uncollected crystal shares the conveyor and moving
+platform approach already used by the Research Facility chest.
+
+The log also shows Ifrit announced by both Autowalk and the native
+interaction marker. The route phase now identifies a bare interaction cue
+so Autowalk can queue its stop status and let the native marker speak.
+Manual directions retain the interaction name. Boarding, movement and
+timing instructions such as waiting for the crane still come from the route.
+The marker no longer samples the matching route contact or frame.
+
+The production route replay reaches either remaining crystal from the Hook's
+exact B1 landing. It checks cross-floor browsing, the conveyor, the jump,
+the moving platform and the final pickup. Native cue and discovery fixtures
+check the Hook and Shiva labels. Actual play on the updated build is pending.
+
+Recorded gameplay evidence and offline check reports are under
+`build_check/factory-disposal-contacts-20261222`.

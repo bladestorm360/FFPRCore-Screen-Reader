@@ -126,8 +126,10 @@ public:
             }
             if (p.wait_for_npc) return {Result::Wait};
             if (p.manual_after || phase_ + 1 == phases_.size()) {
+                const auto& instruction = p.manual_after ? p.action_after : p.arrival_facing;
                 Step arrival{p.manual_after ? Result::Action : Result::Arrived, at, 0, 0,
-                    p.manual_after ? p.action_after : p.arrival_facing, false, p.arrival_direction};
+                    p.manual_after && p.native_interaction_prompt ? std::wstring{} : instruction,
+                    false, p.arrival_direction};
                 arrival.interaction = p.arrival_interaction;
                 arrival.field_action_script = p.field_action_script;
                 return arrival;

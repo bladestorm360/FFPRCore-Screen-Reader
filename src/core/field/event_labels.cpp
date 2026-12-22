@@ -94,7 +94,7 @@ std::wstring scene_interaction_label(void* entity)
         // titles also use these names for scripted vehicle acquisition.
         if (std::ranges::find(physical, name) != std::end(physical) ||
             ((name == L"Airship" || name == L"Submarine") && game::is(game::Id::FF5)) ||
-            (name == L"Blackjack" && game::is(game::Id::FF6)))
+            ((name == L"Blackjack" || name == L"@name:フック") && game::is(game::Id::FF6)))
             return label_text(label->s);
     }
     return T(L"Scene trigger");

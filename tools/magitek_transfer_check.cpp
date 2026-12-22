@@ -65,7 +65,7 @@ bool crane_arrival(const Phase& phase, const TrapVisit& hop, int observed_x)
  const Cell stand{1,west?4:9,22};
  const Cell landing{1,west?9:4,22};
  if((!west&&hop.x!=8)||hop.y!=22||hop.entry!=stand||hop.arrival!=landing||
-    phase.cells.empty()||phase.cells.back()!=stand||!phase.manual_after||
+    phase.cells.empty()||phase.cells.back()!=stand||!phase.manual_after||phase.native_interaction_prompt||
     phase.arrival_direction!=(west?1:3)||
     !phase.action_after.starts_with(west?L"Face East.":L"Face West.")||
     phase.action_after.find(L"Wait for the crane to reach your side")==std::wstring::npos)return false;
@@ -139,7 +139,7 @@ MapGoal chest_goal(int map,const baked::Object& chest)
  return goal;
 }
 
-bool follow_research_chest(int map, Cell at, const MapGoal& goal, std::vector<int> receipts={}, int crane_x=5)
+bool follow_factory_pickup(int map, Cell at, const MapGoal& goal, std::vector<int> receipts={}, int crane_x=5)
 {
  using Type=baked::ObjType;
  const auto has=[&](int flag){return std::find(receipts.begin(),receipts.end(),flag)!=receipts.end();};
@@ -164,8 +164,8 @@ bool follow_research_chest(int map, Cell at, const MapGoal& goal, std::vector<in
   const auto& path=planned.path;
   const auto crossing=planned.pending.incoming_transition;
   const auto* end=path.walk_phases.empty()?nullptr:&path.walk_phases.back();
-  std::printf("Research leg%d from%d/%d,%d,%d success%d next%d actor%d script%s reason%s\n",
-       leg,map,at.layer,at.x,at.y,path.success,path.next_map_id,crossing?crossing->entity_id:-1,
+  std::printf("Factory pickup %d/%d leg%d from%d/%d,%d,%d success%d next%d actor%d script%s reason%s\n",
+       goal.map_id,goal.entity_id,leg,map,at.layer,at.x,at.y,path.success,path.next_map_id,crossing?crossing->entity_id:-1,
        end?text::to_utf8(end->field_action_script).c_str():"",text::to_utf8(path.reason).c_str());
   if(!path.success||!end||end->cells.empty()||path.required_trap||path.npc_approach||
       path.reason==L"Story gated"||planned.goal.map_id!=goal.map_id||planned.goal.entity_id!=goal.entity_id) return false;
@@ -195,7 +195,7 @@ bool follow_research_chest(int map, Cell at, const MapGoal& goal, std::vector<in
     crane_x=13-hop.x;
    }
    if(map==397&&hop.entity_id==62&&hop.arrival==Cell{1,40,30})jumped=true;
-   if(map==397&&hop.destination==398&&conveyor&&!jumped)return false;
+   if(map==397&&hop.destination==398&&(!end->native_interaction_prompt||(conveyor&&!jumped)))return false;
    map=hop.destination;
    at=hop.arrival;
    snapshot.pending=std::move(pending);
@@ -209,20 +209,25 @@ bool follow_research_chest(int map, Cell at, const MapGoal& goal, std::vector<in
    continue;
   }
   const auto& contact=end->arrival_interaction;
-  if(map==goal.map_id)return has(190)&&contact&&contact->cell==goal.cell&&contact->entity_id==goal.entity_id;
+  if(map==goal.map_id) {
+   const bool ready=map==401?has(190):!has(goal.entity_id==1?190:189);
+   return ready&&contact&&contact->cell==goal.cell&&contact->entity_id==goal.entity_id&&
+          contact->object_type==goal.object_type;
+  }
   if(!contact||!contact->continue_route||!end->manual_after)return false;
   at=end->cells.back();
-  if(map==397&&end->field_action_script==L"sc_e_0389"&&(contact->entity_id==42||contact->entity_id==43)) {
+  if(map==397&&!end->native_interaction_prompt&&end->field_action_script==L"sc_e_0389"&&
+     (contact->entity_id==42||contact->entity_id==43)) {
    conveyor=true;
-  } else if(map==398&&contact->entity_id==13&&end->field_action_script==L"sc_e_0394") {
+  } else if(map==398&&end->native_interaction_prompt&&contact->entity_id==13&&end->field_action_script==L"sc_e_0394") {
    if(has(184)) receipts.push_back(185);
    else {
     receipts.push_back(184);
     at.x+=5; // The native encounter moves the player east before battle.
    }
-  } else if(map==398&&contact->entity_id==14&&end->field_action_script==L"sc_e_0397") {
+  } else if(map==398&&end->native_interaction_prompt&&contact->entity_id==14&&end->field_action_script==L"sc_e_0397") {
    receipts.push_back(186);
-  } else if(map==398&&contact->entity_id==1&&end->field_action_script==L"sc_e_0400") {
+  } else if(map==398&&end->native_interaction_prompt&&contact->entity_id==1&&end->field_action_script==L"sc_e_0400") {
    receipts.push_back(190);
   } else return false;
  }
@@ -245,14 +250,30 @@ int main(){using namespace magitek;int failures=0,cases=0,arcs=0,approaches=0;st
   worker.join();
   expect(result.route.reason.find(L"Wait for the crane to reach your side")!=std::wstring::npos,
          "the chest browse row gives the same crane boarding instructions at any sampled pose",396,crane_x);
-  expect(follow_research_chest(396,{1,4,25},research_goal,{},crane_x),
+  expect(follow_factory_pickup(396,{1,4,25},research_goal,{},crane_x),
          "the reported route reaches the Research Facility chest at any sampled pose",396,crane_x);
  }
- expect(follow_research_chest(397,{1,22,18},research_goal),"B1 entrance reaches the Research Facility chest",397,6);
- expect(follow_research_chest(398,{1,13,10},research_goal,{183,184,185,188}),
+ expect(follow_factory_pickup(397,{1,22,18},research_goal),"B1 entrance reaches the Research Facility chest",397,6);
+ expect(follow_factory_pickup(398,{1,13,10},research_goal,{183,184,185,188}),
         "right doorway needs only its own pickup before the chest route continues",398,6);
- expect(follow_research_chest(401,{1,33,10},research_goal,{183,184,185,188,190}),
+ expect(follow_factory_pickup(401,{1,33,10},research_goal,{183,184,185,188,190}),
         "the Facility entrance reaches the chest without a later story receipt",401,6);
+ for(int id:{1,11}) {
+  const auto* crystal=find_actor(398,baked::ObjType::AnimEntity,id);
+  if(!crystal)return 2;
+  const auto goal=chest_goal(398,*crystal);
+  const std::vector<int> receipts{183,184,185,187,188,id==1?189:190};
+  auto snapshot=capture(397,{1,17,28},goal.cell,false,-1,receipts);
+  snapshot.goal=goal;snapshot.kind=TargetKind::Interact;
+  BrowsePlanned browse;
+  std::thread worker([&]{browse=plan_browse_snapshot(snapshot);});worker.join();
+  expect(browse.route.via_map_id==398||browse.route.reason.find(L"Activate the conveyor")!=std::wstring::npos,
+         "a remaining crystal is reachable from the Hook's B1 landing",398,id);
+  expect(follow_factory_pickup(397,{1,17,28},goal,receipts),
+         "Autowalk returns to the selected crystal from the Hook's exact landing",398,id);
+  expect(follow_factory_pickup(398,{1,13,10},goal,receipts),
+         "a local crystal approach reaches the native pickup after the battle",398,id);
+ }
  for(int map:{396,643}) {
   constexpr Cell east_approach{1,10,22};
   const auto* west_chest=find_actor(map,baked::ObjType::TreasureBox,28);

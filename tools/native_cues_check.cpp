@@ -12,7 +12,6 @@
 namespace fixture {
 bool worker=false,ready=true,battle=true,status_on=true,speech=true,spoilers=false;
 int wrong_owner=0,native_calls=0,map_id=0;
-field::baked_route::Cell marker_cell{1,49,48};
 std::map<int,Node*> vehicle_models;int model_count_override=-1,model_lookups=0;
 std::vector<std::function<void()>> jobs;
 json::Value labels,names,visuals;
@@ -124,11 +123,6 @@ std::wstring npc_navigation_name(void* p,const std::wstring*)
 }
 npc_names::Label npc_display_label(const std::wstring& name){return npc_names::parse(name);}
 int current_map_id_or_user_data(){fixture::native();return fixture::map_id;}
-int game_object_layer(void*){fixture::native();return 9+fixture::marker_cell.layer;}
-void* map_handle(){fixture::native();return &fixture::map_id;}
-namespace baked_nav {
-bool cell_at(void*,unity::Vec3,baked_route::Cell& cell){fixture::native();cell=fixture::marker_cell;return true;}
-}
 namespace r {
 ref::Class kPropertyEntity{"Last.Map","PropertyEntity"};
 ref::Field fPropName{kPropertyEntity,"<Name>k__BackingField"};
@@ -142,8 +136,6 @@ ref::Class kFieldNonPlayer{"Last.Entity.Field","FieldNonPlayer"};
 }
 }
 namespace unity {
-void* transform(void* p){fixture::native();return p;}
-Vec3 local_position(void*){fixture::native();return {};}
 int dict_count(void* p){fixture::native();return fixture::model_count_override>=0?fixture::model_count_override:p?int(static_cast<std::map<int,fixture::Node*>*>(p)->size()):0;}
 void* dict_reference(void* p,int32_t id){fixture::native();++fixture::model_lookups;if(!p)return nullptr;
     auto& models=*static_cast<std::map<int,fixture::Node*>*>(p);auto at=models.find(id);return at==models.end()?nullptr:at->second;}
@@ -333,17 +325,23 @@ int main(){
     integer(property,"<EntityId>k__BackingField",37);
     integer(property,"<ActionId>k__BackingField",2);
     integer(property,"<ScriptId>k__BackingField",392);
-    const field::route_progress::InteractionTarget vent{{1,49,48},37,5,true};
-    spoken.clear();interaction::clear();interaction::note_route_prompt(397,vent);tick();reenter();flush();
-    expect(spoken.empty(),"a new marker yields to the route prompt for the same vent");
-    interaction::clear();reenter();interaction::note_route_prompt(397,vent);flush();
-    expect(spoken.empty(),"a parked vent marker yields to a later route prompt for the same arrival");
-    ++marker_cell.x;
-    interaction::note_route_prompt(397,vent);reenter();flush();
-    expect(spoken==std::vector<std::wstring>{L"Interact: Vent"},"a different contact is still eligible to speak");
-    --marker_cell.x;
+    spoken.clear();interaction::clear();reenter();play_front_hook();flush();
+    expect(spoken==std::vector<std::wstring>{L"Interact: Vent"},"the native vent marker speaks once per appearance");
+    reenter();flush();
+    expect(spoken==std::vector<std::wstring>{L"Interact: Vent",L"Interact: Vent"},"the vent speaks again at a later appearance");
+    fixture::map_id=398;
+    raw=L"シヴァ用のトリガー";
+    integer(property,"<EntityId>k__BackingField",14);
+    integer(property,"<ScriptId>k__BackingField",425);
     spoken.clear();reenter();flush();
-    expect(spoken==std::vector<std::wstring>{L"Interact: Vent"},"the vent speaks again at a later native appearance");
+    expect(spoken==std::vector<std::wstring>{L"Interact: Shiva"},"Shiva's post-battle contact names the visible speaker");
+    raw=L"隠し通路の宝箱";
+    integer(property,"<EntityId>k__BackingField",16);
+    integer(property,"<ScriptId>k__BackingField",1089);
+    spoken.clear();reenter();flush();
+    expect(spoken==std::vector<std::wstring>{L"Interact: Hook"},"the disposal-room return hook uses its physical label");
+    locale=L"ja";spoken.clear();reenter();flush();locale=L"en";
+    expect(spoken==std::vector<std::wstring>{L"Interact: フック"},"the return hook uses the active language catalog");
     fixture::game=game::Id::FF5;fixture::map_id=430;fixture::load(5);
     raw=L"sc_e_0305:上下に操作する";
     integer(property,"<ObjectType>k__BackingField",int(field::baked::ObjType::Entity));

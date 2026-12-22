@@ -989,6 +989,31 @@ int main(int argc, char** argv) {
             expect(result.entity&&result.entity->category()==Category::Objects&&result.entity->name==L"Helm"&&
                    scene_interaction_label(&fixture::object)==L"Helm","the active native helm is an actionable Object on both ships");
         }
+        std::ifstream translations("data/ff6/translation.json",std::ios::binary);
+        const std::string names((std::istreambuf_iterator<char>(translations)),{});
+        expect(json::parse(names,fixture::event_translation),"FFVI disposal-room names load");
+        fixture::map=398;
+        for(const auto& [id,raw,name,category] : {
+            std::tuple{14,L"シヴァ用のトリガー",L"Shiva",Category::NPCs},
+            std::tuple{16,L"隠し通路の宝箱",L"Hook",Category::Objects}
+        }) {
+            fixture::talk.id=id;
+            fixture::talk.name=raw;
+            Context proxy;proxy.fe=&fixture::object;
+            const auto live=make_event(proxy,L"Interactive Object");
+            expect(live&&live->category()==category&&live->name==name&&live->entity_id==id&&
+                   navigation_target_kind(live->kind,live->category())==TargetKind::Interact,
+                   "the live disposal-room contact keeps its native activation and browses with its visible identity");
+            baked_nav::RemoteObject source;
+            source.map_id=398;source.entity_id=id;source.raw_name=raw;
+            source.type=baked::ObjType::Entity;source.event_type=L"Interactive Object";
+            RemoteBuilder room_builder({source});while(room_builder.step()){}
+            const auto room_rows=build_remote(room_builder.input);
+            expect(room_rows.size()==1&&room_rows[0]->category()==category&&room_rows[0]->name==name&&
+                   navigation_target_kind(room_rows[0]->kind,room_rows[0]->category())==TargetKind::Interact,
+                   "the copied disposal-room contact keeps the same category and interaction approach");
+        }
+        fixture::event_translation={};
         fixture::talk.object_type=0;fixture::real_event_labels=false;
     }
     {

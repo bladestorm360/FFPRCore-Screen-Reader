@@ -1426,7 +1426,11 @@ std::optional<Phase> npc_approach(baked_route::Request request,const Blockers& l
         approach->phase.action_after = T(L"Blocked by an NPC");
         approach->phase.arrival_interaction.reset();
         approach->phase.arrival_direction = -1;
-    } else approach->phase.action_after=TF(approach->phase.wait_for_npc?L"Wait for {0} to move.":L"Interact: {0}",{label});
+    } else {
+        approach->phase.action_after = TF(approach->phase.wait_for_npc ?
+            L"Wait for {0} to move." : L"Interact: {0}", {label});
+        approach->phase.native_interaction_prompt = !approach->phase.wait_for_npc;
+    }
     const auto& actor=live.actors[approach->actor];
     LOGF("[BakedNav] NPC %s: id %d at (%d,%d) L%d; %zu legal prefix cells",
         approach->phase.wait_for_npc?"wait":"approach",actor.interaction.entity_id(),
@@ -2192,6 +2196,7 @@ void prepare_mountain_phases(const baked::Submap& sm,std::vector<Phase>& phases)
         }
         // Only the final segment owns the original terminal interaction/facing.
         segment.action_after=original.action_after;segment.manual_after=original.manual_after;
+        segment.native_interaction_prompt=original.native_interaction_prompt;
         segment.arrival_facing=original.arrival_facing;segment.arrival_direction=original.arrival_direction;
         segment.announce_arrival_facing=original.announce_arrival_facing;
         segment.manual_displacement_steps=original.manual_displacement_steps;
@@ -3427,8 +3432,9 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
             }
             // This exact Ship Graveyard contact runs its jumps after the
             // native timer. Another step can cancel that timer.
-            if (game::is(game::Id::FF5) && here->first_map_id == 211 && o.entity_id() == 102 && o.a == -1)
-                p.action_after = T(L"Wait here for the jump.");
+            const bool timed_jump = game::is(game::Id::FF5) && here->first_map_id == 211 &&
+                o.entity_id() == 102 && o.a == -1;
+            if (timed_jump) p.action_after = T(L"Wait here for the jump.");
             if(o.d&baked::kSerpentRightJunction) {
                 p.action_after=TF(L"Step on {0}.",{T(L"Passage")});
                 if(o.d&baked::kSerpentDiveChoice)p.action_after+=L" "+T(L"Choose Jump.");
@@ -3465,6 +3471,8 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
                 p.random_transfer=true;
                 p.action_after=T(L"Use the warp to try another room, then request guidance again.");
             }
+            p.native_interaction_prompt = p.arrival_interaction && !crane && !timed_jump &&
+                !(o.d & baked::kRopeCrossing);
         } else {
             p.action_after = dest_name.empty() ? T(L"take the exit") : TF(L"take the exit to {0}", {dest_name});
         }
@@ -6288,7 +6296,7 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     else if ((train_chest_prerequisite = phantom_train_chests::prepare(snapshot, result.path))) {
         // The selected chest stays active through the native detachment sequence.
     }
-    else if (!prepare_ff6_research_chest(snapshot, result.path) &&
+    else if (!prepare_ff6_factory_pickup(snapshot, result.path) &&
              !prepare_narshe_mine_entrance(snapshot, result.path) &&
              !plan_ff3_wrecked_ship_exit(snapshot, result.path) &&
              !plan_ff3_time_temple_exit(snapshot, result.path) &&

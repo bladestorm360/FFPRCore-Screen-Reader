@@ -19782,18 +19782,18 @@
     "pt": "Surge uma porta oculta"
   },
   "隠し通路の宝箱": {
-    "ja": "",
-    "en": "Hidden Passage Treasure Chest",
-    "fr": "Coffre du passage caché",
-    "it": "Forziere del passaggio nascosto",
-    "de": "Schatztruhe im verborgenen Gang",
-    "es": "Cofre del pasadizo oculto",
-    "ko": "숨겨진 통로의 보물상자",
-    "zht": "隱藏通道的寶箱",
-    "zhc": "隐藏通道的宝箱",
-    "ru": "Сундук в скрытом проходе",
-    "th": "หีบสมบัติในทางลับ",
-    "pt": "Baú da passagem oculta"
+    "ja": "フック",
+    "en": "Hook",
+    "fr": "Crochet",
+    "it": "Gancio",
+    "de": "Haken",
+    "es": "Gancho",
+    "ko": "갈고리",
+    "zht": "鉤子",
+    "zhc": "钩子",
+    "ru": "Крюк",
+    "th": "ตะขอ",
+    "pt": "Gancho"
   },
   "隣の橋に飛び移る1": {
     "ja": "",

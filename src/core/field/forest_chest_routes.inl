@@ -88,6 +88,7 @@ bool plan_forest_chest(RouteSnapshot& snapshot, PathInfo& path)
             if (kind == TargetKind::Interact) {
                 if (end.arrival_direction < 0) return false;
                 end.action_after = TF(L"Interact: {0}", {T(L"Tree")});
+                end.native_interaction_prompt = true;
                 end.arrival_interaction = route_progress::InteractionTarget{leg.cell, leg.entity_id, leg.object_type, true};
             } else {
                 end.action_after = TF(L"Step on {0}.", {T(L"Scene trigger")});

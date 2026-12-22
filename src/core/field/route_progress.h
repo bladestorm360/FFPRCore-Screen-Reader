@@ -48,6 +48,9 @@ struct Phase {
     // Exact, immutable asset name for a reviewed same-floor route action.
     // The follower resumes from a fresh layout after the native script returns.
     std::wstring_view field_action_script;
+    // Directions can name the contact. At an Autowalk stop, the native marker
+    // supplies that prompt while action instructions such as timed waits stay.
+    bool native_interaction_prompt = false;
 };
 inline int steps(const Phase& phase) {
     if(!phase.precision.empty()) {

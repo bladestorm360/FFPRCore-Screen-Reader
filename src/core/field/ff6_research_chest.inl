@@ -1,19 +1,30 @@
-// The Research Facility chest is available on arrival. Preserve it as the
-// destination while routing through the native conveyor and occupied doorway.
-bool prepare_ff6_research_chest(RouteSnapshot& snapshot, PathInfo& path)
+// Preserve the selected chest or magicite while following the Factory's
+// native conveyor and moving platform. The chest continues past the doorway.
+bool prepare_ff6_factory_pickup(RouteSnapshot& snapshot, PathInfo& path)
 {
     constexpr int basement = 397, disposal_room = 398, save_room = 399;
     constexpr Cell disposal_entrance{1,13,10}, save_room_return{1,6,9};
     const auto& goal = snapshot.goal;
     const int map = snapshot.map_id;
     if (!game::is(game::Id::FF6) || snapshot.kind != TargetKind::Interact ||
-        goal.map_id != 401 || goal.entity_id != 6 || goal.cell != Cell{1,10,19} ||
-        (goal.object_type >= 0 && goal.object_type != int(baked::ObjType::TreasureBox)) ||
         (!ff6_factory::local_route(map, basement) && map != disposal_room && map != save_room)) return false;
+    const auto is_type = [&](baked::ObjType type) {
+        return goal.object_type < 0 || goal.object_type == int(type);
+    };
+    const bool research_chest = goal.map_id == 401 && goal.entity_id == 6 &&
+        goal.cell == Cell{1,10,19} && is_type(baked::ObjType::TreasureBox);
+    if (!research_chest) {
+        if (goal.map_id != disposal_room || map == disposal_room || !is_type(baked::ObjType::AnimEntity))
+            return false;
+        const bool shiva = goal.entity_id == 1 && goal.cell == Cell{1,12,9};
+        const bool ifrit = goal.entity_id == 11 && goal.cell == Cell{1,6,11};
+        if ((!shiva && !ifrit) || snapshot.state.scenario_value(shiva ? 190 : 189) != 0) return false;
+    }
 
     const auto destination = goal;
     const auto kind = snapshot.kind;
-    const auto leg = [&](const MapGoal& contact, std::wstring_view script, const std::wstring& instruction) {
+    const auto leg = [&](const MapGoal& contact, std::wstring_view script, const std::wstring& instruction,
+                         bool native_prompt = false) {
         if (planning_cancelled()) return false;
         auto previous = std::exchange(snapshot.previous_active, {});
         const auto active = snapshot.active;
@@ -41,6 +52,7 @@ bool prepare_ff6_research_chest(RouteSnapshot& snapshot, PathInfo& path)
             }
             end.manual_after = true;
             end.action_after = instruction;
+            end.native_interaction_prompt = native_prompt;
             end.field_action_script = script;
             if (contact.examine) end.arrival_interaction = route_progress::InteractionTarget{
                 contact.cell, contact.entity_id, contact.object_type, true};
@@ -54,11 +66,11 @@ bool prepare_ff6_research_chest(RouteSnapshot& snapshot, PathInfo& path)
         return true;
     };
     const auto activate = [&](const baked::Submap& floor, const baked::Object& object, Cell cell,
-                              std::wstring_view script, const std::wstring& instruction) {
+                              std::wstring_view script, const std::wstring& instruction, bool native_prompt = false) {
         const bool examine = object.type != baked::ObjType::Event;
         MapGoal contact{floor.first_map_id,cell,examine,{},0,object.entity_id(),baked::object_identifier(object)};
         contact.object_type = int(object.type);
-        return leg(contact, script, instruction);
+        return leg(contact, script, instruction, native_prompt);
     };
 
     if (map == save_room) return leg(MapGoal{disposal_room,save_room_return}, {}, {});
@@ -79,7 +91,7 @@ bool prepare_ff6_research_chest(RouteSnapshot& snapshot, PathInfo& path)
                 id == 14 ? L"シヴァ" : actor.raw_name, disposal_room, id);
             return activate(*snapshot.submap, *object, actor.cell,
                 cleared ? L"sc_e_0400" : spoke_after_battle ? L"sc_e_0397" : L"sc_e_0394",
-                TF(L"Interact: {0}", {label}));
+                TF(L"Interact: {0}", {label}), true);
         }
         return false;
     }
