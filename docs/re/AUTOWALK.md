@@ -198,6 +198,27 @@ airship landing connected to the tower entrance. The Black Chocobo
 can land in the eastern forest and the party can continue on foot.
 [Pixel Remaster route](https://www.youtube.com/watch?v=1RJ3TmSEYD4)
 
+## December 22 FFVI Blackjack flight out of Narshe
+
+The owner took the wheel on the flight deck and started Storyline Autowalk at
+Overworld (84,34). The log records 22 calculations of the same route over the
+next 13 seconds without moving. The production fixture found the flight. The first
+northbound edge into (84,33) failed the Autowalk movement check because that tile
+also holds Narshe's ground entrance. Starting one tile east let the old route
+advance, a useful comparison for the location-dependent failure.
+
+The per-edge check now applies FFVI's flight policy to the live airborne
+vehicle. Passing across a ground entrance stays in flight. The native collision
+query still vetoes movement, and the route still uses the native Back landing
+action and the normal walk into the destination. The fixture follows the
+production route through every edge from both starts, verifies the landing and
+entry, and explicitly checks a native movement veto.
+
+The owner log and offline results are in
+`build_check/blackjack-storyline-flight-20261222`.
+The FFVI Storyline, Imperial route and shared native Autowalk checks passed.
+The verified build is installed in FFVI. Gameplay confirmation remains open.
+
 ## December 10 FFV Pirates' Hideout airship approach
 
 The owner's Black Chocobo route from (173,232) in the merged world

@@ -1526,6 +1526,10 @@ bool ff4_airship(int type) {
     return game::is(game::Id::FF4) && (type==3 || type==8);
 }
 
+bool ff6_airship(int type) {
+    return game::is(game::Id::FF6) && (type == 3 || type == 8);
+}
+
 bool moving_flight(int transportation_id, int type) {
     // Both Black Chocobos use the same owned flight and Confirm dismount
     // phases as the airship reader. Keep ground chocobos out of this path.
@@ -1939,12 +1943,13 @@ bool boarding_route(const baked::Submap& sm, const baked::Grids& g, const baked_
         baked_route::Route leg2, leg3;
         Cell land_start;
         const auto occupied = sails ? std::vector<Cell>{} : occupied_landing_cells(sm, row->id, ride.start.layer);
-        if (riding && game::is(game::Id::FF5) && ff5_flight(row->id,row->type) && foot.goals==goals) {
-            // A shore takeoff can start outside the usual direct flight line.
-            // Prove its adjacent landing with a bounded search before the full
-            // landing floods. Other flight requests keep their existing budget.
+        const bool post_flight = ff6_airship(row->type) && sm.first_map_id == 1 && g_route_snapshot &&
+            g_route_snapshot->goal.storyline && g_route_snapshot->goal.map_id == 162;
+        if (riding && (post_flight || (game::is(game::Id::FF5) && ff5_flight(row->id,row->type))) &&
+            foot.goals==goals) {
+            // Prove a nearby legal landing before searching the full world.
             const bool ground_spot = g_route_snapshot && g_route_snapshot->kind == TargetKind::GroundSpot;
-            if (auto adjacent = ff5_adjacent_landing(foot, ride, g, occupied, ground_spot, takeoff_model ? 3072 : 1024)) {
+            if (auto adjacent = adjacent_flight_landing(foot, ride, g, occupied, ground_spot, takeoff_model ? 3072 : 1024)) {
                 leg2=std::move(adjacent->flight);
                 leg3=std::move(adjacent->walk);
                 ride.goals={leg2.cells.back()};
@@ -2051,7 +2056,7 @@ bool boarding_route(const baked::Submap& sm, const baked::Grids& g, const baked_
         p3.movement_transportation_id=0;
         p3.action_cell = stop;
         p3.vehicle_before = sails ? route_progress::VehicleAction::WalkOff :
-            game::is(game::Id::FF6) && (row->type == 3 || row->type == 8) ?
+            ff6_airship(row->type) ?
                 route_progress::VehicleAction::BackLand : route_progress::VehicleAction::ConfirmLand;
         if (sails) {
             int dx = land_start.x - stop.x, dy = land_start.y - stop.y;
@@ -4216,8 +4221,8 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
         std::vector<Phase> ridden_approach;
         if (!route.found && sm->world)
             ff5_sailing_airship_route(*sm, g, req, req.goals, ridden_approach, aerial);
-        const bool ff6_landing = game::is(game::Id::FF6) &&
-            (req.vehicle_type == kTransportShip || req.vehicle_type == 3 || req.vehicle_type == 8);
+        const bool ff6_landing = ff6_airship(req.vehicle_type) ||
+            (game::is(game::Id::FF6) && req.vehicle_type == kTransportShip);
         const bool tried_ridden_approach = !route.found && sm->world && ridden_approach.empty() && req.vehicle_group > 0 &&
             (ff6_landing || (game::is(game::Id::FF5) && ff5_flight(req.transportation_id, req.vehicle_type)));
         if (tried_ridden_approach) boarding_route(*sm, g, req, req.goals, ridden_approach, aerial);
@@ -4668,13 +4673,13 @@ bool walk_edge(void* map_handle, void* player, const Cell& from, const Cell& to,
     world_mode(req);
     const bool ffv_flight = game::is(game::Id::FF5) && sm->world &&
         ff5_flight(req.transportation_id,req.vehicle_type);
-    if (ffv_flight &&
-        vehicle_action == route_progress::VehicleAction::None) {
+    const bool ffvi_flight = sm->world && ff6_airship(req.vehicle_type);
+    if ((ffv_flight || ffvi_flight) && vehicle_action == route_progress::VehicleAction::None) {
         // The single-edge request uses the next tile as its goal. In flight
         // that does not mean entering the town, even when it has a ground exit.
         // Use the planner's airborne goal policy until the native landing.
         req.goals_open = false;
-        req.terminal_goal = goal_edge && air_transitions::rift_flight_contact(
+        req.terminal_goal = ffv_flight && goal_edge && air_transitions::rift_flight_contact(
             static_cast<int>(game::current()),sm->first_map_id,req.transportation_id,to.x,to.y);
     }
     if (game::is(game::Id::FF5) && sm->first_map_id == ff5_merged_world::map &&
@@ -5157,16 +5162,23 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
         const bool observation_post_departure = game::is(game::Id::FF6) && goal_in.storyline &&
             goal_in.map_id == 162 && goal_in.entity_id == 19 && goal_in.entry_point == 1 &&
             state.scenario_value(207) == 1 && state.scenario_value(217) == 0;
-        if (observation_post_departure && (here->first_map_id == 14 || here->first_map_id == 3)) {
+        const bool post_from_air = observation_post_departure && here->first_map_id == 1 &&
+            ff6_airship(planning_vehicle().type);
+        if (observation_post_departure && (here->first_map_id == 14 || here->first_map_id == 3 || post_from_air)) {
             // Leave the elder's house by its actual front door, then take
             // the south road. The world leg can read the parked Blackjack
-            // after it loads. Keep the Observation Post as the destination.
+            // after it loads. In flight, use the native PointIn 1 entrance
+            // directly and keep the landing and foot approach in one route.
             const auto& objects = baked::grids(*here).objects;
             const auto found = std::find_if(objects.begin(), objects.end(), [&](const auto& object) {
-                const bool departure = here->first_map_id == 14 ?
-                    object.type == baked::ObjType::GotoMap && object.entity_id() == 1 && object.a == 3 && object.b == 9 :
-                    baked::world_exit(object) && object.entity_id() == 329 && object.a == 1 && object.b == 1;
-                return departure && state.active(*here, object);
+                if (post_from_air)
+                    return object.type == baked::ObjType::GotoMap && object.a == 162 && object.b == 1 &&
+                        state.active(*here, object) && !state.consumed(*here, object);
+                if (here->first_map_id == 14)
+                    return object.type == baked::ObjType::GotoMap && object.entity_id() == 1 && object.a == 3 &&
+                        object.b == 9 && state.active(*here, object);
+                return baked::world_exit(object) && object.entity_id() == 329 && object.a == 1 && object.b == 1 &&
+                    state.active(*here, object);
             });
             if (found != objects.end()) exit = &*found;
         } else if (narshe_cliff_approach && (here->first_map_id == 3 || here->first_map_id == 17)) {
@@ -5215,7 +5227,9 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
         auto approach = goal_in;
         const auto approach_kind = exit ? TargetKind::Transition : TargetKind::Spot;
         if (exit) approach.map_id = planning_map_id();
-        approach.cell = {entry->layer, entry->tx, entry->ty};
+        // World entrances can be on the bottom object layer, while the party
+        // approaches them on the world movement layer.
+        approach.cell = {exit && here->world ? 1 : entry->layer, entry->tx, entry->ty};
         approach.cells.clear();
         approach.entity_id = exit ? exit->entity_id() : -1;
         approach.raw_name = exit ? baked::object_identifier(*exit) : std::wstring{};
@@ -5236,7 +5250,7 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
             const auto* arrival = destination ? point_in(*destination, exit->b, state) : nullptr;
             if (!arrival || out.required_trap || out.walk_phases.empty() ||
                 out.walk_phases.back().manual_after || out.walk_phases.back().cells.empty() ||
-                out.walk_phases.back().cells.back().layer != exit->layer ||
+                out.walk_phases.back().cells.back().layer != approach.cell.layer ||
                 !exit->contains(out.walk_phases.back().cells.back().x, out.walk_phases.back().cells.back().y)) {
                 invalidate_active();
                 clear_pending();

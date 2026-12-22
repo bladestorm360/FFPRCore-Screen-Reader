@@ -2449,3 +2449,27 @@ Observation Post contact. Planning from the tested cliffs and mine positions
 took 8 to 16 ms per request in that fixture. Overworld and Blackjack legs were
 outside the change. The fixture's elapsed time includes the enforced CPU cap
 and cannot establish live frame or speech latency.
+
+### December 22 airborne Blackjack from Narshe
+
+The active objective after the Narshe meeting retains the Imperial Observation
+Post through the helm and native takeoff. While the party is already airborne
+on the World of Balance, the route now uses the active world entrance to the
+required PointIn 1. The normal world movement planner supplies the flight,
+landing and final foot approach. This avoids searching unrelated overworld
+exits while proving the route to the known ingress. The planner tries the
+bounded nearby landing search before the full search and checks the exit on
+the world movement layer. The foot route still has to find and board the
+parked ship when needed.
+
+The production fixture starts at the owner's takeoff tile and a neighboring
+tile. It uses the active Storyline objective and feeds each resulting flight
+and walking step through the movement check. [First-edge failure and repair](AUTOWALK.md#december-22-ffvi-blackjack-flight-out-of-narshe).
+
+The full capped replay passed 461 checks and 568 route legs. At the reported
+takeoff tile, the capped fixture took 35 ms after the fix, down from 182 ms.
+At the neighboring tile it took 49 ms, down from 147 ms. These measurements
+include worker setup and scheduling and are above 25 ms. They do not establish
+in-game response or frame cost. The fixture made zero native calls from the
+route worker. The exact payload passed smoke and Defender checks and was
+verified after installation in FFVI. Gameplay timing remains open.

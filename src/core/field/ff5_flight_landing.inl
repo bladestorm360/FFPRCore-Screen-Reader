@@ -5,12 +5,12 @@ struct AdjacentLanding {
     baked_route::Route walk;
 };
 
-std::optional<AdjacentLanding> ff5_adjacent_landing(const baked_route::Request& foot,
-                                                   const baked_route::Request& ride,
-                                                   const baked::Grids& grid,
-                                                   const std::vector<Cell>& occupied,
-                                                   bool ground_spot,
-                                                   int max_expansions=1024)
+std::optional<AdjacentLanding> adjacent_flight_landing(const baked_route::Request& foot,
+                                                       const baked_route::Request& ride,
+                                                       const baked::Grids& grid,
+                                                       const std::vector<Cell>& occupied,
+                                                       bool ground_spot,
+                                                       int max_expansions=1024)
 {
     if (foot.goals.size() != 1 || ride.landing_group <= 0 ||
         baked::wrap_width(*ride.submap) != grid.width || baked::wrap_height(*ride.submap) != grid.height)

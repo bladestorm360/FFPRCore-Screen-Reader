@@ -3,6 +3,7 @@
 #include "ff5_exdeath_route_check.cpp"
 #undef main
 #include "../src/core/field/storyline.h"
+#include "../src/core/fieldnav/autowalk_route.h"
 #include "ff6_navigation_arrivals.h"
 #include <chrono>
 #include <set>
@@ -287,6 +288,83 @@ void narshe_cliff_departure(Ff6Receipts receipts, const Arrival& after_meeting)
         const auto reached = replay(receipts, start, *objective, {}, 0, true);
         exdeath_routes::check(reached && reached->map == 162,
                              "the active Storyline route leaves the cliffs and reaches the post with crossing history intact");
+    }
+}
+
+void blackjack_autowalk_from_narshe()
+{
+    using namespace ffpr::fieldnav::autowalk;
+    using exdeath_routes::check;
+    Ff6Receipts receipts;
+    receipts.fill(0);
+    std::fill_n(receipts.begin(),208,std::optional{1});
+    const auto objective = ff6_stage(receipts,1).objective;
+    const auto* world = baked::submap_by_map_id(1);
+    const auto* blackjack = baked::transport(4);
+    check(objective && objective->map == 162 && world && blackjack,
+          "the flown Storyline objective after Narshe is the Observation Post");
+    if (!objective || !world || !blackjack) return;
+    const auto targets = contacts(*objective,1);
+    if (targets.empty()) { check(false,"the active objective yields its native approach"); return; }
+
+    for (const Cell start : {Cell{1,84,34},Cell{1,85,34}}) {
+        const auto flags = scene_state(receipts,Arrival{1,start,4});
+        baked_nav::Planned planned;
+        const auto began = std::chrono::steady_clock::now();
+        std::thread worker([&] {
+            planned = exdeath_routes::route(1,start,flags,targets.front().goal,targets.front().kind,false,4);
+        });
+        worker.join();
+        const std::chrono::duration<double,std::milli> elapsed = std::chrono::steady_clock::now()-began;
+        const auto& path = planned.path;
+        std::printf("Blackjack Storyline from %d,%d: %.3f ms, %d steps, next %d\n",
+                    start.x,start.y,elapsed.count(),path.step_count,path.next_map_id);
+        const bool flies = path.success && path.next_map_id == 162 && path.walk_phases.size() == 2 &&
+            path.walk_phases.front().movement_transportation_id == 4 &&
+            path.walk_phases.front().cells.size() >= 2 && !path.walk_phases.back().cells.empty() &&
+            path.walk_phases.back().vehicle_before == VehicleAction::BackLand;
+        check(flies,"the normal Storyline plan has a Blackjack flight and native landing");
+        if (!flies) continue;
+        const auto& flight = path.walk_phases.front().cells;
+        const auto& approach = path.walk_phases.back().cells;
+        const auto& transfer = planned.pending.incoming_transition;
+        Route route;
+        route.set(path.walk_phases,path.map_width,path.map_height,path.wraps,path.loop_axes);
+        fixture::current_map = 1;
+        fixture::capture_ready = fixture::probe_walk_edge = true;
+        fixture::captured_map_state = flags;
+        fixture::observed_vehicle = {true,4,blackjack->type,{}};
+        auto* player = field::player();
+        const auto follows = [&](const std::vector<Cell>& tiles) {
+            for (size_t i = 1; i < tiles.size(); ++i) {
+                const auto from = tiles[i-1];
+                fixture::current_position = baked_nav::world_of_cell(*world,from);
+                const auto step = route.next(from);
+                if (step.result != Result::Move || step.next != tiles[i] ||
+                    !baked_nav::walk_edge(nullptr,player,from,step.next,step.goal_edge,step.vehicle_action,step.transportation_id)) {
+                    std::printf("Blackjack rejected edge %zu from %d,%d to %d,%d\n",i,from.x,from.y,tiles[i].x,tiles[i].y);
+                    return false;
+                }
+            }
+            return true;
+        };
+        const bool flight_ok = follows(flight);
+        fixture::current_position = baked_nav::world_of_cell(*world,flight.front());
+        fixture::walk_edge_allowed = false;
+        check(!baked_nav::walk_edge(nullptr,player,flight.front(),flight[1],false),
+              "a real native motion veto still stops an otherwise legal flight edge");
+        fixture::walk_edge_allowed = true;
+        if (flight_ok) {
+            check(route.next(flight.back()).vehicle_action == VehicleAction::BackLand,
+                  "the follower invokes the normal Back landing at the planned tile");
+            route.complete_vehicle_action();
+            fixture::observed_vehicle = {true,1,baked::transport(1)->type,{}};
+            check(transfer && transfer->destination == 162 && transfer->entry == approach.back() && follows(approach),
+                  "after landing the follower walks into the real Observation Post entrance");
+        } else check(false,"every planned Blackjack flight edge passes the live Autowalk edge check");
+        fixture::capture_ready = fixture::probe_walk_edge = false;
+        fixture::current_map = 0;
+        fixture::observed_vehicle = {};
     }
 }
 
@@ -1540,6 +1618,7 @@ int main(int argc, char** argv)
         storyline_character_branches();
     });
     worker.join();
+    blackjack_autowalk_from_narshe();
     std::printf("FFVI Storyline: %d checks, %d production legs, %d failures, %d worker-native calls\n",
                 exdeath_routes::assertions, exdeath_routes::legs, exdeath_routes::failures, fixture::wrong_owner.load());
     return exdeath_routes::failures || fixture::wrong_owner ? 1 : 0;
