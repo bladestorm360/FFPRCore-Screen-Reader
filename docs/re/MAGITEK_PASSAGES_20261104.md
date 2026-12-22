@@ -292,3 +292,16 @@ both docked poses, both in-transit cells and an unavailable pose sample.
 It checks the browse instruction and the crane handoff, then continues
 through the native conveyor, disposal room and research stairs to the
 chest. Evidence is under `build_check/factory-crane-cycle-20261222`.
+
+The round-trip fixture starts east of the crane, follows the west-facing
+boarding instruction, and checks the native landing and onward walk to
+the west-platform chest. It then routes from the chest back across the
+crane to the east approach. Both 1F variants cover a sample at either
+dock, each in-transit cell, and an unavailable sample. The recorded
+direction and the spoken wait instruction must agree at each bank.
+Evidence is under `build_check/factory-crane-return-20261222`.
+
+The owner’s normal play confirmed the eastbound leg on the installed build.
+The log records the wait instruction, the native crane prompt, the
+crossing, and the route continuing toward B1. Westbound validation
+uses the offline route replay.
