@@ -32,6 +32,7 @@
 //           "TextInputWindow.HandleInput", "ConfirmationDialog.HandleInput".
 #include <functional>
 #include <string>
+#include <vector>
 
 namespace ui {
 
@@ -49,6 +50,9 @@ bool is_open();
 void open();
 /// Closes the menu: "Mod menu closed". No-op when closed.
 void close();
+/// Presents a short list of already localized choices using the normal mod-menu controls.
+bool open_choices(std::wstring title, std::vector<std::wstring> options, std::function<void(int)> choose);
+void dismiss_choices();
 /// Return to the category list, retaining focus; close when already at the root.
 void back();
 /// Keyboard while open: Up/Down move, Left/Right change, Enter or Space toggle, I describes,

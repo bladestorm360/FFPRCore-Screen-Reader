@@ -191,6 +191,7 @@ std::wstring safe_event_label(const std::wstring& raw, const std::wstring& type,
 std::wstring resolve_map_name(int map) {
     fixture::native();
     switch (map) {
+    case 16: return fixture::selected_game == game::Id::FF6 ? L"Narshe Treasure Room" : L"";
     case 72: return fixture::selected_game == game::Id::FF5 ? L"Castle Tycoon 1F" : L"";
     case 144: return L"Falgabard";
     case 143:
@@ -951,7 +952,7 @@ int main(int argc, char** argv) {
         fixture::talk.id=216;fixture::talk.object_type=fixture::captured_object_type=5;
         fixture::talk.name=L"帝国兵領からブラックジャック号へのGotoMap";
         Context boarding;boarding.fe=&fixture::object;boarding.is_event_trigger=true;
-        const auto live=ff6_airship_detector(boarding);
+        const auto live=ff6_scripted_contact_detector(boarding);
         expect(live.result==Result::Detected && live.entity && live.entity->name==L"Blackjack" &&
                live.entity->category()==Category::Vehicles &&
                navigation_target_kind(live.entity->kind,live.entity->category())==TargetKind::Interact &&
@@ -968,11 +969,11 @@ int main(int argc, char** argv) {
                "the copied destination keeps only the native boarding contact");
         fixture::talk.id=219;fixture::talk.object_type=fixture::captured_object_type=10;fixture::talk.name=model.raw_name;
         Context parked;parked.fe=&fixture::object;
-        expect(ff6_airship_detector(parked).result==Result::Skip,"the parked display model adds no Objects row");
+        expect(ff6_scripted_contact_detector(parked).result==Result::Skip,"the parked display model adds no Objects row");
         fixture::map=121;fixture::talk.id=9;fixture::talk.object_type=fixture::captured_object_type=2;
         fixture::talk.name=L"GotoMap&セッツァーとシドの会話イベント";
         Context engine_room;engine_room.fe=&fixture::object;engine_room.is_event_trigger=true;
-        const auto door=ff6_airship_detector(engine_room);
+        const auto door=ff6_scripted_contact_detector(engine_room);
         expect(door.entity && door.entity->category()==Category::MapExits && door.entity->dest_map_id==122 &&
                scene_interaction_label(&fixture::object)==L"Door","the native engine room transfer is a door and exit");
         contact.map_id=121;contact.entity_id=9;contact.type=baked::ObjType::Event;
@@ -985,7 +986,7 @@ int main(int argc, char** argv) {
             fixture::map=map;fixture::talk.id=id;fixture::talk.name=raw;
             fixture::talk.object_type=fixture::captured_object_type=5;
             Context helm;helm.fe=&fixture::object;
-            const auto result=ff6_airship_detector(helm);
+            const auto result=ff6_scripted_contact_detector(helm);
             expect(result.entity&&result.entity->category()==Category::Objects&&result.entity->name==L"Helm"&&
                    scene_interaction_label(&fixture::object)==L"Helm","the active native helm is an actionable Object on both ships");
         }
@@ -1014,6 +1015,26 @@ int main(int argc, char** argv) {
                    "the copied disposal-room contact keeps the same category and interaction approach");
         }
         fixture::event_translation={};
+        fixture::map=3;fixture::talk.id=197;fixture::talk.object_type=fixture::captured_object_type=2;
+        fixture::talk.name=L"GotoMapとインイベントsc_e_0431用トリガー";
+        Context treasure_entrance;treasure_entrance.fe=&fixture::object;treasure_entrance.is_event_trigger=true;
+        const auto entrance=ff6_scripted_contact_detector(treasure_entrance);
+        expect(entrance.entity && entrance.entity->category()==Category::MapExits && entrance.entity->dest_map_id==16 &&
+               entrance.entity->name==L"Exit to Narshe Treasure Room" &&
+               navigation_target_kind(entrance.entity->kind,entrance.entity->category())==TargetKind::Transition,
+               "the treasure room entrance has its real destination and keeps step-on routing");
+        contact.map_id=3;contact.entity_id=197;contact.raw_name=fixture::talk.name;
+        contact.type=baked::ObjType::Event;contact.event_type=L"Event";contact.world_exit=false;
+        RemoteBuilder treasure_builder({contact});while(treasure_builder.step()){}
+        const auto treasure_rows=build_remote(treasure_builder.input);
+        expect(treasure_rows.size()==1&&treasure_rows[0]->category()==Category::MapExits&&treasure_rows[0]->dest_map_id==16&&
+               treasure_rows[0]->name==L"Exit to Narshe Treasure Room",
+               "the cross-floor treasure room entrance uses the same exit name and category");
+        fixture::map=10;fixture::talk.id=6;fixture::talk.name=L"ナルシェの武器屋奥で休む";
+        Context rest;rest.fe=&fixture::object;rest.is_event_trigger=true;
+        const auto rest_row=event_trigger_detector(rest);
+        expect(rest_row.entity&&rest_row.entity->category()==Category::Events&&rest_row.entity->name==L"Rest",
+               "the native choice contact in the weapon shop back room is named Rest");
         fixture::talk.object_type=0;fixture::real_event_labels=false;
     }
     {

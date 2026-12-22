@@ -161,7 +161,10 @@ void play_landing_ping(float pan,float volume_scale,int frequency) {
         volume(Volume::LandingPing)/50.f,frequency>0?frequency/660.f:1.f,std::clamp(volume_scale,0.f,1.f));
 }
 bool play_puzzle_timing_cue() {
-    if (!ui::prefs::puzzle_timing_cues_enabled() || !enabled() || !ensure_open()) return false;
+    return ui::prefs::puzzle_timing_cues_enabled() && play_timing_cue();
+}
+bool play_timing_cue() {
+    if (!enabled() || !ensure_open()) return false;
     runtime::play(cues::Id::Landing);
     return true;
 }

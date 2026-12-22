@@ -1,5 +1,7 @@
 # Native FFPR durable memory
 
+**December 22 Slots and Narshe.** FFVI offers separate Slots automatic matching and manual timing settings. Narshe's treasure-room door appears under Map Exits and the back-room rest event is named Rest. [Slots mechanics](docs/re/BATTLE_FEEDBACK_20261023.md#december-22-ffvi-slots-assists) · [Narshe contact evidence](docs/re/OBJECT_IDENTITIES.md#december-22-narshe-entrance-and-rest-labels).
+
 **December 22 Research Facility timing.** The Esper flash and Celes's visible departure now trigger their descriptions during the animation. [Native timing and verification](docs/re/VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#december-22-research-facility-animation-timing).
 
 **December 22 Factory disposal room.** The hook returns to B1, Shiva's conversation is an NPC contact, and cross-floor routing follows the moving platform back to an uncollected crystal. The native marker supplies the name at Autowalk interaction stops. [Contacts, routing and speech evidence](docs/re/MAGITEK_PASSAGES_20261104.md#december-22-disposal-room-contacts-and-crystal-return).

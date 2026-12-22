@@ -42,10 +42,13 @@ constexpr const Branch* branch(int map, int actor, std::wstring_view raw)
     return nullptr;
 }
 
-// Both branches of the engine-room door go to 122. The first visit
-// supplies an arrival scene; subsequent visits use the same landing.
-constexpr int blackjack_door_destination(int map, int id, int type, std::wstring_view raw)
+// The Blackjack engine-room door and the Narshe treasure-room entrance
+// always enter the same room. Their scripts can also start arrival scenes.
+constexpr int door_destination(int map, int id, int type, std::wstring_view raw)
 {
-    return map == 121 && id == 9 && type == 2 && raw == L"GotoMap&セッツァーとシドの会話イベント" ? 122 : 0;
+    if (type != 2) return 0;
+    if (map == 121 && id == 9 && raw == L"GotoMap&セッツァーとシドの会話イベント") return 122;
+    if (map == 3 && id == 197 && raw == L"GotoMapとインイベントsc_e_0431用トリガー") return 16;
+    return 0;
 }
 }

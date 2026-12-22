@@ -303,6 +303,23 @@ has an existing FFV discrepancy for map 133 actor 28. The FFVI-specific
 audit and verified local installation are recorded with the street fix.
 [FFVI installation](STORYLINE_AUDIT_20261203.md#december-15-narshe-streets-and-the-mine-entrance).
 
+### December 22 Narshe entrance and rest labels
+
+The owner log identifies the Treasure Room entrance from Upper (52,39)
+and its two-step route to (52,37). Native Event 197 in map 3 enters map 16
+at PointIn 1. The scanner and cross-floor list publish it under Map Exits
+as **Exit to Narshe Treasure Room**. Its approach uses the original
+step-on doorway and the game retains the conditional arrival scene.
+
+The Weapon Shop back room log identifies Event 6 at Ground (7,13),
+two steps west of the player. Its script asks the player whether to rest.
+It appears as **Rest** in Events. Its original position and native
+choice are used for navigation and play.
+
+The production scanner and Narshe route replays use the same event
+identities. Source and pre-fix log evidence are under
+`build_check/ffvi-slots-narshe-20261222`.
+
 # October24 passage-label refinement
 
 [Concealing-object evidence](HIDDEN_PASSAGES_20261024.md) now identifies Paul's

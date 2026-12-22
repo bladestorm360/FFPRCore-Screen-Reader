@@ -1,5 +1,40 @@
 # Battle damage resources, Swap and condition feedback
 
+## December 22 FFVI Slots assists
+
+The off-by-default Battle settings independently enable automatic matching
+and the manual timing cue. Automatic matching opens an accessible list at
+the first reel. It includes the six matching combinations and the healing
+Mysidian Rabbit outcome. Back dismisses the list and continues manual
+Slots. The three reels then settle on the selected symbols, and the
+player confirms the visible result using the game's normal control.
+
+The Windows battle panel uses `Last.UI.KeyInput.BattleSlotController`.
+Its reel update rotates the visible contents immediately before
+`UpdateReelKeyInput`. The mod reads the active reel's short, bounded
+window at the same stop line used by the game. Manual timing marks Bahamut
+or Seven on the first reel, then a match to the already stopped reels.
+It announces one cue per opportunity, uses the spatial audio mixer and
+speaks “Go now” when sound is unavailable. Chance still affects the
+game's manual stop.
+
+The chooser is temporary and uses the same keyboard, controller and
+exclusive-input handling as the settings menu. After the player chooses
+an outcome, the mod invokes the active reel's native confirmation
+callback when the requested symbol is within its five-piece assist
+window. It passes the desired symbol to that exact synchronous stop.
+The native controller records the three symbols, animates the reels and
+resolves the battle ability. The chooser callback carries local outcome
+rows and a menu generation. Closing the panel retires both assists.
+
+The native mapping was checked from the installed module's slot controller
+and `Serial.FF6.Management.SlotInfomationData`. The offline replay drives
+the production input and stop hooks. It covers a waiting reel, three
+native stops, a retired chooser, a change of timing opportunity, and the
+speech fallback. Raw native evidence stays in
+`../tools/ff6-slots-20261222`. Build and installation receipts are under
+`build_check/ffvi-slots-narshe-20261222`. Gameplay confirmation is pending.
+
 ## December 17 FFVI Fang and Tools
 
 Fang is ability 124 and uses FFVI's RandomEnemy range 13. The native

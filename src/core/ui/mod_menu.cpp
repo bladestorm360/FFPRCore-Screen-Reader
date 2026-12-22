@@ -37,6 +37,7 @@
 #include "../audio/custom_cues.h"
 #include "../field/map_description_languages.h"
 #include "../../games/ff5/karnak_escape.h"
+#include "../../games/ff6/battle_slots.h"
 
 namespace ui::mod_menu {
 namespace {
@@ -70,6 +71,7 @@ struct State {
     uint64_t input_frame = UINT64_MAX;
     bool input_result = false;
     bool feedback = false;
+    std::function<void(int)> choose;
 };
 
 int menu_key_close,menu_key_back,menu_key_previous,menu_key_next,menu_key_decrease,menu_key_increase,menu_key_select,menu_key_select_space,menu_key_help;
@@ -401,6 +403,12 @@ void initialize()
                            L"Adds a letter such as A or B to enemies that share a name, so you can tell them apart.",
                            L"Adds a letter such as A or B to enemies that share a name, so you can tell them apart."));
     }
+    if (game::is(game::Id::FF6)) {
+        v.push_back(toggle(L"Slots automatic matching", ffpr::ff6::slots::automatic_setting, false,
+                           L"Slots automatic matching help", L"Slots automatic matching help"));
+        v.push_back(toggle(L"Slots timing cue", ffpr::ff6::slots::timing_setting, false,
+                           L"Slots timing cue help", L"Slots timing cue help"));
+    }
     v.push_back(enumeration(L"Multi-hit Damage", {L"Total only", L"With hit count"},
                             p::kMultiHitDamage, p::kMultiHitDamageDefault, p::kMultiHitDamageMax,
                             L"Announces the number of hits when the game displays a hit counter. Total damage remains a separate number."));
@@ -641,7 +649,7 @@ std::wstring format_current_item()
 
     const Item& item = s.items[static_cast<size_t>(s.index)];
     const std::wstring value = value_string(item);
-    std::wstring announcement = T(item.name);
+    std::wstring announcement = s.choose ? item.name : T(item.name);
     if (!value.empty()) announcement += L": " + value;
 
     const auto [index, count] = navigable_position();
@@ -753,6 +761,35 @@ core::Install s_install{"ModMenu", &install, 100};
 
 bool is_open() { return g_state && g_state->open; }
 
+bool open_choices(std::wstring title, std::vector<std::wstring> options, std::function<void(int)> choose)
+{
+    if (any_modal_open() || options.empty() || !choose) return false;
+    State& s = st();
+    s.items.clear();
+    for (auto& name : options) {
+        Item item = action(L"", nullptr, nullptr);
+        item.name = std::move(name);
+        item.parent = -1;
+        s.items.push_back(std::move(item));
+    }
+    s.choose = std::move(choose);
+    s.open = true;
+    s.index = 0;
+    s.page = -1;
+    modal_keys::seed();
+    sync_router(true);
+    ffpr::say_menu_sequence({std::move(title), format_current_item()}, true);
+    return true;
+}
+
+void dismiss_choices()
+{
+    if (!g_state || !g_state->choose) return;
+    g_state->choose = {};
+    g_state->open = false;
+    sync_router(false);
+}
+
 void open()
 {
     const double requested_at = frame::now();
@@ -778,6 +815,11 @@ void close()
 {
     State& s = st();
     if (!s.open) return;
+    if (s.choose) {
+        dismiss_choices();
+        ffpr::say_menu(T(L"Cancelled"), true);
+        return;
+    }
 
     s.open = false;
     input::bindings::cancel_capture();
@@ -834,6 +876,7 @@ void adjust_current_item(int delta)
     if (s.index < 0 || s.index >= static_cast<int>(s.items.size())) return;
 
     const Item& item = s.items[static_cast<size_t>(s.index)];
+    if (s.choose) return;
     if (item.kind == Kind::Header || item.kind == Kind::Submenu) {
         if (delta > 0) enter_page(s.index);
         return;
@@ -850,6 +893,15 @@ void toggle_current_item()
     if (s.index < 0 || s.index >= static_cast<int>(s.items.size())) return;
 
     const Item& item = s.items[static_cast<size_t>(s.index)];
+    if (s.choose) {
+        auto choose = s.choose;
+        const int index = s.index;
+        auto name = item.name;
+        dismiss_choices();
+        ffpr::say_menu(name, true);
+        choose(index);
+        return;
+    }
     if (item.kind == Kind::Header || item.kind == Kind::Submenu) { enter_page(s.index); return; }
 
     s.feedback=false;

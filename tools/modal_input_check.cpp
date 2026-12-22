@@ -662,6 +662,21 @@ int main()
         expect(route_row()==menu.items.end(),"the Karnak option stays out of other games");
         fixture::karnak_escape=false;
     }
+    {
+        fixture::game_id=6;
+        using namespace ui::mod_menu;
+        int selected=-1;
+        expect(open_choices(L"Choose Slots outcome", {L"Mega Flare", L"Prismatic Flash"}, [&](int i){selected=i;}),
+               "the Slots chooser opens with the existing mod-menu controls");
+        expect(ui::any_modal_open()&&format_current_item().starts_with(L"Mega Flare"),"opening reads the first named outcome");
+        navigate_next();
+        expect(format_current_item().starts_with(L"Prismatic Flash"),"the chooser navigates by the outcome name");
+        toggle_current_item();
+        expect(selected==1&&!ui::any_modal_open(),"confirm closes the chooser and passes one selection to Slots");
+        open_choices(L"Choose Slots outcome",{L"Mega Flare"},[&](int i){selected=i;});
+        back();
+        expect(selected==1&&!ui::any_modal_open(),"Back returns to native play without choosing");
+    }
     std::printf("All-six full menu construction: mean %.3f ms, peak %.3f ms; fixture settings/resource cap, no game or speech latency claim\n",menu_total_ms/6,menu_peak_ms);
     std::printf("Modal focus/custom menu regression: %s\n", failures ? "FAILED" : "PASS");
     return failures ? 1 : 0;

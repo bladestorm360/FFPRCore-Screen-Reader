@@ -37,6 +37,15 @@ void check_post_defense_chests(Expect expect)
  state.party_edgar=true;state.treasure[10]=1;
  const auto* street=baked::submap_by_map_id(3);
  if(!street){expect(false,"Narshe 1F loads",3);return;}
+ for(const auto& entrance:baked::grids(*street).objects) {
+   if(entrance.type!=baked::ObjType::Event||entrance.entity_id()!=197)continue;
+   auto selected=capture(*street,state,{2,52,39},entrance,3);
+   selected.kind=TargetKind::Transition;
+   const auto path=plan_snapshot(selected).path;
+   expect(path.success&&!path.walk_phases.empty()&&!path.walk_phases.back().cells.empty()&&
+       path.walk_phases.back().cells.back()==baked_route::Cell{2,52,37}&&!path.walk_phases.back().manual_after,
+       "the labeled treasure-room entrance ends on the reported step-on doorway",197);
+ }
  map_state::Resolver remote(state,fixture::records);
  unsigned later_locks=0;
  for(const auto& object:baked::grids(*street).objects){
