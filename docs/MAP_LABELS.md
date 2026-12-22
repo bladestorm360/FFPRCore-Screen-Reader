@@ -169,6 +169,25 @@ indicator disappearance and object/state changes. Confirm cues follow the actual
 visible indicator and do not announce out-of-range or stale opportunities.
 Documentation only; no producer investigation, code changes or runtime tests.
 
+## December 22 Narshe mine landings
+
+Narshe's mine doors can share a destination map while landing on different
+ledges, bridges and streets. The map assets and native arrival points establish
+these labels.
+
+| Map | Landings |
+| --- | --- |
+| Narshe 1F | Upper West Bridge, Lower West Bridge, Lower West Ledge, Southwest Approach, North Street |
+| Narshe North Trail | Lower Mine Entrance, East Bridge End, Upper West Ledge, Upper East Ledge |
+
+Map Exits, route directions and the arrival announcement use the same names.
+Exit grouping uses the native arrival point for these doors, so two paths that
+land in different parts of town stay available separately. The location
+announcement reads the player's actual cell after the map hands back control.
+The North Trail, Cliffs and Cliff Bridge have distinct floor titles. Both world
+states use the same names at the shared landings. All labels are in the twelve
+FFVI language catalogs.
+
 ## December 14 FFVI exits and interaction labels
 
 The exit browser uses the physical travel trigger for Narshe's 29 border

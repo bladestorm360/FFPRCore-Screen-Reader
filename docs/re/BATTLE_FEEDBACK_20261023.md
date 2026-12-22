@@ -33,7 +33,11 @@ the production input and stop hooks. It covers a waiting reel, three
 native stops, a retired chooser, a change of timing opportunity, and the
 speech fallback. Raw native evidence stays in
 `../tools/ff6-slots-20261222`. Build and installation receipts are under
-`build_check/ffvi-slots-narshe-20261222`. Gameplay confirmation is pending.
+`build_check/ffvi-slots-narshe-20261222`. The owner gameplay log later confirmed
+that the first reported attempt ran with the default Off settings. After the
+owner enabled automatic matching, the chooser opened, the three reels
+matched, and the game offered Confirm. Manual timing still awaits gameplay
+confirmation. The relevant lines are in `build_check/narshe-exits-20261222`.
 
 ## December 17 FFVI Fang and Tools
 

@@ -541,7 +541,8 @@ void format_current_entity(std::function<void(std::wstring)> publish)
                 (accessory_counter || (now.x == position.x && now.y == position.y && now.z == position.z));
             std::wstring note;
             if (!direct) {
-                const auto via = path.via_map_id > 0 ? baked_nav::map_name_of(path.via_map_id) : std::wstring();
+                auto via = path.via_map_id > 0 ? baked_nav::map_name_of(path.via_map_id) : std::wstring();
+                if (path.via_arrival_label && !via.empty()) via += L", " + T(path.via_arrival_label);
                 note = !via.empty() ? TF(L"Requires travelling through {0} first", {via})
                     : (!path.reason.empty() ? path.reason : T(L"Not directly reachable"));
             }

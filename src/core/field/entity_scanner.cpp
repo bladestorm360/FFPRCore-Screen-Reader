@@ -25,6 +25,7 @@
 #include "ff6_scripted_exits.h"
 #include "ff6_factory.h"
 #include "ff6_phantom_train.h"
+#include "ff6_narshe_arrivals.h"
 #include "ff6_narshe_chest.h"
 #include "ff5_flight.h"
 #include "ff5_merged_world_contacts.h"
@@ -316,8 +317,16 @@ EntityPtr create_map_exit(Context& c)
 {
     int dest = goto_map_destination_id(c.fe);
     std::wstring dest_name = resolve_map_name(dest);
+    const ff6_narshe::ArrivalLabel* arrival = nullptr;
+    if (game::is(game::Id::FF6) && (dest == 3 || dest == 18)) {
+        const int origin = current_map_id_or_user_data();
+        if (ff6_narshe::names_arrival(origin, dest))
+            arrival = ff6_narshe::arrival(origin, dest, goto_map_arrival_point(c.fe));
+    }
+    ff6_narshe::append_arrival(dest_name, arrival);
     std::wstring exit_name = !dest_name.empty() ? TF(L"Exit to {0}", {dest_name}) : T(L"Exit");
     auto exit=make_exit(c,exit_name,dest,dest_name);
+    if (arrival) exit->named_arrival_point = arrival->point;
     exit->audio_exit=true;
     return exit;
 }
@@ -914,7 +923,14 @@ struct RemoteBuilder {
             case baked::ObjType::TreasureBox:
                 if (ui::prefs::spoil_treasure_chest_contents_enabled() && object.content_id > 0) row.name = resolve_item_name(object.content_id);
                 break;
-            case baked::ObjType::GotoMap: row.destination = resolve_map_name(object.dest_map_id); break;
+            case baked::ObjType::GotoMap: {
+                row.destination = resolve_map_name(object.dest_map_id);
+                const auto* arrival = game::is(game::Id::FF6) ?
+                    ff6_narshe::arrival(object.map_id, object.dest_map_id, object.dest_point) : nullptr;
+                ff6_narshe::append_arrival(row.destination, arrival);
+                row.object.dest_point = arrival ? arrival->point : 0;
+                break;
+            }
             case baked::ObjType::SavePoint: break;
             default: continue;
             }
@@ -971,6 +987,7 @@ std::vector<EntityPtr> build_remote(RemoteInput& input) {
         case baked::ObjType::SavePoint: entity->kind = Kind::SavePoint; entity->name = T(L"Save Point"); break;
         case baked::ObjType::GotoMap:
             entity->kind = Kind::MapExit; entity->dest_map_id = object.dest_map_id; entity->dest_name = std::move(row.destination);
+            entity->named_arrival_point = object.dest_point;
             entity->name = entity->dest_name.empty() ? T(L"Exit") : TF(L"Exit to {0}", {entity->dest_name}); break;
         default: continue;
         }
@@ -1078,6 +1095,7 @@ void apply_filter() {
                 if (row.cell_valid) { row.cell_x = cell.x; row.cell_y = cell.y; }
             }
             row.destination = entity->dest_map_id;
+            row.named_arrival_point = entity->named_arrival_point;
             row.destination_name=entity->dest_name.substr(0,256);
             // Reapply from the original label so toggle changes never accumulate
             // suffixes, and disabling the preference restores the game label.

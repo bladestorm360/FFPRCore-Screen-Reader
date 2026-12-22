@@ -199,6 +199,7 @@ inline bool npc_navigation_available(void* entity) {
 // --- EntityDetectionHelpers (entity_detection.cpp) ------------------------------------------
 int object_type_of(void* property);
 int goto_map_destination_id(void* field_entity);
+int goto_map_arrival_point(void* field_entity);
 std::wstring resolve_map_name(int dest_map_id);
 std::wstring treasure_contents(void* property);
 std::wstring resolve_item_name(int content_id);
@@ -237,6 +238,7 @@ struct Entity {
     std::wstring asset;            // NPC
     bool shop = false;             // NPC
     int dest_map_id = -1;          // MapExit
+    int named_arrival_point = 0;   // keep different landings on one map separate in Exit grouping
     bool branching_world_exit = false; // all reviewed branches lead to a world map
     std::wstring dest_name;        // MapExit
     std::wstring event_type;       // Event / ScriptTrigger: the raw English type ("ToLayer" ...)

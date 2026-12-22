@@ -2420,3 +2420,32 @@ route worker. These checks ran offline against the FFV delivery map data.
 Storyline on the native scenario-selection map offers Locke, Banon and Terra, and Sabin as independent destinations. Their names are available with either spoiler setting because the player can already see the scenario choices. Each branch points to the actual scenario actor and uses its own completion receipt. Completed actors leave the active list. Unknown completion state does not grant access, and later reuse of the map does not bring back the scenario list. Outside the room, the game's chosen scenario owns Storyline progression.
 
 December 14 delivery verified build `ed144d28db224742bedf069da85b80a68f8057fa5883778dd7db87e8069b7837` from source checkpoint `fa19e5d`. The 19 focused checks passed. The FFVI production replay covered 287 checks and 471 route legs, including the native scenario contacts in every completion order. The isolated host loaded the DLL and verified all 47 exports. Defender reported no detections for the 22 exact payload files and their hashes held. The optional Defender exclusion query returned access denied. The installed FFVI and FFV file hashes matched the scanned payload, with 27 protected file states verified per game. Gameplay audio remains unconfirmed. Local receipts are under `build_check/ffpr-accessibility-20261214`.
+
+### December 22 returning from the Narshe cliffs
+
+The owner's log records the correct Storyline contact at the Imperial
+Observation Post while the party is on the cliff bridge. The prior planner
+searched for the overseas goal before leaving Narshe. After a confirmed
+crossing, the search encountered an already used edge and ruled out the
+separate world-departure attempt. That produced “No safe route found” on maps
+19, 327 and 326. Backslash started another route without the previous route's
+history, and the same stop could recur at the next crossing.
+
+For the native Observation Post objective after the Narshe meeting, the
+planner uses the held destination and verified crossing history to prove
+departure from the cliffs or mines. The overworld search begins from the
+actual, observed overworld arrival. The legal transitions between different
+levels of the North Trail remain available, and the repeat guard still rejects
+a second use of the same directed crossing.
+
+The Storyline fixture starts at the bridge where the owner requested Autowalk
+and at the next cliff arrival. It replays the native handoffs with the
+crossing history retained and checks the onward Observation Post contact.
+Build, owner-log and route evidence are in `build_check/narshe-exits-20261222`.
+
+The capped offline replay passed 452 checks and 566 legs. The two departure
+replays preserved their crossing history through the mines and reached the
+Observation Post contact. Planning from the tested cliffs and mine positions
+took 8 to 16 ms per request in that fixture. Overworld and Blackjack legs were
+outside the change. The fixture's elapsed time includes the enforced CPU cap
+and cannot establish live frame or speech latency.

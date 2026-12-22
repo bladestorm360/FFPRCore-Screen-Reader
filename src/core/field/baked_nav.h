@@ -148,7 +148,12 @@ void interrupt_requests(); // epochs only; retain owner callbacks until normal c
 bool request_pending();
 /// Read-only browsing evidence, on its own cancellable capture/worker lane owner.
 /// Never publishes an active route or changes the manually tracked destination.
-struct BrowseRoute { bool direct = false; int via_map_id = 0; std::wstring reason; };
+struct BrowseRoute {
+    bool direct = false;
+    int via_map_id = 0;
+    std::wstring reason;
+    const wchar_t* via_arrival_label = nullptr; // static mod text key, resolved on publication
+};
 void request_browse_route(MapGoal goal, TargetKind kind, std::function<void(BrowseRoute)> publish);
 void cancel_browse_route();
 void request_reachability(bool with_vehicles, std::function<void()> ready);
@@ -252,6 +257,7 @@ struct RemoteObject {
     bool world_exit = false;       // verified script-backed travel; native identity/type retained
     bool redundant_return = false; // keep the raw travel edge; omit only its pathfinder row
     int dest_map_id = 0;            // GotoMap: its real destination, including connected floors
+    int dest_point = 0;             // GotoMap: native PointIn on the destination map
     bool shop = false;              // ShopNPC
     bool scripted = false;          // NPC/ShopNPC: an interaction script, not a name-only placeholder
     int entity_id = -1;

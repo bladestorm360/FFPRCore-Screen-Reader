@@ -21,6 +21,7 @@
 #include "../field/field_api.h"
 #include "../field/field_internal.h"
 #include "../field/baked_nav.h"
+#include "../field/ff6_narshe_arrivals.h"
 
 namespace ffpr::fieldnav::location_message {
 namespace {
@@ -175,6 +176,7 @@ void check_map_transition()
         return;
     }
 
+    const int previous_map_id = g_last_announced_map_id;
     g_last_announced_map_id = current_map_id;
     g_needs_map_scan = false;
     g_script_refresh = false;
@@ -192,6 +194,14 @@ void check_map_transition()
     if (map_name.empty() || map_name == T(L"Unknown"))
         return;
 
+    // Native handback has restored the player. Match the actual arrival cell
+    // so manual walking and Autowalk speak the same landing within Narshe.
+    if (game::is(game::Id::FF6) && ::field::ff6_narshe::names_arrival(previous_map_id, current_map_id)) {
+        ::field::baked_route::Cell cell;
+        if (::field::baked_nav::player_cell(::field::map_handle(), ::field::player(), cell))
+            ::field::ff6_narshe::append_arrival(map_name,
+                ::field::ff6_narshe::arrival(previous_map_id, current_map_id, cell));
+    }
     std::wstring announcement = TF(L"Entering {0}", {map_name});
 
     // Record for the fade-message check (suppresses the bare name from FadeMessageManager.Play)

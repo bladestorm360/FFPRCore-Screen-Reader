@@ -1,5 +1,7 @@
 # Native FFPR durable memory
 
+**December 22 Narshe mine exits and Storyline return.** The mine exits identify their actual landings in town and on the North Trail. The early Storyline objective at the Imperial Observation Post proves the Narshe departure before planning the overworld leg. [Landing labels](docs/MAP_LABELS.md#december-22-narshe-mine-landings) · [Storyline replay](docs/re/STORYLINE_AUDIT_20261203.md#december-22-returning-from-the-narshe-cliffs).
+
 **December 22 Slots and Narshe.** FFVI offers separate Slots automatic matching and manual timing settings. Narshe's treasure-room door appears under Map Exits and the back-room rest event is named Rest. [Slots mechanics](docs/re/BATTLE_FEEDBACK_20261023.md#december-22-ffvi-slots-assists) · [Narshe contact evidence](docs/re/OBJECT_IDENTITIES.md#december-22-narshe-entrance-and-rest-labels).
 
 **December 22 Research Facility timing.** The Esper flash and Celes's visible departure now trigger their descriptions during the animation. [Native timing and verification](docs/re/VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#december-22-research-facility-animation-timing).

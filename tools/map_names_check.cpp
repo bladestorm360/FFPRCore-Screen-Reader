@@ -119,10 +119,14 @@ int main(){
     }
    }
    if(game==6){
-    current=16;maps={{current,&map}};map.title=L"None";map.floor=0;field::clear_map_name_cache();
-    const auto expected=localized(area)+L" "+localized(L"Treasure Room");
-    expect(field::current_map_name()==expected&&map_key()==expected&&field::map_exit_name(current)==expected,
-           "Narshe Treasure Room shares its title across current map, map key and remote destinations");
+    for(const auto& [id,label]:{std::pair{16,L"Treasure Room"}, std::pair{18,L"North Trail"},
+                                std::pair{19,L"Cliffs"}, std::pair{20,L"Cliff Bridge"}}){
+     current=id;maps={{current,&map}};map.title=id==19?L"Narshe Cliffs":L"None";
+     map.floor=id==16?0:1;field::clear_map_name_cache();
+     const auto expected=localized(area)+L" "+localized(label);
+     expect(field::current_map_name()==expected&&map_key()==expected&&field::map_exit_name(current)==expected,
+            "Narshe floor titles agree between arrivals, the map key, and remote destinations");
+    }
    }
    for(const auto& [id,key]:floors->obj){
     if(titles.get(id))continue; // Authored names have separate precedence checks.

@@ -40,6 +40,7 @@
 #include "pyramid_routes.h"
 #include "exdeath_floor.h"
 #include "map_names.h"
+#include "ff6_narshe_arrivals.h"
 #include "map_state.h"
 #include "kuza_navigation.h"
 #include "entity_filter.h"
@@ -3403,6 +3404,8 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
         }
         auto& p=phases.back();
         std::wstring dest_name = map_name_of(hop.via_dest);
+        if (baked::game_number() == 6 && o.type == baked::ObjType::GotoMap)
+            ff6_narshe::append_arrival(dest_name, ff6_narshe::arrival(planning_map_id(), hop.via_dest, o.b));
         // Bit 26 is set by the bake only after reviewing a story scene that
         // takes over on entry and later supplies a playable map arrival.
         if (scene_transfer(o)) {
@@ -4987,6 +4990,7 @@ std::vector<RemoteObject> connected_objects_snapshot(int map_id, map_state::Reso
                     // The mask belongs to the list. All native routing edges remain.
                     if(o.a<=0||returns.contains(&original))continue;
                     r.dest_map_id = o.a;
+                    r.dest_point = o.b;
                     break;
                 default:
                     continue;
@@ -5244,7 +5248,10 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
             // This Storyline leg needs its actual arrival to continue the walk.
             auto& final = out.walk_phases.back();
             const auto departure = final.cells.back();
-            final.action_after = TF(L"take the exit to {0}", {map_name_of(exit->a)});
+            auto destination_name = map_name_of(exit->a);
+            if (baked::game_number() == 6 && exit->type == baked::ObjType::GotoMap)
+                ff6_narshe::append_arrival(destination_name, ff6_narshe::arrival(planning_map_id(), exit->a, exit->b));
+            final.action_after = TF(L"take the exit to {0}", {destination_name});
             fill_result(*here, out.walk_phases, out);
             out.next_map_id = exit->a;
             set_active(planning_map_id(), goal_in.cell, goal_in.map_id, out.walk_phases, out.next_map_id);
@@ -5536,6 +5543,17 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
                                nullptr, nullptr, nullptr, ice_departure);
         };
         CrossLeg leg;
+        const bool post_from_narshe = baked::game_number() == 6 && kind == TargetKind::Spot &&
+            goal.storyline && goal.allow_world_transit && goal.map_id == 162 && goal.cell == Cell{1,6,17} &&
+            ((map_id >= 18 && map_id <= 20) || ff6_narshe::mine_floor(map_id)) && g_route_snapshot &&
+            g_route_snapshot->state.scenario_value(207) == 1 && g_route_snapshot->state.scenario_value(217) == 0;
+        if (post_from_narshe) {
+            // The next objective is overseas. While inside the cliffs or
+            // mines, prove a path to the world boundary using the retained
+            // crossing history. Plan the voyage from the actual world arrival.
+            leg = find_across(map_handle, player, across_goal, true, false, true, true,
+                              nullptr, nullptr, nullptr, true);
+        }
         if (game::is(game::Id::FF6) && goal.storyline && map_id >= 21 && map_id <= 35 &&
             !(goal.map_id >= 21 && goal.map_id <= 35) && !goal.avoid_other_events && g_route_snapshot &&
             g_route_snapshot->state.scenario_value(297) == 0 && g_route_snapshot->state.scenario_value(142) == 1) {
@@ -6796,8 +6814,15 @@ BrowsePlanned plan_browse_snapshot(RouteSnapshot& snapshot) {
     // is the result of following the directions and cannot be a prerequisite.
     const bool enters_istory_b6 = path.next_map_id == istory_lamp_room &&
         snapshot.vehicle.id == ff5_boko_lap::mount && istory_lamp_entrance_goal(snapshot.goal,snapshot.kind);
-    if (path.success && path.next_map_id != planned.map_id && !random && !enters_istory_b6)
+    if (path.success && path.next_map_id != planned.map_id && !random && !enters_istory_b6) {
         result.route.via_map_id = path.next_map_id;
+        if (baked::game_number() == 6 && planned.pending.incoming_transition) {
+            const auto& hop = *planned.pending.incoming_transition;
+            if (hop.destination == path.next_map_id)
+                if (const auto* label = ff6_narshe::arrival(hop.map_id, hop.destination, hop.arrival))
+                    result.route.via_arrival_label = label->name;
+        }
+    }
     result.route.reason = path.reason;
     result.storyline_spoiler_key = path.storyline_spoiler_key;
     if(random&&path.success)result.route.reason=T(L"Random warp required");

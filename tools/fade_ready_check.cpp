@@ -7,6 +7,8 @@ namespace fixture {
 float alpha=0, image_alpha=1;
 int calls=0;
 bool used_ready=false;
+std::wstring location_text, last_spoken;
+field::baked_route::Cell player_at;
 int manager=0,map_id=0,scans=0,invalidations=0,arrivals=0;
 bool same_map_drop=false, door=false;
 int door_returns=0, door_return_scan=0;
@@ -44,11 +46,11 @@ bool run(const char* name){
     return true;
 }
 }
-namespace queries {void define(const char*,std::function<bool()>){ } void define_text(const char*,std::function<std::wstring()>){ } std::wstring text(const char*){return{};} }
+namespace queries {void define(const char*,std::function<bool()>){ } void define_text(const char*,std::function<std::wstring()>){ } std::wstring text(const char*){return fixture::location_text;} }
 namespace events {void fire(Kind kind){if(kind==Kind::MapChanged)++fixture::arrivals;} void on(Kind,Handler){} }
 namespace field {int current_map_id(){return fixture::map_id;} void request_rescan(){++fixture::scans;} }
 namespace field {void* map_handle(){return nullptr;} void* player(){return nullptr;}}
-namespace field::baked_nav {bool player_cell(void*,void*,baked_route::Cell&){return true;} bool note_trap_start(int,const baked_route::Cell&){return fixture::same_map_drop;}}
+namespace field::baked_nav {bool player_cell(void*,void*,baked_route::Cell& at){at=fixture::player_at;return true;} bool note_trap_start(int,const baked_route::Cell&){return fixture::same_map_drop;}}
 namespace field::scanner {bool needs_scan(int){return false;} void invalidate_map(){++fixture::invalidations;} }
 namespace ffpr::fieldnav::route_readout {
 bool expects_field_action(){return false;}
@@ -64,8 +66,8 @@ void field_action_returned(int map) {
     }
 }
 }
-namespace ffpr {void say(std::wstring_view,bool){} }
-namespace modtext {std::wstring T(std::wstring_view s){return std::wstring(s);} std::wstring TF(std::wstring_view s,std::initializer_list<std::wstring>){return std::wstring(s);} }
+namespace ffpr {void say(std::wstring_view line,bool){fixture::last_spoken=line;} }
+namespace modtext {std::wstring T(std::wstring_view s){return std::wstring(s);} std::wstring TF(std::wstring_view s,std::initializer_list<std::wstring> values){return s==L"Entering {0}"?L"Entering "+*values.begin():std::wstring(s);} }
 namespace text {std::wstring trim(std::wstring_view s){return std::wstring(s);} bool is_blank(std::wstring_view s){return s.empty();}}
 bool outer_blocked=false;
 void native_change(void*,int32_t,const void*){outer_blocked=ffpr::fieldnav::map_transition::is_state_changing();}
@@ -134,5 +136,14 @@ int main(){
         d_ChangeState(nullptr,kStatePlayer,nullptr);
         expect(fixture::ability_resets==before+(game==5),"same-map menu cancel keeps its own cleanup path");
     }
+    fixture::map_id=322;
+    d_ChangeState(nullptr,kStatePlayer,nullptr);
+    fixture::map_id=3;fixture::location_text=L"Narshe 1F";fixture::player_at={1,15,57};
+    d_ChangeState(nullptr,kStateChangeMap,nullptr);
+    expect(fixture::last_spoken.empty(),"the mine landing stays silent while the map loads");
+    d_ChangeState(nullptr,kStatePlayer,nullptr);
+    expect(fixture::last_spoken==L"Entering Narshe 1F, Southwest Approach","the native arrival names the part of town it actually reached");
+    expect(!ffpr::fieldnav::location_message::should_announce_fade_message(L"Narshe 1F"),
+           "the qualified arrival still owns the one location announcement");
     std::printf("Fade readiness check: %d failures\n",failures);return failures?1:0;
 }

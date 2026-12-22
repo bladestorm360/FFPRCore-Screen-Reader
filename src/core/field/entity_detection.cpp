@@ -205,6 +205,13 @@ int goto_map_destination_id(void* fe)
     return -1;
 }
 
+int goto_map_arrival_point(void* field_entity)
+{
+    static ref::Field point{r::kPropertyGotoMap, "<PointId>k__BackingField"};
+    auto* property = entity_property(field_entity);
+    return r::kPropertyGotoMap.is(property) ? ref::rd<int>(property, point) : 0;
+}
+
 /// ResolveMapName: the destination's localized name ("" for no destination).
 std::wstring resolve_map_name(int dest_map_id)
 {

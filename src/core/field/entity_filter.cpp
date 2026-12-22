@@ -8,12 +8,13 @@
 #include <algorithm>
 #include <cmath>
 #include <map>
+#include <tuple>
 namespace field::filter_worker {
 namespace {
 struct Cancelled {};
-using ExitGroup=std::pair<int,int>; // source floor, actual destination map
+using ExitGroup=std::tuple<int,int,int>; // source floor, destination map, named landing
 ExitGroup exit_group(const FilterRow& row,const FilterInput& input) {
-    return {row.remote_map?row.remote_map:input.current_map,row.destination};
+    return {row.remote_map?row.remote_map:input.current_map,row.destination,row.named_arrival_point};
 }
 bool groupable_exit(const FilterRow& row,const FilterInput& input) {
     if(row.kind!=Kind::MapExit||row.aerial_transition||row.destination<=0||

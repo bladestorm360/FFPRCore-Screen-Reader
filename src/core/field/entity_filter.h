@@ -19,6 +19,7 @@ struct FilterRow {
     Category category = Category::All;
     Vec3 position, numbering_position;
     int remote_map = 0, cell_x = 0, cell_y = 0, cell_layer = 1, destination = 0;
+    int named_arrival_point = 0;
     std::wstring name, pad, event_type, destination_name;
     npc_names::Label label;
     bool selected = false;

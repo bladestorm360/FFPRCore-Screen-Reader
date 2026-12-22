@@ -69,6 +69,13 @@ int main(){using namespace narshe_chase_fixture;int failures=0,cases=0,hops=0;st
  const auto expect=[&](bool pass,const char* name){++cases;if(!pass){++failures;std::printf("FAIL %s\n",name);}};
  const auto bytes=read("data/ff6/maps.bin");if(!baked::load(bytes.data(),bytes.size())||!json::parse(read("data/ff6/mapstate.json"),fixture::records)||!json::parse(read("data/ff6/puzzles.json"),fixture::guide_recipes))return 2;
  fixture::game_id=game::Id::FF6;g_loaded=g_prepared=true;
+ for(const auto& label:ff6_narshe::arrival_labels) {
+  const auto& grid=baked::grids(*baked::submap_by_map_id(label.map));
+  expect(std::ranges::count_if(grid.objects,[&](const auto& object){
+   return object.type==baked::ObjType::PointIn && object.a==label.point &&
+       Cell{object.layer,object.tx,object.ty}==label.cell;
+  })==1,"each named Narshe arrival matches one exact baked PointIn and layer");
+ }
  auto model=[&](map_state::Flags f,int map,Cell at={1,19,18}){ffpr::ff6::story::Snapshot state;state.map=map;state.flags=f;state.flags.current_map_id=map;state.player=at;state.locale=L"en";return ffpr::ff6::story::plan(state);};
  {
   auto f=initial();f.scenario[209]=f.scenario[210]=1;

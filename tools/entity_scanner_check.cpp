@@ -19,6 +19,7 @@ game::Id selected_game=game::Id::FF2;
 bool ready = true, transition = false, route_pending = false;
 bool grouped_exits=false, has_goal=false, air_capture=false;
 int filter_mode=-1,world_projections=0,vehicle_id=0;
+int exit_destination=0, exit_point=0;
 std::array<std::optional<int>,1024> scenario_flags;
 int scenario_reads=0;
 std::vector<field::baked_nav::RemoteObject> world_rows;
@@ -171,7 +172,8 @@ bool entity_is_hidden_by_vehicle(void*) { fixture::native(); return false; }
 bool entity_is_scenery(void*) { fixture::native(); return false; }
 bool entity_on_current_map(void*, const std::wstring&) { fixture::native(); return true; }
 int object_type_of(void*) { fixture::native(); return fixture::captured_object_type; }
-int goto_map_destination_id(void*) { fixture::native(); return 0; }
+int goto_map_destination_id(void*) { fixture::native(); return fixture::exit_destination; }
+int goto_map_arrival_point(void*) { fixture::native(); return fixture::exit_point; }
 bool vehicle_type_of(void*, int&, int&, std::wstring&) { fixture::native(); return false; }
 std::wstring vehicle_display_name(int, int, const std::wstring&) { fixture::native(); return {}; }
 std::wstring vehicle_name_from_property(const std::wstring&, const std::wstring&) { fixture::native(); return {}; }
@@ -191,6 +193,7 @@ std::wstring safe_event_label(const std::wstring& raw, const std::wstring& type,
 std::wstring resolve_map_name(int map) {
     fixture::native();
     switch (map) {
+    case 3: return fixture::selected_game == game::Id::FF6 ? L"Narshe 1F" : L"";
     case 16: return fixture::selected_game == game::Id::FF6 ? L"Narshe Treasure Room" : L"";
     case 72: return fixture::selected_game == game::Id::FF5 ? L"Castle Tycoon 1F" : L"";
     case 144: return L"Falgabard";
@@ -1051,6 +1054,28 @@ int main(int argc, char** argv) {
         expect(treasure_rows.size()==1&&treasure_rows[0]->category()==Category::MapExits&&treasure_rows[0]->dest_map_id==16&&
                treasure_rows[0]->name==L"Exit to Narshe Treasure Room",
                "the cross-floor treasure room entrance uses the same exit name and category");
+        fixture::map=322;fixture::exit_destination=3;fixture::exit_point=16;
+        Context mine_exit;mine_exit.fe=&fixture::object;
+        const auto landing=create_map_exit(mine_exit);
+        expect(landing&&landing->name==L"Exit to Narshe 1F, Lower West Ledge"&&landing->named_arrival_point==16,
+               "the live mine exit names its exact native PointIn");
+        fixture::exit_destination=fixture::exit_point=0;
+        baked_nav::RemoteObject mine_door;
+        mine_door.map_id=322;mine_door.dest_map_id=3;mine_door.type=baked::ObjType::GotoMap;mine_door.dest_point=16;
+        auto other_door=mine_door;other_door.dest_point=17;
+        RemoteBuilder mine_builder({mine_door,other_door});while(mine_builder.step()){}
+        const auto mine_rows=build_remote(mine_builder.input);
+        expect(mine_rows.size()==2&&mine_rows[0]->name==L"Exit to Narshe 1F, Lower West Ledge"&&
+               mine_rows[1]->name==L"Exit to Narshe 1F, Southwest Approach",
+               "cross-floor exit rows distinguish both landings on the same map");
+        filter_worker::FilterInput grouped;
+        grouped.current_map=322;grouped.category=Category::MapExits;grouped.exits=true;
+        for(const int point:{16,16,17}) {
+            filter_worker::FilterRow row;
+            row.index=grouped.rows.size();row.kind=Kind::MapExit;row.category=Category::MapExits;
+            row.destination=3;row.named_arrival_point=point;grouped.rows.push_back(row);
+        }
+        expect(filter_worker::build(grouped).order.size()==2,"Exit grouping merges tiles to one landing and preserves the other landing");
         fixture::map=10;fixture::talk.id=6;fixture::talk.name=L"ナルシェの武器屋奥で休む";
         Context rest;rest.fe=&fixture::object;rest.is_event_trigger=true;
         const auto rest_row=event_trigger_detector(rest);

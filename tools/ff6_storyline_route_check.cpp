@@ -69,7 +69,8 @@ map_state::Flags scene_state(const Ff6Receipts& receipts, const Arrival& origin)
 }
 
 std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const Objective& objective,
-                              std::span<const int> absent_zozo_npcs = {}, int guide_arrival = 0)
+                              std::span<const int> absent_zozo_npcs = {}, int guide_arrival = 0,
+                              bool observe_crossings = false)
 {
     std::set<std::tuple<int,int,int,int,bool>> visited;
     baked_nav::Pending pending;
@@ -80,6 +81,7 @@ std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const
         const auto targets = contacts(objective, origin.map);
         if (targets.empty() || !baked::submap_by_map_id(origin.map)) return {};
         baked_nav::Planned leg;
+        const auto started = std::chrono::steady_clock::now();
         for (const auto& target : targets) {
             exdeath_routes::RouteObservations observations;
             observations.pending = &pending;
@@ -113,6 +115,10 @@ std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const
                     text::to_utf8(objective.label).c_str(), origin.map, origin.cell.layer,
                     origin.cell.x, origin.cell.y, path.next_map_id, path.step_count,
                     text::to_utf8(path.reason).c_str(), text::to_utf8(path.error).c_str());
+        if (observe_crossings) {
+            const std::chrono::duration<double,std::milli> elapsed = std::chrono::steady_clock::now() - started;
+            std::printf("  Narshe return planner %.3f ms\n", elapsed.count());
+        }
         if (!path.success || path.required_trap || path.walk_phases.empty()) return {};
         if (print_navigation_states) ff6_navigation_check::write_arrival(origin.cell,origin.vehicle,state);
         if (origin.factory_conveyor_active) {
@@ -222,6 +228,7 @@ std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const
         const auto& transfer = leg.pending.incoming_transition;
         if (!transfer || transfer->random_transfer || transfer->destination != path.next_map_id || at != transfer->entry)
             return {};
+        if (observe_crossings && transfer->destination == 20) return {};
         if (origin.map == 17 && objective.map == 23 && objective.contacts[0] == 1 &&
             (transfer->entity_id != 3 || transfer->destination != 3 || transfer->arrival != Cell{2,49,14})) return {};
         if (objective.map == 162 && objective.contacts[0] == 19 && origin.map == 14 &&
@@ -253,7 +260,7 @@ std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const
                     transfer->arrival.x, transfer->arrival.y);
         pending = leg.pending;
         baked_nav::g_pending = &pending;
-        if (final.manual_after && transfer->destination == origin.map)
+        if (observe_crossings || (final.manual_after && transfer->destination == origin.map))
             baked_nav::note_trap_start(origin.map, transfer->entry);
         baked_nav::record_map_arrival(transfer->destination, transfer->arrival);
         baked_nav::g_pending = nullptr;
@@ -264,6 +271,23 @@ std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const
         if (origin.map == guide_arrival && ff6_stage(receipts, origin.map).local_guide) return origin;
     }
     return {};
+}
+
+void narshe_cliff_departure(Ff6Receipts receipts, const Arrival& after_meeting)
+{
+    // Replay the optional chase receipts after the actual campaign hands back
+    // from the elders' meeting. Keep the same world and vehicle snapshot.
+    for (int receipt = 208; receipt <= 215; ++receipt) receipts[receipt] = 1;
+    const auto objective = ff6_stage(receipts, 20).objective;
+    exdeath_routes::check(objective && objective->map == 162 && objective->contacts[0] == 19,
+                         "the post-Mog main objective is the Imperial Observation Post");
+    if (!objective) return;
+    for (Arrival start : {Arrival{20,{1,20,17}}, Arrival{19,{1,20,2}}}) {
+        start.parked_blackjack = after_meeting.parked_blackjack;
+        const auto reached = replay(receipts, start, *objective, {}, 0, true);
+        exdeath_routes::check(reached && reached->map == 162,
+                             "the active Storyline route leaves the cliffs and reaches the post with crossing history intact");
+    }
 }
 
 struct Chapter {
@@ -710,6 +734,7 @@ void scenario_approaches()
         const bool reached = advance(receipts, factory, chapter);
         exdeath_routes::check(reached, "Maduin's memory reaches the next native scene from the previous playable position");
         if (!reached) return;
+        if (chapter.receipt == 207) narshe_cliff_departure(receipts, factory);
     }
     const auto cave = ff6_stage(receipts, factory.map);
     const auto at_cave = cave.objective ? replay(receipts, factory, *cave.objective) : std::nullopt;
