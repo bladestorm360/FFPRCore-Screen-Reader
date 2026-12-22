@@ -24,9 +24,7 @@ previously Closed designs remain unchanged.
 `vector_infiltration` is Navigation guidance on map 143 before scenario 194.
 Shift+G and Storyline route to the Returner (entity 61). The approach
 instruction names him. After contact the game asks if the party is ready.
-An active guide says “Choose Yes” once the verified question's native options
-are visible. The regular choice reader speaks the option the player browses.
-The guide waits for
+The regular choice reader speaks the highlighted option. The guide waits for
 the game's acceptance receipt (local 1) before routing to crate 60. It then
 routes from the crate's final landing to factory entrances 28 through 30.
 The existing eligible-map entry notice and independent puzzle-type preferences

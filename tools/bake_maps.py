@@ -577,6 +577,14 @@ def bake_game(game, out_dir, check=False):
                         assert (x,y,layer)==(47,27,1)
                         w.update(tx=x,ty=y+(1 if w.get('gid')is not None else 0),x=x*16,y=(y+1)*16,layer=LAYER_NAMES[layer])
                         w['props']['step_on']|=1<<20
+                    if correction and 'factory_crane_source' in correction[1]:
+                        assert game=='ff6' and t=='NPC' and o['submap'] in ('Map_30521_1','Map_30521_11')
+                        assert s['name']=='sc_e_0378' and to_int(o['props']['entity_id'])==52
+                        x,y,layer=correction[1]['factory_crane_source']
+                        assert (x,y,layer) in ((5,22,1),(8,22,1))
+                        ox,oy,_,_=bounds[o['submap']]
+                        w.update(tx=x+ox,ty=y+oy+(1 if w.get('gid') is not None else 0),layer=LAYER_NAMES[layer])
+                        w['props']['step_on']|=1<<30
                     # A reviewed physical fall can share the ordinary-script
                     # resolver (FFV's quicksand). Its exact landing correction
                     # explicitly retains trap semantics,not a silent travel arc.

@@ -4448,8 +4448,16 @@
     "original_point": 0,
     "continuation": "sc_e_1075",
     "continuation_sha256": "fb506f569c65f939e3e249dae36862b5e5182efde3981eda8b8ef35c061bab10",
-    "arrival_cell": [16, 12, 1],
-    "arrival_baked_cell": [16, 12, 1],
+    "arrival_cell": [
+      16,
+      12,
+      1
+    ],
+    "arrival_baked_cell": [
+      16,
+      12,
+      1
+    ],
     "evidence": "The outer tent trigger accepts northbound entry and the party lands inside on Ground. docs/re/SABIN_SCENARIO_REVIEW_20261103.md"
   },
   {
@@ -4463,8 +4471,384 @@
     "original_point": 0,
     "continuation": "sc_e_1075",
     "continuation_sha256": "fb506f569c65f939e3e249dae36862b5e5182efde3981eda8b8ef35c061bab10",
-    "arrival_cell": [17, 16, 1],
-    "arrival_baked_cell": [17, 16, 1],
+    "arrival_cell": [
+      17,
+      16,
+      1
+    ],
+    "arrival_baked_cell": [
+      17,
+      16,
+      1
+    ],
     "evidence": "The inner tent trigger accepts southbound departure and the party lands east of the opening on Ground. docs/re/SABIN_SCENARIO_REVIEW_20261103.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 50,
+    "object_id": 129,
+    "same_map": true,
+    "interaction_travel": true,
+    "ordinary_travel": true,
+    "approach_mask": 6,
+    "destination_map": 396,
+    "original_point": 0,
+    "continuation": "sc_e_0377",
+    "continuation_sha256": "bc6e3824daee4bee26388319a60ef34bfd549590a7ceb4693267dfb0b8b1fe5a",
+    "arrival_cell": [
+      4,
+      22,
+      1
+    ],
+    "arrival_baked_cell": [
+      4,
+      22,
+      1
+    ],
+    "evidence": "Exact factory player movement/relative layer and physical approach side; native local writes are visual flap receipts and remain native-owned. docs/re/MAGITEK_PASSAGES_20261104.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 45,
+    "object_id": 135,
+    "same_map": true,
+    "interaction_travel": true,
+    "ordinary_travel": true,
+    "approach_mask": 4,
+    "destination_map": 396,
+    "original_point": 0,
+    "continuation": "sc_e_0381",
+    "continuation_sha256": "5b67902891fc2a580b2cb8c96a2383a095ecdddc4ca20f0a7ae7cb0af8a3c939",
+    "arrival_cell": [
+      6,
+      27,
+      1
+    ],
+    "arrival_baked_cell": [
+      6,
+      27,
+      1
+    ],
+    "evidence": "Exact factory player movement/relative layer and physical approach side; native local writes are visual flap receipts and remain native-owned. docs/re/MAGITEK_PASSAGES_20261104.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 39,
+    "object_id": 136,
+    "same_map": true,
+    "interaction_travel": true,
+    "ordinary_travel": true,
+    "approach_mask": 1,
+    "destination_map": 396,
+    "original_point": 0,
+    "continuation": "sc_e_0384",
+    "continuation_sha256": "210906ae542aa776fc7e5acdb80c6495d0f0772e81ddce2639e6a2051d14802a",
+    "arrival_cell": [
+      10,
+      58,
+      1
+    ],
+    "arrival_baked_cell": [
+      10,
+      58,
+      1
+    ],
+    "evidence": "Exact factory player movement/relative layer and physical approach side; native local writes are visual flap receipts and remain native-owned. docs/re/MAGITEK_PASSAGES_20261104.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 40,
+    "object_id": 138,
+    "interaction_travel": true,
+    "ordinary_travel": true,
+    "approach_mask": 2,
+    "destination_map": 397,
+    "original_point": 1,
+    "arrival_point": 1,
+    "continuation": "sc_e_0383_1",
+    "continuation_sha256": "9b8f08a7300a4b5939b9a0bcfe54961dc759659d99931ae4875654da75c88e62",
+    "departure_sha256": "a4feb3a23d2d81bbaf109488f1cde06757f0451bfa4ea2e1ab7c94571574353e",
+    "evidence": "Native southern roller and playable Factory B1 entry. docs/re/MAGITEK_PASSAGES_20261104.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 41,
+    "object_id": 139,
+    "interaction_travel": true,
+    "ordinary_travel": true,
+    "approach_mask": 15,
+    "destination_map": 397,
+    "original_point": 1,
+    "arrival_point": 1,
+    "continuation": "sc_e_0383_1",
+    "continuation_sha256": "9b8f08a7300a4b5939b9a0bcfe54961dc759659d99931ae4875654da75c88e62",
+    "departure_sha256": "a4feb3a23d2d81bbaf109488f1cde06757f0451bfa4ea2e1ab7c94571574353e",
+    "evidence": "Native southern roller and playable Factory B1 entry. docs/re/MAGITEK_PASSAGES_20261104.md"
+  },
+  {
+    "submap": "Map_30521_11",
+    "entity_id": 50,
+    "object_id": 129,
+    "same_map": true,
+    "interaction_travel": true,
+    "ordinary_travel": true,
+    "approach_mask": 6,
+    "destination_map": 643,
+    "original_point": 0,
+    "continuation": "sc_e_0377",
+    "continuation_sha256": "93568e03167631044047929cf20df80d9bdb567371eb92b80436d148d7ea5541",
+    "arrival_cell": [
+      4,
+      22,
+      1
+    ],
+    "arrival_baked_cell": [
+      4,
+      22,
+      1
+    ],
+    "evidence": "Exact factory player movement/relative layer and physical approach side; native local writes are visual flap receipts and remain native-owned. docs/re/MAGITEK_PASSAGES_20261104.md"
+  },
+  {
+    "submap": "Map_30521_11",
+    "entity_id": 45,
+    "object_id": 135,
+    "same_map": true,
+    "interaction_travel": true,
+    "ordinary_travel": true,
+    "approach_mask": 4,
+    "destination_map": 643,
+    "original_point": 0,
+    "continuation": "sc_e_0381",
+    "continuation_sha256": "a310907e65b6847822e06904dabfcb5a7aea7fc31d78c3aa7a36278647129302",
+    "arrival_cell": [
+      6,
+      27,
+      1
+    ],
+    "arrival_baked_cell": [
+      6,
+      27,
+      1
+    ],
+    "evidence": "Exact factory player movement/relative layer and physical approach side; native local writes are visual flap receipts and remain native-owned. docs/re/MAGITEK_PASSAGES_20261104.md"
+  },
+  {
+    "submap": "Map_30521_11",
+    "entity_id": 39,
+    "object_id": 136,
+    "same_map": true,
+    "interaction_travel": true,
+    "ordinary_travel": true,
+    "approach_mask": 1,
+    "destination_map": 643,
+    "original_point": 0,
+    "continuation": "sc_e_0384",
+    "continuation_sha256": "1ac0c8111ad978a0d905dd20ccca436efb78bbf62f6af1c940a6093eb7894780",
+    "arrival_cell": [
+      10,
+      58,
+      1
+    ],
+    "arrival_baked_cell": [
+      10,
+      58,
+      1
+    ],
+    "evidence": "Exact factory player movement/relative layer and physical approach side; native local writes are visual flap receipts and remain native-owned. docs/re/MAGITEK_PASSAGES_20261104.md"
+  },
+  {
+    "submap": "Map_30521_11",
+    "entity_id": 40,
+    "object_id": 138,
+    "interaction_travel": true,
+    "ordinary_travel": true,
+    "approach_mask": 2,
+    "destination_map": 397,
+    "original_point": 1,
+    "arrival_point": 1,
+    "continuation": "sc_e_0383_1",
+    "continuation_sha256": "9b8f08a7300a4b5939b9a0bcfe54961dc759659d99931ae4875654da75c88e62",
+    "departure_sha256": "ba3c57a6351019f2c1b5ed73b4122969a74cd5c94dead5e2dabe33f960f95641",
+    "evidence": "Native southern roller and playable Factory B1 entry. docs/re/MAGITEK_PASSAGES_20261104.md"
+  },
+  {
+    "submap": "Map_30521_11",
+    "entity_id": 41,
+    "object_id": 139,
+    "interaction_travel": true,
+    "ordinary_travel": true,
+    "approach_mask": 15,
+    "destination_map": 397,
+    "original_point": 1,
+    "arrival_point": 1,
+    "continuation": "sc_e_0383_1",
+    "continuation_sha256": "9b8f08a7300a4b5939b9a0bcfe54961dc759659d99931ae4875654da75c88e62",
+    "departure_sha256": "ba3c57a6351019f2c1b5ed73b4122969a74cd5c94dead5e2dabe33f960f95641",
+    "evidence": "Native southern roller and playable Factory B1 entry. docs/re/MAGITEK_PASSAGES_20261104.md"
+  },
+  {
+    "submap": "Map_30521_2",
+    "entity_id": 41,
+    "object_id": 99,
+    "same_map": true,
+    "interaction_travel": true,
+    "ordinary_travel": true,
+    "approach_mask": 14,
+    "destination_map": 397,
+    "original_point": 0,
+    "continuation": "sc_e_0390",
+    "continuation_sha256": "b9a1d973bdc85cef72f8c51e69d67f468b2d571c87aacfc54a0f1e595e349ec7",
+    "arrival_cell": [
+      42,
+      38,
+      2
+    ],
+    "arrival_baked_cell": [
+      42,
+      38,
+      2
+    ],
+    "evidence": "Exact factory player movement/relative layer and physical approach side; native local writes are visual flap receipts and remain native-owned. docs/re/MAGITEK_PASSAGES_20261104.md"
+  },
+  {
+    "submap": "Map_30521_2",
+    "entity_id": 37,
+    "object_id": 98,
+    "same_map": true,
+    "interaction_travel": true,
+    "ordinary_travel": true,
+    "approach_mask": 1,
+    "destination_map": 397,
+    "original_point": 0,
+    "continuation": "sc_e_0392",
+    "continuation_sha256": "4833fd752c00ba4c229aeec6078d01fe94c3c89ca0dacd624a0b204055be73d0",
+    "arrival_cell": [
+      22,
+      13,
+      1
+    ],
+    "arrival_baked_cell": [
+      22,
+      13,
+      1
+    ],
+    "evidence": "Exact factory player movement/relative layer and physical approach side; native local writes are visual flap receipts and remain native-owned. docs/re/MAGITEK_PASSAGES_20261104.md"
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 52,
+    "object_id": 95,
+    "same_map": true,
+    "interaction_travel": true,
+    "ordinary_travel": true,
+    "approach_mask": 8,
+    "destination_map": 396,
+    "original_point": 0,
+    "continuation": "sc_e_0378",
+    "continuation_sha256": "9613365aad2c205f308b9d3d35037f23120f0de6c99a67c025a5175e235ff16d",
+    "arrival_cell": [
+      9,
+      22,
+      1
+    ],
+    "arrival_baked_cell": [
+      9,
+      22,
+      1
+    ],
+    "evidence": "Exact factory player movement/relative layer and physical approach side; native local writes are visual flap receipts and remain native-owned. docs/re/MAGITEK_PASSAGES_20261104.md",
+    "factory_crane_source": [
+      5,
+      22,
+      1
+    ]
+  },
+  {
+    "submap": "Map_30521_1",
+    "entity_id": 52,
+    "object_id": 95,
+    "same_map": true,
+    "interaction_travel": true,
+    "ordinary_travel": true,
+    "approach_mask": 2,
+    "destination_map": 396,
+    "original_point": 0,
+    "continuation": "sc_e_0378",
+    "continuation_sha256": "9613365aad2c205f308b9d3d35037f23120f0de6c99a67c025a5175e235ff16d",
+    "arrival_cell": [
+      4,
+      22,
+      1
+    ],
+    "arrival_baked_cell": [
+      4,
+      22,
+      1
+    ],
+    "evidence": "Exact factory player movement/relative layer and physical approach side; native local writes are visual flap receipts and remain native-owned. docs/re/MAGITEK_PASSAGES_20261104.md",
+    "factory_crane_source": [
+      8,
+      22,
+      1
+    ]
+  },
+  {
+    "submap": "Map_30521_11",
+    "entity_id": 52,
+    "object_id": 95,
+    "same_map": true,
+    "interaction_travel": true,
+    "ordinary_travel": true,
+    "approach_mask": 8,
+    "destination_map": 643,
+    "original_point": 0,
+    "continuation": "sc_e_0378",
+    "continuation_sha256": "9c85a516a0c0bd1f090a2664054950e26bab6ae543205b86072e44a0acee26ea",
+    "arrival_cell": [
+      9,
+      22,
+      1
+    ],
+    "arrival_baked_cell": [
+      9,
+      22,
+      1
+    ],
+    "evidence": "Exact factory player movement/relative layer and physical approach side; native local writes are visual flap receipts and remain native-owned. docs/re/MAGITEK_PASSAGES_20261104.md",
+    "factory_crane_source": [
+      5,
+      22,
+      1
+    ]
+  },
+  {
+    "submap": "Map_30521_11",
+    "entity_id": 52,
+    "object_id": 95,
+    "same_map": true,
+    "interaction_travel": true,
+    "ordinary_travel": true,
+    "approach_mask": 2,
+    "destination_map": 643,
+    "original_point": 0,
+    "continuation": "sc_e_0378",
+    "continuation_sha256": "9c85a516a0c0bd1f090a2664054950e26bab6ae543205b86072e44a0acee26ea",
+    "arrival_cell": [
+      4,
+      22,
+      1
+    ],
+    "arrival_baked_cell": [
+      4,
+      22,
+      1
+    ],
+    "evidence": "Exact factory player movement/relative layer and physical approach side; native local writes are visual flap receipts and remain native-owned. docs/re/MAGITEK_PASSAGES_20261104.md",
+    "factory_crane_source": [
+      8,
+      22,
+      1
+    ]
   }
 ]

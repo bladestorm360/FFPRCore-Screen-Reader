@@ -32,6 +32,8 @@ inline constexpr int kRopeCrossing = 1 << 27;
 inline constexpr int kFireShipElevator = 1 << 28;
 // FFV's Walse and Karnak pads land inside the opposite meteorite.
 inline constexpr int kMeteoriteTransfer = 1 << 29;
+// The factory crane moves to the other bank only when interacted with.
+inline constexpr int kFactoryCrane = 1 << 30;
 inline constexpr int kSerpentDiveChoice = 1 << 22;
 
 /// MapConstants.ObjectType values that are baked (bake_maps.py BAKED_TYPES).

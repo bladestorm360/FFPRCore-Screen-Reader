@@ -95,3 +95,39 @@ as a prerequisite to the Kefka scene. The existing Autowalk action
 receipt owns continuation after the interaction. The production replay
 follows the belts east and reaches the real exit to the next section.
 [Campaign checkpoint](STORYLINE_AUDIT_20261203.md#december-11-ffvi-vector-and-the-factory-conveyors).
+
+## December 22 factory chest access and return routes
+
+The first-visit log showed two false route failures. The western chest was
+behind the moving hook and its pushback row. The upper southern balcony has
+its own connection to B1. The route out of the eastern chest area uses the
+southern moving platform and enters B1 at the native starting point.
+
+The bake follows the native player scripts for those crossings, the crane,
+the elevator and escalator, and the B1 duct return. The crane switches banks
+only after interaction. Route selection requires the observed crane on the
+bank for that direction, and the native interaction retains its exact target
+and landing. The B1 west catwalk has two upper-plane diagonal steps over the
+lower duct switches. Their upper landing stays on the catwalk, while the duct
+switches keep their ordinary behavior underneath. The planned manual crossing
+retains its exact receipt even when the first leg of a same-floor destination
+leaves for another floor. Native control and the existing arrival checks own
+every interaction and route resumption.
+
+The revised bake preserves the native objects and collision and transport
+grids throughout all 638 submaps. Changes to graph crossings and synthetic
+arrivals are confined to the two Factory 1F variants and Factory B1. Earlier
+story closures and the later 1F variant's removed passages still use native
+state. The factory routes do not promote access to the separate research
+facility or Imperial Palace treasure.
+
+The production planner check reaches all 12 distinct chests from the logged
+entrance and returns to the B1 entrance from each of their approaches. It also
+reaches both reported problem chests from the logged upper ledge and exits
+the southern chest pocket into B1 in the separate stuck-position replay.
+There were 120 assertions and zero owner violations. Reproduce with
+`build.bat --check magitek_transfer_check`. For the source extraction, run
+`tools/author_magitek_passages.py --check` and `tools/bake_maps.py ff6 --check`
+through the shared resource runner. See `build_check/magitek_transfer_report.txt`
+and `build_check/vector-and-factory-20261222` for the offline evidence. Live
+gameplay confirmation remains open.

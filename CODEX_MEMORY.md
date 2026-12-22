@@ -1,6 +1,8 @@
 # Native FFPR durable memory
 
-**December 21 Named choices.** The Vector guide says “Choose Yes” when the Returner's menu is visible. FFV and FFVI puzzle guide answers use their displayed labels in all 12 locales. The Blackjack uses the regular choice reader at the helm. [Choice evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-21-named-guide-choices) · [Blackjack](docs/re/STORYLINE_AUDIT_20261203.md#december-21-blackjack-helm-instructions).
+**December 22 Vector and Magitek Factory.** The Returner uses regular dialogue and choice speech. Storyline routes to him, then to the crate after the native acceptance receipt. Factory chest routes follow the native passages and use the southern rollers to return to B1. [Vector](docs/re/STORYLINE_AUDIT_20261203.md#december-22-vector-dialogue-and-choice-speech) · [Factory](docs/re/MAGITEK_PASSAGES_20261104.md#december-22-factory-chest-access-and-return-routes).
+
+**December 21 Named choices.** FFV and FFVI puzzle guide answers use their displayed labels in all 12 locales. The Blackjack uses the regular choice reader at the helm. [Choice evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-21-named-guide-choices) · [Blackjack](docs/re/STORYLINE_AUDIT_20261203.md#december-21-blackjack-helm-instructions).
 
 **December 21 Vector Autowalk.** Storyline hands the ready arrival to the local walking guide. The approach names the Returner, and the game reads his question and Yes and No at contact. Routes from the entrance and the reported position reached the Returner offline. Verified and installed in FFVI. [Storyline and verification](docs/re/STORYLINE_AUDIT_20261203.md#december-21-vector-approach-announcement).
 

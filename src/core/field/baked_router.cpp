@@ -94,6 +94,22 @@ int layer_after(const baked::Grids& g, int from_layer, int x, int y)
     return from_layer;
 }
 
+int layer_after_step(const baked::Submap& map, const baked::Grids& grid,
+                     const Cell& from, int x, int y)
+{
+    // The B1 west catwalk overlaps the lower-duct switches at the top of
+    // its diagonal staircase. Keep the upper plane along the authored
+    // catwalk while letting the same switches route traffic underneath it.
+    if (from.layer == 2 && map.first_map_id == 397 && baked::game_number() == 6) {
+        const bool landing = from.y == 25 && y == 25 &&
+            from.x >= 5 && from.x <= 7 && x >= 5 && x <= 7;
+        const bool stairs = from.x - from.y == -18 && x - y == -18 &&
+            from.x >= 7 && from.x <= 9 && x >= 7 && x <= 9;
+        if ((landing || stairs) && std::abs(from.x - x) == 1) return 2;
+    }
+    return layer_after(grid, from.layer, x, y);
+}
+
 bool open(const Request& r, const baked::Grids& g, const Cell& c)
 {
     if (!baked::in_bounds(g, c.x, c.y)) return false;
@@ -301,7 +317,7 @@ void neighbours(const Request& r, const baked::Grids& g, const Cell& from, F&& v
         if (!baked::in_bounds(g, n.x, n.y)) continue;
         // A ToLayer cell moves the player to its other layer; the step counts when the cell is
         // open on either layer (the collision grids of a stairway overlap at its ends).
-        const int nl = world ? from.layer : layer_after(g, from.layer, n.x, n.y);
+        const int nl = !r.submap || world ? from.layer : layer_after_step(*r.submap, g, from, n.x, n.y);
         Cell moved{nl, n.x, n.y};
         // In a unit-cost flood every previously reached cell already has its
         // shortest distance. Avoid repeating its collision and selector tests.
@@ -1101,7 +1117,7 @@ int transition_distance(const Request& request, const Reach& reach,GoalKind kind
         for (int dir=0;dir<(world ? 4 : 8);++dir) {
             Cell source{goal.layer,goal.x-kDirs[dir][0],goal.y-kDirs[dir][1]};
             if (world) { source.x=(source.x+g.width)%g.width; source.y=(source.y+g.height)%g.height; }
-            if (!world && layer_after(g,source.layer,goal.x,goal.y) != goal.layer) continue;
+            if (!world && layer_after_step(*request.submap,g,source,goal.x,goal.y) != goal.layer) continue;
             if (!edge_allowed(request,g,source,goal)) continue;
             const int from = reach.distance(source);
             if (from>=0 && (distance<0 || from+1<distance)) distance=from+1;

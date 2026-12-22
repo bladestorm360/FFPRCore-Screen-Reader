@@ -12,7 +12,6 @@ struct Operands {void* strings=nullptr;};
 struct Mnemonic {void* opcode=nullptr;void* operands=nullptr;};
 struct Core {void* counter=nullptr;void* instructions=nullptr;void* current=nullptr;};
 int originals=0,local_reads=0,cases=0,failures=0;
-bool vector_hint=false;
 void check(bool pass,const char* name){++cases;if(!pass){++failures;std::printf("FAIL %s\n",name);}}
 int original(void*,const void*){++originals;return 17;}
 fixture::RoofName key(std::wstring_view s){fixture::RoofName out;out.length=int(s.size());std::copy(s.begin(),s.end(),out.chars);out.chars[s.size()]=0;return out;}
@@ -33,7 +32,6 @@ struct NativeQuestion {
 };
 }
 namespace ffpr::dialogue {
-void begin_vector_choice(bool guided) {palace_fixture::vector_hint=guided;}
 std::wstring visible_choice_label(int index) {return index==0?L"Yes":index==1?L"No":L"";}
 }
 namespace field::map_state {
@@ -97,17 +95,10 @@ int main(){
     q.set({ids[0][0],ids[0][1],ids[0][2]});q.options.resize(5);q.observe();check(!choice_available(),"truncated native option array fails closed");q.options.resize(6);
     q.set({ids[0][0],ids[0][1],ids[0][2]});q.observe();events::fire(events::Kind::MapChanging);check(!choice_available(),"map lifetime retires native question ownership");
     fixture::map=143;events::fire(events::Kind::MapChanged);
-    ffpr::ff6::story::g_active=true;
-    ffpr::ff6::story::g_last_goal.emplace();
-    ffpr::ff6::story::g_last_goal->map_id=143;
-    ffpr::ff6::story::g_last_goal->entity_id=61;
+    const int vector_reads=fixture::string_reads;
     q.set({},L"E0373_00_143_a_03");q.observe();
-    check(vector_hint&&!choice_available(),"the actual Returner question arms the native Vector read only");
-    q.set({},L"fixture_unrelated_question");q.observe();
-    check(!vector_hint,"another Select on the same map cannot reuse the hint");
-    ffpr::ff6::story::g_active=false;
-    q.set({},L"E0373_00_143_a_03");q.observe();
-    check(!vector_hint,"ordinary Returner dialogue keeps ordinary choice speech with the guide inactive");
+    check(fixture::string_reads==vector_reads&&!choice_available(),
+          "the Returner's question uses the normal reader without a guided answer");
     events::fire(events::Kind::MapChanging);
     fixture::map=1;events::fire(events::Kind::MapChanged);const int outside=fixture::string_reads;d_select(&q.core,nullptr);
     check(fixture::string_reads==outside&&!choice_available(),"unrelated maps perform no question capture");

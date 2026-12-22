@@ -42,10 +42,94 @@ Planned plan_chest(int map, const baked::Object& entry, const baked::Object& che
              path.required_trap,path.event_on_route);
  return planned;
 }
+
+bool follow_route(int map, Cell at, MapGoal goal, TargetKind kind, int opened = -1,
+                  Cell* final_stance = nullptr, int crane_bank = 5)
+{
+ Pending pending;
+ for(int leg=0;leg<12;++leg) {
+  auto snapshot=capture(map,at,goal.cell,false,opened);
+  for(auto& actor:snapshot.obstacles)
+   if(map==396&&actor.npc&&actor.id==52) {
+    actor.cell.x=crane_bank;
+    actor.enabled=crane_bank>0;
+   }
+  snapshot.goal=goal;
+  snapshot.kind=kind;
+  snapshot.pending=std::move(pending);
+  Planned planned;
+  std::thread worker([&]{planned=plan_snapshot(snapshot);});
+  worker.join();
+  const auto& path=planned.path;
+  const auto handoff=planned.pending.incoming_transition;
+  std::printf("Factory route %d/%d leg%d from%d/%d,%d,%d success%d next%d actor%d trap%d %s\n",
+              goal.map_id,goal.entity_id,leg,map,at.layer,at.x,at.y,path.success,path.next_map_id,
+              handoff?handoff->entity_id:-1,path.required_trap,text::to_utf8(path.reason).c_str());
+  if(!path.success||path.required_trap||path.walk_phases.empty())return false;
+  if(!path.next_map_id) {
+   if(final_stance&&!path.walk_phases.back().cells.empty())*final_stance=path.walk_phases.back().cells.back();
+   if(kind==TargetKind::Spot)return map==goal.map_id&&!path.walk_phases.back().cells.empty()&&
+                                    path.walk_phases.back().cells.back()==goal.cell;
+   const auto& contact=path.walk_phases.back().arrival_interaction;
+   return map==goal.map_id&&contact&&contact->entity_id==goal.entity_id&&contact->cell==goal.cell;
+  }
+  if(!handoff||handoff->destination!=path.next_map_id)return false;
+  if(map==396&&handoff->entity_id==52) {
+   const auto& contact=path.walk_phases.back().arrival_interaction;
+   if(!contact||contact->cell!=Cell{1,crane_bank,22}||contact->object_type!=int(baked::ObjType::NPC))return false;
+   crane_bank=13-crane_bank;
+  }
+  map=handoff->destination;
+  at=handoff->arrival;
+  snapshot.pending=std::move(planned.pending);
+  {
+   SnapshotScope scope(snapshot);
+   note_trap_start(handoff->map_id,handoff->entry);
+   if(!snapshot.pending.incoming_transition->observed)return false;
+   record_map_arrival(map,at);
+  }
+  pending=std::move(snapshot.pending);
+  if(pending.incoming_transition)return false;
+ }
+ return false;
+}
+
+MapGoal chest_goal(int map,const baked::Object& chest)
+{
+ MapGoal goal;
+ goal.map_id=map;
+ goal.cell={chest.layer,chest.tx,chest.ty};
+ goal.entity_id=chest.entity_id();
+ goal.raw_name=baked::object_identifier(chest);
+ goal.object_type=int(chest.type);
+ return goal;
+}
 }
 int main(){using namespace magitek;int failures=0,cases=0,arcs=0,approaches=0;std::setvbuf(stdout,nullptr,_IONBF,0);const auto read=[](const char*p){std::ifstream f(p,std::ios::binary);return std::string(std::istreambuf_iterator<char>(f),{});};
  const auto expect=[&](bool ok,const char* reason,int map,int id){++cases;if(!ok){++failures;std::printf("FAIL map%d control%d %s\n",map,id,reason);}};
  const auto bytes=read("data/ff6/maps.bin");if(!baked::load(bytes.data(),bytes.size())||!json::parse(read("data/ff6/mapstate.json"),fixture::records))return 2;fixture::game_id=game::Id::FF6;g_loaded=g_prepared=true;
+ {
+  // The user's actual entrance, upper Ether ledge and southern Remedy chest.
+  constexpr Cell entry{1,28,8}, ether{2,17,28}, remedy{1,24,52};
+  const auto* stairs=find_actor(397,baked::ObjType::PointIn,1);
+  if(!stairs)return 2;
+  MapGoal main_room;
+  main_room.map_id=397;
+  main_room.cell={stairs->layer,stairs->tx,stairs->ty};
+  for(int map:{396,397})for(const auto& chest:baked::grids(*baked::submap_by_map_id(map)).objects) {
+   if(chest.type!=baked::ObjType::TreasureBox)continue;
+   const auto goal=chest_goal(map,chest);
+   Cell stance{};
+   const bool reached=follow_route(396,entry,goal,TargetKind::Interact,-1,&stance);
+   expect(reached,"first-visit entrance reaches the exact chest",map,chest.entity_id());
+   if(reached)expect(follow_route(map,stance,main_room,TargetKind::Spot),
+                     "chest approach can return to the B1 entrance",map,chest.entity_id());
+   if(map==396&&(chest.entity_id()==28||chest.entity_id()==9))
+    expect(follow_route(396,ether,goal,TargetKind::Interact,122),"reported upper ledge reaches each flagged chest",map,chest.entity_id());
+  }
+  expect(follow_route(396,remedy,main_room,TargetKind::Spot,125),
+         "reported southern chest area exits by its real moving platform",396,40);
+ }
  {
   const auto* room=baked::submap_by_map_id(643);
   const auto& grid=baked::grids(*room);

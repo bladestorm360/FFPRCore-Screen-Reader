@@ -444,9 +444,11 @@ const baked::Object* manual_warp_actor(const baked::Grids& grid, const baked::Ob
     // A Warp is a graph edge. Confirm the physical actor with the same
     // source identity, never the synthetic edge.
     const auto matches = [&](const baked::Object& native) {
+        const bool at_source = native.tx == warp.tx && native.ty == warp.ty;
+        const bool crane = (warp.d & baked::kFactoryCrane) && native.type == baked::ObjType::NPC;
         return interaction_object_type(int(native.type)) && native.entity_id() == warp.entity_id() &&
             native.name == warp.name && native.group == warp.group && native.layer == warp.layer &&
-            native.tx == warp.tx && native.ty == warp.ty;
+            (at_source || crane);
     };
     const auto actor = std::find_if(grid.objects.begin(), grid.objects.end(), matches);
     return actor != grid.objects.end() && std::none_of(std::next(actor), grid.objects.end(), matches) ? &*actor : nullptr;
@@ -3120,6 +3122,16 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
             }
             if (edges == &fresh_edges) fresh_edges = edges_of(g,edge_map);
             for (const Edge& e : *edges) {
+                if (e.object->type == baked::ObjType::Warp && (e.object->d & baked::kFactoryCrane)) {
+                    // Never promise a crossing based on the crane's default
+                    // editor pose. Only its observed bank can own this leg.
+                    if (sm != here || !g_route_snapshot || projected) continue;
+                    const Cell source{e.object->layer,e.object->tx,e.object->ty};
+                    if (std::none_of(g_route_snapshot->obstacles.begin(),g_route_snapshot->obstacles.end(),[&](const auto& actor){
+                        return actor.npc && actor.enabled && actor.navigation_available && actor.id == e.object->entity_id() &&
+                            actor.cell == source && actor.raw_name == baked::object_identifier(*e.object);
+                    })) continue;
+                }
                 // A player already on the contact can have flood distance
                 // zero even when entering it is blocked. Exclude the scene edge too.
                 if (g_route_snapshot && g_route_snapshot->protect_forest_chests && sm->first_map_id == 377 &&
@@ -3395,6 +3407,9 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
             if(o.d&baked::kAutomaticCurrent)p.action_after=T(L"Ride the current");
             if (ff5_istory_b5::exit_drop(baked::game_number(),here->first_map_id,o.entity_id(),{o.layer,o.tx,o.ty}))
                 p.action_after = T(L"Step into the hole.");
+            if (o.d & baked::kFactoryCrane)
+                p.action_after = TF(L"Interact: {0}", {translate_entity_name_snapshot(
+                    baked::object_identifier(o), here->first_map_id, o.entity_id())});
             if (o.d & baked::kFireShipElevator)
                 p.action_after = TF(L"Interact: {0}", {T(L"Elevator")});
             if (o.d & baked::kRopeCrossing) {
@@ -3419,7 +3434,7 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
                     !(o.d & (baked::kRecurringNpcSource | baked::kSerpentRightJunction))) {
                     if (const auto* actor = interaction_actor)
                         p.arrival_interaction = route_progress::InteractionTarget{
-                            {actor->layer, actor->tx, actor->ty}, actor->entity_id(), int(actor->type), true};
+                            {o.layer, o.tx, o.ty}, actor->entity_id(), int(actor->type), true};
                 }
             }
             if(o.d&baked::kRecurringNpcSource) {
@@ -4323,12 +4338,11 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
                 phases = leg.phases;
                 next_map = leg.next_map_id;
                 out.required_trap = leg.requires_trap; out.event_on_route = leg.event_on_route;
-                // A same-floor manual crossing ends beside its control. The
-                // caller cannot rediscover that portal by asking which object
-                // contains the final walking cell. Retain the exact planner
-                // receipt, just as the strict guide route already does.
+                // A manual crossing ends beside its control. Keep its exact
+                // receipt even when this is the first leg of a detour through
+                // another floor back to the original destination's map.
                 if(g_route_snapshot&&g_pending&&!phases.empty()&&!leg.cells.empty()&&
-                   ((next_map==map_id&&phases.back().manual_after)||parked_airship)) {
+                   ((phases.back().manual_after&&(next_map==map_id||!leg.trap_leg))||parked_airship)) {
                     remember_destination(g_route_snapshot->goal,kind,g_route_snapshot->name);
                     g_pending->incoming_trap.reset();
                     g_pending->incoming_transition=TrapVisit{map_id,leg.trap_entity,next_map,
@@ -5013,7 +5027,7 @@ bool keep_remote_foot_leg(const baked::Submap& here,const MapGoal& goal,TargetKi
             if(baked_route::trap_cell(req,g,c))return false;
             if(first){first=false;if(baked_route::terminal_transition(req,g,c)&&!final)return false;continue;}
             if(c==prior)continue;
-            if(baked_route::layer_after(g,prior.layer,c.x,c.y)!=c.layer||!baked_route::edge_allowed(req,g,prior,c)||
+            if(baked_route::layer_after_step(here,g,prior,c.x,c.y)!=c.layer||!baked_route::edge_allowed(req,g,prior,c)||
                (!baked_route::open(req,g,c)&&!(c.layer!=prior.layer&&baked_route::open(req,g,{prior.layer,c.x,c.y}))&&!final))return false;
             prior=c;
         }

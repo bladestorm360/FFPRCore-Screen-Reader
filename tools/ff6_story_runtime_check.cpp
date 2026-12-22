@@ -749,6 +749,11 @@ int main(){
         expect(!epitaph_repeat_available(),"Vector conversation has no cached approach or choice to repeat");
         fixture::choice=true;
         expect(!epitaph_repeat_available(),"Vector leaves the native answer menu to the native choice reader");
+        const auto prompt_lines=fixture::speech.size();
+        const auto prompt_routes=fixture::requests;
+        next(true);
+        expect(fixture::speech.size()==prompt_lines&&fixture::requests==prompt_routes,
+               "an explicit guide request during the Returner's menu adds no answer or directions");
         fixture::choice=fixture::dialogue=false;
         fixture::ready=true;
         stop(false);

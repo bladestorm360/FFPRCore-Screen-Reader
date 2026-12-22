@@ -323,17 +323,15 @@ int main() {
         expect(install_choice_fixture() == 8 && fixture::native_opera_open && fixture::native_multiple_show,
                "FFVI installs the native Opera manager opening and shared widget show hooks");
         if (!fixture::native_opera_open || !fixture::native_multiple_show) return 1;
-        begin_vector_choice(true);
-        yes_no[1].clear();
-        d_select_show(&native,0,nullptr);speak_due();
-        expect(fixture::output.empty(), "Vector gives no answer until both choice rows are visible");
-        yes_no[1]=L"No";speak_due();
-        expect(fixture::output.size()==1&&fixture::output.back().text=="Choose Yes.",
-               "Vector names the affirmative response when the native menu opens");
-        d_select_close(&native,nullptr);
+        native.visible=false;
         d_select_show(&native,1,nullptr);speak_due();
-        expect(fixture::output.size()==2&&fixture::output.back().text=="No",
-               "a later ordinary selection does not inherit Vector's hint");
+        expect(fixture::output.empty(), "FFVI confirmation stays silent until the choice is visible");
+        native.visible=true;speak_due();
+        expect(fixture::output.size()==1&&fixture::output.back().text=="No",
+               "FFVI confirmation announces only the default native focus");
+        d_select_focus(&native,0,nullptr);speak_due();
+        expect(fixture::output.size()==2&&fixture::output.back().text=="Yes",
+               "browsing the other FFVI option announces its label without advice");
         d_select_close(&native,nullptr);
         fixture::output.clear();fixture::timing.clear();
 

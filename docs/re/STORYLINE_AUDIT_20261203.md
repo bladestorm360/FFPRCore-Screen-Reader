@@ -1538,6 +1538,13 @@ protected file states were preserved. Defender reported no detections. The
 exclusion query was unverified. Evidence is under
 `build_check/blackjack-native-helm-20261221`. Gameplay confirmation remains open.
 
+#### December 22 Vector dialogue and choice speech
+
+The Returner's dialogue explains the decision. Storyline routes to the
+Returner, and the normal dialogue and menu readers speak his question and
+the highlighted response. The dedicated answer announcement was removed.
+The native acceptance receipt still dispatches the onward leg to the crate.
+
 ### December 11 FFVI Maduin's memory
 
 The mine-cart escape leads into a sequence with eight native progression

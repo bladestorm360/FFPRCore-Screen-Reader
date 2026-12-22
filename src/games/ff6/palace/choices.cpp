@@ -32,7 +32,7 @@ ref::Field fOpcode{kMnemonic,"mnemonic"};
 ref::Field fOperands{kMnemonic,"operands"};
 ref::Field fStrings{kOperands,"sValues"};
 Question g_question;
-bool g_watch=false,g_vector=false,g_battle=false,g_available=false;
+bool g_watch=false,g_battle=false,g_available=false;
 using Select=int(*)(void*,const void*);
 Select o_select=nullptr;
 void clear(){g_question={};}
@@ -46,7 +46,6 @@ void observe(void* core) {
     void* counter=ref::rd<void*>(core,fCounter);
     if(!counter||ref::rd<int32_t>(counter,fClock)!=1)return;
     clear();
-    if(g_vector)dialogue::begin_vector_choice(false);
     if(!kCore.is(core))return;
     void* current=ref::rd<void*>(core,fCurrent);
     void* instructions=ref::rd<void*>(core,fInstructions);
@@ -78,15 +77,13 @@ void observe(void* core) {
         break;
     }
     copied.valid=true;g_question=copied;
-    if(g_vector&&prompt(copied)==L"E0373_00_143_a_03"&&option(copied,0).empty())
-        dialogue::begin_vector_choice(queries::is("GameModule.GuidesVectorReturner"));
 }
 int d_select(void* core,const void* mi) {
     if(g_watch&&!g_battle&&frame::on_main_thread())
         hooks::guarded("FF6.Palace.Select",[&]{observe(core);});
     return o_select(core,mi);
 }
-void map_ready(){clear();const int map=field::current_map_id();g_vector=map==143;g_watch=g_vector||map==176||map==177;}
+void map_ready(){clear();const int map=field::current_map_id();g_watch=map==176||map==177;}
 }
 bool choice_available() {
     return g_available&&g_watch&&!g_battle&&g_question.valid&&frame::on_main_thread()&&
@@ -123,10 +120,10 @@ int install_choices() {
     g_available=hooks::attach(mSelect,&d_select,&o_select);
     if(!g_available)return 0;
     events::on(events::Kind::MapChanged,[]{map_ready();});
-    events::on(events::Kind::MapChanging,[]{g_watch=g_vector=false;clear();});
+    events::on(events::Kind::MapChanging,[]{g_watch=false;clear();});
     events::on(events::Kind::BattleEntering,[]{g_battle=true;clear();});
     events::on(events::Kind::BattleEnd,[]{g_battle=false;map_ready();});
-    events::on(events::Kind::TitleScreen,[]{g_watch=g_vector=g_battle=false;clear();});
+    events::on(events::Kind::TitleScreen,[]{g_watch=false;g_battle=false;clear();});
     return 1;
 }
 }

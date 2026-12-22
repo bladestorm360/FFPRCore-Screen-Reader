@@ -255,6 +255,7 @@ bool safe_landing(const Request& movement, const baked::Grids& grids, const Cell
 int step_direction(const Cell& from, const Cell& to, int wrap_width = 0, int wrap_height = 0);
 /// The layer the player is on after stepping on `c` (ToLayer objects), else c.layer.
 int layer_after(const baked::Grids& g, int from_layer, int x, int y);
+int layer_after_step(const baked::Submap& map, const baked::Grids& grid, const Cell& from, int x, int y);
 
 /// "North 3, East 2": consecutive same-direction steps merged; count plus direction, no
 /// "steps", no totals (user rule). The direction words are the caller's (mod text); this
