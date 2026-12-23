@@ -41,9 +41,11 @@ bool ff6_guide_available=false;
 bool timed_chest=false;
 bool cave_route_active=false;
 int timed_chest_requests=0;
+int timed_exit_requests=0;
 bool (*storyline_arrival)()=nullptr;
 std::string guide_request;
 field::baked_route::Cell player_cell{1,0,0};
+std::optional<field::baked_route::Cell> target_cell;
 int scans = 0, cache_reads = 0;
 int refreshes=0,scan_cancels=0,invalidations=0,view_invalidations=0,map_id=1;
 actions::Fn main_menu_opening;
@@ -250,7 +252,7 @@ void request_browse_route(MapGoal goal, TargetKind, std::function<void(BrowseRou
     if (fixture::delay_browse) fixture::browse = std::move(publish);
     else publish(fixture::browse_path);
 }
-bool cell_at(void*, unity::Vec3, baked_route::Cell&) { return true; }
+bool cell_at(void*, unity::Vec3, baked_route::Cell& at) { if(fixture::target_cell)at=*fixture::target_cell;return true; }
 bool player_cell(void*, void*, baked_route::Cell& at) { at = fixture::player_cell; return true; }
 unity::Vec3 world_of(void*, const baked_route::Cell& at) { return {16.f*at.x,-16.f*at.y,0}; }
 void request_route(MapGoal goal, TargetKind kind, std::wstring name, std::function<void(PathInfo)> publish, bool) { fixture::requested_goal=goal;fixture::requested_kind=kind;fixture::requested_name=std::move(name);fixture::route = std::move(publish); }
@@ -259,6 +261,11 @@ namespace ffpr::ff6::story {
 bool request_sealed_gate_chest(const field::baked_nav::MapGoal& goal,bool walking) {
     if (!fixture::timed_chest || sealed_gate::bridge_chest(goal)!=sealed_gate::west_chest || walking) return false;
     ++fixture::timed_chest_requests;
+    return true;
+}
+bool request_sealed_gate_exit(const field::baked_nav::MapGoal& goal,bool walking) {
+    if(walking||sealed_gate::bridge_exit(goal)!=2)return false;
+    ++fixture::timed_exit_requests;
     return true;
 }
 }
@@ -384,6 +391,15 @@ int main() {
         field::navigate_to_entity();fixture::finish();
         expect(fixture::timed_chest_requests==1&&fixture::route&&fixture::requested_goal.entity_id==7,
                "Backslash keeps ordinary pathfinding when a timed leg is not needed");
+        fixture::entity->kind=field::Kind::MapExit;
+        fixture::entity->remote_map_id=0;
+        fixture::entity->entity_id=2;
+        fixture::target_cell=field::baked_route::Cell{1,6,1};
+        fixture::route={};fixture::beacons=true;
+        field::navigate_to_entity();fixture::finish();
+        expect(fixture::timed_exit_requests==1&&!fixture::route,
+               "Backslash routes the local B1 stair through the bridge owner even in beacon-only mode");
+        fixture::target_cell.reset();fixture::beacons=false;
         fixture::entity=original;fixture::map_id=map;fixture::route={};fixture::output.clear();
     }
     fixture::browse_path.direct=false;fixture::browse_path.via_map_id=186;

@@ -5,8 +5,7 @@
 #include <string_view>
 
 namespace ffpr::ff6::sealed_gate {
-inline constexpr Cell north_exit{1,6,1}, south_exit{1,18,15};
-inline constexpr int northward=-2, southward=-3;
+inline constexpr int northward=-2, southward=-3, west_chest_revisit=-4;
 struct BridgeControl {Cell cell; int entity; int mode;};
 inline constexpr BridgeControl controls[]{
     {{1,8,4},12,1}, {{1,15,4},13,1}, {{1,16,5},9,2}, {{1,18,13},10,2}
@@ -58,6 +57,7 @@ inline BridgeLeg next_bridge_leg(Cell start,int mode,int a,int b,int destination
         switch(destination) {
         case northward:return at==north_exit;
         case southward:return at==south_exit;
+        case west_chest_revisit:return at==west_chest_shelf;
         case west_chest:return at==west_contact;
         case east_chest:return at==Cell{1,18,6}||at==Cell{1,19,5};
         default:return false;

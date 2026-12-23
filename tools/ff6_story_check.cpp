@@ -518,6 +518,14 @@ int main(){
                "puzzle completion returns from the optional west chest to the main bridge");
         s.flags.treasure[134]=1;++plans;p=sealed_gate_chest_plan(s,134);
         expect(p.finished&&!p.bridge,"opening the selected chest retires its timed route");
+        s.player={1,18,6};++plans;p=sealed_gate_chest_plan(s,134,true);
+        expect(!p.finished&&p.bridge&&!p.bridge->collect_west,"an opened west chest routes back from the east bank");
+        s.player={1,9,9};++plans;p=sealed_gate_chest_plan(s,134,true);
+        expect(p.finished&&!p.bridge&&p.note==L"Arrived","an opened west chest visit ends on the safe shelf");
+        s.player={1,18,6};++plans;p=sealed_gate_exit_plan(s,2);
+        expect(p.finish_on_exit==406&&p.bridge,"the selected north stair uses the reverse crossing");
+        s.player={1,8,4};++plans;p=sealed_gate_exit_plan(s,3);
+        expect(p.finish_on_exit==408&&p.bridge,"the selected south stair uses the forward crossing");
         s.flags.treasure[134]=0;
         s.map=411;s.flags.local.fill(0);s.flags.scenario[225]=1;++plans;p=plan(s);
         expect(p.finished,"native story225 completes the guide with all optional treasure uncollected");

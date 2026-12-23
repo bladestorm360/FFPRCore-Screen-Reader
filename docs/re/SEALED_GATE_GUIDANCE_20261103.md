@@ -293,5 +293,24 @@ safe stepping stones are intermediate handoffs and remain silent.
 Offline checks verified the first start from the preceding floor and from
 an already staged crossing, the absence of intermediate announcements,
 and the final queues for a stable chest, the west chest and the gate scene.
-The verified build is installed in FFVI. Gameplay confirmation remains open.
-[Build and installation record](../SECURITY_AND_DISTRIBUTION.md#december-23-ffvi-sealed-gate-autowalk-announcements).
+The player's next log confirmed “Autowalk started” and “Arrived” for both
+B2 chests. [Build and installation record](../SECURITY_AND_DISTRIBUTION.md#december-23-ffvi-sealed-gate-autowalk-announcements).
+
+### Opened chests and return stairs
+
+The player log recorded a native west-chest interaction at 11385.515 and
+a subsequent walk to the east chest. Browsing at 11442.312 through 11451.765
+called the opened B2 chests and an opened B1 chest unavailable. The old
+route code used the treasure receipt to retire an active pickup and to
+reject a later request for that chest's location.
+
+The cave keeps opened chests in the treasure list and routes to them as
+locations. A request remembers whether that exact chest was already open.
+A new visit keeps the chest selected across stairs, switches and both
+directions of the timed bridges. It ends without a native Confirm. The
+opened west B2 chest uses the stable shelf beside its timed contact.
+Collection during an active pickup still completes that route with any
+required retreat from the temporary tile.
+
+Backslash on the B2 stairs to B1 or B3 uses the same timed route owner.
+The route ends at the selected room after the native stair transition.

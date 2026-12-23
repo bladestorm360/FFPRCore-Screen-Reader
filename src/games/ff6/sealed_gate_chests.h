@@ -9,7 +9,15 @@ inline constexpr bool cave_room(int map) {return map>=405&&map<=411;}
 inline constexpr int west_chest = 7, east_chest = 8;
 inline constexpr Cell west_cell{1,8,10}, east_cell{1,19,6};
 inline constexpr Cell bridge_start{1,8,4}, west_contact{1,8,9}, east_shelf{1,15,4};
+inline constexpr Cell west_chest_shelf{1,9,9}; // stable in both phases beside the timed contact
+inline constexpr Cell north_exit{1,6,1}, south_exit{1,18,15};
 inline constexpr int bridge_trigger = 12;
+inline int bridge_exit(const field::baked_nav::MapGoal& goal) {
+    if(goal.map_id!=bridge_room)return 0;
+    if(goal.entity_id==2&&goal.cell==north_exit)return 2;
+    if(goal.entity_id==3&&goal.cell==south_exit)return 3;
+    return 0;
+}
 struct CaveChest {int map;int entity;Cell cell;};
 // Indexed by the native treasure receipts 132 through 145.
 inline constexpr CaveChest chests[]{
@@ -57,4 +65,5 @@ inline bool east_bank(Cell at) {
 namespace ffpr::ff6::story {
 // Called by the Pathfinder after it resolves an explicit interaction request.
 bool request_sealed_gate_chest(const field::baked_nav::MapGoal& goal, bool walking);
+bool request_sealed_gate_exit(const field::baked_nav::MapGoal& goal, bool walking);
 }

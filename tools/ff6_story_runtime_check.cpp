@@ -329,9 +329,9 @@ Plan plan(const Snapshot& input){
  if(input.map==318){out.defense.emplace();for(int id:{18,19}){field::baked_nav::MapGoal goal;goal.map_id=318;goal.entity_id=id;out.defense->enemies.push_back(goal);}}
  if(fixture::released_refresh){target.goal.entity_id=108;out.targets.insert(out.targets.begin(),target);}if(fixture::held_plate){out.anticipated_release=input.flags;out.anticipated_release->area[1]=0;out.hold_note=L"Stay on this switch";}return out;
 }
-Plan sealed_gate_chest_plan(const Snapshot& input,int chest) {
+Plan sealed_gate_chest_plan(const Snapshot& input,int chest,bool revisit) {
     ++fixture::chest_requests;
-    if(input.flags.treasure[chest]==1) {
+    if(!revisit&&input.flags.treasure[chest]==1) {
         Plan result;result.map=input.map;result.supported=true;
         if(chest==134&&input.player==field::baked_route::Cell{1,8,9})
             result.bridge=Plan::BridgeCrossing{{{1,8,9},{1,9,9}},1,0,true};
@@ -354,7 +354,16 @@ Plan sealed_gate_chest_plan(const Snapshot& input,int chest) {
     }
     auto result=plan(input);
     result.puzzle_types=0; // Pathfinder's plan has no Puzzle Guide policy gate
-    if(chest==134&&input.player==field::baked_route::Cell{1,9,9})result.bridge->collect_west=true;
+    if(chest==134&&!revisit&&input.player==field::baked_route::Cell{1,9,9})result.bridge->collect_west=true;
+    if(chest==134&&revisit&&input.player==field::baked_route::Cell{1,9,9}) {
+        result.bridge.reset();result.finished=true;
+    }
+    return result;
+}
+Plan sealed_gate_exit_plan(const Snapshot& input,int exit) {
+    auto result=plan(input);
+    result.finish_on_exit=exit==2?406:408;
+    result.puzzle_types=0;
     return result;
 }
 }
@@ -847,7 +856,25 @@ int main(){
         actions::run("GameModule.FieldStateChanged");if(step)step();flush();
         expect(!g_active&&arrivals()==before_stable_receipt+1,
                "a successful stable chest interaction announces final arrival after native readiness");
+        owner_cell={1,18,5};
+        request_sealed_gate_chest(stable,true);flush();
+        leg.walk_phases.back().arrival_interaction.reset();
+        if(auto visit=std::move(fixture::route))visit(leg);
+        expect(g_revisit_chest==true&&walking&&!puzzle_confirm,
+               "an already opened chest starts a new walk to its location");
+        owner_cell={1,19,5};walking=false;actions::run("GameModule.GuidedWalkArrived");
+        expect(!g_active,"arrival at an opened chest ends the new visit once");
         flags.treasure[135]=0;
+        field::baked_nav::MapGoal north_stair;
+        north_stair.map_id=407;north_stair.entity_id=2;north_stair.cell={1,6,1};
+        const auto exit_arrivals=arrivals();
+        expect(request_sealed_gate_exit(north_stair,true),"the selected B1 stair starts its own reverse timed route");
+        flush();expect(g_route_exit==2&&g_bridge_pending&&g_finish_on_exit==406,
+                      "the reverse timed route retains the selected stair until B1");
+        events::fire(events::Kind::MapChanging);map=406;
+        events::fire(events::Kind::MapChanged);if(step)step();
+        expect(arrivals()==exit_arrivals+1&&!g_active,"native B1 arrival finishes the selected stair route");
+        map=407;
         stop(false);flags.local[1].reset();walk_enabled=false;owner_cell={1,8,4};
         selected_chest=-1;
         nav_guidance=false;actions::run("GameModule.StorylineRoute");flush();

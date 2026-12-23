@@ -1678,6 +1678,11 @@ its timed interaction. In manual mode, open it and step east immediately.
 Select a chest on another floor to test the return. Use Shift+G or Backslash
 on the Storyline destination to continue to the gate with treasure unopened.
 
+From the east B2 chest, select an already opened chest on B1 and press
+Backslash once. Expect the reverse timed crossing and the B1 stair. The
+chest still says “Opened” in the list. Autowalk ends beside it without
+interacting. Test the B2 exit to B1 directly from Map Exits as well.
+
 Under Navigation audio, leave Beacon Navigation off and enable Sealed Gate
 Bridge Pings. At an opening, the ping points along the current leg and turns
 with it. Wait through a closure and expect silence until the next opening.

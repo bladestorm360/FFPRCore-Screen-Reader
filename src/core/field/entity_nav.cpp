@@ -605,8 +605,10 @@ void announce_ready_entity(bool walking, double requested_at, bool automatic = f
         const auto floor=e->remote()?e->floor_name:current_map_name();
         name=e->display_name()+(floor.empty()?std::wstring():L" ("+floor+L")");
     }
-    if (!automatic && kind == TargetKind::Interact && game::is(game::Id::FF6) &&
-        ffpr::ff6::story::request_sealed_gate_chest(walk_goal, walking)) return;
+    if (!automatic && game::is(game::Id::FF6)) {
+        if(kind==TargetKind::Interact&&ffpr::ff6::story::request_sealed_gate_chest(walk_goal,walking))return;
+        if(kind==TargetKind::Transition&&ffpr::ff6::story::request_sealed_gate_exit(walk_goal,walking))return;
+    }
     if ((!e || (e->kind == Kind::TreasureChest && (!e->is_opened() ||
             pyramid_routes::sliding_chest(walk_goal.map_id, walk_goal.entity_id, walk_goal.cell)))) &&
         game::is(game::Id::FF5) && current_map_id() == pyramid_routes::timed_floor &&
@@ -712,7 +714,9 @@ void navigate_to_entity()
         // Ordinary beacon-only navigation can't arm the timed route.
         if(game::is(game::Id::FF6)&&ffpr::ff6::sealed_gate::cave_room(current_map_id())) {
             const auto target=scanner::current_entity();
-            if(target?target->kind==Kind::TreasureChest:g_current_category==Category::Chests) {
+            const bool bridge_stair=target&&!target->remote()&&target->kind==Kind::MapExit&&
+                current_map_id()==ffpr::ff6::sealed_gate::bridge_room&&(target->entity_id==2||target->entity_id==3);
+            if(bridge_stair||(target?target->kind==Kind::TreasureChest:g_current_category==Category::Chests)) {
                 announce_ready_entity(walking,requested_at);
                 return;
             }

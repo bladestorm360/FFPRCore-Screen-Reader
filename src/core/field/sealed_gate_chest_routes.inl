@@ -8,13 +8,6 @@ bool plan(RouteSnapshot& snapshot, PathInfo& path) {
         receipt < 0 || selected.avoid_other_events ||
         snapshot.map_id < 405 || snapshot.map_id > 411) return false;
 
-    const auto opened = snapshot.state.treasure_value(receipt);
-    if (opened && *opened) {
-        invalidate_active();
-        clear_pending();
-        path.reason = T(L"Destination is no longer available");
-        return true;
-    }
     using native_passages::plan_transfer;
     if (snapshot.map_id >= 409 && selected.map_id != snapshot.map_id) {
         switch(snapshot.map_id) {
@@ -51,12 +44,20 @@ bool plan(RouteSnapshot& snapshot, PathInfo& path) {
 
     const Cell at = cell_of(*snapshot.submap, snapshot.position, snapshot.layer);
     const int chest = bridge_chest(selected);
-    if (selected.map_id<bridge_room) return plan_transfer(snapshot,path,{406,{1,12,21},2});
+    if (selected.map_id<bridge_room && plan_transfer(snapshot,path,{406,{1,12,21},2}))return true;
     if (chest == east_chest && east_bank(at)) return false;
+    const bool opened=snapshot.state.treasure_value(receipt)==1;
+    const bool west_shelf=chest==west_chest&&opened&&at==west_chest_shelf;
+    if(west_shelf) {
+        MapGoal location;
+        location.map_id=bridge_room;location.cell=west_chest_shelf;
+        location.avoid_other_events=true;
+        return route_to_goal(nullptr,nullptr,location,TargetKind::Spot,snapshot.name,path);
+    }
 
     const auto mode = snapshot.state.local_value(bridge_room, 1);
     const auto phase = snapshot.state.local_value(bridge_room, 2);
-    if (chest == west_chest && at == west_contact && mode == 1 && phase == 0) {
+    if (chest == west_chest && !opened && at == west_contact && mode == 1 && phase == 0) {
         invalidate_active();
         path.reason = T(L"Face south, open the treasure chest, then step east immediately.");
         return true;
@@ -123,6 +124,11 @@ bool prepare_lower_passage(RouteSnapshot& snapshot,PathInfo& path) {
 void describe_passage(const RouteSnapshot& snapshot, PathInfo& path) {
     // The cave's collision groups are bridge positions, stairs and controls.
     // A gate-free proof removes all of them and cannot identify a story lock.
+    if(!path.success&&game::is(game::Id::FF6)&&snapshot.map_id==bridge_room&&
+        snapshot.kind==TargetKind::Transition&&bridge_exit(snapshot.goal)) {
+        path.reason=T(L"Timed bridge crossing");
+        return;
+    }
     if (path.success || !game::is(game::Id::FF6) || snapshot.kind != TargetKind::Interact ||
         snapshot.map_id < 405 || snapshot.map_id > 411 ||
         snapshot.goal.map_id < 405 || snapshot.goal.map_id > 410 ||

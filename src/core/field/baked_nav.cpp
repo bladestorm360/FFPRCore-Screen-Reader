@@ -6060,6 +6060,15 @@ void annotate_selected_interaction(const RouteSnapshot& snapshot, PathInfo& path
         snapshot.active.key_approach || (goal.map_id != snapshot.map_id && ronka_chest_sibling(goal) != snapshot.map_id) || goal.entity_id < 0 ||
         goal.transportation_id || path.walk_phases.empty()) return;
     auto& phase = path.walk_phases.back();
+    if(game::is(game::Id::FF6)&&ffpr::ff6::sealed_gate::cave_room(snapshot.map_id)) {
+        const int receipt=ffpr::ff6::sealed_gate::chest_receipt(goal);
+        if(receipt>=0&&snapshot.state.treasure_value(receipt)==1) {
+            if(phase.arrival_interaction&&phase.arrival_interaction->entity_id==goal.entity_id&&
+                phase.arrival_interaction->object_type==int(baked::ObjType::TreasureBox))
+                phase.arrival_interaction.reset();
+            return;
+        }
+    }
     if (phase.arrival_interaction || phase.manual_after || phase.arrival_direction < 0) return;
     const auto narshe_chest = ff6_narshe::chest_state(baked::game_number(), goal.map_id, goal.entity_id, goal.raw_name,
         goal.cell.layer, goal.cell.x, goal.cell.y);

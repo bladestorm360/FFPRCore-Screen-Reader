@@ -103,7 +103,7 @@ Plan authored_bridge_plan(const Snapshot& state,const json::Value& guide) {
     }
     return waiting();
 }
-Plan timed_bridge_plan(const Snapshot& state,int destination) {
+Plan timed_bridge_plan(const Snapshot& state,int destination,bool revisit=false) {
     using namespace sealed_gate;
     modtext::LocaleScope locale(state.locale);
     Plan result;
@@ -130,7 +130,14 @@ Plan timed_bridge_plan(const Snapshot& state,int destination) {
             const int mode=*state.flags.local[1];
             result.bridge=Plan::BridgeCrossing{route.cells,mode,mode==0?-1:*state.flags.local[mode==1?2:3],true,true};
         }
-        else if(destination==east_chest) chest_target(result,east_chest,east_cell);
+        else if(destination==east_chest) {
+            chest_target(result,east_chest,east_cell);
+            if(revisit)result.targets.back().instruction.clear();
+        }
+        else if(destination==west_chest_revisit) {
+            result.finished=true;
+            result.note=T(L"Arrived");
+        }
         else result.note=T(L"No safe route found");
         return result;
     }
@@ -157,24 +164,25 @@ Plan sealed_gate_bridge_plan(const Snapshot& state,const json::Value& guide) {
     return timed_bridge_plan(state,sealed_gate::southward);
 }
 
-Plan sealed_gate_chest_plan(const Snapshot& state,int receipt) {
+Plan sealed_gate_chest_plan(const Snapshot& state,int receipt,bool revisit) {
     using namespace sealed_gate;
     if(receipt<first_receipt||receipt>=first_receipt+static_cast<int>(std::size(chests))||!cave_room(state.map))return {};
-    if(state.flags.treasure[receipt]==1) {
+    if(!revisit&&state.flags.treasure[receipt]==1) {
         modtext::LocaleScope locale(state.locale);
         if(receipt==134&&state.map==bridge_room&&state.player==west_contact&&state.flags.local[1]==1&&state.flags.local[2]==0) {
             Plan exit;exit.map=state.map;exit.supported=true;
             exit.note=T(L"Step east immediately.");
-            exit.bridge=Plan::BridgeCrossing{{west_contact,{1,9,9}},1,0,true};
+            exit.bridge=Plan::BridgeCrossing{{west_contact,west_chest_shelf},1,0,true};
             return exit;
         }
         Plan result;result.map=state.map;result.supported=result.finished=true;
-        result.note=T(L"Destination is no longer available");
+        result.note=T(L"Arrived");
         return result;
     }
     const auto& target=chests[receipt-first_receipt];
+    const int contact=revisit&&target.entity==west_chest?west_chest_revisit:target.entity;
     if(state.map==bridge_room)
-        return timed_bridge_plan(state,target.map==bridge_room?target.entity:target.map<bridge_room?northward:southward);
+        return timed_bridge_plan(state,target.map==bridge_room?contact:target.map<bridge_room?northward:southward,revisit);
     // Other rooms use the regular route worker with the same exact target.
     // The next ready B2 snapshot owns the phase plan after the stair transfer.
     Plan result;result.map=state.map;result.supported=true;
@@ -183,6 +191,13 @@ Plan sealed_gate_chest_plan(const Snapshot& state,int receipt) {
     leg.goal.object_type=int(field::baked::ObjType::TreasureBox);
     leg.kind=field::TargetKind::Interact;
     result.targets.push_back(std::move(leg));
+    return result;
+}
+Plan sealed_gate_exit_plan(const Snapshot& state,int exit) {
+    using namespace sealed_gate;
+    if(state.map!=bridge_room||(exit!=2&&exit!=3))return {};
+    auto result=timed_bridge_plan(state,exit==2?northward:southward);
+    result.finish_on_exit=exit==2?406:408;
     return result;
 }
 }

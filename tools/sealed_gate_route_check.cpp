@@ -191,8 +191,10 @@ void check_chest_directions() {
                 final.path.walk_phases.back().arrival_interaction->entity_id == chest,
                 "stable east bank reaches the same native chest interaction");
      f.treasure[chest == west_chest ? 134 : 135] = 1;
-     expect(request({1,6,3}, false).path.reason == L"Destination is no longer available",
-            "a stale opened-chest route cannot re-arm its bridge approach");
+     request({1,6,3}, true);
+     const auto revisit=request(chest==west_chest?west_chest_shelf:contact,false);
+     expect(revisit.path.success&&!revisit.path.walk_phases.empty()&&!revisit.path.walk_phases.back().arrival_interaction,
+            "an opened bridge chest remains a reachable location without another Confirm");
  }
 }
 struct ChestTrip {map_state::Flags flags;Cell at;};
@@ -201,12 +203,14 @@ bool travel_to_chest(ChestTrip& trip,int receipt) {
  auto& f=trip.flags;
  auto& at=trip.at;
  const auto& target=chests[receipt-first_receipt];
+ const bool revisit=f.treasure[receipt]==1;
  auto goal=actor(target.map,target.entity);
  goal.avoid_other_events=goal.allow_scripted_crossings=false;
  goal.object_type=int(baked::ObjType::TreasureBox);
  for(int leg=0;leg<80;++leg) {
   if(f.current_map_id==bridge_room) {
-   const int destination=target.map==bridge_room?target.entity:target.map<bridge_room?northward:southward;
+   const int contact=target.entity==west_chest&&revisit?west_chest_revisit:target.entity;
+   const int destination=target.map==bridge_room?contact:target.map<bridge_room?northward:southward;
    const auto bridge=next_bridge_leg(at,*f.local[1],*f.local[2],*f.local[3],destination);
    if(bridge.cells.empty())return false;
    if(bridge.phase>=0)f.local[*f.local[1]==1?2:3]=bridge.phase;
@@ -219,6 +223,7 @@ bool travel_to_chest(ChestTrip& trip,int receipt) {
    const auto end=bridge.cells.back();
    if(end==at)
     return destination==west_chest&&at==west_contact||
+           destination==west_chest_revisit&&at==west_chest_shelf||
            destination==east_chest&&(at==Cell{1,18,6}||at==Cell{1,19,5});
    at=end;continue;
   }
@@ -246,8 +251,11 @@ bool travel_to_chest(ChestTrip& trip,int receipt) {
   }
   if(terminal.cells.empty())return false;
   at=terminal.cells.back();
-  if(!terminal.manual_after)
-   return terminal.arrival_interaction&&terminal.arrival_interaction->entity_id==target.entity&&s.map_id==target.map;
+  if(!terminal.manual_after) {
+   const bool contact=revisit?terminal.arrival_direction>=0&&!terminal.arrival_interaction:
+       terminal.arrival_interaction&&terminal.arrival_interaction->entity_id==target.entity;
+   return contact&&s.map_id==target.map;
+  }
   const int event=terminal.arrival_interaction?terminal.arrival_interaction->entity_id:-1;
   switch(event) {
   case 69:f.local[4]=1;at={1,45,24};break;
@@ -287,6 +295,17 @@ void check_cave_treasure() {
    ++routes;
   }
  std::printf("Cave treasure journey matrix: %zu entrance routes, %d chest-to-chest requests\n",reached.size(),routes);
+ int revisits=0;
+ for(const auto& origin:reached)
+  for(int receipt=first_receipt;receipt<first_receipt+static_cast<int>(std::size(chests));++receipt) {
+   auto trip=origin;trip.flags.treasure[receipt]=1;
+   const bool found=travel_to_chest(trip,receipt);
+   if(!found)std::printf("Opened target %d from %d/%d,%d,%d\n",receipt,origin.flags.current_map_id,
+                        origin.at.layer,origin.at.x,origin.at.y);
+   expect(found&&trip.flags.scenario[225]==0,"an opened chest can be revisited from every chest contact");
+   ++revisits;
+  }
+ std::printf("Cave opened chest revisits: %d requests\n",revisits);
  auto bridge_fall=flags();bridge_fall.current_map_id=407;
  auto shut_bridge=flags();shut_bridge.local[3]=1;shut_bridge.local[4]=shut_bridge.local[5]=shut_bridge.local[6]=1;
  shut_bridge.scenario[218]=shut_bridge.scenario[219]=shut_bridge.scenario[224]=1;
