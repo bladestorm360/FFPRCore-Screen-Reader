@@ -231,6 +231,9 @@ bool start_timed_crossing(const std::vector<field::baked_route::Cell>& cells,dou
     return start_timed_crossing(path,cells.back(),deadline);
 }
 void watch_bridge(Plan::BridgeCrossing crossing) {
+    const auto start=crossing.cells.front();
+    LOGF("[FF6.SealedGate] Watching bridge %d phase %d from (%d,%d) L%d",
+         crossing.mode,crossing.phase,start.x,start.y,start.layer);
     g_bridge_pending=BridgePending{std::move(crossing),{}};
     fieldnav::audio_loops::set_guide_beacon(sealed_gate::bridge_room);
     frame::cancel_label("FF6.SealedGate.Phase");
@@ -241,8 +244,7 @@ void watch_bridge(Plan::BridgeCrossing crossing) {
         next_sample=now+.05;
         auto& pending=*g_bridge_pending;
         int mode=0,phase=-1;
-        if(!ready()||!roof_attention()||field::current_map_id()!=sealed_gate::bridge_room||
-            !sealed_bridge_phase(mode,phase)||mode!=pending.crossing.mode) {
+        if(!roof_attention()||!sealed_bridge_phase(mode,phase)||mode!=pending.crossing.mode) {
             if(pending.previous&&pending.previous->phase==pending.crossing.phase)
                 fieldnav::audio_loops::set_guide_beacon(sealed_gate::bridge_room);
             pending.previous.reset();
@@ -253,6 +255,7 @@ void watch_bridge(Plan::BridgeCrossing crossing) {
         // The last closed sample gives a conservative start for the native
         // three-second window and leaves the movement owner's safety margin.
         const auto previous=std::exchange(pending.previous,BridgeObservation{phase,now});
+        if(!previous)LOGF("[FF6.SealedGate] Observed active bridge %d phase %d",mode,phase);
         if(previous&&previous->phase==pending.crossing.phase&&phase!=previous->phase)
             fieldnav::audio_loops::set_guide_beacon(sealed_gate::bridge_room);
         if(!previous||previous->phase==phase||phase!=pending.crossing.phase||now-previous->at>.25||
@@ -263,7 +266,10 @@ void watch_bridge(Plan::BridgeCrossing crossing) {
         LOGF("[FF6.SealedGate] Open bridge %d phase %d, %s",mode,phase,g_follow_walk?"Autowalk":"directions");
         const double safe_until=previous->at+3.;
         fieldnav::audio_loops::set_guide_beacon(sealed_gate::bridge_room,leg.cells,safe_until);
-        if(g_follow_walk)start_timed_crossing(leg.cells,safe_until,leg.collect_west);
+        if(g_follow_walk) {
+            if(!start_timed_crossing(leg.cells,safe_until,leg.collect_west))
+                LOGF("[FF6.SealedGate] Autowalk could not take bridge %d phase %d in this window",mode,phase);
+        }
         else {
             watch_manual_endpoint(leg.cells.back());
             ffpr::say(leg.cue_directions.empty()?T(L"Go now."):T(L"Go now.")+L" "+leg.cue_directions,true);
@@ -833,7 +839,7 @@ bool request_sealed_gate_chest(const field::baked_nav::MapGoal& goal,bool walkin
     using namespace sealed_gate;
     const int chest=chest_receipt(goal);
     if(chest<0||!ready()||!cave_room(field::current_map_id()))return false;
-    if(walking&&g_route_chest==chest&&g_bridge_pending) {
+    if(walking&&g_follow_walk&&g_route_chest==chest&&g_bridge_pending) {
         stop(false);
         ffpr::say(T(L"Autowalk stopped"));
         return true;

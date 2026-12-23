@@ -241,3 +241,31 @@ the timed deadline and the navigation audio master. The Narshe replay
 passed all 34 intermediate resumes. The current bridge and audio behavior
 awaits gameplay confirmation.
 [Build and installation record](../SECURITY_AND_DISTRIBUTION.md#december-23-ffvi-bridge-crossings-and-puzzle-pings).
+
+### Direct B2 quick-load timing
+
+The player loaded the B2 quicksave at 9877.625, requested the first chest,
+and crossed the activation tile. Native Gimmick ended at 9882.140. Entity
+scans later recorded different bridge layouts while the player remained on
+this floor. The mod had an active phase observer, but never logged an
+opening. Its manual request confirmed the route was already staged.
+
+On this native build, `DataStorage.Deserialize` restores the map-local bank
+without assigning the interpreter's map ID. The first
+`FieldController.MapInitialize` skips the clear that assigns that ID when
+the previous area is unset. Both bridge routines use the live bank directly.
+The planning snapshot had accepted its flags, but the periodic observer
+required an interpreter map ID of 407. That made a directly loaded B2
+crossing look inactive to Autowalk and manual guidance.
+
+The phase reader now checks the ready field's actual map ID and reads the
+existing active bank. The guard runs before any storage reads and excludes
+loading, other rooms and invalid phase values. The reader leaves timers and
+save state untouched. Enabling Autowalk during a manual wait now lets the
+same chest request take over the crossing.
+
+The exact native routines are archived outside Git in
+`../tools/ff6_sealed_gate_quickload_20261223` relative to the checkout. The
+new native-shaped regression starts on B2 with the interpreter ID unset.
+It reproduced 35 failures against the installed source, including the
+stalled Autowalk, missing repeat cues and missing directional pings.

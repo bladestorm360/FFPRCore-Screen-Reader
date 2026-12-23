@@ -1663,8 +1663,9 @@ Shift, LB/RB. 4. Name change. 5. Shift+T, then T. 6. After a battle: L, arrows, 
 
 ## December 23 FFVI Sealed Gate treasure
 
-Start in B1 or at the B2 entrance with the bridge timer off. Select an
-unopened cave chest and press Backslash once. With Autowalk on, expect the
+Start by loading a quicksave near the B2 entrance with the bridge timer off.
+Select an unopened cave chest and press Backslash once. Repeat the route
+from B1 to exercise the stair handoff. With Autowalk on, expect the
 same route to take the stairs, step on the bridge control, wait for an
 opening and continue to the chest. Expect movement at the opening without
 an intermediate arrival or wait instruction. With Autowalk off, stay put

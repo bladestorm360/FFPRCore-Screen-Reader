@@ -689,7 +689,9 @@ int main(){
     }
     {
         using namespace fixture;stop(false);map=407;fixture::ready=true;owner_cell={1,8,4};
-        door_storage.map=407;door_storage.values=&door_locals;door_instance=&door_storage;
+        // A first-field quick load restores the local array but can skip both
+        // native clear operations that assign the interpreter's map ID.
+        door_storage.map=0;door_storage.values=&door_locals;door_instance=&door_storage;
         offsets["<currentMapId>k__BackingField"]=offsetof(DoorStorage,map);offsets["map"]=offsetof(DoorStorage,values);
         door_test_time=200;finish_scenario=-1;finish_exit=0;exit_through.clear();
         const auto go=[&]{return std::count(fixture::speech.begin(),fixture::speech.end(),L"Go now.");};
@@ -699,6 +701,15 @@ int main(){
             if(bridge_phase_step&&!bridge_phase_step())bridge_phase_step={};
         };
         const auto open=[&]{sample(1);sample(0);};
+        int native_mode=0,native_phase=-1;
+        set_phase(1);
+        expect(sealed_bridge_phase(native_mode,native_phase)&&native_mode==1&&native_phase==1,
+               "ready B2 quick load exposes its live phase with the interpreter map ID unset");
+        fixture::ready=false;
+        expect(!sealed_bridge_phase(native_mode,native_phase),"quick-load bridge flags are inaccessible during native loading");
+        fixture::ready=true;map=408;door_storage.map=407;
+        expect(!sealed_bridge_phase(native_mode,native_phase),"a loaded map other than B2 cannot publish bridge timing");
+        map=407;door_storage.map=0;
         for(int mode:{1,2}){
             bridge_mode=mode;
             const auto preview=[&]{stop(false);next(true);flush();expect(g_bridge_pending&&bridge_phase_step,"the first bridge request watches the native phase");};
@@ -762,6 +773,13 @@ int main(){
         open();
         expect(go()==before_manual&&walk_starts==before_walks+1&&puzzle_confirm&&!walk_announced,
                "Autowalk owns the temporary chest step and exact timed interaction");
+        stop(false);walk_enabled=false;
+        request_sealed_gate_chest(chest,false);flush();
+        expect(g_bridge_pending&&!g_follow_walk,"manual routing owns the current wait before enabling Autowalk");
+        walk_enabled=true;const auto before_toggle=walk_starts;
+        request_sealed_gate_chest(chest,true);open();
+        expect(g_route_chest==134&&g_follow_walk&&walking&&walk_starts==before_toggle+1,
+               "starting Autowalk takes over a manual wait for the same chest");
         stop(false);map=406;owner_cell={1,12,21};flags.local[1]=0;
         expect(request_sealed_gate_chest(chest,true),"one Pathfinder command begins on the preceding floor");
         flush();expect(first_target==7&&!g_bridge_pending,"upstairs walks toward the original chest before any timer is armed");
