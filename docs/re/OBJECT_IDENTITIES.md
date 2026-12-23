@@ -282,6 +282,42 @@ The all-six NPC label checks and entity scanner check passed. The update
 is installed in FFVI. Gameplay confirmation is open.
 [Verified local installation](STORYLINE_AUDIT_20261203.md#december-15-narshe-chest-routes).
 
+### December 23 FFVI airship party destinations
+
+The player's Blackjack Flight Deck log showed three NPCs from the other
+rooms and omitted every reserve party contact. The reported deck position
+was Upper (14,6). The map-state compiler stopped at the first unsupported
+character branch in the Lower Passage initializer. The same unsupported
+branch affected all three Falcon cabins.
+
+The Pathfinder now projects the four floor initializers using the verified
+current-corps and enabled roster checks. FFVI's `BranchByCharacter` at RVA
+`B5B680` selects between the current corps and `GetOwnedCharactersClone` at
+`57EC30`, using the variant that filters
+by `IsEnableCorps`. The field snapshot reuses its bounded corps pass and
+reads at most 64 roster entries on the airship maps. The navigation worker
+receives two copied masks. Changes to either mask invalidate retained routes.
+Unknown membership supplies no speculative destination. Once a room loads,
+the live actor supplies the position and interactable identity.
+
+The contacts appear under NPCs with their established localized character
+names. Confirm at the NPC runs the game's formation conversation. The
+Blackjack retains its story and roster gates, including Gau's roster check
+and Mog's progression check. Falcon routes distinguish the Main, Side and
+Lower Cabin contacts by their map and native names even though they share
+entity ID 0. The four initializer records carry the only baked-data changes.
+
+The focused build passed `opera_route_check`, both map-state checks, the
+entity scanner check and the all-six NPC label check. The route test used
+the logged Blackjack position and both native Falcon deck arrivals. It
+followed six selected NPC journeys to talk range, checked removal after a
+party change and required the correct live actor on the loaded floor. The
+source name audit checked all 25 contacts and seven Blackjack alternate
+conversations in 12 locales. The DLL matched all 79 embedded resources.
+FFVI was installed after smoke and payload checks. Gameplay confirmation is
+open. [Player check](../TESTING.md#december-23-ffvi-airship-party-destinations)
+· [Payload verification](../SECURITY_AND_DISTRIBUTION.md#december-23-ffvi-airship-party-destinations).
+
 ## December 15 Narshe Treasure Room and Adventuring School
 
 Map 16 is the Narshe Treasure Room. Its six ordinary chests share the

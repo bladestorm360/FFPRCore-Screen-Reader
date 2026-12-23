@@ -37,6 +37,12 @@ FF6_SCENE_PARTY_BRANCHES = {
     'Map_20371_4': ('f5bf936375c99c4e67b54434d32e1c55baefd990c32405a94fca6aafc58937c0', {5: (5, 8)}),
     'Map_20460': ('218483bf3350cf99d42aa9d05b17e830e3ed7428a02e0b62052fc98647ed79d4', {10: (8, 13), 11: (9, 13)}),
 }
+FF6_AIRSHIP_INITIALIZERS = {
+    'Map_20171_2': '2ae1a1dce69aff00d50f4bf53924c81e86350086e03010e1921a938cbba389e9',
+    'Map_20391_1': 'eca19d0b5378b47c5b9d31d660589548871d0d955d525536d93a899a1c077df1',
+    'Map_20391_2': '84ae8c12a504560f13d00ba368b816b22a5ce03ba90ca48f844f3134fbe71d84',
+    'Map_20391_3': '42689f0e7a905c4e4d1411ff8111aaff9050069ffee3b41994a2463e2c8f0391',
+}
 
 
 def puppet_navigation_effect(script, entry, region, positions=True):
@@ -203,6 +209,11 @@ def initializer_code(script,game,region):
         expected, scene_branches = FF6_SCENE_PARTY_BRANCHES[submap]
         encoded = json.dumps(script['mnemonics'], sort_keys=True, separators=(',', ':'), ensure_ascii=False)
         assert hashlib.sha256(encoded.encode()).hexdigest() == expected
+    airship_initializer = (FF6_AIRSHIP_INITIALIZERS.get(submap) if game == 'ff6' and
+                           script.get('name') == 'sc_' + submap.lower() else None)
+    if airship_initializer:
+        encoded = json.dumps(script['mnemonics'], sort_keys=True, separators=(',', ':'), ensure_ascii=False)
+        assert hashlib.sha256(encoded.encode()).hexdigest() == airship_initializer
     for index, m in enumerate(script.get('mnemonics') or []):
         op=m['mnemonic'];v=m.get('operands')or{};ints=list(v.get('iValues')or[])+[0]*8
         if guardian_tree and index == 1 and op == 'SysCall' and (v.get('sValues') or [''])[0] == '長老の木近景：マスクあり':
@@ -246,6 +257,12 @@ def initializer_code(script,game,region):
         elif floating and op=='SysCall' and (v.get('sValues')or[''])[0] in (
                 '魔大陸遠景１のみ表示','魔大陸遠景１フェードアウト','シャドウタイマー設定'):
             code.append([0])
+        elif airship_initializer and op == 'BranchByCharacter':
+            # Native operand 2 selects current corps (0) or the enabled owned
+            # roster (1). Operand 1 is the native absence result to jump on.
+            character, absent, source, target = ints[:4]
+            assert 1 <= character <= 14 and absent in (0, 1) and source in (0, 1)
+            code.append([2, 16 + source, character, 0, -1, 1 - absent, target])
         elif index in scene_branches:
             # Native scene actors are exposed only for active party members.
             # Unknown membership branches both ways.
@@ -653,8 +670,10 @@ def build(game, initializers_only=False):
                 sky_projection = game == 'ff6' and key == 'Map_20170' and index == 8 and a == [9] and b == [0]
                 scene_branches = FF6_SCENE_PARTY_BRANCHES.get(key, (None, {}))[1] if game == 'ff6' else {}
                 scene_party = index in scene_branches and a == [9] and b == [2, 15, scene_branches[index][0], 0, -1, 0, scene_branches[index][1]]
+                airship_party = (game == 'ff6' and key in FF6_AIRSHIP_INITIALIZERS and
+                                 a == [9] and len(b) == 7 and b[0] == 2 and b[1] in (16, 17))
                 assert (a == b or gps_projection or music_projection or esper_projection or sky_projection or
-                        scene_party or a[0] == b[0] == 10 and a[:3] == b[:3]), (game, key, 'unrelated initializer change')
+                        scene_party or airship_party or a[0] == b[0] == 10 and a[:3] == b[:3]), (game, key, 'unrelated initializer change')
             changed+=old!=new;row['code']=new
         scripts=prior
         print(f'{game}: focused correction in {changed} initializer records; all authored metadata preserved')

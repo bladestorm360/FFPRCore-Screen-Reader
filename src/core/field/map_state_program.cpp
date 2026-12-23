@@ -23,6 +23,12 @@ std::optional<int> value(int category, int index, const Flags& flags, const std:
         return category < 4 ? flags.scenario[bit] : flags.treasure[bit];
     }
     if (category == 14 && index == 401) return flags.party_mini;
+    // The airship initializers use both native BranchByCharacter sources.
+    if ((category == 16 || category == 17) && index >= 1 && index <= 14) {
+        const auto& characters = category == 16 ? flags.airship_active_characters : flags.airship_owned_characters;
+        if (characters) return (*characters & (1u << index)) ? 1 : 0;
+        return {};
+    }
     // Only source-qualified character branches use owned active-corps bits.
     if (category == 15 && index == 2 && flags.party_locke) return *flags.party_locke?1:0;
     if (category == 15 && index == 6 && flags.party_sabin) return *flags.party_sabin?1:0;
@@ -667,6 +673,9 @@ uint64_t Resolver::signature(uint64_t* progression) const {
     }
     if(flags_.party_edgar) {
         hash *= 1099511628211ull;hash^=0x4544474152ull+static_cast<uint64_t>(*flags_.party_edgar);
+    }
+    if (flags_.airship_active_characters || flags_.airship_owned_characters) {
+        bank(std::array{flags_.airship_active_characters, flags_.airship_owned_characters});
     }
     if (progression) *progression = hash;
     hash *= 1099511628211ull; bank(flags_.area); bank(flags_.local);

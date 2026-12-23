@@ -1,5 +1,16 @@
 # Build and distribution security
 
+## December 23 FFVI airship party destinations
+
+The focused FFVI deployment installed DLL SHA-256
+`f49cc8f880f585bd890d25827cdcded29ce29ddde689883fb56888deab91f826`.
+The isolated host resolved all 47 exports. Microsoft Defender definitions
+`1.467.133.0` reported zero detections on 22 exact staged payload files with
+stable hashes. The exclusion query was unverified and no local signing
+certificate was available. All 22 installed payload hashes and 28 protected
+installation states passed verification. Local receipts are in
+`build_check/ff6-airship-party-20261223`.
+
 ## December 10 FFV Phoenix Tower, Island Shrine and vehicle speech
 
 The 29,793,280-byte DLL has SHA-256

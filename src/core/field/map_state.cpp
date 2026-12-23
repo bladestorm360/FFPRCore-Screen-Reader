@@ -142,7 +142,31 @@ ref::Class kLockeCharacter{"Last.Data.User","OwnedCharacterData",game::kFF6};
 ref::Field fLockeCorps{kLockeUser,"<corpsList>k__BackingField"},fLockeOwned{kLockeUser,"<OwnedCharacterList>k__BackingField"};
 ref::Field fLockeCorpSave{kLockeCorps,"saveData"},fLockeCharacterSave{kLockeCharacter,"saveData"};
 ref::Method mLockeMember{kLockeCorps,"get_CharacterId",0},mLockeId{kLockeCharacter,"get_Id",0},mLockeStatus{kLockeCharacter,"get_characterStatusId",0};
-std::optional<unsigned> active_party_roles(void* user,std::optional<int>* member_count=nullptr) {
+ref::Method mRosterEnabled{kLockeCharacter,"get_IsEnableCorps",0};
+
+unsigned airship_character_bit(int status) {
+    return status >= 1 && status <= 14 ? 1u << status : 0u;
+}
+
+std::optional<unsigned> airship_owned_characters(void* user) {
+    if (!fLockeOwned || !fLockeCharacterSave || !mLockeStatus || !mRosterEnabled) return {};
+    void* owned = ref::rd<void*>(user, fLockeOwned);
+    const int count = unity::list_count(owned);
+    if (!owned || count < 1 || count > 64) return {};
+    unsigned characters = 0;
+    for (int i = 0; i < count; ++i) {
+        void* member = unity::list_at(owned, i);
+        if (!member || !kLockeCharacter.is(member) || !ref::rd<void*>(member, fLockeCharacterSave)) return {};
+        // GetOwnedCharactersClone(false) filters by IsEnableCorps. Copy only
+        // the status IDs used by the cabin initializers and avoid cloning.
+        if (ref::call<bool>(mRosterEnabled, member))
+            characters |= airship_character_bit(ref::call<int32_t>(mLockeStatus, member));
+    }
+    return characters;
+}
+
+std::optional<unsigned> active_party_roles(void* user,std::optional<int>* member_count=nullptr,
+                                           std::optional<unsigned>* airship_characters=nullptr) {
     if(!game::is(game::Id::FF6)||!user||fLockeCorps.get()<0||fLockeOwned.get()<0||
        fLockeCorpSave.get()<0||fLockeCharacterSave.get()<0||!mLockeMember||!mLockeId||!mLockeStatus)return {};
     // Native BranchByCharacter uses the current corps and canonical status ID.
@@ -151,7 +175,7 @@ std::optional<unsigned> active_party_roles(void* user,std::optional<int>* member
     void* corps=ref::rd<void*>(user,fLockeCorps);void* owned=ref::rd<void*>(user,fLockeOwned);
     const int nc=unity::list_count(corps),no=unity::list_count(owned);
     if(nc<1||nc>16||no<1||no>64)return {};
-    unsigned roles=0;int members=0;
+    unsigned roles=0, characters=0;int members=0;
     for(int i=0;i<nc;++i) {
         void* slot=unity::list_at(corps,i);
         if(!slot||!kLockeCorps.is(slot)||!ref::rd<void*>(slot,fLockeCorpSave))return {};
@@ -164,6 +188,7 @@ std::optional<unsigned> active_party_roles(void* user,std::optional<int>* member
         }
         if(!member)return {};
         const int status=ref::call<int32_t>(mLockeStatus,member);
+        if (airship_characters) characters |= airship_character_bit(status);
         if(status==2)roles|=1u;
         if(status==8)roles|=2u;
         if(status==6)roles|=4u;
@@ -180,6 +205,7 @@ std::optional<unsigned> active_party_roles(void* user,std::optional<int>* member
     // nonzero resolved character IDs. Reuse the completed pass, never clone or
     // call that interpreter on the game thread. Failure leaves both unknown.
     if(member_count&&members)*member_count=members;
+    if (airship_characters && members) *airship_characters = characters;
     return members?std::optional<unsigned>(roles):std::nullopt;
 }
 std::optional<int> party_condition(void* user,int condition_type,bool distinguish_mixed) {
@@ -523,7 +549,14 @@ Flags snapshot()
             result.party_thief=party_has_thief(user);
         }
         if(game::is(game::Id::FF4)) result.ff4_door_keys=ff4_door_keys(user);
-        if(game::is(game::Id::FF6))if(const auto roles=active_party_roles(user,&result.active_party_members)) {
+        if(game::is(game::Id::FF6)) {
+            const int map = field::current_map_id();
+            const bool airship = (map >= 119 && map <= 124) || (map >= 268 && map <= 271);
+            const auto roles = active_party_roles(user, &result.active_party_members,
+                airship ? &result.airship_active_characters : nullptr);
+            if (airship && result.airship_active_characters)
+                result.airship_owned_characters = airship_owned_characters(user);
+            if (!roles) return result;
             result.party_locke=(*roles&1u)!=0;
             result.party_strago=(*roles&2u)!=0;
             result.party_sabin=(*roles&4u)!=0;

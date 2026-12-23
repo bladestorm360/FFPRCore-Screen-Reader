@@ -1,5 +1,7 @@
 # Native FFPR durable memory
 
+**December 23 airship party destinations.** The Blackjack and Falcon use the native roster and active-party conditions to list reserve members by name in the Pathfinder's NPC category. [Native checks and verification](docs/re/OBJECT_IDENTITIES.md#december-23-ffvi-airship-party-destinations).
+
 **December 22 Blackjack Autowalk from Narshe.** FFVI Autowalk validates airborne steps as flight while passing over town entrances. The Observation Post objective uses its verified world entrance once the Blackjack is in flight. The offline route replay passed and the verified build is installed in FFVI. Gameplay confirmation remains open. [Movement replay](docs/re/AUTOWALK.md#december-22-ffvi-blackjack-flight-out-of-narshe) · [Storyline handoff](docs/re/STORYLINE_AUDIT_20261203.md#december-22-airborne-blackjack-from-narshe).
 
 **December 22 Narshe mine exits and Storyline return.** The mine exits identify their actual landings in town and on the North Trail. The early Storyline objective at the Imperial Observation Post proves the Narshe departure before planning the overworld leg. [Landing labels](docs/MAP_LABELS.md#december-22-narshe-mine-landings) · [Storyline replay](docs/re/STORYLINE_AUDIT_20261203.md#december-22-returning-from-the-narshe-cliffs).

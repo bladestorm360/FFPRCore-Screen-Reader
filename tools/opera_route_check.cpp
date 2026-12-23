@@ -191,6 +191,105 @@ int main() {
             if(arrival)action(268,4,L"entity_default",cell(*arrival));
         }
 
+        const auto check_formation = [&](int deck, Cell from, int floor, int event, int character) {
+            auto formation = flags;
+            auto& corps = formation.airship_active_characters;
+            auto& roster = formation.airship_owned_characters;
+            const auto bit = 1u << character;
+            corps = ((1u << 1) | (1u << 2) | (1u << 5) | (1u << 6)) & ~bit;
+            roster = (1u << 15) - 2;
+            formation.current_map_id = deck;
+            formation.current_area_id = deck == 119 ? 3 : 5;
+            const auto group = L"ev_e_0" + std::to_wstring(event);
+            const auto find_contact = [&](const auto& rows) {
+                return std::find_if(rows.begin(), rows.end(), [&](const auto& row) {
+                    return row.map_id == floor && row.group == group;
+                });
+            };
+            const auto collect = [&] {
+                map_state::Resolver state(formation, fixture::records);
+                return connected_objects_snapshot(deck, state);
+            };
+            const auto rows = collect();
+            const auto npc = find_contact(rows);
+            expect(npc != rows.end() && npc->type == baked::ObjType::NPC && npc->scripted &&
+                npc->event_type.empty(), "available formation contact is a scripted NPC in Current Map");
+            if (npc == rows.end()) return;
+
+            MapGoal goal;
+            goal.map_id = floor;
+            goal.cell = npc->cell;
+            goal.entity_id = npc->entity_id;
+            goal.raw_name = npc->raw_name;
+            goal.object_type = static_cast<int>(npc->type);
+            Pending pending;
+            int map = deck;
+            for (int leg = 0; leg < 6; ++leg) {
+                formation.current_map_id = map;
+                RouteSnapshot snapshot(map_state::Resolver(formation, fixture::records));
+                snapshot.submap = baked::submap_by_map_id(map);
+                snapshot.map_id = map;
+                snapshot.locale = L"en";
+                snapshot.layer = from.layer;
+                snapshot.position = world_of_cell(*snapshot.submap, from);
+                snapshot.kind = TargetKind::Interact;
+                snapshot.goal = goal;
+                snapshot.pending = pending;
+                if (map == floor) {
+                    for (const auto& actor : baked::grids(*snapshot.submap).objects) {
+                        if ((actor.type != baked::ObjType::NPC && actor.type != baked::ObjType::ShopNPC) ||
+                            !snapshot.state.active(*snapshot.submap, actor)) continue;
+                        NativeObstacle observed;
+                        observed.npc = true;
+                        observed.id = actor.entity_id();
+                        observed.raw_name = baked::object_identifier(actor);
+                        observed.cell = cell(actor);
+                        snapshot.obstacles.push_back(std::move(observed));
+                    }
+                    auto missing = snapshot;
+                    std::erase_if(missing.obstacles, [&](const auto& actor) { return actor.raw_name == goal.raw_name; });
+                    expect(!plan_snapshot(missing).path.success, "the loaded room requires the selected live NPC");
+                }
+                const auto result = plan_snapshot(snapshot);
+                if (map == floor) {
+                    const auto& phases = result.path.walk_phases;
+                    expect(result.path.success && result.goal.cell == goal.cell && !result.path.next_map_id &&
+                        !phases.empty() && phases.back().arrival_interaction.has_value(),
+                        "formation route ends at the correct live NPC in talk range");
+                    break;
+                }
+                pending = result.pending;
+                const auto& transfer = pending.incoming_transition;
+                expect(result.path.success && pending.valid && transfer && result.path.next_map_id > 0 &&
+                    pending.goal.raw_name == goal.raw_name, "ship doors preserve the selected NPC through the next native arrival");
+                if (!transfer || result.path.next_map_id <= 0) break;
+                map = result.path.next_map_id;
+                from = transfer->arrival;
+            }
+            expect(map == floor, "complete route reaches the formation contact's room");
+            formation.current_map_id = deck;
+            *corps |= bit;
+            auto absent = collect();
+            expect(find_contact(absent) == absent.end(), "active party member is absent from the reserve NPC list");
+            *corps &= ~bit;
+            if (deck == 268 || character == 12) {
+                *roster &= ~bit;
+                absent = collect();
+                expect(find_contact(absent) == absent.end(), "the native ownership gate withholds an unavailable character");
+            }
+        };
+        flags.scenario[203] = flags.scenario[215] = 1;
+        check_formation(119, {2,14,6}, 121, 414, 12); // logged deck origin
+        check_formation(119, {2,14,6}, 121, 420, 1);
+        flags.scenario[258] = flags.scenario[284] = 1;
+        check_formation(119, {2,14,6}, 121, 561, 7);
+        if (const auto* arrival = point_in(*baked::submap_by_map_id(268), 1, falcon_state)) {
+            check_formation(268, cell(*arrival), 269, 712, 14);
+            check_formation(268, cell(*arrival), 270, 721, 10);
+        }
+        if (const auto* arrival = point_in(*baked::submap_by_map_id(268), 2, falcon_state))
+            check_formation(268, cell(*arrival), 271, 722, 3);
+
         // From the room's approach in the latest log the scripted door
         // should carry progression into the engine room exactly once.
         const auto* engine=baked::submap_by_map_id(122);

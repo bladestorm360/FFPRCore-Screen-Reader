@@ -1,5 +1,13 @@
 # Playability and natural-play confirmation records
 
+## December 23 FFVI airship party destinations
+
+From either flight deck, choose the Pathfinder's Current Map filter and
+NPCs category. Select an available reserve member by name, follow the
+directions into their room, and press Confirm when in talking range. Their
+conversation should offer the native party formation menu. An active party
+member should disappear from the reserve list after the party changes.
+
 ## December 11 FFI–FFIV campaign completion
 
 The player confirmed completing all four games with the mod. The remaining

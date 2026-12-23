@@ -264,6 +264,32 @@ int main()
     mini_conditions.assign(129,&mini);expect(!map_state::snapshot().party_mini,"over-bound condition list remains unknown");mini_conditions={&mini};
     for(auto id:{game::Id::FF1,game::Id::FF2,game::Id::FF4,game::Id::FF5,game::Id::FF6}){running_game=id;expect(!map_state::snapshot().party_mini,"other games do not query FFIII's Mini contract");}running_game=game::Id::FF3;
     user.corps=user.owned=nullptr;
+    running_game = game::Id::FF6;
+    const int previous_map = current_map;
+    current_map = 268;
+    MiniMember celes{37, nullptr}, setzer{28, nullptr}, gau{21, nullptr};
+    celes.status = 7; setzer.status = 10; gau.status = 12; gau.enabled = false;
+    List ship_corps{&celes}, ship_roster{&celes, &setzer, &gau};
+    user.corps = &ship_corps; user.owned = &ship_roster;
+    const auto deck_state = map_state::snapshot();
+    expect(deck_state.airship_active_characters == (1u << 7) &&
+        deck_state.airship_owned_characters == ((1u << 7) | (1u << 10)),
+        "airship snapshot copies active and eligible owned IDs separately, using canonical status IDs");
+    const auto old_roster = map_state::Resolver().signature();
+    gau.enabled = true;
+    expect(map_state::Resolver().signature() != old_roster, "roster changes retire a retained navigation plan");
+    const auto old_corps = map_state::Resolver().signature();
+    ship_corps[0] = &setzer;
+    expect(map_state::Resolver().signature() != old_corps, "active corps changes retire a retained navigation plan");
+    ship_roster.push_back(nullptr);
+    expect(!map_state::snapshot().airship_owned_characters, "incomplete native roster cannot advertise a reserve contact");
+    current_map = 3;
+    const auto ashore = map_state::snapshot();
+    expect(!ashore.airship_active_characters && !ashore.airship_owned_characters,
+        "other maps do not capture airship roster information");
+    user.corps = user.owned = nullptr;
+    current_map = previous_map;
+    running_game = game::Id::FF3;
     // Recovered Flags.Get: bits[index >> 5] & (1u << (index & 31)). The
     // constructors in ALL SIX games nevertheless allocate ceil(bitLength / 8)
     // uints: 128, not 32, for 1024 logical flags. Tail words are never flags.

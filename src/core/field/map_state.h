@@ -58,6 +58,9 @@ struct Flags {
     // Both Figaro bedrooms choose the rest scene using active Edgar5.
     std::optional<bool> party_edgar;
     std::optional<int> active_party_members;
+    // Airship cabin initializers distinguish active corps from enabled roster.
+    // Bit n represents canonical FFVI character status ID n (1–14).
+    std::optional<unsigned> airship_active_characters, airship_owned_characters;
 };
 // SetEntities enables a group additively; a floor can have several independent
 // switch/chest/story groups at once. group retains the final activation only for
