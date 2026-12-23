@@ -1666,9 +1666,11 @@ Shift, LB/RB. 4. Name change. 5. Shift+T, then T. 6. After a battle: L, arrows, 
 Start by loading a quicksave near the B2 entrance with the bridge timer off.
 Select an unopened cave chest and press Backslash once. Repeat the route
 from B1 to exercise the stair handoff. With Autowalk on, expect the
-same route to take the stairs, step on the bridge control, wait for an
-opening and continue to the chest. Expect movement at the opening without
-an intermediate arrival or wait instruction. With Autowalk off, stay put
+“Autowalk started” announcement once. Expect the same route to take the
+stairs, step on the bridge control and continue at each opening. Listen
+for “Arrived” at the selected chest. At the west chest it plays after
+Autowalk opens the chest and steps back to safe ground. Intermediate
+tiles give no arrival or wait instruction. With Autowalk off, stay put
 through at least one opening and closure. Listen for another Go now at the
 next opening. Follow the directions and expect the next instructions on
 reaching safe ground. For the west chest, Autowalk handles

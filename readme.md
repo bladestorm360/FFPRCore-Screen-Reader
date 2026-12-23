@@ -122,6 +122,7 @@ Common commands in both layouts:
 - FFV, Castle Exdeath 7F. Use chest directions or Shift+G. With Autowalk on, the guide approaches the moving tile, times the step, and continues after checking the alignment. With Autowalk off, request guidance on the moving tile and take the single step in the direction spoken at the cue. Puzzle Timing Cues in Navigation audio controls the accompanying tone.
 - FFVI, Cave to the Sealed Gate. Request directions once for a chest or Storyline destination. Autowalk reaches each bridge control and crosses when the bridge opens. In manual mode, follow the directions at each “Go now” cue. The cue repeats on later openings. Under Navigation audio, Sealed Gate Bridge Pings points toward the next step while the crossing is open.
 - FFVI, Narshe light puzzle. Start the guide with Shift+G. Under Navigation audio, Narshe Light Path Pings points toward the next step on the light path. Both puzzle ping settings start off and work independently of Beacon Navigation.
+- Cave Autowalk announces “Autowalk started” once and “Arrived” at the selected chest or gate objective. Intermediate crossings continue silently.
 - G: announce gil.
 - M outside battle: announce the current map.
 - V: announce walking or the current vehicle.

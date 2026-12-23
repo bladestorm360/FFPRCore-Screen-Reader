@@ -14,6 +14,7 @@
 namespace fixture {
 bool static_puzzle_walk=false, module_puzzle_walk=false;
 bool sealed_gate_handoff=false;
+bool sealed_gate_route=false;
 int static_puzzle_arrivals=0, module_puzzle_arrivals=0;
 struct Node { void* player=nullptr; void* controller=nullptr; bool enabled=true, airship=false, moving=false, up=false, down=false; float angle=0; unity::Vec2 cached{}; int mode=0;float acceleration=0,left_scale=1,right_scale=1;bool translation=false;
     void* observer=nullptr; void* candidate=nullptr; bool observing=true, moving_to_destination=false; unity::Vec2 heading{}; };
@@ -210,6 +211,7 @@ bool is(const char* name) {
     const std::string_view key = name;
     if (key == "PuzzleGuide.OwnsAutowalk") return fixture::static_puzzle_walk;
     if (key == "GameModule.PuzzleGuideActive") return fixture::module_puzzle_walk;
+    if (key == "FF6.SealedGate.RouteActive") return fixture::sealed_gate_route;
     if (key == "FF6.SealedGate.InternalAutowalkLeg") return fixture::sealed_gate_handoff;
     if (key == "GameStatePatches.IsFieldNavigationReady") return fixture::ready;
     if (key == "GameStatePatches.IsInputTransitionBlocked") return fixture::transition_blocked;
@@ -1424,6 +1426,7 @@ template<class Expect> void check_ff5_timed_step(Expect expect)
     for(const auto id:{game::Id::FF5,game::Id::FF6}) {
         fixture::game=id;
         const bool cave=id==game::Id::FF6;
+        fixture::sealed_gate_route=cave;
         fixture::sealed_gate_handoff=cave;
         fixture::static_puzzle_walk=cave; // The cave keeps its own native handoff.
         const auto speech_before=fixture::spoken.size();
@@ -1444,9 +1447,19 @@ template<class Expect> void check_ff5_timed_step(Expect expect)
             fixture::waits.back()();
             expect(fixture::spoken.size()==speech_before&&fixture::module_puzzle_arrivals==arrivals+2,
                    "FFVI forwards a missed window and an intermediate arrival silently to the cave owner");
+            fixture::sealed_gate_handoff=false;
+            fixture::cell={2,6,10};fixture::step();
+            walk::start(path,nullptr,field::TargetKind::Spot,{},false,false);
+            walk::d_InputAxis(nullptr,nullptr);
+            fixture::cell={2,7,10};fixture::step();walk::d_InputAxis(nullptr,nullptr);
+            fixture::cell={2,7,9};fixture::step();walk::d_InputAxis(nullptr,nullptr);
+            fixture::waits.back()();
+            expect(fixture::spoken.size()==speech_before+1&&fixture::spoken.back()==L"Arrived"&&
+                   fixture::module_puzzle_arrivals==arrivals+3,
+                   "the actual cave destination queues an arrival and retires through its owner");
         }
     }
-    fixture::sealed_gate_handoff=fixture::static_puzzle_walk=false;
+    fixture::sealed_gate_route=fixture::sealed_gate_handoff=fixture::static_puzzle_walk=false;
     fixture::game=game::Id::FF1;fixture::map_id=1;fixture::cell={1,1,1};
 }
 

@@ -121,9 +121,14 @@ std::optional<BridgePending> g_bridge_pending;
 int g_route_chest=-1; // explicit Pathfinder request, never set by the Puzzle Guide
 bool g_cave_puzzle=false;
 bool g_cave_walk_handoff=false;
+bool g_cave_walk_started=false;
 bool g_bridge_beacon=false;
 bool owns_sealed_route() {
     return g_active&&(g_route_chest>=0||g_cave_puzzle);
+}
+void announce_cave_walk_start() {
+    if(owns_sealed_route()&&g_follow_walk&&!std::exchange(g_cave_walk_started,true))
+        ffpr::say(T(L"Autowalk started"));
 }
 void use_bridge_beacon(bool active) {
     if(std::exchange(g_bridge_beacon,active)!=active)
@@ -192,6 +197,7 @@ void watch_manual_endpoint(field::baked_route::Cell endpoint) {
 void forget_walk() {
     g_follow_walk=false;
     g_cave_walk_handoff=false;
+    g_cave_walk_started=false;
     g_walk_endpoint.reset();
     g_timed_origin.reset();
     g_manual_endpoint.reset();
@@ -214,6 +220,7 @@ bool start_timed_crossing(const field::PathInfo& path,field::baked_route::Cell e
     }
     if(!autowalk::following_guide()) {g_cave_walk_handoff=false;return false;}
     g_walk_endpoint=endpoint;
+    announce_cave_walk_start();
     return true;
 }
 bool start_timed_crossing(const std::vector<field::baked_route::Cell>& cells,double deadline=0,
@@ -281,6 +288,11 @@ void retire_preview() {
     if(g_last_goal)field::baked_nav::clear_preview_destination(*g_last_goal);
     g_last_goal.reset();
 }
+void complete_guide() {
+    const bool cave_walk=g_cave_walk_started;
+    stop(false);
+    ffpr::say(T(cave_walk?L"Arrived":L"Puzzle guide finished"),false);
+}
 // One native event may produce several ready callbacks. Coalesce that pending
 // observation, not speech text. A new explicit guide request always speaks.
 void schedule_refresh() {
@@ -315,8 +327,7 @@ void schedule_refresh() {
                 g_finish_on_exit=0;g_finish_through.clear();
             }
             if(completed) {
-                stop(false);
-                ffpr::say(T(L"Puzzle guide finished"),false);
+                complete_guide();
                 return false;
             }
         }
@@ -326,7 +337,7 @@ void schedule_refresh() {
         // existing ready-state snapshot; add no native read, hook or callback.
         if(g_finish_on_scenario>=0&&g_finish_on_scenario<1024&&
            flags.scenario[static_cast<size_t>(g_finish_on_scenario)]==1) {
-            stop(false);ffpr::say(T(L"Puzzle guide finished"),false);return false;
+            complete_guide();return false;
         }
         g_count=flags.global[5].value_or(1);
         if(g_count>1&&g_pending_slot>=0&&g_pending_slot<3&&g_pending_slot!=g_slot) {
@@ -481,7 +492,8 @@ void next(bool explicit_request, bool allow_walk) {
             field::baked_nav::player_cell(field::map_handle(),field::player(),at)&&
             !g_bridge_pending->crossing.cells.empty()&&at==g_bridge_pending->crossing.cells.front()) {
             if(!explicit_request)return;
-            if(!g_follow_walk)ffpr::say(T(L"Wait here for Go now."),true);
+            if(g_follow_walk)announce_cave_walk_start();
+            else ffpr::say(T(L"Wait here for Go now."),true);
             return;
         }
         g_bridge_pending.reset();
@@ -531,7 +543,10 @@ void next(bool explicit_request, bool allow_walk) {
     worker_job::start(g_work,std::move(snapshot),planning,[context,explicit_request,requested_at,starting,readout_token,resume,chest](Plan result) {
         if(!readout::current(readout_token)||context!=g_context||!g_active||!ready()||result.map!=field::current_map_id()||!policy().allows_mask(result.puzzle_types))return;
         if(!result.supported||result.finished) {
-            if(chest>=0&&result.finished)field::baked_nav::clear_pending();
+            if(chest>=0&&result.finished) {
+                field::baked_nav::clear_pending();
+                if(g_cave_walk_started){complete_guide();return;}
+            }
             stop(false);
             if(explicit_request&&!result.note.empty())ffpr::say(result.note,true);
             return;
@@ -568,7 +583,7 @@ void next(bool explicit_request, bool allow_walk) {
             }
             if(!result.bridge->immediate&&result.bridge->phase>=0) {
                 watch_bridge(std::move(*result.bridge));
-                if(g_follow_walk)return;
+                if(g_follow_walk){announce_cave_walk_start();return;}
             }
             ffpr::say(prefix+result.note,explicit_request,{speech::Feature::Directions,requested_at,requested_at});return;
         }
@@ -652,11 +667,11 @@ void next(bool explicit_request, bool allow_walk) {
                         const bool at_chest=end.arrival_interaction&&
                             end.arrival_interaction->object_type==int(field::baked::ObjType::TreasureBox);
                         g_cave_walk_handoff=!at_chest;
-                        autowalk::start(path,nullptr,chosen.kind,{},false,false);
+                        autowalk::start(path,nullptr,chosen.kind,{},false,!g_cave_walk_started);
                         if(autowalk::following_guide()) {
-                            if(at_chest)g_walk_endpoint.reset();
-                            else g_walk_endpoint=end.cells.back();
+                            g_walk_endpoint=end.cells.back();
                             g_timed_origin.reset();
+                            g_cave_walk_started=true;
                             return;
                         }
                         g_cave_walk_handoff=false;
@@ -746,6 +761,13 @@ int install() {
         field::baked_route::Cell at;
         if(!ready()||!field::baked_nav::player_cell(field::map_handle(),field::player(),at)||
            (at!=*endpoint&&(!origin||at!=*origin)))return;
+        // The walker has already spoken arrival at a stable chest contact.
+        // Retire that route so a later manual pickup cannot speak it again.
+        if(g_route_chest>=0&&!g_cave_walk_handoff) {
+            field::baked_nav::clear_pending();
+            stop(false);
+            return;
+        }
         if(g_bridge_pending) {
             if(at!=*endpoint)return; // Native input declined this window. Keep watching.
             fieldnav::audio_loops::set_guide_beacon(sealed_gate::bridge_room);

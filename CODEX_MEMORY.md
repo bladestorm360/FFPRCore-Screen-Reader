@@ -1,6 +1,6 @@
 # Native FFPR durable memory
 
-**December 23 Cave to the Sealed Gate chests.** One Backslash request carries the chest through room changes, bridge activation and switches. The phase observer uses the ready field's map identity even when a direct quick-load leaves the interpreter ID unset. The bridge and Narshe light path each have a directional ping toggle. [Direct B2 quick-load timing](docs/re/SEALED_GATE_GUIDANCE_20261103.md#direct-b2-quick-load-timing) · [Directional audio](docs/re/SEALED_GATE_GUIDANCE_20261103.md#automatic-crossings-and-manual-openings).
+**December 23 Cave to the Sealed Gate chests.** One Backslash request carries the chest through room changes, bridge activation and switches. Autowalk speaks on start and final arrival. The phase observer uses the ready field's map identity after a direct quick-load. [Start and arrival](docs/re/SEALED_GATE_GUIDANCE_20261103.md#autowalk-start-and-final-arrival) · [Timing and audio](docs/re/SEALED_GATE_GUIDANCE_20261103.md#automatic-crossings-and-manual-openings).
 
 **December 23 Blackjack Storyline departure and Observation Post.** The active objective leads from the cabins to the Helm and continues from the ready overworld. On arrival, the normal Storyline route reaches the native scene and reads its party prerequisite when needed. [Route and log evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-23-blackjack-cabins-and-the-imperial-observation-post).
 

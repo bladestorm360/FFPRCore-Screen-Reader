@@ -274,3 +274,18 @@ activation handoff, successive manual openings and transfer of a manual
 wait to Autowalk. The verified build is installed in FFVI. Gameplay on the
 player's quicksave remains open.
 [Build and installation record](../SECURITY_AND_DISTRIBUTION.md#december-23-ffvi-direct-b2-quick-load).
+
+### Autowalk start and final arrival
+
+The player log confirms that Autowalk began its approach at 10745.250,
+observed a usable bridge opening at 10751.703 and moved before a native
+encounter. The first route leg and the internal handoff were both using
+silent starts. The cave now announces the accepted Autowalk request once,
+including when the first leg begins by waiting for a bridge opening.
+
+The walker announces arrival at a stable chest contact. When Autowalk
+opens the chest, the cave owner uses the native treasure receipt. For the
+west chest, it also completes the required step back to safe ground before
+queuing arrival. The gate objective queues arrival after its native scene
+receipt and return to field readiness. Switches, stairs, timed openings and
+safe stepping stones are intermediate handoffs and remain silent.

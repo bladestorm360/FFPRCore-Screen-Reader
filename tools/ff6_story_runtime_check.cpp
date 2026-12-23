@@ -206,6 +206,7 @@ void start(const field::PathInfo& path,const field::baked_nav::MapGoal* goal,fie
     fixture::walking=true;
     ++fixture::walk_starts;
     fixture::walk_announced=announce;
+    if(announce&&queries::is("FF6.SealedGate.RouteActive"))fixture::speech.emplace_back(L"Autowalk started");
 }
 void cancel(bool){fixture::walking=false;}
 bool start_windowed_guide_leg(const field::PathInfo& path,double safe_until) {
@@ -311,6 +312,7 @@ Plan plan(const Snapshot& input){
  if(input.map==162||input.map==41||input.map==48||input.map==50||input.map==52||input.map==60||input.map==626||input.map==218){field::baked_nav::GuideTarget target;target.goal.map_id=input.map;target.goal.entity_id=fixture::floating_control;target.instruction=fixture::infiltration_choice(input.map, target.goal.entity_id);out.targets.push_back(target);return out;}
  if(input.map==407){Plan::BridgeCrossing bridge;bridge.mode=fixture::bridge_mode;bridge.phase=0;bridge.immediate=fixture::bridge_immediate;bridge.cells={input.player,{1,input.player.x+1,input.player.y}};out.bridge=std::move(bridge);out.note=L"Bridge preview";return out;}
  if(input.map==408){field::baked_nav::GuideTarget target;target.goal.map_id=408;target.goal.entity_id=34;target.instruction=L"Choose Flick the switch.";out.targets.push_back(target);return out;}
+ if(input.map==411){field::baked_nav::GuideTarget target;target.goal.map_id=411;target.goal.entity_id=5;out.targets.push_back(target);return out;}
  if(input.map==19&&input.flags.scenario[137]==1&&input.flags.scenario[138]==0) {
     field::baked_nav::GuideTarget target;
     target.goal.map_id=19;
@@ -329,6 +331,13 @@ Plan plan(const Snapshot& input){
 }
 Plan sealed_gate_chest_plan(const Snapshot& input,int chest) {
     ++fixture::chest_requests;
+    if(input.flags.treasure[chest]==1) {
+        Plan result;result.map=input.map;result.supported=true;
+        if(chest==134&&input.player==field::baked_route::Cell{1,8,9})
+            result.bridge=Plan::BridgeCrossing{{{1,8,9},{1,9,9}},1,0,true};
+        else result.finished=true;
+        return result;
+    }
     if(input.map==406||(input.map==407&&(input.flags.local[1]==0||chest==135))) {
         Plan result;result.map=input.map;result.supported=true;
         field::baked_nav::GuideTarget target;
@@ -695,6 +704,8 @@ int main(){
         offsets["<currentMapId>k__BackingField"]=offsetof(DoorStorage,map);offsets["map"]=offsetof(DoorStorage,values);
         door_test_time=200;finish_scenario=-1;finish_exit=0;exit_through.clear();
         const auto go=[&]{return std::count(fixture::speech.begin(),fixture::speech.end(),L"Go now.");};
+        const auto starts=[&]{return std::count(fixture::speech.begin(),fixture::speech.end(),L"Autowalk started");};
+        const auto arrivals=[&]{return std::count(fixture::speech.begin(),fixture::speech.end(),L"Arrived");};
         const auto set_phase=[&](int phase){door_locals.values[1]=bridge_mode;door_locals.values[bridge_mode==1?2:3]=phase;};
         const auto sample=[&](int phase){
             set_phase(phase);door_test_time+=.06;
@@ -766,13 +777,24 @@ int main(){
                bridge_phase_step,"Shift+G replaces the chest observer with puzzle progression");
         owner_cell={1,9,9};walk_enabled=true;
         const int before_walks=walk_starts;
+        const auto before_start=starts();
         request_sealed_gate_chest(chest,true);flush();
-        expect(g_bridge_pending&&bridge_phase_step,
-               "Autowalk waits for the safe opening at the temporary chest contact");
+        expect(starts()==before_start+1&&g_bridge_pending&&bridge_phase_step,
+               "Autowalk announces when the first leg begins by waiting for a safe opening");
         const auto before_manual=go();
         open();
-        expect(go()==before_manual&&walk_starts==before_walks+1&&puzzle_confirm&&!walk_announced,
+        expect(go()==before_manual&&walk_starts==before_walks+1&&puzzle_confirm&&!walk_announced&&starts()==before_start+1,
                "Autowalk owns the temporary chest step and exact timed interaction");
+        const auto before_west_arrival=arrivals();
+        walking=false;owner_cell={1,8,9};flags.treasure[134]=1;
+        actions::run("GameModule.FieldStateChanged");if(step)step();flush();
+        expect(walking&&starts()==before_start+1&&arrivals()==before_west_arrival,
+               "the west chest's native receipt leads back to safe ground without an intermediate arrival");
+        owner_cell={1,9,9};walking=false;
+        actions::run("GameModule.GuidedWalkArrived");if(step)step();flush();
+        expect(!g_active&&arrivals()==before_west_arrival+1,
+               "Autowalk announces arrival after opening the west chest and returning to safe ground");
+        flags.treasure[134]=0;
         stop(false);walk_enabled=false;
         request_sealed_gate_chest(chest,false);flush();
         expect(g_bridge_pending&&!g_follow_walk,"manual routing owns the current wait before enabling Autowalk");
@@ -781,13 +803,14 @@ int main(){
         expect(g_route_chest==134&&g_follow_walk&&walking&&walk_starts==before_toggle+1,
                "starting Autowalk takes over a manual wait for the same chest");
         stop(false);map=406;owner_cell={1,12,21};flags.local[1]=0;
+        const auto before_stair=starts();
         expect(request_sealed_gate_chest(chest,true),"one Pathfinder command begins on the preceding floor");
         flush();expect(first_target==7&&!g_bridge_pending,"upstairs walks toward the original chest before any timer is armed");
         auto stair=std::move(fixture::route);
         field::PathInfo leg;leg.success=true;leg.guidance_index=0;leg.step_count=1;leg.next_map_id=407;
         leg.walk_phases.resize(1);leg.walk_phases.back().cells={{1,12,21},{1,12,22}};
         if(stair)stair(leg);
-        expect(walking,"Autowalk starts the native stair");
+        expect(walking&&starts()==before_stair+1,"Autowalk announces the requested route before the native stair");
         events::fire(events::Kind::MapChanging);walking=false;map=407;owner_cell={1,6,3};
         events::fire(events::Kind::MapChanged);
         fixture::ready=false;expect(step&&step(),"room construction cannot arm the bridge");
@@ -803,7 +826,7 @@ int main(){
                "native control return arms the crossing for the original chest without another command");
         const auto control_speech=fixture::speech.size();const auto control_walks=walk_starts;
         sample(1);fixture::ready=false;sample(0);fixture::ready=true;open();
-        expect(fixture::speech.size()==control_speech&&walk_starts==control_walks+1&&walking,
+        expect(fixture::speech.size()==control_speech&&starts()==before_stair+1&&walk_starts==control_walks+1&&walking,
                "one Autowalk request resumes silently at the next usable B2 opening");
         stop(false);owner_cell={1,18,5};selected_chest=8;
         field::baked_nav::MapGoal stable;
@@ -817,7 +840,14 @@ int main(){
         expect(walking&&!puzzle_confirm,"the stable chest honors the ordinary AutoInteract preference");
         owner_cell={1,19,5};walking=false;const auto before_stable=chest_requests;
         actions::run("GameModule.GuidedWalkArrived");if(step)step();flush();
-        expect(chest_requests==before_stable,"arriving at a stable chest does not restart the same walk");
+        expect(chest_requests==before_stable&&!g_active,"native arrival at a stable chest retires the route");
+        request_sealed_gate_chest(stable,true);flush();
+        if(auto confirmed_path=std::move(fixture::route))confirmed_path(leg);
+        walking=false;flags.treasure[135]=1;const auto before_stable_receipt=arrivals();
+        actions::run("GameModule.FieldStateChanged");if(step)step();flush();
+        expect(!g_active&&arrivals()==before_stable_receipt+1,
+               "a successful stable chest interaction announces final arrival after native readiness");
+        flags.treasure[135]=0;
         stop(false);flags.local[1].reset();walk_enabled=false;owner_cell={1,8,4};
         selected_chest=-1;
         nav_guidance=false;actions::run("GameModule.StorylineRoute");flush();
@@ -826,6 +856,19 @@ int main(){
         const auto story_go=go();
         open();
         expect(go()==story_go+1,"the Storyline Pathfinder request owns its native timing cue");
+        stop(false);map=411;walk_enabled=true;finish_scenario=225;flags.scenario[225]=0;
+        const auto story_starts=starts();const auto story_arrivals=arrivals();
+        actions::run("GameModule.StorylineWalk");flush();
+        leg.walk_phases.back().arrival_interaction.reset();
+        leg.walk_phases.back().cells={{1,4,20},{1,4,19}};
+        if(auto gate_path=std::move(fixture::route))gate_path(leg);
+        expect(walking&&starts()==story_starts+1,"the gate objective announces its explicit Autowalk start");
+        walking=false;fixture::ready=false;flags.scenario[225]=1;
+        actions::run("GameModule.FieldStateChanged");
+        expect(step&&step()&&arrivals()==story_arrivals,"the gate scene owns input before final arrival");
+        fixture::ready=true;if(step)step();
+        expect(!g_active&&arrivals()==story_arrivals+1,"ready gate completion queues the final arrival once");
+        map=407;owner_cell={1,8,4};walk_enabled=false;finish_scenario=-1;flags.scenario[225]=0;
         nav_guidance=true;g_storyline_route=false;
         stop(false);bridge_mode=2;set_phase(0);bridge_immediate=true;
         auto lines=fixture::speech.size();next(true);flush();expect(!g_bridge_pending&&fixture::speech.size()==lines+1&&fixture::speech.back()==L"Bridge preview","in-progress same-phase suffix is spoken immediately without waiting on a temporary tile");

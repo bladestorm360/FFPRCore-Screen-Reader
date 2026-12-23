@@ -388,10 +388,11 @@ void replan_from_current_position()
 
 void finish_arrival(Result result, std::wstring instruction, bool faced, bool prerequisite = false)
 {
-    const bool cave_handoff=!g_keep_destination&&game::is(game::Id::FF6)&&queries::is("FF6.SealedGate.InternalAutowalkLeg");
+    const bool cave_route=!g_keep_destination&&game::is(game::Id::FF6)&&queries::is("FF6.SealedGate.RouteActive");
+    const bool cave_handoff=cave_route&&queries::is("FF6.SealedGate.InternalAutowalkLeg");
     const char* guide_arrival = nullptr;
     if (!g_keep_destination) {
-        if (cave_handoff) guide_arrival = "GameModule.GuidedWalkArrived";
+        if (cave_route) guide_arrival = "GameModule.GuidedWalkArrived";
         else if (queries::is("PuzzleGuide.OwnsAutowalk")) guide_arrival = "PuzzleGuide.WalkArrived";
         else if (actions::defined("GameModule.GuidedWalkArrived") &&
                  queries::is("GameModule.PuzzleGuideActive"))
