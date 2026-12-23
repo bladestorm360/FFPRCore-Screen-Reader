@@ -232,3 +232,12 @@ or stereo presentation. The cave publishes only the current crossing's
 verified route and deadline. The Narshe guide publishes the next cardinal
 leg along the light path. A closed window, invalid pose, native transition
 or cancelled guide silences the corresponding route.
+
+The installed build passed three successive manual opening cycles in each
+bridge mode. The native-input fixture passed silent intermediate handoffs,
+deferred input at an expired window and movement through the following
+opening. The audio check exercised each individual setting, route turns,
+the timed deadline and the navigation audio master. The Narshe replay
+passed all 34 intermediate resumes. The current bridge and audio behavior
+awaits gameplay confirmation.
+[Build and installation record](../SECURITY_AND_DISTRIBUTION.md#december-23-ffvi-bridge-crossings-and-puzzle-pings).

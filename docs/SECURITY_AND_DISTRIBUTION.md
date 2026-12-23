@@ -1,5 +1,21 @@
 # Build and distribution security
 
+## December 23 FFVI bridge crossings and puzzle pings
+
+Eight focused checks, 79 embedded resources and the isolated 47-export
+smoke test passed. Microsoft Defender definitions `1.467.141.0` reported
+zero detections for all 22 staged files. Their hashes were unchanged.
+The payload was unsigned and the exclusion query was unavailable.
+The FFVI installation matched all 22 scanned files and preserved 28
+protected states, including settings and saves.
+
+Installed DLL SHA-256
+`fcbbfdaab38b4679d4388832d21efe731011c04e791799a3101481a878fa27b0`.
+Source checkpoint `2642e6885b2fd27f97b0fc459c289f647b7154ff` was verified on GitHub.
+The previous deployment used source checkpoint `f12a02d43f6c04d8a074e486619c7df217a97dec`
+and DLL SHA-256 `fbb363dfd72cba63bdf92fe52049f93ce3ae3b9b2cc464aa0903241ba736ae46`.
+Receipts are in `build_check/ff6-sealed-gate-guidance-audio-20261223`.
+
 ## December 23 FFVI continuous Sealed Gate timing
 
 The five focused checks, 79 embedded resources and isolated 47-export
