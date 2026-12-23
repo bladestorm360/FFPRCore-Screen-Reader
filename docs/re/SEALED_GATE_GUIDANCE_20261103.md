@@ -269,3 +269,8 @@ The exact native routines are archived outside Git in
 new native-shaped regression starts on B2 with the interpreter ID unset.
 It reproduced 35 failures against the installed source, including the
 stalled Autowalk, missing repeat cues and missing directional pings.
+The corrected fixture passed with zero failures, including the native
+activation handoff, successive manual openings and transfer of a manual
+wait to Autowalk. The verified build is installed in FFVI. Gameplay on the
+player's quicksave remains open.
+[Build and installation record](../SECURITY_AND_DISTRIBUTION.md#december-23-ffvi-direct-b2-quick-load).

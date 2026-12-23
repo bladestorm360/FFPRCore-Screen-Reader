@@ -1,5 +1,21 @@
 # Build and distribution security
 
+## December 23 FFVI direct B2 quick-load
+
+Six focused checks, 79 embedded resources and the isolated 47-export smoke
+test passed. Defender definitions `1.467.141.0` reported zero detections
+across the 22 staged files with unchanged hashes. The payload was unsigned
+and the exclusion query was unavailable. The FFVI installation matched all
+22 scanned files and preserved 28 protected states, including settings and
+saves.
+
+Installed DLL SHA-256
+`7c74d2ef4e48e67e647031e36ea1f1737d1ec60000d39cdff475e7c913f2d490`.
+Source checkpoint `abc9674ff79d26dd207e779d3c5fdd4a7033f043` was verified on GitHub.
+The previous deployment used source checkpoint `187b763f8897ae2cdac17bbf4eb82a3cf74def41`
+and DLL SHA-256 `fcbbfdaab38b4679d4388832d21efe731011c04e791799a3101481a878fa27b0`.
+Receipts are in `build_check/ff6-sealed-gate-quickload-20261223`.
+
 ## December 23 FFVI bridge crossings and puzzle pings
 
 Eight focused checks, 79 embedded resources and the isolated 47-export
