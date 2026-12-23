@@ -1,5 +1,14 @@
 # Playability and natural-play confirmation records
 
+## December 23 FFVI Imperial Observation Post
+
+For the current main objective while inside the Blackjack, request Storyline
+Autowalk. Follow it to the Helm, press Confirm and choose Take the wheel.
+Request Autowalk again once airborne. After landing and entering the
+Observation Post, it should continue to the scene with Terra and a
+companion in the active party. From the post entrance, Directions or
+Autowalk should also give that next leg directly.
+
 ## December 23 FFVI airship party destinations
 
 From either flight deck, choose the Pathfinder's Current Map filter and

@@ -162,6 +162,12 @@ public:
     std::vector<baked_route::Cell> route_positions(const baked::Submap& sm,const baked::Object& object);
     // Read only the already copied scenario bank; no native access on workers.
     std::optional<int> scenario_value(size_t index) const { return index < flags_.scenario.size() ? flags_.scenario[index] : std::nullopt; }
+    // The Observation Post rejects a party without active Terra or a companion.
+    std::optional<bool> observation_post_party_ready() const {
+        if (flags_.party_terra == false || (flags_.active_party_members && *flags_.active_party_members < 2)) return false;
+        if (flags_.party_terra && flags_.active_party_members) return true;
+        return {};
+    }
     // A hypothetical floor load starts with fresh local state and must never
     // inherit the loaded floor's observed groups or cached actor projections.
     Resolver after_floor_load(int map_id, std::span<const std::pair<int, int>> scenario_updates) const {

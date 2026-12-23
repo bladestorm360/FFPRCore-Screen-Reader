@@ -265,7 +265,6 @@ bool ff6_guide_for(Id id, int map)
     if (id == kNarsheDefense.target.id) return map == 19;
     if (id == kOpera.target.id) return in_range(map, 112, 118) || map == 576;
     if (id == ff6_id(523) || id == ff6_id(183)) return map == 143;
-    if (id == kImperialPost.target.id) return map == 162;
     if (id == kSealedGate.target.id) return in_range(map, 405, 411);
     if (id == kPalace.target.id) return in_range(map, 165, 179);
     if (id == kBurningHouse.target.id) return in_range(map, 412, 420);

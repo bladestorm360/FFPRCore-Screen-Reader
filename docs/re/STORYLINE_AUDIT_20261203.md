@@ -2473,3 +2473,41 @@ include worker setup and scheduling and are above 25 ms. They do not establish
 in-game response or frame cost. The fixture made zero native calls from the
 route worker. The exact payload passed smoke and Defender checks and was
 verified after installation in FFVI. Gameplay timing remains open.
+
+### December 23 Blackjack cabins and the Imperial Observation Post
+
+The player's log recorded “No path” for the main objective from the
+Blackjack Boarding Room at Ground (7,10). Ordinary Pathfinder navigation
+then reached the helm through the Lower Passage and Lounge. After takeoff,
+Storyline flew and landed at the Observation Post. The log recorded the
+second failure at the west arrival, Ground (6,17). Requests were sent to
+the local Puzzle Guide, and no route was requested for the active event.
+
+For the active Observation Post objective, an enabled helm now supplies the
+walking route from inside the ship. Each leg retains the original event
+and the actual door and arrival. The deck uses the existing saved-aircraft
+flight proof and pauses for the helm interaction. The normal choice reader
+announces Take the wheel. The ready overworld supplies the actual flight,
+landing and foot approach.
+
+At the Observation Post, Directions and Autowalk use the regular Storyline
+route to the active scene. The campaign shared a stale Puzzle Guide handoff
+for this ordinary story event. The same native party state that selects the
+approach now supplies the spoken prerequisite for a missing Terra or a solo
+party. Incomplete state is reported without guessing at a live route.
+
+The focused build passed 469 FFVI Storyline assertions over 585 production
+route legs, including complete routes from the logged Boarding Room and
+Lounge positions and from the deck arrival. The direct post replay reached
+the scene one step from the west entrance. The absent, solo and unknown
+party cases returned the expected readouts. Imperial travel, the shared
+Storyline checks and native Autowalk checks also passed.
+
+In the capped offline replay, the interior walking and local post legs
+took 0.67–1.15 ms per request. Helm proof took 38–109 ms and the following
+airborne plans took 50–160 ms including fixture scheduling. The worker made
+zero native calls. These figures do not measure in-game frame or speech
+latency. The build took about 20 minutes under the shared resource limits.
+The verified DLL is installed in FFVI. Gameplay confirmation is open.
+[Player check](../TESTING.md#december-23-ffvi-imperial-observation-post) ·
+[Payload verification](../SECURITY_AND_DISTRIBUTION.md#december-23-ffvi-imperial-observation-post).

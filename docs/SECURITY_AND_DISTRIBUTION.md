@@ -1,5 +1,16 @@
 # Build and distribution security
 
+## December 23 FFVI Imperial Observation Post
+
+The focused deployment installed FFVI DLL SHA-256
+`809e3ac85fdf315a492d345b896f2a8b7e312d0c56081a65ea2d7f2f1c1b29f5`.
+The build verified 79 embedded resources and the isolated host resolved all
+47 exports. Microsoft Defender definitions `1.467.133.0` reported zero
+detections on 22 exact staged files with stable hashes. The exclusion
+query was unverified and no local signing certificate was available.
+All 22 installed payload hashes and 28 protected file states matched.
+Local receipts are under `build_check/ff6-observation-post-20261223`.
+
 ## December 23 FFVI airship party destinations
 
 The focused FFVI deployment installed DLL SHA-256

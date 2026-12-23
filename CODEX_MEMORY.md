@@ -1,5 +1,7 @@
 # Native FFPR durable memory
 
+**December 23 Blackjack Storyline departure and Observation Post.** The active objective leads from the cabins to the Helm and continues from the ready overworld. On arrival, the normal Storyline route reaches the native scene and reads its party prerequisite when needed. [Route and log evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-23-blackjack-cabins-and-the-imperial-observation-post).
+
 **December 23 airship party destinations.** The Blackjack and Falcon use the native roster and active-party conditions to list reserve members by name in the Pathfinder's NPC category. [Native checks and verification](docs/re/OBJECT_IDENTITIES.md#december-23-ffvi-airship-party-destinations).
 
 **December 22 Blackjack Autowalk from Narshe.** FFVI Autowalk validates airborne steps as flight while passing over town entrances. The Observation Post objective uses its verified world entrance once the Blackjack is in flight. The offline route replay passed and the verified build is installed in FFVI. Gameplay confirmation remains open. [Movement replay](docs/re/AUTOWALK.md#december-22-ffvi-blackjack-flight-out-of-narshe) · [Storyline handoff](docs/re/STORYLINE_AUDIT_20261203.md#december-22-airborne-blackjack-from-narshe).

@@ -80,11 +80,11 @@ regions are never substituted for these barriers. Unknown party inputs retain
 possible pushback rather than certify onward travel. Explicit physical control
 goals keep the established manual-approach behavior.
 
-`imperial_post_party` is Other guidance, selected only after207 and before225.
-It explains that active Terra and at least one other current character are
-required, routes a qualified party to the real scene, and waits for ready217.
-The completed predicate retains the party requirements on repeat visits. The
-Other toggle controls this solution independently of Navigation guidance.
+Storyline handles the first allowed scene as an ordinary step-on event. At
+the post, the route explains the active-party requirement when it is unmet.
+The native barriers still handle repeat visits before receipt 225. The
+Blackjack departure and local Storyline route are documented in the
+[December 23 follow-up](STORYLINE_AUDIT_20261203.md#december-23-blackjack-cabins-and-the-imperial-observation-post).
 
 Canonical Terra1 and the current member count are copied in the existing
 bounded FFVI role pass; no additional getter, roster scan, hook or polling is

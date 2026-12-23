@@ -148,7 +148,7 @@ void cancel_route_work();
 void current_relays(const baked::Submap&, baked_route::Request&);
 void prepare_floating_connections(); // immutable graph facts, existing Data owner
 bool try_world_journey(const MapGoal&,TargetKind,const std::wstring&,PathInfo&);
-bool try_blackjack_journey(const MapGoal&,TargetKind,const std::wstring&,PathInfo&);
+bool try_blackjack_journey(const MapGoal&,TargetKind,const std::wstring&,PathInfo&,bool from_cabin=false);
 std::shared_ptr<const baked::TransitionGrid> current_transitions(const baked::Submap&);
 void cancel_follow_work();
 void cancel_quick_work();
@@ -5162,6 +5162,12 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
         const bool observation_post_departure = game::is(game::Id::FF6) && goal_in.storyline &&
             goal_in.map_id == 162 && goal_in.entity_id == 19 && goal_in.entry_point == 1 &&
             state.scenario_value(207) == 1 && state.scenario_value(217) == 0;
+        // Retain the native event identity for the future airborne approach.
+        // Reducing it to a floor entry first loses the helm departure leg.
+        if (observation_post_departure && here->first_map_id >= 119 && here->first_map_id <= 124 &&
+            hooks::guarded_r("BakedNav.BlackjackDeparture", false, [&] {
+                return try_blackjack_journey(goal_in, kind, name, out, true);
+            })) return true;
         const bool post_from_air = observation_post_departure && here->first_map_id == 1 &&
             ff6_airship(planning_vehicle().type);
         if (observation_post_departure && (here->first_map_id == 14 || here->first_map_id == 3 || post_from_air)) {
@@ -5290,6 +5296,21 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
     return hooks::guarded_r("BakedNav.RouteToGoal", false, [&] {
         if(try_blackjack_journey(goal_in,kind,name,out))return true;
         const int map_id = planning_map_id();
+        if (game::is(game::Id::FF6) && map_id == 162 && goal_in.storyline &&
+            goal_in.map_id == 162 && goal_in.entry_point == 1 &&
+            goal_in.entity_id >= 18 && goal_in.entity_id <= 20) {
+            const auto state = planning_state();
+            if (state.scenario_value(207) == 1 && state.scenario_value(217) == 0 && state.scenario_value(225) == 0) {
+                const auto ready = state.observation_post_party_ready();
+                if (ready != true) {
+                    invalidate_active();
+                    clear_pending();
+                    out.reason = T(ready == false ? L"Bring Terra and at least one other character in the active party.":
+                        L"Story guidance is waiting for current game state.");
+                    return true;
+                }
+            }
+        }
         MapGoal goal = goal_in;
         if (const auto* current = kind == TargetKind::Infer ? istory_current(*there,goal) : nullptr) {
             auto state = planning_state();

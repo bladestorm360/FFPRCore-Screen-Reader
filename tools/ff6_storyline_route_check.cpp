@@ -24,6 +24,7 @@ struct Arrival {
     std::optional<Cell> parked_blackjack = {};
     bool tomb_turtle_crossed = false;
     std::optional<Cell> parked_falcon = {};
+    bool owns_blackjack = false;
 };
 
 map_state::Flags scene_state(const Ff6Receipts& receipts, const Arrival& origin)
@@ -32,6 +33,7 @@ map_state::Flags scene_state(const Ff6Receipts& receipts, const Arrival& origin)
     flags.scenario.fill(0);
     flags.global.fill(0);
     flags.treasure.fill(0);
+    if (origin.owns_blackjack) flags.treasure[903] = 1;
     flags.area.fill(0);
     flags.local.fill(0);
     std::copy(receipts.begin(), receipts.end(), flags.scenario.begin());
@@ -118,7 +120,7 @@ std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const
                     text::to_utf8(path.reason).c_str(), text::to_utf8(path.error).c_str());
         if (observe_crossings) {
             const std::chrono::duration<double,std::milli> elapsed = std::chrono::steady_clock::now() - started;
-            std::printf("  Narshe return planner %.3f ms\n", elapsed.count());
+            std::printf("  Storyline planner %.3f ms\n", elapsed.count());
         }
         if (!path.success || path.required_trap || path.walk_phases.empty()) return {};
         if (print_navigation_states) ff6_navigation_check::write_arrival(origin.cell,origin.vehicle,state);
@@ -245,10 +247,19 @@ std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const
             (transfer->destination != 2 || transfer->arrival != Cell{1,53,59})) return {};
         if (origin.map == 124 && receipts[226] == 1 && receipts[282] == 0 && transfer->destination == 1 &&
             (transfer->entity_id != 1 || transfer->arrival != Cell{1,83,239})) return {};
+        if (origin.owns_blackjack && objective.map == 162 && origin.map >= 120 && origin.map <= 124) {
+            constexpr std::array next_floor{119, 120, 121, 122, 121};
+            if (transfer->destination != next_floor[static_cast<size_t>(origin.map - 120)] || final.manual_after ||
+                !leg.pending.valid || leg.pending.goal.map_id != 162 || leg.pending.goal.entity_id != 19 ||
+                leg.pending.goal.entry_point != 1) return {};
+        }
         if (origin.map == 119 && transfer->entity_id == 9 && transfer->destination == 1) {
-            // The guest crew boards the visible Blackjack after operating
-            // deck control 9. PointIn 1 alone would place them at Narshe.
-            if (transfer->arrival != Cell{1,22,93} || !final.manual_after) return {};
+            // Native takeoff uses the actual ship pose for an owned Blackjack.
+            // The first guest departure instead has its own scripted arrival.
+            const auto expected = origin.owns_blackjack ? origin.parked_blackjack : std::optional<Cell>(Cell{1,22,93});
+            if (transfer->arrival != expected || !final.manual_after || final.action_after.empty()) return {};
+            if (origin.owns_blackjack && (!leg.pending.valid || leg.pending.goal.map_id != 162 ||
+                leg.pending.goal.entity_id != 19 || leg.pending.goal.entry_point != 1)) return {};
             origin.vehicle = 4;
         }
         if (origin.map == 463 && transfer->destination == 463) {
@@ -365,6 +376,43 @@ void blackjack_autowalk_from_narshe()
         fixture::capture_ready = fixture::probe_walk_edge = false;
         fixture::current_map = 0;
         fixture::observed_vehicle = {};
+    }
+}
+
+void blackjack_cabins_and_observation_post()
+{
+    using exdeath_routes::check;
+    Ff6Receipts receipts;
+    receipts.fill(0);
+    std::fill_n(receipts.begin(),208,std::optional{1});
+    const auto stage = ff6_stage(receipts, 162);
+    check(stage.objective && stage.objective->map == 162 && !stage.local_guide,
+        "inside the Observation Post, Storyline dispatches its normal route instead of an absent guide");
+    if (!stage.objective) return;
+    for (auto start : {Arrival{124,{1,7,10}}, Arrival{120,{2,38,18}}, Arrival{119,{2,19,6}}}) {
+        start.owns_blackjack = true;
+        start.parked_blackjack = Cell{1,84,34};
+        const auto reached = replay(receipts, start, *stage.objective, {}, 0, true);
+        check(reached && reached->map == 162,
+            "the active objective goes through native Blackjack doors and helm, lands and reaches the post event");
+    }
+    const Arrival post{162,{1,6,17}};
+    auto reached = replay(receipts, post, *stage.objective);
+    check(reached && reached->map == 162 && reached->cell != post.cell,
+        "Storyline from the reported post entrance reaches the actual scene contact");
+    const auto targets = contacts(*stage.objective, post.map);
+    if (targets.empty()) return;
+    for (int condition = 0; condition < 3; ++condition) {
+        auto state = scene_state(receipts, post);
+        if (condition == 0) state.party_terra = false;
+        if (condition == 1) state.active_party_members = 1;
+        if (condition == 2) state.party_terra.reset();
+        const auto& target = targets.front();
+        const auto leg = exdeath_routes::route(post.map, post.cell, state, target.goal, target.kind);
+        const auto* expected = condition == 2 ? L"Story guidance is waiting for current game state.":
+            L"Bring Terra and at least one other character in the active party.";
+        check(!leg.path.success && leg.path.reason == expected,
+            "an absent, solo or unknown party receives the verified local prerequisite instead of a path");
     }
 }
 
@@ -1616,6 +1664,7 @@ int main(int argc, char** argv)
         ruin_branches();
         party_scene_contacts();
         storyline_character_branches();
+        blackjack_cabins_and_observation_post();
     });
     worker.join();
     blackjack_autowalk_from_narshe();

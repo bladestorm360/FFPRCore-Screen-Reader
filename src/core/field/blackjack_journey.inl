@@ -1,26 +1,52 @@
 // Exact native BJoutboard fly branch. The ordinary cross-floor graph must
 // never use World PointIn1 (Narshe) for OnTheVehicle4. Prove the continuation
 // from an owned saved pose, then publish only the reachable manual control.
-// One source, one future context and one ordinary control route; no native
-// access, vehicle creation, input, timer or unbounded recursive expansion.
-bool try_blackjack_journey(const MapGoal& goal,TargetKind kind,const std::wstring& name,PathInfo& out) {
-    if(!game::is(game::Id::FF6)||!g_route_snapshot||g_route_snapshot->map_id!=119||
-       goal.map_id==119||!g_route_snapshot->vehicle_shortcuts||goal.avoid_other_events)return false;
+// From a cabin, publish the next native door toward the helm. Prove the
+// airborne route once the actual flight deck and saved aircraft pose are ready.
+bool try_blackjack_journey(const MapGoal& goal,TargetKind kind,const std::wstring& name,PathInfo& out,bool from_cabin) {
+    if(!game::is(game::Id::FF6)||!g_route_snapshot||!g_route_snapshot->vehicle_shortcuts||
+       (goal.map_id>=119&&goal.map_id<=124)||goal.avoid_other_events)return false;
     auto& snapshot=*g_route_snapshot;
+    const bool on_deck=snapshot.map_id==119;
+    if(!on_deck&&(!from_cabin||snapshot.map_id<120||snapshot.map_id>124))return false;
     const auto* there=baked::submap_by_map_id(goal.map_id);
-    if(!there||(!there->world&&!goal.allow_world_transit))return false;
+    const auto* deck=baked::submap_by_map_id(119);
+    if(!deck||!there||(!there->world&&!goal.allow_world_transit))return false;
     out={};out.error=T(L"No path found");
     if(planning_cancelled())return true;
     const baked::Object* flight=nullptr;
-    for(const auto& object:baked::grids(*snapshot.submap).objects)
+    for(const auto& object:baked::grids(*deck).objects)
         if(object.type==baked::ObjType::Warp&&(object.d&baked::kBlackjackSavedFlight)&&
-           snapshot.state.active(*snapshot.submap,object)&&!snapshot.state.consumed(*snapshot.submap,object))flight=&object;
+           snapshot.state.active(*deck,object)&&!snapshot.state.consumed(*deck,object))flight=&object;
     if(!flight) {
         // After the Sealed Gate, the grounded Blackjack's cabin stairs
         // lead to a native cargo exit. They have no active flight control.
-        if (snapshot.state.scenario_value(226) == 1 && snapshot.state.scenario_value(282) == 0) {
+        if (!on_deck || (snapshot.state.scenario_value(226) == 1 && snapshot.state.scenario_value(282) == 0)) {
             out = {};
             return false;
+        }
+        return true;
+    }
+    MapGoal control;control.map_id=119;control.entity_id=flight->entity_id();
+    control.cell={flight->layer,flight->tx,flight->ty};control.raw_name=baked::object_identifier(*flight);
+    if (!on_deck) {
+        // Use the existing indoor route and preserve used door stamps under
+        // the temporary control goal. Restore the real objective alongside
+        // the returned door receipt so arrival continues in Storyline.
+        remember_destination(goal, kind, name);
+        g_pending->goal = control;
+        g_pending->kind = TargetKind::Interact;
+        const auto original = std::exchange(snapshot.goal, control);
+        route_to_goal(nullptr, nullptr, control, TargetKind::Interact, name, out);
+        snapshot.goal = original;
+        if (g_pending->valid) {
+            g_pending->goal = goal;
+            g_pending->kind = kind;
+        }
+        if (out.success && snapshot.active.valid) {
+            snapshot.active.target = goal.cell;
+            snapshot.active.goal_map_id = goal.map_id;
+            snapshot.active.allow_world_transit = goal.allow_world_transit;
         }
         return true;
     }
@@ -45,8 +71,6 @@ bool try_blackjack_journey(const MapGoal& goal,TargetKind kind,const std::wstrin
         }
     }
     if(planning_cancelled())return true;
-    MapGoal control;control.map_id=119;control.entity_id=flight->entity_id();
-    control.cell={flight->layer,flight->tx,flight->ty};control.raw_name=baked::object_identifier(*flight);
     const auto original=snapshot.goal;snapshot.goal=control;
     const bool planned=route_to_goal(nullptr,nullptr,control,TargetKind::Interact,name,out);
     snapshot.goal=original;
