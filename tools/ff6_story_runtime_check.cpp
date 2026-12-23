@@ -30,6 +30,7 @@ bool ready=true;int map=498;std::wstring scene=L"Field";
 int verbosity=-1,floating_control=155;
 bool nav_guidance=true,other_guidance=true;
 bool walk_enabled=false,walking=false;
+int selected_chest=-1, chest_requests=0;
 int walk_starts=0,walk_entity=-1;
 bool walk_announced=false;
 int beacon_map=0;
@@ -213,7 +214,13 @@ std::wstring map_exit_name(int id){fixture::native();return std::to_wstring(id);
 namespace field::map_state {Flags snapshot(){fixture::native();++fixture::state_reads;return fixture::flags;} std::optional<int> scenario_flag(int n){fixture::native();++fixture::scalar_reads;return n>=0&&n<1024?fixture::flags.scenario[size_t(n)]:std::optional<int>{};} }
 namespace field::scanner {
 void invalidate_map(){fixture::native();}
-bool remembered_chest(baked_nav::MapGoal&, std::wstring&) { fixture::native(); return false; }
+bool remembered_chest(baked_nav::MapGoal& goal, std::wstring&) {
+    fixture::native();
+    if (fixture::selected_chest<0) return false;
+    goal.map_id=407;goal.entity_id=fixture::selected_chest;
+    goal.cell=fixture::selected_chest==7?baked_route::Cell{1,8,10}:baked_route::Cell{1,19,6};
+    return true;
+}
 }
 namespace field::baked_nav {
 unity::Vec3 world_of(void*,const baked_route::Cell& cell){return {float(cell.x),float(cell.y),0};}
@@ -225,6 +232,7 @@ void finish_exit_capture(ExitSnapshot&){fixture::native();}
 DefenseAdvice defense_advice(ExitSnapshot& snapshot,const DefenseContext& context,std::function<bool()>){DefenseAdvice out;for(const auto& goal:context.enemies)if(snapshot.cells[static_cast<size_t>(goal.entity_id)]){out.intercept=goal;out.intercept->cell=*snapshot.cells[static_cast<size_t>(goal.entity_id)];out.warning=L"Terra in danger. Party 2 closest.";out.closest_party=1;break;}return out;}
 bool cell_at(void*,unity::Vec3 at,baked_route::Cell& out){fixture::native();out={1,static_cast<int>(at.x),static_cast<int>(at.y)};return true;}
 bool prepared(){return true;}void invalidate(){fixture::native();}void clear_pending(bool){fixture::native();}
+bool pending_goal(MapGoal&,TargetKind&,std::wstring&){fixture::native();return false;}
 void clear_preview_destination(const MapGoal&){fixture::native();++fixture::retired;}
 bool player_cell(void*,void*,baked_route::Cell& out){fixture::native();out=fixture::owner_cell;return true;}
 void request_guidance(std::vector<GuideTarget> candidates,std::function<void(PathInfo)> fn,const map_state::Flags* release,const DefenseContext*){fixture::native();fixture::first_target=candidates.front().goal.entity_id;if(release&&release->area[1]==0)++fixture::predicted;++fixture::requests;fixture::route=std::move(fn);}
@@ -300,6 +308,12 @@ Plan plan(const Snapshot& input){
  field::baked_nav::GuideTarget target;target.goal.map_id=input.map==386?386:input.map==466?466:498;target.goal.cell={1,4,5};target.goal.entity_id=input.map==386?11:input.map==466?0:42;target.instruction=input.map==386?fixture::clock_instruction:input.map==466?L"Examine the gravestone. Choose Yes, then WEHT, DLRO, QSSI, ERAU.":L"Guide";out.targets.push_back(target);
  if(input.map==318){out.defense.emplace();for(int id:{18,19}){field::baked_nav::MapGoal goal;goal.map_id=318;goal.entity_id=id;out.defense->enemies.push_back(goal);}}
  if(fixture::released_refresh){target.goal.entity_id=108;out.targets.insert(out.targets.begin(),target);}if(fixture::held_plate){out.anticipated_release=input.flags;out.anticipated_release->area[1]=0;out.hold_note=L"Stay on this switch";}return out;
+}
+Plan sealed_gate_chest_plan(const Snapshot& input,int chest) {
+    ++fixture::chest_requests;
+    auto result=plan(input);
+    if(chest==7&&input.player==field::baked_route::Cell{1,9,9})result.bridge->manual_only=true;
+    return result;
 }
 }
 int main(){
@@ -662,6 +676,23 @@ int main(){
             bridge_phase=0;std::thread foreign([&]{cycle();});foreign.join();flush();expect(go()==before,"foreign-thread bridge callback performs no native observation or speech");
             stop(false);
         }
+        stop(false);bridge_mode=1;bridge_phase=0;selected_chest=7;nav_guidance=false;
+        field::baked_nav::MapGoal chest;std::wstring label;
+        field::scanner::remembered_chest(chest,label);
+        const int counted=chest_requests;
+        expect(request_sealed_gate_chest(chest,false),"Backslash can own a timed chest with puzzle guidance off");
+        flush();
+        expect(chest_requests==counted+1&&g_route_chest==7&&g_bridge_pending&&!g_bridge_pending->armed,
+               "Pathfinder previews the selected chest and waits for its next request");
+        request_sealed_gate_chest(chest,false);const auto chest_go=go();
+        d_bridge_a(nullptr,nullptr);flush();
+        expect(go()==chest_go+1,"second Pathfinder request releases the selected chest timing cue");
+        request_sealed_gate_chest(chest,false);flush();request_sealed_gate_chest(chest,false);
+        d_bridge_a(nullptr,nullptr);
+        nav_guidance=true;actions::run("GameModule.PuzzleGuide");flush();
+        expect(go()==chest_go+1&&chest_requests==counted+2&&g_route_chest<0&&g_bridge_pending&&
+               !g_bridge_pending->armed,"Shift+G retires the queued chest cue and starts puzzle progression");
+        selected_chest=-1;
         stop(false);bridge_mode=2;bridge_phase=0;d_bridge_b(nullptr,nullptr);bridge_immediate=true;
         auto lines=fixture::speech.size();next(true);flush();expect(!g_bridge_pending&&fixture::speech.size()==lines+1&&fixture::speech.back()==L"Bridge preview","in-progress same-phase suffix is spoken immediately without waiting on a temporary tile");
         stop(false);bridge_phase=1;d_bridge_b(nullptr,nullptr);lines=fixture::speech.size();next(true);flush();expect(!g_bridge_pending&&fixture::speech.size()==lines,"changed native phase rejects an obsolete immediate crossing");bridge_immediate=false;

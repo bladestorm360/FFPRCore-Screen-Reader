@@ -34,3 +34,8 @@ inline bool east_bank(Cell at) {
     return at.layer == 1 && at.x >= east_shelf.x && at.y <= east_cell.y;
 }
 }
+
+namespace ffpr::ff6::story {
+// Called by the Pathfinder after it resolves an explicit interaction request.
+bool request_sealed_gate_chest(const field::baked_nav::MapGoal& goal, bool walking);
+}

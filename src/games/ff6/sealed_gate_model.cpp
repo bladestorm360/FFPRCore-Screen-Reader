@@ -52,22 +52,26 @@ void chest_target(Plan& out, int entity, BridgeCell cell) {
     target.instruction = T(L"Open the Treasure Chest.");
 }
 }
-Plan sealed_gate_bridge_plan(const Snapshot& state,const json::Value& guide) {
+namespace {
+Plan bridge_plan(const Snapshot& state,const json::Value& guide,int chest) {
     using namespace sealed_gate;
     modtext::LocaleScope locale(state.locale);Plan out;out.map=state.map;out.supported=true;
     const auto waiting=[&]{out.unknown=true;out.note=T(L"Story guidance is waiting for current game state.");return out;};
     if(state.map!=407||state.player.layer!=1||!state.flags.local[1]||state.cancelled&&state.cancelled())return waiting();
     const int mode=*state.flags.local[1];if(mode<0||mode>2)return waiting();
-    const int chest = state.sealed_gate_chest == west_chest && state.flags.treasure[134] != 1 ? west_chest :
-        state.sealed_gate_chest == east_chest && state.flags.treasure[135] != 1 ? east_chest : -1;
+    if (chest >= 0 && state.flags.treasure[chest == west_chest ? 134 : 135] == 1) {
+        out.finished = true;
+        out.note = T(L"Destination is no longer available");
+        return out;
+    }
     if (chest == east_chest && east_bank(state.player)) {
         chest_target(out, chest, east_cell);
         return out;
     }
     if (chest >= 0 && west_bank(state.player) && (mode != 1 || state.player != bridge_start)) {
         bridge_target(out, bridge_start, bridge_trigger);
-        out.targets.back().instruction = mode == 1 ? T(L"Use the Puzzle Guide for the timed bridge crossing.")
-            : T(L"Step on the bridge control, then use the Puzzle Guide.");
+        out.targets.back().instruction = mode == 1 ? T(L"Timed bridge crossing. Request directions again.")
+            : T(L"Step on the bridge control, then request directions again.");
         return out;
     }
     if (chest >= 0 && mode != 1) {
@@ -87,27 +91,29 @@ Plan sealed_gate_bridge_plan(const Snapshot& state,const json::Value& guide) {
         return out;
     }
     const auto advise=[&](Plan::BridgeCrossing leg){
-        leg.chest = chest;
         const auto directions=bridge_directions(leg.cells);if(directions.empty())return waiting();
         if(leg.phase<0){
-            out.note=directions+L". "+T(L"Stop in the next safe area, then request the guide again.");
+            out.note=directions+L". "+T(chest >= 0 ? L"Stop in the next safe area, then request directions again."
+                                                     : L"Stop in the next safe area, then request the guide again.");
             out.bridge=std::move(leg);
             return out;
         }
-        out.note=leg.immediate?directions+L". "+T(L"Reach this safe area immediately, then request the guide again."):
-            TF(L"Next safe area: {0}. Request the guide again when ready, then wait for Go now.",{directions});
+        out.note=leg.immediate?directions+L". "+T(chest >= 0 ? L"Reach this safe area immediately, then request directions again."
+                                                            : L"Reach this safe area immediately, then request the guide again."):
+            TF(chest >= 0 ? L"Next safe area: {0}. Request directions again when ready, then wait for Go now."
+                          : L"Next safe area: {0}. Request the guide again when ready, then wait for Go now.",{directions});
         if (leg.manual_only) out.note = directions + L". " +
             T(L"Face south, open the treasure chest, then step east immediately.") + L" " +
-            T(L"Request the guide again when ready, then wait for Go now.");
+            T(L"Request directions again when ready, then wait for Go now.");
         out.bridge=std::move(leg);return out;
     };
-    if (chest >= 0) {
+    if (mode == 1) {
         const auto phase = state.flags.local[2];
-        if (!phase || (*phase != 0 && *phase != 1)) return waiting();
+        if (chest >= 0 && (!phase || (*phase != 0 && *phase != 1))) return waiting();
         const BridgeCell split{1,12,7}, shelf{1,11,9}, west_wait{1,9,9};
         // Both shelves are stable across the cycle. The approach immediately
         // north of the western chest disappears, so its final cue is manual.
-        if (state.player == west_contact && *phase == 0) {
+        if (state.player == west_contact && phase == 0) {
             if (chest == west_chest) {
                 out.note = T(L"Face south, open the treasure chest, then step east immediately.");
                 return out;
@@ -134,6 +140,8 @@ Plan sealed_gate_bridge_plan(const Snapshot& state,const json::Value& guide) {
                 back = {};
             }
         } else {
+            // Puzzle completion can resume from a chest detour. The same
+            // return legs bring the player back to the main crossing.
             routes.push_back({{west_wait, {1,10,9}, shelf}, 1, 1});
             routes.push_back({{shelf, {1,12,9}, {1,12,8}, split}, 1, 0});
         }
@@ -156,5 +164,26 @@ Plan sealed_gate_bridge_plan(const Snapshot& state,const json::Value& guide) {
         leg.cells.erase(leg.cells.begin(),at);leg.immediate=true;return advise(std::move(leg));
     }
     return waiting();
+}
+}
+
+Plan sealed_gate_bridge_plan(const Snapshot& state,const json::Value& guide) {
+    return bridge_plan(state, guide, -1);
+}
+
+Plan sealed_gate_chest_plan(const Snapshot& state, int chest) {
+    const auto* guides = data::game_json("puzzles").get(L"story_guides");
+    if (guides && guides->arr.size() <= 48 &&
+        (chest == sealed_gate::west_chest || chest == sealed_gate::east_chest)) {
+        for (const auto& guide : guides->arr) {
+            const auto* id = guide.get(L"id");
+            if (id && id->s == L"sealed_gate") return bridge_plan(state, guide, chest);
+        }
+    }
+    Plan result;
+    result.map = state.map;
+    modtext::LocaleScope locale(state.locale);
+    result.note = T(L"Navigation map data unavailable");
+    return result;
 }
 }

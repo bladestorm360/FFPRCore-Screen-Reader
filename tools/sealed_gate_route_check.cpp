@@ -156,7 +156,7 @@ void check_chest_directions() {
          std::thread worker([&] {
              if (browse) {
                  const auto listing = plan_browse_snapshot(snapshot).route;
-                 expect(!listing.direct && listing.reason.find(L"Puzzle Guide") != std::wstring::npos,
+                 expect(!listing.direct && listing.reason.find(L"directions") != std::wstring::npos,
                         "normal B2 treasure browsing identifies the bridge requirement");
              } else result = plan_snapshot(snapshot);
          });
@@ -187,7 +187,7 @@ void check_chest_directions() {
                 "directions from the reported B2 pose lead to the control and keep the chest selected");
          request({1,6,3}, true);
          const auto waiting = request(bridge_start, false);
-         expect(!waiting.path.success && waiting.path.reason.find(L"Puzzle Guide") != std::wstring::npos,
+         expect(!waiting.path.success && waiting.path.reason.find(L"Request directions again") != std::wstring::npos,
                 "directions at the bridge explain the timed handoff without exporting a stale walk");
      }
      const Cell contact = chest == west_chest ? west_contact : east_shelf;

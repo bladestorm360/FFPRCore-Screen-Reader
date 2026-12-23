@@ -141,3 +141,23 @@ physical identities, and its runtime cue fixture passed. Directions from
 the reported B2 pose start one south and two east in every tested state.
 The build, exact payload scan and local FFVI install are recorded in
 [build and distribution security](../SECURITY_AND_DISTRIBUTION.md#december-23-ffvi-sealed-gate-chests).
+
+### Pathfinder and Puzzle Guide controls
+
+Backslash keeps the selected chest through the stairs, bridge control and
+timed crossing. When walking manually, request directions again when ready
+for the next Go now cue. With Autowalk enabled, it can take the verified
+timed legs between safe areas. The west chest's final step and opening
+remain manual. The stable east bank uses the ordinary chest interaction
+route. Chest directions are available with puzzle guidance disabled.
+
+Shift+G follows the cave's puzzle progression. If the player starts on
+the western chest detour, the guide follows the safe return legs to the
+main crossing. The later island treasure remains a receipt for the cave's
+puzzle completion. Optional B2 treasure routes belong to Backslash.
+
+`entity_nav.cpp` passes the exact B2 chest from the Pathfinder request to
+the timer owner in `story_guidance.cpp`. The puzzle model receives only the
+current game state. Chest planning uses the same verified bridge geometry
+with the Pathfinder's explicit destination. A new route, a switch to
+Shift+G, or a native loading boundary retires the relevant pending cue.

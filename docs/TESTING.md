@@ -1670,12 +1670,13 @@ Shift, LB/RB. 4. Name change. 5. Shift+T, then T. 6. After a battle: L, arrows, 
 
 ## December 23 FFVI Sealed Gate treasure
 
-Select either unopened B2 chest from inside the cave and request Directions.
+Select either unopened B2 chest from inside the cave and press Backslash.
 From B1, expect directions to the B2 stairs. From the B2 entrance, expect
-directions to the timed bridge control. After reaching the control, press
-Shift+G for the selected chest's crossing and press it again when ready for
-the timing cue. The west chest guide asks you to open it and step back east
-immediately. The east chest is reachable from the stable bank.
+directions to the timed bridge control. After reaching the control, use
+Backslash for the selected chest's crossing. For a manual leg, press it
+again when ready for the timing cue. At the west chest, open it and step
+back east immediately. The east chest is reachable from the stable bank.
+With either chest selected, Shift+G follows the cave puzzle onward.
 
 ## FF6
 

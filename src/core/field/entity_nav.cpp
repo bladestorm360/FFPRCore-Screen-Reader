@@ -30,6 +30,7 @@
 #include "storyline.h"
 #include "ff5_istory_b5.h"
 #include "map_state.h"
+#include "../../games/ff6/sealed_gate_chests.h"
 #include "../core.h"
 #include "../frame.h"
 #include "../game.h"
@@ -604,6 +605,8 @@ void announce_ready_entity(bool walking, double requested_at, bool automatic = f
         const auto floor=e->remote()?e->floor_name:current_map_name();
         name=e->display_name()+(floor.empty()?std::wstring():L" ("+floor+L")");
     }
+    if (!automatic && kind == TargetKind::Interact && game::is(game::Id::FF6) &&
+        ffpr::ff6::story::request_sealed_gate_chest(walk_goal, walking)) return;
     if ((!e || (e->kind == Kind::TreasureChest && (!e->is_opened() ||
             pyramid_routes::sliding_chest(walk_goal.map_id, walk_goal.entity_id, walk_goal.cell)))) &&
         game::is(game::Id::FF5) && current_map_id() == pyramid_routes::timed_floor &&

@@ -35,7 +35,7 @@ bool plan(RouteSnapshot& snapshot, PathInfo& path) {
         return true;
     }
 
-    const auto guide = T(L"Use the Puzzle Guide for the timed bridge crossing.");
+    const auto crossing = T(L"Timed bridge crossing. Request directions again.");
     if (west_bank(at) && mode && at != bridge_start) {
         // The control is a step event. The preceding bank is safe in both
         // timer phases, so only offer ordinary Autowalk as far as that control.
@@ -49,8 +49,8 @@ bool plan(RouteSnapshot& snapshot, PathInfo& path) {
         if (!start.raw_name.empty() &&
             native_passages::plan_leg(snapshot, path, std::move(start), TargetKind::Infer, &control)) {
             auto& phases = snapshot.active.phases;
-            phases.back().action_after = *mode == 1 ? guide
-                : T(L"Step on the bridge control, then use the Puzzle Guide.");
+            phases.back().action_after = *mode == 1 ? crossing
+                : T(L"Step on the bridge control, then request directions again.");
             fill_result(*snapshot.submap, phases, path);
             return true;
         }
@@ -59,7 +59,7 @@ bool plan(RouteSnapshot& snapshot, PathInfo& path) {
     remember_destination(selected, snapshot.kind, snapshot.name);
     snapshot.pending.incoming_transition.reset();
     snapshot.pending.incoming_trap.reset();
-    path.reason = guide;
+    path.reason = crossing;
     return true;
 }
 
@@ -74,6 +74,6 @@ void describe_passage(const RouteSnapshot& snapshot, PathInfo& path) {
     if (!room) return;
     if (baked_by_entity_id(baked::grids(*room), snapshot.goal.entity_id,
         baked::ObjType::TreasureBox, snapshot.goal.cell, snapshot.goal.raw_name))
-        path.reason = T(L"Use the Puzzle Guide to open the passage.");
+        path.reason = T(L"Blocked by a bridge or passage.");
 }
 }

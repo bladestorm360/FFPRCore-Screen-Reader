@@ -476,22 +476,29 @@ int main(){
         s.flags.local[1].reset();++plans;p=plan(s);expect(p.unknown&&!p.bridge,"unknown bridge mode cannot invent safe timing");
         s.flags.local[1]=1;
         s.flags.local[2]=1;
-        s.sealed_gate_chest=7;
         for (const auto& [from, to, phase] : std::array<std::tuple<Cell,Cell,int>,5>{{
             {{1,8,4},{1,10,6},0}, {{1,10,6},{1,12,7},1}, {{1,12,7},{1,11,9},0},
             {{1,11,9},{1,9,9},1}, {{1,9,9},{1,8,9},0}}}) {
-            s.player=from;++plans;p=plan(s);
-            expect(p.bridge&&p.bridge->chest==7&&p.bridge->cells.front()==from&&p.bridge->cells.back()==to&&
+            s.player=from;++plans;p=sealed_gate_chest_plan(s,7);
+            expect(p.bridge&&p.bridge->cells.front()==from&&p.bridge->cells.back()==to&&
                    p.bridge->phase==phase&&p.bridge->manual_only==(to==Cell{1,8,9}),
                    "west chest follows the native phases and reserves only the temporary contact for manual entry");
         }
-        s.sealed_gate_chest=8;s.player={1,13,4};++plans;p=plan(s);
+        s.player={1,13,4};++plans;p=sealed_gate_chest_plan(s,8);
         expect(p.bridge&&p.bridge->phase==1&&p.bridge->cells.back()==Cell{1,15,4},
                "east chest ends timed travel at the stable east bank");
-        s.player={1,15,4};++plans;p=plan(s);
+        s.player={1,15,4};++plans;p=sealed_gate_chest_plan(s,8);
         expect(p.targets.size()==1&&p.targets.front().goal.entity_id==8&&p.targets.front().kind==field::TargetKind::Interact,
                "east bank switches from timed movement to the exact chest interaction");
-        s.sealed_gate_chest=-1;
+        ++plans;p=plan(s);
+        expect(p.targets.size()==1&&p.targets.front().goal.entity_id==9,
+               "puzzle completion at the east bank goes to the next control");
+        s.player={1,9,9};++plans;p=plan(s);
+        expect(p.bridge&&p.bridge->cells.back()==Cell{1,11,9},
+               "puzzle completion returns from the optional west chest to the main bridge");
+        s.flags.treasure[134]=1;++plans;p=sealed_gate_chest_plan(s,7);
+        expect(p.finished&&!p.bridge,"opening the selected chest retires its timed route");
+        s.flags.treasure[134]=0;
         s.map=411;s.flags.local.fill(0);s.flags.scenario[225]=1;++plans;p=plan(s);expect(!p.finished&&!p.targets.empty(),"story225 cannot erase unfinished cave map puzzles");
         for(int flag:{218,219,220,221,222,223,224})s.flags.scenario[flag]=1;s.flags.treasure[140]=1;++plans;p=plan(s);expect(p.finished,"all persistent puzzle receipts and the native story scene complete the full guide");
         s.flags.scenario[225]=0;++plans;p=plan(s);expect(p.finish_on_scenario==225,"only fully qualified final story stage arms native completion");

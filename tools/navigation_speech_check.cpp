@@ -38,6 +38,8 @@ bool walk_active=false;
 int walk_stops=0;
 int puzzle_requests=0, walk_requests=0;
 bool ff6_guide_available=false;
+bool timed_chest=false;
+int timed_chest_requests=0;
 bool (*storyline_arrival)()=nullptr;
 std::string guide_request;
 field::baked_route::Cell player_cell{1,0,0};
@@ -251,6 +253,13 @@ bool player_cell(void*, void*, baked_route::Cell& at) { at = fixture::player_cel
 unity::Vec3 world_of(void*, const baked_route::Cell& at) { return {16.f*at.x,-16.f*at.y,0}; }
 void request_route(MapGoal goal, TargetKind kind, std::wstring name, std::function<void(PathInfo)> publish, bool) { fixture::requested_goal=goal;fixture::requested_kind=kind;fixture::requested_name=std::move(name);fixture::route = std::move(publish); }
 }
+namespace ffpr::ff6::story {
+bool request_sealed_gate_chest(const field::baked_nav::MapGoal& goal,bool walking) {
+    if (!fixture::timed_chest || sealed_gate::bridge_chest(goal)!=sealed_gate::west_chest || walking) return false;
+    ++fixture::timed_chest_requests;
+    return true;
+}
+}
 int main() {
     field::install();
     fixture::browse_path.direct = true;
@@ -348,6 +357,26 @@ int main() {
     expect(fixture::beacon_requests==2&&bool(fixture::route),"soundscape permits simultaneous beacon and directions");
     fixture::route(path);expect(!fixture::output.empty()&&fixture::soundscape,"combined navigation never changes soundscape preference");
     fixture::output.clear(); fixture::beacons=false; fixture::combined=false;
+    {
+        const auto original=fixture::entity;
+        const int map=fixture::map_id;
+        fixture::map_id=407;
+        fixture::entity=std::make_shared<field::Entity>();
+        fixture::entity->kind=field::Kind::TreasureChest;
+        fixture::entity->remote_map_id=407;
+        fixture::entity->cell_layer=1;
+        fixture::entity->cell_x=8;fixture::entity->cell_y=10;
+        fixture::entity->entity_id=7;
+        fixture::timed_chest=true;fixture::route={};
+        field::navigate_to_entity();fixture::finish();
+        expect(fixture::timed_chest_requests==1&&!fixture::route,
+               "Backslash dispatches the exact selected chest to the timed route");
+        fixture::timed_chest=false;
+        field::navigate_to_entity();fixture::finish();
+        expect(fixture::timed_chest_requests==1&&fixture::route&&fixture::requested_goal.entity_id==7,
+               "Backslash keeps ordinary pathfinding when a timed leg is not needed");
+        fixture::entity=original;fixture::map_id=map;fixture::route={};fixture::output.clear();
+    }
     fixture::browse_path.direct=false;fixture::browse_path.via_map_id=186;
     field::announce_entity_only();
     expect(fixture::output.size()==1 && fixture::output.back().parts.front()==L"Chest (Requires travelling through Deist Cavern B2 first) (1 of 1)",
