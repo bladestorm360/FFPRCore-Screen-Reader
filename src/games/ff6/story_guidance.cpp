@@ -59,6 +59,7 @@ bool g_light_guide=false;
 uint64_t g_south_figaro_cider_clue_session=0;
 std::optional<uint64_t> g_opera_score_offer_session;
 std::optional<field::baked_route::Cell> g_walk_endpoint,g_timed_origin;
+std::optional<field::baked_route::Cell> g_manual_endpoint;
 int g_finish_on_exit=0;
 std::vector<int> g_finish_through;
 bool g_check_exit=false;
@@ -114,14 +115,12 @@ struct BridgePending {Plan::BridgeCrossing crossing;bool armed=false;uint64_t re
 std::optional<BridgePending> g_bridge_pending;
 bool g_bridge_available=false,g_bridge_posted=false;
 int g_route_chest=-1; // explicit Pathfinder request, never set by the Puzzle Guide
-int selected_cave_chest(int map) {
-    if (map != sealed_gate::bridge_room) return -1;
-    field::baked_nav::MapGoal goal;
-    std::wstring name;
-    if (field::scanner::remembered_chest(goal, name)) return sealed_gate::chest_receipt(goal);
-    field::TargetKind kind;
-    return field::baked_nav::pending_goal(goal, kind, name) && kind == field::TargetKind::Interact
-        ? sealed_gate::chest_receipt(goal) : -1;
+bool g_cave_puzzle=false;
+bool in_sealed_cave(int map) {
+    return map>=405&&map<=411;
+}
+bool owns_sealed_route() {
+    return g_active&&(g_route_chest>=0||g_cave_puzzle);
 }
 void cancel_owzer(){g_owzer_pending=g_owzer_armed=false;}
 bool owzer_position() {
@@ -157,10 +156,36 @@ bool ready() {
 void next(bool explicit_request, bool allow_walk = true);
 void stop(bool announce);
 void release_roof(bool explicit_request);
+void schedule_refresh();
+void observe_manual_endpoint() {
+    if(!owns_sealed_route()||!g_manual_endpoint||!ready())return;
+    field::baked_route::Cell at;
+    if(field::baked_nav::player_cell(field::map_handle(),field::player(),at)&&at==*g_manual_endpoint) {
+        g_manual_endpoint.reset();
+        g_bridge_pending.reset();
+        schedule_refresh();
+    }
+}
+void watch_manual_endpoint(field::baked_route::Cell endpoint) {
+    if(g_manual_endpoint&&*g_manual_endpoint==endpoint)return;
+    g_manual_endpoint=endpoint;
+    const auto context=g_context;
+    frame::cancel_label("FF6.SealedGate.Stance");
+    frame::every_frame([context,at=frame::now()]() mutable {
+        if(context!=g_context||!g_manual_endpoint||!g_active)return false;
+        const auto now=frame::now();
+        if(now<at)return true;
+        at=now+.05;
+        observe_manual_endpoint();
+        return g_manual_endpoint.has_value();
+    },"FF6.SealedGate.Stance",INT_MAX);
+}
 void forget_walk() {
     g_follow_walk=false;
     g_walk_endpoint.reset();
     g_timed_origin.reset();
+    g_manual_endpoint.reset();
+    frame::cancel_label("FF6.SealedGate.Stance");
 }
 bool start_timed_crossing(const field::PathInfo& path,field::baked_route::Cell endpoint,double deadline=0) {
     if(!g_follow_walk||!ui::prefs::autowalk_enabled())return false;
@@ -177,11 +202,18 @@ bool start_timed_crossing(const field::PathInfo& path,field::baked_route::Cell e
     g_walk_endpoint=endpoint;
     return true;
 }
-bool start_timed_crossing(const std::vector<field::baked_route::Cell>& cells,double deadline=0) {
+bool start_timed_crossing(const std::vector<field::baked_route::Cell>& cells,double deadline=0,
+                          bool collect_west=false) {
     field::PathInfo path;
     path.success=true;path.step_count=static_cast<int>(cells.size())-1;
     path.walk_phases.resize(1);
     path.walk_phases.front().cells=cells;
+    if(collect_west) {
+        auto& end=path.walk_phases.front();
+        end.arrival_direction=2;
+        end.arrival_interaction=field::route_progress::InteractionTarget{
+            sealed_gate::west_cell,sealed_gate::west_chest,int(field::baked::ObjType::TreasureBox),false,true};
+    }
     return start_timed_crossing(path,cells.back(),deadline);
 }
 void retire_preview() {
@@ -249,7 +281,7 @@ void schedule_refresh() {
             if(g_active&&g_roof_pending&&g_roof_pending->armed)release_roof(false);
             return false;
         }
-        if(g_active&&(g_follow_walk||g_light_guide)&&!autowalk::following_guide()&&
+        if(g_active&&(g_follow_walk||g_light_guide||owns_sealed_route())&&!autowalk::following_guide()&&
            !g_roof_pending&&!g_bridge_pending&&!g_owzer_pending)next(false);
         // The shared readout handles eligible route continuations. Defense
         // and timed crossings keep their own native alert producers.
@@ -264,6 +296,7 @@ void stop(bool announce) {
     g_active=false;++g_context;g_work.cancel();retire_preview();
     g_bridge_pending.reset();
     g_route_chest=-1;
+    g_cave_puzzle=false;
     g_repeat_instruction.clear();
     g_repeat_types=0;
     cancel_owzer();
@@ -335,7 +368,7 @@ void release_roof(bool explicit_request) {
 }
 void next(bool explicit_request, bool allow_walk) {
     if(g_route_chest<0&&!policy().any()){stop(false);if(explicit_request)ffpr::say(T(L"Puzzle guidance is off"),true);return;}
-    if(g_route_chest>=0&&(!ready()||g_route_chest!=selected_cave_chest(field::current_map_id()))) {
+    if(g_route_chest>=0&&(!ready()||!in_sealed_cave(field::current_map_id()))) {
         stop(false);return;
     }
     // A guide can first be requested while a native choice owns input. Arm
@@ -385,7 +418,7 @@ void next(bool explicit_request, bool allow_walk) {
             roof_attention()&&field::current_map_id()==407&&
             field::baked_nav::player_cell(field::map_handle(),field::player(),at)&&
             !g_bridge_pending->crossing.cells.empty()&&at==g_bridge_pending->crossing.cells.front()) {
-            if(g_route_chest>=0&&!explicit_request)return;
+            if(!explicit_request)return;
             g_bridge_pending->armed=true;ffpr::say(T(L"Wait here for Go now."),explicit_request);return;
         }
         g_bridge_pending.reset();
@@ -409,6 +442,7 @@ void next(bool explicit_request, bool allow_walk) {
     if(!ready())return;
     const double requested_at=frame::now();
     const int map=field::current_map_id();
+    g_cave_puzzle=in_sealed_cave(map);
     if(!supported_map(map)){stop(false);return;}
     if(!data::game_data_ready()||!field::baked_nav::prepared()) {
         if(explicit_request)ffpr::say(T(L"Navigation data is loading"));return;
@@ -432,8 +466,8 @@ void next(bool explicit_request, bool allow_walk) {
     };
     worker_job::start(g_work,std::move(snapshot),planning,[context,explicit_request,requested_at,starting,readout_token,resume,chest](Plan result) {
         if(!readout::current(readout_token)||context!=g_context||!g_active||!ready()||result.map!=field::current_map_id()||!policy().allows_mask(result.puzzle_types))return;
-        if(chest>=0&&chest!=selected_cave_chest(result.map))return;
         if(!result.supported||result.finished) {
+            if(chest>=0&&result.finished)field::baked_nav::clear_pending();
             stop(false);
             if(explicit_request&&!result.note.empty())ffpr::say(result.note,true);
             return;
@@ -452,20 +486,26 @@ void next(bool explicit_request, bool allow_walk) {
             retire_preview();g_bridge_pending.reset();
             field::baked_route::Cell at;
             if((result.bridge->phase>=0&&!g_bridge_available)||!roof_attention()||
-                result.bridge->cells.size()<2||
+                result.bridge->cells.empty()||
+                (result.bridge->cells.size()==1&&!result.bridge->collect_west)||
                 result.bridge->cells.size()>7||!field::baked_nav::player_cell(field::map_handle(),field::player(),at)||
                 !(at==result.bridge->cells.front())) {
                 ffpr::say(T(L"Story guidance is waiting for current game state."),explicit_request);return;
             }
-            if(result.bridge->immediate) {
+            if(result.bridge->immediate&&result.bridge->phase>=0) {
                 int mode=0,phase=-1;
                 if(!sealed_bridge_phase(mode,phase)||mode!=result.bridge->mode||phase!=result.bridge->phase)return;
             }
-            if(((result.bridge->immediate&&chest<0)||result.bridge->phase<0)&&start_timed_crossing(result.bridge->cells))return;
+            const bool cave=owns_sealed_route();
+            if(result.bridge->immediate||result.bridge->phase<0) {
+                if(start_timed_crossing(result.bridge->cells,0,result.bridge->collect_west))return;
+                if(cave&&!g_follow_walk&&result.bridge->cells.size()>1)
+                    watch_manual_endpoint(result.bridge->cells.back());
+            }
             if(!result.bridge->immediate&&result.bridge->phase>=0) {
-                const bool auto_arm=g_follow_walk&&!result.bridge->manual_only;
+                const bool auto_arm=cave||g_follow_walk;
                 g_bridge_pending=BridgePending{std::move(*result.bridge),auto_arm,readout_token};
-                if(auto_arm){roof_wait(false);return;}
+                if(auto_arm&&g_follow_walk){roof_wait(false);return;}
             }
             ffpr::say(prefix+result.note,explicit_request,{speech::Feature::Directions,requested_at,requested_at});return;
         }
@@ -534,6 +574,32 @@ void next(bool explicit_request, bool allow_walk) {
                 const auto& chosen=(*goals)[static_cast<size_t>(path.guidance_index)];
                 g_last_goal=chosen.goal;
                 const auto& instruction=chosen.instruction;
+                if(owns_sealed_route()&&path.success&&!path.walk_phases.empty()) {
+                    auto& end=path.walk_phases.back();
+                    if(auto& interaction=end.arrival_interaction;
+                        interaction&&chosen.goal.map_id==408&&interaction->object_type==int(field::baked::ObjType::Entity)&&
+                        (interaction->entity_id==69||interaction->entity_id==65||interaction->entity_id==60||
+                         interaction->entity_id==38||interaction->entity_id==36))
+                        interaction->puzzle_action=true;
+                    const bool needs_input=end.manual_after||end.arrival_interaction.has_value();
+                    if(!end.cells.empty()&&g_follow_walk&&ui::prefs::autowalk_enabled()&&
+                        (path.step_count>0||end.arrival_interaction)) {
+                        // Stop at the exact native handoff. The cave owner
+                        // selects the next leg from the ready room or receipt.
+                        autowalk::start(path,nullptr,chosen.kind,{},false,false);
+                        if(autowalk::following_guide()) {
+                            const bool at_chest=end.arrival_interaction&&
+                                end.arrival_interaction->object_type==int(field::baked::ObjType::TreasureBox);
+                            if(at_chest)g_walk_endpoint.reset();
+                            else g_walk_endpoint=end.cells.back();
+                            g_timed_origin.reset();
+                            if(!instruction.empty()&&!end.arrival_interaction)ffpr::say(instruction,false);
+                            return;
+                        }
+                    }
+                    if(!g_follow_walk&&!needs_input&&!path.next_map_id&&path.step_count>0&&!end.cells.empty())
+                        watch_manual_endpoint(end.cells.back());
+                }
                 if (g_light_guide && chosen.goal.avoid_other_events && path.success && path.walk_phases.size()==1)
                     fieldnav::audio_loops::set_guide_beacon(kNarsheLightMap,path.walk_phases.front().cells);
                 if(path.success&&repeat_solution_goal(*g_last_goal)&&instruction.size()<=512)
@@ -574,7 +640,7 @@ void next(bool explicit_request, bool allow_walk) {
             auto line=path.defense_warning;
             const auto append=[&](const std::wstring& text){if(text.empty())return;if(!line.empty())line+=L" ";line+=text;};
             append(prefix);
-            if(path.success){append(path.description);append(path.guidance);}
+            if(path.success){append(owns_sealed_route()&&!path.full_description.empty()?path.full_description:path.description);append(path.guidance);}
             else append(!path.reason.empty()?path.reason:T(L"No path to the next step"));
             const speech::Timing timing{speech::Feature::Directions,requested_at,requested_at};
             if(ui::prefs::mod_warnings_enabled()&&!path.warning.empty())ffpr::say_sequence({path.warning,std::move(line)},explicit_request,timing);
@@ -626,8 +692,15 @@ int install() {
         schedule_refresh();
     });
     actions::define("GameModule.GuidedWalkCancelled",[]{stop(false);});
+    actions::define("GameModule.PuzzleGuideMove",[]{observe_manual_endpoint();});
+    actions::define("FF6.SealedGate.SelectionChanged",[]{if(g_route_chest>=0)stop(false);});
     actions::define("GameModule.AutowalkDisabled",[]{
         forget_walk();
+        if(owns_sealed_route()) {
+            g_bridge_pending.reset();
+            schedule_refresh();
+            return;
+        }
         if(g_roof_pending)g_roof_pending->armed=false;
         if(g_bridge_pending)g_bridge_pending->armed=false;
         g_owzer_armed=false;
@@ -646,6 +719,7 @@ int install() {
     });
     queries::define("GameModule.HasPuzzleGuide",[]{return river_fork_map()!=0||serpent::choice_available()||palace::choice_available()||supported_map(field::current_map_id());});
     queries::define("GameModule.PuzzleGuideActive",[]{return g_active;});
+    queries::define("FF6.SealedGate.RouteActive",[]{return owns_sealed_route();});
     queries::define("GameModule.PuzzleGuideRepeatDuringEvent",[]{return !g_storyline_route&&epitaph_repeat_available();});
     queries::define("GameModule.PuzzleGuideReadyDuringEvent",[]{return river_fork_map()!=0||serpent::choice_available()||palace::choice_available()||(g_active&&g_roof_pending.has_value());});
     events::on(events::Kind::MapChanging,[]{++g_context;g_work.interrupt();g_walk_endpoint.reset();g_roof_pending.reset();g_roof_resume=false;g_repeat_instruction.clear();cancel_owzer();});
@@ -664,7 +738,7 @@ int install() {
         stop(false);g_slot=g_pending_slot=-1;g_refresh=g_party_cleanup=false;
         frame::cancel_label("FF6.StoryGuide.Ready");
     });
-    events::on(events::Kind::MapChanging,[]{g_bridge_pending.reset();});
+    events::on(events::Kind::MapChanging,[]{g_bridge_pending.reset();g_manual_endpoint.reset();});
     events::on(events::Kind::BattleEntering,[]{g_bridge_pending.reset();});
     g_bridge_available=install_sealed_bridges(+[]{return g_active&&g_bridge_pending&&g_bridge_pending->armed;},+[](int mode,int phase){
         if(g_bridge_posted||!g_bridge_pending||mode!=g_bridge_pending->crossing.mode||phase!=g_bridge_pending->crossing.phase)return;
@@ -675,16 +749,20 @@ int install() {
                 (g_route_chest<0&&!g_storyline_route&&!ui::prefs::navigation_puzzle_guidance()))return;
             field::baked_route::Cell at;int current_mode=0,current_phase=-1;
             if(!ready()||!roof_attention()||!field::baked_nav::player_cell(field::map_handle(),field::player(),at)||
-                (g_route_chest>=0&&(!readout::current(g_bridge_pending->readout_token)||
-                    g_route_chest!=selected_cave_chest(407)))||
+                (g_route_chest>=0&&!readout::current(g_bridge_pending->readout_token))||
                 g_bridge_pending->crossing.cells.empty()||!(at==g_bridge_pending->crossing.cells.front())||
                 !sealed_bridge_phase(current_mode,current_phase)||current_mode!=mode||current_phase!=phase) {
                 g_bridge_pending.reset();return;
             }
             const auto age=frame::now()-opened;if(age<0||age>.25)return;
-            const auto crossing=std::move(g_bridge_pending->crossing);
-            g_bridge_pending.reset();
-            if(crossing.manual_only||!start_timed_crossing(crossing.cells,opened+3.))ffpr::say(T(L"Go now."),true);
+            if(g_follow_walk) {
+                if(start_timed_crossing(g_bridge_pending->crossing.cells,opened+3.,g_bridge_pending->crossing.collect_west))
+                    g_bridge_pending.reset();
+            } else {
+                watch_manual_endpoint(g_bridge_pending->crossing.cells.back());
+                const auto& directions=g_bridge_pending->crossing.cue_directions;
+                ffpr::say(directions.empty()?T(L"Go now."):T(L"Go now.")+L" "+directions,true);
+            }
         },"FF6.SealedGate.Bridge");
     });
     const bool roof=install_roof_timer(+[]{g_roof_resume=true;schedule_refresh();},+[]{
@@ -711,16 +789,16 @@ core::Install s_install{"FF6.StoryGuide",&install,515,game::kFF6};
 bool request_sealed_gate_chest(const field::baked_nav::MapGoal& goal,bool walking) {
     using namespace sealed_gate;
     const int chest=chest_receipt(goal);
-    if(chest<0||!ready()||field::current_map_id()!=bridge_room)return false;
-    Cell at;
-    if(!field::baked_nav::player_cell(field::map_handle(),field::player(),at)||
-        (goal.map_id>=bridge_room&&west_bank(at)&&at!=bridge_start)||
-        (goal.map_id==bridge_room&&goal.entity_id==east_chest&&east_bank(at)))return false;
-    // Only the timing-dependent part needs this owner. Ordinary Pathfinder
-    // walks the approach to the control and serves the stable eastern bank.
+    if(chest<0||!ready()||!in_sealed_cave(field::current_map_id()))return false;
+    if(walking&&g_route_chest==chest&&g_bridge_pending) {
+        stop(false);
+        ffpr::say(T(L"Autowalk stopped"));
+        return true;
+    }
     if(g_route_chest!=chest)stop(false);
     g_storyline_route=false;
     g_route_chest=chest;
+    field::baked_nav::remember_destination(goal,field::TargetKind::Interact,T(L"Treasure Chest"));
     next(true,walking);
     return true;
 }

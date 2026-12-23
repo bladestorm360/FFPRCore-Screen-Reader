@@ -24,7 +24,8 @@ struct Plan {
         std::vector<field::baked_route::Cell> cells; // owned, cardinal, at most six steps
         int mode=0,phase=-1; // exact0443/0444 callback phase, never a guessed clock
         bool immediate=false; // already travelling: never wait on a temporary tile
-        bool manual_only=false; // the final western contact itself is temporary
+        bool collect_west=false; // exact chest contact owned by this timed crossing
+        std::wstring cue_directions;
     };
     std::optional<BridgeCrossing> bridge;
     std::vector<field::baked_nav::GuideTarget> targets;

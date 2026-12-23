@@ -145,11 +145,10 @@ The build, exact payload scan and local FFVI install are recorded in
 ### Pathfinder and Puzzle Guide controls
 
 Backslash keeps any selected cave chest through stairs, switches and timed
-bridge crossings in either direction. When walking manually, request directions
-again when ready for the next Go now cue. With Autowalk enabled, it can take
-the verified timed legs between safe areas. The west B2 chest's final step and
-opening remain manual. Chest directions are available with puzzle guidance
-disabled.
+bridge crossings in either direction. When walking manually, the same request
+supplies the next Go now cue after the player reaches a bridge control or safe
+area. Autowalk handles those timed legs and the west B2 chest interaction.
+Chest directions are available with puzzle guidance disabled.
 
 Shift+G and Backslash on the Storyline objective both follow the cave's puzzle
 progression. The gate scene uses its own native receipt 225. Four hidden
@@ -158,7 +157,7 @@ them. The player can open the gate after collecting whatever treasure they
 choose.
 
 `entity_nav.cpp` passes the exact cave chest from the Pathfinder request to
-the B2 timer owner in `story_guidance.cpp`. The puzzle model receives only
+the cave route owner in `story_guidance.cpp`. The puzzle model receives only
 game state. `sealed_gate_path.h` uses the phase-specific cardinal edges
 qualified by the production bake and native callback replay. The four
 native control tiles can start either timer from either bank. Wait points
@@ -177,3 +176,25 @@ available. The command and cue fixtures verified the independent Pathfinder
 and Puzzle Guide requests, including switching commands while a cue is
 pending. The replacement is installed in FFVI. The player's gameplay
 confirmation remains open. [Build and installation record](../SECURITY_AND_DISTRIBUTION.md#december-23-ffvi-bidirectional-sealed-gate-routing).
+
+### Continuous bridge timing
+
+The local player log entered B2 at 6217.890 and recorded repeated Backslash
+requests followed by the same timing notice. The old Pathfinder dispatch
+excluded the west entrance bank. Each request dropped into static routing
+before it could step on the activation tile. On first arrival the timers
+are off. A native step event at the appropriate end starts timer A or B.
+
+The Pathfinder keeps the chest selected through stairs, activation, all
+crossings, and lower-room interactions. Its owner waits for ready input
+after each native handoff and plans from the observed room and position.
+Autowalk uses the activation tile and enters each timed leg after the
+matching native callback. The west chest uses the window for both the last
+step and its exact native chest interaction. The ordinary AutoInteract
+preference applies to the stable chest approaches.
+
+Manual directions describe the leg once, give the cue at the native
+opening and continue from the next stable position. The cue repeats on
+the next matching cycle if the player stays at the starting tile. Storyline
+and Shift+G use the same live timing owner for the cave's progression.
+Browsing identifies the timed bridge as a prerequisite.

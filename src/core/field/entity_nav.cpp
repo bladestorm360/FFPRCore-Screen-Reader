@@ -773,9 +773,10 @@ void cycle(bool next)
     if (!ensure_field_context()) return;
     if (game::is(game::Id::FF5) && current_map_id() == pyramid_routes::timed_floor)
         actions::run("GameModule.PyramidChestSelectionChanged");
-    readout::cancel();
+    const bool cave_route=queries::is("FF6.SealedGate.RouteActive");
+    if(!cave_route)readout::cancel();
     baked_nav::cancel_browse_route();
-    if (!ffpr::fieldnav::autowalk::active()) baked_nav::cancel_requests();
+    if (!cave_route&&!ffpr::fieldnav::autowalk::active()) baked_nav::cancel_requests();
     if (g_current_category == Category::Storyline) {
         retire_storyline_route();
         ffpr::fieldnav::autowalk::cancel(true);
@@ -793,8 +794,14 @@ void cycle(bool next)
         if (next) scanner::next_entity(); else scanner::previous_entity();
         // A one-row list wraps back to the same entity. Preserve the walk
         // and its transition history when that command only reviews it.
-        if (scanner::current_entity() != previous) ffpr::fieldnav::autowalk::cancel(true);
-        if (!ffpr::fieldnav::autowalk::active()) baked_nav::clear_pending();
+        const bool selection_changed=scanner::current_entity()!=previous;
+        if (selection_changed) {
+            readout::cancel();
+            ffpr::fieldnav::autowalk::cancel(true);
+            actions::run("FF6.SealedGate.SelectionChanged");
+        }
+        if ((selection_changed||!queries::is("FF6.SealedGate.RouteActive"))&&!ffpr::fieldnav::autowalk::active())
+            baked_nav::clear_pending();
         const speech::Timing timing{speech::Feature::EntityBrowse, requested_at, scanner::captured_at()};
         if (scanner::no_reachable_entities()) { ffpr::say(T(L"No reachable entities"), true, timing); return; }
         mark_entity(); announce_entity_only(timing);
@@ -826,6 +833,7 @@ Category adjacent_category(Category from, bool next)
 void announce_category_change(double requested_at)
 {
     retire_storyline_route();
+    actions::run("FF6.SealedGate.SelectionChanged");
     if (game::is(game::Id::FF5) && current_map_id() == pyramid_routes::timed_floor)
         actions::run("GameModule.PyramidChestSelectionChanged");
     readout::cancel();
@@ -990,7 +998,7 @@ int install()
     // A route that goes on past a transition (user, 2026-10-11): 0.8 s after "Entering X", the
     // next leg to the remembered destination from where the player arrived.
     events::on(events::Kind::MapChanged, [] {
-        if (ffpr::fieldnav::autowalk::active() || readout::battle_refresh_pending() ||
+        if (queries::is("FF6.SealedGate.RouteActive") || ffpr::fieldnav::autowalk::active() || readout::battle_refresh_pending() ||
             readout::guide_transition_pending()) return;
         const auto generation = g_category_generation;
         frame::every_frame([generation] {

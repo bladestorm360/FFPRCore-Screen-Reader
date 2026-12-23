@@ -2,7 +2,6 @@
 from pathlib import Path
 import json,hashlib,sys
 ROOT=Path(__file__).resolve().parents[1]
-CHOICE='Operate {0}. Choose Flick the switch, then request guidance again.'
 def author(o):
  m=json.loads((ROOT/'docs/re/sealed_gate_native_20261103.json').read_text(encoding='utf-8'))
  for locator,wanted in m['script_sha256'].items():
@@ -15,24 +14,21 @@ def author(o):
  rules.append(r([c('map',0,408),f(225)],o.entrance(411,1)))
  # Local4 is the forced bridge fall. Persistent door/stair receipts prevent
  # sending a party entering by the right-hand return back through that fall.
- rules.append(r([c('map',0,408),c('local',4),f(218)],t(408,69,'Operate {0}, then request guidance again.')))
- rules.append(r([c('map',0,408),c('local',4),f(218,1),f(219)],t(408,69,'Operate {0}, then request guidance again.')))
+ rules.append(r([c('map',0,408),c('local',4),f(218)],t(408,69,'Operate {0}.')))
+ rules.append(r([c('map',0,408),c('local',4),f(218,1),f(219)],t(408,69,'Operate {0}.')))
  for flag,entity in((218,65),(219,60)):
-  rules.append(r([c('map',0,408),f(flag)],t(408,entity,'Operate {0}, then request guidance again.')))
- rules.append(r([c('map',0,408),f(224)],t(408,40,'Step on {0} to open the passage, then request guidance again.','ev_e_0456',spot=True)))
+  rules.append(r([c('map',0,408),f(flag)],t(408,entity,'Operate {0}.')))
+ rules.append(r([c('map',0,408),f(224)],t(408,40,'Step on {0} to open the passage.','ev_e_0456',spot=True)))
  # The first bridge must appear before the toggle approach can be reached.
- rules.append(r([c('map',0,408),c('local',5)],t(408,48,'Step on {0} to open the passage, then request guidance again.',spot=True)))
- # Native option0 restores bridge3=2 from closed3=1. Default0 is already
- # open; pressing a default-open switch would close it and is not an objective.
- rules.append(r([c('map',0,408),c('local',3,1),c('local',6)],t(408,34,CHOICE)))
- # Once the second bridge collapses, its toggle approach is cut off. The
- # real side-room round trip clears map locals and restores the default bridge.
- rules.append(r([c('map',0,408),c('local',3,1),c('local',6,1),f(224,1)],o.entrance(410,1)))
- rules.append(r([c('map',0,408),c('local',6),c('local',3,1,'ne')],t(408,46,'Step on {0} to open the passage, then request guidance again.',spot=True)))
- rules.append(r([c('map',0,408),c('local',1)],t(408,38,'Operate {0}, then request guidance again.')))
+ rules.append(r([c('map',0,408),c('local',5)],t(408,48,'Step on {0} to extend the bridge.',spot=True)))
+ # The real side-room round trip clears map locals and restores the bridge
+ # from either closed layout without depending on the toggle's native menu.
+ rules.append(r([c('map',0,408),c('local',3,1),f(224,1)],o.entrance(410,1)))
+ rules.append(r([c('map',0,408),c('local',6),c('local',3,1,'ne')],t(408,46,'Step on {0} to open the passage.',spot=True)))
+ rules.append(r([c('map',0,408),c('local',1)],t(408,38,'Operate {0}.')))
  # A previously changed right island is native-valid; the real planner still
  # owns which approach is available. Do not toggle it merely to match a recipe.
- rules.append(r([c('map',0,408),c('local',1,1),c('local',2,1)],t(408,36,'Operate {0}, then request guidance again.')))
+ rules.append(r([c('map',0,408),c('local',1,1),c('local',2,1)],t(408,36,'Operate {0}.')))
  rules.append(r([c('map',0,409)],o.entrance(408,3)))
  rules.append(r([c('map',0,410)],o.entrance(408,4)))
  final=r([c('map',0,411),f(225)],t(411,5,'Continue through the passage.','entity_default',spot=True));final['finish_on_scenario']=225;rules.append(final)

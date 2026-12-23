@@ -157,7 +157,7 @@ void check_chest_directions() {
          std::thread worker([&] {
              if (browse) {
                  const auto listing = plan_browse_snapshot(snapshot).route;
-                 expect(!listing.direct && listing.reason.find(L"directions") != std::wstring::npos,
+                 expect(!listing.direct && listing.reason == L"Timed bridge crossing",
                         "normal B2 treasure browsing identifies the bridge requirement");
              } else result = plan_snapshot(snapshot);
          });
@@ -177,19 +177,7 @@ void check_chest_directions() {
      for (int mode : {0, 1}) for (int phase : {0, 1}) {
          f.local[1] = mode;
          f.local[2] = phase;
-         const auto route = request({1,6,3}, false);
-         const auto& steps = route.path.walk_phases;
-         std::printf("B2 chest %d from entrance, mode %d phase %d: success %d, %s %s\n",
-                     chest, mode, phase, route.path.success, text::to_utf8(route.path.reason).c_str(),
-                     text::to_utf8(route.path.full_description).c_str());
-         expect(route.path.success && !route.path.required_trap && !route.path.event_on_route &&
-                !steps.empty() && steps.back().cells.back() == bridge_start && steps.back().manual_after &&
-                route.pending.goal.entity_id == chest,
-                "directions from the reported B2 pose lead to the control and keep the chest selected");
          request({1,6,3}, true);
-         const auto waiting = request(bridge_start, false);
-         expect(!waiting.path.success && waiting.path.reason.find(L"Request directions again") != std::wstring::npos,
-                "directions at the bridge explain the timed handoff without exporting a stale walk");
      }
      const Cell contact = chest == west_chest ? west_contact : east_shelf;
      f.local[2] = 0;

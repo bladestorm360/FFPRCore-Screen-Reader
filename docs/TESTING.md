@@ -316,15 +316,8 @@ preferred. For a route that genuinely requires a trap/event, the short notice
 should precede directions. Existing answers, timing cues and stop controls remain.
 Offline fixtures cover the source behavior; natural audible timing is unconfirmed.
 
-After final combined delivery, Cave to the Sealed Gate: request Shift+G at the
-entrance and after each operation. On timed bridges it first previews cardinal
-directions; request it again when ready, wait for Go now, cross to the next safe
-area and request it again. It must continue after the deliberate fall through
-the switches, hidden floor caches, treasure and final story scene. If a fall
-occurs, the guide must recover from the actual landing. It must not finish at
-an unopened reward or announce Go after movement, a menu, battle or leaving the
-map.37 physical journeys/six continuations and actual controller/model checks
-pass offline. Gameplay is unconfirmed; no revisit or game launch is requested.
+The current Cave to the Sealed Gate checks are in the
+[December 23 entry](#december-23-ffvi-sealed-gate-treasure).
 
 Cultists' Tower after final delivery: use Shift+G at the entrance and after each
 operation. It must cover the hidden chest, summit chest, forced battle and
@@ -1670,13 +1663,15 @@ Shift, LB/RB. 4. Name change. 5. Shift+T, then T. 6. After a battle: L, arrows, 
 
 ## December 23 FFVI Sealed Gate treasure
 
-Select any unopened cave chest and press Backslash. Follow the floor, switch,
-or bridge directions and request the next leg. For a manual timed crossing,
-press Backslash again when ready for the cue. After opening the west B2 chest,
-step back east immediately. Select a chest on another floor and use Backslash
-to return across the bridges. Use Shift+G or Backslash on the Storyline
-destination to continue to the gate. Both story commands work with treasure
-left unopened.
+Start in B1 or at the B2 entrance with the bridge timer off. Select an
+unopened cave chest and press Backslash once. With Autowalk on, expect the
+same route to take the stairs, step on the bridge control, wait for an
+opening and continue to the chest. With Autowalk off, follow the spoken
+directions. Wait for Go now at each timed crossing. Expect the next
+instructions on reaching safe ground. For the west chest, Autowalk handles
+its timed interaction. In manual mode, open it and step east immediately.
+Select a chest on another floor to test the return. Use Shift+G or Backslash
+on the Storyline destination to continue to the gate with treasure unopened.
 
 ## FF6
 

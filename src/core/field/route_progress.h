@@ -18,6 +18,7 @@ struct InteractionTarget {
     int entity_id = -1;
     int object_type = -1; // authored object class when the route names a prerequisite
     bool continue_route = false; // the action is a prerequisite, not the selected destination
+    bool puzzle_action = false; // exact interaction owned by an explicitly started puzzle walk
 };
 struct Phase {
     std::vector<baked_route::Cell> cells;

@@ -34,6 +34,7 @@ std::wstring safe_event_label(const std::wstring& raw,const std::wstring&,int,in
 }
 std::string read(const char* path){std::ifstream f(path,std::ios::binary);return {std::istreambuf_iterator<char>(f),{}};}
 int main(){
+    std::setvbuf(stdout,nullptr,_IONBF,0);
     using namespace ffpr::ff6::story;
     int failures=0,identities=0,plans=0;
     auto expect=[&](bool pass,const char* name){if(!pass){++failures;std::printf("FAIL %s\n",name);}};
@@ -63,8 +64,8 @@ int main(){
     const auto has_target=[](const Plan& p,int map,int entity) {
         return std::any_of(p.targets.begin(),p.targets.end(),[&](const auto& t){return t.goal.map_id==map&&t.goal.entity_id==entity;});
     };
+    const auto began=std::chrono::steady_clock::now();
     std::thread worker([&]{
-        const auto began=std::chrono::steady_clock::now();
         auto light = state;
         light.map = light.flags.current_map_id = 320;
         light.flags.scenario[67] = 1;
@@ -217,6 +218,10 @@ int main(){
             expect(waypoint==(layer==1&&y>12),
                 "Guardian's save-point waypoint is explicit only on its south approach, regardless of earlier tutorial state");
         }
+    });worker.join();
+    // Separate default-stack frames for model calls that return copied flags.
+    std::thread progression_worker([&]{
+        Plan out;
         Snapshot opera;opera.locale=L"en";opera.map=113;
         opera.flags.scenario.fill(0);opera.flags.global.fill(0);opera.flags.area.fill(0);opera.flags.local.fill(0);
         for(int bit:{157,158,159,165})opera.flags.scenario[static_cast<size_t>(bit)]=1;
@@ -296,7 +301,7 @@ int main(){
         state.cancelled=[]{return true;};out=plan(state);++plans;
         expect(out.targets.empty()&&!out.finished,"cancelled maze work emits no objective");state.cancelled={};
         std::printf("Story model: %d state plans, %.3f ms aggregate offline\n",plans,std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-began).count());
-    });worker.join();
+    });progression_worker.join();
     // Keep these large owned snapshots/results out of the already substantial
     // preserved worker frame. Sequential default-stack workers, no larger RAM
     // or stack allowance and no concurrent model calls.
@@ -452,6 +457,20 @@ int main(){
         s.flags.current_map_id=407;s.flags.current_area_id=63;
         const json::Value* guide=nullptr;for(const auto& g:fixture::puzzles.get(L"story_guides")->arr)if(g.get(L"id")->s==L"sealed_gate")guide=&g;
         expect(guide!=nullptr,"complete Sealed Gate recipe exists");if(!guide)return;
+        s.map=406;s.player={1,9,7};++plans;auto entry_plan=sealed_gate_chest_plan(s,134);
+        expect(entry_plan.targets.size()==1&&entry_plan.targets.front().goal.map_id==407&&!entry_plan.bridge,
+               "a route on B1 keeps the chest selected and cannot wait for a B2 timer");
+        s.map=407;s.player={1,6,3};++plans;entry_plan=sealed_gate_chest_plan(s,134);
+        expect(entry_plan.bridge&&entry_plan.bridge->phase<0&&entry_plan.bridge->cells.front()==s.player,
+               "the route approaches the control through the loaded but inactive bridge room");
+        if(entry_plan.bridge) {
+            s.player=entry_plan.bridge->cells.back();++plans;entry_plan=sealed_gate_chest_plan(s,134);
+            expect(entry_plan.targets.size()==1&&entry_plan.targets.front().goal.entity_id==12,
+                   "the inactive bridge route steps on the exact native activation event");
+        }
+        s.player={1,8,4};s.flags.local[1]=1;++plans;entry_plan=sealed_gate_chest_plan(s,134);
+        expect(entry_plan.bridge&&entry_plan.bridge->phase==0&&!entry_plan.bridge->cue_directions.empty(),
+               "after native activation the same destination waits for a legal crossing phase");
         for(int mode:{1,2})for(int held:{0,1}){
             s.flags.local[1]=mode;s.flags.local[mode==1?3:2]=held;
             const auto* bridge=guide->get(L"bridges")->get(std::to_wstring(mode));

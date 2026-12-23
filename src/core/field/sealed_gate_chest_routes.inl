@@ -62,31 +62,10 @@ bool plan(RouteSnapshot& snapshot, PathInfo& path) {
         return true;
     }
 
-    const auto crossing = T(L"Timed bridge crossing. Request directions again.");
-    if (west_bank(at) && mode && at != bridge_start) {
-        // The control is a step event. The preceding bank is safe in both
-        // timer phases, so only offer ordinary Autowalk as far as that control.
-        MapGoal start;
-        start.map_id = bridge_room;
-        start.cell = bridge_start;
-        start.entity_id = bridge_trigger;
-        start.raw_name = control_identifier(bridge_start, bridge_trigger);
-        start.prefer_cardinal = true;
-        const native_passages::Action control{bridge_start, bridge_trigger, L"", false};
-        if (!start.raw_name.empty() &&
-            native_passages::plan_leg(snapshot, path, std::move(start), TargetKind::Infer, &control)) {
-            auto& phases = snapshot.active.phases;
-            phases.back().action_after = *mode == 1 ? crossing
-                : T(L"Step on the bridge control, then request directions again.");
-            fill_result(*snapshot.submap, phases, path);
-            return true;
-        }
-    }
+    // Browsing identifies the mechanic. The Pathfinder command delegates the
+    // entire B2 leg to the native timing owner before asking for a static path.
     invalidate_active();
-    remember_destination(selected, snapshot.kind, snapshot.name);
-    snapshot.pending.incoming_transition.reset();
-    snapshot.pending.incoming_trap.reset();
-    path.reason = crossing;
+    path.reason = T(L"Timed bridge crossing");
     return true;
 }
 
@@ -113,11 +92,12 @@ bool prepare_lower_passage(RouteSnapshot& snapshot,PathInfo& path) {
             return false;
         auto& phases=snapshot.active.phases;
         phases.back().action_after=std::move(instruction);
+        if(auto& interaction=phases.back().arrival_interaction)interaction->puzzle_action=true;
         fill_result(*snapshot.submap,phases,path);
         return true;
     };
     const auto press=[&](int entity) {return action(entity,baked::ObjType::Event,
-        T(L"Cross this trigger, then request guidance again."));};
+        TF(L"Step on {0} to open the passage.",{T(L"Switch")}));};
     const auto operate=[&](int entity) {return action(entity,baked::ObjType::Entity,T(L"Operate the switch."));};
     // The door and stairs alter the structure of the room. Try only reachable
     // controls and stop at the native handoff. The chest identity remains held.
@@ -132,9 +112,7 @@ bool prepare_lower_passage(RouteSnapshot& snapshot,PathInfo& path) {
     if(goal.map_id==410&&scenario(224)==0&&press(40))return true;
     if(!across_islands)return false;
     if(local(5)==0&&press(48))return true;
-    if(local(3)==1&&local(6)==0&&action(34,baked::ObjType::Entity,
-        TF(L"Operate {0}. Choose Flick the switch, then request guidance again.",{T(L"Switch")})))return true;
-    if(local(3)==1&&local(6)==1) {
+    if(local(3)==1) {
         if(scenario(224)==0&&press(40))return true;
         if(native_passages::plan_transfer(snapshot,path,{410,{1,8,16},10}))return true;
     }

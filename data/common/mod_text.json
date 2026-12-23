@@ -21948,19 +21948,33 @@
     "pt": "Pressione Confirmar para atravessar a ponte instável.",
     "th": "กดตกลงเพื่อข้ามสะพานที่ไม่มั่นคง"
   },
-  "Timed bridge crossing. Request directions again.": {
-    "en": "Timed bridge crossing. Request directions again.",
-    "ja": "橋は時間で切り替わります。もう一度道順を聞いてください。",
-    "fr": "Le pont change à intervalles réguliers. Redemandez l’itinéraire.",
-    "it": "Il ponte cambia a intervalli regolari. Richiedi di nuovo le indicazioni.",
-    "de": "Die Brücke wechselt in festen Abständen. Frage erneut nach dem Weg.",
-    "es": "El puente cambia a intervalos regulares. Vuelve a pedir indicaciones.",
-    "ko": "다리 상태가 일정 시간마다 바뀝니다. 길 안내를 다시 요청하세요.",
-    "zht": "橋會定時變換。請再次查詢路線。",
-    "zhc": "桥会定时变换。请再次查询路线。",
-    "ru": "Мост меняется через равные промежутки времени. Запросите маршрут ещё раз.",
-    "pt": "A ponte muda em intervalos regulares. Peça as direções novamente.",
-    "th": "สะพานเปลี่ยนเป็นระยะ ขอเส้นทางอีกครั้ง"
+  "Timed bridge crossing": {
+    "en": "Timed bridge crossing",
+    "ja": "時間で切り替わる橋",
+    "fr": "Pont à traverser au bon moment",
+    "it": "Ponte a tempo",
+    "de": "Zeitgesteuerte Brücke",
+    "es": "Puente temporizado",
+    "ko": "시간에 따라 바뀌는 다리",
+    "zht": "定時變換的橋",
+    "zhc": "定时变换的桥",
+    "ru": "Мост с таймером",
+    "pt": "Ponte temporizada",
+    "th": "สะพานจับเวลา"
+  },
+  "Step east immediately.": {
+    "en": "Step east immediately.",
+    "ja": "すぐに東へ一歩移動してください。",
+    "fr": "Faites aussitôt un pas vers l’est.",
+    "it": "Fai subito un passo a est.",
+    "de": "Geh sofort einen Schritt nach Osten.",
+    "es": "Da enseguida un paso al este.",
+    "ko": "즉시 동쪽으로 한 칸 이동하세요.",
+    "zht": "立即向東走一步。",
+    "zhc": "立即向东走一步。",
+    "ru": "Сразу сделайте шаг на восток.",
+    "pt": "Dê imediatamente um passo para leste.",
+    "th": "ก้าวไปทางตะวันออกหนึ่งก้าวทันที"
   },
   "Step on the bridge control, then request directions again.": {
     "en": "Step on the bridge control, then request directions again.",
@@ -22367,6 +22381,20 @@
     "ru": "Откройте сундук.",
     "pt": "Abra o baú.",
     "th": "เปิดหีบสมบัติ"
+  },
+  "Step on {0} to open the passage.": {
+    "en": "Step on {0} to open the passage.",
+    "ja": "{0}を踏んで通路を開いてください。",
+    "fr": "Marchez sur {0} pour ouvrir le passage.",
+    "it": "Sali su {0} per aprire il passaggio.",
+    "de": "Tritt auf {0}, um den Durchgang zu öffnen.",
+    "es": "Pisa {0} para abrir el pasadizo.",
+    "ko": "{0}을 밟아 통로를 여세요.",
+    "zht": "踩下{0}開啟通道。",
+    "zhc": "踩下{0}打开通道。",
+    "ru": "Наступите на {0}, чтобы открыть проход.",
+    "pt": "Pise em {0} para abrir a passagem.",
+    "th": "เหยียบ {0} เพื่อเปิดทางผ่าน"
   },
   "Step on {0} to open the passage, then request guidance again.": {
     "en": "Step on {0} to open the passage, then request guidance again.",

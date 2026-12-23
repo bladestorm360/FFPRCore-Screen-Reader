@@ -457,7 +457,8 @@ bool operation_completed(const Step& s,bool observe_controls)
 void on_move(bool interrupt,bool observe_controls)
 {
     if (!field_ready()) return;
-    if ((game::is(game::Id::FF3)||game::is(game::Id::FF5)) && queries::is("GameModule.PuzzleGuideActive")) { actions::run("GameModule.PuzzleGuideMove"); return; }
+    if ((game::is(game::Id::FF3)||game::is(game::Id::FF5)||queries::is("FF6.SealedGate.RouteActive")) &&
+        queries::is("GameModule.PuzzleGuideActive")) { actions::run("GameModule.PuzzleGuideMove"); return; }
     const Puzzle* p = active();
     if (!p || g_step >= static_cast<int>(p->steps.size())) return;
     const Step& s = p->steps[static_cast<size_t>(g_step)];

@@ -39,6 +39,7 @@ int walk_stops=0;
 int puzzle_requests=0, walk_requests=0;
 bool ff6_guide_available=false;
 bool timed_chest=false;
+bool cave_route_active=false;
 int timed_chest_requests=0;
 bool (*storyline_arrival)()=nullptr;
 std::string guide_request;
@@ -111,6 +112,7 @@ bool is(const char* name) {
     if (std::strcmp(name, "GameStatePatches.IsInputTransitionBlocked") == 0) return fixture::transition;
     if (std::strcmp(name, "GameStatePatches.IsFieldNavigationReady") == 0) return fixture::field_ready;
     if (std::strcmp(name, "BattleStateHelper.IsInBattle") == 0) return fixture::battle;
+    if (std::strcmp(name, "FF6.SealedGate.RouteActive") == 0) return fixture::cave_route_active;
     return true;
 }
 void define_text(const char*, std::function<std::wstring()>) {}
@@ -371,6 +373,12 @@ int main() {
         field::navigate_to_entity();fixture::finish();
         expect(fixture::timed_chest_requests==1&&!fixture::route,
                "Backslash dispatches the exact selected chest to the timed route");
+        fixture::cave_route_active=true;fixture::has_pending=true;
+        const int cancelled=fixture::cancelled;
+        field::cycle(true);fixture::finish();
+        expect(fixture::has_pending&&fixture::cancelled==cancelled,
+               "reviewing the same chest preserves the timed route and its selected destination");
+        fixture::cave_route_active=false;fixture::has_pending=false;
         fixture::timed_chest=false;
         field::navigate_to_entity();fixture::finish();
         expect(fixture::timed_chest_requests==1&&fixture::route&&fixture::requested_goal.entity_id==7,

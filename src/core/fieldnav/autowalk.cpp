@@ -432,7 +432,7 @@ void begin_interaction_arrival(const Step& step, void* player, const Cell& at)
     g_interaction_approach.reset();
     const auto& target = *step.interaction;
     const bool faced = step.face_direction >= 0 && field::face_player(player, step.face_direction);
-    if (!faced || !ui::prefs::auto_interact_enabled() ||
+    if (!faced || (!target.puzzle_action && !ui::prefs::auto_interact_enabled()) ||
         (!g_interact_hooked && !field::autowalk_uses_key_confirm(field::player_controller()))) {
         finish_arrival(step.result, step.instruction, faced, target.continue_route);
         return;
@@ -461,7 +461,7 @@ void check_interaction_arrival()
     if (!map || !controller_ok(player) || !unity::alive(player) ||
         ref::call<bool>(mIsMoving, player) || !field::baked_nav::player_cell(map, player, at) ||
         !(at == arrival.standing_cell)) { cancel(); return; }
-    if (!ui::prefs::auto_interact_enabled() || frame::now() >= arrival.deadline ||
+    if ((!arrival.target.puzzle_action && !ui::prefs::auto_interact_enabled()) || frame::now() >= arrival.deadline ||
         (g_crossing_window && frame::now() >= g_crossing_window->deadline)) {
         finish_arrival(arrival.result, arrival.instruction, true, arrival.target.continue_route);
         return;

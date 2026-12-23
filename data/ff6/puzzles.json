@@ -12491,7 +12491,7 @@
               "raw": "スイッチ押すと橋が壊れて、別箇所に橋出現",
               "group": "entity_default",
               "kind": "interact",
-              "text": "Operate {0}, then request guidance again.",
+              "text": "Operate {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -12531,7 +12531,7 @@
               "raw": "スイッチ押すと橋が壊れて、別箇所に橋出現",
               "group": "entity_default",
               "kind": "interact",
-              "text": "Operate {0}, then request guidance again.",
+              "text": "Operate {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -12559,7 +12559,7 @@
               "raw": "スイッチ押すと扉が開く",
               "group": "ev_e_0447",
               "kind": "interact",
-              "text": "Operate {0}, then request guidance again.",
+              "text": "Operate {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -12587,7 +12587,7 @@
               "raw": "スイッチ押すと階段が出現",
               "group": "ev_e_0449",
               "kind": "interact",
-              "text": "Operate {0}, then request guidance again.",
+              "text": "Operate {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -12615,7 +12615,7 @@
               "raw": "スイッチ踏むと扉が出現",
               "group": "ev_e_0456",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -12643,7 +12643,7 @@
               "raw": "スイッチ踏むと橋出現＆壊れる",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to extend the bridge.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -12660,46 +12660,6 @@
             [
               "local",
               3,
-              "eq",
-              1
-            ],
-            [
-              "local",
-              6,
-              "eq",
-              0
-            ]
-          ],
-          "targets": [
-            {
-              "map": 408,
-              "entity": 34,
-              "raw": "調べる毎に橋出現/消える",
-              "group": "entity_default",
-              "kind": "interact",
-              "text": "Operate {0}. Choose Flick the switch, then request guidance again.",
-              "avoid_other_events": true,
-              "allow_scripted_crossings": true
-            }
-          ]
-        },
-        {
-          "when": [
-            [
-              "map",
-              0,
-              "eq",
-              408
-            ],
-            [
-              "local",
-              3,
-              "eq",
-              1
-            ],
-            [
-              "local",
-              6,
               "eq",
               1
             ],
@@ -12752,7 +12712,7 @@
               "raw": "スイッチ踏むと橋壊れる",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -12780,7 +12740,7 @@
               "raw": "スイッチ押すと島が動く",
               "group": "entity_default",
               "kind": "interact",
-              "text": "Operate {0}, then request guidance again.",
+              "text": "Operate {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -12814,7 +12774,7 @@
               "raw": "スイッチ押すと島が動く",
               "group": "entity_default",
               "kind": "interact",
-              "text": "Operate {0}, then request guidance again.",
+              "text": "Operate {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }

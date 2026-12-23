@@ -592,6 +592,17 @@ template<class Expect> void check_arrival_interaction(Expect expect)
     native_observation();
     expect(!walk::active() && fixture::interaction_calls == 3,
            "Turning off Autowalk retires the guided action even if the setting is turned back on");
+    fixture::auto_interact = false;
+    path.walk_phases[0].arrival_interaction->puzzle_action = true;
+    queue_guided_chest();
+    fixture::interactible.actionable = false;
+    native_observation();
+    expect(walk::active() && fixture::interaction_calls == 3,
+           "A timed puzzle interaction preserves the native action veto");
+    fixture::interactible.actionable = true;
+    native_observation();
+    expect(!walk::active() && fixture::interaction_calls == 4,
+           "Explicit puzzle Autowalk confirms its exact timed target independently of ordinary Auto-interact");
     fixture::interactible.type = 5;
     fixture::auto_interact = false;
 }

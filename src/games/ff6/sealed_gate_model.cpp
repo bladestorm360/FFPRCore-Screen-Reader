@@ -42,7 +42,8 @@ void bridge_target(Plan& out,BridgeCell at,int entity=-1,bool exit=false) {
         target.goal.raw_name = sealed_gate::control_identifier(at, entity);
         if (!target.goal.raw_name.empty()) target.kind = field::TargetKind::Infer;
     }
-    target.instruction=T(exit?L"Continue through the passage.":L"Stop in the next safe area, then request the guide again.");
+    target.instruction=exit?T(L"Continue through the passage."):
+        target.kind==field::TargetKind::Infer?TF(L"Step on {0}.",{T(L"Switch")}):std::wstring{};
     out.targets.push_back(std::move(target));
 }
 void chest_target(Plan& out, int entity, BridgeCell cell) {
@@ -77,13 +78,13 @@ Plan authored_bridge_plan(const Snapshot& state,const json::Value& guide) {
     }
     const auto advise=[&](Plan::BridgeCrossing leg){
         const auto directions=bridge_directions(leg.cells);if(directions.empty())return waiting();
+        leg.cue_directions=directions;
         if(leg.phase<0){
-            out.note=directions+L". "+T(L"Stop in the next safe area, then request the guide again.");
+            out.note=directions;
             out.bridge=std::move(leg);
             return out;
         }
-        out.note=leg.immediate?directions+L". "+T(L"Reach this safe area immediately, then request the guide again."):
-            TF(L"Next safe area: {0}. Request the guide again when ready, then wait for Go now.",{directions});
+        out.note=leg.immediate?directions:directions+L". "+T(L"Wait here for Go now.");
         out.bridge=std::move(leg);return out;
     };
     for(const auto& leg:routes)if(state.player==leg.cells.front())return advise(leg);
@@ -102,7 +103,7 @@ Plan authored_bridge_plan(const Snapshot& state,const json::Value& guide) {
     }
     return waiting();
 }
-Plan timed_bridge_plan(const Snapshot& state,int destination,bool selected) {
+Plan timed_bridge_plan(const Snapshot& state,int destination) {
     using namespace sealed_gate;
     modtext::LocaleScope locale(state.locale);
     Plan result;
@@ -116,7 +117,6 @@ Plan timed_bridge_plan(const Snapshot& state,int destination,bool selected) {
     if(route.cells.empty()) {result.note=T(L"No safe route found");return result;}
     if(route.control&&route.phase<0) {
         bridge_target(result,route.control->cell,route.control->entity);
-        if(selected)result.targets.back().instruction=T(L"Step on the bridge control, then request directions again.");
         return result;
     }
     if(route.exit&&route.phase<0) {
@@ -125,26 +125,26 @@ Plan timed_bridge_plan(const Snapshot& state,int destination,bool selected) {
         return result;
     }
     if(route.cells.size()==1) {
-        if(destination==west_chest) result.note=T(L"Face south, open the treasure chest, then step east immediately.");
+        if(destination==west_chest) {
+            result.note=T(L"Face south, open the treasure chest, then step east immediately.");
+            const int mode=*state.flags.local[1];
+            result.bridge=Plan::BridgeCrossing{route.cells,mode,mode==0?-1:*state.flags.local[mode==1?2:3],true,true};
+        }
         else if(destination==east_chest) chest_target(result,east_chest,east_cell);
         else result.note=T(L"No safe route found");
         return result;
     }
     const auto directions=bridge_directions(route.cells);
     Plan::BridgeCrossing crossing{route.cells,*state.flags.local[1],route.phase,route.immediate};
-    crossing.manual_only=destination==west_chest&&route.cells.back()==west_contact&&route.phase>=0;
-    if(crossing.manual_only)
+    crossing.cue_directions=directions;
+    crossing.collect_west=destination==west_chest&&route.cells.back()==west_contact;
+    if(crossing.collect_west)
         result.note=directions+L". "+T(L"Face south, open the treasure chest, then step east immediately.")+L" "+
-            T(L"Request directions again when ready, then wait for Go now.");
-    else if(route.immediate)
-        result.note=directions+L". "+T(selected?L"Reach this safe area immediately, then request directions again."
-                                                :L"Reach this safe area immediately, then request the guide again.");
-    else if(route.phase>=0)
-        result.note=TF(selected?L"Next safe area: {0}. Request directions again when ready, then wait for Go now."
-                               :L"Next safe area: {0}. Request the guide again when ready, then wait for Go now.",{directions});
+            T(L"Wait here for Go now.");
+    else if(route.phase>=0&&!route.immediate)
+        result.note=directions+L". "+T(L"Wait here for Go now.");
     else
-        result.note=directions+L". "+T(selected?L"Stop in the next safe area, then request directions again."
-                                                :L"Stop in the next safe area, then request the guide again.");
+        result.note=directions;
     result.bridge=std::move(crossing);
     return result;
 }
@@ -154,19 +154,35 @@ Plan sealed_gate_bridge_plan(const Snapshot& state,const json::Value& guide) {
     auto authored=authored_bridge_plan(state,guide);
     if(!authored.unknown||state.map!=sealed_gate::bridge_room||
         !state.flags.local[1]||!state.flags.local[2]||!state.flags.local[3])return authored;
-    return timed_bridge_plan(state,sealed_gate::southward,false);
+    return timed_bridge_plan(state,sealed_gate::southward);
 }
 
 Plan sealed_gate_chest_plan(const Snapshot& state,int receipt) {
     using namespace sealed_gate;
-    if(receipt<first_receipt||receipt>=first_receipt+static_cast<int>(std::size(chests))||state.map!=bridge_room)return {};
+    if(receipt<first_receipt||receipt>=first_receipt+static_cast<int>(std::size(chests))||state.map<405||state.map>411)return {};
     if(state.flags.treasure[receipt]==1) {
         modtext::LocaleScope locale(state.locale);
+        if(receipt==134&&state.map==bridge_room&&state.player==west_contact&&state.flags.local[1]==1&&state.flags.local[2]==0) {
+            Plan exit;exit.map=state.map;exit.supported=true;
+            exit.note=T(L"Step east immediately.");
+            exit.bridge=Plan::BridgeCrossing{{west_contact,{1,9,9}},1,0,true};
+            return exit;
+        }
         Plan result;result.map=state.map;result.supported=result.finished=true;
         result.note=T(L"Destination is no longer available");
         return result;
     }
     const auto& target=chests[receipt-first_receipt];
-    return timed_bridge_plan(state,target.map==bridge_room?target.entity:target.map<bridge_room?northward:southward,true);
+    if(state.map==bridge_room)
+        return timed_bridge_plan(state,target.map==bridge_room?target.entity:target.map<bridge_room?northward:southward);
+    // Other rooms use the regular route worker with the same exact target.
+    // The next ready B2 snapshot owns the phase plan after the stair transfer.
+    Plan result;result.map=state.map;result.supported=true;
+    field::baked_nav::GuideTarget leg;
+    leg.goal.map_id=target.map;leg.goal.entity_id=target.entity;leg.goal.cell=target.cell;
+    leg.goal.object_type=int(field::baked::ObjType::TreasureBox);
+    leg.kind=field::TargetKind::Interact;
+    result.targets.push_back(std::move(leg));
+    return result;
 }
 }
