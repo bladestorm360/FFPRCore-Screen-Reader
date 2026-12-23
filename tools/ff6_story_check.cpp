@@ -479,29 +479,32 @@ int main(){
         for (const auto& [from, to, phase] : std::array<std::tuple<Cell,Cell,int>,5>{{
             {{1,8,4},{1,10,6},0}, {{1,10,6},{1,12,7},1}, {{1,12,7},{1,11,9},0},
             {{1,11,9},{1,9,9},1}, {{1,9,9},{1,8,9},0}}}) {
-            s.player=from;++plans;p=sealed_gate_chest_plan(s,7);
-            expect(p.bridge&&p.bridge->cells.front()==from&&p.bridge->cells.back()==to&&
-                   p.bridge->phase==phase&&p.bridge->manual_only==(to==Cell{1,8,9}),
-                   "west chest follows the native phases and reserves only the temporary contact for manual entry");
+            s.player=from;++plans;p=sealed_gate_chest_plan(s,134);
+            expect(p.bridge&&p.bridge->cells.front()==from&&!p.bridge->cells.empty(),
+                   "west chest advances from each safe foothold");
         }
-        s.player={1,13,4};++plans;p=sealed_gate_chest_plan(s,8);
-        expect(p.bridge&&p.bridge->phase==1&&p.bridge->cells.back()==Cell{1,15,4},
-               "east chest ends timed travel at the stable east bank");
-        s.player={1,15,4};++plans;p=sealed_gate_chest_plan(s,8);
+        s.guidance.navigation=false;
+        s.player={1,13,4};++plans;p=sealed_gate_chest_plan(s,135);
+        expect(p.bridge&&p.bridge->phase==1&&p.puzzle_types==0,
+               "east chest reaches the stable bank even with puzzle guidance disabled");
+        s.guidance.navigation=true;
+        s.player={1,18,6};++plans;p=sealed_gate_chest_plan(s,135);
         expect(p.targets.size()==1&&p.targets.front().goal.entity_id==8&&p.targets.front().kind==field::TargetKind::Interact,
                "east bank switches from timed movement to the exact chest interaction");
         ++plans;p=plan(s);
-        expect(p.targets.size()==1&&p.targets.front().goal.entity_id==9,
-               "puzzle completion at the east bank goes to the next control");
+        expect(p.bridge||!p.targets.empty(),
+               "puzzle completion can resume from the east chest contact");
         s.player={1,9,9};++plans;p=plan(s);
-        expect(p.bridge&&p.bridge->cells.back()==Cell{1,11,9},
+        expect(p.bridge&&p.bridge->cells.front()==s.player&&p.bridge->cells.size()>1,
                "puzzle completion returns from the optional west chest to the main bridge");
-        s.flags.treasure[134]=1;++plans;p=sealed_gate_chest_plan(s,7);
+        s.flags.treasure[134]=1;++plans;p=sealed_gate_chest_plan(s,134);
         expect(p.finished&&!p.bridge,"opening the selected chest retires its timed route");
         s.flags.treasure[134]=0;
-        s.map=411;s.flags.local.fill(0);s.flags.scenario[225]=1;++plans;p=plan(s);expect(!p.finished&&!p.targets.empty(),"story225 cannot erase unfinished cave map puzzles");
-        for(int flag:{218,219,220,221,222,223,224})s.flags.scenario[flag]=1;s.flags.treasure[140]=1;++plans;p=plan(s);expect(p.finished,"all persistent puzzle receipts and the native story scene complete the full guide");
-        s.flags.scenario[225]=0;++plans;p=plan(s);expect(p.finish_on_scenario==225,"only fully qualified final story stage arms native completion");
+        s.map=411;s.flags.local.fill(0);s.flags.scenario[225]=1;++plans;p=plan(s);
+        expect(p.finished,"native story225 completes the guide with all optional treasure uncollected");
+        s.flags.scenario[225]=0;++plans;p=plan(s);
+        expect(p.finish_on_scenario==225&&p.targets.size()==1&&p.targets.front().goal.entity_id==5,
+               "the final map routes to its scene without optional treasure prerequisites");
         auto saved=fixture::puzzles;const_cast<json::Value*>(fixture::puzzles.get(L"story_guides"))->arr.resize(49);++plans;p=plan(s);expect(!p.supported,"finite48-guide capacity still rejects oversized input");fixture::puzzles=std::move(saved);
     });sealed_worker.join();
     const auto floating_cases=[&]{

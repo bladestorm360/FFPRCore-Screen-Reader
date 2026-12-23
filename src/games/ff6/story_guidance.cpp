@@ -114,14 +114,14 @@ struct BridgePending {Plan::BridgeCrossing crossing;bool armed=false;uint64_t re
 std::optional<BridgePending> g_bridge_pending;
 bool g_bridge_available=false,g_bridge_posted=false;
 int g_route_chest=-1; // explicit Pathfinder request, never set by the Puzzle Guide
-int selected_bridge_chest(int map) {
+int selected_cave_chest(int map) {
     if (map != sealed_gate::bridge_room) return -1;
     field::baked_nav::MapGoal goal;
     std::wstring name;
-    if (field::scanner::remembered_chest(goal, name)) return sealed_gate::bridge_chest(goal);
+    if (field::scanner::remembered_chest(goal, name)) return sealed_gate::chest_receipt(goal);
     field::TargetKind kind;
     return field::baked_nav::pending_goal(goal, kind, name) && kind == field::TargetKind::Interact
-        ? sealed_gate::bridge_chest(goal) : -1;
+        ? sealed_gate::chest_receipt(goal) : -1;
 }
 void cancel_owzer(){g_owzer_pending=g_owzer_armed=false;}
 bool owzer_position() {
@@ -335,7 +335,7 @@ void release_roof(bool explicit_request) {
 }
 void next(bool explicit_request, bool allow_walk) {
     if(g_route_chest<0&&!policy().any()){stop(false);if(explicit_request)ffpr::say(T(L"Puzzle guidance is off"),true);return;}
-    if(g_route_chest>=0&&(!ready()||g_route_chest!=selected_bridge_chest(field::current_map_id()))) {
+    if(g_route_chest>=0&&(!ready()||g_route_chest!=selected_cave_chest(field::current_map_id()))) {
         stop(false);return;
     }
     // A guide can first be requested while a native choice owns input. Arm
@@ -432,7 +432,7 @@ void next(bool explicit_request, bool allow_walk) {
     };
     worker_job::start(g_work,std::move(snapshot),planning,[context,explicit_request,requested_at,starting,readout_token,resume,chest](Plan result) {
         if(!readout::current(readout_token)||context!=g_context||!g_active||!ready()||result.map!=field::current_map_id()||!policy().allows_mask(result.puzzle_types))return;
-        if(chest>=0&&chest!=selected_bridge_chest(result.map))return;
+        if(chest>=0&&chest!=selected_cave_chest(result.map))return;
         if(!result.supported||result.finished) {
             stop(false);
             if(explicit_request&&!result.note.empty())ffpr::say(result.note,true);
@@ -672,11 +672,11 @@ int install() {
         frame::next_frame([context,opened,mode,phase]{
             g_bridge_posted=false;
             if(context!=g_context||!g_active||!g_bridge_pending||!g_bridge_pending->armed||
-                (g_route_chest<0&&!ui::prefs::navigation_puzzle_guidance()))return;
+                (g_route_chest<0&&!g_storyline_route&&!ui::prefs::navigation_puzzle_guidance()))return;
             field::baked_route::Cell at;int current_mode=0,current_phase=-1;
             if(!ready()||!roof_attention()||!field::baked_nav::player_cell(field::map_handle(),field::player(),at)||
                 (g_route_chest>=0&&(!readout::current(g_bridge_pending->readout_token)||
-                    g_route_chest!=selected_bridge_chest(407)))||
+                    g_route_chest!=selected_cave_chest(407)))||
                 g_bridge_pending->crossing.cells.empty()||!(at==g_bridge_pending->crossing.cells.front())||
                 !sealed_bridge_phase(current_mode,current_phase)||current_mode!=mode||current_phase!=phase) {
                 g_bridge_pending.reset();return;
@@ -710,11 +710,12 @@ core::Install s_install{"FF6.StoryGuide",&install,515,game::kFF6};
 }
 bool request_sealed_gate_chest(const field::baked_nav::MapGoal& goal,bool walking) {
     using namespace sealed_gate;
-    const int chest=bridge_chest(goal);
+    const int chest=chest_receipt(goal);
     if(chest<0||!ready()||field::current_map_id()!=bridge_room)return false;
     Cell at;
     if(!field::baked_nav::player_cell(field::map_handle(),field::player(),at)||
-        (west_bank(at)&&at!=bridge_start)||(chest==east_chest&&east_bank(at)))return false;
+        (goal.map_id>=bridge_room&&west_bank(at)&&at!=bridge_start)||
+        (goal.map_id==bridge_room&&goal.entity_id==east_chest&&east_bank(at)))return false;
     // Only the timing-dependent part needs this owner. Ordinary Pathfinder
     // walks the approach to the control and serves the stable eastern bank.
     if(g_route_chest!=chest)stop(false);

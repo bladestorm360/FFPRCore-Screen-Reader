@@ -6413,6 +6413,7 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
         prepare_istory_lamp(snapshot,result.path);
     prepare_istory_spike_chest(snapshot,result.path);
     prepare_exdeath_floor_chest(snapshot,result.path);
+    sealed_gate_chest_routes::prepare_lower_passage(snapshot,result.path);
     sealed_gate_chest_routes::describe_passage(snapshot, result.path);
     prepare_manual_key_prefix(snapshot,result.path);
     prepare_troia_passage_prefix(snapshot,result.path);

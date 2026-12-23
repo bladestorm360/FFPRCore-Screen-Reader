@@ -9,6 +9,24 @@ inline constexpr int west_chest = 7, east_chest = 8;
 inline constexpr Cell west_cell{1,8,10}, east_cell{1,19,6};
 inline constexpr Cell bridge_start{1,8,4}, west_contact{1,8,9}, east_shelf{1,15,4};
 inline constexpr int bridge_trigger = 12;
+struct CaveChest {int map;int entity;Cell cell;};
+// Indexed by the native treasure receipts 132 through 145.
+inline constexpr CaveChest chests[]{
+    {405,6,{1,17,14}}, {406,6,{1,7,20}},
+    {407,7,west_cell}, {407,8,east_cell},
+    {408,31,{2,16,23}}, {408,13,{1,34,11}}, {408,33,{2,58,30}},
+    {408,15,{1,75,23}}, {408,17,{1,100,6}}, {409,5,{1,12,10}},
+    {410,7,{1,6,11}}, {410,8,{1,7,9}}, {410,9,{1,9,7}}, {410,10,{1,10,7}}
+};
+inline constexpr int first_receipt=132;
+inline int chest_receipt(const field::baked_nav::MapGoal& goal) {
+    for(size_t i=0;i<std::size(chests);++i) {
+        const auto& chest=chests[i];
+        if(chest.map==goal.map_id&&chest.entity==goal.entity_id&&chest.cell==goal.cell)
+            return first_receipt+static_cast<int>(i);
+    }
+    return -1;
+}
 
 inline std::wstring control_identifier(Cell cell, int entity) {
     const auto* room = field::baked::submap_by_map_id(bridge_room);

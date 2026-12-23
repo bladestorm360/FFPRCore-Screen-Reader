@@ -111,13 +111,13 @@ The first entrance replay reached the control with the bridge running and
 failed with the bridge off. The inactive bridge's start event is itself a
 live hazard. The route now resolves that event's exact baked identity so
 the router admits it as the selected endpoint and still avoids other events.
-At an active crossing it asks the player to use the Puzzle Guide. Other cave
+The first delivery asked the player to use the Puzzle Guide at an active crossing. Other cave
 chest requests that would infer a story lock from passage collision refer to
 the existing cave guide. Ordinary direct chest routes still use the observed
 floor geometry.
 
-The FFVI guide follows the selected B2 chest when invoked during regular
-play. The two branches share the first two timed legs. The west branch
+The first delivery let Shift+G follow the selected B2 chest. The two
+branches share the first two timed legs. The west branch
 reaches the two stable shelves at (11,9) and (9,9), then previews the timed
 step to (8,9). That contact can fall on the following phase. The existing
 Go now cue prompts the player to step west, face south, confirm, and step
@@ -144,20 +144,30 @@ The build, exact payload scan and local FFVI install are recorded in
 
 ### Pathfinder and Puzzle Guide controls
 
-Backslash keeps the selected chest through the stairs, bridge control and
-timed crossing. When walking manually, request directions again when ready
-for the next Go now cue. With Autowalk enabled, it can take the verified
-timed legs between safe areas. The west chest's final step and opening
-remain manual. The stable east bank uses the ordinary chest interaction
-route. Chest directions are available with puzzle guidance disabled.
+Backslash keeps any selected cave chest through stairs, switches and timed
+bridge crossings in either direction. When walking manually, request directions
+again when ready for the next Go now cue. With Autowalk enabled, it can take
+the verified timed legs between safe areas. The west B2 chest's final step and
+opening remain manual. Chest directions are available with puzzle guidance
+disabled.
 
-Shift+G follows the cave's puzzle progression. If the player starts on
-the western chest detour, the guide follows the safe return legs to the
-main crossing. The later island treasure remains a receipt for the cave's
-puzzle completion. Optional B2 treasure routes belong to Backslash.
+Shift+G and Backslash on the Storyline objective both follow the cave's puzzle
+progression. The gate scene uses its own native receipt 225. Four hidden
+floor caches and the island chest are optional, so the story route can pass
+them. The player can open the gate after collecting whatever treasure they
+choose.
 
-`entity_nav.cpp` passes the exact B2 chest from the Pathfinder request to
-the timer owner in `story_guidance.cpp`. The puzzle model receives only the
-current game state. Chest planning uses the same verified bridge geometry
-with the Pathfinder's explicit destination. A new route, a switch to
-Shift+G, or a native loading boundary retires the relevant pending cue.
+`entity_nav.cpp` passes the exact cave chest from the Pathfinder request to
+the B2 timer owner in `story_guidance.cpp`. The puzzle model receives only
+game state. `sealed_gate_path.h` uses the phase-specific cardinal edges
+qualified by the production bake and native callback replay. The four
+native control tiles can start either timer from either bank. Wait points
+are open in both phases, and timed movement ends within six steps. A new
+route, a switch to Shift+G, or a native loading boundary retires the relevant
+pending cue. `sealed_gate_chest_routes.inl` handles the floor handoffs and
+the lower room's local switches. It holds the selected chest through the
+native lower-bridge fall, island controls, and side-room reset when needed.
+
+The bridge graph reaches both B2 chests and both exits from all 341 stable
+poses in 549 reachable configurations. The production route fixture reached
+all 14 chests from the entrance and replayed all 182 ordered chest pairs.

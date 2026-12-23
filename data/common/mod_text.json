@@ -21934,6 +21934,20 @@
     "pt": "Só personalizados: 200 a 5000 milissegundos, passos de 100. Confirmar restaura o ritmo original. Paredes: um segundo.",
     "th": "เฉพาะเสียงที่กำหนดเอง: 200 ถึง 5000 มิลลิวินาที เพิ่มลดครั้งละ 100 ยืนยันเพื่อคืนจังหวะเดิม เสียงผนังจะใช้หนึ่งวินาที"
   },
+  "Press Confirm to cross the unstable bridge.": {
+    "en": "Press Confirm to cross the unstable bridge.",
+    "ja": "決定ボタンを押して不安定な橋を渡ってください。",
+    "fr": "Appuyez sur Confirmer pour franchir le pont instable.",
+    "it": "Premi Conferma per attraversare il ponte instabile.",
+    "de": "Drücke Bestätigen, um die wackelige Brücke zu überqueren.",
+    "es": "Pulsa Confirmar para cruzar el puente inestable.",
+    "ko": "확인 버튼을 눌러 불안정한 다리를 건너세요.",
+    "zht": "按下確認鍵穿越不穩固的橋。",
+    "zhc": "按下确认键穿越不稳固的桥。",
+    "ru": "Нажмите кнопку подтверждения, чтобы перейти по шаткому мосту.",
+    "pt": "Pressione Confirmar para atravessar a ponte instável.",
+    "th": "กดตกลงเพื่อข้ามสะพานที่ไม่มั่นคง"
+  },
   "Timed bridge crossing. Request directions again.": {
     "en": "Timed bridge crossing. Request directions again.",
     "ja": "橋は時間で切り替わります。もう一度道順を聞いてください。",

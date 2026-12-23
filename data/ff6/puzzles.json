@@ -12443,6 +12443,35 @@
               408
             ],
             [
+              "scenario",
+              225,
+              "eq",
+              0
+            ]
+          ],
+          "targets": [
+            {
+              "map": 411,
+              "x": 4,
+              "y": 22,
+              "layer": 1,
+              "kind": "spot",
+              "label": "Passage",
+              "text": "Continue through the passage.",
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true
+            }
+          ]
+        },
+        {
+          "when": [
+            [
+              "map",
+              0,
+              "eq",
+              408
+            ],
+            [
               "local",
               4,
               "eq",
@@ -12574,142 +12603,6 @@
             ],
             [
               "scenario",
-              219,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              220,
-              "eq",
-              0
-            ]
-          ],
-          "targets": [
-            {
-              "map": 408,
-              "entity": 58,
-              "raw": "地面しらべるとこのはがくれ×1",
-              "group": "ev_e_0450",
-              "kind": "interact",
-              "text": "Examine {0}, then request guidance again.",
-              "avoid_other_events": true,
-              "allow_scripted_crossings": true
-            }
-          ]
-        },
-        {
-          "when": [
-            [
-              "map",
-              0,
-              "eq",
-              408
-            ],
-            [
-              "scenario",
-              219,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              221,
-              "eq",
-              0
-            ]
-          ],
-          "targets": [
-            {
-              "map": 408,
-              "entity": 57,
-              "raw": "地面しらべるとすいとん×1",
-              "group": "ev_e_0451",
-              "kind": "interact",
-              "text": "Examine {0}, then request guidance again.",
-              "avoid_other_events": true,
-              "allow_scripted_crossings": true
-            }
-          ]
-        },
-        {
-          "when": [
-            [
-              "map",
-              0,
-              "eq",
-              408
-            ],
-            [
-              "scenario",
-              219,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              222,
-              "eq",
-              0
-            ]
-          ],
-          "targets": [
-            {
-              "map": 408,
-              "entity": 56,
-              "raw": "地面調べるときんのはり×1",
-              "group": "ev_e_0452",
-              "kind": "interact",
-              "text": "Examine {0}, then request guidance again.",
-              "avoid_other_events": true,
-              "allow_scripted_crossings": true
-            }
-          ]
-        },
-        {
-          "when": [
-            [
-              "map",
-              0,
-              "eq",
-              408
-            ],
-            [
-              "scenario",
-              219,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              223,
-              "eq",
-              0
-            ]
-          ],
-          "targets": [
-            {
-              "map": 408,
-              "entity": 55,
-              "raw": "地面調べると293ギル",
-              "group": "ev_e_0453",
-              "kind": "interact",
-              "text": "Examine {0}, then request guidance again.",
-              "avoid_other_events": true,
-              "allow_scripted_crossings": true
-            }
-          ]
-        },
-        {
-          "when": [
-            [
-              "map",
-              0,
-              "eq",
-              408
-            ],
-            [
-              "scenario",
               224,
               "eq",
               0
@@ -12765,12 +12658,6 @@
               408
             ],
             [
-              "treasure",
-              140,
-              "eq",
-              0
-            ],
-            [
               "local",
               3,
               "eq",
@@ -12803,12 +12690,6 @@
               0,
               "eq",
               408
-            ],
-            [
-              "treasure",
-              140,
-              "eq",
-              0
             ],
             [
               "local",
@@ -12886,12 +12767,6 @@
               408
             ],
             [
-              "treasure",
-              140,
-              "eq",
-              0
-            ],
-            [
               "local",
               1,
               "eq",
@@ -12920,52 +12795,6 @@
               408
             ],
             [
-              "treasure",
-              140,
-              "eq",
-              0
-            ],
-            [
-              "local",
-              1,
-              "eq",
-              1
-            ],
-            [
-              "local",
-              3,
-              "ne",
-              1
-            ]
-          ],
-          "targets": [
-            {
-              "map": 408,
-              "entity": 17,
-              "raw": "ませきのかけら×1",
-              "group": "entity_default",
-              "kind": "interact",
-              "text": "Open the Treasure Chest.",
-              "avoid_other_events": true,
-              "allow_scripted_crossings": true
-            }
-          ]
-        },
-        {
-          "when": [
-            [
-              "map",
-              0,
-              "eq",
-              408
-            ],
-            [
-              "treasure",
-              140,
-              "eq",
-              0
-            ],
-            [
               "local",
               1,
               "eq",
@@ -12986,35 +12815,6 @@
               "group": "entity_default",
               "kind": "interact",
               "text": "Operate {0}, then request guidance again.",
-              "avoid_other_events": true,
-              "allow_scripted_crossings": true
-            }
-          ]
-        },
-        {
-          "when": [
-            [
-              "map",
-              0,
-              "eq",
-              408
-            ],
-            [
-              "scenario",
-              225,
-              "eq",
-              0
-            ]
-          ],
-          "targets": [
-            {
-              "map": 411,
-              "x": 4,
-              "y": 22,
-              "layer": 1,
-              "kind": "spot",
-              "label": "Passage",
-              "text": "Continue through the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -13079,54 +12879,6 @@
               225,
               "eq",
               0
-            ],
-            [
-              "scenario",
-              218,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              219,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              220,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              221,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              222,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              223,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              224,
-              "eq",
-              1
-            ],
-            [
-              "treasure",
-              140,
-              "eq",
-              1
             ]
           ],
           "targets": [
@@ -13142,446 +12894,6 @@
             }
           ],
           "finish_on_scenario": 225
-        },
-        {
-          "when": [
-            [
-              "map",
-              0,
-              "eq",
-              411
-            ],
-            [
-              "scenario",
-              225,
-              "eq",
-              0
-            ],
-            [
-              "scenario",
-              218,
-              "eq",
-              0
-            ]
-          ],
-          "targets": [
-            {
-              "map": 411,
-              "entity": 5,
-              "raw": "GotoMapとインイベントsc_e_0460用トリガー",
-              "group": "entity_default",
-              "kind": "spot",
-              "text": "Continue through the passage.",
-              "avoid_other_events": true,
-              "allow_scripted_crossings": true
-            }
-          ]
-        },
-        {
-          "when": [
-            [
-              "map",
-              0,
-              "eq",
-              411
-            ],
-            [
-              "scenario",
-              225,
-              "eq",
-              0
-            ],
-            [
-              "scenario",
-              218,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              219,
-              "eq",
-              0
-            ]
-          ],
-          "targets": [
-            {
-              "map": 411,
-              "entity": 5,
-              "raw": "GotoMapとインイベントsc_e_0460用トリガー",
-              "group": "entity_default",
-              "kind": "spot",
-              "text": "Continue through the passage.",
-              "avoid_other_events": true,
-              "allow_scripted_crossings": true
-            }
-          ]
-        },
-        {
-          "when": [
-            [
-              "map",
-              0,
-              "eq",
-              411
-            ],
-            [
-              "scenario",
-              225,
-              "eq",
-              0
-            ],
-            [
-              "scenario",
-              218,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              219,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              220,
-              "eq",
-              0
-            ]
-          ],
-          "targets": [
-            {
-              "map": 411,
-              "entity": 5,
-              "raw": "GotoMapとインイベントsc_e_0460用トリガー",
-              "group": "entity_default",
-              "kind": "spot",
-              "text": "Continue through the passage.",
-              "avoid_other_events": true,
-              "allow_scripted_crossings": true
-            }
-          ]
-        },
-        {
-          "when": [
-            [
-              "map",
-              0,
-              "eq",
-              411
-            ],
-            [
-              "scenario",
-              225,
-              "eq",
-              0
-            ],
-            [
-              "scenario",
-              218,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              219,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              220,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              221,
-              "eq",
-              0
-            ]
-          ],
-          "targets": [
-            {
-              "map": 411,
-              "entity": 5,
-              "raw": "GotoMapとインイベントsc_e_0460用トリガー",
-              "group": "entity_default",
-              "kind": "spot",
-              "text": "Continue through the passage.",
-              "avoid_other_events": true,
-              "allow_scripted_crossings": true
-            }
-          ]
-        },
-        {
-          "when": [
-            [
-              "map",
-              0,
-              "eq",
-              411
-            ],
-            [
-              "scenario",
-              225,
-              "eq",
-              0
-            ],
-            [
-              "scenario",
-              218,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              219,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              220,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              221,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              222,
-              "eq",
-              0
-            ]
-          ],
-          "targets": [
-            {
-              "map": 411,
-              "entity": 5,
-              "raw": "GotoMapとインイベントsc_e_0460用トリガー",
-              "group": "entity_default",
-              "kind": "spot",
-              "text": "Continue through the passage.",
-              "avoid_other_events": true,
-              "allow_scripted_crossings": true
-            }
-          ]
-        },
-        {
-          "when": [
-            [
-              "map",
-              0,
-              "eq",
-              411
-            ],
-            [
-              "scenario",
-              225,
-              "eq",
-              0
-            ],
-            [
-              "scenario",
-              218,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              219,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              220,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              221,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              222,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              223,
-              "eq",
-              0
-            ]
-          ],
-          "targets": [
-            {
-              "map": 411,
-              "entity": 5,
-              "raw": "GotoMapとインイベントsc_e_0460用トリガー",
-              "group": "entity_default",
-              "kind": "spot",
-              "text": "Continue through the passage.",
-              "avoid_other_events": true,
-              "allow_scripted_crossings": true
-            }
-          ]
-        },
-        {
-          "when": [
-            [
-              "map",
-              0,
-              "eq",
-              411
-            ],
-            [
-              "scenario",
-              225,
-              "eq",
-              0
-            ],
-            [
-              "scenario",
-              218,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              219,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              220,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              221,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              222,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              223,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              224,
-              "eq",
-              0
-            ]
-          ],
-          "targets": [
-            {
-              "map": 411,
-              "entity": 5,
-              "raw": "GotoMapとインイベントsc_e_0460用トリガー",
-              "group": "entity_default",
-              "kind": "spot",
-              "text": "Continue through the passage.",
-              "avoid_other_events": true,
-              "allow_scripted_crossings": true
-            }
-          ]
-        },
-        {
-          "when": [
-            [
-              "map",
-              0,
-              "eq",
-              411
-            ],
-            [
-              "scenario",
-              225,
-              "eq",
-              0
-            ],
-            [
-              "scenario",
-              218,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              219,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              220,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              221,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              222,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              223,
-              "eq",
-              1
-            ],
-            [
-              "scenario",
-              224,
-              "eq",
-              1
-            ],
-            [
-              "treasure",
-              140,
-              "eq",
-              0
-            ]
-          ],
-          "targets": [
-            {
-              "map": 411,
-              "entity": 5,
-              "raw": "GotoMapとインイベントsc_e_0460用トリガー",
-              "group": "entity_default",
-              "kind": "spot",
-              "text": "Continue through the passage.",
-              "avoid_other_events": true,
-              "allow_scripted_crossings": true
-            }
-          ]
         },
         {
           "when": [
@@ -13618,54 +12930,6 @@
         [
           "scenario",
           225,
-          "eq",
-          1
-        ],
-        [
-          "scenario",
-          218,
-          "eq",
-          1
-        ],
-        [
-          "scenario",
-          219,
-          "eq",
-          1
-        ],
-        [
-          "scenario",
-          220,
-          "eq",
-          1
-        ],
-        [
-          "scenario",
-          221,
-          "eq",
-          1
-        ],
-        [
-          "scenario",
-          222,
-          "eq",
-          1
-        ],
-        [
-          "scenario",
-          223,
-          "eq",
-          1
-        ],
-        [
-          "scenario",
-          224,
-          "eq",
-          1
-        ],
-        [
-          "treasure",
-          140,
           "eq",
           1
         ]

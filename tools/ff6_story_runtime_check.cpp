@@ -312,7 +312,8 @@ Plan plan(const Snapshot& input){
 Plan sealed_gate_chest_plan(const Snapshot& input,int chest) {
     ++fixture::chest_requests;
     auto result=plan(input);
-    if(chest==7&&input.player==field::baked_route::Cell{1,9,9})result.bridge->manual_only=true;
+    result.puzzle_types=0; // Pathfinder's plan has no Puzzle Guide policy gate
+    if(chest==134&&input.player==field::baked_route::Cell{1,9,9})result.bridge->manual_only=true;
     return result;
 }
 }
@@ -682,7 +683,7 @@ int main(){
         const int counted=chest_requests;
         expect(request_sealed_gate_chest(chest,false),"Backslash can own a timed chest with puzzle guidance off");
         flush();
-        expect(chest_requests==counted+1&&g_route_chest==7&&g_bridge_pending&&!g_bridge_pending->armed,
+        expect(chest_requests==counted+1&&g_route_chest==134&&g_bridge_pending&&!g_bridge_pending->armed,
                "Pathfinder previews the selected chest and waits for its next request");
         request_sealed_gate_chest(chest,false);const auto chest_go=go();
         d_bridge_a(nullptr,nullptr);flush();
@@ -692,7 +693,24 @@ int main(){
         nav_guidance=true;actions::run("GameModule.PuzzleGuide");flush();
         expect(go()==chest_go+1&&chest_requests==counted+2&&g_route_chest<0&&g_bridge_pending&&
                !g_bridge_pending->armed,"Shift+G retires the queued chest cue and starts puzzle progression");
+        owner_cell={1,9,9};walk_enabled=true;
+        const int before_walks=walk_starts;
+        request_sealed_gate_chest(chest,true);flush();
+        expect(g_bridge_pending&&!g_bridge_pending->armed,
+               "the temporary chest contact requires a manual preview even with Autowalk enabled");
+        request_sealed_gate_chest(chest,true);const auto before_manual=go();
+        d_bridge_a(nullptr,nullptr);flush();
+        expect(go()==before_manual+1&&walk_starts==before_walks,
+               "the temporary chest contact issues a cue without automating the step");
+        walk_enabled=false;owner_cell={1,8,4};
         selected_chest=-1;
+        nav_guidance=false;actions::run("GameModule.StorylineRoute");flush();
+        expect(g_storyline_route&&g_bridge_pending&&!g_bridge_pending->armed,
+               "the selected Storyline destination previews its crossing with Puzzle Guide disabled");
+        actions::run("GameModule.StorylineRoute");const auto story_go=go();
+        d_bridge_a(nullptr,nullptr);flush();
+        expect(go()==story_go+1,"the Storyline Pathfinder request owns its native timing cue");
+        nav_guidance=true;g_storyline_route=false;
         stop(false);bridge_mode=2;bridge_phase=0;d_bridge_b(nullptr,nullptr);bridge_immediate=true;
         auto lines=fixture::speech.size();next(true);flush();expect(!g_bridge_pending&&fixture::speech.size()==lines+1&&fixture::speech.back()==L"Bridge preview","in-progress same-phase suffix is spoken immediately without waiting on a temporary tile");
         stop(false);bridge_phase=1;d_bridge_b(nullptr,nullptr);lines=fixture::speech.size();next(true);flush();expect(!g_bridge_pending&&fixture::speech.size()==lines,"changed native phase rejects an obsolete immediate crossing");bridge_immediate=false;

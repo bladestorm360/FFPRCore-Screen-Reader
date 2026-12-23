@@ -11745,6 +11745,34 @@
     "th": "เลือก “ต้องการ”",
     "pt": "Escolha “Sim”."
   },
+  "Operate the switch.": {
+    "en": "Operate the switch.",
+    "ja": "スイッチを操作してください。",
+    "fr": "Actionnez l’interrupteur.",
+    "it": "Aziona l’interruttore.",
+    "de": "Betätige den Schalter.",
+    "es": "Acciona el interruptor.",
+    "ko": "스위치를 조작하세요.",
+    "zht": "操作開關。",
+    "zhc": "操作开关。",
+    "ru": "Нажмите переключатель.",
+    "pt": "Acione o interruptor.",
+    "th": "ใช้งานสวิตช์"
+  },
+  "Cross this trigger, then request guidance again.": {
+    "en": "Cross this trigger, then request guidance again.",
+    "ja": "この地点を通過して、もう一度ガイドを呼び出してください。",
+    "fr": "Traversez ce point, puis redemandez le guidage.",
+    "it": "Attraversa questo punto, poi richiedi la guida.",
+    "de": "Überquere diesen Punkt und fordere erneut Führung an.",
+    "es": "Cruza este punto y vuelve a solicitar la guía.",
+    "ko": "이 지점을 지나고 안내를 다시 요청하세요.",
+    "zht": "通過此處，然後再次請求引導。",
+    "zhc": "通过此处，然后再次请求引导。",
+    "ru": "Пройдите через эту точку и снова запросите указания.",
+    "pt": "Atravesse este ponto e solicite a orientação novamente.",
+    "th": "ผ่านจุดนี้ แล้วขอคำแนะนำอีกครั้ง"
+  },
   "Choose Flick the switch.": {
     "en": "Choose Flick the switch.",
     "ja": "「スイッチを押す」を選んでください。",

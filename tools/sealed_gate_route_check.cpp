@@ -2,6 +2,7 @@
 // Production planner with exact sealed-gate states and physical actors.
 #define FFPR_ROUTE_FIXTURE_ONLY
 #include "route_worker_check.cpp"
+#include "../src/games/ff6/sealed_gate_path.h"
 int diagnostic(){
  using namespace field;using namespace baked_nav;std::setvbuf(stdout,nullptr,_IONBF,0);
  const auto read=[](const char* p){std::ifstream f(p,std::ios::binary);return std::string(std::istreambuf_iterator<char>(f),{});};
@@ -206,11 +207,165 @@ void check_chest_directions() {
             "a stale opened-chest route cannot re-arm its bridge approach");
  }
 }
-int qualify(){
+struct ChestTrip {map_state::Flags flags;Cell at;};
+bool travel_to_chest(ChestTrip& trip,int receipt) {
+ using namespace ffpr::ff6::sealed_gate;
+ auto& f=trip.flags;
+ auto& at=trip.at;
+ const auto& target=chests[receipt-first_receipt];
+ auto goal=actor(target.map,target.entity);
+ goal.avoid_other_events=goal.allow_scripted_crossings=false;
+ goal.object_type=int(baked::ObjType::TreasureBox);
+ for(int leg=0;leg<80;++leg) {
+  if(f.current_map_id==bridge_room) {
+   const int destination=target.map==bridge_room?target.entity:target.map<bridge_room?northward:southward;
+   const auto bridge=next_bridge_leg(at,*f.local[1],*f.local[2],*f.local[3],destination);
+   if(bridge.cells.empty())return false;
+   if(bridge.phase>=0)f.local[*f.local[1]==1?2:3]=bridge.phase;
+   if(bridge.control)f.local[1]=bridge.control->mode;
+   if(bridge.exit) {
+    f.current_map_id=destination==northward?406:408;
+    at=destination==northward?Cell{1,12,21}:Cell{2,13,9};
+    f.local.fill(0);continue;
+   }
+   const auto end=bridge.cells.back();
+   if(end==at)
+    return destination==west_chest&&at==west_contact||
+           destination==east_chest&&(at==Cell{1,18,6}||at==Cell{1,19,5});
+   at=end;continue;
+  }
+  RouteSnapshot s(map_state::Resolver(f,fixture::records));
+  s.map_id=f.current_map_id;s.submap=baked::submap_by_map_id(s.map_id);
+  s.layer=at.layer;s.position=world_of_cell(*s.submap,at);s.vehicle={true,1,baked::transport(1)->type,{}};
+  s.goal=goal;s.kind=TargetKind::Interact;s.locale=L"en";
+  obstacles(s);
+  Planned request;
+  std::thread worker([&]{request=plan_snapshot(s);});worker.join();
+  const auto& path=request.path;
+  if(!path.success||path.walk_phases.empty()) {
+   std::printf("Chest %d stopped in %d at %d,%d,%d: %s\n",receipt,s.map_id,at.layer,at.x,at.y,
+               text::to_utf8(path.reason).c_str());
+   return false;
+  }
+  const auto& terminal=path.walk_phases.back();
+  if(path.next_map_id) {
+   const auto transit=request.pending.incoming_transition;
+   if(!transit||path.required_trap)return false;
+   at=transit->arrival;f.current_map_id=transit->destination;
+   f.local.fill(0);
+   if(s.map_id==411&&f.current_map_id==408)f.local[1]=1;
+   continue;
+  }
+  if(terminal.cells.empty())return false;
+  at=terminal.cells.back();
+  if(!terminal.manual_after)
+   return terminal.arrival_interaction&&terminal.arrival_interaction->entity_id==target.entity&&s.map_id==target.map;
+  const int event=terminal.arrival_interaction?terminal.arrival_interaction->entity_id:-1;
+  switch(event) {
+  case 69:f.local[4]=1;at={1,45,24};break;
+  case 65:f.scenario[218]=1;break;
+  case 60:f.scenario[219]=1;break;
+  case 34:f.local[3]=2;break;
+  case 38:f.local[1]=1-*f.local[1];break;
+  case 36:f.local[2]=1-*f.local[2];break;
+  default:
+   if(at==Cell{1,76,29})f.scenario[224]=1;
+   else if(at==Cell{1,83,18})f.local[5]=1;
+   else if(at==Cell{1,86,18})f.local[6]=1;
+   else return false;
+  }
+ }
+ std::printf("Chest %d exceeded its leg bound in %d at %d,%d,%d\n",receipt,trip.flags.current_map_id,at.layer,at.x,at.y);
+ return false;
+}
+void check_cave_treasure() {
+ using namespace ffpr::ff6::sealed_gate;
+ std::vector<ChestTrip> reached;
+ for(int receipt=first_receipt;receipt<first_receipt+static_cast<int>(std::size(chests));++receipt) {
+  ChestTrip trip{flags(),{1,6,12}};trip.flags.current_map_id=405;
+  const bool found=travel_to_chest(trip,receipt);
+  expect(found,"a fresh cave entrance can reach the selected chest");
+  if(found){trip.flags.treasure[receipt]=1;reached.push_back(trip);}
+ }
+ int routes=0;
+ for(const auto& origin:reached)
+  for(int receipt=first_receipt;receipt<first_receipt+static_cast<int>(std::size(chests));++receipt) {
+   if(origin.flags.treasure[receipt]==1)continue;
+   auto trip=origin;
+   const bool found=travel_to_chest(trip,receipt);
+   if(!found)std::printf("Origin %d/%d,%d,%d, target receipt %d\n",origin.flags.current_map_id,
+                         origin.at.layer,origin.at.x,origin.at.y,receipt);
+   expect(found&&trip.flags.scenario[225]==0,"a selected chest is reachable from every other chest before the scene");
+   ++routes;
+  }
+ std::printf("Cave treasure journey matrix: %zu entrance routes, %d chest-to-chest requests\n",reached.size(),routes);
+ auto bridge_fall=flags();bridge_fall.current_map_id=407;
+ auto shut_bridge=flags();shut_bridge.local[3]=1;shut_bridge.local[4]=shut_bridge.local[5]=shut_bridge.local[6]=1;
+ shut_bridge.scenario[218]=shut_bridge.scenario[219]=shut_bridge.scenario[224]=1;
+ auto gate_return=shut_bridge;gate_return.current_map_id=411;gate_return.local.fill(0);gate_return.area[1]=1;
+ const ChestTrip fall{bridge_fall,{1,7,8}}, closed{shut_bridge,{1,87,18}}, returning{gate_return,{1,4,22}};
+ int resumes=0;
+ for(const auto& origin:{fall,closed,returning}) {
+  for(int receipt=first_receipt;receipt<first_receipt+static_cast<int>(std::size(chests));++receipt) {
+   auto trip=origin;
+   expect(travel_to_chest(trip,receipt)&&trip.flags.scenario[225]==0,
+          "fall recovery, closed lower bridge and the gate approach retain every optional destination");
+   ++resumes;
+  }
+ }
+ std::printf("Cave treasure alternate starts: %d requests\n",resumes);
+}
+int qualify(bool survey=false){
  std::setvbuf(stdout,nullptr,_IONBF,0);const auto read=[](const char* p){std::ifstream f(p,std::ios::binary);return std::string(std::istreambuf_iterator<char>(f),{});};
  const auto bytes=read("data/ff6/maps.bin");if(!baked::load(bytes.data(),bytes.size())||!json::parse(read("data/ff6/mapstate.json"),fixture::records))return 2;
  fixture::game_id=game::Id::FF6;g_loaded=g_prepared=true;
+ if(survey) {
+  auto f=flags();
+  const auto* room=baked::submap_by_map_id(408);
+  for(int stage=0;stage<=7;++stage) {
+   f.local[4]=stage>=1;f.scenario[218]=stage>=2;f.scenario[219]=stage>=3;
+   f.scenario[224]=stage>=4;f.local[5]=stage>=5;f.local[6]=stage>=6;f.local[1]=stage>=7;
+   for(auto at:std::array<Cell,7>{{{2,13,9},{1,45,24},{2,51,12},{1,81,27},{1,87,18},{1,108,22},{1,99,6}}}) {
+    RouteSnapshot snapshot(map_state::Resolver(f,fixture::records));snapshot.map_id=408;
+    snapshot.submap=room;snapshot.locale=L"en";snapshot.vehicle={true,1,baked::transport(1)->type,{}};
+    obstacles(snapshot);
+    std::thread worker([&] {
+     SnapshotScope scope(snapshot);
+     const auto& grid=baked::grids(*room);auto request=walk_request(*room,at);
+     const auto blockers=live_blockers(*room,grid,{});
+     request.blocked=blockers.hard();request.directional=blockers.directional;blockers.apply_transport(request);
+     request.live_hazards=request.live_traps=true;request.hazards=blockers.triggers;request.traps=blockers.traps;
+     const auto reach=baked_route::flood(request);
+     std::printf("Lower %d from %d,%d,%d:",stage,at.layer,at.x,at.y);
+     for(int entity:{31,13,33,15,17,69,65,60,40,48,46,34,38,36,23,29,10,9}) {
+      const auto goal=actor(408,entity);
+      const auto object=std::find_if(grid.objects.begin(),grid.objects.end(),[&](const auto& row) {
+       return row.entity_id()==entity&&Cell{row.layer,row.tx,row.ty}==goal.cell;
+      });
+      if(object==grid.objects.end()||!snapshot.state.active(*room,*object))continue;
+      auto local=request;
+      const bool target_use=object->type==baked::ObjType::Entity||object->type==baked::ObjType::TreasureBox||
+                            (object->type==baked::ObjType::Warp&&(object->d&255)!=1);
+      bool can=false;
+      if(target_use) {
+       const auto goals=baked_route::goals_for(local,goal.cell,baked_route::GoalKind::Interact,&*object);
+       for(const auto& c:goals.cells)can|=reach.reachable(c);
+      } else {
+       const auto c=goal.cell;
+       for(const auto& p:std::array<Cell,4>{{{c.layer,c.x-1,c.y},{c.layer,c.x+1,c.y},{c.layer,c.x,c.y-1},{c.layer,c.x,c.y+1}}})
+        if(reach.reachable(p)&&baked_route::direction_allowed(local,p,c))can=true;
+      }
+      if(can)std::printf(" %d",entity);
+     }
+     std::printf("\n");
+    });
+    worker.join();
+   }
+  }
+  return failures?1:0;
+ }
  check_chest_directions();
+ check_cave_treasure();
  const std::vector<std::vector<Cell>> paths{{{1,8,4},{1,9,4},{1,10,4},{1,10,5},{1,10,6}},{{1,10,6},{1,10,7},{1,11,7},{1,12,7}},{{1,12,7},{1,12,6},{1,12,5},{1,13,5},{1,13,4}},{{1,13,4},{1,14,4},{1,15,4}},{{1,16,5},{1,16,6},{1,16,7},{1,16,8}},{{1,16,8},{1,16,9},{1,15,9}},{{1,15,9},{1,15,10},{1,16,10},{1,17,10},{1,18,10},{1,19,10},{1,19,11}},{{1,19,11},{1,19,12},{1,19,13},{1,18,13}}};
  for(size_t i=0;i<paths.size();++i)for(int held:{0,1}){
   const int mode=i<4?1:2,phase=int(i%4%2);auto f=flags();f.current_map_id=407;f.local[1]=mode;f.local[2]=mode==1?phase:held;f.local[3]=mode==2?phase:held;f.local[4]=mode==2;
@@ -260,7 +415,21 @@ int qualify(){
  auto right=f;auto right_at=at;right.local[2]=1;follow(right,right_at,entrance(411,1,right),TargetKind::Spot);
  follow(f,at,entrance(411,1,f),TargetKind::Spot);follow(f,at,actor(411,5),TargetKind::Spot);
  auto reset=flags();reset.local[4]=reset.local[5]=reset.local[6]=1;reset.local[3]=1;reset.scenario[218]=reset.scenario[219]=reset.scenario[224]=1;Cell reset_at{1,87,18};follow(reset,reset_at,actor(408,34),TargetKind::Interact,false);follow(reset,reset_at,entrance(410,1,reset),TargetKind::Spot);follow(reset,reset_at,entrance(408,4,reset),TargetKind::Spot);expect(reset.local[3]==0,"native side-room round trip clears the closed bridge state");
+ auto story=flags();Cell story_at{2,13,9};
+ follow(story,story_at,actor(408,69),TargetKind::Interact);
+ story.local[4]=1;story_at={1,45,24};
+ follow(story,story_at,actor(408,65),TargetKind::Interact);story.scenario[218]=1;
+ follow(story,story_at,actor(408,60),TargetKind::Interact);story.scenario[219]=1;
+ follow(story,story_at,actor(408,48),TargetKind::Spot);story.local[5]=1;
+ follow(story,story_at,actor(408,46),TargetKind::Spot);story.local[6]=1;
+ follow(story,story_at,actor(408,38),TargetKind::Interact);story.local[1]=1;
+ expect(follow(story,story_at,entrance(411,1,story),TargetKind::Spot)&&story.current_map_id==411&&
+        follow(story,story_at,actor(411,5),TargetKind::Spot),
+        "native gate approach and scene are reachable before any treasure or optional passage receipt");
  expect(!fixture::wrong_owner,"no native API enters the route worker");std::printf("Sealed Gate physical qualification: %d journeys/%d continuations/%d failures/owner%d\n",journeys,transfers,failures,fixture::wrong_owner.load());return failures?1:0;
 }
 }
-int main(int argc,char** argv){return argc>1&&std::string(argv[1])=="--diagnostic"?diagnostic():sealed_fixture::qualify();}
+int main(int argc,char** argv){
+ const auto mode=argc>1?std::string_view(argv[1]):std::string_view{};
+ return mode=="--diagnostic"?diagnostic():sealed_fixture::qualify(mode=="--lower-reach");
+}
