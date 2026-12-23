@@ -198,3 +198,11 @@ opening and continue from the next stable position. The cue repeats on
 the next matching cycle if the player stays at the starting tile. Storyline
 and Shift+G use the same live timing owner for the cave's progression.
 Browsing identifies the timed bridge as a prerequisite.
+
+The focused build replayed 14 entrance routes, 182 ordered chest pairs,
+42 alternate starts and 47 physical guide journeys. The input checks passed
+one Backslash request from B1 through ready B2 entry, step activation and
+the matching native callback. They also exercised the manual cue after a
+missed window and arrival at a stable chest. The verified build is installed
+in FFVI. Gameplay confirmation remains open.
+[Build and installation record](../SECURITY_AND_DISTRIBUTION.md#december-23-ffvi-continuous-sealed-gate-timing).

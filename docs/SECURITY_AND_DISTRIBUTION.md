@@ -1,5 +1,21 @@
 # Build and distribution security
 
+## December 23 FFVI continuous Sealed Gate timing
+
+The five focused checks, 79 embedded resources and isolated 47-export
+smoke test passed. Microsoft Defender definitions `1.467.141.0` reported
+zero detections across all 22 staged files with unchanged hashes. The
+payload was unsigned, and the exclusion query was unavailable.
+The FFVI Steam installation matched all 22 scanned files and preserved
+28 protected states, including settings and saves.
+
+Installed DLL SHA-256
+`fbb363dfd72cba63bdf92fe52049f93ce3ae3b9b2cc464aa0903241ba736ae46`.
+Source checkpoint `78f6df7a5c841b56e6cc42c18eddcdc416dab487` was verified on GitHub.
+The previous deployment used source checkpoint `9505333c5fd5160f58d9b04db25c77dd46c523db`
+and DLL SHA-256 `1eae876e922cdae422fc1b50b587f8ea3a8f9a41eec8c179301b029827e1499c`.
+Receipts are in `build_check/ff6-sealed-gate-continuous-20261223`.
+
 ## December 23 FFVI bidirectional Sealed Gate routing
 
 The four focused fixtures, all 79 embedded resources, and the isolated
