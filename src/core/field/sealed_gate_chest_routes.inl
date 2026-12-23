@@ -43,9 +43,11 @@ bool plan(RouteSnapshot& snapshot, PathInfo& path) {
         start.map_id = bridge_room;
         start.cell = bridge_start;
         start.entity_id = bridge_trigger;
+        start.raw_name = control_identifier(bridge_start, bridge_trigger);
         start.prefer_cardinal = true;
         const native_passages::Action control{bridge_start, bridge_trigger, L"", false};
-        if (native_passages::plan_leg(snapshot, path, start, TargetKind::Spot, &control)) {
+        if (!start.raw_name.empty() &&
+            native_passages::plan_leg(snapshot, path, std::move(start), TargetKind::Infer, &control)) {
             auto& phases = snapshot.active.phases;
             phases.back().action_after = *mode == 1 ? guide
                 : T(L"Step on the bridge control, then use the Puzzle Guide.");

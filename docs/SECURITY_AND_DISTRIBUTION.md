@@ -1,5 +1,20 @@
 # Build and distribution security
 
+## December 23 FFVI Sealed Gate chests
+
+The focused build and three navigation fixtures passed. The build verified
+79 embedded resources and the isolated smoke host resolved all 47 exports.
+Microsoft Defender definitions `1.467.133.0` reported zero detections across
+the 22 exact staged files. Defender exclusion verification was unavailable.
+The local payload was unsigned. All 22 installed hashes and 28 protected file states
+matched in the verified FFVI Steam installation.
+
+Installed DLL SHA-256
+`8c9f16ada89c65b0da43787d580431ce31d85e0eccfffee7dfe85b1ed2a6ffca`.
+Previous installed DLL SHA-256
+`809e3ac85fdf315a492d345b896f2a8b7e312d0c56081a65ea2d7f2f1c1b29f5`.
+Receipts are in `build_check/ff6-sealed-gate-chests-20261223`.
+
 ## December 23 FFVI Imperial Observation Post
 
 The focused deployment installed FFVI DLL SHA-256

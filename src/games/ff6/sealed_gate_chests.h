@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/field/baked_map.h"
 #include "../../core/field/baked_nav.h"
 
 namespace ffpr::ff6::sealed_gate {
@@ -8,6 +9,16 @@ inline constexpr int west_chest = 7, east_chest = 8;
 inline constexpr Cell west_cell{1,8,10}, east_cell{1,19,6};
 inline constexpr Cell bridge_start{1,8,4}, west_contact{1,8,9}, east_shelf{1,15,4};
 inline constexpr int bridge_trigger = 12;
+
+inline std::wstring control_identifier(Cell cell, int entity) {
+    const auto* room = field::baked::submap_by_map_id(bridge_room);
+    if (!room) return {};
+    for (const auto& object : field::baked::grids(*room).objects)
+        if (object.type == field::baked::ObjType::Event && object.entity_id() == entity &&
+            Cell{object.layer,object.tx,object.ty} == cell)
+            return field::baked::object_identifier(object);
+    return {};
+}
 
 inline int bridge_chest(const field::baked_nav::MapGoal& goal) {
     if (goal.map_id != bridge_room) return -1;

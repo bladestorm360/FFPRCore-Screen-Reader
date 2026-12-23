@@ -107,6 +107,10 @@ access.
 
 `sealed_gate_chest_routes.inl` keeps the chest selected while following the
 ordinary 1F and B1 stairs and gives the safe approach to the B2 bridge control.
+The first entrance replay reached the control with the bridge running and
+failed with the bridge off. The inactive bridge's start event is itself a
+live hazard. The route now resolves that event's exact baked identity so
+the router admits it as the selected endpoint and still avoids other events.
 At an active crossing it asks the player to use the Puzzle Guide. Other cave
 chest requests that would infer a story lock from passage collision refer to
 the existing cave guide. Ordinary direct chest routes still use the observed
@@ -130,3 +134,10 @@ east contact and the west manual instruction. `ff6_story_check` covers the
 selected guide branches and the original progression. `ff6_story_runtime_check`
 covers the native cue owner. Gameplay timing and live chest pickup remain
 open for the owner's playthrough.
+
+The final replay passed all 39 physical journeys and six floor continuations
+with zero native calls on the route worker. The modeled guide covered 717
+physical identities, and its runtime cue fixture passed. Directions from
+the reported B2 pose start one south and two east in every tested state.
+The build, exact payload scan and local FFVI install are recorded in
+[build and distribution security](../SECURITY_AND_DISTRIBUTION.md#december-23-ffvi-sealed-gate-chests).

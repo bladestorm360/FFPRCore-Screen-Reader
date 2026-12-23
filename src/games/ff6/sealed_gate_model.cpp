@@ -37,6 +37,10 @@ void bridge_target(Plan& out,BridgeCell at,int entity=-1,bool exit=false) {
     field::baked_nav::GuideTarget target;target.goal.map_id=407;target.goal.cell=at;target.goal.entity_id=entity;
     target.goal.avoid_other_events=true;target.goal.allow_scripted_crossings=true;
     target.kind=exit?field::TargetKind::Transition:field::TargetKind::Spot;
+    if (!exit && entity >= 0) {
+        target.goal.raw_name = sealed_gate::control_identifier(at, entity);
+        if (!target.goal.raw_name.empty()) target.kind = field::TargetKind::Infer;
+    }
     target.instruction=T(exit?L"Continue through the passage.":L"Stop in the next safe area, then request the guide again.");
     out.targets.push_back(std::move(target));
 }
