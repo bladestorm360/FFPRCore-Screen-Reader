@@ -95,3 +95,38 @@ unrelated state records remain unchanged. Only six exact initializer operations
 and one new manual arc/one synthetic Ground arrival are changed in the map data.
 No new Main native DLL, installation, game execution or gameplay confirmation
 exists. Source ownership is Closed; combined release checks remain mandatory.
+
+## December 23 B2 treasure routes
+
+The owner's FFVI log records the B2 arrival at Ground (6,3), followed by
+“Story gated” for both chests at 155528.750 and 155531.906. The explicit west
+chest request repeated the same answer at 155536.328. The gate-free proof
+removed the alternating bridge's collision walls. The two treasure actors
+use treasure receipts 134 and 135, and the bridge phase determines physical
+access.
+
+`sealed_gate_chest_routes.inl` keeps the chest selected while following the
+ordinary 1F and B1 stairs and gives the safe approach to the B2 bridge control.
+At an active crossing it asks the player to use the Puzzle Guide. Other cave
+chest requests that would infer a story lock from passage collision refer to
+the existing cave guide. Ordinary direct chest routes still use the observed
+floor geometry.
+
+The FFVI guide follows the selected B2 chest when invoked during regular
+play. The two branches share the first two timed legs. The west branch
+reaches the two stable shelves at (11,9) and (9,9), then previews the timed
+step to (8,9). That contact can fall on the following phase. The existing
+Go now cue prompts the player to step west, face south, confirm, and step
+back east immediately. The cue requires a deliberate second request and
+leaves this last step and the interaction to the player. The east branch
+follows the verified route to the stable bank at (15,4) and ends at the
+exact chest interaction. The Storyline route continues to use its usual
+onward crossing. Both branches use the existing native timer owner and
+collision checks.
+
+`sealed_gate_route_check` covers regular browsing and directions from the
+reported entrance, the stair transfers, both captured phases, the exact
+east contact and the west manual instruction. `ff6_story_check` covers the
+selected guide branches and the original progression. `ff6_story_runtime_check`
+covers the native cue owner. Gameplay timing and live chest pickup remain
+open for the owner's playthrough.

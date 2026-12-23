@@ -134,10 +134,80 @@ bool follow(map_state::Flags& f,Cell& at,const MapGoal& goal,TargetKind kind,boo
  }
  expect(false,"complete journey terminates within twelve floor continuations");return false;
 }
+void check_chest_directions() {
+ using namespace ffpr::ff6::sealed_gate;
+ for (int chest : {west_chest, east_chest}) {
+     auto selected = actor(bridge_room, chest);
+     selected.avoid_other_events = selected.allow_scripted_crossings = false;
+     selected.object_type = int(baked::ObjType::TreasureBox);
+     auto f = flags();
+     auto request = [&](Cell at, bool browse) {
+         RouteSnapshot snapshot(map_state::Resolver(f, fixture::records));
+         snapshot.map_id = f.current_map_id;
+         snapshot.submap = baked::submap_by_map_id(snapshot.map_id);
+         snapshot.layer = at.layer;
+         snapshot.position = world_of_cell(*snapshot.submap, at);
+         snapshot.vehicle = {true, 1, baked::transport(1)->type, {}};
+         snapshot.goal = selected;
+         snapshot.kind = TargetKind::Interact;
+         snapshot.locale = L"en";
+         obstacles(snapshot, f.local[1].value_or(0), f.local[2].value_or(0), f.local[3].value_or(0));
+         Planned result;
+         std::thread worker([&] {
+             if (browse) {
+                 const auto listing = plan_browse_snapshot(snapshot).route;
+                 expect(!listing.direct && listing.reason.find(L"Puzzle Guide") != std::wstring::npos,
+                        "normal B2 treasure browsing identifies the bridge requirement");
+             } else result = plan_snapshot(snapshot);
+         });
+         worker.join();
+         return result;
+     };
+     f.current_map_id = 405;
+     const auto first = request(entrance(405,1,f).cell, false);
+     expect(first.path.success && first.path.next_map_id == 406 && first.pending.goal.entity_id == chest,
+            "1F treasure selection routes to the real B1 stairs");
+     f.current_map_id = 406;
+     const auto second = request({1,9,7}, false);
+     expect(second.path.success && second.path.next_map_id == bridge_room &&
+            second.pending.incoming_transition && second.pending.incoming_transition->arrival == Cell{1,6,3},
+            "B1 treasure selection routes to the reported B2 entrance");
+     f.current_map_id = bridge_room;
+     for (int mode : {0, 1}) for (int phase : {0, 1}) {
+         f.local[1] = mode;
+         f.local[2] = phase;
+         const auto route = request({1,6,3}, false);
+         const auto& steps = route.path.walk_phases;
+         expect(route.path.success && !route.path.required_trap && !route.path.event_on_route &&
+                !steps.empty() && steps.back().cells.back() == bridge_start && steps.back().manual_after &&
+                route.pending.goal.entity_id == chest,
+                "directions from the reported B2 pose lead to the control and keep the chest selected");
+         request({1,6,3}, true);
+         const auto waiting = request(bridge_start, false);
+         expect(!waiting.path.success && waiting.path.reason.find(L"Puzzle Guide") != std::wstring::npos,
+                "directions at the bridge explain the timed handoff without exporting a stale walk");
+     }
+     const Cell contact = chest == west_chest ? west_contact : east_shelf;
+     f.local[2] = 0;
+     const auto final = request(contact, false);
+     if (chest == west_chest)
+         expect(!final.path.success && final.path.reason.find(L"step east immediately") != std::wstring::npos,
+                "temporary west contact provides the exact manual interaction and retreat");
+     else
+         expect(final.path.success && !final.path.walk_phases.empty() &&
+                final.path.walk_phases.back().arrival_interaction &&
+                final.path.walk_phases.back().arrival_interaction->entity_id == chest,
+                "stable east bank reaches the same native chest interaction");
+     f.treasure[chest == west_chest ? 134 : 135] = 1;
+     expect(request({1,6,3}, false).path.reason == L"Destination is no longer available",
+            "a stale opened-chest route cannot re-arm its bridge approach");
+ }
+}
 int qualify(){
  std::setvbuf(stdout,nullptr,_IONBF,0);const auto read=[](const char* p){std::ifstream f(p,std::ios::binary);return std::string(std::istreambuf_iterator<char>(f),{});};
  const auto bytes=read("data/ff6/maps.bin");if(!baked::load(bytes.data(),bytes.size())||!json::parse(read("data/ff6/mapstate.json"),fixture::records))return 2;
  fixture::game_id=game::Id::FF6;g_loaded=g_prepared=true;
+ check_chest_directions();
  const std::vector<std::vector<Cell>> paths{{{1,8,4},{1,9,4},{1,10,4},{1,10,5},{1,10,6}},{{1,10,6},{1,10,7},{1,11,7},{1,12,7}},{{1,12,7},{1,12,6},{1,12,5},{1,13,5},{1,13,4}},{{1,13,4},{1,14,4},{1,15,4}},{{1,16,5},{1,16,6},{1,16,7},{1,16,8}},{{1,16,8},{1,16,9},{1,15,9}},{{1,15,9},{1,15,10},{1,16,10},{1,17,10},{1,18,10},{1,19,10},{1,19,11}},{{1,19,11},{1,19,12},{1,19,13},{1,18,13}}};
  for(size_t i=0;i<paths.size();++i)for(int held:{0,1}){
   const int mode=i<4?1:2,phase=int(i%4%2);auto f=flags();f.current_map_id=407;f.local[1]=mode;f.local[2]=mode==1?phase:held;f.local[3]=mode==2?phase:held;f.local[4]=mode==2;

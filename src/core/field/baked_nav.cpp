@@ -33,6 +33,7 @@
 #include "ff6_scripted_exits.h"
 #include "ff6_phantom_train.h"
 #include "ff6_narshe_chest.h"
+#include "../../games/ff6/sealed_gate_chests.h"
 #include "ff5_merged_world_contacts.h"
 #include "ff5_submarine_pair.h"
 #include "ronka_routes.h"
@@ -5997,6 +5998,7 @@ struct Planned {
 #include "ff5_galuf_submarine.inl"
 #include "ghido_return.inl"
 #include "pyramid_passages.inl"
+#include "sealed_gate_chest_routes.inl"
 #include "ff5_phoenix_route.inl"
 
 bool plan_ff3_wrecked_ship_exit(RouteSnapshot& snapshot, PathInfo& path)
@@ -6383,6 +6385,7 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
         // The selected chest stays active through the native detachment sequence.
     }
     else if (!prepare_ff6_factory_pickup(snapshot, result.path) &&
+             !sealed_gate_chest_routes::plan(snapshot, result.path) &&
              !prepare_narshe_mine_entrance(snapshot, result.path) &&
              !plan_ff3_wrecked_ship_exit(snapshot, result.path) &&
              !plan_ff3_time_temple_exit(snapshot, result.path) &&
@@ -6410,6 +6413,7 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
         prepare_istory_lamp(snapshot,result.path);
     prepare_istory_spike_chest(snapshot,result.path);
     prepare_exdeath_floor_chest(snapshot,result.path);
+    sealed_gate_chest_routes::describe_passage(snapshot, result.path);
     prepare_manual_key_prefix(snapshot,result.path);
     prepare_troia_passage_prefix(snapshot,result.path);
     prepare_baron_gate_prefix(snapshot,result.path);

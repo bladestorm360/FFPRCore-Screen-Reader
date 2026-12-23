@@ -1668,6 +1668,15 @@ Ctrl, W/S, "Handed". 3. Party setting: switch a row; character lists say the row
 1. Jobs: level and ABP; I. 2. Abilities: spells with MP; equipped slots. 3. Status: arrows,
 Shift, LB/RB. 4. Name change. 5. Shift+T, then T. 6. After a battle: L, arrows, Escape.
 
+## December 23 FFVI Sealed Gate treasure
+
+Select either unopened B2 chest from inside the cave and request Directions.
+From B1, expect directions to the B2 stairs. From the B2 entrance, expect
+directions to the timed bridge control. After reaching the control, press
+Shift+G for the selected chest's crossing and press it again when ready for
+the timing cue. The west chest guide asks you to open it and step back east
+immediately. The east chest is reachable from the stable bank.
+
 ## FF6
 
 1. Title, new game, naming. 2. Field keys, waypoints

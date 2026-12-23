@@ -162,6 +162,9 @@ public:
     std::vector<baked_route::Cell> route_positions(const baked::Submap& sm,const baked::Object& object);
     // Read only the already copied scenario bank; no native access on workers.
     std::optional<int> scenario_value(size_t index) const { return index < flags_.scenario.size() ? flags_.scenario[index] : std::nullopt; }
+    std::optional<int> local_value(int map_id, size_t index) const {
+        return flags_.current_map_id == map_id && index < flags_.local.size() ? flags_.local[index] : std::nullopt;
+    }
     // The Observation Post rejects a party without active Terra or a companion.
     std::optional<bool> observation_post_party_ready() const {
         if (flags_.party_terra == false || (flags_.active_party_members && *flags_.active_party_members < 2)) return false;

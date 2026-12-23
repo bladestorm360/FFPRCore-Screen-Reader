@@ -211,7 +211,10 @@ const std::wstring& scene_name(){fixture::native();return fixture::scene;}
 std::wstring map_exit_name(int id){fixture::native();return std::to_wstring(id);}
 }
 namespace field::map_state {Flags snapshot(){fixture::native();++fixture::state_reads;return fixture::flags;} std::optional<int> scenario_flag(int n){fixture::native();++fixture::scalar_reads;return n>=0&&n<1024?fixture::flags.scenario[size_t(n)]:std::optional<int>{};} }
-namespace field::scanner {void invalidate_map(){fixture::native();} }
+namespace field::scanner {
+void invalidate_map(){fixture::native();}
+bool remembered_chest(baked_nav::MapGoal&, std::wstring&) { fixture::native(); return false; }
+}
 namespace field::baked_nav {
 unity::Vec3 world_of(void*,const baked_route::Cell& cell){return {float(cell.x),float(cell.y),0};}
 std::wstring map_name_of(int){fixture::native();return L"Fixture map";}

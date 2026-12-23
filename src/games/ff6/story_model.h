@@ -18,12 +18,15 @@ struct Snapshot {
     std::optional<float> roof_seconds; // exact current0850 timer, copied on native owner
     bool south_figaro_cider_clue = false; // observed dialogue, with no native save flag
     bool offer_opera_score = false; // this Autowalk session has not stopped at the optional score
+    int sealed_gate_chest = -1; // exact currently selected B2 chest
 };
 struct Plan {
     struct BridgeCrossing {
         std::vector<field::baked_route::Cell> cells; // owned, cardinal, at most six steps
         int mode=0,phase=-1; // exact0443/0444 callback phase, never a guessed clock
         bool immediate=false; // already travelling: never wait on a temporary tile
+        int chest=-1; // optional Pathfinder destination, rechecked before cue
+        bool manual_only=false; // the final western contact itself is temporary
     };
     std::optional<BridgeCrossing> bridge;
     std::vector<field::baked_nav::GuideTarget> targets;
