@@ -171,3 +171,9 @@ native lower-bridge fall, island controls, and side-room reset when needed.
 The bridge graph reaches both B2 chests and both exits from all 341 stable
 poses in 549 reachable configurations. The production route fixture reached
 all 14 chests from the entrance and replayed all 182 ordered chest pairs.
+It also replayed 42 requests from the fall recovery, the closed lower bridge
+and the gate approach. The gate scene route passed with all treasure still
+available. The command and cue fixtures verified the independent Pathfinder
+and Puzzle Guide requests, including switching commands while a cue is
+pending. The replacement is installed in FFVI. The player's gameplay
+confirmation remains open. [Build and installation record](../SECURITY_AND_DISTRIBUTION.md#december-23-ffvi-bidirectional-sealed-gate-routing).

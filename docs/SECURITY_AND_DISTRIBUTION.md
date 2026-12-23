@@ -1,5 +1,19 @@
 # Build and distribution security
 
+## December 23 FFVI bidirectional Sealed Gate routing
+
+The four focused fixtures, all 79 embedded resources, and the isolated
+47-export smoke test passed. Microsoft Defender definitions `1.467.141.0`
+reported zero detections across the 22 exact staged files. Defender
+exclusion verification was unavailable. The local payload was unsigned.
+The guarded FFVI install verified 22 payload hashes and 28 protected states.
+
+Installed DLL SHA-256
+`1eae876e922cdae422fc1b50b587f8ea3a8f9a41eec8c179301b029827e1499c`.
+Previous installed DLL SHA-256
+`8c9f16ada89c65b0da43787d580431ce31d85e0eccfffee7dfe85b1ed2a6ffca`.
+Receipts are in `build_check/ff6-sealed-gate-input-20261223`.
+
 ## December 23 FFVI Sealed Gate chests
 
 The focused build and three navigation fixtures passed. The build verified
