@@ -369,10 +369,11 @@ int main() {
         fixture::entity->cell_layer=1;
         fixture::entity->cell_x=8;fixture::entity->cell_y=10;
         fixture::entity->entity_id=7;
-        fixture::timed_chest=true;fixture::route={};
+        fixture::timed_chest=true;fixture::route={};fixture::beacons=true;
         field::navigate_to_entity();fixture::finish();
         expect(fixture::timed_chest_requests==1&&!fixture::route,
-               "Backslash dispatches the exact selected chest to the timed route");
+               "Backslash dispatches the timed chest even in ordinary beacon-only mode");
+        fixture::beacons=false;
         fixture::cave_route_active=true;fixture::has_pending=true;
         const int cancelled=fixture::cancelled;
         field::cycle(true);fixture::finish();

@@ -36,6 +36,7 @@
 #include "../audio/volume_settings.h"
 #include "../audio/custom_cues.h"
 #include "../field/map_description_languages.h"
+#include "../fieldnav/audio_loops.h"
 #include "../../games/ff5/karnak_escape.h"
 #include "../../games/ff6/battle_slots.h"
 
@@ -376,6 +377,15 @@ void initialize()
         v.push_back(toggle(L"Puzzle Timing Cues", p::kPuzzleTimingCues, p::kPuzzleTimingCuesDefault,
                            L"Play a tone with the spoken direction for timed puzzle steps.",
                            L"Play a tone with the spoken direction for timed puzzle steps."));
+    }
+    if (game::is(game::Id::FF6)) {
+        namespace audio = ffpr::fieldnav::audio_loops;
+        v.push_back(toggle(L"Sealed Gate Bridge Pings", audio::bridge_pings_setting, false,
+                           L"Pings toward the next safe step while a timed bridge is open.",
+                           L"Pings toward the next safe step while a timed bridge is open."));
+        v.push_back(toggle(L"Narshe Light Path Pings", audio::light_path_pings_setting, false,
+                           L"Pings toward the next step along the light path.",
+                           L"Pings toward the next step along the light path."));
     }
     if (landing_pings) {
         v.push_back(toggle(L"Landing Pings", p::kLandingPings, p::kLandingPingsDefault,

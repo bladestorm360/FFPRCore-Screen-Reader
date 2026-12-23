@@ -159,7 +159,7 @@ Plan sealed_gate_bridge_plan(const Snapshot& state,const json::Value& guide) {
 
 Plan sealed_gate_chest_plan(const Snapshot& state,int receipt) {
     using namespace sealed_gate;
-    if(receipt<first_receipt||receipt>=first_receipt+static_cast<int>(std::size(chests))||state.map<405||state.map>411)return {};
+    if(receipt<first_receipt||receipt>=first_receipt+static_cast<int>(std::size(chests))||!cave_room(state.map))return {};
     if(state.flags.treasure[receipt]==1) {
         modtext::LocaleScope locale(state.locale);
         if(receipt==134&&state.map==bridge_room&&state.player==west_contact&&state.flags.local[1]==1&&state.flags.local[2]==0) {

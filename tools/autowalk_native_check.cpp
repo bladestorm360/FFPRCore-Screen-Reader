@@ -13,6 +13,7 @@
 #include "../src/core/input/input_passthrough.cpp"
 namespace fixture {
 bool static_puzzle_walk=false, module_puzzle_walk=false;
+bool sealed_gate_handoff=false;
 int static_puzzle_arrivals=0, module_puzzle_arrivals=0;
 struct Node { void* player=nullptr; void* controller=nullptr; bool enabled=true, airship=false, moving=false, up=false, down=false; float angle=0; unity::Vec2 cached{}; int mode=0;float acceleration=0,left_scale=1,right_scale=1;bool translation=false;
     void* observer=nullptr; void* candidate=nullptr; bool observing=true, moving_to_destination=false; unity::Vec2 heading{}; };
@@ -209,6 +210,7 @@ bool is(const char* name) {
     const std::string_view key = name;
     if (key == "PuzzleGuide.OwnsAutowalk") return fixture::static_puzzle_walk;
     if (key == "GameModule.PuzzleGuideActive") return fixture::module_puzzle_walk;
+    if (key == "FF6.SealedGate.InternalAutowalkLeg") return fixture::sealed_gate_handoff;
     if (key == "GameStatePatches.IsFieldNavigationReady") return fixture::ready;
     if (key == "GameStatePatches.IsInputTransitionBlocked") return fixture::transition_blocked;
     if (key == "ControllerRouter.IsFieldActive") return fixture::ready;
@@ -1421,18 +1423,30 @@ template<class Expect> void check_ff5_timed_step(Expect expect)
     path.step_count=2;path.walk_phases.front().cells={{2,6,10},{2,7,10},{2,7,9}};
     for(const auto id:{game::Id::FF5,game::Id::FF6}) {
         fixture::game=id;
+        const bool cave=id==game::Id::FF6;
+        fixture::sealed_gate_handoff=cave;
+        fixture::static_puzzle_walk=cave; // The cave keeps its own native handoff.
+        const auto speech_before=fixture::spoken.size();
+        const auto arrivals=fixture::module_puzzle_arrivals;
         fixture::cell={2,6,10};
         const double window_seconds=id==game::Id::FF6?.8:.5;
         expect(walk::start_windowed_guide_leg(path,frame::now()+window_seconds),"a certified crossing is offered to the native owner");
         fixture::seconds+=.2;
         expect(walk::d_InputAxis(nullptr,nullptr).x==0&&!walk::active(),"a delayed input cannot start a crossing that no longer fits");
+        if(cave)fixture::waits.back()();
         expect(walk::start_windowed_guide_leg(path,frame::now()+1.),"a full safe window arms the exact crossing");
         expect(walk::d_InputAxis(nullptr,nullptr).x==1&&walk::active(),"native duration allows the first edge inside the safe window");
         fixture::cell={2,7,10};fixture::step();
         expect(walk::d_InputAxis(nullptr,nullptr).y==1&&walk::active(),"the approved crossing turns on the exact next edge");
         fixture::cell={2,7,9};fixture::step();walk::d_InputAxis(nullptr,nullptr);
         expect(!walk::active(),"the safe cell ends the timed crossing");
+        if(cave) {
+            fixture::waits.back()();
+            expect(fixture::spoken.size()==speech_before&&fixture::module_puzzle_arrivals==arrivals+2,
+                   "FFVI forwards a missed window and an intermediate arrival silently to the cave owner");
+        }
     }
+    fixture::sealed_gate_handoff=fixture::static_puzzle_walk=false;
     fixture::game=game::Id::FF1;fixture::map_id=1;fixture::cell={1,1,1};
 }
 

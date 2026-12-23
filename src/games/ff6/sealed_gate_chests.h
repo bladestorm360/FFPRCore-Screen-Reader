@@ -5,6 +5,7 @@
 namespace ffpr::ff6::sealed_gate {
 using field::baked_route::Cell;
 inline constexpr int bridge_room = 407;
+inline constexpr bool cave_room(int map) {return map>=405&&map<=411;}
 inline constexpr int west_chest = 7, east_chest = 8;
 inline constexpr Cell west_cell{1,8,10}, east_cell{1,19,6};
 inline constexpr Cell bridge_start{1,8,4}, west_contact{1,8,9}, east_shelf{1,15,4};

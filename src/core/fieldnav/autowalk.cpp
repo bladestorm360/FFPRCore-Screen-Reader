@@ -388,9 +388,11 @@ void replan_from_current_position()
 
 void finish_arrival(Result result, std::wstring instruction, bool faced, bool prerequisite = false)
 {
+    const bool cave_handoff=!g_keep_destination&&game::is(game::Id::FF6)&&queries::is("FF6.SealedGate.InternalAutowalkLeg");
     const char* guide_arrival = nullptr;
     if (!g_keep_destination) {
-        if (queries::is("PuzzleGuide.OwnsAutowalk")) guide_arrival = "PuzzleGuide.WalkArrived";
+        if (cave_handoff) guide_arrival = "GameModule.GuidedWalkArrived";
+        else if (queries::is("PuzzleGuide.OwnsAutowalk")) guide_arrival = "PuzzleGuide.WalkArrived";
         else if (actions::defined("GameModule.GuidedWalkArrived") &&
                  queries::is("GameModule.PuzzleGuideActive"))
             guide_arrival = "GameModule.GuidedWalkArrived";
@@ -413,11 +415,11 @@ void finish_arrival(Result result, std::wstring instruction, bool faced, bool pr
     auto storyline_instruction = result != Result::Action && !prerequisite && g_next_map == 0 ?
         std::move(g_storyline_arrival_instruction) : std::wstring{};
     stop_walk(false, depth_change || forest_tree || train_chest || narshe_mine || factory_handoff);
-    if (result == Result::Action) {
+    if (!cave_handoff&&result == Result::Action) {
         if (instruction.empty()) ffpr::say(T(L"Autowalk stopped"), false);
         else ffpr::say(T(L"Autowalk stopped") + L", " + instruction);
     }
-    else ffpr::say(T(L"Arrived") + (faced || instruction.empty() ? L"" : L", " + instruction), false);
+    else if(!cave_handoff)ffpr::say(T(L"Arrived") + (faced || instruction.empty() ? L"" : L", " + instruction), false);
     if (!storyline_instruction.empty()) ffpr::say(storyline_instruction, false);
     if (guide_arrival) {
         const auto generation = g_walk_generation;
@@ -1093,7 +1095,8 @@ void start(const field::PathInfo& path, const field::baked_nav::MapGoal* goal, f
     *g_name = name;
     if (announce_start) ffpr::say(T(L"Autowalk started"));
     if (!path.warning.empty() && ui::prefs::mod_warnings_enabled()) ffpr::say(path.warning, false);
-    begin(path);
+    const bool cave_handoff=!keep_destination&&game::is(game::Id::FF6)&&queries::is("FF6.SealedGate.InternalAutowalkLeg");
+    begin(path,!cave_handoff);
 }
 
 void request_storyline(std::vector<field::baked_nav::GuideTarget> candidates, bool (*on_arrival)())
@@ -1153,7 +1156,9 @@ bool start_windowed_guide_leg(const field::PathInfo& path, double safe_until)
     const double deadline = safe_until - .20;
     const double interaction_margin = end.arrival_interaction ? .25 : 0.;
     if (!(frame::now() + interaction_margin < deadline)) return false;
-    start(path,nullptr,field::TargetKind::Spot,{},false);
+    const bool announce=!(game::is(game::Id::FF6)&&queries::is("FF6.SealedGate.InternalAutowalkLeg"));
+    if(!announce&&ref::call<bool>(mIsMoving,field::player()))return false;
+    start(path,nullptr,field::TargetKind::Spot,{},false,announce);
     if (!g_active) return false;
     g_crossing_window = CrossingWindow{deadline,path.step_count,interaction_margin};
     return true;

@@ -118,6 +118,7 @@ double g_next_beacon_time = 0;
 int g_guide_beacon_map = 0;
 std::array<::field::baked_route::Cell, 64> g_guide_beacon_cells;
 size_t g_guide_beacon_count = 0;
+double g_guide_beacon_until = 0;
 
 // Map transition suppression
 int g_wall_tone_map_id = -1;
@@ -266,6 +267,12 @@ void play_beacon(double now, float east, float north, float volume, bool low_pit
 void guide_beacon_iteration(double now)
 {
     g_next_beacon_time = now + kModeAIntervalNear;
+    const bool timed=g_guide_beacon_until>0;
+    if(timed&&now>=g_guide_beacon_until) {
+        g_guide_beacon_count=0;
+        return;
+    }
+    if(!settings::get_bool(timed?bridge_pings_setting:light_path_pings_setting,false))return;
     if (g_guide_beacon_count < 2 || ::field::current_map_id() != g_guide_beacon_map) return;
     ::field::baked_route::Cell at;
     if (!::field::baked_nav::player_cell(::field::map_handle(), ::field::player(), at)) return;
@@ -470,7 +477,7 @@ void finish_beacon_loop()
 
 void beacon_step()
 {
-    if (!settings::get_bool("AudioBeacons", false)) {
+    if (!g_guide_beacon_map&&!settings::get_bool("AudioBeacons", false)) {
         finish_beacon_loop();
         return;
     }
@@ -627,7 +634,7 @@ void landing_ping_step()
 void tick()
 {
     if (g_wall_running) wall_tone_step();
-    if (g_beacon_running) beacon_step();
+    if (g_guide_beacon_map ? g_guide_beacon_count>=2 : g_beacon_running) beacon_step();
     if (g_landing_running) landing_ping_step();
 }
 
@@ -748,10 +755,11 @@ void restart_beacon()
     if(object_beacon_remote()) ffpr::say(T(L"Object beacon requires a destination on the current floor"));
 }
 
-void set_guide_beacon(int map, std::span<const ::field::baked_route::Cell> cells)
+void set_guide_beacon(int map, std::span<const ::field::baked_route::Cell> cells, double safe_until)
 {
     g_guide_beacon_map = map;
     g_guide_beacon_count = 0;
+    g_guide_beacon_until = safe_until;
     if (map > 0 && cells.size() >= 2 && cells.size() <= g_guide_beacon_cells.size() &&
         std::adjacent_find(cells.begin(), cells.end(), [](const auto& from, const auto& to) {
             return from.layer != to.layer || std::abs(from.x - to.x) + std::abs(from.y - to.y) != 1;
@@ -762,6 +770,7 @@ void set_guide_beacon(int map, std::span<const ::field::baked_route::Cell> cells
     g_beacon_silenced = false;
     g_beacon_aim_valid = false;
     g_next_beacon_time = 0;
+    if(safe_until>0)g_last_beacon_played_at=0;
 }
 
 void start_landing_ping_loop()

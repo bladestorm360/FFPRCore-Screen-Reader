@@ -206,3 +206,29 @@ the matching native callback. They also exercised the manual cue after a
 missed window and arrival at a stable chest. The verified build is installed
 in FFVI. Gameplay confirmation remains open.
 [Build and installation record](../SECURITY_AND_DISTRIBUTION.md#december-23-ffvi-continuous-sealed-gate-timing).
+
+### Automatic crossings and manual openings
+
+The next installed-log replay reached the bridge control at 8240.328,
+returned to ready field input at 8240.359, and announced a wait at 8240.390.
+The log recorded an earlier intermediate arrival and no crossing in the
+remaining nine seconds. The old scope relied on notifications from the
+compiled timer delegates and could retire the pending crossing on a
+temporary readiness, focus or position mismatch.
+
+B2's active guide now observes the committed phase directly in the existing
+native map-local bank. At most one observation runs every 50 milliseconds
+while a crossing is pending. Room readiness, focus and the known bridge mode
+gate the observer. Each phase change is dated conservatively with the last
+sample, and the existing movement owner still checks whether the exact leg
+and any timed interaction fit the window. Autowalk handles staging and
+crossing without wait or intermediate arrival speech. It retains the leg if
+input cannot use a given opening. Manual mode gives one cue at each usable
+opening while the player stays at, or returns to, the waiting tile.
+
+Sealed Gate Bridge Pings and Narshe Light Path Pings are separate settings
+under Navigation audio. They reuse the spatial beacon renderer and its HRTF
+or stereo presentation. The cave publishes only the current crossing's
+verified route and deadline. The Narshe guide publishes the next cardinal
+leg along the light path. A closed window, invalid pose, native transition
+or cancelled guide silences the corresponding route.

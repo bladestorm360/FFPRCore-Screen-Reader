@@ -973,8 +973,9 @@ light sequence from the demonstration to the north exit. From timestamps
 next route announced “Autowalk started.” The guide now keeps that
 announcement for an explicit start and makes its automatic legs quiet.
 
-Enable Beacon Navigation with F6 and request the puzzle guide with
-Shift+G. The directional ping indicates the next move on the guide's
+Enable Narshe Light Path Pings under Navigation audio and request the
+puzzle guide with Shift+G. The setting starts off and is independent of
+Beacon Navigation and Sealed Gate Bridge Pings. The directional ping indicates the next move on the guide's
 current route. It works with manual movement and with Autowalk, using
 the same sound and HRTF settings as the navigation beacon. The current
 leg ends at its verified checkpoint. The next ready checkpoint updates

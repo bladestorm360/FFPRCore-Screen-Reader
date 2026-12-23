@@ -1666,12 +1666,23 @@ Shift, LB/RB. 4. Name change. 5. Shift+T, then T. 6. After a battle: L, arrows, 
 Start in B1 or at the B2 entrance with the bridge timer off. Select an
 unopened cave chest and press Backslash once. With Autowalk on, expect the
 same route to take the stairs, step on the bridge control, wait for an
-opening and continue to the chest. With Autowalk off, follow the spoken
-directions. Wait for Go now at each timed crossing. Expect the next
-instructions on reaching safe ground. For the west chest, Autowalk handles
+opening and continue to the chest. Expect movement at the opening without
+an intermediate arrival or wait instruction. With Autowalk off, stay put
+through at least one opening and closure. Listen for another Go now at the
+next opening. Follow the directions and expect the next instructions on
+reaching safe ground. For the west chest, Autowalk handles
 its timed interaction. In manual mode, open it and step east immediately.
 Select a chest on another floor to test the return. Use Shift+G or Backslash
 on the Storyline destination to continue to the gate with treasure unopened.
+
+Under Navigation audio, leave Beacon Navigation off and enable Sealed Gate
+Bridge Pings. At an opening, the ping points along the current leg and turns
+with it. Wait through a closure and expect silence until the next opening.
+Disable the bridge pings and confirm the manual spoken cue still works.
+In Narshe, enable Narshe Light Path Pings and use Shift+G. Follow the ping
+through a turn and check that stopping the guide silences it. Each puzzle
+toggle works independently of the other. The navigation audio master mutes
+both, and HRTF controls the spatial presentation.
 
 ## FF6
 

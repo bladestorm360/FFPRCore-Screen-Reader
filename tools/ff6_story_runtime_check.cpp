@@ -35,6 +35,7 @@ int walk_starts=0,walk_entity=-1;
 bool walk_announced=false;
 bool puzzle_confirm=false;
 int beacon_map=0;
+double beacon_until=0;
 std::vector<field::baked_route::Cell> beacon_cells;
 std::vector<field::baked_route::Cell> walk_cells;
 bool held_plate=false;int predicted=0;
@@ -61,10 +62,8 @@ DoorLocals door_locals;DoorStorage door_storage;DoorStorage* door_instance=nullp
 int door_phase=0,door_originals=0;bool door_wait=false;double door_test_time=-1;
 void native();
 void original_owzer(void*,const void*){++door_originals;door_locals.values[2]=1;door_locals.values[3]=door_phase;}
-int bridge_mode=1,bridge_phase=0,bridge_originals=0;
+int bridge_mode=1;
 bool bridge_immediate=false;
-void original_bridge_a(void*,const void*){++bridge_originals;door_locals.values[1]=1;door_locals.values[2]=bridge_phase;}
-void original_bridge_b(void*,const void*){++bridge_originals;door_locals.values[1]=2;door_locals.values[3]=bridge_phase;}
 field::baked_route::Cell owner_cell{1,2,3};
 struct Actor {int id=0;unity::Vec3 position;};
 struct SavedEntity {unity::Vec3 position;};
@@ -79,7 +78,7 @@ int updates=0;
 void update(void*,const void*){++updates;}
 field::map_state::Flags flags;
 std::vector<std::function<void()>> jobs,posts;
-frame::Step step,bridge_stance_step;
+frame::Step step,bridge_stance_step,bridge_phase_step;
 std::string step_label;
 std::map<events::Kind,std::vector<events::Handler>> handlers;
 std::map<std::string,actions::Fn> actions;
@@ -120,8 +119,6 @@ std::wstring rd_str_bounded(void* obj,Field& field,size_t limit){fixture::native
 namespace hooks {
 void note_fault(const char*){std::abort();}
 bool attach_raw(ref::Method& m,void*,void** original){
- if(std::string(m.name)=="<SetGimmickTimerEvent0443>b__734_0"){*original=reinterpret_cast<void*>(&fixture::original_bridge_a);return true;}
- if(std::string(m.name)=="<SetGimmickTimerEvent0444>b__737_0"){*original=reinterpret_cast<void*>(&fixture::original_bridge_b);return true;}
  *original=std::string(m.name)=="<SetGimmickTimerOwzer>b__742_0"?reinterpret_cast<void*>(&fixture::original_owzer):std::string(m.name)=="SetGrobalTimer"?reinterpret_cast<void*>(&fixture::original_timer):reinterpret_cast<void*>(&fixture::original_party);return true;}
 }
 namespace il2cpp {
@@ -158,11 +155,16 @@ int every_frame(Step s,const char* label,int){
         fixture::bridge_stance_step=std::move(s);
         return 2;
     }
+    if(std::string_view(label)=="FF6.SealedGate.Phase") {
+        fixture::bridge_phase_step=std::move(s);
+        return 3;
+    }
     fixture::step_label=label;fixture::step=std::move(s);return 1;
 }
 void cancel_label(const char* label){
     fixture::native();
     if(std::string_view(label)=="FF6.SealedGate.Stance")fixture::bridge_stance_step={};
+    if(std::string_view(label)=="FF6.SealedGate.Phase")fixture::bridge_phase_step={};
     if(fixture::step_label==label)fixture::step={};
 }
 void post(Task t){fixture::posts.push_back(std::move(t));}
@@ -208,7 +210,7 @@ void start(const field::PathInfo& path,const field::baked_nav::MapGoal* goal,fie
 void cancel(bool){fixture::walking=false;}
 bool start_windowed_guide_leg(const field::PathInfo& path,double safe_until) {
     if(!(frame::now()<safe_until))return false;
-    start(path,nullptr,field::TargetKind::Spot,{},false);
+    start(path,nullptr,field::TargetKind::Spot,{},false,!queries::is("FF6.SealedGate.InternalAutowalkLeg"));
     return fixture::walking;
 }
 }
@@ -255,9 +257,10 @@ void request_guidance(std::vector<GuideTarget> candidates,std::function<void(Pat
 namespace ffpr::fieldnav::audio_loops {
 void stop_all(){fixture::native();}
 void start_if_enabled(){fixture::native();}
-void set_guide_beacon(int map,std::span<const field::baked_route::Cell> cells) {
+void set_guide_beacon(int map,std::span<const field::baked_route::Cell> cells,double safe_until) {
     fixture::native();
     fixture::beacon_map=map;
+    fixture::beacon_until=safe_until;
     fixture::beacon_cells.assign(cells.begin(),cells.end());
 }
 }
@@ -690,52 +693,74 @@ int main(){
         offsets["<currentMapId>k__BackingField"]=offsetof(DoorStorage,map);offsets["map"]=offsetof(DoorStorage,values);
         door_test_time=200;finish_scenario=-1;finish_exit=0;exit_through.clear();
         const auto go=[&]{return std::count(fixture::speech.begin(),fixture::speech.end(),L"Go now.");};
+        const auto set_phase=[&](int phase){door_locals.values[1]=bridge_mode;door_locals.values[bridge_mode==1?2:3]=phase;};
+        const auto sample=[&](int phase){
+            set_phase(phase);door_test_time+=.06;
+            if(bridge_phase_step&&!bridge_phase_step())bridge_phase_step={};
+        };
+        const auto open=[&]{sample(1);sample(0);};
         for(int mode:{1,2}){
-            bridge_mode=mode;const auto cycle=[&]{if(mode==1)d_bridge_a(nullptr,nullptr);else d_bridge_b(nullptr,nullptr);};
-            const auto preview=[&]{stop(false);next(true);flush();expect(g_bridge_pending&&g_bridge_pending->armed,"the first bridge request arms the native timing cue");};
+            bridge_mode=mode;
+            const auto preview=[&]{stop(false);next(true);flush();expect(g_bridge_pending&&bridge_phase_step,"the first bridge request watches the native phase");};
             preview();auto before=go();
-            bridge_phase=1;cycle();flush();expect(go()==before&&g_bridge_pending&&g_bridge_pending->armed,"wrong native bridge phase cannot release a crossing");
-            bridge_phase=0;cycle();expect(go()==before&&g_bridge_posted,"native bridge callback posts without speaking or waiting");flush();expect(go()==before+1&&g_bridge_pending,"fresh matching native bridge phase produces the cue");
-            cycle();flush();expect(go()==before+2,"a missed manual opening gets another cue without a new request");
+            sample(0);expect(go()==before,"an already open bridge has an unknown remaining window");
+            for(int opening=1;opening<=3;++opening) {
+                for(int tick=0;tick<50;++tick)sample(1);
+                expect(go()==before+opening-1&&g_bridge_pending&&beacon_cells.empty(),"a disappearing or closed bridge cannot release a crossing or ping");
+                sample(0);
+                expect(beacon_map==407&&beacon_cells==g_bridge_pending->crossing.cells&&beacon_until>frame::now(),
+                       "the directional beacon receives the exact path and observed deadline on each opening");
+                for(int tick=1;tick<50;++tick)sample(0);
+                expect(go()==before+opening&&g_bridge_pending,"each reopening gives one manual cue without a new request");
+            }
             const auto starting=owner_cell;owner_cell=g_bridge_pending->crossing.cells.back();
             expect(bridge_stance_step&&!bridge_stance_step()&&!g_bridge_pending,
                    "settled manual arrival retires the old phase");
             expect(step&&!step()&&!jobs.empty(),"settled manual arrival requests the next leg without another command");
             flush();
             owner_cell=starting;
-            preview();next(true);before=go();cycle();door_test_time+=.3;flush();expect(go()==before&&g_bridge_pending,"late bridge notification waits for another complete native window");cycle();flush();expect(go()==before+1,"the following fresh native cycle can release the waiting crossing");
-            preview();next(true);before=go();cycle();focused=false;flush();expect(go()==before&&!g_bridge_pending,"focus loss retires a queued bridge cue");focused=true;
-            preview();next(true);cycle();++owner_cell.x;flush();expect(go()==before&&!g_bridge_pending,"moving away from the preview start suppresses the bridge cue");--owner_cell.x;
-            preview();next(true);cycle();stop(false);flush();expect(go()==before&&!g_bridge_pending,"stopping guidance cancels queued bridge advice");
-            preview();next(true);cycle();events::fire(events::Kind::BattleEntering);flush();expect(go()==before&&!g_bridge_pending,"battle entry retires bridge advice");
-            preview();next(true);door_instance=nullptr;cycle();flush();expect(go()==before&&g_bridge_pending,"missing bridge storage is unknown and is never created");door_instance=&door_storage;
-            bridge_phase=2;cycle();flush();expect(go()==before,"invalid native bridge phase cannot become an opening");
-            bridge_phase=0;std::thread foreign([&]{cycle();});foreign.join();flush();expect(go()==before,"foreign-thread bridge callback performs no native observation or speech");
+            preview();before=go();sample(1);door_test_time+=.3;sample(0);
+            expect(go()==before&&g_bridge_pending,"a missed observation does not guess the age of a window");
+            open();expect(go()==before+1,"the following observed opening releases the crossing");
+            preview();before=go();sample(1);focused=false;sample(0);
+            expect(go()==before&&g_bridge_pending,"focus loss suppresses only the current window");
+            focused=true;open();expect(go()==before+1,"the next opening is usable after focus returns");
+            preview();before=go();++owner_cell.x;open();
+            expect(go()==before&&g_bridge_pending,"a player away from the waiting tile gets no crossing cue");
+            --owner_cell.x;open();expect(go()==before+1,"returning to the waiting tile keeps the selected route");
+            preview();before=go();sample(1);stop(false);sample(0);
+            expect(go()==before&&!g_bridge_pending&&!bridge_phase_step,"stopping guidance removes its phase observer");
+            preview();sample(1);events::fire(events::Kind::BattleEntering);sample(0);
+            expect(go()==before&&!g_bridge_pending,"battle entry retires bridge advice");
+            preview();door_instance=nullptr;open();
+            expect(go()==before&&g_bridge_pending,"missing bridge storage is unknown and is never created");
+            door_instance=&door_storage;sample(2);sample(0);
+            expect(go()==before,"invalid native bridge phase cannot authorize movement");
             stop(false);
         }
-        stop(false);bridge_mode=1;bridge_phase=0;selected_chest=7;nav_guidance=false;
+        stop(false);bridge_mode=1;selected_chest=7;nav_guidance=false;
         field::baked_nav::MapGoal chest;std::wstring label;
         field::scanner::remembered_chest(chest,label);
         const int counted=chest_requests;
         expect(request_sealed_gate_chest(chest,false),"Backslash can own a timed chest with puzzle guidance off");
         flush();
-        expect(chest_requests==counted+1&&g_route_chest==134&&g_bridge_pending&&g_bridge_pending->armed,
+        expect(chest_requests==counted+1&&g_route_chest==134&&g_bridge_pending&&bridge_phase_step,
                "Pathfinder previews the selected chest and waits for the native opening");
         const auto chest_go=go();
-        d_bridge_a(nullptr,nullptr);flush();
+        open();
         expect(go()==chest_go+1,"one Pathfinder request releases the selected chest timing cue");
-        d_bridge_a(nullptr,nullptr);
+        sample(1);
         nav_guidance=true;actions::run("GameModule.PuzzleGuide");flush();
         expect(go()==chest_go+1&&chest_requests==counted+1&&g_route_chest<0&&g_bridge_pending&&
-               g_bridge_pending->armed,"Shift+G retires the queued chest cue and starts puzzle progression");
+               bridge_phase_step,"Shift+G replaces the chest observer with puzzle progression");
         owner_cell={1,9,9};walk_enabled=true;
         const int before_walks=walk_starts;
         request_sealed_gate_chest(chest,true);flush();
-        expect(g_bridge_pending&&g_bridge_pending->armed,
+        expect(g_bridge_pending&&bridge_phase_step,
                "Autowalk waits for the safe opening at the temporary chest contact");
         const auto before_manual=go();
-        d_bridge_a(nullptr,nullptr);flush();
-        expect(go()==before_manual&&walk_starts==before_walks+1&&puzzle_confirm,
+        open();
+        expect(go()==before_manual&&walk_starts==before_walks+1&&puzzle_confirm&&!walk_announced,
                "Autowalk owns the temporary chest step and exact timed interaction");
         stop(false);map=406;owner_cell={1,12,21};flags.local[1]=0;
         expect(request_sealed_gate_chest(chest,true),"one Pathfinder command begins on the preceding floor");
@@ -756,8 +781,12 @@ int main(){
         expect(walking,"Autowalk takes the exact native activation approach");
         walking=false;owner_cell={1,8,4};flags.local[1]=1;
         actions::run("GameModule.FieldStateChanged");if(step)step();flush();
-        expect(g_route_chest==134&&g_bridge_pending&&g_bridge_pending->armed,
+        expect(g_route_chest==134&&g_bridge_pending&&bridge_phase_step,
                "native control return arms the crossing for the original chest without another command");
+        const auto control_speech=fixture::speech.size();const auto control_walks=walk_starts;
+        sample(1);fixture::ready=false;sample(0);fixture::ready=true;open();
+        expect(fixture::speech.size()==control_speech&&walk_starts==control_walks+1&&walking,
+               "one Autowalk request resumes silently at the next usable B2 opening");
         stop(false);owner_cell={1,18,5};selected_chest=8;
         field::baked_nav::MapGoal stable;
         field::scanner::remembered_chest(stable,label);
@@ -774,23 +803,25 @@ int main(){
         stop(false);flags.local[1].reset();walk_enabled=false;owner_cell={1,8,4};
         selected_chest=-1;
         nav_guidance=false;actions::run("GameModule.StorylineRoute");flush();
-        expect(g_storyline_route&&g_bridge_pending&&g_bridge_pending->armed,
+        expect(g_storyline_route&&g_bridge_pending&&bridge_phase_step,
                "the selected Storyline destination previews its crossing with Puzzle Guide disabled");
         const auto story_go=go();
-        d_bridge_a(nullptr,nullptr);flush();
+        open();
         expect(go()==story_go+1,"the Storyline Pathfinder request owns its native timing cue");
         nav_guidance=true;g_storyline_route=false;
-        stop(false);bridge_mode=2;bridge_phase=0;d_bridge_b(nullptr,nullptr);bridge_immediate=true;
+        stop(false);bridge_mode=2;set_phase(0);bridge_immediate=true;
         auto lines=fixture::speech.size();next(true);flush();expect(!g_bridge_pending&&fixture::speech.size()==lines+1&&fixture::speech.back()==L"Bridge preview","in-progress same-phase suffix is spoken immediately without waiting on a temporary tile");
-        stop(false);bridge_phase=1;d_bridge_b(nullptr,nullptr);lines=fixture::speech.size();next(true);flush();expect(!g_bridge_pending&&fixture::speech.size()==lines,"changed native phase rejects an obsolete immediate crossing");bridge_immediate=false;
+        stop(false);set_phase(1);lines=fixture::speech.size();next(true);flush();expect(!g_bridge_pending&&fixture::speech.size()==lines,"changed native phase rejects an obsolete immediate crossing");bridge_immediate=false;
         stop(false);walk_enabled=true;actions::run("GameModule.PuzzleGuide");flush();
-        expect(g_bridge_pending&&g_bridge_pending->armed&&!walking,"Autowalk arms a timed bridge from the normal guide request");
+        expect(g_bridge_pending&&bridge_phase_step&&!walking,"Autowalk arms a timed bridge from the normal guide request");
         const auto bridge_cells=g_bridge_pending->crossing.cells;
         const auto old_walks=walk_starts;
-        d_bridge_b(nullptr,nullptr);flush();
+        sample(1);
         expect(walk_starts==old_walks,"unsafe bridge phase cannot authorize movement");
-        bridge_phase=0;d_bridge_b(nullptr,nullptr);flush();
+        sample(0);
         expect(walk_starts==old_walks+1&&walk_cells==bridge_cells&&walk_entity==-1,"native opening walks only the certified bridge leg without an unrestricted reroute");
+        walking=false;actions::run("GameModule.GuidedWalkArrived");
+        open();expect(walk_starts==old_walks+2&&walking,"a declined input window retains the same crossing for the next opening");
         owner_cell=bridge_cells.back();walking=false;
         actions::run("GameModule.GuidedWalkArrived");
         expect(step&&!step()&&g_active,"settled bridge arrival requests the next guide leg");

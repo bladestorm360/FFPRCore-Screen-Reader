@@ -1,6 +1,6 @@
 # Native FFPR durable memory
 
-**December 23 Cave to the Sealed Gate chests.** One Backslash request keeps the chest selected through room entry, bridge activation, native timing and later switches. Shift+G and the Storyline destination lead to the gate scene with optional treasure left available. [Continuous routing and verification](docs/re/SEALED_GATE_GUIDANCE_20261103.md#continuous-bridge-timing).
+**December 23 Cave to the Sealed Gate chests.** One Backslash request keeps the chest selected through room entry, bridge activation, native timing and later switches. Autowalk crosses silently at each usable opening. Manual directions repeat the live cue. The bridge and Narshe light path each have a directional ping toggle. [Bridge timing and directional audio](docs/re/SEALED_GATE_GUIDANCE_20261103.md#automatic-crossings-and-manual-openings).
 
 **December 23 Blackjack Storyline departure and Observation Post.** The active objective leads from the cabins to the Helm and continues from the ready overworld. On arrival, the normal Storyline route reaches the native scene and reads its party prerequisite when needed. [Route and log evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-23-blackjack-cabins-and-the-imperial-observation-post).
 

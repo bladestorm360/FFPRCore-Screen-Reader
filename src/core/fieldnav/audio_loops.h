@@ -35,8 +35,11 @@ void stop_landing_ping_loop();
 /// Force a ping on the next beacon iteration and clear the arrival-silence latch.
 void restart_beacon();
 /// Use an already planned guide leg for the beacon. An empty leg waits for
-/// the next verified route. Map 0 restores ordinary selection.
-void set_guide_beacon(int map, std::span<const ::field::baked_route::Cell> cells = {});
+/// the next verified route. Map 0 restores ordinary selection. A positive
+/// deadline limits the timed crossing's pings to the observed opening.
+inline constexpr char light_path_pings_setting[] = "NarsheLightPathPings";
+inline constexpr char bridge_pings_setting[] = "SealedGateBridgePings";
+void set_guide_beacon(int map, std::span<const ::field::baked_route::Cell> cells = {}, double safe_until = 0);
 void stop_all();
 /// Suppress wall tones, beacons and landing pings for `seconds` (scene loads, map transitions).
 void suppress_briefly(float seconds);

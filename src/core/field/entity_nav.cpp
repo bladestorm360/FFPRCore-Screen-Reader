@@ -708,6 +708,15 @@ void navigate_to_entity()
         if (generation!=g_category_generation || !ensure_field_context()) return;
         mark_entity();
         const bool walking = ui::prefs::autowalk_enabled();
+        // The cave owns bridge directions and its optional directional pings.
+        // Ordinary beacon-only navigation can't arm the timed route.
+        if(game::is(game::Id::FF6)&&ffpr::ff6::sealed_gate::cave_room(current_map_id())) {
+            const auto target=scanner::current_entity();
+            if(target?target->kind==Kind::TreasureChest:g_current_category==Category::Chests) {
+                announce_ready_entity(walking,requested_at);
+                return;
+            }
+        }
         if (ui::prefs::audio_beacons_enabled()) {
             if (walking || ui::prefs::beacon_with_directions_enabled())
                 ffpr::fieldnav::audio_loops::restart_beacon();

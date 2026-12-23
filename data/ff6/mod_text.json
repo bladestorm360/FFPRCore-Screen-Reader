@@ -12374,5 +12374,61 @@
     "ru": "Верхний восточный уступ",
     "th": "ชะง่อนผาตะวันออกด้านบน",
     "pt": "Saliência superior leste"
+  },
+  "Sealed Gate Bridge Pings": {
+    "en": "Sealed Gate Bridge Pings",
+    "ja": "封魔壁の橋の誘導音",
+    "fr": "Signaux des ponts de la Porte scellée",
+    "it": "Segnali dei ponti del Portale Sigillato",
+    "de": "Signaltöne der Brücken am Versiegelten Tor",
+    "es": "Avisos de los puentes de la Puerta Sellada",
+    "ko": "봉마벽 다리 안내음",
+    "zht": "封魔壁橋樑提示音",
+    "zhc": "封魔壁桥梁提示音",
+    "ru": "Звуковые сигналы мостов у Запечатанных врат",
+    "th": "เสียงนำทางบนสะพานถ้ำประตูผนึก",
+    "pt": "Sinais das pontes do Portão Selado"
+  },
+  "Pings toward the next safe step while a timed bridge is open.": {
+    "en": "Pings toward the next safe step while a timed bridge is open.",
+    "ja": "時間制限のある橋が通れる間、次の安全な一歩の方向を音で示します。",
+    "fr": "Indique par un signal sonore la direction du prochain pas sûr tant que le pont est ouvert.",
+    "it": "Un segnale indica la direzione del prossimo passo sicuro mentre il ponte a tempo è aperto.",
+    "de": "Ein Signalton zeigt die Richtung des nächsten sicheren Schritts, solange die Zeitbrücke offen ist.",
+    "es": "Emite un sonido hacia el siguiente paso seguro mientras el puente temporal está abierto.",
+    "ko": "시간제 다리가 열려 있는 동안 다음 안전한 발걸음의 방향을 소리로 알려 줍니다.",
+    "zht": "限時橋樑開啟時，以提示音指出下一個安全步伐的方向。",
+    "zhc": "限时桥梁开启时，以提示音指出下一步安全路线的方向。",
+    "ru": "Пока временный мост открыт, сигнал указывает направление следующего безопасного шага.",
+    "th": "ส่งเสียงบอกทิศทางของก้าวถัดไปที่ปลอดภัยขณะที่สะพานจับเวลาเปิดอยู่",
+    "pt": "Emite um sinal na direção do próximo passo seguro enquanto a ponte temporária está aberta."
+  },
+  "Narshe Light Path Pings": {
+    "en": "Narshe Light Path Pings",
+    "ja": "ナルシェの光の道の誘導音",
+    "fr": "Signaux du chemin lumineux de Narshe",
+    "it": "Segnali del percorso luminoso di Narshe",
+    "de": "Signaltöne für den Lichtpfad in Narshe",
+    "es": "Avisos del camino iluminado de Narshe",
+    "ko": "나르셰 빛의 길 안내음",
+    "zht": "納爾謝光之路提示音",
+    "zhc": "纳尔谢光之路提示音",
+    "ru": "Звуковые сигналы световой дорожки в Нарше",
+    "th": "เสียงนำทางบนเส้นทางแสงในนาร์เช",
+    "pt": "Sinais do caminho iluminado de Narshe"
+  },
+  "Pings toward the next step along the light path.": {
+    "en": "Pings toward the next step along the light path.",
+    "ja": "光の道に沿った次の一歩の方向を音で示します。",
+    "fr": "Indique par un signal sonore la direction du prochain pas sur le chemin lumineux.",
+    "it": "Un segnale indica la direzione del prossimo passo lungo il percorso luminoso.",
+    "de": "Ein Signalton zeigt die Richtung des nächsten Schritts entlang des Lichtpfads.",
+    "es": "Emite un sonido en la dirección del siguiente paso por el camino iluminado.",
+    "ko": "빛의 길을 따라 다음에 걸어갈 방향을 소리로 알려 줍니다.",
+    "zht": "以提示音指出沿光之路前進的下一步方向。",
+    "zhc": "以提示音指出沿光之路前进的下一步方向。",
+    "ru": "Сигнал указывает направление следующего шага по световой дорожке.",
+    "th": "ส่งเสียงบอกทิศทางของก้าวถัดไปตามเส้นทางแสง",
+    "pt": "Emite um sinal na direção do próximo passo pelo caminho iluminado."
   }
 }

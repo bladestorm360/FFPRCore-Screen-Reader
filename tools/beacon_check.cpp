@@ -189,10 +189,12 @@ int main(){
     fixture::dialogue=true;fixture::at=942;landing_ping_step();expect(!g_landing_mask&&fixture::landing_pings==2,"dialogue cancels custom landing production");
     fixture::dialogue=false;fixture::values["BeaconMode"]=1;
     const std::array leg{field::baked_route::Cell{1,10,10},field::baked_route::Cell{1,10,9},field::baked_route::Cell{1,11,9}};
+    fixture::values["AudioBeacons"]=0;fixture::values[light_path_pings_setting]=1;
+    g_beacon_running=false;
     set_guide_beacon(1,leg);
-    fixture::guide_position=leg.front();fixture::reset();fixture::at=950;beacon_step();
+    fixture::guide_position=leg.front();fixture::reset();fixture::at=950;tick();
     expect(fixture::pings==1&&fixture::pan==0&&!fixture::south&&fixture::follow==0&&fixture::quick==0,
-           "a guide beacon leads north along the accepted path even with an unrelated object selected");
+           "Narshe pings lead along the accepted path with ordinary navigation beacons off");
     fixture::guide_position=leg[1];fixture::at=951;beacon_step();
     expect(fixture::pings==2&&fixture::pan>0,"the next safe step turns east");
     fixture::guide_position=leg.back();fixture::at=952;beacon_step();
@@ -203,10 +205,25 @@ int main(){
     expect(fixture::pings==2,"a different map cannot reuse the light puzzle route");
     set_guide_beacon(1,leg);fixture::ready=false;fixture::at=955;beacon_step();
     expect(fixture::pings==2,"a native transition suppresses the guide beacon");
-    fixture::ready=true;fixture::values["AudioBeacons"]=0;fixture::at=956;beacon_step();
-    expect(fixture::pings==2,"the beacon toggle also controls the guide beacon");
-    fixture::values["AudioBeacons"]=1;set_guide_beacon(0);fixture::at=957;beacon_step();
-    expect(fixture::pings==3&&fixture::pan>0,"leaving the guide restores the ordinary beacon");
+    fixture::ready=true;fixture::values[light_path_pings_setting]=0;fixture::at=956;beacon_step();
+    expect(fixture::pings==2,"Narshe pings can be disabled independently");
+    fixture::values[light_path_pings_setting]=1;
+    set_guide_beacon(1,leg,960);fixture::at=957;tick();
+    expect(fixture::pings==2,"Narshe pings do not enable bridge pings");
+    fixture::values[light_path_pings_setting]=0;fixture::values[bridge_pings_setting]=1;
+    fixture::at=958;tick();
+    expect(fixture::pings==3&&fixture::pan==0&&!fixture::south,"the bridge toggle plays the timed route's next step independently");
+    fixture::guide_position=leg[1];fixture::at=959;tick();
+    expect(fixture::pings==4&&fixture::pan>0,"the bridge ping follows the turn within the opening");
+    fixture::at=960;tick();
+    expect(fixture::pings==4,"the bridge deadline silences the previous path");
+    set_guide_beacon(1,leg,964);fixture::at=961;tick();
+    expect(fixture::pings==5&&fixture::pan>0,"a new opening restores directional audio");
+    fixture::values["NavigationAudio"]=0;fixture::at=962;tick();
+    expect(fixture::pings==5,"the navigation audio master still mutes puzzle pings");
+    fixture::values["NavigationAudio"]=1;fixture::values["AudioBeacons"]=1;
+    set_guide_beacon(0);fixture::at=965;beacon_step();
+    expect(fixture::pings==6&&fixture::pan>0,"leaving the guide restores the ordinary beacon");
     std::printf("%s beacon modes: real loop/action, route/object/remote/waypoint/wrap/arrival/gates and puzzle route; %d failures\n",failures?"FAIL":"PASS",failures);
     return failures?1:0;
 }
