@@ -1,5 +1,21 @@
 # Build and distribution security
 
+## December 23 FFVI opened chests and return routes
+
+Five focused checks, 79 embedded resources and the isolated 47-export smoke
+test passed. Defender definitions `1.467.141.0` reported zero detections
+across the 22 staged files with unchanged hashes. The payload was unsigned
+and the exclusion query was unavailable. The FFVI installation matched all
+22 scanned files and preserved 28 protected states, including settings and
+saves.
+
+Installed DLL SHA-256
+`0ffb9465f5e354f8030fc97e0bd3bcac5ccda0da24c28f75bc6d2beef996ca6a`.
+Source checkpoint `5986fef476c4550d97b0177389a6d27eb89238a6` was verified on GitHub.
+The previous deployment used checkpoint `4806cbf3eb2ee828ba19770cbe35a05f274fea21`
+and DLL SHA-256 `6b54f94a6297768ebf3a36574e8d8102a185a20f5f462aef71102c3e6833b34e`.
+Receipts are in `build_check/ff6-sealed-gate-return-20261223`.
+
 ## December 23 FFVI Sealed Gate Autowalk announcements
 
 Five focused checks, 79 embedded resources and the isolated 47-export

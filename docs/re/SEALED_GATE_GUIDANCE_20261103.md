@@ -314,3 +314,8 @@ required retreat from the temporary tile.
 
 Backslash on the B2 stairs to B1 or B3 uses the same timed route owner.
 The route ends at the selected room after the native stair transition.
+
+Focused checks covered all 196 opened-chest revisits, native arrival on
+B1 and chest revisits without a second interaction. The verified build is
+installed in FFVI. Gameplay confirmation of the new return routes remains
+open. [Build and installation record](../SECURITY_AND_DISTRIBUTION.md#december-23-ffvi-opened-chests-and-return-routes).
