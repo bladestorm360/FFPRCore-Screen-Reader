@@ -289,3 +289,9 @@ west chest, it also completes the required step back to safe ground before
 queuing arrival. The gate objective queues arrival after its native scene
 receipt and return to field readiness. Switches, stairs, timed openings and
 safe stepping stones are intermediate handoffs and remain silent.
+
+Offline checks verified the first start from the preceding floor and from
+an already staged crossing, the absence of intermediate announcements,
+and the final queues for a stable chest, the west chest and the gate scene.
+The verified build is installed in FFVI. Gameplay confirmation remains open.
+[Build and installation record](../SECURITY_AND_DISTRIBUTION.md#december-23-ffvi-sealed-gate-autowalk-announcements).

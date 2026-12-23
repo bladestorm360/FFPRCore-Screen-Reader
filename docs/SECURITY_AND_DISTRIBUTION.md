@@ -1,5 +1,20 @@
 # Build and distribution security
 
+## December 23 FFVI Sealed Gate Autowalk announcements
+
+Five focused checks, 79 embedded resources and the isolated 47-export
+smoke test passed. Defender definitions `1.467.141.0` reported zero
+detections across the 22 staged files with unchanged hashes. The payload
+was unsigned and the exclusion query was unavailable. The FFVI installation
+matched all 22 scanned files and preserved 28 protected states.
+
+Installed DLL SHA-256
+`6b54f94a6297768ebf3a36574e8d8102a185a20f5f462aef71102c3e6833b34e`.
+Source checkpoint `ea41b294c88471b3f7855f1e30aa2c54ac6b4555` was verified on GitHub.
+The previous deployment used source checkpoint `d00088b436e896b3283da59c8559964d8ec31193`
+and DLL SHA-256 `7c74d2ef4e48e67e647031e36ea1f1737d1ec60000d39cdff475e7c913f2d490`.
+Receipts are in `build_check/ff6-sealed-gate-autowalk-speech-20261223`.
+
 ## December 23 FFVI direct B2 quick-load
 
 Six focused checks, 79 embedded resources and the isolated 47-export smoke
