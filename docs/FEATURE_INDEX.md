@@ -316,10 +316,10 @@ Main DLL/install/game/probe. Exact broader_audit_20261104/mobliz_completion.json
 1203logical/1235physical;350V+100VI=450 pending. Combined delivery/gameplay pending.
 [Topic](re/MOBLIZ_PUZZLES_20261104.md).
 
-**Imperial Palace.** Storyline routes to the verified story contacts. The
-Palace tour and banquet use native controls and the ordinary dialogue
-reader. The retired Puzzle Guide and its dedicated native hook have been
-removed. The original research remains available for the contact identities.
+**Imperial Palace.** Storyline routes to the escort and Emperor. Shift+G
+guides the 24 distinct soldier conversations during the native tour
+timer. The ordinary dialogue reader handles the tour conversations and
+banquet choices.
 [Topic](re/IMPERIAL_PALACE_GUIDE_20261104.md).
 
 **Returners' Hideout source/documentation Closed, November4:**eight exact

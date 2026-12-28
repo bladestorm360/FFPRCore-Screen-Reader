@@ -14,7 +14,7 @@ NAV={
 3:'',
 4:'troia_castle_treasury',
 5:'library_policy ghido_stone_chests gohn_city_search exdeath_castle_crossing karnak_escape ship_graveyard_jumps trench_chest_switches catapult_clues surgate_books',
-6:'ancient_castle_hidden_stairs phoenix_cave kefkas_tower opera narshe_chase narshe_battle burning_house phantom_train narshe_light_path dream_train zone_eater_roof zone_eater_bridges zone_eater_stepping_stones darills_tomb owzers_mansion sealed_gate floating_continent ebots_rock zozo_clock zozo_clock_reward south_figaro_infiltration gerad_passage',
+6:'ancient_castle_hidden_stairs phoenix_cave kefkas_tower opera narshe_chase narshe_battle burning_house phantom_train narshe_light_path dream_train zone_eater_roof zone_eater_bridges zone_eater_stepping_stones darills_tomb owzers_mansion sealed_gate floating_continent ebots_rock zozo_clock zozo_clock_reward south_figaro_infiltration gerad_passage imperial_palace_tour',
 }
 OTHER={
 1:'earth_rod_slab',

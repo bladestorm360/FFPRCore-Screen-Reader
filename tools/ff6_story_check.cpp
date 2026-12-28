@@ -54,9 +54,27 @@ int main(){
         palace.map = palace.flags.current_map_id = map;
         palace.flags.scenario[226] = 1;
         const auto palace_plan = plan(palace);
-        expect(!supported_map(map) && !palace_plan.supported && palace_plan.targets.empty(),
-               "the Imperial Palace never offers a Puzzle Guide");
+        expect(supported_map(map) && !palace_plan.supported && palace_plan.targets.empty(),
+               "the Palace invitation offers no tour");
     }
+    auto palace = state;
+    palace.map = palace.flags.current_map_id = 176;
+    palace.flags.scenario[226] = palace.flags.scenario[227] = palace.flags.scenario[229] = 1;
+    expect(!plan(palace).supported,"the start flag alone cannot stand in for a running tour timer");
+    palace.palace_tour_timer = true;
+    expect(plan(palace).targets.size()==24,"the running tour offers all 24 verified soldier contacts");
+    palace.flags.scenario[230] = 1;
+    palace.flags.scenario[231].reset();
+    const auto remaining = plan(palace);
+    expect(!remaining.finished && remaining.targets.size()==22,
+           "completed and unverified soldiers are excluded while other known contacts remain");
+    for (int receipt=230;receipt<=253;++receipt)palace.flags.scenario[receipt]=1;
+    expect(plan(palace).finished&&plan(palace).targets.empty(),
+           "all native soldier receipts finish the guide without a banquet or exit target");
+    palace.flags.scenario[253]=0;
+    palace.flags.scenario[255]=1;
+    expect(!plan(palace).supported&&plan(palace).targets.empty(),
+           "the banquet phase cannot reactivate the tour even with a stale timer sample");
     for(const auto& guide:fixture::puzzles.get(L"story_guides")->arr) {
         for(const auto& map:guide.get(L"maps")->arr)expect(supported_map(static_cast<int>(map.n)),"every recipe map is registered");
         for(const auto* key:{L"maze_targets",L"pattern_targets"})if(const auto* list=guide.get(key))for(const auto& row:list->arr) {

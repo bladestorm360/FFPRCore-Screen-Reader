@@ -25124,6 +25124,628 @@
       "evidence": "docs/re/GERAD_PASSAGE_20261104.md"
     },
     {
+      "id": "imperial_palace_tour",
+      "maps": [
+        165,
+        166,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172,
+        173,
+        174,
+        175,
+        176,
+        177,
+        178,
+        179
+      ],
+      "introduction": "Talk to every soldier before time runs out.",
+      "select_when": [
+        [
+          "scenario",
+          229,
+          "eq",
+          1
+        ],
+        [
+          "scenario",
+          255,
+          "eq",
+          0
+        ]
+      ],
+      "complete_when": [
+        [
+          "scenario",
+          230,
+          "eq",
+          1
+        ],
+        [
+          "scenario",
+          231,
+          "eq",
+          1
+        ],
+        [
+          "scenario",
+          232,
+          "eq",
+          1
+        ],
+        [
+          "scenario",
+          233,
+          "eq",
+          1
+        ],
+        [
+          "scenario",
+          234,
+          "eq",
+          1
+        ],
+        [
+          "scenario",
+          235,
+          "eq",
+          1
+        ],
+        [
+          "scenario",
+          236,
+          "eq",
+          1
+        ],
+        [
+          "scenario",
+          237,
+          "eq",
+          1
+        ],
+        [
+          "scenario",
+          238,
+          "eq",
+          1
+        ],
+        [
+          "scenario",
+          239,
+          "eq",
+          1
+        ],
+        [
+          "scenario",
+          240,
+          "eq",
+          1
+        ],
+        [
+          "scenario",
+          241,
+          "eq",
+          1
+        ],
+        [
+          "scenario",
+          242,
+          "eq",
+          1
+        ],
+        [
+          "scenario",
+          243,
+          "eq",
+          1
+        ],
+        [
+          "scenario",
+          244,
+          "eq",
+          1
+        ],
+        [
+          "scenario",
+          245,
+          "eq",
+          1
+        ],
+        [
+          "scenario",
+          246,
+          "eq",
+          1
+        ],
+        [
+          "scenario",
+          247,
+          "eq",
+          1
+        ],
+        [
+          "scenario",
+          248,
+          "eq",
+          1
+        ],
+        [
+          "scenario",
+          249,
+          "eq",
+          1
+        ],
+        [
+          "scenario",
+          250,
+          "eq",
+          1
+        ],
+        [
+          "scenario",
+          251,
+          "eq",
+          1
+        ],
+        [
+          "scenario",
+          252,
+          "eq",
+          1
+        ],
+        [
+          "scenario",
+          253,
+          "eq",
+          1
+        ]
+      ],
+      "rules": [
+        {
+          "when": [],
+          "targets": [
+            {
+              "map": 165,
+              "entity": 24,
+              "raw": "魔導アーマー帝国兵:sc_e_0475",
+              "group": "ev_e_0474",
+              "kind": "interact",
+              "text": "Talk to {0}.",
+              "when": [
+                [
+                  "scenario",
+                  230,
+                  "eq",
+                  0
+                ]
+              ],
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true
+            },
+            {
+              "map": 165,
+              "entity": 25,
+              "raw": "帝国兵sc_e_0474",
+              "group": "ev_e_0474",
+              "kind": "interact",
+              "text": "Talk to {0}.",
+              "when": [
+                [
+                  "scenario",
+                  231,
+                  "eq",
+                  0
+                ]
+              ],
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true
+            },
+            {
+              "map": 166,
+              "entity": 44,
+              "raw": "③魔導アーマー帝国兵:ev_e_0476",
+              "group": "ev_e_0476",
+              "kind": "interact",
+              "text": "Talk to {0}.",
+              "when": [
+                [
+                  "scenario",
+                  232,
+                  "eq",
+                  0
+                ]
+              ],
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true
+            },
+            {
+              "map": 166,
+              "entity": 45,
+              "raw": "④魔導アーマー帝国兵:ev_e_0477",
+              "group": "ev_e_0476",
+              "kind": "interact",
+              "text": "Talk to {0}.",
+              "when": [
+                [
+                  "scenario",
+                  233,
+                  "eq",
+                  0
+                ]
+              ],
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true
+            },
+            {
+              "map": 166,
+              "entity": 46,
+              "raw": "⑤帝国兵:ev_e_0478",
+              "group": "ev_e_0476",
+              "kind": "interact",
+              "text": "Talk to {0}.",
+              "when": [
+                [
+                  "scenario",
+                  234,
+                  "eq",
+                  0
+                ]
+              ],
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true
+            },
+            {
+              "map": 166,
+              "entity": 47,
+              "raw": "⑥帝国兵:ev_e_0479",
+              "group": "ev_e_0476",
+              "kind": "interact",
+              "text": "Talk to {0}.",
+              "when": [
+                [
+                  "scenario",
+                  235,
+                  "eq",
+                  0
+                ]
+              ],
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true
+            },
+            {
+              "map": 168,
+              "entity": 15,
+              "raw": "①帝国兵:ev_e_0480",
+              "group": "ev_e_0480",
+              "kind": "interact",
+              "text": "Talk to {0}.",
+              "when": [
+                [
+                  "scenario",
+                  236,
+                  "eq",
+                  0
+                ]
+              ],
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true
+            },
+            {
+              "map": 168,
+              "entity": 14,
+              "raw": "②帝国兵:ev_e_0481",
+              "group": "ev_e_0480",
+              "kind": "interact",
+              "text": "Talk to {0}.",
+              "when": [
+                [
+                  "scenario",
+                  237,
+                  "eq",
+                  0
+                ]
+              ],
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true
+            },
+            {
+              "map": 168,
+              "entity": 13,
+              "raw": "③帝国兵:ev_e_0482",
+              "group": "ev_e_0480",
+              "kind": "interact",
+              "text": "Talk to {0}.",
+              "when": [
+                [
+                  "scenario",
+                  238,
+                  "eq",
+                  0
+                ]
+              ],
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true
+            },
+            {
+              "map": 168,
+              "entity": 11,
+              "raw": "④帝国兵:ev_e_0483",
+              "group": "ev_e_0480",
+              "kind": "interact",
+              "text": "Talk to {0}.",
+              "when": [
+                [
+                  "scenario",
+                  239,
+                  "eq",
+                  0
+                ]
+              ],
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true
+            },
+            {
+              "map": 168,
+              "entity": 10,
+              "raw": "帝国兵:ev_e_0484",
+              "group": "ev_e_0484",
+              "kind": "interact",
+              "text": "Talk to {0}.",
+              "when": [
+                [
+                  "scenario",
+                  240,
+                  "eq",
+                  0
+                ]
+              ],
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true
+            },
+            {
+              "map": 170,
+              "entity": 1,
+              "raw": "帝国兵",
+              "group": "ev_e_0485",
+              "kind": "interact",
+              "text": "Talk to {0}.",
+              "when": [
+                [
+                  "scenario",
+                  241,
+                  "eq",
+                  0
+                ]
+              ],
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true
+            },
+            {
+              "map": 173,
+              "entity": 9,
+              "raw": "兵士:ev_e_0486",
+              "group": "ev_e_0486",
+              "kind": "interact",
+              "text": "Talk to {0}.",
+              "when": [
+                [
+                  "scenario",
+                  242,
+                  "eq",
+                  0
+                ]
+              ],
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true
+            },
+            {
+              "map": 173,
+              "entity": 7,
+              "raw": "兵士",
+              "group": "ev_e_0486",
+              "kind": "interact",
+              "text": "Talk to {0}.",
+              "when": [
+                [
+                  "scenario",
+                  243,
+                  "eq",
+                  0
+                ]
+              ],
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true
+            },
+            {
+              "map": 174,
+              "entity": 8,
+              "raw": "帝国兵",
+              "group": "ev_e_0488",
+              "kind": "interact",
+              "text": "Talk to {0}.",
+              "when": [
+                [
+                  "scenario",
+                  244,
+                  "eq",
+                  0
+                ]
+              ],
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true
+            },
+            {
+              "map": 178,
+              "entity": 20,
+              "raw": "①魔導アーマー帝国兵:ev_e_0490",
+              "group": "ev_e_0489",
+              "kind": "interact",
+              "text": "Talk to {0}.",
+              "when": [
+                [
+                  "scenario",
+                  245,
+                  "eq",
+                  0
+                ]
+              ],
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true
+            },
+            {
+              "map": 178,
+              "entity": 19,
+              "raw": "②魔導アーマー帝国兵:ev_e_0490",
+              "group": "ev_e_0489",
+              "kind": "interact",
+              "text": "Talk to {0}.",
+              "when": [
+                [
+                  "scenario",
+                  246,
+                  "eq",
+                  0
+                ]
+              ],
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true
+            },
+            {
+              "map": 178,
+              "entity": 18,
+              "raw": "③魔導アーマー帝国兵:ev_e_0491",
+              "group": "ev_e_0489",
+              "kind": "interact",
+              "text": "Talk to {0}.",
+              "when": [
+                [
+                  "scenario",
+                  247,
+                  "eq",
+                  0
+                ]
+              ],
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true
+            },
+            {
+              "map": 178,
+              "entity": 17,
+              "raw": "④魔導アーマー帝国兵:ev_e_0492",
+              "group": "ev_e_0489",
+              "kind": "interact",
+              "text": "Talk to {0}.",
+              "when": [
+                [
+                  "scenario",
+                  248,
+                  "eq",
+                  0
+                ]
+              ],
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true
+            },
+            {
+              "map": 178,
+              "entity": 15,
+              "raw": "帝国兵:ev_e_0493",
+              "group": "ev_e_0493",
+              "kind": "interact",
+              "text": "Talk to {0}.",
+              "when": [
+                [
+                  "scenario",
+                  249,
+                  "eq",
+                  0
+                ]
+              ],
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true
+            },
+            {
+              "map": 168,
+              "entity": 12,
+              "raw": "帝国兵:ev_e_0494",
+              "group": "ev_e_0484",
+              "kind": "interact",
+              "text": "Talk to {0}.",
+              "when": [
+                [
+                  "scenario",
+                  250,
+                  "eq",
+                  0
+                ]
+              ],
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true
+            },
+            {
+              "map": 169,
+              "entity": 4,
+              "raw": "帝国兵",
+              "group": "ev_e_0495",
+              "kind": "interact",
+              "text": "Talk to {0}.",
+              "when": [
+                [
+                  "scenario",
+                  251,
+                  "eq",
+                  0
+                ]
+              ],
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true
+            },
+            {
+              "map": 179,
+              "entity": 9,
+              "raw": "帝国兵",
+              "group": "ev_e_0496",
+              "kind": "interact",
+              "text": "Talk to {0}.",
+              "when": [
+                [
+                  "scenario",
+                  252,
+                  "eq",
+                  0
+                ]
+              ],
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true
+            },
+            {
+              "map": 165,
+              "entity": 26,
+              "raw": "魔導アーマー帝国兵:sc_e_0497",
+              "group": "ev_e_0474",
+              "kind": "interact",
+              "text": "Talk to {0}.",
+              "when": [
+                [
+                  "scenario",
+                  253,
+                  "eq",
+                  0
+                ]
+              ],
+              "avoid_other_events": true,
+              "allow_scripted_crossings": true
+            }
+          ]
+        }
+      ],
+      "complete": "Puzzle guide finished",
+      "evidence": "docs/re/IMPERIAL_PALACE_GUIDE_20261104.md"
+    },
+    {
       "id": "mobliz_letters",
       "maps": [
         84,
@@ -29062,6 +29684,26 @@
         452,
         453,
         454
+      ]
+    },
+    "imperial_palace_tour": {
+      "kind": "navigation",
+      "maps": [
+        165,
+        166,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172,
+        173,
+        174,
+        175,
+        176,
+        177,
+        178,
+        179
       ]
     },
     "mobliz_letters": {

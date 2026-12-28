@@ -1,16 +1,39 @@
-# Imperial Palace Storyline and former Puzzle Guide
+# Imperial Palace Storyline and timed soldier tour
 
 ## Current behavior
 
-The Imperial Palace uses normal Storyline, object navigation and dialogue
-reading. The Puzzle Guide recipe and its native question observer were
-removed. Storyline walks to the escort event on map 165, Emperor Gestahl
-on map 176, the native tour exit, the resumed banquet after the break
-receipt, and the final scene on map 166. The native dialogue reader
-announces the choices. The player decides when to finish the tour and
-which banquet answers to give.
+Storyline handles the escort and Emperor Gestahl. Shift+G becomes
+available after the native four-minute timer starts. The tour guide
+offers the 24 soldier contacts and omits each soldier after their own
+conversation receipt is written. The next guide leg follows the ready
+field return after a conversation or battle. Existing Autowalk and
+Auto-interact settings control how the player reaches and talks to each
+soldier. Fight or answer a prompt using the game's normal controls.
 
-## Historical implementation
+The guide finishes when all 24 contacts have receipts or closes when
+the native clock ends. The timer and native events retain control of
+the tour and banquet. Storyline covers the tour exit, the resumed
+banquet after the break receipt, and the final scene on map 166. The
+normal dialogue reader announces the banquet questions and options.
+
+### Timer and contact evidence
+
+The latest player log shows the announcement of the four-minute limit
+while no timer was active. After returning to player control on map 176,
+the existing timer readout reported 3 minutes 59 seconds. Native sequence
+`sc_e_0473` records receipt 229 immediately before installing the
+240-second timer with callback `sc_e_0502_0`. That specific running timer
+and the active tour receipts gate guide availability. Receipt 255 also
+closes the tour. The model filters the soldier contacts by receipts
+230–253 and prefers finishing the current floor before crossing to another.
+The 120-second banquet break is a separate native event.
+
+`tools/author_palace_tour.py` verifies the audited native script hashes
+and exact physical contacts. The native timer observer copies only a
+bounded scalar during ready-field requests and publication. The
+production model and route replay consume owned state.
+
+## Retired whole-banquet guide
 
 The following investigation records the retired guide and its original
 offline checks. The native receipt and contact evidence remains relevant
@@ -88,6 +111,5 @@ fixture compile failure are in broader_audit_20261104/palace_completion.json.
 The successful route/model/Opera tree peaked at472219648 bytes under its enforced
 2GB/25%-CPU slot. All22 older story recipes and the actual terrain/native
 objects/state/arrival bytes are preserved. Combined DLL/build/smoke/security/deployment and natural
-gameplay remain pending. When progression permits, remaining user confirmation
-is to request Shift+G at each banquet question, then after the break and reward;
-no new game launch or runtime probe was performed by the agent.
+gameplay were pending at that historical checkpoint. The current guide
+ends with the timed soldier tour.

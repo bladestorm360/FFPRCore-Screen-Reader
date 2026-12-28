@@ -75,6 +75,8 @@ if not "%errorlevel%"=="0" (
 )
 python tools\review_ff6_palace.py --check > build_check\palace_semantic_report.txt 2>&1
 if not "%errorlevel%"=="0" exit /b 1
+python tools\author_palace_tour.py > build_check\palace_tour_recipe_report.txt 2>&1
+if errorlevel 1 exit /b 1
 python tools\author_solitary_guide.py --check > build_check\author_solitary_guide_report.txt 2>&1
 if errorlevel 1 exit /b 1
 python tools\author_solitary_passage.py --check > build_check\author_solitary_passage_report.txt 2>&1

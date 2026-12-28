@@ -273,10 +273,21 @@ int install_choices(){return 0;}
 }
 #endif
 namespace ffpr::ff6::story {
-bool supported_map(int map){if(map>=334&&map<=343)return true;if(map>=290&&map<=295)return true;if(map==311||(map>=488&&map<=492))return true;return map==274||map==278||map==383||map==472||map==474||map==475||map==201||map==433||map==434||map==496||map==300||map==304||map==597||(map>=190&&map<=193)||map==143||map==162||map==88||map==2||map==218||map==249||map==41||map==48||map==50||map==52||map==60||map==626||map==584||map==540||(map>=405&&map<=411)||map==498||map==499||map==19||map==318||map==320||map==117||map==504||map==507||map==372||map==577||map==466||map==486||map==445||map==386||map==387||map==431||map==631||map==345||map==346;}
+bool supported_map(int map){if(palace_tour_map(map))return true;if(map>=334&&map<=343)return true;if(map>=290&&map<=295)return true;if(map==311||(map>=488&&map<=492))return true;return map==274||map==278||map==383||map==472||map==474||map==475||map==201||map==433||map==434||map==496||map==300||map==304||map==597||(map>=190&&map<=193)||map==143||map==162||map==88||map==2||map==218||map==249||map==41||map==48||map==50||map==52||map==60||map==626||map==584||map==540||(map>=405&&map<=411)||map==498||map==499||map==19||map==318||map==320||map==117||map==504||map==507||map==372||map==577||map==466||map==486||map==445||map==386||map==387||map==431||map==631||map==345||map==346;}
 Plan plan(const Snapshot& input){
  Plan out;out.map=input.map;out.supported=true;out.finish_on_exit=fixture::finish_exit;out.finish_on_scenario=fixture::finish_scenario;out.finish_through=fixture::exit_through;out.introduction=L"Do not repeat this introduction";
  out.puzzle_types=input.map==162||input.map==88?2u:1u;
+ if(palace_tour_map(input.map)) {
+    out.supported=input.palace_tour_timer;
+    const int target=input.flags.scenario[230]==0?24:input.flags.scenario[231]==0?25:0;
+    if(out.supported&&target) {
+        field::baked_nav::GuideTarget soldier;
+        soldier.goal.map_id=165;soldier.goal.entity_id=target;soldier.instruction=L"Talk to the soldier.";
+        out.targets.push_back(soldier);
+    }
+    out.finished=out.supported&&!target;
+    return out;
+ }
  if(input.map==320){
     field::baked_nav::GuideTarget target;
     target.goal.map_id=320;target.goal.entity_id=17+input.flags.local[1].value_or(0);
@@ -1053,6 +1064,66 @@ int main(){
     expect(!queries::is("GameModule.HasPuzzleGuide") && !queries::is("GameModule.PuzzleGuideReadyDuringEvent") &&
            !g_active && fixture::speech.size() == palace_lines && fixture::requests == palace_routes,
            "a Palace question cannot activate Puzzle Guide, speak an answer or start a route");
+    {
+        using namespace fixture;
+        const auto saved_flags = flags;
+        const auto saved_instance = roof_instance;
+        RoofName tour_name;
+        constexpr wchar_t callback[] = L"sc_e_0502_0";
+        tour_name.length = static_cast<int>(std::size(callback) - 1);
+        std::copy(std::begin(callback),std::end(callback),tour_name.chars);
+        std::vector<void*> tour_scripts{&tour_name};
+        roof_instance=&roof_manager;
+        stop(false);map=176;fixture::ready=true;choice=false;walk_enabled=false;
+        flags.scenario[palace_tour_started]=1;flags.scenario[palace_tour_ended]=0;
+        flags.scenario[230]=flags.scenario[231]=0;
+        original_timer(&roof_manager,120,nullptr,&tour_scripts,true,nullptr);
+        expect(!queries::is("GameModule.HasPuzzleGuide"),"a different native countdown cannot enable the soldier tour");
+        original_timer(&roof_manager,240,nullptr,&tour_scripts,true,nullptr);
+        fixture::ready=false;
+        expect(!queries::is("GameModule.HasPuzzleGuide"),"the live tour cannot be inspected while native input is unavailable");
+        fixture::ready=true;
+        expect(queries::is("GameModule.HasPuzzleGuide"),"the exact running tour clock enables field puzzle guidance");
+        next(true);flush();
+        expect(g_active&&g_palace_tour&&first_target==24,"the explicit directions request targets the first unvisited soldier");
+        fixture::ready=false;flags.scenario[230]=1;
+        actions::run("GameModule.FieldStateChanged");
+        const auto before_return=requests;
+        expect(step&&step()&&requests==before_return,"manual tour guidance waits for the native conversation to finish");
+        fixture::ready=true;
+        expect(step&&!step(),"native soldier conversation returns once to the field guide");flush();
+        expect(requests==before_return+1&&first_target==25,"manual directions advance to the next soldier from the receipt");
+        auto publish=std::move(route);
+        roof_clock.elapsed=240;
+        expect(!queries::is("GameModule.HasPuzzleGuide"),"expiry closes the guide before the banquet receipt is written");
+        field::PathInfo late;late.success=true;late.guidance_index=0;
+        if(publish)publish(std::move(late));
+        expect(!g_active&&!walking,"an expired tour cannot publish a pending move");
+        original_timer(&roof_manager,240,nullptr,&tour_scripts,true,nullptr);
+        flags.scenario[palace_tour_ended]=1;
+        expect(!queries::is("GameModule.HasPuzzleGuide"),"the banquet receipt rejects a lingering tour clock");
+
+        stop(false);
+        flags.scenario[palace_tour_ended]=0;
+        flags.scenario[230]=0;
+        walk_enabled=true;next(true);flush();
+        auto approach=std::move(route);
+        field::PathInfo leg;leg.success=true;leg.guidance_index=0;leg.step_count=1;
+        leg.walk_phases.resize(1);leg.walk_phases.front().cells={owner_cell,{1,8,4}};
+        if(approach)approach(std::move(leg));
+        expect(walking&&g_palace_tour&&first_target==24,"Autowalk follows the soldier guide when enabled");
+        events::fire(events::Kind::BattleEntering);
+        fixture::ready=false;walking=false;flags.scenario[230]=1;
+        const auto before_battle_return=requests;
+        events::fire(events::Kind::BattleEnd);
+        expect(step&&step()&&requests==before_battle_return,"battle return waits for native field control");
+        fixture::ready=true;
+        expect(step&&!step(),"field readiness releases the next soldier leg after battle");flush();
+        expect(requests==before_battle_return+1&&first_target==25,"Autowalk continues past a soldier with a battle receipt");
+        stop(false);walk_enabled=false;
+        flags=saved_flags;
+        roof_instance=saved_instance;
+    }
     // Actual Lethe choices use the existing native open scalar. No worker,
     // actor/cursor/party snapshot or new hook is required during the movie.
     stop(false);queries::define("BattleStateHelper.IsInBattle",[]{return fixture::battle;});fixture::map=345;fixture::choice=true;fixture::ready=false;fixture::flags.scenario[50]=0;

@@ -2,6 +2,7 @@
 // Each predicate is a documented game flag, local, party, or occupied switch.
 // The shared route worker still decides actual reachability with current gates.
 #include "story_model.h"
+#include "palace_tour.h"
 #include "dream_train_maze.h"
 #include "zone_eater_roof.h"
 #include "sealed_gate_model.h"
@@ -116,6 +117,7 @@ std::optional<Target> target(const json::Value& row) {
 }
 }
 bool supported_map(int map) {
+    if(palace_tour_map(map))return true;
     if(map==345||map==346||map==348)return true;
     if(map>=290&&map<=295)return true;
     if(map==311||(map>=488&&map<=492))return true;
@@ -141,6 +143,8 @@ Plan plan(const Snapshot& state) {
     if(!guides||guides->arr.size()>48)return out;
     for(const auto& guide:guides->arr) {
         if(!map_in(guide,state.map))continue;
+        const auto id=string(guide,L"id");
+        if(id==L"imperial_palace_tour"&&!state.palace_tour_timer)continue;
         // The later Narshe chase traverses the earlier defense floor. Only an
         // explicitly qualified recipe may opt out before owning that map;
         // unknown selection state must not fall through to another episode.
@@ -149,7 +153,6 @@ Plan plan(const Snapshot& state) {
             if(!selected){out.supported=true;out.unknown=true;return out;}
             if(!*selected)continue;
         }
-        const auto id=string(guide,L"id");
         const auto base=field::puzzle_policy::kind(root,id);
         const auto blocked=[&](field::puzzle_policy::Kind kind) {
             Plan disabled;disabled.map=state.map;disabled.supported=true;
@@ -327,6 +330,13 @@ Plan plan(const Snapshot& state) {
             if(ordered)break;
         }
         if(targets.empty()&&has_withheld)return blocked(withheld);
+        if(id==L"imperial_palace_tour") {
+            // Finish conversations on this floor before asking the router
+            // to spend tour time on another map transition.
+            std::stable_partition(targets.begin(),targets.end(),[&](const Target& item) {
+                return item.route.goal.map_id==state.map;
+            });
+        }
         std::vector<field::npc_names::Entry> names;
         for(auto& item:targets)if(item.is_npc)names.push_back({&item.label,item.npc,item.route.goal.map_id,item.route.goal.cell.layer,
             static_cast<float>(item.route.goal.cell.x),static_cast<float>(item.route.goal.cell.y)});

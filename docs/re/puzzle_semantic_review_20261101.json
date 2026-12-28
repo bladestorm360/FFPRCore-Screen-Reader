@@ -16789,9 +16789,11 @@
       "raw": "ガストラ",
       "script": "sc_e_0473",
       "script_sha256": "b78ccb2f1db3e38bb531ef60b66353d5332d82f20701c2ebe266ae200bc511d5",
-      "disposition": "ordinary timed story sequence",
-      "guides": [],
-      "reason": "Receipt 229 starts the native 240-second tour. Soldier conversations and the option to end the tour remain native.",
+      "disposition": "timed soldier tour",
+      "guides": [
+        "imperial_palace_tour"
+      ],
+      "reason": "Receipt 229 precedes the native 240-second timer. Only the running clock enables routes to unvisited soldiers. The earlier escort and later banquet dialogue keep their native controls.",
       "evidence": "docs/re/IMPERIAL_PALACE_GUIDE_20261104.md; palace_native_20261104.json; ordinary Storyline route and guide model checks."
     },
     {

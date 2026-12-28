@@ -1,5 +1,24 @@
 # Build and distribution security
 
+## December 28 FFVI timed Palace tour
+
+The production route replay reached all 24 soldier contacts in 46 route
+legs and 542 walking steps. The FFVI story model, native guide runtime,
+and Storyline regressions passed. The build verified all 79 embedded
+resources against their inputs. The isolated smoke test resolved all 47
+exports and verified forwarding and boot logging.
+
+Defender completed its scan of the exact 22-file unsigned payload with
+zero detections. The exclusion query was unavailable. Local deployment
+matched all 22 payload hashes and preserved 28 file states, including
+settings and saves.
+
+Installed DLL SHA-256
+`392905b45bdc4ea133ff376366bf3d9d159f911ee9f648ea035e03a3e6a8d081`.
+The prior installed DLL SHA-256 was
+`cddbf32a0ae101df0221d84ef9c81c2d90f67aef108f3f8a8d54f4e3f9cf6542`.
+Receipts are in `build_check/ff6-palace-tour-20261228`.
+
 ## December 28 FFVI Vector save-session fix
 
 The navigation speech, Autowalk native input and save/load checks passed.

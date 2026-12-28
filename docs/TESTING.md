@@ -1,5 +1,23 @@
 # Playability and natural-play confirmation records
 
+## December 28 Imperial Palace soldier tour
+
+Follow Storyline to the Emperor and speak to him. Once T reports the
+four-minute countdown, Shift+G guides the timed soldier tour. With
+Autowalk enabled, the guide walks each leg. In manual mode it gives
+directions and updates after the player completes the conversation or
+returns from battle. Each native conversation receipt removes that
+soldier from future guidance. The guide closes after the last soldier
+or when the clock ends. Palace arrival and banquet choices use their
+normal Storyline and dialogue controls.
+Offline, the route replay reached all 24 distinct contacts in 46 legs
+and 542 walking steps. The native-owner fixture verifies the clock gate,
+manual conversation continuation, Autowalk battle handback and rejection
+of a route result after expiry. Playing the full tour in time remains
+unverified in gameplay.
+[Tour contract](re/IMPERIAL_PALACE_GUIDE_20261104.md#current-behavior).
+[Verified installation](SECURITY_AND_DISTRIBUTION.md#december-28-ffvi-timed-palace-tour).
+
 ## December 28 Vector autosave cancellation
 
 The player's log identified the save-slot change check as the code
@@ -7,8 +25,9 @@ that canceled the accepted northbound route. The offline regression
 reproduces the cancellation on the old code, preserves the banquet walk
 across a Vector autosave on the corrected code, and still retires an
 old route after a real native game initialization. The exact route and
-the native input follower have separate offline checks. Natural gameplay
-confirmation remains open.
+the native input follower have separate offline checks. The subsequent
+owner log confirms one Autowalk request continued north through Vector
+and arrived at the Palace escort event.
 [Cause and correction](re/STORYLINE_AUDIT_20261203.md#confirmed-storyline-cancellation-on-vector-autosave).
 [Verified installation](SECURITY_AND_DISTRIBUTION.md#december-28-ffvi-vector-save-session-fix).
 

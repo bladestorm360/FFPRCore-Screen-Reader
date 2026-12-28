@@ -3681,6 +3681,20 @@
     "th": "แถวหลัง",
     "pt": "Linha de trás"
   },
+  "Talk to every soldier before time runs out.": {
+    "en": "Talk to every soldier before time runs out.",
+    "ja": "時間切れになる前に全員の兵士に話しかけてください。",
+    "fr": "Parlez à tous les soldats avant la fin du temps imparti.",
+    "it": "Parla con tutti i soldati prima che scada il tempo.",
+    "de": "Sprich mit allen Soldaten, bevor die Zeit abläuft.",
+    "es": "Habla con todos los soldados antes de que se acabe el tiempo.",
+    "ko": "시간이 끝나기 전에 모든 병사와 대화하세요.",
+    "zht": "時間結束前與每位士兵交談。",
+    "zhc": "时间结束前与每位士兵交谈。",
+    "ru": "Поговорите со всеми солдатами до истечения времени.",
+    "pt": "Fale com todos os soldados antes que o tempo acabe.",
+    "th": "คุยกับทหารทุกคนก่อนหมดเวลา"
+    },
   "Talk to {0}, then close the shop menu.": {
     "en": "Talk to {0}, then close the shop menu.",
     "ja": "{0}に話しかけ、店のメニューを閉じてください。",

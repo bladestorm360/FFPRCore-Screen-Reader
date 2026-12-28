@@ -1,5 +1,7 @@
 # Native FFPR durable memory
 
+**December 28 FFVI Palace soldier tour.** Shift+G qualifies the native four-minute timer and guides the 24 soldiers with unrecorded conversations. The escort and banquet use ordinary Storyline and dialogue. [Palace tour and acceptance](docs/re/IMPERIAL_PALACE_GUIDE_20261104.md#current-behavior).
+
 **December 28 FFVI Espers and Sealed Gate.** Esper confirmation observes the roster write, and the same Esper's panel redraw preserves review position. The gate is an Object on B4 and has a proper map title in the cinematic chamber. Gate and Blackjack scene cues cover the major visible changes. Vector's entrance owns its own native transfer after the crash. [Esper behavior](docs/architecture/MENUS_AND_DIALOGUE.md) · [Gate contact](docs/re/SEALED_GATE_GUIDANCE_20261103.md#december-28-gate-contact-after-the-scene) · [Description audit](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-28-sealed-gate-and-blackjack-aftermath) · [Vector route](docs/re/STORYLINE_AUDIT_20261203.md#december-28-ffvi-vector-after-the-blackjack-crash).
 
 **December 28 FFVI Tools.** Edgar's selected Tool speaks at the original item action. Chainsaw's two possible continuation abilities keep their results and skip the repeated name. [Native evidence and acceptance](docs/re/BATTLE_FEEDBACK_20261023.md#december-28-ffvi-tool-announcements).

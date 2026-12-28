@@ -7,6 +7,7 @@
 #include "sealed_gate_bridges.h"
 #include "sealed_gate_chests.h"
 #include "sealed_gate_model.h"
+#include "palace_tour.h"
 #include "serpent_choices.h"
 #include <algorithm>
 #include <iterator>
@@ -54,6 +55,7 @@ uint64_t g_context=0;
 bool g_active=false,g_refresh=false,g_party_cleanup=false;
 bool g_follow_walk=false;
 bool g_storyline_route=false;
+bool g_palace_tour=false;
 constexpr int kNarsheLightMap = 320;
 bool g_light_guide=false;
 uint64_t g_south_figaro_cider_clue_session=0;
@@ -165,6 +167,10 @@ bool ready() {
     return queries::is("GameStatePatches.IsFieldNavigationReady") &&
         !queries::is("GameStatePatches.IsInputTransitionBlocked") &&
         !queries::is("BattleStateHelper.IsInBattle") && !menu_state::any_active();
+}
+bool palace_tour_ready() {
+    return ready() && field::map_state::scenario_flag(palace_tour_started)==1 &&
+        field::map_state::scenario_flag(palace_tour_ended)==0 && palace_tour_timer_running();
 }
 void next(bool explicit_request, bool allow_walk = true);
 void stop(bool announce);
@@ -356,7 +362,7 @@ void schedule_refresh() {
             if(g_active&&g_roof_pending&&g_roof_pending->armed)release_roof(false);
             return false;
         }
-        if(g_active&&(g_follow_walk||g_light_guide||owns_sealed_route())&&!autowalk::following_guide()&&
+        if(g_active&&(g_follow_walk||g_light_guide||owns_sealed_route()||g_palace_tour)&&!autowalk::following_guide()&&
            !g_roof_pending&&!g_bridge_pending&&!g_owzer_pending)next(false);
         // The shared readout handles eligible route continuations. Defense
         // and timed crossings keep their own native alert producers.
@@ -370,6 +376,7 @@ void stop(bool announce) {
     if (std::exchange(g_light_guide,false)) fieldnav::audio_loops::set_guide_beacon(0);
     guide_readout.cancel();
     g_active=false;++g_context;g_work.cancel();retire_preview();
+    g_palace_tour=false;
     g_bridge_pending.reset();
     frame::cancel_label("FF6.SealedGate.Phase");
     g_route_chest=-1;
@@ -511,6 +518,12 @@ void next(bool explicit_request, bool allow_walk) {
     if(!ready())return;
     const double requested_at=frame::now();
     const int map=field::current_map_id();
+    const bool palace=palace_tour_map(map);
+    if(g_palace_tour&&!palace) {
+        stop(false);
+        if(!explicit_request)return;
+        g_follow_walk=allow_walk&&ui::prefs::autowalk_enabled();
+    }
     g_cave_puzzle=sealed_gate::cave_room(map);
     if(!supported_map(map)){stop(false);return;}
     if(!data::game_data_ready()||!field::baked_nav::prepared()) {
@@ -523,6 +536,11 @@ void next(bool explicit_request, bool allow_walk) {
     g_repeat_instruction.clear();
     const bool starting=!g_active;
     Snapshot snapshot=capture_snapshot();
+    if(palace&&!snapshot.palace_tour_timer) {
+        stop(false);
+        return;
+    }
+    g_palace_tour=palace;
     if(starting&&g_route_chest>=0)
         g_revisit_chest=snapshot.flags.treasure[g_route_chest]==1;
     if(snapshot.flags.global[4]&&*snapshot.flags.global[4]>=0&&*snapshot.flags.global[4]<3)g_slot=*snapshot.flags.global[4];
@@ -541,7 +559,9 @@ void next(bool explicit_request, bool allow_walk) {
     };
     worker_job::start(g_work,std::move(snapshot),planning,[context,explicit_request,requested_at,starting,readout_token,resume,chest,exit,revisit](Plan result) {
         if(!readout::current(readout_token)||context!=g_context||!g_active||!ready()||result.map!=field::current_map_id()||!policy().allows_mask(result.puzzle_types))return;
+        if(g_palace_tour&&!palace_tour_timer_running()){stop(false);return;}
         if(!result.supported||result.finished) {
+            if(g_palace_tour&&result.finished){complete_guide();return;}
             if(chest>=0&&result.finished) {
                 field::baked_nav::clear_pending();
                 if(g_cave_walk_started){complete_guide();return;}
@@ -620,6 +640,7 @@ void next(bool explicit_request, bool allow_walk) {
         auto goals=std::make_shared<std::vector<field::baked_nav::GuideTarget>>(result.targets);
         field::baked_nav::request_guidance(std::move(result.targets),[context,explicit_request,requested_at,types=result.puzzle_types,prefix=std::move(prefix),goals,hold_note=std::move(result.hold_note),roof_timed=result.roof_timed,roof_start=result.roof_start,readout_token,resume](field::PathInfo path) {
             if(!readout::current(readout_token)||context!=g_context||!g_active||!ready()||!policy().allows_mask(types))return;
+            if(g_palace_tour&&!palace_tour_timer_running()){stop(false);return;}
             if(roof_timed) {
                 guide_readout.cancel();
                 const auto discard=[&] {
@@ -814,7 +835,12 @@ int install() {
         g_south_figaro_cider_clue_session=session;
         if(g_active){++g_context;g_work.interrupt();schedule_refresh();}
     });
-    queries::define("GameModule.HasPuzzleGuide",[]{return river_fork_map()!=0||serpent::choice_available()||supported_map(field::current_map_id());});
+    queries::define("GameModule.HasPuzzleGuide",[]{
+        if(river_fork_map()!=0||serpent::choice_available())return true;
+        const int map=field::current_map_id();
+        if(palace_tour_map(map))return palace_tour_ready();
+        return supported_map(map);
+    });
     queries::define("GameModule.PuzzleGuideActive",[]{return g_active;});
     queries::define("FF6.SealedGate.RouteActive",[]{return owns_sealed_route();});
     queries::define("FF6.SealedGate.InternalAutowalkLeg",[]{return owns_sealed_route()&&g_cave_walk_handoff;});
@@ -896,6 +922,8 @@ Snapshot capture_snapshot() {
     Snapshot snapshot;snapshot.map=field::current_map_id();snapshot.flags=field::map_state::snapshot();snapshot.locale=modtext::lang();
     snapshot.south_figaro_cider_clue=g_south_figaro_cider_clue_session==system::main_game_generation();
     snapshot.offer_opera_score=g_follow_walk&&g_opera_score_offer_session!=system::main_game_generation();
+    snapshot.palace_tour_timer=palace_tour_map(snapshot.map)&&snapshot.flags.scenario[palace_tour_started]==1&&
+        snapshot.flags.scenario[palace_tour_ended]==0&&palace_tour_timer_running();
     snapshot.guidance=policy();
     if(!field::baked_nav::player_cell(field::map_handle(),field::player(),snapshot.player))snapshot.map=0;
     capture_parties(snapshot);capture_roof_timer(snapshot);return snapshot;

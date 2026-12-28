@@ -631,6 +631,8 @@ if not "%errorlevel%"=="0" (
     echo FF6 story guide check FAILED - see build_check\ff6_story_report.txt
     exit /b 1
 )
+"out\checks\palace_tour_route_check.exe" > build_check\palace_tour_route_report.txt 2>&1
+if errorlevel 1 exit /b 1
 "out\checks\multiparty_guide_check.exe" > build_check\multiparty_guide_report.txt 2>&1
 if not "%errorlevel%"=="0" (
     echo Multi-party guide episode FAILED - see build_check\multiparty_guide_report.txt
