@@ -4283,6 +4283,20 @@
     "th": "ลำตัวซีดที่โค้งงอสูงขึ้นข้างผ้าคลุมสีม่วงและเปลวไฟสีส้ม",
     "pt": "Um torso pálido e curvo se ergue ao lado de vestes violetas e chamas alaranjadas."
   },
+  "BossVisual.CrownMemoryDarkens": {
+    "en": "The backdrop darkens behind Kefka.",
+    "ja": "ケフカの背後の景色が暗くなる。",
+    "fr": "Le décor s'assombrit derrière Kefka.",
+    "it": "Lo sfondo si oscura alle spalle di Kefka.",
+    "de": "Hinter Kefka verdunkelt sich der Hintergrund.",
+    "es": "El fondo se oscurece detrás de Kefka.",
+    "ko": "케프카 뒤로 배경이 어두워진다.",
+    "zht": "凱夫卡身後的背景逐漸變暗。",
+    "zhc": "凯夫卡身后的背景逐渐变暗。",
+    "ru": "Фон позади Кефки темнеет.",
+    "th": "ฉากหลังของเคฟกาค่อย ๆ มืดลง",
+    "pt": "O cenário escurece atrás de Kefka."
+  },
   "BossVisual.StatueMiddleTier": {
     "en": "The view climbs to a tangle of pale limbs and faces, with violet cloth hanging beneath them.",
     "ja": "視点が上がり、青白い手足や顔が絡み合う。その下には紫の布が垂れている。",

@@ -16,6 +16,7 @@ namespace ffpr::battle::boss_visuals {
 namespace {
 constexpr auto kSpriteGames = game::kFF4 | game::kFF5;
 constexpr auto kVisualGames = kSpriteGames | game::kFF6;
+constexpr auto kScriptedEffectGames = game::kFF5 | game::kFF6;
 ref::Class kScriptedSprite{"Last.Battle.Function", "BattleFunction24", kSpriteGames};
 ref::Method mCreateSprite{kScriptedSprite, "Create", 0};
 ref::Class kDeformation{"Last.Battle.Function", "DeformationEnemyFunction", game::kFF5};
@@ -95,21 +96,22 @@ ref::Field fSwapEnemies{kSwapStatusInfo, "battleEnemyDatas"};
 ref::Class kRiftMesh{"Last.Battle", "EntityMeshRenderer", game::kFF5};
 ref::Field fRiftDirection{kRiftMesh, "direction"};
 ref::Method mDownStart{kAnimator, "DownStart", 0};
-ref::Class kRiftEffectSource{"Last.Battle", "EffectEntityController", game::kFF5};
+ref::Class kRiftEffectSource{"Last.Battle", "EffectEntityController", kScriptedEffectGames};
 ref::Method mRiftPlayEffect{kRiftEffectSource, "PlayBattleEffect", 1};
 ref::Field fRiftCaster{kRiftEffectSource, "attack"}, fRiftEffectLoader{kRiftEffectSource, "effectAssetLoader"};
 ref::Field fRiftEffectController{kRiftEffectSource, "<EffectController>k__BackingField"};
-ref::Class kRiftEffectLoader{"Last.Data", "EffectAssetLoader", game::kFF5};
+ref::Class kRiftEffectLoader{"Last.Data", "EffectAssetLoader", kScriptedEffectGames};
 ref::Field fRiftEffectAsset{kRiftEffectLoader, "<battleEffectAsset>k__BackingField"};
-ref::Class kRiftEffectAsset{"Last.Data.Master", "BattleEffectAsset", game::kFF5};
+ref::Class kRiftEffectAsset{"Last.Data.Master", "BattleEffectAsset", kScriptedEffectGames};
 ref::Method mRiftEffectId{kRiftEffectAsset, "get_Id", 0};
-ref::Class kRiftEffectPlayback{"Last.Battle.Effect", "EffectController", game::kFF5};
+ref::Class kRiftEffectPlayback{"Last.Battle.Effect", "EffectController", kScriptedEffectGames};
 ref::Field fRiftEffectObject{kRiftEffectPlayback, "effectObj"};
 ref::Field fRiftEffectAttackMesh{kRiftEffectPlayback, "attackMesh"};
 ref::Method mRiftEffectCreated{kRiftEffectPlayback, "<UpdateEffectAsync>b__29_0", 1};
+ref::Method mFF6EffectCreated{kRiftEffectPlayback, "<UpdateEffectAsync>b__30_0", 1};
 
 ref::Method mFinaleFixPlay{kRiftEffectSource, "FixPlay", 0};
-ref::Class kFinaleReaction{"Last.Battle.Effect", "EffectReactionInspector", game::kFF5};
+ref::Class kFinaleReaction{"Last.Battle.Effect", "EffectReactionInspector", kScriptedEffectGames};
 ref::Method mFinaleReactionUpdate{kFinaleReaction, "EffectUpdate", 1};
 ref::Method mFinaleReactionPlaying{kFinaleReaction, "IsPlay", 0};
 ref::Field fReactionType{kFinaleReaction, "currentType"}, fReactionActive{kFinaleReaction, "currentReaction"};
@@ -672,6 +674,15 @@ RiftEffectCreated o_rift_effect_created;
 
 #include "ff5_finale_battle_cues.inl"
 
+RiftEffectCreated o_ff6_effect_created;
+
+void d_ff6_effect_created(void* self, void* effect, const void* method)
+{
+    o_ff6_effect_created(self, effect, method);
+    if (finale_effect.controller && token(self) == finale_effect.controller && observe())
+        hooks::guarded("BossVisual.FF6EffectVisible", [&] { show_finale_effect(self, effect); });
+}
+
 void d_rift_play_effect(void* self, bool enemy_side, const void* mi)
 {
     if (necrophobe.gilgamesh && observe()) hooks::guarded("BossVisual.RiftEffectRequested", [&] {
@@ -952,9 +963,15 @@ int install()
         const int hide = hooks::attach(mHide, &d_hide, &o_hide);
         const int show = hooks::attach(mShow, &d_show, &o_show);
         const int painting = hooks::attach(mPainting, &d_painting, &o_painting);
+        const int effect_created = hooks::attach(mFF6EffectCreated, &d_ff6_effect_created, &o_ff6_effect_created);
+        const int reaction = effect_created &&
+            hooks::attach(mFinaleReactionUpdate, &d_finale_reaction, &o_finale_reaction);
+        const int effect_request = reaction &&
+            hooks::attach(mFinaleFixPlay, &d_finale_fix_play, &o_finale_fix_play);
         return hide + show + painting + hooks::attach(mSetFloat, &d_set_float, &o_set_float) +
             hooks::attach(mStatueMiddle, &d_statue_middle, &o_statue_middle) +
-            hooks::attach(mStatueUpper, &d_statue_upper, &o_statue_upper);
+            hooks::attach(mStatueUpper, &d_statue_upper, &o_statue_upper) +
+            effect_created + reaction + effect_request;
     }
     const int sprite = hooks::attach(mCreateSprite, &d_create_sprite, &o_create_sprite);
     const int stage = hooks::attach(mStageSprite, &d_stage_sprite, &o_stage_sprite);

@@ -1104,7 +1104,7 @@ int main()
     check_ff5_audit_forms(v);
     check_gilgamesh_reveal(v);
     check_necrophobe(v);
-    check_finale_reactions(v);
+    check_finale_reactions(v, vi);
     check_ending_reports(v);
     check_archeoaevis_shifts(v);
     check_ff5_returning_enemies(v);

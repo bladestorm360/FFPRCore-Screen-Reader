@@ -1,10 +1,11 @@
 namespace {
-void check_finale_reactions(const json::Value& catalog)
+void check_finale_reactions(const json::Value& ff5, const json::Value& ff6)
 {
     using namespace fixture;
     constexpr auto defeat_flash = L"BossVisual.FinaleNeoDefeatFlash";
-    check_key(catalog, defeat_flash);
-    for (const auto& cue : finale_reactions) check_key(catalog, cue.key);
+    check_key(ff5, defeat_flash);
+    for (const auto& cue : finale_reactions)
+        check_key(cue.asset == kCrownMemoryEffect ? ff6 : ff5, cue.key);
 
     title = Id::FF5;
     fRiftEffectLoader.off_ = offsetof(RiftEffectSource, loader);
@@ -83,6 +84,35 @@ void check_finale_reactions(const json::Value& catalog)
     close();
     d_rift_effect_created(&controller, &visible, method_info);
     expect(spoken == start + 9 && forwarded, "battle exit cancels a pending effect and preserves the original calls");
+
+    constexpr auto crown_fade = L"BossVisual.CrownMemoryDarkens";
+    const auto before_crown = spoken;
+    o_ff6_effect_created = &commit_rift_effect;
+    asset.id = kCrownMemoryEffect;
+    open();
+    d_finale_fix_play(&source, method_info);
+    expect(!finale_effect.controller, "FFV cannot arm FFVI's crown memory");
+    close();
+    title = Id::FF6;
+    open();
+    d_finale_fix_play(&source, method_info);
+    accept_reaction = true;
+    FinaleReaction tint{&visible, 3, {{}, 0.0f}, &source};
+    d_finale_reaction(&tint, 0.25f, method_info);
+    d_ff6_effect_created(&other_controller, &unrelated, method_info);
+    d_ff6_effect_created(&controller, &hidden, method_info);
+    expect(spoken == before_crown && !finale_effect.instance,
+           "a pending or hidden crown effect cannot describe the backdrop");
+    d_ff6_effect_created(&controller, &visible, method_info);
+    FinaleReaction laugh{&visible, 16, {{}, 0.0f}, &source};
+    d_finale_reaction(&laugh, 0.25f, method_info);
+    d_finale_reaction(&tint, 0.1f, method_info);
+    expect(spoken == before_crown, "the laugh pose and the beginning of the tint stay silent");
+    d_finale_reaction(&tint, 0.25f, method_info);
+    d_finale_reaction(&tint, 0.5f, method_info);
+    expect(spoken == before_crown + 1 && last == crown_fade && !finale_effect.controller,
+           "the active FFVI backdrop tint speaks once");
+    close();
     accept_reaction = false;
 }
 }

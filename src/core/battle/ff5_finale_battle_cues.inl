@@ -13,6 +13,8 @@ struct FinaleReactionCue {
     bool last = false;
 };
 
+constexpr int kCrownMemoryEffect = 2030;
+
 constexpr FinaleReactionCue finale_reactions[]{
     {317, 4, 0.0f, 0.0f, L"BossVisual.FinaleTreeFlash"},
     {317, 24, 1.6f, 1.6f, L"BossVisual.FinaleTreeJolt"},
@@ -23,6 +25,9 @@ constexpr FinaleReactionCue finale_reactions[]{
     {319, 14, 2.0f, 2.0f, L"BossVisual.FinaleNeoDefeatShake"},
     // The dissolve curve holds full alpha until 12.5% of its 23-second run.
     {319, 36, 3.0f, 5.9f, L"BossVisual.FinaleNeoDissolve", true},
+    // The crown memory tint multiplies the backdrop from white to black.
+    // Let the native gradient move past white before describing it.
+    {kCrownMemoryEffect, 3, 0.0f, 0.25f, L"BossVisual.CrownMemoryDarkens", true},
 };
 
 Callback o_finale_fix_play;
@@ -39,9 +44,9 @@ void d_finale_fix_play(void* self, const void* method)
         if (!controller || !ui::prefs::visual_descriptions_enabled()) return;
         auto* loader = ref::rd<void*>(self, fRiftEffectLoader);
         const int asset = ref::call<int>(mRiftEffectId, ref::rd<void*>(loader, fRiftEffectAsset));
-        // 331 and 332 are the epilogue's star field and closing graphic.
-        if ((asset >= 317 && asset <= 319) || asset == 331 || asset == 332)
-            finale_effect = {controller, 0, asset, 0};
+        const bool has_cue = game::is(game::Id::FF6) ? asset == kCrownMemoryEffect :
+            (asset >= 317 && asset <= 319) || asset == 331 || asset == 332;
+        if (has_cue) finale_effect = {controller, 0, asset, 0};
     });
     o_finale_fix_play(self, method);
 }

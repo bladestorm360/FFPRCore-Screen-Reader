@@ -544,6 +544,33 @@ The dialogue appearance replay passed. Steam has no current FFIV
 executable, so local installation remains pending. The receipt is in
 `build_check/ff4-golbez-description-20261228`.
 
+### December 28 battle audit follow-up
+
+| Historical finding | Current coverage |
+| --- | --- |
+| FFV Atomos and Neo Exdeath | The Atomos displacement producer describes the first applied pull. Neo Exdeath's movement command verifies the large replacement body before it speaks. Both are covered by the battle visual replay. |
+| FFV ending report battles | The four report shots have dedicated effect and overlay descriptions. [FFV finale record](VISUAL_DESCRIPTIONS_20261119.md#queued-december-11-ffv-exdeath-finale-and-ending). |
+| FFVI Presenter | The encounter uses Angler Whelk, monster head 310 and sprite asset 272. Its withdrawal and emergence are covered by the existing no-select condition observer. [Shell animation record](BOSS_VISUALS_20261112.md#runtime-ownership). |
+| FFVI Vargas and Figaro magic reaction | The Vargas pages describe Sabin's entrance, the party turning and the wind clearing the field. Edgar's jump has its own exact Figaro battle page. |
+| FFVI Sealed Gate and final battle | The gate cutaway covers the Espers and Terra. The statue scrolls describe each new tier and I describes the nine individual targets. [Gate and crash records](VISUAL_DESCRIPTIONS_20261119.md#december-28-sealed-gate-and-blackjack-aftermath). |
+| FFVI Phantom Train running pose | The native script calls `MagicTrainAnimStart`. The call sets a flag on idle party members; their idle animator uses it to keep the running pose. The setter itself does not establish the first rendered running frame. Exact first draw remains open. |
+| FFVI crown memory | The backdrop darkening has a verified effect and presentation owner, described below. |
+
+In Terra's memory, `sc_b_0017` waits for the battle before adding Kefka
+and displaying his native line. Instruction 25 then uses battle effect
+2030. The installed prefab sets Kefka's laugh motion and multiplies the
+backdrop color from white to black over 1.5 seconds. The cue describes
+the darkening. Native laughter stays in the original dialogue.
+
+The `PlayEffect.StartPlay` path uses `EffectEntityController.FixPlay`.
+The shared battle effect observer reads the exact loaded asset at that
+call, then waits for the matching active instance from FFVI's creation
+callback. It reads the backdrop cue through that instance's running
+color reaction once the clock reaches 0.25 seconds. Battle teardown
+clears the observer. The cue has all 12 languages. The evidence uses
+the installed battle-script bundle and native binary, with workspace
+receipts in `../tools/ff6-finale-audit-followup-20261228`.
+
 ## November 23 visual descriptions switch and Cid on deck
 
 F8 → Speech → Visual descriptions saves one switch for the authored
