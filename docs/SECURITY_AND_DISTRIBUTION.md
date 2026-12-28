@@ -1,5 +1,20 @@
 # Build and distribution security
 
+## December 28 FFVI finale statue tiers
+
+The battle visual replay, 79 embedded resources, and the isolated
+47-export smoke test passed. Defender definitions `1.469.7.0` reported
+zero detections for all 22 staged files. Their hashes were unchanged.
+The payload is unsigned and the exclusion query was unavailable. The
+FFVI installation matched all 22 files and preserved 28 protected states.
+
+Installed DLL SHA-256
+`6c6b8ace5ffed65e506a1ee8943e3c315fdcf5c7deb5a43c13130ce35fa6aaf9`.
+Source checkpoint `96e709aa5a5c7816951a27e422de4488cc39cec6` was verified
+on GitHub. The previous installation used DLL SHA-256
+`29dbf639741870e459193f4e2183599657c30b89df9adf4bd6ea2c535aa11c25`.
+Receipts are in `build_check/ff6-finale-tiers-20261228`.
+
 ## December 28 FFVI Sealed Gate and Blackjack descriptions
 
 The scene timing and dialogue appearance checks, 79 embedded resources,

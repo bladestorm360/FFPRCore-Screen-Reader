@@ -206,6 +206,11 @@ final position. Each Visual Descriptions cue speaks once at that
 completed position in the ready battle. The winged Kefka entrance
 retains its spoken cue at the following native dialogue.
 
+The production battle visual replay verified the native return value,
+ready-state gate, one cue per tier, fresh battle reset, and all 12 locales.
+The verified update is installed in FFVI. Runtime timing remains open.
+[Build and installation](../SECURITY_AND_DISTRIBUTION.md#december-28-ffvi-finale-statue-tiers).
+
 Per-target descriptions still need the exact cursor-to-background
 projection before they can name individual body parts. The background,
 installer-matched sprite samples and native disassembly remain in the
