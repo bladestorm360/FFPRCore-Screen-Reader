@@ -245,3 +245,8 @@ sprite and its rendered tier before using the 12-language description.
 The target readout adds no work to the battle update loop. Installer-matched
 prefab, formation, projection and crop evidence remains outside Git at
 `../tools/ffpr-audit-finale-20261228` relative to the checkout.
+
+The production I-key replay and enemy identity fixture passed. They cover
+all nine targets, the preserved names, a hidden or unsettled backdrop,
+unrelated art and the existing FFV readout. The verified build is installed
+in FFVI. [Installation evidence](../SECURITY_AND_DISTRIBUTION.md#december-28-ffvi-individual-statue-targets).

@@ -1,5 +1,15 @@
 # Playability and natural-play confirmation records
 
+## December 28 FFVI individual statue targets
+
+With Visual Descriptions on, select a single Statue of the Gods target
+and press I. The lower, middle and upper tiers describe the part under
+each target. Normal targeting continues to read the native names A
+through I. The focused offline checks passed for all nine contacts,
+a scrolling or hidden tier, a different backdrop, and the existing
+Neo Exdeath target reads. Gameplay confirmation remains open.
+[Verified installation](SECURITY_AND_DISTRIBUTION.md#december-28-ffvi-individual-statue-targets).
+
 ## December 28 FFVI Sealed Gate chamber and Blackjack crash
 
 With Visual Descriptions on, the chamber scene describes the gate's

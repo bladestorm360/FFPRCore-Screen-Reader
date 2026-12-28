@@ -1,5 +1,21 @@
 # Build and distribution security
 
+## December 28 FFVI individual statue targets
+
+The battle focus and enemy identity checks passed. The build verified
+79 embedded resources and the isolated smoke host resolved all 47
+exports. Defender definitions `1.469.7.0` reported zero detections on
+the 22 exact payload files, with stable hashes. The payload is unsigned
+and the exclusion query was unavailable. The FFVI installation matched
+all 22 payload hashes and preserved 28 protected file states.
+
+Installed DLL SHA-256
+`2a3034c3c9a6789e5b4ebe579e811ea9ad49f6754e75e06f24f790ab452c7064`.
+Source checkpoint `084822eba603f805e56c59dad57b53ae0d67f4d8` was verified
+on GitHub. The previous installed DLL SHA-256 was
+`6c6b8ace5ffed65e506a1ee8943e3c315fdcf5c7deb5a43c13130ce35fa6aaf9`.
+Receipts are in `build_check/ff6-statue-targets-20261228`.
+
 ## December 28 FFVI finale statue tiers
 
 The battle visual replay, 79 embedded resources, and the isolated
