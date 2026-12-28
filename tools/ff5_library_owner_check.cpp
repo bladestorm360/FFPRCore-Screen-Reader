@@ -91,7 +91,7 @@ namespace ffpr::ff5 {std::optional<int> karnak_seconds_remaining(){fixture::nati
 namespace ffpr::fieldnav::autowalk {
 bool active(){return owner::walk_active;}
 bool following_guide(){return owner::walk_active&&!owner::walking_keeps_destination;}
-void cancel(bool){owner::walk_active=owner::walking_keeps_destination=false;}
+void cancel(bool, std::source_location){owner::walk_active=owner::walking_keeps_destination=false;}
 void start(const field::PathInfo& path,const field::baked_nav::MapGoal* goal,field::TargetKind,const std::wstring&,bool keep,bool) {
     fixture::native();
     owner::check(goal && keep==(path.next_map_id==425),"only the final Pyramid stair hands the selected chest to the ordinary walker");

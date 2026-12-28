@@ -83,7 +83,9 @@ diagnostic labels are English in every game.
 Storyline trace records contain copied scalar data from the normal Autowalk,
 field key controller and map transition owners. The first movement offer and
 first nonzero callback on each accepted leg are recorded once. Stops and
-departures repeat the latest offer and callback with frame numbers. The callback
+departures repeat the latest offer and callback with frame numbers. A stop
+also records the initiating source filename and line, without its local path.
+The callback
 indicates delivery to the movement handler. The departure cell and destination
 map establish the actual transfer. A stop retains the request until the next
 transfer, replacement walk or return to the title. Read the `following` flag

@@ -67,7 +67,7 @@ namespace modtext {std::wstring T(std::wstring_view s){return s==L"FF2 keyword W
 namespace settings {bool get_bool(const char* key,bool v){return std::string(key)==ui::prefs::kNavigationPuzzleGuidance?fixture::nav_guidance:std::string(key)=="OtherPuzzleGuidance"?fixture::other_guidance:std::string(key)==ui::prefs::kAutoRouteReadout?fixture::automatic_readout:std::string(key)==ui::prefs::kAutowalk?fixture::autowalk:v;} int get_int(const char* key,int v){return std::string(key)==ui::prefs::kPuzzleGuideVerbosity&&fixture::verbosity>=0?fixture::verbosity:v;} }
 namespace ffpr::fieldnav::autowalk {
 bool following_guide(){return fixture::walking;}
-void cancel(bool){fixture::walking=false;}
+void cancel(bool, std::source_location){fixture::walking=false;}
 void start(const field::PathInfo&,const field::baked_nav::MapGoal* goal,field::TargetKind,const std::wstring&,bool keep,bool){
     if(!goal||keep)std::abort();
     fixture::walk_goal=*goal;

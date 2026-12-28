@@ -122,7 +122,7 @@ bool supported_map(int map) {
     if(map==274||map==278||(map>=383&&map<=395)||(map>=469&&map<=475))return true;
     if(map==201||map==433||map==434)return true;
     if(map==20||(map>=493&&map<=496))return true;
-    return (map>=296&&map<=304) || (map>=520&&map<=538) || (map>=190&&map<=193) || map==597 || map==143 || map==162 || (map>=421&&map<=430) || (map>=377&&map<=382) || map==96 || (map>=84&&map<=91) || (map>=207&&map<=213) || (map>=165&&map<=179) || map==584 || map==19 || map==318 || map==320 || map==576 || map==624 || (map>=355&&map<=372) ||
+    return (map>=296&&map<=304) || (map>=520&&map<=538) || (map>=190&&map<=193) || map==597 || map==143 || map==162 || (map>=421&&map<=430) || (map>=377&&map<=382) || map==96 || (map>=84&&map<=91) || (map>=207&&map<=213) || map==584 || map==19 || map==318 || map==320 || map==576 || map==624 || (map>=355&&map<=372) ||
         (map>=412&&map<=420) || (map>=112&&map<=118) || (map>=497&&map<=499) || map==2 || (map>=214&&map<=251) || (map>=435&&map<=441) || (map>=447&&map<=454) ||
         (map>=542&&map<=571) || map==590 || map==595 || map==596 || (map>=500&&map<=507) ||
         (map>=456&&map<=468) || map==577 || (map>=476&&map<=487) || (map>=442&&map<=446) || map==386 || map==387 || (map>=405&&map<=411) || map==431 || map==631 || map==432 || map==3 || map==16 || map==18 || map==20 || (map>=323&&map<=327) || (map>=539&&map<=541) || map==1 || (map>=38&&map<=65) || map==328 || map==333 || (map>=626&&map<=630);
@@ -372,7 +372,7 @@ Plan plan(const Snapshot& state) {
     else if(out.finished&&out.note.empty())out.note=T(L"This story sequence is complete.");
     // These optional episodes share ordinary town/world/cave maps. Retain a
     // useful response when its selection flags say it does not own the floor.
-    else if(!out.supported&&((state.map>=190&&state.map<=193)||state.map==597||state.map==143||(state.map>=421&&state.map<=430)||(state.map>=84&&state.map<=91)||(state.map>=165&&state.map<=179)||(state.map>=207&&state.map<=213)||state.map==584||state.map==1||(state.map>=38&&state.map<=65)||state.map==328||state.map==333||(state.map>=626&&state.map<=630)||state.map==2||(state.map>=214&&state.map<=251)||(state.map>=435&&state.map<=441)||(state.map>=447&&state.map<=454)))
+    else if(!out.supported&&((state.map>=190&&state.map<=193)||state.map==597||state.map==143||(state.map>=421&&state.map<=430)||(state.map>=84&&state.map<=91)||(state.map>=207&&state.map<=213)||state.map==584||state.map==1||(state.map>=38&&state.map<=65)||state.map==328||state.map==333||(state.map>=626&&state.map<=630)||state.map==2||(state.map>=214&&state.map<=251)||(state.map>=435&&state.map<=441)||(state.map>=447&&state.map<=454)))
         out.note=T(L"No puzzle guide for this map");
     return out;
 }

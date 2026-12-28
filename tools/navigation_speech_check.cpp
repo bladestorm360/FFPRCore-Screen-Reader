@@ -141,7 +141,7 @@ void set_int(const char* key, int value) { fixture::selected_by_save[key] = valu
 namespace ffpr::fieldnav::autowalk {
 bool active() { return fixture::walk_active; }
 bool stop_requested() { return false; }
-void cancel(bool) { if (fixture::walk_active) ++fixture::walk_stops; fixture::walk_active=false; }
+void cancel(bool, std::source_location) { if (fixture::walk_active) ++fixture::walk_stops; fixture::walk_active=false; }
 void request(field::baked_nav::MapGoal, field::TargetKind, std::wstring, bool, bool) { ++fixture::walk_requests; }
 void request_storyline(std::vector<field::baked_nav::GuideTarget>, bool (*on_arrival)()) {
     ++fixture::walk_requests;

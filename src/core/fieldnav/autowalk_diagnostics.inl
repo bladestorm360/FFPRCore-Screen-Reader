@@ -101,9 +101,16 @@ void boundary(const char* event, int map, const Cell* where)
          m.has_input, static_cast<unsigned long long>(m.received_frame), m.received.x, m.received.y);
 }
 
-void stop()
+void stop(std::source_location source)
 {
     if (!frame::on_main_thread() || !trace.walking) return;
+    if (record()) {
+        const std::string_view file = source.file_name();
+        const auto base = file.substr(file.find_last_of("/\\") + 1);
+        LOGF("[AutowalkTrace] request=%u leg=%u stop-source=%.*s:%u frame=%llu",
+            trace.id, trace.leg, static_cast<int>(base.size()), base.data(),
+            static_cast<unsigned>(source.line()), static_cast<unsigned long long>(frame::count()));
+    }
     boundary("stopped", trace.awaiting_leg ? trace.arrival : trace.map, nullptr);
     trace.walking = false;
 }

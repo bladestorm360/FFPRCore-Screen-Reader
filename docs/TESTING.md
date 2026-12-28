@@ -1,5 +1,18 @@
 # Playability and natural-play confirmation records
 
+## December 28 Imperial Palace Storyline and Vector stops
+
+The Palace no longer advertises a Puzzle Guide or intercepts banquet
+questions. Use ordinary Storyline for the escort, the Emperor and the
+next available scene. The soldier tour and banquet choices run through
+the game's normal controls and dialogue reader.
+
+The newer player log shows two accepted northbound Vector legs that
+stop before sending movement. Accepted route and actual cancellation
+are now separate records. Future Storyline stops record the initiating
+call site and frame in the normal log. This update does not change
+Vector movement behavior. [Route evidence](re/STORYLINE_AUDIT_20261203.md#recorded-stop-after-accepting-the-northbound-leg).
+
 ## December 28 FFVI Vector continuation
 
 After the Blackjack crash, start Autowalk on Main storyline south of

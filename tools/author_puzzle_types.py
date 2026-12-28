@@ -14,7 +14,7 @@ NAV={
 3:'',
 4:'troia_castle_treasury',
 5:'library_policy ghido_stone_chests gohn_city_search exdeath_castle_crossing karnak_escape ship_graveyard_jumps trench_chest_switches catapult_clues surgate_books',
-6:'ancient_castle_hidden_stairs phoenix_cave kefkas_tower opera narshe_chase narshe_battle burning_house phantom_train narshe_light_path dream_train zone_eater_roof zone_eater_bridges zone_eater_stepping_stones darills_tomb owzers_mansion sealed_gate floating_continent ebots_rock zozo_clock zozo_clock_reward south_figaro_infiltration gerad_passage imperial_palace',
+6:'ancient_castle_hidden_stairs phoenix_cave kefkas_tower opera narshe_chase narshe_battle burning_house phantom_train narshe_light_path dream_train zone_eater_roof zone_eater_bridges zone_eater_stepping_stones darills_tomb owzers_mansion sealed_gate floating_continent ebots_rock zozo_clock zozo_clock_reward south_figaro_infiltration gerad_passage',
 }
 OTHER={
 1:'earth_rod_slab',
@@ -28,7 +28,6 @@ OVERRIDES={
 'lake_forms':['Defeat the guardian.','Speak to the dwarf.'],
 'yeti_cave':['Defeat {0}. Contact starts this encounter; request guidance again after battle.','Choose Yes to take the magicite, then win the battle.','Bring Mog in the active party before talking to the yeti.'],
 'dream_reunion':['Defeat {0}. Contact starts this encounter; request guidance again after battle.'],
-'imperial_palace':['Talk to {0}. Request guidance at each choice.','Continue to {0}. Request guidance at each choice.'],
 'opera':['Follow performance cues.','Talk to {0}.','Read {0}.','Enter the stage.','Fight {0}.'],
 'ebots_rock':['Fight {0}.'],
 'south_figaro_infiltration':['Choose Courage.','Choose Remove disguise.','Choose Remove her bindings.','Choose Take it.','Choose Wind the clock.','Fight {0}.'],

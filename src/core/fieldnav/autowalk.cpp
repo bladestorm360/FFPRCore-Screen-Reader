@@ -26,7 +26,8 @@
 #include <cmath>
 
 namespace ffpr::fieldnav::autowalk {
-static void stop_walk(bool announce, bool keep_pending);
+static void stop_walk(bool announce, bool keep_pending,
+                      std::source_location source = std::source_location::current());
 
 #include "autowalk_diagnostics.inl"
 
@@ -996,15 +997,15 @@ void field_action_returned(int map_id)
 {
     if (g_field_action_wait && g_field_action_wait->started && map_id == g_map) g_field_action_wait->returned = true;
 }
-void cancel(bool announce)
+void cancel(bool announce, std::source_location source)
 {
-    stop_walk(announce, false);
+    stop_walk(announce, false, source);
 }
 
-static void stop_walk(bool announce, bool keep_pending)
+static void stop_walk(bool announce, bool keep_pending, std::source_location source)
 {
     const bool was_active = active();
-    diagnostics::stop();
+    diagnostics::stop(source);
     const bool notify_guide = was_active && !g_keep_destination && announce;
     g_battle_pause = BattlePause::None;
     if (g_planning) field::baked_nav::cancel_requests();

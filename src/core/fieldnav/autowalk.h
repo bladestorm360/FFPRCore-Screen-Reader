@@ -1,4 +1,5 @@
 #pragma once
+#include <source_location>
 #include "../field/baked_nav.h"
 
 namespace ffpr::fieldnav::autowalk {
@@ -37,7 +38,8 @@ bool start_timed_step(const field::PathInfo& path, std::function<std::optional<b
 /// Commit exact same-floor cells only if native movement can fit the observed
 /// opening. A timed hazard never falls back to unrestricted re-routing.
 bool start_windowed_guide_leg(const field::PathInfo& path, double safe_until);
-void cancel(bool announce = false);
+void cancel(bool announce = false,
+            std::source_location source = std::source_location::current());
 /// Called after keyboard/SDL polling, before dispatch, even with no keyboard key pressed.
 void input_updated();
 /// Native field-state boundaries for a walk-open door or confirmed prerequisite.

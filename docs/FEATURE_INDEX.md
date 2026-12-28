@@ -316,16 +316,10 @@ Main DLL/install/game/probe. Exact broader_audit_20261104/mobliz_completion.json
 1203logical/1235physical;350V+100VI=450 pending. Combined delivery/gameplay pending.
 [Topic](re/MOBLIZ_PUZZLES_20261104.md).
 
-**Imperial Palace source/focused/documentation Closed, November4:**five exact
-discoveries; twenty-third FFVI guide covers the240-second24-soldier tour, all
-current banquet questions,120-second break battle, full257 arrival and final
-ready258. Scoped native first-clock Select observer copies at most six32-char
-keys/current Msg; no pointer retention, speech/queue/timer/native write in hook.
-159 actual producer/controller assertions,36 real-route assertions/66 legs,
-589 guide identities and retained Opera pass; current native ABI/eight nested
-fields, all12 locales, source boundary and22 old guides/terrain/objects/state/
-arrivals preserved. Exact broader_audit_20261104/palace_completion.json.
-1188logical/1220physical;350V+115VI=465 pending. Combined delivery/gameplay pending.
+**Imperial Palace.** Storyline routes to the verified story contacts. The
+Palace tour and banquet use native controls and the ordinary dialogue
+reader. The retired Puzzle Guide and its dedicated native hook have been
+removed. The original research remains available for the contact identities.
 [Topic](re/IMPERIAL_PALACE_GUIDE_20261104.md).
 
 **Returners' Hideout source/documentation Closed, November4:**eight exact

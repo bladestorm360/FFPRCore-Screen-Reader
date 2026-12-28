@@ -65,7 +65,7 @@ int every_frame(Step s, const char* label, int) { const int id = ++fixture::next
 void cancel_label(const char* prefix) { std::erase_if(fixture::steps, [&](const auto& entry) { return entry.second.first.starts_with(prefix); }); }
 }
 namespace background { bool post(std::function<void()> work, Lane) { fixture::jobs.push_back(std::move(work)); return true; } }
-namespace ffpr::fieldnav::autowalk { void cancel(bool) {} }
+namespace ffpr::fieldnav::autowalk { void cancel(bool, std::source_location) {} }
 namespace field {
 void* player() { fixture::native(); return reinterpret_cast<void*>(1); }
 void* map_handle() { fixture::native(); return reinterpret_cast<void*>(3); }

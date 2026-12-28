@@ -414,8 +414,6 @@ python tools\modtext_solitary.py --check > build_check\modtext_solitary_report.t
 if errorlevel 1 exit /b 1
 python tools\modtext_mobliz.py --check > build_check\mobliz_locale_report.txt 2>&1
 if not "%errorlevel%"=="0" exit /b 1
-python tools\modtext_palace.py --check > build_check\palace_locale_report.txt 2>&1
-if not "%errorlevel%"=="0" exit /b 1
 python tools\author_puzzle_types.py --check > build_check\puzzle_types_metadata_report.txt 2>&1
 if not "%errorlevel%"=="0" exit /b 1
 python tools\modtext_puzzle_types.py --check > build_check\puzzle_types_locale_report.txt 2>&1
@@ -518,8 +516,6 @@ if not "%errorlevel%"=="0" exit /b 1
 "out\checks\ff5_library_resource_check.exe" > build_check\ff5_library_resource_report.txt 2>&1
 if not "%errorlevel%"=="0" exit /b 1
 "out\checks\ff5_library_entry_check.exe" > build_check\ff5_library_entry_report.txt 2>&1
-if not "%errorlevel%"=="0" exit /b 1
-"out\checks\palace_choice_check.exe" > build_check\palace_choice_report.txt 2>&1
 if not "%errorlevel%"=="0" exit /b 1
 "out\checks\ff6_gau_reader_check.exe" > build_check\ff6_gau_reader_report.txt 2>&1
 if errorlevel 1 exit /b 1
@@ -630,8 +626,6 @@ if not "%errorlevel%"=="0" (
     echo Gerad route check FAILED - see build_check\gerad_route_report.txt
     exit /b 1
 )
-"out\checks\palace_route_check.exe" > build_check\palace_route_report.txt 2>&1
-if not "%errorlevel%"=="0" exit /b 1
 "out\checks\ff6_story_check.exe" > build_check\ff6_story_report.txt 2>&1
 if not "%errorlevel%"=="0" (
     echo FF6 story guide check FAILED - see build_check\ff6_story_report.txt

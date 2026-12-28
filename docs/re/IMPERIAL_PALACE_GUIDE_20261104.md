@@ -1,4 +1,20 @@
-# Imperial Palace complete guide
+# Imperial Palace Storyline and former Puzzle Guide
+
+## Current behavior
+
+The Imperial Palace uses normal Storyline, object navigation and dialogue
+reading. The Puzzle Guide recipe and its native question observer were
+removed. Storyline walks to the escort event on map 165, Emperor Gestahl
+on map 176, the native tour exit, the resumed banquet after the break
+receipt, and the final scene on map 166. The native dialogue reader
+announces the choices. The player decides when to finish the tour and
+which banquet answers to give.
+
+## Historical implementation
+
+The following investigation records the retired guide and its original
+offline checks. The native receipt and contact evidence remains relevant
+to the ordinary Storyline route.
 
 The twenty-third FFVI guide covers the invitation/escort, timed soldier tour,
 every banquet question, optional break battle, resumed dinner and final reward

@@ -45,7 +45,8 @@ constexpr auto kOpera = ff6_contact(177, L"Perform at the Opera House and stop U
 constexpr std::wstring_view kMaduinMemory = L"Continue Maduin's memory";
 constexpr auto kImperialPost = ff6_event(217, L"Open the Sealed Gate", 162, 19, 18, 20);
 constexpr auto kSealedGate = ff6_spot(225, L"Open the Sealed Gate", 405, {1,6,12});
-constexpr auto kPalace = ff6_event(258, L"Attend the Imperial Palace banquet", 165, 27);
+constexpr std::wstring_view kBanquet = L"Attend the Imperial Palace banquet";
+constexpr auto kPalace = ff6_event(258, kBanquet, 165, 27);
 constexpr auto kBurningHouse = ff6_spot(275, L"Rescue Relm from the burning house", 412, {1,6,14});
 constexpr auto kEsperCave = ff6_event(281, L"Find the espers in the cave west of Thamasa", 422, 12);
 constexpr auto kFloatingEntrance = ff6_contact(286, L"Fly to the Floating Continent", 119, 9, Type::Entity);
@@ -266,7 +267,6 @@ bool ff6_guide_for(Id id, int map)
     if (id == kOpera.target.id) return in_range(map, 112, 118) || map == 576;
     if (id == ff6_id(523) || id == ff6_id(183)) return map == 143;
     if (id == kSealedGate.target.id) return in_range(map, 405, 411);
-    if (id == kPalace.target.id) return in_range(map, 165, 179);
     if (id == kBurningHouse.target.id) return in_range(map, 412, 420);
     if (id == kEsperCave.target.id) return in_range(map, 421, 430);
     if (id == kFloatingEscape.target.id) return map == 431 || map == 631 || map == 432;
@@ -321,6 +321,15 @@ Stage ff6_stage(const Ff6Receipts& scenario, int origin_map, std::optional<bool>
         stage = ff6_next(scenario, kNarsheOpening);
     }
     if (stage.objective) {
+        if (stage.objective->id == kPalace.target.id && scenario[227] == 1) {
+            // Keep the campaign route on the native contacts. The game owns
+            // the tour timer, the optional break and all banquet choices.
+            if (scenario[229] == 0) return {ff6_contact(229, kBanquet, 176, 15).target};
+            if (scenario[255] == 0) return {ff6_event(255, kBanquet, 176, 17).target};
+            if (scenario[257] == 1) return {ff6_event(258, kBanquet, 166, 41).target};
+            if (scenario[256] == 1) return {ff6_event(257, kBanquet, 177, 13).target};
+            return {kPalace.target, {}, false, false, kBanquet};
+        }
         if (stage.objective->id == kBuyMeat.id && has_dried_meat == true) stage.objective = kFeedGau;
         stage.local_guide = ff6_guide_for(stage.objective->id, origin_map);
     }

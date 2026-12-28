@@ -1,5 +1,24 @@
 # Build and distribution security
 
+## December 28 FFVI Palace Storyline
+
+FFVI Storyline passed 483 checks and 595 production legs with zero
+worker-native calls. The story model verified 670 physical identities.
+The Autowalk, story runtime, Puzzle Guide and Palace classification
+checks passed. The build verified 79 embedded resources and the
+isolated smoke test resolved all 47 exports.
+
+Defender reported zero detections on the 22 files in the exact unsigned
+payload. All 22 installed hashes matched and 28 protected file states
+were preserved, including settings and saves. The exclusion query was
+unavailable and the exact scan completed successfully.
+
+Installed DLL SHA-256
+`bbde4ce0a48f34eeb1be9fe03c6171df1b0a48790b18a5903996415f1fe9b968`.
+The prior installed DLL SHA-256 was
+`0084a46fb1275d68543f71dd75ccb256de72db0149f9c4d538e9fff34d39f432`.
+Receipts are in `build_check/ff6-palace-storyline-20261228`.
+
 ## December 28 FFVI Storyline trace
 
 The native Autowalk check passed, including the accepted route, movement

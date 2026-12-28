@@ -838,8 +838,17 @@ std::vector<baked_nav::GuideTarget> contacts(const Objective& objective, int ori
             if (next.object_type == Type::Event &&
                 (next.id == Id::CrossBridge || next.id == ff5_id(121) || next.id == ff5_id(123) ||
                  next.id == ff5_id(124) || next.id == ff5_id(125) ||
+                 next.id == ff6_id(255) || next.id == ff6_id(257) ||
                  next.id == ff6_id(258) || next.id == ff6_id(276) ||
                   next.id == ff6_id(281) || next.id == ff6_id(353))) goal.cells = {goal.cell};
+            if (next.label == kBanquet && in_range(origin_map, 165, 179) &&
+                (next.map != 165 || next.id != ff6_id(258))) {
+                // Use the verified palace-interior crossing policy.
+                goal.allow_world_transit = false;
+                goal.examine = false;
+                goal.avoid_other_events = true;
+                goal.allow_scripted_crossings = true;
+            }
             targets.push_back({std::move(goal), next.kind, std::wstring(next.instruction)});
         }
     };

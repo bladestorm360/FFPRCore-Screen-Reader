@@ -7,7 +7,6 @@
 #include "sealed_gate_bridges.h"
 #include "sealed_gate_chests.h"
 #include "sealed_gate_model.h"
-#include "palace/choices.h"
 #include "serpent_choices.h"
 #include <algorithm>
 #include <iterator>
@@ -476,17 +475,6 @@ void next(bool explicit_request, bool allow_walk) {
         if(!instruction.empty())ffpr::say(instruction,explicit_request);
         return;
     }
-    if(palace::choice_available()) {
-        // Current native question outranks a remembered field objective. This
-        // copies no actor/party snapshot and never changes the native choice.
-        auto instruction=palace::choice_instruction();
-        if(palace::choice_enabled()) {
-            const bool continue_walk=walk_after_choice();stop(false);
-            g_active=true;g_follow_walk=continue_walk;g_finish_on_scenario=258;
-        }
-        if(!instruction.empty())ffpr::say(instruction,explicit_request);
-        return;
-    }
     if(epitaph_repeat_available()) {ffpr::say(g_repeat_instruction,explicit_request);return;}
     if(explicit_request&&ready()) {
         g_follow_walk=allow_walk&&ui::prefs::autowalk_enabled();
@@ -826,12 +814,12 @@ int install() {
         g_south_figaro_cider_clue_session=session;
         if(g_active){++g_context;g_work.interrupt();schedule_refresh();}
     });
-    queries::define("GameModule.HasPuzzleGuide",[]{return river_fork_map()!=0||serpent::choice_available()||palace::choice_available()||supported_map(field::current_map_id());});
+    queries::define("GameModule.HasPuzzleGuide",[]{return river_fork_map()!=0||serpent::choice_available()||supported_map(field::current_map_id());});
     queries::define("GameModule.PuzzleGuideActive",[]{return g_active;});
     queries::define("FF6.SealedGate.RouteActive",[]{return owns_sealed_route();});
     queries::define("FF6.SealedGate.InternalAutowalkLeg",[]{return owns_sealed_route()&&g_cave_walk_handoff;});
     queries::define("GameModule.PuzzleGuideRepeatDuringEvent",[]{return !g_storyline_route&&epitaph_repeat_available();});
-    queries::define("GameModule.PuzzleGuideReadyDuringEvent",[]{return river_fork_map()!=0||serpent::choice_available()||palace::choice_available()||(g_active&&g_roof_pending.has_value());});
+    queries::define("GameModule.PuzzleGuideReadyDuringEvent",[]{return river_fork_map()!=0||serpent::choice_available()||(g_active&&g_roof_pending.has_value());});
     events::on(events::Kind::MapChanging,[]{++g_context;g_work.interrupt();g_walk_endpoint.reset();g_roof_pending.reset();g_roof_resume=false;g_repeat_instruction.clear();cancel_owzer();});
     events::on(events::Kind::BattleEntering,[]{++g_context;g_work.interrupt();g_finish_on_exit=0;g_finish_through.clear();g_check_exit=false;g_roof_pending.reset();g_roof_resume=false;cancel_owzer();});
     const auto discard_light_leg = [] {
@@ -867,7 +855,7 @@ int install() {
             if(!start_timed_crossing({{1,23,23},{1,23,22}},opened+1.))ffpr::say(T(L"Go now."),true);
         },"FF6.Owzer.LeftDoor");
     });
-    return (hooks::attach(mParty,&d_party,&o_party)?1:0)+(roof?1:0)+(g_owzer_available?1:0)+palace::install_choices()+serpent::install_choices();
+    return (hooks::attach(mParty,&d_party,&o_party)?1:0)+(roof?1:0)+(g_owzer_available?1:0)+serpent::install_choices();
 }
 core::Install s_install{"FF6.StoryGuide",&install,515,game::kFF6};
 }

@@ -2080,6 +2080,8 @@ int main(){
                "the continuation retains one trace identity through the differing transfer");
     }
     a::cancel();
+    expect(has_trace("stop-source=autowalk_native_check.cpp:"),
+           "the Storyline trace identifies the exact cancellation caller");
  }
  std::printf("Autowalk native input, vehicle waits and route refresh: %d failures\n",failures);return failures?1:0;
 }

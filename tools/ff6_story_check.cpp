@@ -49,6 +49,14 @@ int main(){
     for(auto& v:state.flags.area)v=0;
     for(auto& v:state.flags.local)v=0;
     state.flags.treasure.fill(0);
+    for (int map = 165; map <= 179; ++map) {
+        auto palace = state;
+        palace.map = palace.flags.current_map_id = map;
+        palace.flags.scenario[226] = 1;
+        const auto palace_plan = plan(palace);
+        expect(!supported_map(map) && !palace_plan.supported && palace_plan.targets.empty(),
+               "the Imperial Palace never offers a Puzzle Guide");
+    }
     for(const auto& guide:fixture::puzzles.get(L"story_guides")->arr) {
         for(const auto& map:guide.get(L"maps")->arr)expect(supported_map(static_cast<int>(map.n)),"every recipe map is registered");
         for(const auto* key:{L"maze_targets",L"pattern_targets"})if(const auto* list=guide.get(key))for(const auto& row:list->arr) {
@@ -594,7 +602,7 @@ int main(){
         p=plan(s);expect(p.targets.size()==1&&p.targets[0].goal.entity_id==9&&!p.finished&&p.finish_on_scenario==517,"five payments still require the real soldier reward scene");
         s.flags.scenario[517]=1;expect(plan(s).finished,"only actual517 completes letters");
         s.map=207;s.flags.scenario.fill(0);p=plan(s);expect(!p.supported&&p.targets.empty()&&p.note==L"No puzzle guide for this map","hidden-house guide does not open before native airship353");
-        s.map=176;p=plan(s);expect(!p.supported&&p.note==L"No puzzle guide for this map","pre-invitation Palace explicit request retains a useful no-guide response");
+        s.map=176;p=plan(s);expect(!p.supported&&p.targets.empty(),"the earlier Palace encounter also stays outside Puzzle Guide");
         s.map=207;s.flags.scenario[353]=1;
         for(auto [receipt,expected]:{std::pair{316,57},std::pair{317,46},std::pair{318,66},std::pair{319,44},std::pair{320,43}}){p=plan(s);expect(!p.targets.empty()&&p.targets[0].goal.entity_id==expected,"later hidden-house guide retains a genuinely missed first-visit prerequisite");s.flags.scenario[size_t(receipt)]=1;}
         s.flags.area[1]=1;p=plan(s);expect(p.targets.size()==1&&p.targets[0].goal.map_id==207&&p.targets[0].goal.entity_id==6,"gift area-local guard requires a real village exit");

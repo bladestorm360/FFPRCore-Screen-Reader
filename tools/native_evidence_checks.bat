@@ -113,10 +113,6 @@ python tools\review_ff6_mobliz.py --check > build_check\mobliz_semantic_report.t
 if not "%errorlevel%"=="0" exit /b 1
 python tools\author_mobliz_guides.py --check > build_check\mobliz_recipe_report.txt 2>&1
 if not "%errorlevel%"=="0" exit /b 1
-python tools\author_palace_guide.py --check > build_check\palace_recipe_report.txt 2>&1
-if not "%errorlevel%"=="0" exit /b 1
-python tools\re\palace_contract.py > build_check\palace_contract_report.txt 2>&1
-if not "%errorlevel%"=="0" exit /b 1
 python tools\author_gerad_crossings.py --check > build_check\author_gerad_crossings_report.txt 2>&1
 if errorlevel 1 exit /b 1
 python tools\author_gerad_guide.py --check > build_check\author_gerad_guide_report.txt 2>&1

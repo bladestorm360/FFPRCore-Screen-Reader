@@ -63,7 +63,7 @@ void start(const field::PathInfo&,const field::baked_nav::MapGoal* goal,field::T
     fixture::walking=true;
     ++fixture::walk_starts;
 }
-void cancel(bool){fixture::walking=false;}
+void cancel(bool, std::source_location){fixture::walking=false;}
 }
 namespace ffpr::system {bool input_transition_blocked(){return fixture::blocked;}bool is_field_navigation_ready(){return fixture::ready;}}
 namespace field {

@@ -880,13 +880,35 @@ void scenario_approaches()
 
     const auto palace = ff6_stage(receipts, after_gate.map);
     const auto invited = palace.objective ? replay(receipts, after_gate, *palace.objective) : std::nullopt;
-    const bool reaches_palace = invited && invited->map == 165 && ff6_stage(receipts, 165).local_guide;
+    const bool reaches_palace = invited && invited->map == 165 && !ff6_stage(receipts, 165).local_guide;
     exdeath_routes::check(reaches_palace,
-        "the grounded Blackjack's cargo door reaches the Imperial Palace invitation");
+        "the grounded Blackjack's cargo door reaches the Imperial Palace invitation without a guide handoff");
     if (!reaches_palace) return;
 
-    // The Palace guide's inner replay reaches this reward trigger. The
-    // native reward scene leaves the leader there after writing 258.
+    receipts[227] = receipts[228] = 1;
+    auto palace_visit = *invited;
+    const bool emperor = advance(receipts, palace_visit, {229,176,15,{}});
+    exdeath_routes::check(emperor, "ordinary Storyline reaches the Emperor after the escort scene");
+    if (emperor) {
+        const auto tour = ff6_stage(receipts, palace_visit.map);
+        exdeath_routes::check(!tour.local_guide && tour.objective && tour.objective->map == 176 &&
+            tour.objective->contacts[0] == 17 && replay(receipts, palace_visit, *tour.objective),
+            "the native tour exit question is reachable without a required soldier route");
+    }
+    receipts[229] = receipts[255] = 1;
+    const auto questions = ff6_stage(receipts, 177);
+    exdeath_routes::check(!questions.local_guide && !questions.instruction.empty(),
+        "the native banquet dialogue never delegates to puzzle guidance");
+    receipts[256] = 1;
+    const auto resume = ff6_stage(receipts, 177);
+    exdeath_routes::check(!resume.local_guide && resume.objective && resume.objective->map == 177 &&
+        resume.objective->contacts[0] == 13, "the native break receipt selects the ordinary resume contact");
+    receipts[257] = 1;
+    const auto reward = ff6_stage(receipts, 177);
+    exdeath_routes::check(!reward.local_guide && reward.objective && reward.objective->map == 166 &&
+        reward.objective->contacts[0] == 41, "after the banquet, Storyline selects the verified reward scene");
+
+    // The native reward scene leaves the leader here when it writes 258.
     receipts[257] = receipts[258] = 1;
     Arrival voyage{166,{1,20,9}};
     constexpr std::array voyage_steps{

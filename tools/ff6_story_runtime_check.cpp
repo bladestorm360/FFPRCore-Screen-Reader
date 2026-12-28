@@ -208,7 +208,7 @@ void start(const field::PathInfo& path,const field::baked_nav::MapGoal* goal,fie
     fixture::walk_announced=announce;
     if(announce&&queries::is("FF6.SealedGate.RouteActive"))fixture::speech.emplace_back(L"Autowalk started");
 }
-void cancel(bool){fixture::walking=false;}
+void cancel(bool, std::source_location){fixture::walking=false;}
 bool start_windowed_guide_leg(const field::PathInfo& path,double safe_until) {
     if(!(frame::now()<safe_until))return false;
     start(path,nullptr,field::TargetKind::Spot,{},false,!queries::is("FF6.SealedGate.InternalAutowalkLeg"));
@@ -268,14 +268,6 @@ void set_guide_beacon(int map,std::span<const field::baked_route::Cell> cells,do
 #ifndef FFPR_SERPENT_REAL
 namespace ffpr::ff6::serpent {
 bool choice_available(){return false;}
-std::wstring choice_instruction(){return {};}
-int install_choices(){return 0;}
-}
-#endif
-#ifndef FFPR_PALACE_REAL
-namespace ffpr::ff6::palace {
-bool choice_available(){return false;}
-bool choice_enabled(){return true;}
 std::wstring choice_instruction(){return {};}
 int install_choices(){return 0;}
 }
@@ -1051,6 +1043,16 @@ int main(){
     stop(false);fixture::map=293;fixture::ready=true;fixture::finish_scenario=434;fixture::flags.scenario[434]=0;next(true);fixture::flush();fixture::ready=false;events::fire(events::Kind::BattleEntering);fixture::map=292;events::fire(events::Kind::MapChanged);events::fire(events::Kind::BattleEnd);
     expect(fixture::step&&fixture::step()&&g_active,"late Opera's boss arena is not final completion");events::fire(events::Kind::MapChanging);fixture::map=290;events::fire(events::Kind::MapChanged);fixture::flags.scenario[434]=1;expect(fixture::step&&fixture::step()&&g_active,"early434 cannot finish before the full outside scene and autosave");fixture::ready=true;expect(!fixture::step()&&!g_active,"only full ready outside434 finishes the later Opera sequence");fixture::finish_scenario=-1;
     g_storyline_route=false;
+    stop(false);
+    fixture::map = 177;
+    fixture::choice = true;
+    fixture::ready = false;
+    const auto palace_lines = fixture::speech.size();
+    const auto palace_routes = fixture::requests;
+    next(true);
+    expect(!queries::is("GameModule.HasPuzzleGuide") && !queries::is("GameModule.PuzzleGuideReadyDuringEvent") &&
+           !g_active && fixture::speech.size() == palace_lines && fixture::requests == palace_routes,
+           "a Palace question cannot activate Puzzle Guide, speak an answer or start a route");
     // Actual Lethe choices use the existing native open scalar. No worker,
     // actor/cursor/party snapshot or new hook is required during the movie.
     stop(false);queries::define("BattleStateHelper.IsInBattle",[]{return fixture::battle;});fixture::map=345;fixture::choice=true;fixture::ready=false;fixture::flags.scenario[50]=0;

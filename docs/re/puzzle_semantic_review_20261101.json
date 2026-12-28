@@ -16753,7 +16753,7 @@
       "disposition": "ordinary earlier story encounter",
       "guides": [],
       "reason": "Pre-invitation226 palace approach sets181 in the earlier Magitek episode. It is separate from the later timed banquet tour, not a free travel edge or a new switch puzzle.",
-      "evidence": "docs/re/IMPERIAL_PALACE_GUIDE_20261104.md; palace_native_20261104.json exact90 sources/38 controls/16 choice sites; actual tour/controller/route/native contract checks."
+      "evidence": "docs/re/IMPERIAL_PALACE_GUIDE_20261104.md; palace_native_20261104.json; ordinary Storyline route and guide model checks."
     },
     {
       "game": "ff6",
@@ -16763,12 +16763,10 @@
       "raw": "重臣に案内される",
       "script": "sc_e_0469",
       "script_sha256": "fca7618616150ee0c932ba7aea550de37b18a8ad856b685f8a6f54b618c23ea0",
-      "disposition": "complete timed-puzzle entry",
-      "guides": [
-        "imperial_palace"
-      ],
-      "reason": "Invitation226 enables the real escort region and native227. The guide follows the actual route to the Emperor before starting the240-second tour; proximity does not substitute for its scene receipt.",
-      "evidence": "docs/re/IMPERIAL_PALACE_GUIDE_20261104.md; palace_native_20261104.json exact90 sources/38 controls/16 choice sites; actual tour/controller/route/native contract checks."
+      "disposition": "ordinary story encounter",
+      "guides": [],
+      "reason": "Receipt 226 enables the palace escort. The escort sets receipt 227 and leads to the Emperor through ordinary Storyline routing.",
+      "evidence": "docs/re/IMPERIAL_PALACE_GUIDE_20261104.md; palace_native_20261104.json; ordinary Storyline route and guide model checks."
     },
     {
       "game": "ff6",
@@ -16778,12 +16776,10 @@
       "raw": "会談の得点に応じた報酬",
       "script": "sc_e_0506",
       "script_sha256": "c4f000a5bf957279caf8ec50db0048f09eecc5c81f0c3817af8ff86135278063",
-      "disposition": "complete native final reward scene",
-      "guides": [
-        "imperial_palace"
-      ],
-      "reason": "Native258 is the independent final reward receipt;255/256/257 do not finish the journey. Guide completion waits for actual field readiness after the whole scene. Internal score and undisplayed reward names are not narrated.",
-      "evidence": "docs/re/IMPERIAL_PALACE_GUIDE_20261104.md; palace_native_20261104.json exact90 sources/38 controls/16 choice sites; actual tour/controller/route/native contract checks."
+      "disposition": "ordinary story reward scene",
+      "guides": [],
+      "reason": "Receipt 258 completes the palace story. Storyline routes to the reward scene once receipt 257 is present.",
+      "evidence": "docs/re/IMPERIAL_PALACE_GUIDE_20261104.md; palace_native_20261104.json; ordinary Storyline route and guide model checks."
     },
     {
       "game": "ff6",
@@ -16793,12 +16789,10 @@
       "raw": "ガストラ",
       "script": "sc_e_0473",
       "script_sha256": "b78ccb2f1db3e38bb531ef60b66353d5332d82f20701c2ebe266ae200bc511d5",
-      "disposition": "complete timed-tour puzzle",
-      "guides": [
-        "imperial_palace"
-      ],
-      "reason": "Native229 starts240 seconds. All24 distinct soldier receipts230..253, including four battle callbacks, are guided on their actual floors. Finish-tour regions are advised only after all24 or native expiry; an unknown receipt cannot certify completion.",
-      "evidence": "docs/re/IMPERIAL_PALACE_GUIDE_20261104.md; palace_native_20261104.json exact90 sources/38 controls/16 choice sites; actual tour/controller/route/native contract checks."
+      "disposition": "ordinary timed story sequence",
+      "guides": [],
+      "reason": "Receipt 229 starts the native 240-second tour. Soldier conversations and the option to end the tour remain native.",
+      "evidence": "docs/re/IMPERIAL_PALACE_GUIDE_20261104.md; palace_native_20261104.json; ordinary Storyline route and guide model checks."
     },
     {
       "game": "ff6",
@@ -16808,12 +16802,10 @@
       "raw": "会談再開",
       "script": "sc_e_0504",
       "script_sha256": "d6a1141f1b832fb014e4d4382003b86186d82745caa6cb45f69d432102bc1f49",
-      "disposition": "complete current-choice puzzle",
-      "guides": [
-        "imperial_palace"
-      ],
-      "reason": "The current native Select occurrence distinguishes all banquet questions, including reused question/recall IDs, the real first-asked local4, and optional120-second break battle256. Resume uses real readiness and full257 arrival, not a remembered answer from another menu.",
-      "evidence": "docs/re/IMPERIAL_PALACE_GUIDE_20261104.md; palace_native_20261104.json exact90 sources/38 controls/16 choice sites; actual tour/controller/route/native contract checks."
+      "disposition": "ordinary story dialogue",
+      "guides": [],
+      "reason": "The banquet choices and optional break use the native dialogue reader. Storyline uses receipts 256 and 257 to select the next contact.",
+      "evidence": "docs/re/IMPERIAL_PALACE_GUIDE_20261104.md; palace_native_20261104.json; ordinary Storyline route and guide model checks."
     },
     {
       "game": "ff6",

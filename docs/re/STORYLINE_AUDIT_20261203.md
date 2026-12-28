@@ -39,6 +39,22 @@ game. The original log does not record why its published result failed
 to move, so natural gameplay confirmation of the reported episode is
 still open.
 
+### Recorded stop after accepting the northbound leg
+
+In the next owner session, requests 1 and 2 both correctly landed on
+aftermath Vector. Each accepted the 87-step leg from (32,61) to the north
+exit at (28,0), then stopped in the same frame. Neither trace recorded
+an offered movement axis or native movement callback for that leg. A
+separate later walk from inside Vector reached the palace. There, request
+5 entered map 165 and the log showed Storyline explicitly relinquishing
+ownership to Puzzle Guide.
+
+The added stop receipt identifies the cancellation call site and frame.
+The current trace rules out a wrong exit plan for these two requests and
+leaves the initiating cancellation branch open. The Palace handoff was
+independently removed with the entire Palace guide. Its ordinary Storyline
+contacts and native dialogue remain accessible.
+
 ## December 17 spoiler-free destination labels
 
 The owner's FFVI log shows the two available character scenes announced by
