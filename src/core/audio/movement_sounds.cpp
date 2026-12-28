@@ -16,6 +16,7 @@
 #include <utility>
 #include "sound.h"
 #include "../core.h"
+#include "../fieldnav/autowalk_diagnostics.h"
 #include "../fieldnav/route_readout.h"
 #include "../frame.h"
 #include "../hooks.h"
@@ -258,6 +259,7 @@ void on_touch_pad_prefix(void* self, unity::Vec2 axis)
 
     void* player = ref::rd<void*>(self, fFieldPlayer);
     if (!player || !unity::transform(player)) return;
+    fieldnav::autowalk::diagnostics::native_input(axis);
     observe_route_attempt(player, route_token);
 
     // One pending check at a time: holding a direction must not stack them.

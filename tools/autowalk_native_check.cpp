@@ -2,6 +2,7 @@
 // Actual movement/input detours with bounded native owners; no game is launched.
 #include <map>
 #include <algorithm>
+#include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
 #include <cwchar>
@@ -59,6 +60,7 @@ std::vector<frame::Task> wall_checks;
 std::vector<std::function<void(field::PathInfo)>> route_results;
 bool route_request_pending = false;
 std::vector<std::wstring> spoken;
+std::vector<std::string> walk_trace;
 struct ScriptName { uint64_t header[2]{}; int32_t size=0; const wchar_t* text=nullptr; };
 static_assert(offsetof(ScriptName,size)==il2cpp::kStringLengthOff);
 bool door_changes_state = true;
@@ -175,7 +177,19 @@ void* method_pointer(Method* method) { return reinterpret_cast<void*>(method); }
 il2cpp::Class* ref::Class::get() { return nullptr; }
 namespace unity {bool alive(void*p){return p!=nullptr;}bool active_in_hierarchy(void*p){return p!=nullptr;}void*transform(void*p){return p;}
 Vec3 local_position(void* p){if(p==&fixture::interactible||p==&fixture::wrong_interactible)return static_cast<fixture::Interactive*>(p)->position;return fixture::position;}}
-namespace log_ {void write(const char*,...){} }
+namespace log_ {
+void write(const char* format, ...)
+{
+    if (!std::string_view(format).starts_with("[AutowalkTrace]")) return;
+    char line[512];
+    va_list args;
+    va_start(args, format);
+    const int written = std::vsnprintf(line, sizeof(line), format, args);
+    va_end(args);
+    if (written < 0 || static_cast<size_t>(written) >= sizeof(line)) std::abort();
+    fixture::walk_trace.emplace_back(line);
+}
+}
 namespace hooks {
 bool attach_raw(ref::Method& method, void*, void** original) {
     *original = method.ptr();
@@ -1990,12 +2004,17 @@ int main(){
            "the ready Vector handoff runs once before a second route can claim movement");
 
     fixture::map_id=1;fixture::cell={1,120,188};fixture::step();
-    const field::baked_nav::MapGoal banquet{165,{1,8,18}};
+    field::baked_nav::MapGoal banquet{165,{1,8,18}};
+    banquet.entity_id = 27;
+    banquet.storyline = true;
+    fixture::walk_trace.clear();
     a::request_storyline({{banquet,field::TargetKind::Interact,{}}});
     entrance.next_map_id=149;
     fixture::route_results.back()(entrance);
+    a::diagnostics::departing(1, &entrance.walk_phases.front().cells.back());
     events::fire(events::Kind::MapChanging);
     fixture::map_id=149;fixture::cell={1,32,61};fixture::player.moving=true;
+    a::diagnostics::landed(149);
     events::fire(events::Kind::MapChanged);
     const auto before_vector=fixture::requests;
     pump();
@@ -2026,6 +2045,40 @@ int main(){
     pump();
     expect(a::travelling() && a::d_InputAxis(nullptr,nullptr).y==1 && fixture::requests==before_vector+3,
            "the ready Vector walk heads north once the continuation route is accepted");
+    ffpr::audio::on_touch_pad_prefix(&fixture::controller, {0,1});
+    const auto trace_size = fixture::walk_trace.size();
+    for (int i = 0; i < 120; ++i) {
+        const auto movement = a::d_InputAxis(nullptr, nullptr);
+        ffpr::audio::on_touch_pad_prefix(&fixture::controller, movement);
+    }
+    expect(fixture::walk_trace.size() == trace_size,
+           "repeated native axis polling adds no repeated Storyline trace records");
+    // Inject a differing native transfer to prove the trace distinguishes the
+    // exit the engine reported from the endpoint the walker had accepted.
+    const field::baked_route::Cell south_exit{1,32,63};
+    a::diagnostics::departing(149, &south_exit);
+    events::fire(events::Kind::MapChanging);
+    a::diagnostics::landed(1);
+    const auto has_trace = [](std::string_view part) {
+        return std::any_of(fixture::walk_trace.begin(), fixture::walk_trace.end(),
+            [part](const auto& line) { return line.find(part) != std::string::npos; });
+    };
+    expect(has_trace("goal-map=165 entity=27") &&
+           has_trace("leg=2 accepted map=149 next=165 steps=1 from=(32,61,L1) end=(32,60,L1)"),
+           "the trace records the accepted banquet goal and Vector leg separately from planner publication");
+    expect(has_trace("landing-plan-rejected") && has_trace("leg=2 first-offer") &&
+           has_trace("leg=2 first-input") && has_trace("axis=(0.000,1.000)"),
+           "the trace distinguishes a rejected handoff, offered movement and native callback");
+    expect(has_trace("leg=2 departure map=149 next=165 following=1 at=(32,63,L1)") &&
+           has_trace("leg=2 landing map=1 expected=165 following=1"),
+           "the trace records a native exit and landing that differ from an accepted route");
+    if (!fixture::walk_trace.empty()) {
+        const auto& first = fixture::walk_trace.front();
+        const auto request = first.substr(0, first.find(' ', first.find("request=")));
+        expect(std::all_of(fixture::walk_trace.begin(), fixture::walk_trace.end(),
+                           [&request](const auto& line) { return line.starts_with(request + ' '); }),
+               "the continuation retains one trace identity through the differing transfer");
+    }
     a::cancel();
  }
  std::printf("Autowalk native input, vehicle waits and route refresh: %d failures\n",failures);return failures?1:0;

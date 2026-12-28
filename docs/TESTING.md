@@ -8,8 +8,21 @@ Imperial Palace banquet. The offline replay covers both overworld
 entrances and excludes all five south exits from the onward leg.
 The native-input fixture also covers continued routing when the landing
 player is still moving, the controller changes or a planner result is discarded.
-The owner log confirms the original target. Playback of the updated
-route remains open.
+The owner log confirms the original target and the unexpected return to the
+overworld with no player input. The replay matches the logged 87-step leg
+through Vector and the 110-step total. It selects the north exit at (28,0).
+The original build did not log the accepted leg endpoint, offered axis,
+native callback axis or departure cell. The writer also counted one
+unidentified dropped record near planning; those four observations had
+no log producer in that build. The verified handoff correction
+addresses a reproduced landing-readiness failure. The cause of the reported
+return to the overworld remains open.
+
+Ordinary Storyline walks now produce a bounded [AutowalkTrace](re/LOGGING.md#producer-coverage).
+The native-input check exercises an accepted northbound continuation
+followed by an injected south exit, exercising what the trace records if
+the game takes a different exit. No earlier save is required for future
+reports. The trace runs during normal play.
 [Verified installation](SECURITY_AND_DISTRIBUTION.md#december-28-ffvi-vector-continuation-and-crown-memory).
 
 ## December 28 FFVI individual statue targets

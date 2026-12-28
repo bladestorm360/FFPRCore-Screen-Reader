@@ -1,5 +1,24 @@
 # Build and distribution security
 
+## December 28 FFVI Storyline trace
+
+The native Autowalk check passed, including the accepted route, movement
+and differing native transfer trace. The FFVI Storyline check passed
+478 checks and 591 route legs with zero worker-native calls. The build
+verified 79 embedded resources and the isolated smoke test resolved all
+47 exports.
+
+Defender definitions `1.469.7.0` reported zero detections on the 22 exact
+payload files. The payload is unsigned and the exclusion query was
+unavailable. All 22 installed payload hashes matched and 28 protected
+file states, including settings and saves, were preserved.
+
+Installed DLL SHA-256
+`0084a46fb1275d68543f71dd75ccb256de72db0149f9c4d538e9fff34d39f432`.
+The prior installed DLL SHA-256 was
+`c6c91d95b89117b4d8b4c1d9c66a57a73f4e369bcc6eede79911d213c0f90995`.
+Receipts are in `build_check/ff6-storyline-trace-20261228`.
+
 ## December 28 FFVI Vector continuation and crown memory
 
 The final build passed the native Autowalk and battle visual checks.

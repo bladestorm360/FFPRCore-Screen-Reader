@@ -77,7 +77,19 @@ diagnostic labels are English in every game.
 | Review publication | Confirms an owner accepted that generation. A captured generation without publication may have been cancelled. |
 | `speech::drain_backend` | Existing say text plus submission generation, interruption, kind, feature and Prism result; stop result too. SDK success does not prove audible delivery. |
 | Existing timing/navigation/audio/input | Native/mod/original slow spans, input gaps, queue/data age, routes/cancellation and owner/device failures; subsystem records remain authoritative. |
+| `AutowalkTrace` | Accepted Storyline goal and legs, the next map and endpoint, offered axes, the field key controller callback, route vetoes, map departure cell, actual landing and stop. A request ID links the trace across floors. |
 | Logger | Independent file/session/queue/frame health and size-part identity. |
+
+Storyline trace records contain copied scalar data from the normal Autowalk,
+field key controller and map transition owners. The first movement offer and
+first nonzero callback on each accepted leg are recorded once. Stops and
+departures repeat the latest offer and callback with frame numbers. The callback
+indicates delivery to the movement handler. The departure cell and destination
+map establish the actual transfer. A stop retains the request until the next
+transfer, replacement walk or return to the title. Read the `following` flag
+before attributing movement to Autowalk. A missing coordinate is reported as
+minus one. At most 48 records per request enter the existing nonblocking logger.
+The health records account for any loss in that queue.
 
 Review diagnostics run on the existing computation worker using owned text. Content
 logging permits128 rows and16,384 UTF-16 units per capture, at most512 per row, with

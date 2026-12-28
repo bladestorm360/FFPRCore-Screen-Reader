@@ -9,6 +9,7 @@
 #include <vector>
 #include "map_transition.h"
 #include "autowalk.h"
+#include "autowalk_diagnostics.h"
 #include "route_readout.h"
 #include "../core.h"
 #include "../frame.h"
@@ -185,6 +186,7 @@ void check_map_transition()
     // The map really changed, so the transition is over (no menu is possible during it).
     clear_menu_flags_for_map_transition();
 
+    autowalk::diagnostics::landed(current_map_id);
     events::fire(events::Kind::MapChanged);
     ::field::request_rescan();
     route_readout::field_returned(false);
@@ -228,9 +230,13 @@ void d_ChangeState(void* self, int32_t state, const void* mi)
         same_map_drop = hooks::guarded_r("MapTransition.TrapStart", false, [state, planned_gimmick] {
             ::field::baked_route::Cell at;
             const int map_id = ::field::current_map_id();
-            if (map_id <= 0 || !::field::baked_nav::player_cell(::field::map_handle(),::field::player(),at)) return false;
-            if (state != kStateChangeMap) route_readout::field_action_started(map_id, at);
-            return !planned_gimmick && ::field::baked_nav::note_trap_start(map_id,at);
+            if (map_id <= 0) return false;
+            const bool have_cell = ::field::baked_nav::player_cell(::field::map_handle(),::field::player(),at);
+            if (have_cell && state != kStateChangeMap) route_readout::field_action_started(map_id, at);
+            const bool trap = have_cell && !planned_gimmick && ::field::baked_nav::note_trap_start(map_id,at);
+            if (state == kStateChangeMap || trap)
+                autowalk::diagnostics::departing(map_id, have_cell ? &at : nullptr);
+            return trap;
         });
     }
     // Walk-open doors and the Enterprise's carry animation can change

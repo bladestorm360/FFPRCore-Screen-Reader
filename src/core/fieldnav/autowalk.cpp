@@ -1,5 +1,6 @@
 // Ordinary native input only: no transform writes, MoveTo calls or script execution.
 #include "autowalk.h"
+#include "autowalk_diagnostics.h"
 #include "autowalk_route.h"
 #include "autowalk_transition.h"
 #include "native_steering.h"
@@ -26,6 +27,8 @@
 
 namespace ffpr::fieldnav::autowalk {
 static void stop_walk(bool announce, bool keep_pending);
+
+#include "autowalk_diagnostics.inl"
 
 namespace {
 ref::Class kInputDevice{"", "InputDevice"};
@@ -364,6 +367,7 @@ void begin(const field::PathInfo& path, bool speak_path=true)
     if (g_exit_approach && (path.walk_phases.front().manual_after || g_interaction_approach))
         g_exit_approach = false;
     g_active = true;
+    diagnostics::accept(g_map, path);
     // The asynchronous scanner may finish after movement is ready. Keep its destination
     // token even on the final floor until arrival/cancellation, so it and the beacon select
     // the same target rather than the first entry on that floor.
@@ -529,6 +533,7 @@ unity::Vec2 axis(unity::Vec2 native)
     // input owner still honours manual keys, controller input and cancellation.
     if (g_field_action_wait && !g_field_action_wait->script.empty()) return native;
     if (std::fabs(native.x) > .1f || std::fabs(native.y) > .1f) {
+        diagnostics::decision(diagnostics::Decision::NativeAxis, "native-axis-override", {-1, -1, -1}, native);
         cancel(true); return native; // native remaps/touch input take immediate priority
     }
     if (g_transition.waiting()) return native;
@@ -652,6 +657,7 @@ unity::Vec2 axis(unity::Vec2 native)
             }
         }
         if (frame::now() - g_progress_at > 2.0) {
+            diagnostics::decision(diagnostics::Decision::Stalled, "movement-stalled", at);
             // An actor can enter after walk_edge's check but before native
             // movement accepts the axis. A stalled tile needs the same fresh
             // obstacle search as an immediate native veto.
@@ -669,6 +675,7 @@ unity::Vec2 axis(unity::Vec2 native)
             field::baked_nav::walk_edge(map,pl,at,step.next,step.goal_edge,step.vehicle_action,step.transportation_id,
                                        center_rift ? &wanted : nullptr);
         if(!legal) {
+            diagnostics::decision(diagnostics::Decision::EdgeVeto, "edge-veto", at, wanted);
             if(g_has_goal)retry_obstacle();
             else {cancel();ffpr::say(T(L"Autowalk blocked"));}
             return {};
@@ -705,6 +712,7 @@ unity::Vec2 axis(unity::Vec2 native)
                     if(std::fabs(std::remainder(angle-g_turn_angle,360.f))>.01f) {g_turn_angle=angle;g_progress_at=frame::now();}
                     if(frame::now()-g_turn_started>15 || frame::now()-g_progress_at>2) {cancel();ffpr::say(T(L"Autowalk blocked"));return {};}
                 } else g_turning=false;
+                diagnostics::offer(at, step.next, {result.x, result.y});
                 return {result.x,result.y};
             }
             const float radians = angle * 0.017453292519943295f;
@@ -712,6 +720,7 @@ unity::Vec2 axis(unity::Vec2 native)
             wanted = {wanted.x * std::cos(radians) + wanted.y * std::sin(radians),
                       -wanted.x * std::sin(radians) + wanted.y * std::cos(radians)};
         }
+        diagnostics::offer(at, step.next, wanted);
         return wanted;
     }
     if(step.result==Result::Wait) {
@@ -883,7 +892,9 @@ int install()
         g_door_script_frame.reset();
     });
     events::on(events::Kind::MenuOpened, [] { if (g_battle_pause == BattlePause::None) cancel(); });
-    events::on(events::Kind::SceneLoaded, [] { if (field::scene_name() == L"Title") cancel(); });
+    events::on(events::Kind::SceneLoaded, [] {
+        if (field::scene_name() == L"Title") { cancel(); diagnostics::start(nullptr); }
+    });
     events::on(events::Kind::MapChanging, [] {
         if (!g_active) {g_planning=false;return;}
         g_rift_slide.reset();
@@ -915,6 +926,7 @@ int install()
         frame::every_frame([generation, arrival] {
             if (generation != g_walk_generation || !g_active || !g_transition.waiting()) return false;
             if (g_transition.expired(frame::now())) {
+                diagnostics::decision(diagnostics::Decision::ContinuationExpired, "continuation-expired");
                 cancel(true); return false;
             }
             if (g_planning && field::baked_nav::request_pending()) return true;
@@ -936,7 +948,10 @@ int install()
                 if (generation != g_walk_generation || !g_planning || !g_active ||
                     !g_transition.waiting()) return;
                 g_planning = false;
-                if (!landed_player_ready() || field::current_map_id() != arrival) return;
+                if (!landed_player_ready() || field::current_map_id() != arrival) {
+                    diagnostics::decision(diagnostics::Decision::LandingRejected, "landing-plan-rejected");
+                    return;
+                }
                 if (!path.success || path.walk_phases.empty()) {
                     cancel(); ffpr::say(path.reason.empty() ? T(L"No path") : path.reason); return;
                 }
@@ -989,6 +1004,7 @@ void cancel(bool announce)
 static void stop_walk(bool announce, bool keep_pending)
 {
     const bool was_active = active();
+    diagnostics::stop();
     const bool notify_guide = was_active && !g_keep_destination && announce;
     g_battle_pause = BattlePause::None;
     if (g_planning) field::baked_nav::cancel_requests();
@@ -1105,6 +1121,7 @@ void start(const field::PathInfo& path, const field::baked_nav::MapGoal* goal, f
     if (!g_name) g_name = new std::wstring();
     if (goal) *g_goal = *goal;
     *g_name = name;
+    diagnostics::start(goal);
     if (announce_start) ffpr::say(T(L"Autowalk started"));
     if (!path.warning.empty() && ui::prefs::mod_warnings_enabled()) ffpr::say(path.warning, false);
     const bool cave_handoff=!keep_destination&&game::is(game::Id::FF6)&&queries::is("FF6.SealedGate.InternalAutowalkLeg");
