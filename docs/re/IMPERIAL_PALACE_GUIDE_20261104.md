@@ -16,6 +16,53 @@ the tour and banquet. Storyline covers the tour exit, the resumed
 banquet after the break receipt, and the final scene on map 166. The
 normal dialogue reader announces the banquet questions and options.
 
+### Visual descriptions
+
+With Visual descriptions enabled, the Imperial Palace scenes announce the
+escort, the first audience, both halves of dinner, and the reward messenger.
+The cues describe entrances and exits, changes in the group's positions and
+the table arrangement, and gestures during the conversation. Taking the
+break and staying at the table each have their own continuation cues.
+
+| Scene | Native map and script | Description anchors |
+| --- | --- | --- |
+| Palace approach | 165, `sc_e_0469` | Retainer 28 approaches and walks back toward the palace. |
+| First audience | 176, `sc_e_0473` | Retainers 1 and 2 reposition. Gestahl 15 lowers his head and leaves. Cid 18 arrives and departs. Party slots spread out and regroup. |
+| Banquet opening and recess | 177, `sc_e_0502_1` | The fade uncovers dinner. Soldier 1 guides the party. Cid 2 joins, Gestahl 5 leads the toast, and the script branches at the break. |
+| Sparring | 177, `sc_e_0505_1` | The red flash is described on the branch that displays it. |
+| Banquet continuation | 177, `sc_e_0504` | The camera recentres after the break. The retainers turn, Leo enters, greets the party, and leaves, and the next fade reveals the party alone. |
+| Reward messenger | 166, `sc_e_0506` | Messenger 42 approaches and departs. The party leader reacts while the messenger is there. |
+
+The scene registry uses the existing native command observer with exact map,
+script, instruction and actor bindings. Actor cues require a rendered costume
+and use displacement, direction changes or a verified pose where applicable.
+Party-slot movements use the drawn member in the current save. The two shot
+reveals wait for the native fade to clear. There are 44 authored cues in 12
+languages. The existing scene timing replay exercises their visual guards.
+[Gameplay and offline checks](../TESTING.md#december-28-ffvi-banquet-descriptions-timer-and-defeat-speech).
+
+### Timers and defeat speech
+
+The player log records the banquet sparring timer counting down in encounter
+158 and the native result scene after victory. Outside the palace, the two
+observed defeats follow Zombie on both party members at 31329.828, and
+Zombie on Terra followed by Petrify on Locke at 31395.140. The FFVI
+condition master marks KO, Petrify and Zombie as game-over conditions.
+The defeat message reached the speech producer about 80 milliseconds after
+each final status. The shared battle message producer now queues the result
+behind the status speech.
+
+The player log also records two identical 1:52 announcements after
+reloading. FFVI's old T action traversed cached screen and field widgets and
+accepted their residual text. Native `ScreenTimerManager.UpdateController`
+and `BattleScreenTimerManager.UpdateController` both consult the current
+global timer and its display flag. `RemoveGrobalTimer` clears that owner.
+The FFVI readout now observes those same conditions and reads the displayed
+digits from the current screen's own controller. T and Ctrl+T in battle
+share the battle source. Each request records the context, whether the
+native timer requested a display, and whether visible digits were read.
+The tour and sparring scripts still control their own clocks.
+
 ### Timer and contact evidence
 
 The latest player log shows the announcement of the four-minute limit

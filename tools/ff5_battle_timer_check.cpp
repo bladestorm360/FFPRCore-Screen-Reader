@@ -20,9 +20,14 @@ struct Widget {
     const wchar_t* value = L"";
 };
 struct Chord { input::Key key; input::Mod mod; };
+struct GlobalTimer { bool shown = true; };
+struct TimerManager { GlobalTimer* global{}; };
 Widget manager, timer, view, minutes, seconds, group, field_timer, field_digits;
+Widget field_manager, field_screen, field_view, field_minutes, field_seconds, field_group;
+GlobalTimer global_clock;
+TimerManager clock_manager{&global_clock};
 Widget* instance = &manager;
-bool ready = false, menu_open = false, field_timer_visible = false;
+bool ready = false, in_battle = false, menu_open = false, field_timer_visible = false;
 int singleton_reads = 0, field_scans = 0, speech_count = 0;
 std::wstring spoken;
 std::map<std::string, actions::Fn> handlers;
@@ -34,7 +39,14 @@ namespace ref {
 Class::Class(const char* n, const char* type, uint8_t g, const char* lib)
     : ns(n), name(type), games(g), assembly(lib) {}
 il2cpp::Class* Class::get() { return reinterpret_cast<il2cpp::Class*>(this); }
-bool Class::is(void* ptr) { return ptr == &fixture::manager; }
+bool Class::is(void* ptr)
+{
+    const std::string_view type(name);
+    if (type == "ScreenTimerManager") return ptr == &fixture::field_manager;
+    if (type == "TimerInstanceManager") return ptr == &fixture::clock_manager;
+    if (type == "GrobalTimer") return ptr == &fixture::global_clock;
+    return ptr == &fixture::manager;
+}
 Field::Field(Class& c, const char* n, const char* a) : cls(c), name(n), alt(a) {}
 int32_t Field::get()
 {
@@ -47,6 +59,8 @@ int32_t Field::get()
     if (n == "playTimeSecondText") return offsetof(Widget, seconds);
     if (n == "keyText") return offsetof(Widget, minutes);
     if (n == "touchText") return offsetof(Widget, seconds);
+    if (n == "<GrobalTimer>k__BackingField") return offsetof(fixture::TimerManager, global);
+    if (n == "<IsDisplayUI>k__BackingField") return offsetof(fixture::GlobalTimer, shown);
     return -1;
 }
 Method::Method(Class& c, const char* n, int args) : cls(c), name(n), argc(args) {}
@@ -55,15 +69,19 @@ void* Method::ptr() { return std::string_view(name) == "get_alpha" ? reinterpret
 void call_failed_note(const char*) {}
 }
 namespace il2cpp {
-int parent_slot;
+int parent_slot, field_parent_slot;
 Class* class_parent(Class* cls)
 {
+    if (cls == ffpr::ff6::kFieldScreenTimerManager.get()) return reinterpret_cast<Class*>(&field_parent_slot);
     return cls == ffpr::battle_timer::kBattleTimerManager.get() ? reinterpret_cast<Class*>(&parent_slot) : nullptr;
 }
 void* read_static_ptr(Class* cls, const char* name)
 {
     ++fixture::singleton_reads;
-    return cls == reinterpret_cast<Class*>(&parent_slot) && std::string_view(name) == "instance" ? fixture::instance : nullptr;
+    if (std::string_view(name) != "instance") return nullptr;
+    if (cls == ffpr::ff6::kTimerManager.get()) return &fixture::clock_manager;
+    if (cls == reinterpret_cast<Class*>(&field_parent_slot)) return &fixture::field_manager;
+    return cls == reinterpret_cast<Class*>(&parent_slot) ? fixture::instance : nullptr;
 }
 }
 namespace unity {
@@ -89,7 +107,10 @@ std::vector<void*> get_all(ref::Class& type) {
 }
 namespace field::map_state { std::optional<int> scenario_flag(int) { return {}; } }
 namespace field { int current_map_id() { return 0; } }
-namespace ffpr::battle { bool battle_presentation_ready() { return fixture::ready; } }
+namespace ffpr::battle {
+bool battle_presentation_ready() { return fixture::ready; }
+bool in_battle() { return fixture::in_battle; }
+}
 namespace ui::mod_menu { bool is_open() { return fixture::menu_open; } }
 namespace core { Install::Install(const char* n, int (*f)(), int o, uint8_t g) : name(n), fn(f), order(o), games(g) {} }
 namespace actions { void define(const char* name, Fn fn) { fixture::handlers.emplace(name, std::move(fn)); } }
@@ -163,8 +184,25 @@ int main()
         field_scans=0;
     };
     check_field_reader(ffpr::ff4::install,0,false);
+    field_manager.controller = &field_screen;
+    field_screen.view = &field_view;
+    field_view.minutes = &field_minutes;
+    field_view.seconds = &field_seconds;
+    field_view.group = &field_group;
+    field_minutes.value = L"01";
+    field_seconds.value = L"23";
     check_field_reader(ffpr::ff6::install,0,true);
+    const auto ff6_t = handlers.at("TimerHelper.AnnounceActiveTimers");
     const auto ff6_battle_timer = handlers.at("TimerHelper.AnnounceBattleTimer");
+    clock_manager.global = nullptr;
+    ff6_t();
+    check(spoken == L"No active timers", "removed native timer silences retained field digits");
+    clock_manager.global = &global_clock;
+    global_clock.shown = false;
+    ff6_t();
+    check(spoken == L"No active timers", "the native timer can be active without displaying a countdown");
+    global_clock.shown = true;
+    singleton_reads = 0;
     check(chords.at("TimerHelper.AnnounceBattleTimer").mod == input::Mod::Ctrl, "FFVI binds Ctrl+T in battle");
     check_field_reader(ffpr::ff5::install,1,true);
     const auto& chord = chords.at("TimerHelper.AnnounceBattleTimer");
@@ -230,6 +268,19 @@ int main()
     check(spoken == L"1 minute 46 seconds", "each request reads the current display");
     ff6_battle_timer();
     check(spoken == L"1 minute 46 seconds" && field_scans == 0, "FFVI Ctrl+T reads the displayed battle timer");
+    in_battle = true;
+    ff6_t();
+    check(spoken == L"1 minute 46 seconds", "FFVI reads only the battle screen while the field retains different digits");
+    clock_manager.global = nullptr;
+    ff6_battle_timer();
+    check(spoken == hidden, "a removed native timer silences retained battle digits");
+    clock_manager.global = &global_clock;
+    ready = false;
+    const int before_unready = speech_count;
+    ff6_t();
+    check(speech_count == before_unready, "battle startup cannot expose stale digits from the previous field");
+    ready = true;
+    in_battle = false;
     timer.shown = false;
     read_timer();
     check(spoken == hidden, "hidden timer controller suppresses its old text");

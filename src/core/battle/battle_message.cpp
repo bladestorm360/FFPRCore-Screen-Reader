@@ -464,9 +464,9 @@ void battle_system_message(void* message_str)
     while (text::contains(clean, L"  ")) clean = text::replace_all(clean, L"  ", L" ");
     if (clean.empty()) return;
     if (!scan_feedback::accept_message()) return;
-    // The defeat message interrupts.
-    bool is_defeat = text::contains(text::lower(clean), L"defeated");
-    game_message(clean, is_defeat);
+    // The defeat popup follows the last status almost immediately. Queue
+    // it with ordinary battle feedback so the status completes first.
+    game_message(clean, false);
 }
 
 using SetMessage_t = void (*)(void* self, void* message_str, const void* mi);

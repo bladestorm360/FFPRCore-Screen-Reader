@@ -1,5 +1,29 @@
 # Playability and natural-play confirmation records
 
+## December 28 FFVI banquet descriptions, timer and defeat speech
+
+With Visual descriptions enabled, the first Gestahl audience announces the
+retainers moving aside, Cid's entrance, the party forming a line and the
+departures. At the banquet, listen for the soldier's approach, the group
+taking its places, the toast, the break or continued dinner, Leo's arrival
+and departure, and the messenger after dinner.
+
+T reports one visible countdown in the current view. The optional sparring
+challenge shows its two-minute timer in battle. After the result scene or a
+reload outside a timed event, T reports no active timers. When the last
+available party member receives KO, Petrify or Zombie, the last applied
+status plays before the defeat message. The recorded defeats outside Vector
+occurred with both present party members under those conditions.
+
+Offline, 44 descriptions matched the native scene and actor bindings and
+passed the scene replay in all 12 locales. The timer fixture reproduced
+retained digits after timer removal, and passed all 45 assertions. The
+battle feedback fixture verified that the status and defeat are submitted
+in order, both queued. The new build is installed in FFVI. In-game speech
+timing and the full cutscene playback remain to be confirmed in gameplay.
+[Native evidence and scene coverage](re/IMPERIAL_PALACE_GUIDE_20261104.md#visual-descriptions).
+[Verified installation](SECURITY_AND_DISTRIBUTION.md#december-28-ffvi-palace-scenes-and-battle-feedback).
+
 ## December 28 Imperial Palace soldier tour
 
 Follow Storyline to the Emperor and speak to him. Once T reports the

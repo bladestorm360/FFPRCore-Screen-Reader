@@ -18,6 +18,7 @@ namespace fixture {
 struct Node {void* functions=nullptr;void* act=nullptr;void* targets=nullptr;void* actor=nullptr;void* after_results=nullptr;void* temporary=nullptr;void* modifiers=nullptr;std::array<int32_t,29> temporary_values{},base_values{};int value=0,type=0,id=0,sibling_type=0,hp=10;std::wstring name,kind;std::vector<void*> conditions;void* abilities=nullptr;void* command=nullptr;int continuous=0;};
 using List=std::vector<void*>;using Dict=std::vector<std::pair<void*,void*>>;
 std::vector<std::wstring> spoken;std::vector<std::function<void()>> work;
+int speech_interrupts=0;
 bool record_battle_logs=false;
 std::vector<std::string> battle_logs;
 std::vector<frame::Task> native_posts;std::vector<frame::Step> admission_retries;bool background_busy=false;
@@ -160,7 +161,7 @@ bool read_string(void* object,wchar_t* out,size_t capacity) {
  return true;
 }
 }
-namespace ffpr{void say(std::wstring_view s,bool){fixture::spoken.emplace_back(s);}}
+namespace ffpr{void say(std::wstring_view s,bool interrupt){fixture::spoken.emplace_back(s);if(interrupt)++fixture::speech_interrupts;}}
 namespace modtext{std::wstring T(std::wstring_view s){if(fixture::game_id==game::Id::FF2)if(const auto* key=fixture::status_catalog.get(std::wstring(s));key)if(const auto* value=key->get(L"en");value&&value->is_string())return value->s;return std::wstring(s);}std::wstring TF(std::wstring_view s,std::initializer_list<std::wstring>a){return text::format(s,a);}const std::wstring& lang(){static const std::wstring value=L"en";return value;}LocaleScope::LocaleScope(std::wstring){}LocaleScope::~LocaleScope(){}}
 namespace data {const json::Value& game_json(const char*) {return fixture::condition_visuals;}}
 namespace background{bool post(std::function<void()>f,Lane){if(fixture::background_busy)return false;fixture::work.push_back(std::move(f));return true;}}
@@ -396,6 +397,21 @@ int main(){using namespace fixture;namespace b=ffpr::battle;namespace s=b::speci
   flush_action();
   expect(native_name_calls==6&&spoken.size()==2&&spoken.back()==result.name,
          "separate native messages retain their UI and speech");
+  Node locke, defeat;
+  locke.kind=L"BattlePlayerData";locke.name=L"Locke";
+  defeat.name=L"The party was defeated.";
+  for (const auto [id, type] : {std::pair{5, 5}, {11, 11}, {15, 34}}) {
+   Node condition;
+   condition.id=id;condition.type=type;
+   locke.conditions={&condition};
+   spoken.clear();
+   const auto interrupts_before=speech_interrupts;
+   b::condition_added(&locke,id);
+   b::d_SetSystemMessageFF6(nullptr,&defeat,false,nullptr);
+   flush_action();
+   expect(spoken==std::vector<std::wstring>{L"Locke: "+condition_labels::fallback(type), defeat.name} &&
+          speech_interrupts==interrupts_before, "defeat queues behind the final KO, Stone or Zombie");
+  }
   {
    Node edgar,tools,item,use,execution_child,chainsaw;
    edgar.name=L"Edgar";tools.name=L"MSG_CMD_NAME_10";item.name=L"MSG_CMD_NAME_02";

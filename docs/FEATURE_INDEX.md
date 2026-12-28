@@ -319,7 +319,9 @@ Main DLL/install/game/probe. Exact broader_audit_20261104/mobliz_completion.json
 **Imperial Palace.** Storyline routes to the escort and Emperor. Shift+G
 guides the 24 distinct soldier conversations during the native tour
 timer. The ordinary dialogue reader handles the tour conversations and
-banquet choices.
+banquet choices. Visual descriptions cover the first audience, both parts
+of dinner, and the reward messenger. The timer keys read the native
+countdown shown on the current screen.
 [Topic](re/IMPERIAL_PALACE_GUIDE_20261104.md).
 
 **Returners' Hideout source/documentation Closed, November4:**eight exact

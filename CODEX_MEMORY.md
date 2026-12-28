@@ -1,5 +1,7 @@
 # Native FFPR durable memory
 
+**December 28 FFVI Palace descriptions and timer readout.** The audience and both banquet paths use native scene descriptions. The FFVI timer reader selects the current native display, and defeat speech follows the final battle status. [Scene, timer and defeat evidence](docs/re/IMPERIAL_PALACE_GUIDE_20261104.md#visual-descriptions).
+
 **December 28 FFVI Palace soldier tour.** Shift+G qualifies the native four-minute timer and guides the 24 soldiers with unrecorded conversations. The escort and banquet use ordinary Storyline and dialogue. [Palace tour and acceptance](docs/re/IMPERIAL_PALACE_GUIDE_20261104.md#current-behavior).
 
 **December 28 FFVI Espers and Sealed Gate.** Esper confirmation observes the roster write, and the same Esper's panel redraw preserves review position. The gate is an Object on B4 and has a proper map title in the cinematic chamber. Gate and Blackjack scene cues cover the major visible changes. Vector's entrance owns its own native transfer after the crash. [Esper behavior](docs/architecture/MENUS_AND_DIALOGUE.md) · [Gate contact](docs/re/SEALED_GATE_GUIDANCE_20261103.md#december-28-gate-contact-after-the-scene) · [Description audit](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-28-sealed-gate-and-blackjack-aftermath) · [Vector route](docs/re/STORYLINE_AUDIT_20261203.md#december-28-ffvi-vector-after-the-blackjack-crash).

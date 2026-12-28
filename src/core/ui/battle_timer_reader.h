@@ -70,15 +70,8 @@ inline std::wstring format_time(const std::wstring& minutes, const std::wstring&
     return result;
 }
 
-inline std::wstring displayed_battle_time()
+inline std::wstring displayed_screen_time(void* timer)
 {
-    // The native battle menu owns and updates this one widget. Read its
-    // initialized singleton slot without running the getter or scanning UI.
-    auto* singleton = il2cpp::class_parent(kBattleTimerManager.get());
-    auto* manager = il2cpp::read_static_ptr(singleton, "instance");
-    if (!kBattleTimerManager.is(manager) || !unity::alive(manager)) return {};
-
-    auto* timer = ref::rd<void*>(manager, fBattleTimerController);
     if (!displayed::container_visible(timer)) return {};
     auto* view = ref::rd<void*>(timer, fScreenTimerView);
     if (!displayed::container_visible(view)) return {};
@@ -92,13 +85,22 @@ inline std::wstring displayed_battle_time()
     return format_time(minutes, seconds);
 }
 
-inline void install(const char* fault_label)
+inline std::wstring displayed_battle_time()
 {
-    actions::define("TimerHelper.AnnounceBattleTimer", [fault_label] {
+    // The native battle menu owns and updates this one widget.
+    auto* singleton = il2cpp::class_parent(kBattleTimerManager.get());
+    auto* manager = il2cpp::read_static_ptr(singleton, "instance");
+    if (!kBattleTimerManager.is(manager) || !unity::alive(manager)) return {};
+    return displayed_screen_time(ref::rd<void*>(manager, fBattleTimerController));
+}
+
+inline void install(const char* fault_label, std::wstring (*read_time)() = displayed_battle_time)
+{
+    actions::define("TimerHelper.AnnounceBattleTimer", [fault_label, read_time] {
         // Battle submenus can own the Information or Status input context while
         // the native timer is still visible. Input drops the chord during loads.
         if (!battle::battle_presentation_ready()) return;
-        const auto time = hooks::guarded_r(fault_label, std::wstring{}, displayed_battle_time);
+        const auto time = hooks::guarded_r(fault_label, std::wstring{}, read_time);
         ffpr::say(time.empty() ? T(L"No battle timer displayed") : time, true);
     });
     input::add_binding(input::Key::T, input::Mod::Ctrl, input::Context::Global,

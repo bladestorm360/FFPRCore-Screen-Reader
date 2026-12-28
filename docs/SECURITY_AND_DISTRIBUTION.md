@@ -1,5 +1,21 @@
 # Build and distribution security
 
+## December 28 FFVI Palace scenes and battle feedback
+
+The scene timing, timer readout and battle feedback checks passed. The
+focused build verified 79 embedded resources. The isolated DLL smoke test
+resolved and forwarded all 47 exports and verified the boot log.
+
+Defender reported zero detections on the exact 22-file unsigned payload.
+The exclusion query was unavailable. Installation matched those 22 hashes
+and preserved 28 protected file states, including saves and settings.
+
+Installed DLL SHA-256
+`59f63991eb0464be3cc379e5e078c1dfc7a206f684b651c28f82e787fbde9bac`.
+The previous DLL SHA-256 was
+`392905b45bdc4ea133ff376366bf3d9d159f911ee9f648ea035e03a3e6a8d081`.
+Receipts are in `build_check/ff6-palace-scenes-20261228`.
+
 ## December 28 FFVI timed Palace tour
 
 The production route replay reached all 24 soldier contacts in 46 route

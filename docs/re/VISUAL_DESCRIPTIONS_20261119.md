@@ -5,6 +5,15 @@ The status audit accounts for all 525 installed condition rows. The
 original field-script reconciliation is preserved as historical evidence.
 [Audit scope and completion criteria](VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#next-audit-after-usage-resets).
 
+## December 28 FFVI Imperial Palace audience and banquet
+
+The Imperial Palace pass covers the retainer's arrival at the entrance,
+Gestahl's first audience, both parts of the banquet with and without a
+recess, Leo's entrance and departure, the party's regrouping, and the
+reward messenger. The native anchors distinguish the room reveals and
+group movements from the individual gestures.
+[Scene coverage and native evidence](IMPERIAL_PALACE_GUIDE_20261104.md#visual-descriptions).
+
 ## December 28 Sealed Gate and Blackjack aftermath
 
 The player log at 409645.234 identifies the cinematic Sealed Gate chamber
