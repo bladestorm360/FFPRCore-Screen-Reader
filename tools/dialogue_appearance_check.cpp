@@ -798,6 +798,15 @@ int main()
     require(cue().empty(), "battle loading gate");
     battle_ready = true;
     require(cue() == L"Kefka wags finger cue", "reached Kefka's exact staged page");
+    battle_script.value = L"sc_b_0047_2";
+    id.value = L"E0047_02_339_b_06";
+    require(cue().empty(), "a different title cannot use the Shadow Dragon page");
+    current_game = game::Id::FF4;
+    require(cue() == L"Golbez Shadow Dragon and fallen allies cue", "the visible page follows the Shadow Dragon's attacks");
+    id.value = L"E0047_02_339_b_05";
+    require(cue().empty(), "the earlier summons does not announce the scene before the dragon appears");
+    current_game = game::Id::FF6;
+    battle_script.value = L"sc_b_0460_1";
     for (const auto [page, line] : {std::pair{L"E0460_03_606_b_04", L"Sealed Gate first Esper passes cue"},
                                    std::pair{L"E0460_03_606_b_05", L"Sealed Gate second Esper passes cue"},
                                    std::pair{L"E0460_03_606_b_06", L"Sealed Gate third Esper and Terra cue"}}) {

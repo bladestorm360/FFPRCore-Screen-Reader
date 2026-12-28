@@ -597,12 +597,15 @@ std::wstring staged_cue(void* controller, const StagedCue& cue)
 
 std::wstring ready_battle_cue()
 {
-    if (!game::is(game::Id::FF6) || !battle::battle_presentation_ready()) return {};
+    const auto title = game::current();
+    if (!game::in(game::kFF4 | game::kFF6) || !battle::battle_presentation_ready()) return {};
     // Exact dialogue pages follow each scripted battle effect. Both the
     // field-style dialogue and battle popup have visible native text.
     const auto message = field_message_key(true);
-    struct Cue { std::wstring_view message, script, text; };
+    struct Cue { std::wstring_view message, script, text; game::Id title = game::Id::FF6; };
     static constexpr Cue cues[] = {
+        // The actor is added before its three attacks and this visible page.
+        {L"E0047_02_339_b_06", L"sc_b_0047_2", L"Golbez Shadow Dragon and fallen allies cue", game::Id::FF4},
         // The preceding SyncBattleEffect waits for Edgar's 2043 animation.
         {L"E0036_01_021_b_01", L"sc_b_0036", L"Figaro battle Edgar jumps cue"},
         // Each page follows a native SyncBattleEffect in Vargas's encounter.
@@ -628,7 +631,7 @@ std::wstring ready_battle_cue()
         {L"E1004_00_571_b_01", L"sc_b_2022", L"Kefka winged descent cue"},
     };
     for (const auto& cue : cues) {
-        if (message != cue.message) continue;
+        if (title != cue.title || message != cue.message) continue;
         auto* interpreter = ref::instance(kInterpreter);
         if (!interpreter || !fRunningFieldScript || ref::rd<bool>(interpreter, fRunningFieldScript) ||
             ref::rd_str_bounded(interpreter, fActiveScript, 48) != cue.script) return {};

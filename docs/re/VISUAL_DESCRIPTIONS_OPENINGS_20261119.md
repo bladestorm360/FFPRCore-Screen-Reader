@@ -451,7 +451,7 @@ script handoff. They have no independent major visual. Roots `0081`,
 | Dark Elf and the harp | An added cue describes Edward's harp. The native exchange explains the weakening spell and the Dark Elf encounter. |
 | Tellah and the Tower of Zot | An added cue describes Golbez's bolt. Native dialogue identifies Meteor, Tellah's final act and the rescue. |
 | Agart | The existing eruption cue covers the opening to the underworld. The native exchange identifies the object used. |
-| Golbez and Rydia | Native dialogue identifies the shadow dragon and Rydia's rescue. `sc_b_0047_2` would need a verified visible witness during the pre-ready battle action to describe either silent entrance independently. |
+| Golbez and Rydia | The ready battle's visible page after the Shadow Dragon's attacks describes the coiled dragon and Cecil's fallen allies. Rydia speaks before the actual add-fellow command. Her visual entrance still needs a verified presentation boundary. |
 | Yang and the super cannon | Added explosion cues follow the native farewell and cover Yang's sacrifice. |
 | Cid's escape and vehicle upgrades | Existing workshop and underground smoke cues cover the physical work and escape. The dialogue names the augments and explains their effect on travel. |
 | Edge's parents and the Falcon | Edge's aura has an added cue. Native dialogue identifies the transformations, deaths and Falcon acquisition. |
@@ -529,6 +529,20 @@ The scene timing replay and 47-export smoke test passed. The Steam
 library has no game executable for FFI, FFII, or FFV. FFV retains its
 previous mod files and settings in the old directory. The verified
 source is on GitHub, and local installation awaits playable copies.
+
+### December 28 Shadow Dragon in the Golbez encounter
+
+`sc_b_0047_2` waits for the battle to start and allows its ordinary
+battle AI to run before the scripted interruption. It adds monster 182,
+visible purple Shadow Dragon asset 155, at instruction 25. Three native
+attacks and the resulting incapacitations precede the visible page at
+38. The description joins that page under the existing battle-ready
+guard, with the FFIV title and exact active script required. The
+earlier summons and Rydia's later voice retain their native ordering.
+All 12 supported locales have the cue.
+The dialogue appearance replay passed. Steam has no current FFIV
+executable, so local installation remains pending. The receipt is in
+`build_check/ff4-golbez-description-20261228`.
 
 ## November 23 visual descriptions switch and Cid on deck
 
