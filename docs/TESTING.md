@@ -1,5 +1,17 @@
 # Playability and natural-play confirmation records
 
+## December 28 FFVI Vector continuation
+
+After the Blackjack crash, start Autowalk on Main storyline south of
+Vector. One request should enter Vector and continue north toward the
+Imperial Palace banquet. The offline replay covers both overworld
+entrances and excludes all five south exits from the onward leg.
+The native-input fixture also covers continued routing when the landing
+player is still moving, the controller changes or a planner result is discarded.
+The owner log confirms the original target. Playback of the updated
+route remains open.
+[Verified installation](SECURITY_AND_DISTRIBUTION.md#december-28-ffvi-vector-continuation-and-crown-memory).
+
 ## December 28 FFVI individual statue targets
 
 With Visual Descriptions on, select a single Statue of the Gods target

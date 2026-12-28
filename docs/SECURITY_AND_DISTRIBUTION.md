@@ -1,5 +1,25 @@
 # Build and distribution security
 
+## December 28 FFVI Vector continuation and crown memory
+
+The final build passed the native Autowalk and battle visual checks.
+The FFVI Storyline replay passed 478 checks and 591 production route
+legs with zero worker-native calls. The build verified 79 embedded
+resources and the isolated smoke host resolved all 47 exports.
+Defender definitions `1.469.7.0` reported zero detections on the 22
+exact payload files. The payload is unsigned and the exclusion query
+was unavailable. The FFVI install matched all 22 payload hashes and
+preserved 28 protected file states, including settings and saves.
+
+Installed DLL SHA-256
+`c6c91d95b89117b4d8b4c1d9c66a57a73f4e369bcc6eede79911d213c0f90995`.
+The Vector source checkpoint
+`e49299f900389ea8b977a33ff940e9b7be68d90b` and the crown memory source
+`b5a74718117edeaa758324f7b731a28f0ea8f8ce` were verified on GitHub.
+The previous installed DLL SHA-256 was
+`2a3034c3c9a6789e5b4ebe579e811ea9ad49f6754e75e06f24f790ab452c7064`.
+Receipts are in `build_check/ff6-vector-continuation-20261228`.
+
 ## December 28 FFVI individual statue targets
 
 The battle focus and enemy identity checks passed. The build verified

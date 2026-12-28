@@ -571,6 +571,10 @@ clears the observer. The cue has all 12 languages. The evidence uses
 the installed battle-script bundle and native binary, with workspace
 receipts in `../tools/ff6-finale-audit-followup-20261228`.
 
+The battle visual check passed, including the FFV effect regressions.
+The verified update is installed in FFVI. Gameplay timing remains open.
+[Installation evidence](../SECURITY_AND_DISTRIBUTION.md#december-28-ffvi-vector-continuation-and-crown-memory).
+
 ## November 23 visual descriptions switch and Cid on deck
 
 F8 → Speech → Visual descriptions saves one switch for the authored
