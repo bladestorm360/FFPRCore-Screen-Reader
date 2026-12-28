@@ -128,6 +128,14 @@ int main(){
             "Narshe floor titles agree between arrivals, the map key, and remote destinations");
     }
    }
+   if(game==6){
+    current=606;maps={{current,&map}};area=L"None";map.title=L"None";map.floor=0;
+    field::clear_map_name_cache();
+    const auto gate=localized(L"Sealed Gate");
+    expect(field::current_map_name()==gate&&map_key()==gate&&field::map_exit_name(current)==gate,
+           "the cinematic Sealed Gate has a shared name through every map announcement");
+    area=L"area";
+   }
    for(const auto& [id,key]:floors->obj){
     if(titles.get(id))continue; // Authored names have separate precedence checks.
     current=std::stoi(id);maps={{current,&map}};map.title=L"None";map.floor=13;

@@ -3921,7 +3921,11 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
         req.live_hazards = true;
         req.hazards = live.triggers;
         req.live_traps = true; req.traps = live.traps;
-        const bool selected_event = boko_checkpoint || ((aerial || kind == TargetKind::Infer || kind == TargetKind::AirshipTransition) && std::any_of(g.objects.begin(), g.objects.end(), [&](const auto& object) {
+        // Vector's script at the selected entrance only chooses which town
+        // map to load. It is the entrance itself, so exclude its own event.
+        const bool vector_entry = kind == TargetKind::Transition && game::is(game::Id::FF6) &&
+            ff6_scripted_exits::vector_world_entry(destination.map_id, destination.entity_id, destination.raw_name);
+        const bool selected_event = vector_entry || boko_checkpoint || ((aerial || kind == TargetKind::Infer || kind == TargetKind::AirshipTransition) && std::any_of(g.objects.begin(), g.objects.end(), [&](const auto& object) {
             return baked_route::step_event(object) && object.contains(target.x, target.y);
         }));
         const bool village_exit = kind == TargetKind::Transition && observed_village_exit(*sm,target,destination.entity_id);
@@ -4887,6 +4891,17 @@ std::vector<RemoteObject> connected_objects_snapshot(int map_id, map_state::Reso
                 r.raw_name = baked::object_identifier(o);
                 r.group = baked::str(o.group);
                 r.entity_id = o.entity_id();
+                if (baked::game_number() == 6) {
+                    namespace gate = ffpr::ff6::sealed_gate;
+                    const bool approach = gate::gate_trigger(r.map_id, r.entity_id, int(r.type));
+                    if (approach || gate::gate_barrier(r.map_id, r.entity_id, int(r.type))) {
+                        if (approach ? state.scenario_value(gate::gate_scene) != 1 : r.entity_id == gate::blocked_gate) {
+                            r.event_type = L"Interactive Object";
+                            out.push_back(std::move(r));
+                        }
+                        continue;
+                    }
+                }
                 switch (o.type) {
                 case baked::ObjType::PointIn:
                     if (!chase_entrance || o.a != kNarsheChaseArrival) continue;
@@ -6834,6 +6849,10 @@ BrowsePlanned plan_browse_snapshot(RouteSnapshot& snapshot) {
         snapshot.goal.map_id == snapshot.map_id &&
         ff5_boko_lap::checkpoint(snapshot.map_id,snapshot.goal.entity_id,snapshot.goal.cell))
         selected.push_back(snapshot.goal.cell);
+    else if (game::is(game::Id::FF6) && snapshot.kind == TargetKind::Transition &&
+        snapshot.goal.map_id == snapshot.map_id &&
+        ff6_scripted_exits::vector_world_entry(snapshot.map_id,snapshot.goal.entity_id,snapshot.goal.raw_name))
+        selected = goals_for(*snapshot.submap,snapshot.goal.cell,snapshot.kind).cells;
     else if (!selected_trap && (snapshot.kind == TargetKind::Infer || snapshot.kind == TargetKind::AirshipTransition) && snapshot.goal.map_id == snapshot.map_id &&
         std::any_of(baked::grids(*snapshot.submap).objects.begin(), baked::grids(*snapshot.submap).objects.end(),
             [&](const auto& object) { return baked_route::step_event(object) && !baked::is_trap(object) && object.contains(snapshot.goal.cell.x,snapshot.goal.cell.y); }))

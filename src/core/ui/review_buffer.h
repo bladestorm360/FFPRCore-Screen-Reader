@@ -46,6 +46,8 @@ struct Options {
 /// Claim input while an event-owned renderer snapshot is being captured.
 void begin(void* owner, const std::wstring& headline, Options options = {});
 void show(void* owner, const std::wstring& headline, std::vector<std::wstring> lines, Options options = {});
+/// Refresh the same visible page while carrying its review inputs and position.
+void refresh(void* owner, const std::wstring& headline, std::vector<std::wstring> lines, Options options);
 void clear();
 void replace_lines(std::vector<std::wstring> lines, int restore_index,
                    std::optional<std::vector<std::wstring>> brief = std::nullopt);

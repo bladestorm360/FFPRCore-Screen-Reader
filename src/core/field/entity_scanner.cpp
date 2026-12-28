@@ -47,6 +47,7 @@
 #include "../say.h"
 #include "../fieldnav/map_transition.h"
 #include "map_state.h"
+#include "../../games/ff6/sealed_gate_chests.h"
 #include "../hooks.h"
 #include "../il2cpp.h"
 #include "../log.h"
@@ -350,6 +351,18 @@ Detection ff6_scripted_contact_detector(Context& c)
     auto* property = c.property();
     if (!property || r::fPropEntityId.get() < 0) return not_handled();
     const auto id = ref::rd<int32_t>(property, r::fPropEntityId);
+    namespace gate_contact = ffpr::ff6::sealed_gate;
+    if (id == gate_contact::gate_approach || (id >= 8 && id <= 10)) {
+        const int map = current_map_id_or_user_data();
+        const bool approach = gate_contact::gate_trigger(map, id, type);
+        if (approach || gate_contact::gate_barrier(map, id, type)) {
+            if (approach ? map_state::ready_scenario_flag(gate_contact::gate_scene) == 1 :
+                           id != gate_contact::blocked_gate) return skip();
+            auto gate = make(Kind::Event, c, T(L"Sealed Gate"));
+            gate->event_type = L"Interactive Object";
+            return detected(std::move(gate));
+        }
+    }
     if (id != 4 && id != 9 && id != 197 && id != 216 && id != 219) return not_handled();
     const auto map = current_map_id_or_user_data();
     if (map != 1 && map != 3 && map != 119 && map != 121 && map != 268) return not_handled();
@@ -962,11 +975,17 @@ std::vector<EntityPtr> build_remote(RemoteInput& input) {
         } else if (!object.event_type.empty()) {
             entity->kind = Kind::Event; entity->event_type = object.event_type;
             const auto native_type = static_cast<int>(object.type);
-            entity->name = reviewed_boss_name(object.raw_name, object.map_id, object.entity_id, native_type);
-            if (entity->name.empty())
-                entity->name = safe_event_label(object.raw_name, object.event_type, object.map_id, object.entity_id, native_type);
-            else
-                entity->event_type = L"NPC";
+            if (baked::game_number() == 6 &&
+                (ffpr::ff6::sealed_gate::gate_trigger(object.map_id, object.entity_id, native_type) ||
+                 ffpr::ff6::sealed_gate::gate_barrier(object.map_id, object.entity_id, native_type))) {
+                entity->name = T(L"Sealed Gate");
+            } else {
+                entity->name = reviewed_boss_name(object.raw_name, object.map_id, object.entity_id, native_type);
+                if (entity->name.empty())
+                    entity->name = safe_event_label(object.raw_name, object.event_type, object.map_id, object.entity_id, native_type);
+                else
+                    entity->event_type = L"NPC";
+            }
             if (ff5_airship_control(object.map_id, object.entity_id, native_type, object.raw_name) ||
                 cave_submarine_control(object.map_id, object.entity_id, native_type, object.raw_name))
                 entity->event_type = L"Vehicle";

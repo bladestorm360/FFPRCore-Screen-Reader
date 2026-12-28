@@ -5,6 +5,41 @@ The status audit accounts for all 525 installed condition rows. The
 original field-script reconciliation is preserved as historical evidence.
 [Audit scope and completion criteria](VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#next-audit-after-usage-resets).
 
+## December 28 Sealed Gate and Blackjack aftermath
+
+The player log at 409645.234 identifies the cinematic Sealed Gate chamber
+as the map behind “Entering Map 606.” The gate opening and the escape
+from the cave use three continuations of the same scene. The first moves
+Terra forward and reveals Kefka and the soldiers behind the party. The
+next replaces Terra's sprite with her Esper form and moves the gate's
+two halves in opposite directions. The final continuation fades in on
+the shaking chamber and fallen party, then sends rocks across the entrance.
+
+The Blackjack deck continuation on map 585 flashes white and shakes
+before the Espers pass in front of the deck. Later passes approach from
+both sides. A red flash accompanies another impact and two party members
+fall. The separate overworld shot reveals the Blackjack trailing smoke.
+The new cues follow the active camera, draw, fade or shake producer. They
+do not use hand movements as a substitute for those scene beats.
+
+### What remains open in the audits
+
+The frozen artwork, playable map and named speaker inventories have
+separate completion records. The latest speaker pass resolved the named
+backlog. Unlabelled pages with insufficient evidence of a visible speaker
+remain for review. The campaign-wide scene review also remains open across
+all six games. Its fixed field inventory recorded 5,277 unresolved entries
+at the December 14 comparison. These are review candidates, and later
+completed scenes reduce that historical count. The battle audit recorded
+26 specific unverified presentation boundaries. A current distinct example
+is the cursor-to-backdrop mapping for the individual Statue of the Gods
+targets. The tier-level description and individual target mapping are
+separate work. Gameplay timing confirmation is tracked independently.
+
+[Field and battle audit records](VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#november-20-battle-scene-audit)
+· [Speaker review](#december-15-six-game-speaker-review-results)
+· [Statue of the Gods](VISUAL_DESCRIPTIONS_FF6_20261119.md#statue-of-the-gods-in-the-final-battle).
+
 ## December 15 description queue resume
 
 The owner resumed the existing description queue after the Storyline

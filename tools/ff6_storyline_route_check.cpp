@@ -1351,10 +1351,30 @@ void scripted_world_exit_states()
             };
             const bool reachable = std::any_of(approaches.begin(), approaches.end(), [&](Cell start) {
                 const auto leg = exdeath_routes::route(1,start,state,goal,TargetKind::Transition);
-                return leg.path.success && !leg.path.walk_phases.empty() &&
+                return leg.path.success && !leg.path.event_on_route && !leg.path.walk_phases.empty() &&
                        !leg.path.walk_phases.back().cells.empty() && leg.path.walk_phases.back().cells.back() == goal.cell;
             });
-            check(reachable, "each Vector town approach is reachable on foot from adjacent world terrain");
+            check(reachable, "either version of Vector is reachable on foot without a separate event at its entrance");
+        }
+        if (aftermath) {
+            const Arrival start{1,{1,93,189}};
+            auto after_crash=scene_state(flags,start);
+            baked_nav::MapGoal palace;
+            palace.map_id=165;
+            palace.cell={1,8,18};
+            palace.storyline=true;
+            const auto first=exdeath_routes::route(start.map,start.cell,after_crash,palace,TargetKind::Interact);
+            const auto& entrance=first.pending.incoming_transition;
+            check(first.path.success && entrance && entrance->destination==149 &&
+                  (entrance->entity_id==220 || entrance->entity_id==221),
+                  "the reported post-crash route reaches the correct version of Vector through its own entrance");
+            if (entrance) {
+                const Arrival town{entrance->destination,entrance->arrival};
+                const auto second=exdeath_routes::route(town.map,town.cell,scene_state(flags,town),palace,TargetKind::Interact);
+                const auto& arrival=second.pending.incoming_transition;
+                check(second.path.success && arrival && arrival->destination==165,
+                      "Vector's north stairs complete the second leg to the palace after the crash");
+            }
         }
     }
 }

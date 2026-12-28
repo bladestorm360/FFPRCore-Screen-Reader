@@ -108,12 +108,18 @@ merely because its registration is listed here.
 | Magic | menus/magic_menu_state.cpp and magic_menu_ff1.cpp; FF2/3/4/5/6 adapters listed in GAME_ADAPTERS | Shared state selects specialized native list/target family. FF2 levels/uses and FF3 tier slots use their own actual classes; no copied cross-game offsets |
 | Shops | shop/shop_tracker.cpp, shop_patches.cpp, shop_magic.cpp, shop_party.cpp plus FF2 command adapter | Native shop state selects buy/sell/quantity/party comparison. Price/quantity/affordability and displayed panel stay with the highlighted item; slots1–9 request comparisons |
 
-FFVI's magicite screen acknowledges successful equip and removal as soon as
-the selected character's magicite ID changes. The native details controller
-owns both the direct confirm and the transfer-popup accept path. Comparing
-the same character record around those operations leaves browsing and popup
-cancellation silent. The visible list marker still describes highlighted
-magicite independently.
+FFVI equips or removes a stone through the direct list confirm or the
+details state's commit. Both paths write to the roster through
+`OwnedCharacterData.set_MagicStoneId`. The menu can retain a separate
+character copy. The writer's confirmed change supplies one queued
+“Equipped” or “Unequipped” at the end of the native action. Opening or
+cancelling a transfer leaves the assignment unchanged. The former owner's
+cleanup runs outside the recipient's confirmation.
+
+The spells and bonuses page uses the shared information review. Up and
+Down read lines and I reads the page. A native Esper change speaks the
+new name and moves review to the heading. A refresh of the same Esper
+keeps the review position and any review keystroke already waiting.
 | Status and config | status/status_menu.cpp, status_displayed.cpp, status_navigation.cpp and config_menu.cpp | Native character/page/scroll selection owns the reader. Detail buffers use rendered fields/icons under MENU_DETAILS. Config changes actual native values; mod settings are separate |
 | Bestiary | bestiary/bestiary_patches.cpp, bestiary_reader.cpp, bestiary_navigation.cpp | Config and title Extras share completed content producer, bounded capture and owned NavigationBuffer; see BESTIARY |
 | Gallery | extras/gallery.cpp observes Extras scene state and displayed gallery focus/number/name | Read the focused native entry metadata only. Native view close/scene state clears ownership |

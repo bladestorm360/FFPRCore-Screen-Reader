@@ -1,5 +1,12 @@
 # Map labels for untitled sub-maps
 
+## December 28 FFVI Sealed Gate cinematic map
+
+Map 606 is the Sealed Gate chamber used by the opening scene, later
+gate scenes and the Zozo glimpse. The master leaves both title and
+floor blank. The localized Sealed Gate label supplies the map name
+on entry and through the shared map-name resolver.
+
 ## FFVI airship rooms
 
 The Blackjack's six maps use Flight Deck, Lounge, Lower Passage, Engine

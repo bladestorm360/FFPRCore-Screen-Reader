@@ -472,6 +472,9 @@ TargetKind target_kind_of(const Entity& e)
 {
     if(nautilus_surface::matches(static_cast<int>(game::current()),e.local_baked_map_id,
         {e.cell_layer,e.cell_x,e.cell_y},e.entity_id,e.audio_hint))return TargetKind::Spot;
+    if (game::is(game::Id::FF6) && e.category() == Category::Objects &&
+        (e.remote() ? e.remote_map_id : current_map_id()) == ffpr::ff6::sealed_gate::gate_room &&
+        e.entity_id == ffpr::ff6::sealed_gate::gate_approach) return TargetKind::Spot;
     return navigation_target_kind(e.kind,e.category(),e.aerial_transition,!e.vehicle_pad.empty());
 }
 

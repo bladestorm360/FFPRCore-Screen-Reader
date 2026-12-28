@@ -1,5 +1,23 @@
 # Playability and natural-play confirmation records
 
+## December 28 FFVI Espers, Sealed Gate and Vector
+
+In Espers, equip an unused stone, remove it, then accept a transfer.
+Each committed action should say “Equipped” or “Unequipped” once. A cancelled
+transfer stays silent. Open the spell and bonus panel on Phantom. Up and
+Down review that Esper's rows, and I reads the panel. A native Esper change
+speaks the new name. A redraw of the same Esper keeps the review position.
+
+The B4 contact is called Sealed Gate under Objects. Before the scene it
+routes to the trigger. After the rockfall it routes beside the visible
+blockage for the native interaction. The cinematic room also announces
+Sealed Gate on entry. The gate and Blackjack scenes describe the opening,
+the rockfall, the Espers passing the ship and the effects on the deck.
+
+After the crash, select Exit to Vector on the overworld. The directions
+lead to the actual entrance tile. The Storyline route continues through
+Vector to the palace. Natural-play confirmation of these changes is open.
+
 ## December 28 FFVI Tools
 
 Use Auto Crossbow or Noiseblaster in a battle with Edgar. Listen for

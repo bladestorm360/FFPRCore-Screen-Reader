@@ -29,9 +29,14 @@ constexpr bool has_branch(int map)
     return map == 1 || map == 143 || map == 165 || map == 353;
 }
 
+constexpr bool vector_world_entry(int map, int actor, std::wstring_view raw)
+{
+    return map == 1 && (actor == 220 || actor == 221) && raw == L"帝国首都ベクタへのGotoMap";
+}
+
 constexpr const Branch* branch(int map, int actor, std::wstring_view raw)
 {
-    if (map == 1 && (actor == 220 || actor == 221) && raw == L"帝国首都ベクタへのGotoMap")
+    if (vector_world_entry(map, actor, raw))
         return &vector;
     if (map == 165 && actor >= 59 && actor <= 67 && raw == L"帝国城から帝国首都ベクタへのGotoMap")
         return &vector;

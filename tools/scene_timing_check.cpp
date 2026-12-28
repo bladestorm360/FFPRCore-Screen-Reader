@@ -1087,6 +1087,7 @@ int main()
     const std::string common_catalog_text{std::istreambuf_iterator<char>(common_catalog), {}};
     int opening_cues = 0;
     int opera_cues = 0;
+    int sealed_gate_cues = 0;
     int opera_field_cues = 0;
     int camp_cues = 0;
     int train_cues = 0;
@@ -1152,7 +1153,8 @@ int main()
             if (group == std::end(ff5_groups)) continue;
             ++group->replayed;
         } else if (cue.title == game::Id::FF6) {
-            if (cue.script == L"sc_e_0315" && cue.map == 112) ++opera_cues;
+            if (cue.text.starts_with(L"Sealed Gate ") || cue.text.starts_with(L"Blackjack after gate ")) ++sealed_gate_cues;
+            else if (cue.script == L"sc_e_0315" && cue.map == 112) ++opera_cues;
             else if (cue.text.starts_with(L"Opera description ") && cue.trigger != CueTrigger::StartFlight) ++opera_field_cues;
             else if (cue.text.starts_with(L"Phantom Train ")) ++train_cues;
             else if (cue.text.starts_with(L"Baren ") || cue.text.starts_with(L"Gau ") ||
@@ -1251,6 +1253,7 @@ int main()
     }
     expect(train_cues == 68, "the train scene replay covers the escape, detachment, Siegfried and post-battle farewell");
     expect(opera_cues == 14, "all Impresario scene actions use exact commands and visible motion or pose evidence");
+    expect(sealed_gate_cues == 13, "the gate and Blackjack replay includes screen effects, arrivals, and aftermath");
     expect(opera_field_cues == 22, "all new Opera field cues use native commands through the world-map arrival");
     expect(veldt_cues == 76, "the Veldt replay covers Baren Falls, Gau's introduction and recruitment, and the cave scenes");
     expect(reunion_cues == 38, "the Narshe replay covers the reunion, Imperial orders, climb, and attack");

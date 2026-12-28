@@ -1,6 +1,7 @@
 // FF6 Esper list and acquired-magic page: current rendered fields and markers.
 #include "ability.h"
 #include <climits>
+#include <optional>
 #include "../../core/core.h"
 #include "../../core/dedup.h"
 #include "../../core/frame.h"
@@ -30,10 +31,9 @@ ref::Class kDetails{"Serial.FF6.UI.KeyInput", "MagicStoneDetailsController", k6}
 ref::Method mDetailsShow{kDetails, "Show", 3}, mDetailsUpdateView{kDetails, "UpdateView", 2};
 ref::Method mDetailsReady{kDetails, "WaitInputInit", 0};
 ref::Method mEquipStone{kDetails, "EquipMagicStone", 3}, mEquipStoneInit{kDetails, "EquipMagicStoneInit", 0};
-ref::Class kDetailsBase{"Serial.FF6.UI", "MagicStoneDetailsControllerBase", k6};
-ref::Field fEquipCharacter{kDetailsBase, "targetCharacter"};
 ref::Class kEquipCharacter{"Last.Data.User", "OwnedCharacterData", k6};
 ref::Method mEquippedStone{kEquipCharacter, "get_MagicStoneId", 0};
+ref::Method mSetEquippedStone{kEquipCharacter, "set_MagicStoneId", 1};
 ref::Class kWindow{"Serial.FF6.UI.KeyInput", "AbilityWindowController", k6};
 ref::Method mWindowActive{kWindow, "SetActive", 1};
 void* g_list_controller = nullptr, *g_details_controller = nullptr, *g_last_controller = nullptr;
@@ -64,7 +64,8 @@ void clear_buffer() {
     g_last_controller = nullptr;
     g_last_full.clear();
 }
-void buffer(void* controller, void* view, const std::wstring& heading, std::vector<std::wstring> rows, bool announce) {
+void buffer(void* controller, void* view, const std::wstring& heading, std::vector<std::wstring> rows,
+            bool announce, bool refresh = false) {
     if (!displayed::container_visible(view) || heading.empty()) return;
     g_last_controller = controller;
     g_last_full = heading + (rows.empty() ? L"" : L". " + text::join(rows, L". "));
@@ -72,7 +73,8 @@ void buffer(void* controller, void* view, const std::wstring& heading, std::vect
     options.domain = ui::review::Domain::Information;
     options.include_headline = true;
     options.announce = announce;
-    ui::review::show(view, heading, std::move(rows), std::move(options));
+    if (refresh) ui::review::refresh(view, heading, std::move(rows), std::move(options));
+    else ui::review::show(view, heading, std::move(rows), std::move(options));
 }
 bool announce_list(void* self, int index) {
     if (!unity::alive(self) || !kStoneList.is(self) || !unity::active_in_hierarchy(self)) return false;
@@ -148,7 +150,7 @@ bool read_details(void* self, bool announce) {
     add(rows, text::join(bonus, L" "));
     footer(view, rows);
     set_ability_focus(self, displayed::text_field(view, "descriptionText"));
-    buffer(self, view, heading, std::move(rows), announce);
+    buffer(self, view, heading, std::move(rows), announce, !announce);
     return true;
 }
 using ListSelect = void (*)(void*, int32_t, int32_t, const void*);
@@ -204,44 +206,55 @@ void d_details_ready(void* self, const void* mi) {
     });
 }
 
-thread_local bool g_equip_in_progress = false;
-int equipped_stone(void* character) {
-    return kEquipCharacter.is(character) && mEquippedStone ? ref::call<int>(mEquippedStone, character) : -1;
+using SetEquippedStone = void (*)(void*, int32_t, const void*);
+SetEquippedStone o_set_equipped_stone;
+thread_local std::optional<bool>* g_stone_change = nullptr;
+void d_set_equipped_stone(void* character, int32_t id, const void* mi) {
+    if (!g_stone_change) {
+        o_set_equipped_stone(character, id, mi);
+        return;
+    }
+    // Both menu flows update the roster-owned record. The character captured
+    // by the menu can be a separate copy, even during the same native call.
+    const auto before = hooks::guarded_r("FF6.Esper.BeforeWrite", std::optional<int32_t>{}, [=]() -> std::optional<int32_t> {
+        if (!kEquipCharacter.is(character) || !mEquippedStone) return {};
+        return ref::call<int32_t>(mEquippedStone, character);
+    });
+    o_set_equipped_stone(character, id, mi);
+    if (!before || *before == id) return;
+    hooks::guarded("FF6.Esper.AfterWrite", [=] {
+        if (ref::call<int32_t>(mEquippedStone, character) == id) *g_stone_change = id > 0;
+    });
 }
-void confirm_stone_change(void* self, void* character, const auto& native) {
-    if (g_equip_in_progress) {
+void confirm_stone_change(void* self, const auto& native) {
+    if (g_stone_change || !frame::on_main_thread() ||
+        !hooks::guarded_r("FF6.Esper.ConfirmOwner", false, [=] { return kDetails.is(self); })) {
         native();
         return;
     }
-    struct ConfirmationScope {
-        ConfirmationScope() { g_equip_in_progress = true; }
-        ~ConfirmationScope() { g_equip_in_progress = false; }
-    } scope;
-    const int before = hooks::guarded_r("FF6.Esper.ConfirmBefore", -1, [=] {
-        // The list's direct confirmation also calls the details controller,
-        // which can be hidden while it applies the native change.
-        return frame::on_main_thread() && kDetails.is(self) ? equipped_stone(character) : -1;
-    });
-    native();
-    if (before < 0) return;
-    hooks::guarded("FF6.Esper.ConfirmAfter", [=] {
-        // The native character data changes synchronously. Opening or declining
-        // the transfer popup and browsing never change this value.
-        const int after = equipped_stone(character);
-        if (after >= 0 && after != before) ffpr::say(T(after ? L"Equipped" : L"Unequipped"));
+    std::optional<bool> change;
+    {
+        struct ConfirmationScope {
+            explicit ConfirmationScope(std::optional<bool>& result) { g_stone_change = &result; }
+            ~ConfirmationScope() { g_stone_change = nullptr; }
+        } scope(change);
+        // Covers the direct list confirmation and the details state commit.
+        // A transfer popup removes the previous owner's stone outside this
+        // scope. Only the selected member's confirmed result is announced.
+        native();
+    }
+    if (change) hooks::guarded("FF6.Esper.ConfirmSpeech", [&] {
+        ffpr::say(T(*change ? L"Equipped" : L"Unequipped"), false);
     });
 }
 using Equip = void (*)(void*, void*, void*, bool, const void*);
 Equip o_equip_stone;
 Ready o_equip_stone_init;
 void d_equip_stone(void* self, void* character, void* candidates, bool popup, const void* mi) {
-    confirm_stone_change(self, character, [&] { o_equip_stone(self, character, candidates, popup, mi); });
+    confirm_stone_change(self, [&] { o_equip_stone(self, character, candidates, popup, mi); });
 }
 void d_equip_stone_init(void* self, const void* mi) {
-    auto* character = hooks::guarded_r("FF6.Esper.ConfirmCharacter", static_cast<void*>(nullptr), [=] {
-        return kDetails.is(self) ? ref::rd<void*>(self, fEquipCharacter) : nullptr;
-    });
-    confirm_stone_change(self, character, [&] { o_equip_stone_init(self, mi); });
+    confirm_stone_change(self, [&] { o_equip_stone_init(self, mi); });
 }
 
 using Active = void (*)(void*, bool, const void*);
@@ -259,6 +272,7 @@ int install() {
         (hooks::attach(mDetailsReady, &d_details_ready, &o_details_ready) ? 1 : 0) +
         (hooks::attach(mEquipStone, &d_equip_stone, &o_equip_stone) ? 1 : 0) +
         (hooks::attach(mEquipStoneInit, &d_equip_stone_init, &o_equip_stone_init) ? 1 : 0) +
+        (hooks::attach(mSetEquippedStone, &d_set_equipped_stone, &o_set_equipped_stone) ? 1 : 0) +
         (hooks::attach(mWindowActive, &d_window_active, &o_window_active) ? 1 : 0);
 }
 core::Install s_install{"FF6.AbilityEspers", &install, 521, k6};

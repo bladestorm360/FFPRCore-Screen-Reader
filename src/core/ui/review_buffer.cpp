@@ -235,6 +235,14 @@ bool pending_action(void (*action)());
 void show(void* owner, const std::wstring& headline, std::vector<std::wstring> lines, Options options) {
     show_impl(owner, headline, std::move(lines), std::move(options), false);
 }
+void refresh(void* owner, const std::wstring& headline, std::vector<std::wstring> lines, Options options) {
+    const bool same_page = owns(owner);
+    if (same_page) {
+        options.restore_index = g_build_pending ? g_options.restore_index : g_buffer.index();
+        options.announce = g_build_pending && g_options.announce;
+    }
+    show_impl(owner, headline, std::move(lines), std::move(options), same_page);
+}
 void begin(void* owner, const std::wstring& headline, Options options) {
     clear();
     if (!displayed::container_visible(owner)) return;

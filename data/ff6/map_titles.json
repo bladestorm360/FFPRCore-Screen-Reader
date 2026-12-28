@@ -171,6 +171,9 @@
   "352": {
     "entity": "回復の泉"
   },
+  "606": {
+    "text": "Sealed Gate"
+  },
   "611": "MSG_MAP_NAME_40",
   "@entryFloors": {
     "22": "MSG_ARA_NAME_13",

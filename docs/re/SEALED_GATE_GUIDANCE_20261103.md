@@ -1,5 +1,19 @@
 # Cave to the Sealed Gate: full-dungeon guidance
 
+## December 28 gate contact after the scene
+
+The player's log at 409779.843 identifies the old Scene trigger one step
+north after returning to B4. Before the scene, map 411's entity 5 is
+the step-on Sealed Gate trigger at (10, 28). Script 488 takes the party
+into the cinematic chamber. Once scenario receipt 225 is set, native
+entities 8–10 block the row and carry the same interaction message.
+
+Pathfinder lists Sealed Gate under Objects. The early object retains
+the step-on route. After the scene the list uses the live central barrier,
+entity 9, which the player can approach and interact with. The flanking
+barriers retain native collision. The distant cave listing follows the
+same state and publishes one gate destination.
+
 Source/focused checkpoint complete: the17th guide, owned bridge model and
 cue/choice controller pass all previous model/controller and general state/guide
 checks.37 actual physical journeys/six continuations now pass, including both

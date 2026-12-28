@@ -358,27 +358,50 @@ int main(){using namespace fixture;background::prepare();int failed=0;auto expec
  set(ability_window,"magicStoneDetailsController",&details);
  ffpr::ff6::o_DetailsShow=&show;ffpr::ff6::o_DetailsUpdateView=&details_update;spoken.clear();ffpr::ff6::d_DetailsShow(&details,nullptr,nullptr,nullptr,nullptr);ffpr::ff6::d_DetailsUpdateView(&details,nullptr,nullptr,nullptr);tick();tick();spoken.clear();ui::review::details();expect(contains(L"Alexander, Equipped")&&contains(L"Holy, 100%, x 2, Mastered")&&contains(L"At level up: Strength + 2")&&contains(L"MP Cost 45"),"acquired page buffer includes every rendered progress/rate/bonus/description/cost field");spoken.clear();ui::review::next();expect(contains(L"Progress, Acquisition Rate"),"arrows browse the assembled page without changing native Esper selection");
  Node replacement;replacement.id=2;stone_name.value=L"Ramuh";spoken.clear();ffpr::ff6::d_DetailsUpdateView(&details,nullptr,&replacement,nullptr);tick();expect(contains(L"Ramuh, Equipped"),"native details highlight change announces the newly selected Esper and its equip marker");
+ spoken.clear();ui::review::next();ui::review::next();
+ expect(ui::review::index()==2,"details review is on the first spell");
+ ffpr::ff6::read_details(&details,false);
+ ui::review::previous();
+ ffpr::ff6::read_details(&details,false);
+ spoken.clear();tick();tick();
+ expect(spoken==std::vector<std::wstring>{L"Progress, Acquisition Rate"}&&ui::review::index()==1,
+        "a same-Esper view refresh keeps the review position and replays Up during publication");
  {
-  Node character;int selected_id=1;
+  Node menu_character, roster_character, former_owner;
+  List candidates{&roster_character};
+  former_owner.id=2;
   const auto previous_owner=frame::g_main_tid;
   frame::g_main_tid=GetCurrentThreadId();
   extra_methods["get_MagicStoneId"]=reinterpret_cast<void*>(+[](void* object,const void*){return static_cast<Node*>(object)->id;});
-  ffpr::ff6::o_equip_stone=+[](void*,void* member,void* chosen,bool popup,const void*){
-      if(!popup)static_cast<Node*>(member)->id=*static_cast<int*>(chosen);
+  ffpr::ff6::o_set_equipped_stone=+[](void* member,int32_t id,const void*) {
+      static_cast<Node*>(member)->id=id;
   };
-  ffpr::ff6::o_equip_stone_init=+[](void* view,const void*){static_cast<Node*>(get(*static_cast<Node*>(view),"targetCharacter"))->id=2;};
-  set(details,"targetCharacter",&character);
-  spoken.clear();ffpr::ff6::d_equip_stone(&details,&character,&selected_id,true,nullptr);
+  ffpr::ff6::o_equip_stone=+[](void*,void*,void* candidates,bool popup,const void*){
+      if(popup)return;
+      auto* member=static_cast<Node*>(static_cast<List*>(candidates)->front());
+      ffpr::ff6::d_set_equipped_stone(member,member->id==1?0:1,nullptr);
+  };
+  ffpr::ff6::o_equip_stone_init=+[](void* view,const void*){
+      auto* member=get(*static_cast<Node*>(view),"fixtureRosterMember");
+      ffpr::ff6::d_set_equipped_stone(member,2,nullptr);
+  };
+  set(details,"fixtureRosterMember",&roster_character);
+  spoken.clear();ffpr::ff6::d_equip_stone(&details,&menu_character,&candidates,true,nullptr);
   expect(spoken.empty(),"opening the magicite transfer prompt does not speak an uncommitted change");
   details.active=false;
-  ffpr::ff6::d_equip_stone(&details,&character,&selected_id,false,nullptr);
-  expect(spoken==std::vector<std::wstring>{L"Equipped"},"direct list confirm reads successful assignment even when the details controller is hidden");
+  ffpr::ff6::d_equip_stone(&details,&menu_character,&candidates,false,nullptr);
+  expect(spoken==std::vector<std::wstring>{L"Equipped"}&&menu_character.id==0&&roster_character.id==1,
+         "direct list confirm announces the roster write even though the hidden details controller holds a separate copy");
+  spoken.clear();ffpr::ff6::d_equip_stone(&details,&menu_character,&candidates,false,nullptr);
+  expect(spoken==std::vector<std::wstring>{L"Unequipped"}&&roster_character.id==0,
+         "direct list removal confirms the roster write to an empty slot");
   details.active=true;
-  spoken.clear();ffpr::ff6::d_equip_stone_init(&details,nullptr);
-  expect(spoken==std::vector<std::wstring>{L"Equipped"},"accepted transfer reads one successful assignment");
-  selected_id=0;spoken.clear();ffpr::ff6::d_equip_stone(&details,&character,&selected_id,false,nullptr);
-  ffpr::ff6::d_equip_stone(&details,&character,&selected_id,false,nullptr);
-  expect(spoken==std::vector<std::wstring>{L"Unequipped"},"only a real change to an empty slot announces unequipped");
+  spoken.clear();ffpr::ff6::d_set_equipped_stone(&former_owner,0,nullptr);
+  expect(spoken.empty(),"transfer cleanup of the former owner is not a separate player removal");
+  ffpr::ff6::d_equip_stone_init(&details,nullptr);
+  ffpr::ff6::d_equip_stone_init(&details,nullptr);
+  expect(spoken==std::vector<std::wstring>{L"Equipped"}&&roster_character.id==2,
+         "accepted transfer announces the committed assignment once, and an unchanged write is silent");
   extra_methods.erase("get_MagicStoneId");
   frame::g_main_tid=previous_owner;
  }

@@ -1,5 +1,20 @@
 # Storyline route audit across the six Pixel Remasters
 
+## December 28 FFVI Vector after the Blackjack crash
+
+After two encounters on the way to the Imperial Palace, the log shows
+the remaining overworld route going from 85 steps at 410094.906 to
+46 at 410121.875. The player stopped Autowalk at 410124.437. The exit
+list then showed “Event required” on a 33-step route from (93, 189)
+to Vector's entrance at (120, 187).
+
+The two world entrances use native script 1187. It checks receipt 226
+and loads either Vector map 143 or aftermath map 149. It requires no
+separate event. Pathfinder now treats the selected entrance's trigger
+as the exit itself. The native foot-only rule still applies. The return
+route goes through aftermath Vector and takes the north stairs to the
+Imperial Palace.
+
 ## December 17 spoiler-free destination labels
 
 The owner's FFVI log shows the two available character scenes announced by

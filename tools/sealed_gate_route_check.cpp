@@ -433,6 +433,22 @@ int qualify(bool survey=false){
  expect(follow(story,story_at,entrance(411,1,story),TargetKind::Spot)&&story.current_map_id==411&&
         follow(story,story_at,actor(411,5),TargetKind::Spot),
         "native gate approach and scene are reachable before any treasure or optional passage receipt");
+ story.scenario[225]=1;
+ const auto blocked_gate=actor(411,9);
+ story_at={blocked_gate.cell.layer,10,29};
+ expect(follow(story,story_at,blocked_gate,TargetKind::Interact)&&story_at.y==29,
+        "the post-scene gate is an adjacent interaction with the central barrier");
+ map_state::Resolver after_gate(story,fixture::records);
+ const auto gate_rows=connected_objects_snapshot(408,after_gate,{});
+ int listed_gate=0;
+ for (const auto& row : gate_rows) {
+  if(row.map_id==411 && (row.entity_id==5||row.entity_id==8||row.entity_id==9||row.entity_id==10)) {
+   ++listed_gate;
+   expect(row.entity_id==9 && row.event_type==L"Interactive Object",
+          "other cave floors list the sealed gate barrier under Objects after the scene");
+  }
+ }
+ expect(listed_gate==1,"one gate destination replaces the retired trigger and duplicate flanks");
  expect(!fixture::wrong_owner,"no native API enters the route worker");std::printf("Sealed Gate physical qualification: %d journeys/%d continuations/%d failures/owner%d\n",journeys,transfers,failures,fixture::wrong_owner.load());return failures?1:0;
 }
 }

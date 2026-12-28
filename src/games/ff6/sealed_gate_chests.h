@@ -12,6 +12,14 @@ inline constexpr Cell bridge_start{1,8,4}, west_contact{1,8,9}, east_shelf{1,15,
 inline constexpr Cell west_chest_shelf{1,9,9}; // stable in both phases beside the timed contact
 inline constexpr Cell north_exit{1,6,1}, south_exit{1,18,15};
 inline constexpr int bridge_trigger = 12;
+inline constexpr int gate_room = 411, gate_scene = 225;
+inline constexpr int gate_approach = 5, blocked_gate = 9;
+inline bool gate_trigger(int map, int entity, int type) {
+    return map == gate_room && entity == gate_approach && type == int(field::baked::ObjType::Event);
+}
+inline bool gate_barrier(int map, int entity, int type) {
+    return map == gate_room && entity >= 8 && entity <= 10 && type == int(field::baked::ObjType::Entity);
+}
 inline int bridge_exit(const field::baked_nav::MapGoal& goal) {
     if(goal.map_id!=bridge_room)return 0;
     if(goal.entity_id==2&&goal.cell==north_exit)return 2;
