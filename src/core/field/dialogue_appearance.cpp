@@ -618,6 +618,11 @@ std::wstring ready_battle_cue()
         {L"E0065_01_347_b_25", L"sc_b_0065", L"Lethe Sabin dives cue"},
         {L"E0065_01_347_b_30", L"sc_b_0065", L"Lethe river splash cue"},
         {L"E0460_01_606_b_04", L"sc_b_0460_1", L"Kefka wags finger cue"},
+        // The first two Esper effects run before Kefka reacts. The third
+        // passes before the script synchronizes Terra's appearance.
+        {L"E0460_03_606_b_04", L"sc_b_0460_1", L"Sealed Gate first Esper passes cue"},
+        {L"E0460_03_606_b_05", L"sc_b_0460_1", L"Sealed Gate second Esper passes cue"},
+        {L"E0460_03_606_b_06", L"sc_b_0460_1", L"Sealed Gate third Esper and Terra cue"},
         {L"E0547_01_425_b_10", L"sc_b_0547", L"Relm joins Ultros scene cue"},
         {L"E0555_05_180_b_03", L"sc_b_0555_2", L"Kefka turns forward cue"},
         {L"E1004_00_571_b_01", L"sc_b_2022", L"Kefka winged descent cue"},

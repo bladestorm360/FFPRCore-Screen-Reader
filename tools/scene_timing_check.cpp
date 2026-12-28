@@ -1253,7 +1253,7 @@ int main()
     }
     expect(train_cues == 68, "the train scene replay covers the escape, detachment, Siegfried and post-battle farewell");
     expect(opera_cues == 14, "all Impresario scene actions use exact commands and visible motion or pose evidence");
-    expect(sealed_gate_cues == 13, "the gate and Blackjack replay includes screen effects, arrivals, and aftermath");
+    expect(sealed_gate_cues == 17, "the gate and Blackjack replay includes the chamber, flight, and crash aftermath");
     expect(opera_field_cues == 22, "all new Opera field cues use native commands through the world-map arrival");
     expect(veldt_cues == 76, "the Veldt replay covers Baren Falls, Gau's introduction and recruitment, and the cave scenes");
     expect(reunion_cues == 38, "the Narshe replay covers the reunion, Imperial orders, climb, and attack");

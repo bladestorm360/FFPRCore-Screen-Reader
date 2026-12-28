@@ -798,6 +798,20 @@ int main()
     require(cue().empty(), "battle loading gate");
     battle_ready = true;
     require(cue() == L"Kefka wags finger cue", "reached Kefka's exact staged page");
+    for (const auto [page, line] : {std::pair{L"E0460_03_606_b_04", L"Sealed Gate first Esper passes cue"},
+                                   std::pair{L"E0460_03_606_b_05", L"Sealed Gate second Esper passes cue"},
+                                   std::pair{L"E0460_03_606_b_06", L"Sealed Gate third Esper and Terra cue"}}) {
+        id.value = page;
+        require(cue() == line, "description follows the exact gate battle effect");
+        visual_descriptions = false;
+        require(cue().empty(), "the gate battle description honors Visual Descriptions Off");
+        visual_descriptions = true;
+    }
+    battle_script.value = L"sc_b_0460_2";
+    require(cue().empty(), "the alternate gate script cannot borrow the active cutaway cue");
+    battle_script.value = L"sc_b_0460_1";
+    id.value = L"E0460_03_606_b_07";
+    require(cue().empty(), "the following pause does not repeat Terra's appearance");
     id.value = L"E0036_01_021_b_01";
     require(cue().empty(), "Edgar's jump page cannot attach to another battle script");
     battle_script.value = L"sc_b_0036";

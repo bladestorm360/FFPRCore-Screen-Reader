@@ -22,9 +22,27 @@ fall. The separate overworld shot reveals the Blackjack trailing smoke.
 The new cues follow the active camera, draw, fade or shake producer. They
 do not use hand movements as a substitute for those scene beats.
 
-The gate's scripted battle cutaway uses a separate presentation path for
-the three Esper effects and Terra's reappearance. Their visible timing
-remains open alongside the field and deck cues implemented here.
+### Sealed Gate chamber and Blackjack crash follow-up
+
+The player's playthrough records the Sealed Gate chamber at 409645.234,
+the three approaches in the Kefka cutaway at 409704.328–409717.687, and
+Terra's direction to return to the airship at 409756.343. The Blackjack
+flight begins in a separate scene after the party leaves the cave.
+
+The chamber reveal and tremor now use `sc_e_0460_1` instruction 8 and
+`sc_e_0460_2` instruction 32. Encounter 454 runs `sc_b_0460_1`. The
+native Esper effects 2106, 2107 and 2108 start at instructions 71, 79
+and 88. The first two descriptions lead into Kefka's following visible
+pages. The third accompanies the first page after the effect for Terra's
+appearance. The mod uses the ready battle's exact script and page.
+
+The flight cuts from a following camera to a stationary one in
+`sc_e_0461_3`. The new cue follows the overlay clearing at instruction
+42. The picture fades to black before the native impact sound. On the
+next fade-in, map 119 `sc_e_0461_5` instruction 7, the party leader has
+been placed in the lying pose on the deck. That reveal supplies a crash
+aftermath description. All seven added cues use the Visual Descriptions
+setting and have 12 locales.
 
 ### What remains open in the audits
 
