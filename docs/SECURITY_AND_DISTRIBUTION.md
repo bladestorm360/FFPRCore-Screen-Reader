@@ -1,5 +1,21 @@
 # Build and distribution security
 
+## December 28 FFVI Sealed Gate and Blackjack descriptions
+
+The scene timing and dialogue appearance checks, 79 embedded resources,
+and the isolated 47-export smoke test passed. Defender definitions
+`1.469.7.0` reported zero detections for the 22 staged files. The
+unsigned payload retained its hashes and the exclusion query was
+unavailable. The verified FFVI install matched the staged payload and
+preserved all 28 protected states, including settings and saves.
+
+Installed DLL SHA-256
+`29dbf639741870e459193f4e2183599657c30b89df9adf4bd6ea2c535aa11c25`.
+Source checkpoint `056628f8779ea9cfee1c87e2ae7b1b042059bbd1` is verified
+on GitHub. The previous DLL was
+`d9e37fcad3726b9f70397a517b159cc30cf118ab6fe94de8e7b50a4d9e08c21e`.
+Receipts are in `build_check/ff6-sealed-gate-crash-descriptions-20261228`.
+
 ## December 28 FFVI Espers, Sealed Gate and Vector
 
 All five focused checks, 79 embedded resources and the isolated 47-export

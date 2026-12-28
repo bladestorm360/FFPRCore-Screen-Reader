@@ -44,6 +44,10 @@ been placed in the lying pose on the deck. That reveal supplies a crash
 aftermath description. All seven added cues use the Visual Descriptions
 setting and have 12 locales.
 
+Both offline replays passed and the verified update is installed in FFVI.
+Gameplay playback remains unconfirmed.
+[Build and installation](../SECURITY_AND_DISTRIBUTION.md#december-28-ffvi-sealed-gate-and-blackjack-descriptions).
+
 ### What remains open in the audits
 
 The frozen artwork, playable map and named speaker inventories have

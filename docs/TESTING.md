@@ -1,5 +1,14 @@
 # Playability and natural-play confirmation records
 
+## December 28 FFVI Sealed Gate chamber and Blackjack crash
+
+With Visual Descriptions on, the chamber scene describes the gate's
+appearance, the tremor after it opens, the Espers that pass Kefka and
+Terra appearing. After the party boards the Blackjack, listen for the
+view changing during the flight and the leader lying on the deck after
+the crash. The impact is heard while the screen is black. The two
+offline scene and dialogue checks passed. Gameplay timing remains open.
+
 ## December 28 FFVI Espers, Sealed Gate and Vector
 
 In Espers, equip an unused stone, remove it, then accept a transfer.
