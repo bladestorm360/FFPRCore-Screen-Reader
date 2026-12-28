@@ -4157,6 +4157,34 @@
     "th": "ขึ้นแพแล้วชนะการต่อสู้ รักษา บานอน ให้มีชีวิตอยู่",
     "pt": "Embarque na jangada e vença a batalha. Mantenha Banon vivo."
   },
+  "BossVisual.StatueMiddleTier": {
+    "en": "The view climbs to a tangle of pale limbs and faces, with violet cloth hanging beneath them.",
+    "ja": "視点が上がり、青白い手足や顔が絡み合う。その下には紫の布が垂れている。",
+    "fr": "La vue remonte vers un enchevêtrement de membres et de visages pâles, sous lesquels pend un drapé violet.",
+    "it": "L’inquadratura sale verso un groviglio di membra e volti pallidi, sotto cui pende un drappo viola.",
+    "de": "Der Blick wandert zu ineinander verschlungenen bleichen Gliedern und Gesichtern. Darunter hängt violetter Stoff.",
+    "es": "La vista asciende hasta un entramado de extremidades y rostros pálidos, del que cuelga una tela violeta.",
+    "ko": "시점이 위로 올라가자 창백한 팔다리와 얼굴들이 뒤엉켜 있고, 그 아래로 보랏빛 천이 드리워져 있다.",
+    "zht": "鏡頭往上移，一團蒼白的肢體與臉孔交纏，下方垂著紫色布幔。",
+    "zhc": "镜头向上移动，一团苍白的肢体与面孔交缠，下方垂着紫色布幔。",
+    "ru": "Камера поднимается к сплетению бледных конечностей и лиц. Под ними свисает фиолетовая ткань.",
+    "th": "มุมมองเลื่อนขึ้นไปยังแขนขาและใบหน้าซีดที่พันกัน โดยมีผ้าสีม่วงห้อยอยู่ด้านล่าง",
+    "pt": "A imagem sobe até um emaranhado de membros e rostos pálidos, com um tecido violeta pendendo abaixo."
+  },
+  "BossVisual.StatueUpperTier": {
+    "en": "Above blue-violet robes stands a pale figure, framed by orange flames and a gold star.",
+    "ja": "青紫の衣の上に青白い人影が立ち、橙の炎と金の星がその姿を縁取る。",
+    "fr": "Une silhouette pâle se dresse au-dessus d’un drapé bleu-violet, encadrée de flammes orange et d’une étoile dorée.",
+    "it": "Una figura pallida si erge sopra vesti blu-viola, incorniciata da fiamme arancioni e una stella dorata.",
+    "de": "Über blauvioletten Gewändern steht eine bleiche Gestalt, umrahmt von orangefarbenen Flammen und einem goldenen Stern.",
+    "es": "Sobre unas vestiduras azul violáceo se alza una figura pálida, enmarcada por llamas naranjas y una estrella dorada.",
+    "ko": "청보라색 옷자락 위로 창백한 형체가 서 있고, 주황색 불꽃과 금빛 별이 둘러싸고 있다.",
+    "zht": "藍紫色衣袍上方立著一個蒼白身影，周圍是橙色火焰與金色星星。",
+    "zhc": "蓝紫色衣袍上方立着一个苍白身影，周围是橙色火焰与金色星星。",
+    "ru": "Над сине-фиолетовыми одеждами возвышается бледная фигура в окружении оранжевого пламени и золотой звезды.",
+    "th": "ร่างซีดยืนอยู่เหนืออาภรณ์สีน้ำเงินอมม่วง มีเปลวไฟสีส้มและดาวสีทองล้อมกรอบ",
+    "pt": "Uma figura pálida se ergue acima das vestes azul-violeta, emoldurada por chamas alaranjadas e uma estrela dourada."
+  },
   "BossVisual.YmirIn": {
     "en": "Ymir withdraws into its shell.",
     "ja": "ユミールが殻に引っ込んだ。",

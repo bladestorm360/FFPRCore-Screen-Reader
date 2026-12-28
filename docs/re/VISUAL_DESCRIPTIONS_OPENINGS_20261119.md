@@ -493,7 +493,7 @@ script handoff. They have no independent major visual. Roots `0081`,
 | Celes and Cid | The alternate Solitary Island paths retain their different dialogue. The cliff path cues describe the fall and Celes on the shore. |
 | Figaro's return and the Falcon | The existing Figaro cue and added Falcon emergence cover both returns. |
 | Light of Judgment and reunions | The existing beam cue and native reunion exchanges cover the attack and who rejoins the party. |
-| Kefka and ending escape | Added barrier and ending-bird cues accompany the existing winged Kefka and title cues. The earlier tiers in `sc_b_2022` need a verified renderer and skip boundary for independent automatic descriptions. |
+| Kefka and ending escape | Barrier and bird cues accompany the title and winged Kefka. The completed native scrolls describe the revealed middle and upper statue tiers. [Final-battle evidence](VISUAL_DESCRIPTIONS_FF6_20261119.md#statue-of-the-gods-in-the-final-battle). |
 
 ### Verification
 
@@ -525,6 +525,10 @@ visible. The lines have all 12 locales and use the shared scene setting.
 
 The native source comparison for these bindings is recorded in
 `build_check/scene-audit-ff1-ff2-ff5-20261228/native-scene-check.txt`.
+The scene timing replay and 47-export smoke test passed. The Steam
+library has no game executable for FFI, FFII, or FFV. FFV retains its
+previous mod files and settings in the old directory. The verified
+source is on GitHub, and local installation awaits playable copies.
 
 ## November 23 visual descriptions switch and Cid on deck
 

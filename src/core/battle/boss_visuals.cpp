@@ -65,8 +65,10 @@ ref::Class kEnemyEntity{"Last.Battle", "BattleEnemyEntity", game::kFF6};
 ref::Field fInitialAsset{kEnemyEntity, "monsterAssetId"};
 ref::Class kFF6AnimState{"Last.Battle", "AnimStateController", game::kFF6};
 ref::Field fStanding{kFF6AnimState, "currentStandingState"};
-ref::Class kPaintingScript{"Last.Interpreter.Instructions.SystemCall", "Current", game::kFF6};
-ref::Method mPainting{kPaintingScript, "ChadarnookSwich", 1};
+ref::Class kFf6BattleScript{"Last.Interpreter.Instructions.SystemCall", "Current", game::kFF6};
+ref::Method mPainting{kFf6BattleScript, "ChadarnookSwich", 1};
+ref::Method mStatueMiddle{kFf6BattleScript, "ScrollBackgroundRound2", 1};
+ref::Method mStatueUpper{kFf6BattleScript, "ScrollBackgroundRound3", 1};
 ref::Class kFf5BattleScript{"Last.Interpreter.Instructions.SystemCall", "Current", game::kFF5};
 ref::Method mSandwormMove{kFf5BattleScript, "SandWormMoveEnemy", 1};
 ref::Method mSandwormReveal{kFf5BattleScript, "SandWormEffectAfter", 1};
@@ -164,6 +166,7 @@ bool ending_action_pending = false;
 bool ending_action_described = false;
 bool ending_enemy_described = false;
 bool ending_report_read = false;
+std::array<bool, 2> statue_tiers_revealed{};
 
 void cancel_replacement_read()
 {
@@ -181,6 +184,7 @@ void close()
     necrophobe = {};
     finale_effect = {};
     ending_action_pending = ending_action_described = ending_enemy_described = ending_report_read = false;
+    statue_tiers_revealed = {};
     cancel_replacement_read();
 }
 
@@ -763,6 +767,29 @@ void d_set_float(void* mesh, void* property, float value, const void* mi)
 using Script = int32_t(*)(void*, const void*);
 Script o_painting;
 Script o_sandworm_move, o_sandworm_reveal, o_neo_move, o_gilgamesh_change;
+Script o_statue_middle, o_statue_upper;
+
+int32_t describe_statue_tier(int32_t result, size_t tier, const wchar_t* cue)
+{
+    // These two finale instructions return zero after the native controller
+    // sets the last background position. Earlier interpolation clocks return 1.
+    if (result == 0 && observe() && !statue_tiers_revealed[tier]) {
+        statue_tiers_revealed[tier] = true;
+        hooks::guarded("BossVisual.StatueTier", [cue] { speak(cue); });
+    }
+    return result;
+}
+
+int32_t d_statue_middle(void* core, const void* method)
+{
+    return describe_statue_tier(o_statue_middle(core, method), 0, L"BossVisual.StatueMiddleTier");
+}
+
+int32_t d_statue_upper(void* core, const void* method)
+{
+    return describe_statue_tier(o_statue_upper(core, method), 1, L"BossVisual.StatueUpperTier");
+}
+
 void* enemy_units()
 {
     auto* manager = ref::call_static<void*>(mPlugInstance);
@@ -925,7 +952,9 @@ int install()
         const int hide = hooks::attach(mHide, &d_hide, &o_hide);
         const int show = hooks::attach(mShow, &d_show, &o_show);
         const int painting = hooks::attach(mPainting, &d_painting, &o_painting);
-        return hide + show + painting + hooks::attach(mSetFloat, &d_set_float, &o_set_float);
+        return hide + show + painting + hooks::attach(mSetFloat, &d_set_float, &o_set_float) +
+            hooks::attach(mStatueMiddle, &d_statue_middle, &o_statue_middle) +
+            hooks::attach(mStatueUpper, &d_statue_upper, &o_statue_upper);
     }
     const int sprite = hooks::attach(mCreateSprite, &d_create_sprite, &o_create_sprite);
     const int stage = hooks::attach(mStageSprite, &d_stage_sprite, &o_stage_sprite);

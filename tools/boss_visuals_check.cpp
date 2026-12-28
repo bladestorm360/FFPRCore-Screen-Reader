@@ -1112,6 +1112,41 @@ int main()
     check_atomos_pull(v);
     using namespace fixture;
     title = Id::FF6;
+    {
+        entity.asset = 0;
+        int result = 1;
+        o_statue_middle = o_statue_upper = +[](void* core, const void*) { return *static_cast<int*>(core); };
+        const int before = spoken;
+        close();
+        result = 0;
+        expect(d_statue_middle(&result, method_info) == 0 && spoken == before,
+               "a closed battle cannot read a tier even if the native call returns zero");
+        open();
+        result = 1;
+        expect(d_statue_middle(&result, method_info) == 1 && spoken == before,
+               "native scroll clocks before the final position stay quiet");
+        result = 0;
+        expect(d_statue_middle(&result, method_info) == 0 && spoken == before + 1 &&
+               last == L"BossVisual.StatueMiddleTier", "the first completed scroll describes the middle tier");
+        d_statue_middle(&result, method_info);
+        expect(spoken == before + 1, "the same completed scroll cannot repeat the description");
+        d_statue_upper(&result, method_info);
+        expect(spoken == before + 2 && last == L"BossVisual.StatueUpperTier",
+               "the next scroll independently describes the upper tier");
+        close();
+        open();
+        visual_descriptions = false;
+        d_statue_middle(&result, method_info);
+        expect(spoken == before + 2, "finished tier scrolls honor Visual Descriptions Off");
+        visual_descriptions = true;
+        close();
+        open();
+        d_statue_middle(&result, method_info);
+        expect(spoken == before + 3, "a separate finale can describe the same tier again");
+        close();
+        check_key(vi, L"BossVisual.StatueMiddleTier");
+        check_key(vi, L"BossVisual.StatueUpperTier");
+    }
     fConditionBody.off_ = offsetof(NoSelect, body);
     fInitialAsset.off_ = offsetof(Entity, asset);
     fStanding.off_ = offsetof(State, standing);

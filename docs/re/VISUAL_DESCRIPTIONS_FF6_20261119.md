@@ -199,8 +199,15 @@ provide separate figures. The authoritative figure is the battle backdrop.
 | Kefka | Round four takes the background to offset minus 250 and uses Kefka's separate descent call. | Gold light radiates through a wide spiral of clouds above the statue. Kefka's current sprite needs its own staged appearance. |
 
 The installed battle script is `sc_b_2022`. It pauses targeting while
-the background scrolls and the enemy party changes. A stage-wide cue can
-describe the revealed tier. Per-target descriptions still need the exact
-cursor-to-background projection before they can name individual body
-parts. Keep the background and both installer-matched sprite samples in
-the local visual audit folder.
+the background scrolls and the enemy party changes. Scroll commands at
+35 and 57 reveal the middle and upper tier. The native method writes
+the background position each clock and returns zero when it reaches the
+final position. Each Visual Descriptions cue speaks once at that
+completed position in the ready battle. The winged Kefka entrance
+retains its spoken cue at the following native dialogue.
+
+Per-target descriptions still need the exact cursor-to-background
+projection before they can name individual body parts. The background,
+installer-matched sprite samples and native disassembly remain in the
+local audit folders. The exact scroll receipt is under
+`../tools/ffpr-audit-finale-20261228` relative to the checkout.
