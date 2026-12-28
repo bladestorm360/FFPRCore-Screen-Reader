@@ -6,13 +6,18 @@ The player's log at 409779.843 identifies the old Scene trigger one step
 north after returning to B4. Before the scene, map 411's entity 5 is
 the step-on Sealed Gate trigger at (10, 28). Script 488 takes the party
 into the cinematic chamber. Once scenario receipt 225 is set, native
-entities 8–10 block the row and carry the same interaction message.
+entities 8–10 block the row and carry the same interaction message. The
+room's cropped bake places the trigger and barrier at (10, 12) and native
+return point 2 at (10, 13), one tile south.
 
 Pathfinder lists Sealed Gate under Objects. The early object retains
 the step-on route. After the scene the list uses the live central barrier,
 entity 9, which the player can approach and interact with. The flanking
 barriers retain native collision. The distant cave listing follows the
-same state and publishes one gate destination.
+same state and publishes one gate destination. The production replay
+passed 48 journeys and seven continuations. It reached the active trigger
+before the scene and directed the player to face north from the actual
+return point afterward.
 
 Source/focused checkpoint complete: the17th guide, owned bridge model and
 cue/choice controller pass all previous model/controller and general state/guide

@@ -18,6 +18,11 @@ After the crash, select Exit to Vector on the overworld. The directions
 lead to the actual entrance tile. The Storyline route continues through
 Vector to the palace. Natural-play confirmation of these changes is open.
 
+The five focused offline checks passed. The Sealed Gate replay covered
+48 journeys and seven continuations. The FFVI Storyline replay passed
+471 checks and 587 production route legs, including both Vector entrances.
+[Verified FFVI installation](SECURITY_AND_DISTRIBUTION.md#december-28-ffvi-espers-sealed-gate-and-vector).
+
 ## December 28 FFVI Tools
 
 Use Auto Crossbow or Noiseblaster in a battle with Edgar. Listen for

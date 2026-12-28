@@ -1,5 +1,22 @@
 # Build and distribution security
 
+## December 28 FFVI Espers, Sealed Gate and Vector
+
+All five focused checks, 79 embedded resources and the isolated 47-export
+smoke test passed. Defender definitions `1.467.206.0` reported zero
+detections for the 22 staged files and their hashes were unchanged. The
+payload is unsigned and the exclusion query was unavailable. The FFVI
+installation matched all 22 scanned files and preserved 28 protected
+states, including settings and saves.
+
+Installed DLL SHA-256
+`d9e37fcad3726b9f70397a517b159cc30cf118ab6fe94de8e7b50a4d9e08c21e`.
+Source and fixture checkpoint `59a0ba60a4daca420b8a3cd0cdcac0e056b51351`
+was verified on GitHub. The previous installation used checkpoint
+`87af8523eb837793c06efe0397f6855ee470317a` and DLL SHA-256
+`7cc945f4b6c0a12b1cc415733d4e1127b100f21d218d478e789e89dd89f931f9`.
+Receipts are in `build_check/ff6-esper-gate-vector-20261228`.
+
 ## December 28 FFVI Tool speech
 
 Three focused battle checks, 79 embedded resources and the isolated
