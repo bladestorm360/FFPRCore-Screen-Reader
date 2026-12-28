@@ -30,7 +30,9 @@ std::wstring T(std::wstring_view key){return fixture::localized(std::wstring(key
 std::wstring TF(std::wstring_view key,std::initializer_list<std::wstring> args){return text::format(key,args);}
 }
 namespace field {
-std::wstring get_message(const std::wstring& key,bool){return fixture::localized(key);}
+std::wstring get_message(const std::wstring& key,bool){
+ return key==L"None"?std::wstring{}:fixture::localized(key);
+}
 std::wstring translate_entity_name(const std::wstring& key){return key;}
 namespace r {
 ref::Class kMasterManager{"Fixture","Master"},kMessageManager{"Fixture","Message"};
@@ -127,8 +129,6 @@ int main(){
      expect(field::current_map_name()==expected&&map_key()==expected&&field::map_exit_name(current)==expected,
             "Narshe floor titles agree between arrivals, the map key, and remote destinations");
     }
-   }
-   if(game==6){
     current=606;maps={{current,&map}};area=L"None";map.title=L"None";map.floor=0;
     field::clear_map_name_cache();
     const auto gate=localized(L"Sealed Gate");

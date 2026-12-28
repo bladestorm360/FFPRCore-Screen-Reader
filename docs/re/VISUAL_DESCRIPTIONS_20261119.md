@@ -22,6 +22,10 @@ fall. The separate overworld shot reveals the Blackjack trailing smoke.
 The new cues follow the active camera, draw, fade or shake producer. They
 do not use hand movements as a substitute for those scene beats.
 
+The gate's scripted battle cutaway uses a separate presentation path for
+the three Esper effects and Terra's reappearance. Their visible timing
+remains open alongside the field and deck cues implemented here.
+
 ### What remains open in the audits
 
 The frozen artwork, playable map and named speaker inventories have

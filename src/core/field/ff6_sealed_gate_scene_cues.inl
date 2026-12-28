@@ -2,7 +2,8 @@
     // original command and wait for a drawn actor or an admitted screen effect.
     Cue{game::Id::FF6, 606, 21, 204, L"sc_e_0460_1", L"Sealed Gate Terra approaches cue", CueTrigger::MoveTo, {}, {}, 0, 0.5, CueEvidence::PlayerDraw},
     Cue{game::Id::FF6, 606, 0, 253, L"sc_e_0460_1", L"Sealed Gate Kefka appears cue", CueTrigger::MoveTo, {}, {}, 0, 0.5, CueEvidence::CameraMove},
-    Cue{game::Id::FF6, 606, 6, 90, L"sc_e_0460_2", L"Sealed Gate Terra transforms cue", CueTrigger::SetPos, {}, {}, 0, 0.5, CueEvidence::PlayerDraw},
+    // Describe the transformation as the replacement Esper sprite animates.
+    Cue{game::Id::FF6, 606, 6, 97, L"sc_e_0460_2", L"Sealed Gate Terra transforms cue", CueTrigger::CueAnim, {}, {}, 0, 0.5, CueEvidence::PlayerDraw},
     Cue{game::Id::FF6, 606, 23, 114, L"sc_e_0460_2", L"Sealed Gate doors open cue", CueTrigger::Move, {}, {}, 0, 0.5, CueEvidence::PlayerDraw},
     Cue{game::Id::FF6, 606, 0, 10, L"sc_e_0460_3", L"Sealed Gate party thrown down cue", CueTrigger::FadeIn, {}, {}, 0, 1.4},
     Cue{game::Id::FF6, 606, 7, 123, L"sc_e_0460_3", L"Sealed Gate rockfall cue", CueTrigger::Lerp, {}, {}, 0, 0.5, CueEvidence::PlayerDraw},
