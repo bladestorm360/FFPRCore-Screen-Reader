@@ -24048,6 +24048,20 @@
     "th": "คริสตัลแห่งน้ำแตกกระจาย แสงสีขาวสว่างวาบไปทั่วห้อง",
     "pt": "O Cristal da Água se despedaça. Um clarão branco enche a câmara."
   },
+  "Fire-Powered Ship door opens cue": {
+    "en": "The ship’s door opens in front of the party.",
+    "ja": "一行の前で船の扉が開く。",
+    "fr": "La porte du navire s’ouvre devant le groupe.",
+    "it": "La porta della nave si apre davanti al gruppo.",
+    "de": "Vor der Gruppe öffnet sich die Schiffstür.",
+    "es": "La puerta del barco se abre ante el grupo.",
+    "ko": "일행 앞에서 배의 문이 열린다.",
+    "zht": "船門在一行人面前打開。",
+    "zhc": "船门在一行人面前打开。",
+    "ru": "Перед отрядом открывается дверь корабля.",
+    "th": "ประตูเรือเปิดออกตรงหน้ากลุ่ม",
+    "pt": "A porta do navio se abre diante do grupo."
+  },
   "Fire-Powered Ship engine blasts cue": {
     "en": "Explosions ripple through the engine room, shaking the ship.",
     "ja": "機関室で爆発が連なり、船が揺れる。",
@@ -24607,6 +24621,20 @@
     "ru": "Из пустыни поднимается воздушный корабль и поворачивает налево.",
     "th": "เรือเหาะลอยขึ้นจากทะเลทรายแล้วหันไปทางซ้าย",
     "pt": "Uma aeronave sobe do deserto e vira à esquerda."
+  },
+  "Lute slab disappears cue": {
+    "en": "The white flash clears. The stone slab is gone.",
+    "ja": "白い閃光が消えると、石板がなくなっている。",
+    "fr": "L’éclair blanc se dissipe. La dalle de pierre a disparu.",
+    "it": "Il lampo bianco si spegne. La lastra di pietra è scomparsa.",
+    "de": "Der weiße Blitz verblasst. Die Steinplatte ist verschwunden.",
+    "es": "El destello blanco se disipa. La losa de piedra ha desaparecido.",
+    "ko": "하얀 섬광이 걷히고 석판이 사라진다.",
+    "zht": "白光散去，石板已經消失。",
+    "zhc": "白光散去，石板已经消失。",
+    "ru": "Белая вспышка гаснет. Каменная плита исчезла.",
+    "th": "แสงสีขาวจางลง แผ่นหินหายไปแล้ว",
+    "pt": "O clarão branco se dissipa. A laje de pedra desapareceu."
   },
   "Black Crystal fusion cue": {
     "en": "Four colored shards gather around the black orb, and light flares around it.",
@@ -25629,6 +25657,20 @@
     "ru": "Бочка всплывает, и отряд выбирается наружу.",
     "th": "ถังไม้ลอยขึ้นสู่ผิวน้ำ แล้วทุกคนก็ปีนออกมา",
     "pt": "O barril emerge, e o grupo sai de dentro dele."
+  },
+  "Deist mirror wyvern crosses landscape cue": {
+    "en": "A wyvern flies over the landscape.",
+    "ja": "飛竜が地上を飛び渡る。",
+    "fr": "Une wyverne survole le paysage.",
+    "it": "Una viverna sorvola il paesaggio.",
+    "de": "Ein Flugdrachen fliegt über die Landschaft.",
+    "es": "Un guiverno sobrevuela el paisaje.",
+    "ko": "비룡 한 마리가 풍경 위로 날아간다.",
+    "zht": "一頭飛龍飛越大地。",
+    "zhc": "一头飞龙飞越大地。",
+    "ru": "Над землёй летит виверна.",
+    "th": "ไวเวิร์นบินผ่านเหนือผืนดิน",
+    "pt": "Um dragão alado sobrevoa a paisagem."
   },
   "Deist wyvern lands cue": {
     "en": "The wyvern glides down toward the group.",

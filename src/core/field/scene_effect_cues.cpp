@@ -95,6 +95,9 @@ constexpr std::array cues{
     Cue{game::Id::FF1, 96, 26, 111, L"sc_e_0036_2", L"Crystal altar restoration cue", CueTrigger::PlayAnim, L"mo_ff1_b022_c00"},
     Cue{game::Id::FF1, 112, 9, 109, L"sc_e_0037_2", L"Crystal altar restoration cue", CueTrigger::PlayAnim, L"mo_ff1_b022_c01"},
     Cue{game::Id::FF1, 72, 123, 153, L"sc_e_0038", L"Black Crystal fusion cue"},
+    // The slab was hidden under the white flash. Describe its absence once
+    // the party leader is drawn facing the opening after the fade.
+    Cue{game::Id::FF1, 115, -1001, 51, L"sc_e_0039", L"Lute slab disappears cue", CueTrigger::PlayAnim, {}, {}, 0, 0.5, CueEvidence::PlayerDraw},
     Cue{game::Id::FF1, 123, 1, 18, L"sc_e_0001_5", L"Opening crystals glow cue"},
     Cue{game::Id::FF1, 127, 3, 67, L"sc_e_0044_3", L"Ending title card cue", CueTrigger::Show, L"mo_ff1_e113_c00"},
     Cue{game::Id::FF2, 1, 333, 31, L"sc_e_0074", L"Mysidian seal light cue"},
@@ -117,6 +120,7 @@ constexpr std::array cues{
     Cue{game::Id::FF2, 292, 43, 13, L"sc_e_0088", L"Jade exit lightning cue"},
     Cue{game::Id::FF2, 355, 3, 61, L"sc_e_0089_6", L"Ending title card cue", CueTrigger::Show, L"mo_ff2_e101_c00"},
     Cue{game::Id::FF2, 41, 8, 55, L"sc_e_0080_2", L"Deist wyvern lands cue", CueTrigger::PlayAnim, L"mo_ff2_n026_c00"},
+    Cue{game::Id::FF2, 1, 343, 67, L"sc_e_0080_1", L"Deist mirror wyvern crosses landscape cue", CueTrigger::PlayAnim, L"mo_ff2_n026_c00", {}, 0, 1.2},
     Cue{game::Id::FF3, 306, 11, 22, L"sc_e_0321", L"Crystal Tower mirror light cue"},
     Cue{game::Id::FF3, 52, 24, 14, L"sc_e_0264", L"Saronia cannon smoke cue"},
     Cue{game::Id::FF3, 2, 2339, 36, L"sc_e_0067_1_1", L"Amur Enterprise bubbles cue"},
@@ -179,6 +183,7 @@ constexpr std::array cues{
     Cue{game::Id::FF5, 71, 48, 169, L"sc_e_0001", L"Tycoon wind drake cue", CueTrigger::PlayAnim, L"mo_ff5_n042_c00"},
     Cue{game::Id::FF5, 209, 78, 190, L"sc_e_0017_9", L"Wind Shrine shards glow cue"},
     Cue{game::Id::FF5, 211, 19, 210, L"sc_e_0030", L"Siren mirage appears cue", CueTrigger::PlayAnim, L"mo_ff5_n103_c02"},
+    Cue{game::Id::FF5, 250, 20, 197, L"sc_e_0045", L"Fire-Powered Ship door opens cue", CueTrigger::CueAnim, {}, {}, 0, 0.5, CueEvidence::TileFrame},
     // Some emitters start later than 16 rendered frames. Use their asset
     // timing as a watch limit and report the first actual draw within it.
     Cue{game::Id::FF5, 271, 21, 110, L"sc_e_0046", L"Queen Karnak mist cue", CueTrigger::Show, {}, {}, 0, 0.28},

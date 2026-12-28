@@ -397,7 +397,7 @@ script handoff. They have no independent major visual. Roots `0081`,
 | Airship | The existing sand cue and the added airship motion describe the rise from the desert. |
 | Faerie release | The existing effect cue describes the emerging lights. The spring dialogue handles the result. |
 | Onrac descent | A cue begins when the woman fades from the dock. The ordinary barrel transport moves from the port to the shrine after the native boarding line. |
-| Black Crystal and past shrine | The fusion cue describes the four colored shards and the dark orb. The time-travel scene and later lute slab use separate native transitions. A cue for the slab itself still needs a confirmed first visible player or door witness. |
+| Black Crystal and past shrine | The fusion cue describes the four colored shards and the dark orb. The separate Lute scene describes the missing slab when the leader is visible again after the flash. |
 | Chaos and ending | A cue on the final battle challenge describes Garland being replaced in the flash. The ending uses native narration and the existing final title cue. |
 
 ### FFII review
@@ -411,7 +411,7 @@ script handoff. They have no independent major visual. Roots `0081`,
 | Josef and the boulder | The boulder rolling into Josef has an added cue. His farewell follows in native dialogue. |
 | Sunfire and the Dreadnought | The added engine cue covers the eruption of Sunfire. The exterior explosion already has a cue. |
 | Leviathan | The first shore page describes the wave and the ship's disappearance before the native dialogue identifies the missing crew. |
-| Deist and the wyvern | The sick wyvern's attempted rise and collapse have an added cue. The mirror flight in `sc_e_0080_1` still needs a visible timing witness across its initial fades. |
+| Deist and the wyvern | The sick wyvern's attempted rise and collapse have a cue. The mirror flight describes the wyvern flying across the landscape once its sprite is visible after the cut. |
 | Arena and retaking Fynn | Native dialogue identifies the impostor and ambush. The regrouping and retaking use the existing field exchange and Leila cue. |
 | Mysidia and Ultima | The existing sealed-door sequence and the added cue for Minwu's spell cover the opening. The dialogue names Ultima and explains the cost. |
 | Cyclone | The existing funnel cue covers the approach. Native dialogue explains the threat and what changes after the fight. |
@@ -425,7 +425,7 @@ script handoff. They have no independent major visual. Roots `0081`,
 | --- | --- |
 | Altar Cave and the prologue | The existing opening and Crystal fades support the native introduction. |
 | Djinn and the curse | The native pages describe the raised ring and the Djinn dispersing like mist. The return identifies the change in town. |
-| Cid and the Nepto passage | The dialogue names the airship, missing eye and restored passage. The remaining dragon silhouette in `sc_e_0026` needs a visible pose witness independent of ordinary player movement. |
+| Cid and the Nepto passage | The dialogue names the airship, missing eye and restored passage. The current Nepto approach cue describes Bahamut from the drawn dragon at actor 72, instruction 37 of `sc_e_0026`. |
 | Owen's Tower | A new cue describes Desch jumping into the flames. The separate whirlpool in `sc_e_0045_1` begins from a placed effect whose first visible spin lacks a verified runtime witness. |
 | Hein's Castle | A new cue describes the airborne castle. The native exchange identifies Hein and explains the castle's release. |
 | Leaving the Floating Continent | The native captions identify the departure and describe the world beyond. The `sc_e_0061` flyaway has no verified independent camera cue. |
@@ -469,19 +469,19 @@ script handoff. They have no independent major visual. Roots `0081`,
 | Wind Shrine | Added shard and shattering cues accompany the native account of the Wind Crystal's loss. |
 | Ship Graveyard | Siren's staged mirage has an added cue. The native pages identify the people in the illusions and the deception. |
 | Wind Drake and Water Crystal | A cue describes the crystal fragments after the flash. The native exchanges explain the Wind Drake rescue. |
-| Fire-Powered Ship and Karnak | The queen encounter and aftermath, engine failure, Fire Crystal collapse and Karnak fire have cues. The existing Mid gesture covers the reunion. The door in `sc_e_0045` still needs a verified visible opening cue. Cid's dialogue explains where it leads. |
+| Fire-Powered Ship and Karnak | The queen encounter and aftermath, engine failure, Fire Crystal collapse and Karnak fire have cues. The Mid gesture covers the reunion. The visible door frame change supplies the opening cue before the map transfer, and Cid's dialogue explains where it leads. |
 | Catapult and Ronka | The hatch and ship rising have added cues. Existing Ronka shots and the native exchanges cover the ruins and Krile's arrival. |
 | Meteor journey and Galuf's world | The transfer has an added cue. Native dialogue names the journey and destination. |
 | Big Bridge and moogles | The native battle and departure exchange cover the bridge. Added moogle reactions and the existing raised-paw cue cover the village. |
 | Guardian Tree and Exdeath Castle | An added cue covers Galuf lying motionless. Native pages name his sacrifice and the later fight. The curtain of flashes before the `sc_e_0125_1` transfer has no independently verified visible cue. |
 | Merged world and first Void strike | Existing merger and Void cues and an added Bahamut shot cover the main changes. Native dialogue names the growing threat. |
-| Interdimensional Rift and finale | The dark sphere and Neo Exdeath have added cues. Two existing ending shots accompany native letter variants. The `sc_b_0162_0` through `sc_b_0162_3` results overlay needs a separate safe ownership witness for its silent visuals. |
+| Interdimensional Rift and finale | The dark sphere and Neo Exdeath have cues. The native letter variants and all four report battles are covered by the later [finale audit](VISUAL_DESCRIPTIONS_20261119.md#queued-december-11-ffv-exdeath-finale-and-ending). |
 
 ### FFVI review
 
 | Sequence | What the narration covers |
 | --- | --- |
-| Magitek and Narshe | The existing armored arrival and added frozen Esper flash accompany the prologue. The silent Magitek march in `sc_e_0001_4` shares its script with the title demo and needs a gameplay-only visible cue. |
+| Magitek and Narshe | The armored arrival and frozen Esper flash accompany the prologue. The march cue uses the gameplay opening and a clear fade at instruction 15 of `sc_e_0001_4`. The title demo does not enter that gameplay opening. |
 | Figaro departure | The existing cue describes Figaro sinking. The native exchange explains its escape. |
 | South Figaro and Celes | An added cue describes Celes slumping in the cell. The native dialogue covers the rescue. |
 | Doma and the Phantom Train | Added cues describe the guards falling and Cyan's family at the train. Native dialogue identifies the poisoning and farewells. |
@@ -511,6 +511,20 @@ The fixed inventory includes findings that still need a safe visible cue.
 They have explicit scene locators above. Audible timing in the running
 games remains a separate confirmation. Local binding and resource evidence
 is in `../tools/major_scene_recheck_20261123` relative to the checkout.
+
+### December 28 Lute slab, Deist flight and the ship door
+
+In FFI map 115 `sc_e_0039`, actor 9 hides under the white flash. The
+scene returns to the leader at instruction 51 after the fade and a
+native wait. The cue requires the leader to be drawn. On FFII map 1
+`sc_e_0080_1`, instruction 67 animates the wyvern at actor 343. Its
+rendered art must be `mo_ff2_n026_c00`, and the view must have cleared.
+On FFV map 250 `sc_e_0045`, actor 20 controls the door tile animation
+at instruction 197. The cue requires the tile frame to change while
+visible. The lines have all 12 locales and use the shared scene setting.
+
+The native source comparison for these bindings is recorded in
+`build_check/scene-audit-ff1-ff2-ff5-20261228/native-scene-check.txt`.
 
 ## November 23 visual descriptions switch and Cid on deck
 

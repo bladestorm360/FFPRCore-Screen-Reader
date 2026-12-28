@@ -1088,6 +1088,7 @@ int main()
     int opening_cues = 0;
     int opera_cues = 0;
     int sealed_gate_cues = 0;
+    int audited_scene_cues = 0;
     int opera_field_cues = 0;
     int camp_cues = 0;
     int train_cues = 0;
@@ -1145,7 +1146,11 @@ int main()
         {L"Epilogue ", "the beginning of the letter and its first visits", 463, L"sc_e_0162"},
     };
     for (const auto& cue : cues) {
-        if (cue.title == game::Id::FF5) {
+        const bool audited_scene_cue = cue.text == L"Lute slab disappears cue" ||
+            cue.text == L"Deist mirror wyvern crosses landscape cue" || cue.text == L"Fire-Powered Ship door opens cue";
+        if (audited_scene_cue) {
+            ++audited_scene_cues;
+        } else if (cue.title == game::Id::FF5) {
             const auto group = std::find_if(std::begin(ff5_groups), std::end(ff5_groups), [&](const ReplayGroup& row) {
                 return (cue.text.starts_with(row.prefix) || cue.text == row.extra_key) &&
                     cue.script.starts_with(row.script_prefix);
@@ -1231,7 +1236,7 @@ int main()
             std::printf("FAIL another clock for %s spoke again\n", key.c_str());
         }
 
-        const auto& text = cue.text == shards_key || cue.text == sphere_key || cue.text == trance_reveal_key ? common_catalog_text :
+        const auto& text = audited_scene_cue || cue.text == shards_key || cue.text == sphere_key || cue.text == trance_reveal_key ? common_catalog_text :
             (cue.title == game::Id::FF5 ? ff5_catalog_text : catalog_text);
         const size_t start = text.find("\"" + key + "\": {");
         const size_t end = text.find("\n  }",start);
@@ -1254,6 +1259,7 @@ int main()
     expect(train_cues == 68, "the train scene replay covers the escape, detachment, Siegfried and post-battle farewell");
     expect(opera_cues == 14, "all Impresario scene actions use exact commands and visible motion or pose evidence");
     expect(sealed_gate_cues == 17, "the gate and Blackjack replay includes the chamber, flight, and crash aftermath");
+    expect(audited_scene_cues == 3, "the replay includes the Lute slab, Deist flight, and Fire-Powered Ship door");
     expect(opera_field_cues == 22, "all new Opera field cues use native commands through the world-map arrival");
     expect(veldt_cues == 76, "the Veldt replay covers Baren Falls, Gau's introduction and recruitment, and the cave scenes");
     expect(reunion_cues == 38, "the Narshe replay covers the reunion, Imperial orders, climb, and attack");
