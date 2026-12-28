@@ -22,6 +22,11 @@ actions are excluded from name speech. The game's message UI and the
 damage, miss and confirmed-condition producers still run normally. The
 change checks the existing native action fields at the existing hooks.
 
+The offline replay passed Auto Crossbow damage, Noiseblaster's confirmed
+condition, both Chainsaw outcomes in successive uses, and ordinary Item
+speech. The battle-context and Scan checks also passed. Gameplay listening
+confirmation remains open. [Build and installation record](../SECURITY_AND_DISTRIBUTION.md#december-28-ffvi-tool-speech).
+
 ## December 22 FFVI Slots assists
 
 The off-by-default Battle settings independently enable automatic matching

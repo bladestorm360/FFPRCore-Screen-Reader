@@ -1,5 +1,18 @@
 # Build and distribution security
 
+## December 28 FFVI Tool speech
+
+Three focused battle checks, 79 embedded resources and the isolated
+47-export smoke test passed. Defender definitions `1.467.206.0` reported
+zero detections for all 22 staged files. Their hashes were unchanged.
+The payload is unsigned and the exclusion query was unavailable.
+
+Candidate DLL SHA-256
+`7cc945f4b6c0a12b1cc415733d4e1127b100f21d218d478e789e89dd89f931f9`.
+Source checkpoint `3b5cd08c668d5123c830c773ed3aa36bbe32b5ee` was verified on GitHub.
+The verified payload is staged. The installer is waiting for the game to
+close. Receipts are in `build_check/ff6-tools-speech-20261228`.
+
 ## December 23 FFVI opened chests and return routes
 
 Five focused checks, 79 embedded resources and the isolated 47-export smoke
