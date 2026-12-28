@@ -15,6 +15,30 @@ as the exit itself. The native foot-only rule still applies. The return
 route goes through aftermath Vector and takes the north stairs to the
 Imperial Palace.
 
+### Continuing after the arrival in Vector
+
+The newer owner log requested the banquet at 3739.250. After a battle it
+entered aftermath Vector at 3773.953. The planner published an 87-step
+leg toward palace map 165. The log has no movement callbacks for the next
+3.75 seconds, then the game returned to the overworld. The same save
+entered Vector again and a palace chest request reached the palace.
+No optional conversation was selected by the Storyline request.
+
+The production route replay enters through both overworld tiles. From
+the actual arrival at Ground (32,61), the first walking step is north
+and the full leg avoids all five south exits. The field handoff had a
+separate defect. A request made while the native player was still
+settling could publish after input became unavailable. A discarded
+result could also leave Autowalk waiting without a continuation owner.
+The arrival now stays in charge through both conditions. It checks the
+settled player and controller before planning and before applying the
+result. The existing goal carries forward to the palace.
+
+The input replay reproduces both failure conditions without starting the
+game. The original log does not record why its published result failed
+to move, so natural gameplay confirmation of the reported episode is
+still open.
+
 ## December 17 spoiler-free destination labels
 
 The owner's FFVI log shows the two available character scenes announced by

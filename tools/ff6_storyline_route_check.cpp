@@ -1356,8 +1356,8 @@ void scripted_world_exit_states()
             });
             check(reachable, "either version of Vector is reachable on foot without a separate event at its entrance");
         }
-        if (aftermath) {
-            const Arrival start{1,{1,93,189}};
+        if (aftermath) for (const Cell start_cell : {Cell{1,93,189}, Cell{1,120,188}, Cell{1,121,188}}) {
+            const Arrival start{1,start_cell};
             auto after_crash=scene_state(flags,start);
             baked_nav::MapGoal palace;
             palace.map_id=165;
@@ -1374,6 +1374,22 @@ void scripted_world_exit_states()
                 const auto& arrival=second.pending.incoming_transition;
                 check(second.path.success && arrival && arrival->destination==165,
                       "Vector's north stairs complete the second leg to the palace after the crash");
+                const auto* vector = baked::submap_by_map_id(town.map);
+                const auto& exits = baked::grids(*vector).objects;
+                const bool walks_north = !second.path.walk_phases.empty() &&
+                    second.path.walk_phases.front().cells.size() > 1 &&
+                    second.path.walk_phases.front().cells[1] == Cell{1,32,60};
+                const bool takes_world_exit = std::any_of(second.path.walk_phases.begin(), second.path.walk_phases.end(),
+                    [&](const auto& phase) {
+                        return std::any_of(phase.cells.begin(), phase.cells.end(), [&](const auto& tile) {
+                            return std::any_of(exits.begin(), exits.end(), [&](const auto& object) {
+                                return object.type == baked::ObjType::GotoMap && object.a == 1 &&
+                                    object.layer == tile.layer && object.contains(tile.x,tile.y);
+                            });
+                        });
+                    });
+                check(town.cell == Cell{1,32,61} && walks_north && !takes_world_exit,
+                      "from either Vector entrance, the first walking step is north and the route avoids every south exit");
             }
         }
     }

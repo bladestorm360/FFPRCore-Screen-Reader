@@ -295,6 +295,13 @@ bool controller_ok(void* player)
         && ref::rd<void*>(pc, fPlayer) == player && ref::rd<bool>(pc, fInputEnable);
 }
 
+bool landed_player_ready()
+{
+    if (!context_ok()) return false;
+    auto* player = field::player();
+    return controller_ok(player) && !ref::call<bool>(mIsMoving, player);
+}
+
 void clear_vehicle_handoff()
 {
     g_vehicle_action = VehicleAction::None;
@@ -905,14 +912,16 @@ int install()
         }
         const auto generation = g_walk_generation;
         frame::cancel_label("Autowalk.Continue");
-        frame::every_frame([generation] {
-            if (generation != g_walk_generation || !g_active || !g_transition.waiting() || g_planning) return false;
+        frame::every_frame([generation, arrival] {
+            if (generation != g_walk_generation || !g_active || !g_transition.waiting()) return false;
             if (g_transition.expired(frame::now())) {
                 cancel(true); return false;
             }
-            // MapChanged means construction finished; native input/fading can still be
-            // unavailable. An event-bound readiness wait replaces the old one-shot timer.
-            if (!g_transition.can_resume(context_ok() && controller_ok(field::player()))) return true;
+            if (g_planning && field::baked_nav::request_pending()) return true;
+            // The planner may discard a result during native placement. Keep this
+            // arrival in charge until a route is accepted from the settled player.
+            g_planning = false;
+            if (!g_transition.can_resume(landed_player_ready()) || field::current_map_id() != arrival) return true;
             if (g_storyline_arrival && g_storyline_arrival()) return false;
             if (g_keep_destination && game::is(game::Id::FF5) &&
                 field::current_map_id() == field::pyramid_routes::timed_floor &&
@@ -923,15 +932,17 @@ int install()
                 return false;
             }
             g_planning = true;
-            field::baked_nav::request_route(*g_goal, g_kind, *g_name, [generation](field::PathInfo path) {
-                if (generation != g_walk_generation || !g_planning || !g_active || !context_ok()) return;
+            field::baked_nav::request_route(*g_goal, g_kind, *g_name, [generation, arrival](field::PathInfo path) {
+                if (generation != g_walk_generation || !g_planning || !g_active ||
+                    !g_transition.waiting()) return;
                 g_planning = false;
+                if (!landed_player_ready() || field::current_map_id() != arrival) return;
                 if (!path.success || path.walk_phases.empty()) {
                     cancel(); ffpr::say(path.reason.empty() ? T(L"No path") : path.reason); return;
                 }
                 begin(path);
             }, g_keep_destination);
-            return false;
+            return g_transition.waiting();
         }, "Autowalk.Continue", 3600);
     });
     return int(g_hooked) + int(g_interact_hooked) + int(ff5_confirm_hooked) + int(open_hooked) + int(script_hooked);

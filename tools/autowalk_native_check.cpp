@@ -57,6 +57,7 @@ std::map<events::Kind,std::vector<events::Handler>> handlers;
 std::vector<frame::Step> waits;int requests=0;
 std::vector<frame::Task> wall_checks;
 std::vector<std::function<void(field::PathInfo)>> route_results;
+bool route_request_pending = false;
 std::vector<std::wstring> spoken;
 struct ScriptName { uint64_t header[2]{}; int32_t size=0; const wchar_t* text=nullptr; };
 static_assert(offsetof(ScriptName,size)==il2cpp::kStringLengthOff);
@@ -274,7 +275,18 @@ void clear_preview_destination(const MapGoal&) {}
 void discard_active_route(){++fixture::discarded_routes;}
 unity::Vec3 world_of(void*,const baked_route::Cell& cell){return {cell.x*16.f,-cell.y*16.f,0};}
 bool walk_precision_edge(void*,void*,const route_progress::PrecisionPoint&,const route_progress::PrecisionPoint&){++fixture::precision_queries;return fixture::edge_open;}
-void remember_destination(const MapGoal&,TargetKind,const std::wstring&){}void clear_pending(bool){++fixture::cleaned;}void cancel_requests(){++fixture::cleaned;}void request_route(MapGoal goal,TargetKind,std::wstring,std::function<void(PathInfo)> callback,bool){fixture::last_requested=std::move(goal);++fixture::requests;fixture::route_results.push_back(std::move(callback));}
+void remember_destination(const MapGoal&,TargetKind,const std::wstring&){}void clear_pending(bool){++fixture::cleaned;}
+void cancel_requests(){++fixture::cleaned;fixture::route_request_pending=false;}
+bool request_pending(){return fixture::route_request_pending;}
+void request_route(MapGoal goal,TargetKind,std::wstring,std::function<void(PathInfo)> callback,bool) {
+    fixture::last_requested=std::move(goal);
+    const int request=++fixture::requests;
+    fixture::route_request_pending=true;
+    fixture::route_results.push_back([request, callback=std::move(callback)](PathInfo path) {
+        if(request==fixture::requests)fixture::route_request_pending=false;
+        callback(std::move(path));
+    });
+}
 void request_storyline_guidance(std::vector<GuideTarget>, std::function<void(PathInfo)> callback, bool) {
     ++fixture::requests;
     fixture::route_results.push_back(std::move(callback));
@@ -1643,8 +1655,10 @@ int main(){
     const auto arrival=fixture::waits.empty() ? frame::Step{} : fixture::waits.back();
     expect(arrival && arrival() && fixture::requests==recoveries+1,"an alternate map arrival waits for its native controller");
     fixture::ready=true;
-    expect(arrival && !arrival() && fixture::requests==recoveries+2 && fixture::last_requested.entity_id==10,
+    expect(arrival && arrival() && arrival() && fixture::requests==recoveries+2 && fixture::last_requested.entity_id==10,
            "the native alternate map arrival replans for the original event");
+    fixture::route_results.back()(original);
+    expect(!arrival() && a::travelling(),"the alternate arrival retires its wait after accepting the route");
     a::cancel();
 
     // The latest log shows a review press during the north approach and
@@ -1974,6 +1988,45 @@ int main(){
     fixture::ready=true;fixture::step();pump();pump();
     expect(handoffs==1 && fixture::requests==requests && !a::active(),
            "the ready Vector handoff runs once before a second route can claim movement");
+
+    fixture::map_id=1;fixture::cell={1,120,188};fixture::step();
+    const field::baked_nav::MapGoal banquet{165,{1,8,18}};
+    a::request_storyline({{banquet,field::TargetKind::Interact,{}}});
+    entrance.next_map_id=149;
+    fixture::route_results.back()(entrance);
+    events::fire(events::Kind::MapChanging);
+    fixture::map_id=149;fixture::cell={1,32,61};fixture::player.moving=true;
+    events::fire(events::Kind::MapChanged);
+    const auto before_vector=fixture::requests;
+    pump();
+    expect(a::active() && fixture::requests==before_vector && !a::d_InputAxis(nullptr,nullptr).y,
+           "the banquet walk holds native input until Vector's arrival movement settles");
+    fixture::player.moving=false;
+    pump();pump();
+    expect(fixture::requests==before_vector+1 && fixture::last_requested.map_id==165,
+           "the settled arrival requests one route to the same palace objective");
+
+    field::PathInfo onward;
+    onward.success=true;onward.step_count=1;onward.next_map_id=165;
+    onward.walk_phases.resize(1);onward.walk_phases.front().cells={{1,32,61},{1,32,60}};
+    fixture::controller.enabled=false;
+    fixture::route_results.back()(onward);
+    pump();
+    expect(a::active() && fixture::requests==before_vector+1 && !a::d_InputAxis(nullptr,nullptr).y,
+           "a result arriving during controller replacement cannot take over the landing");
+    fixture::controller.enabled=true;
+    pump();pump();
+    expect(fixture::requests==before_vector+2 && fixture::last_requested.map_id==165,
+           "Vector's new ready controller resumes the same objective without a new input");
+    fixture::route_request_pending=false;
+    pump();pump();
+    expect(fixture::requests==before_vector+3,
+           "the arrival remains owned when the planner drops a stale result without publishing");
+    fixture::route_results.back()(onward);
+    pump();
+    expect(a::travelling() && a::d_InputAxis(nullptr,nullptr).y==1 && fixture::requests==before_vector+3,
+           "the ready Vector walk heads north once the continuation route is accepted");
+    a::cancel();
  }
  std::printf("Autowalk native input, vehicle waits and route refresh: %d failures\n",failures);return failures?1:0;
 }
