@@ -211,8 +211,37 @@ ready-state gate, one cue per tier, fresh battle reset, and all 12 locales.
 The verified update is installed in FFVI. Runtime timing remains open.
 [Build and installation](../SECURITY_AND_DISTRIBUTION.md#december-28-ffvi-finale-statue-tiers).
 
-Per-target descriptions still need the exact cursor-to-background
-projection before they can name individual body parts. The background,
-installer-matched sprite samples and native disassembly remain in the
-local audit folders. The exact scroll receipt is under
+### Individual battle targets
+
+Press I with a single target selected to hear the part of the backdrop
+at that target's native position. Target selection retains the game's
+names, Statue of the Gods A through I. Visual Descriptions controls
+the readout. It requires the visible finale backdrop at the selected
+target's settled tier.
+
+The installed battle scene places the normal enemy formation at
+horizontal offset minus 75 under a unit-scale root. Initial battle
+creation and later enemy-party changes both apply the native formation
+slot offsets to the monster's master position. The backdrop sprite
+uses a center pivot, one pixel per world unit, and settled heights
+284, 150 and 0. Projecting the nine native enemy positions onto the
+sprite yields the following contacts in pixels from its top left.
+
+| Target | Master and slot | Contact | Visible region |
+| --- | --- | --- | --- |
+| A | 344, 2 | 234, 681 | Smaller raised claw beside the ribbed torso |
+| B | 345, 6 | 195, 699 | Large claw with a thick pale forearm in the mist |
+| C | 346, 1 | 221, 619 | Horned face with a red crest, blue collar and jagged pink fins |
+| D | 347, 3 | 235, 547 | Violet drape beside a pale, open-mouthed face |
+| E | 348, 4 | 219, 494 | Narrow silver face with red markings among pale limbs and gold detail |
+| F | 349, 7 | 180, 494 | Pale figure reaching left |
+| G | 350, 1 | 259, 500 | Blue-violet figure with gold trim curled among pale limbs |
+| H | 351, 4 | 194, 347 | Pale face with white hair beneath a gold star |
+| I | 352, 2 | 232, 380 | Curved pale torso beside violet robes and orange flame |
+
+The appearance reader follows the native battle-background owner on
+the ready game's main thread when the player presses I. It checks the
+sprite and its rendered tier before using the 12-language description.
+The target readout adds no work to the battle update loop. Installer-matched
+prefab, formation, projection and crop evidence remains outside Git at
 `../tools/ffpr-audit-finale-20261228` relative to the checkout.

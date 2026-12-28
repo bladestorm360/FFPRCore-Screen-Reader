@@ -143,6 +143,8 @@ int32_t Field::get(){
  if(n=="<BattleSpriteEntity>k__BackingField"||n=="characterSR"||n=="sprite")
   return offsetof(fixture::Node,data);
  if(n=="<MonsterMaster>k__BackingField")return offsetof(fixture::Node,monster_master);
+ if(n=="<EffectEntityController>k__BackingField")return offsetof(fixture::Node,status);
+ if(n=="<EffectController>k__BackingField"||n=="battleBackgroundController")return offsetof(fixture::Node,data);
  if(n=="meshRenderer")return offsetof(fixture::Node,view);
  if(n=="<BattleStatusControl>k__BackingField"||n=="<BattleStatusControlInfo>k__BackingField")
   return offsetof(fixture::Node,data);
@@ -211,6 +213,7 @@ void*Method::ptr(){
  });
  if(std::string_view(name)=="get_sharedMaterial")return reinterpret_cast<void*>(+[](void* p,const void*){return static_cast<fixture::Node*>(p)->use;});
  if(std::string_view(name)=="get_sprite")return reinterpret_cast<void*>(+[](void* p,const void*) { return static_cast<fixture::Node*>(p)->data; });
+ if(std::string_view(name)=="GetSpriteObj")return reinterpret_cast<void*>(+[](void* p,const void*) { return static_cast<fixture::Node*>(p)->data; });
  if(std::string_view(name)=="get_isPlaying")return reinterpret_cast<void*>(+[](void* p,const void*) { return static_cast<fixture::Node*>(p)->machine; });
  if(std::string_view(name)=="get_particleCount")return reinterpret_cast<void*>(+[](void* p,const void*) { return static_cast<fixture::Node*>(p)->index; });
  if(std::string(name)=="IsPlayerSingleSideAll"||std::string(name)=="IsEnemySingleSideAll")return reinterpret_cast<void*>(&fixture::side_range);if(std::string(name)=="get_IsOpen")return reinterpret_cast<void*>(&fixture::is_open);if(std::string(name)=="get_PartyList")return reinterpret_cast<void*>(&fixture::party);if(std::string(name)=="get_Name")return reinterpret_cast<void*>(&fixture::managed_name);return std::string(name).find("MesId")!=std::string::npos?reinterpret_cast<void*>(&fixture::managed_name):nullptr;
@@ -233,7 +236,14 @@ void* get_component(void* p,ref::Class& type) {
  if(component!=fields.end())return component->second;
  return std::string_view(type.name)=="EffectReactionInspector"?nullptr:p;
 }
-void*get_component_in_children(void*p,ref::Class&,bool){return p;}void*find_descendant(void*,const wchar_t*,int){return nullptr;}int child_count(void*p){return p?static_cast<int>(static_cast<fixture::Node*>(p)->children.size()):0;}void*child(void*p,int i){return i>=0&&i<child_count(p)?static_cast<fixture::Node*>(p)->children[i]:nullptr;}Vec3 local_position(void*p){return {p?static_cast<float>(static_cast<fixture::Node*>(p)->index):0.0f,0,0};}std::wstring name(void*p){return p?static_cast<fixture::Node*>(p)->name:L"";}std::wstring ui_text(void*p){return name(p);}bool alive(void*p){return p&&static_cast<fixture::Node*>(p)->alive;}bool active_in_hierarchy(void*p){return alive(p)&&static_cast<fixture::Node*>(p)->visible;}int list_count(void*p){return p?static_cast<int>(static_cast<fixture::List*>(p)->size()):0;}void*list_at(void*p,int i){return p&&i>=0&&i<list_count(p)?(*static_cast<fixture::List*>(p))[i]:nullptr;}
+void*get_component_in_children(void*p,ref::Class&,bool){return p;}void*find_descendant(void*,const wchar_t*,int){return nullptr;}int child_count(void*p){return p?static_cast<int>(static_cast<fixture::Node*>(p)->children.size()):0;}void*child(void*p,int i){return i>=0&&i<child_count(p)?static_cast<fixture::Node*>(p)->children[i]:nullptr;}
+Vec3 local_position(void* object) {
+    const auto* node = static_cast<fixture::Node*>(object);
+    if (!node) return {};
+    const float y = node->type == "StatueBackground" ? static_cast<float>(node->state) : 0.0f;
+    return {static_cast<float>(node->index), y, 0.0f};
+}
+std::wstring name(void*p){return p?static_cast<fixture::Node*>(p)->name:L"";}std::wstring ui_text(void*p){return name(p);}bool alive(void*p){return p&&static_cast<fixture::Node*>(p)->alive;}bool active_in_hierarchy(void*p){return alive(p)&&static_cast<fixture::Node*>(p)->visible;}int list_count(void*p){return p?static_cast<int>(static_cast<fixture::List*>(p)->size()):0;}void*list_at(void*p,int i){return p&&i>=0&&i<list_count(p)?(*static_cast<fixture::List*>(p))[i]:nullptr;}
 bool enumerate_bounded(void*p,std::vector<void*>&out,int bound){out.clear();if(!p||list_count(p)>bound)return false;out=*static_cast<fixture::List*>(p);return true;}}
 namespace unity {
 int array_length(void* list){return list_count(list);}
@@ -278,7 +288,8 @@ bool get_bool(const char* key, bool fallback)
 }
 namespace modtext {
 bool has(std::wstring_view value){
- return value.starts_with(L"Neo Exdeath appearance ")||value==L"Enemy appearance mn_ff5_121_c00"||value==L"Enemy appearance mn_ff5_122_c00"||
+ return value.starts_with(L"Neo Exdeath appearance ")||value.starts_with(L"Statue target appearance ")||
+        value==L"Enemy appearance mn_ff5_121_c00"||value==L"Enemy appearance mn_ff5_122_c00"||
         value==L"Enemy appearance mn_ff4_063_c01"||
         value==L"Enemy appearance mn_ff6_127_c00"||value==L"Enemy appearance mn_ff6_144_c00"||
         value==L"Enemy appearance mn_ff1_046_c00"||value==L"Weapon appearance wp_ff1_sw02_c00"||
@@ -571,6 +582,54 @@ int main(){using namespace fixture;namespace b=ffpr::battle;int failures=0;auto 
    expect(!b::read_focused_enemy_appearance(),"no region is read once the shared body is hidden");
    target.enemies=&enemies;
    fixture::game=::game::Id::FF6;
+  }
+  {
+   constexpr std::array heights{284,284,284,150,150,150,150,0,0};
+   std::array<Node,9> victims,masters;
+   Node effect_owner,effects,background,object,renderer,sprite;
+   const int previous_cursor_index=cursor.index;
+   const int previous_target_id=target.enemy_id;
+   auto* previous_effect_owner=battle_plug.status;
+   battle_plug.status=&effect_owner;
+   effect_owner.data=&effects;
+   effects.data=&background;
+   background.data=&object;
+   object.type="StatueBackground";
+   object.fields["SpriteRenderer"]=&renderer;
+   renderer.data=&sprite;
+   sprite.name=L"BG_FF6_50";
+   List roster;
+   for (int index=0;index<static_cast<int>(victims.size());++index) {
+    masters[index].index=344+index;
+    victims[index].monster_master=&masters[index];
+    victims[index].enemy_id=index+1;
+    victims[index].data=&info;
+    roster.push_back(&victims[index]);
+   }
+   target.enemies=&roster;
+   b::d_ShowWindow(&target,true,nullptr);
+   for (int index=0;index<static_cast<int>(victims.size());++index) {
+    cursor.index=index;
+    target.enemy_id=victims[index].enemy_id;
+    b::d_SelectEnemy(&target,&roster,index,nullptr);
+    object.state=heights[index];
+    spoken.clear();
+    input::global_hotkeys::handle_item_details_key();
+    const auto expected=std::wstring(L"Statue target appearance ")+static_cast<wchar_t>(L'A'+index);
+    expect(spoken==std::vector<std::wstring>{expected},"I describes the selected statue region on its own tier");
+   }
+   object.state=75;
+   expect(!b::read_focused_enemy_appearance(),"a scrolling background cannot describe a hidden tier");
+   object.state=0;
+   renderer.visible=false;
+   expect(!b::read_focused_enemy_appearance(),"a hidden background cannot provide a target description");
+   renderer.visible=true;
+   sprite.name=L"BG_FF6_49";
+   expect(!b::read_focused_enemy_appearance(),"a different background cannot use the statue mapping");
+   battle_plug.status=previous_effect_owner;
+   cursor.index=previous_cursor_index;
+   target.enemy_id=previous_target_id;
+   target.enemies=&enemies;
   }
   b::d_EnemyAll(&target,nullptr);
   expect(!b::read_focused_enemy_appearance(),"All Enemies does not reuse a prior single target");

@@ -56,11 +56,12 @@ backlog. Unlabelled pages with insufficient evidence of a visible speaker
 remain for review. The campaign-wide scene review also remains open across
 all six games. Its fixed field inventory recorded 5,277 unresolved entries
 at the December 14 comparison. These are review candidates, and later
-completed scenes reduce that historical count. The battle audit recorded
-26 specific unverified presentation boundaries. A current distinct example
-is the cursor-to-backdrop mapping for the individual Statue of the Gods
-targets. The tier-level description and individual target mapping are
-separate work. Gameplay timing confirmation is tracked independently.
+completed scenes reduce that historical count. The historical battle audit
+recorded 26 unverified presentation boundaries. Follow-up work has verified
+both the tier reveals and the nine individual target positions in the
+Statue of the Gods finale. Rydia's visual entrance in the Golbez encounter
+still needs an exact native presentation boundary. Gameplay timing
+confirmation is tracked separately.
 
 [Field and battle audit records](VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#november-20-battle-scene-audit)
 · [Speaker review](#december-15-six-game-speaker-review-results)

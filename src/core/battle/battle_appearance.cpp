@@ -12,6 +12,7 @@
 #include "../ui/preferences.h"
 #include "../unity.h"
 #include <array>
+#include <cmath>
 
 namespace ffpr::battle {
 namespace {
@@ -38,17 +39,24 @@ ref::Field fWeaponRenderer{kWeapon, "BattleWeaponSR"};
 ref::Field fWeaponAsset{kWeapon, "loadWeaponAsset"};
 ref::Class kWeaponAsset{"Last.Battle", "LoadWeaponAsset"};
 ref::Field fWeaponGroup{kWeaponAsset, "<groupName>k__BackingField"};
-ref::Class kWeaponSpriteRenderer{"UnityEngine", "SpriteRenderer"};
-ref::Method mWeaponSprite{kWeaponSpriteRenderer, "get_sprite", 0};
+ref::Class kSpriteRenderer{"UnityEngine", "SpriteRenderer"};
+ref::Method mRenderedSprite{kSpriteRenderer, "get_sprite", 0};
 ref::Class kMasterManager{"Last.Data.Master", "MasterManager"};
 ref::Class kAssets{"Last.Data", "CharacterAssetNameProvider"};
 ref::Method mGetAssetName{kAssets, "GetAssetName", 4};
-ref::Class kBattlePlug{"Last.Battle", "BattlePlugManager", game::kFF5};
+ref::Class kBattlePlug{"Last.Battle", "BattlePlugManager", game::kFF5 | game::kFF6};
 ref::Field fStatusControl{kBattlePlug, "<BattleStatusControl>k__BackingField"};
 ref::Class kStatusControl{"Last.Battle", "BattleStatusControl", game::kFF5};
 ref::Field fStatusControlInfo{kStatusControl, "<BattleStatusControlInfo>k__BackingField"};
 ref::Class kStatusControlInfo{"Last.Battle", "BattleStatusControlInfo", game::kFF5};
 ref::Field fLiveParty{kStatusControlInfo, "battlePlayerDatas"};
+ref::Field fBattleEffectEntity{kBattlePlug, "<EffectEntityController>k__BackingField"};
+ref::Class kBattleEffectEntity{"Last.Battle", "EffectEntityController", game::kFF6};
+ref::Field fBattleEffects{kBattleEffectEntity, "<EffectController>k__BackingField"};
+ref::Class kBattleEffects{"Last.Battle.Effect", "EffectController", game::kFF6};
+ref::Field fBattleBackground{kBattleEffects, "battleBackgroundController"};
+ref::Class kBattleBackground{"Last.Battle", "BattleBackgroundController", game::kFF6};
+ref::Method mBackgroundSpriteObject{kBattleBackground, "GetSpriteObj", 0};
 
 struct OldAppearance {
     uintptr_t identity = 0;
@@ -114,6 +122,23 @@ std::wstring visible_enemy_art(void* sprite)
     return art;
 }
 
+bool visible_statue_background(int height)
+{
+    // Follow the same native background owner used by the finale's scroll.
+    // An encounter slot alone does not prove that its shared art is on screen.
+    auto* plug = il2cpp::read_static_ptr(kBattlePlug.get(), "instance");
+    auto* effect_entity = ref::rd<void*>(plug, fBattleEffectEntity);
+    auto* effects = ref::rd<void*>(effect_entity, fBattleEffects);
+    auto* background = ref::rd<void*>(effects, fBattleBackground);
+    if (!background) return false;
+    auto* object = ref::call<void*>(mBackgroundSpriteObject, background);
+    auto* transform = unity::transform(object);
+    if (!transform || !(std::abs(unity::local_position(transform).y - height) <= 0.5f)) return false;
+    auto* renderer = unity::get_component(object, kSpriteRenderer);
+    if (!displayed::renderer_visible(renderer)) return false;
+    return art_key(unity::name(ref::call<void*>(mRenderedSprite, renderer)), L"bg_") == L"bg_ff6_50";
+}
+
 std::wstring visible_player_art(void* entity)
 {
     // Battle character sprite names are pose names shared across outfits.
@@ -133,7 +158,7 @@ std::wstring visible_player_art(void* entity)
 std::wstring visible_weapon_art(void* weapon)
 {
     auto* renderer = ref::rd<void*>(weapon, fWeaponRenderer);
-    if (!displayed::renderer_visible(renderer) || !unity::alive(ref::call<void*>(mWeaponSprite, renderer))) return {};
+    if (!displayed::renderer_visible(renderer) || !unity::alive(ref::call<void*>(mRenderedSprite, renderer))) return {};
     // Weapon pose names are shared across different blades. The group's full
     // art key, including its palette, identifies the assets for this renderer.
     auto* asset = ref::rd<void*>(weapon, fWeaponAsset);
@@ -145,7 +170,7 @@ std::wstring visible_shield_art(void* entity)
     auto* shield = ref::rd<void*>(entity, fShield);
     auto* renderer = ref::rd<void*>(shield, fShieldRenderer);
     if (!displayed::renderer_visible(renderer)) return {};
-    auto* sprite = ref::call<void*>(mWeaponSprite, renderer);
+    auto* sprite = ref::call<void*>(mRenderedSprite, renderer);
     return unity::alive(sprite) ? rendered_shield_art(sprite, unity::name(sprite)) : std::wstring{};
 }
 
@@ -231,11 +256,10 @@ bool read_focused_enemy_appearance()
     if (!kBattleEnemyData.is(enemy)) return false;
     auto* info = unit_info(enemy);
     auto* entity = ref::rd<void*>(info, fSpriteEntity);
-    if (const auto* region = enemy_parts::appearance_key(enemy)) {
-        // Three target records are transparent. Describe the selected region
-        // only while the actual composite is drawn in this battle.
-        if (visible_enemy_art(boss_visuals::visible_neo_exdeath_sprite()) != L"mn_ff5_158_c00" ||
-            !modtext::has(region)) return false;
+    if (const auto [region, height] = enemy_parts::appearance(enemy); region) {
+        const bool visible = game::is(game::Id::FF6) ? visible_statue_background(height) :
+            visible_enemy_art(boss_visuals::visible_neo_exdeath_sprite()) == L"mn_ff5_158_c00";
+        if (!visible || !modtext::has(region)) return false;
         auto description = T(region);
         append(description, visible_status_appearance(entity, info));
         say(description, true);
