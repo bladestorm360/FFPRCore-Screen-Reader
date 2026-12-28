@@ -50,10 +50,33 @@ separate later walk from inside Vector reached the palace. There, request
 ownership to Puzzle Guide.
 
 The added stop receipt identifies the cancellation call site and frame.
-The current trace rules out a wrong exit plan for these two requests and
-leaves the initiating cancellation branch open. The Palace handoff was
+Those two requests rule out a wrong exit plan. The Palace handoff was
 independently removed with the entire Palace guide. Its ordinary Storyline
 contacts and native dialogue remain accessible.
+
+### Confirmed Storyline cancellation on Vector autosave
+
+In the next owner session, the player loaded File 2. Request 1 crossed
+from the overworld to map 149 and accepted the 87-step route north in
+frame 1408. The same frame recorded a stop at `entity_nav.cpp:311`, the
+save-slot change branch in `review_storyline_on_field_return`. No native
+load occurred between those Storyline legs.
+
+In the installed FFVI executable, `FieldMap.MapShowTitle` passes the
+autosave slot to `SaveSlotManager.Save` at the call site `0x353178`. Its
+standalone `FieldMap.AutoSave` does the same at `0x34f15a`. The
+successful save path writes `CurrentSlotId` at RVA `0x7c2379`. Native
+loading also writes that field. A change to it is insufficient to
+establish a new game session.
+
+The production navigation speech fixture reproduces the stop when an
+active banquet walk enters Vector and the published slot goes from the
+loaded slot to the autosave slot. Storyline now holds the route's existing
+branch preferences across native saves in the same game session. The
+ready-field review retires a route from a different native main-game
+lifetime and restores the loaded slot's preferences. The existing title
+boundary also clears old route ownership. The test exercises both cases
+through the normal Storyline request and field return handlers.
 
 ## December 17 spoiler-free destination labels
 
@@ -1913,9 +1936,10 @@ are still in progress.
 
 The FFVI location tracker stores world map and area identifiers, vehicle and
 GPS markers. No native active quest list was found. Branch state uses the native
-scene receipts. FFV and FFVI assign `SaveSlotManager.CurrentSlotId` after a
-successful load. The mod reads the initialized slot on the ready field owner
-and stores the branch in the existing per-game mod settings for that slot.
+scene receipts. FFV and FFVI expose `SaveSlotManager.CurrentSlotId`. The
+mod reads it on the ready field owner for branch preferences. The native
+game can publish a new slot on both saves and loads. Active Storyline route
+ownership uses the native main-game lifetime.
 Branch changes retire obsolete route work. Receipt and map changes recheck
 the selected branch after field readiness. The slot reader and browse flow
 have separate offline cases in the save and navigation speech checks.

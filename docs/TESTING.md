@@ -1,5 +1,17 @@
 # Playability and natural-play confirmation records
 
+## December 28 Vector autosave cancellation
+
+The player's log identified the save-slot change check as the code
+that canceled the accepted northbound route. The offline regression
+reproduces the cancellation on the old code, preserves the banquet walk
+across a Vector autosave on the corrected code, and still retires an
+old route after a real native game initialization. The exact route and
+the native input follower have separate offline checks. Natural gameplay
+confirmation remains open.
+[Cause and correction](re/STORYLINE_AUDIT_20261203.md#confirmed-storyline-cancellation-on-vector-autosave).
+[Verified installation](SECURITY_AND_DISTRIBUTION.md#december-28-ffvi-vector-save-session-fix).
+
 ## December 28 Imperial Palace Storyline and Vector stops
 
 The Palace no longer advertises a Puzzle Guide or intercepts banquet

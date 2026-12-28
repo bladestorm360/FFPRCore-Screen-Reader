@@ -431,8 +431,8 @@ std::optional<int> current_storyline_save_slot()
 {
     if (!game::in(game::kFF5 | game::kFF6) || !frame::on_main_thread() ||
         !is_field_navigation_ready() || input_transition_blocked() || fCurrentSlot.get() < 0) return {};
-    // Slot is assigned after a successful native load. Browsing a highlighted
-    // slot does not change it. Read the initialized singleton without creating it.
+    // Native loads and saves, including autosave, can update this slot. Read
+    // the initialized singleton for preferences without creating it.
     auto* owner = il2cpp::read_static_ptr(kSaveSlotManager.get(), "instance");
     if (!owner) return {};
     const int slot = ref::rd<int>(owner, fCurrentSlot);

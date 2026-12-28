@@ -112,8 +112,14 @@ struct StorylineRoute {
     uint64_t readout_token = 0;
     int origin_map = 0;
     int contact_map = 0;
+    uint64_t game_session = 0;
 };
 std::optional<StorylineRoute> g_storyline_route;
+
+bool storyline_route_in_current_game()
+{
+    return g_storyline_route && g_storyline_route->game_session == ffpr::system::main_game_generation();
+}
 
 void retire_storyline_route()
 {
@@ -207,8 +213,11 @@ StorylineView storyline_view(int direction = 0, bool inspect = false)
             if (!branches.empty()) branches.insert(branches.end(), scenes.begin(), scenes.end());
         }
     }
-    const auto slot = !branches.empty() || g_storyline_save_slot ?
-        ffpr::system::current_storyline_save_slot() : std::nullopt;
+    // The game writes CurrentSlotId after saves as well as loads. Keep the
+    // route's existing branch preferences while it belongs to this game.
+    auto slot = g_storyline_save_slot;
+    if (!storyline_route_in_current_game() && (!branches.empty() || slot))
+        slot = ffpr::system::current_storyline_save_slot();
     if (!branches.empty()) {
         const auto key = slot && *slot > 0 ? "StorylineDestinationSlot" + std::to_string(*slot) : std::string{};
         auto selection = g_storyline_branch;
@@ -281,8 +290,12 @@ void route_to_storyline(bool walking, double requested_at, bool automatic = fals
 bool hand_storyline_walk_to_guide()
 {
     if (g_current_category != Category::Storyline || !g_storyline_route ||
-        !g_storyline_route->walking || g_storyline_route->local_guide ||
-        g_storyline_route->contact_map != current_map_id() || !ui::prefs::autowalk_enabled() ||
+        !g_storyline_route->walking || g_storyline_route->local_guide) return false;
+    if (!storyline_route_in_current_game()) {
+        ffpr::fieldnav::autowalk::cancel();
+        return true;
+    }
+    if (g_storyline_route->contact_map != current_map_id() || !ui::prefs::autowalk_enabled() ||
         !ensure_field_context(false)) return false;
     const auto view = storyline_view(0, true);
     if (view.branch != g_storyline_route->branch || !view.stage.objective ||
@@ -303,16 +316,18 @@ void review_storyline_on_field_return()
     frame::every_frame([generation = g_category_generation] {
         if (generation != g_category_generation || g_current_category != Category::Storyline) return false;
         if (!ensure_field_context(false)) return true;
-        const auto previous_slot = g_storyline_save_slot;
-        const auto view = storyline_view();
-        // A different loaded slot can legally have the same named branch.
-        // Restore that selection while retiring movement owned by the old save.
-        if (previous_slot != g_storyline_save_slot) {
-            if (g_storyline_route && g_storyline_route->walking) ffpr::fieldnav::autowalk::cancel();
+        // Native main-game initialization changes the route owner, including
+        // when the player reloads the same numbered slot.
+        if (g_storyline_route && !storyline_route_in_current_game()) {
+            if (g_storyline_route->walking) ffpr::fieldnav::autowalk::cancel();
             readout::cancel();
             baked_nav::clear_pending();
             retire_storyline_route();
+            g_storyline_branch = {};
+            g_storyline_selection = {};
+            g_storyline_save_slot.reset();
         }
+        const auto view = storyline_view();
         if (!view.notice.empty()) {
             if (g_storyline_route && g_storyline_route->walking) ffpr::fieldnav::autowalk::cancel();
             retire_storyline_route();
@@ -350,7 +365,10 @@ void route_to_storyline(bool walking, double requested_at, bool automatic)
         return;
     }
     if (view.ordinal > 0 || (walking && game::is(game::Id::FF6)))
-        g_storyline_route = StorylineRoute{view.branch, *objective, walking, stage.local_guide, 0, current_map_id()};
+        g_storyline_route = StorylineRoute{
+            .branch = view.branch, .objective = *objective, .walking = walking,
+            .local_guide = stage.local_guide, .origin_map = current_map_id(),
+            .game_session = ffpr::system::main_game_generation()};
     if (stage.local_guide && actions::defined("GameModule.PuzzleGuide")) {
         readout::cancel();
         if (walking && game::is(game::Id::FF6) && actions::run("GameModule.StorylineWalk")) return;

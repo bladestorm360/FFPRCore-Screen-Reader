@@ -48,7 +48,7 @@ bool save_load_should_suppress();
 bool should_read_save_slot();
 /// SaveSlotReader.TryReadSaveSlot: the slot under the cursor, or "" (count = slot count or -1).
 std::wstring try_read_save_slot(void* cursor_transform, int cursor_index, int& count);
-/// FFV and FFVI's native current slot, observed only on the ready field owner.
+/// FFV and FFVI's last save/load slot for preferences, observed only on the ready field owner.
 std::optional<int> current_storyline_save_slot();
 
 // --- FieldMenuPatches ---------------------------------------------------------------------

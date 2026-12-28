@@ -29,6 +29,8 @@ field::VehicleState vehicle;
 std::vector<int> completed_story_flags;
 field::map_state::Ff6ReunionState reunion_state;
 std::optional<int> save_slot;
+uint64_t game_session = 1;
+frame::Step storyline_review;
 std::map<std::string, int> selected_by_save;
 std::optional<int> escort_local;
 int escort_local_reads = 0;
@@ -121,7 +123,15 @@ void define_text(const char*, std::function<std::wstring()>) {}
 }
 namespace menu_state { bool any_active() { return false; } }
 namespace events { void on(Kind kind, Handler handler) {fixture::handlers[kind].push_back(std::move(handler));} void fire(Kind kind) {for(auto& handler:fixture::handlers[kind])handler();} }
-namespace frame { double now() { return GetTickCount64()/1000.0; } void after_seconds(double, Task, const char*) {} void cancel_label(const char*) {} int every_frame(Step, const char*, int) { return 0; } }
+namespace frame {
+double now() { return GetTickCount64()/1000.0; }
+void after_seconds(double, Task, const char*) {}
+void cancel_label(const char*) {}
+int every_frame(Step task, const char* label, int) {
+    if (std::string_view(label) == "Storyline.FieldReturn") fixture::storyline_review = std::move(task);
+    return 0;
+}
+}
 namespace fixture { bool warnings = true, storyline_spoilers = false; }
 namespace settings { bool get_bool(const char* key, bool def) {
     if(std::strcmp(key,"ModWarnings")==0)return fixture::warnings;
@@ -154,6 +164,7 @@ namespace ffpr::system {
 bool is_field_navigation_ready() { return fixture::field_ready && !fixture::battle; }
 bool input_transition_blocked() { return fixture::transition; }
 std::optional<int> current_storyline_save_slot() { return fixture::save_slot; }
+uint64_t main_game_generation() { return fixture::game_session; }
 }
 namespace field::cache {
 void* get_or_refresh(ref::Class& type) { ++fixture::cache_reads; return std::strcmp(type.name, "FieldPlayerController") == 0 ? &fixture::controller : reinterpret_cast<void*>(1); }
@@ -188,8 +199,10 @@ std::wstring direction_name(unity::Vec3, unity::Vec3 delta) { return delta.x > 0
 }
 namespace field::baked {
 const Submap vector_room{.first_map_id=143};
+const Submap palace{.first_map_id=165};
 const Submap* submap_by_map_id(int id) {
     if (fixture::ff6_guide_available && id==143) return &vector_room;
+    if (fixture::game_id == game::Id::FF6 && id == 165) return &palace;
     return id == fixture::map_id ? &fixture::world : nullptr;
 }
 const Grids& grids(const Submap& map) {
@@ -199,6 +212,12 @@ const Grids& grids(const Submap& map) {
         room.objects.push_back(Object{.type=ObjType::NPC,.layer=1,.tx=45,.ty=39,.tw=1,.th=1,.c=61});
         return room;
     }();
+    static const Grids palace_entry = [] {
+        Grids room;
+        room.objects.push_back(Object{.type=ObjType::Event,.layer=2,.tx=8,.ty=18,.tw=1,.th=1,.c=27});
+        return room;
+    }();
+    if (&map == &palace) return palace_entry;
     return &map==&vector_room ? vector : empty;
 }
 std::wstring object_identifier(const Object&) { return {}; }
@@ -712,6 +731,53 @@ int main() {
            "a manual directions request stays manual while Autowalk is enabled");
     fixture::ff6_guide_available=false;
     field::retire_storyline_route();
+
+    // The verified native autosave slot is published while the same FFVI
+    // main game transfers from the world to aftermath Vector.
+    fixture::map_id = 1;
+    fixture::save_slot = 2;
+    fixture::completed_story_flags.clear();
+    for (int receipt = 0; receipt <= 226; ++receipt)
+        if (receipt != 100 && receipt != 141) fixture::completed_story_flags.push_back(receipt);
+    fixture::reunion_state.sabin_active = true;
+    fixture::reunion_state.edgar_active = true;
+    fixture::selected_by_save["StorylineDestinationSlot21"] =
+        static_cast<int>(field::storyline::BranchId::DuncansWife);
+    field::route_to_storyline(true, frame::now());
+    expect(fixture::walk_active && field::g_storyline_route &&
+           field::g_storyline_route->contact_map == 165 && field::g_storyline_save_slot == 2,
+           "the regular FFVI request follows the banquet from a manually loaded save");
+    const auto vector_stops = fixture::walk_stops;
+    const auto vector_requests = fixture::walk_requests;
+    fixture::map_id = 149;
+    fixture::save_slot = 21;
+    fixture::field_ready = false;
+    field::review_storyline_on_field_return();
+    expect(fixture::storyline_review && fixture::storyline_review() && fixture::walk_active,
+           "the Storyline return waits while Vector is loading");
+    fixture::field_ready = true;
+    expect(fixture::storyline_review && !fixture::storyline_review() && fixture::walk_active &&
+           fixture::walk_stops == vector_stops && fixture::walk_requests == vector_requests &&
+           field::g_storyline_save_slot == 2 && field::g_storyline_route &&
+           field::g_storyline_route->branch == field::storyline::BranchId::Campaign,
+           "Vector autosave cannot cancel the banquet walk or replace its branch selection");
+
+    // A real new native main-game lifetime still retires an old Storyline
+    // request and restores the newly loaded slot's branch preference.
+    fixture::save_slot = 3;
+    fixture::selected_by_save["StorylineDestinationSlot3"] =
+        static_cast<int>(field::storyline::BranchId::FigaroBrothers);
+    const auto before_new_game = fixture::walk_stops;
+    ++fixture::game_session;
+    field::review_storyline_on_field_return();
+    expect(fixture::storyline_review && !fixture::storyline_review() && !fixture::walk_active &&
+           fixture::walk_stops == before_new_game + 1 && !field::g_storyline_route &&
+           field::g_storyline_save_slot == 3 &&
+           field::g_storyline_branch.id == field::storyline::BranchId::FigaroBrothers,
+           "a real native game initialization retires the route and restores the loaded slot preference");
+    fixture::save_slot.reset();
+    field::g_storyline_save_slot.reset();
+    field::g_storyline_branch = {};
     fixture::game_id = game::Id::FF5;
     fixture::map_id = 19;
     fixture::save_slot = 1;

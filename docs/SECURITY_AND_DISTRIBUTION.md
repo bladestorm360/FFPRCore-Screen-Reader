@@ -1,5 +1,23 @@
 # Build and distribution security
 
+## December 28 FFVI Vector save-session fix
+
+The navigation speech, Autowalk native input and save/load checks passed.
+FFVI Storyline passed 483 checks over 595 production legs with zero
+worker-native calls. The build verified 79 resources and isolated smoke
+verified all 47 exports and boot logging.
+
+Defender reported zero detections on the 22 files in the exact unsigned
+payload. The exclusion query was unavailable and the exact scan
+completed. All 22 installed hashes matched and 28 protected file states
+were preserved, including settings and saves.
+
+Installed DLL SHA-256
+`cddbf32a0ae101df0221d84ef9c81c2d90f67aef108f3f8a8d54f4e3f9cf6542`.
+The prior installed DLL SHA-256 was
+`bbde4ce0a48f34eeb1be9fe03c6171df1b0a48790b18a5903996415f1fe9b968`.
+Receipts are in `build_check/ff6-vector-session-20261228`.
+
 ## December 28 FFVI Palace Storyline
 
 FFVI Storyline passed 483 checks and 595 production legs with zero
