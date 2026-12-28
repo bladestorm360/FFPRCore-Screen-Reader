@@ -1,5 +1,13 @@
 # Playability and natural-play confirmation records
 
+## December 28 FFVI Tools
+
+Use Auto Crossbow or Noiseblaster in a battle with Edgar. Listen for
+“Edgar: Auto Crossbow” or “Edgar: Noiseblaster” when he acts, followed by
+the damage or condition feedback when the Tool lands. If Chainsaw is
+available, use it twice. Each use should say “Edgar: Chainsaw” once,
+followed by the native result. Gameplay confirmation is open.
+
 ## December 23 FFVI Imperial Observation Post
 
 For the current main objective while inside the Blackjack, request Storyline

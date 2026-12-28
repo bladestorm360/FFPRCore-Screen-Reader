@@ -1,5 +1,7 @@
 # Native FFPR durable memory
 
+**December 28 FFVI Tools.** Edgar's selected Tool speaks at the original item action. Chainsaw's two possible continuation abilities keep their results and skip the repeated name. [Native evidence and acceptance](docs/re/BATTLE_FEEDBACK_20261023.md#december-28-ffvi-tool-announcements).
+
 **December 23 Cave to the Sealed Gate chests.** One Backslash request carries the selected chest or B2 stair through the timed bridges in either direction. Opened chests remain destinations, with a safe shelf for the west B2 chest. [Opened chests and return stairs](docs/re/SEALED_GATE_GUIDANCE_20261103.md#opened-chests-and-return-stairs) · [Timing and audio](docs/re/SEALED_GATE_GUIDANCE_20261103.md#automatic-crossings-and-manual-openings).
 
 **December 23 Blackjack Storyline departure and Observation Post.** The active objective leads from the cabins to the Helm and continues from the ready overworld. On arrival, the normal Storyline route reaches the native scene and reads its party prerequisite when needed. [Route and log evidence](docs/re/STORYLINE_AUDIT_20261203.md#december-23-blackjack-cabins-and-the-imperial-observation-post).

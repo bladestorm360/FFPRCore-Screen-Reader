@@ -1,5 +1,27 @@
 # Battle damage resources, Swap and condition feedback
 
+## December 28 FFVI Tool announcements
+
+The player's Sealed Gate log records the Auto Crossbow selection at
+407381.609 and a later Tools action with no ability in its action list.
+Action 9 produced three damage popups at 407426.171 without announcing
+the Tool. The December 17 rule had muted every item-only Tools action,
+including ones that resolve their own effects.
+
+The eight Tools item rows (30–37) use battle function groups 22–29.
+Only Chainsaw, item 33, invokes function 46 with random ability group 10.
+In the installed FFVI module, `BattleFunction46.CreateAbility` at RVA
+`6ED8E0` retains the item list and constructs a second action with
+`CurrentActType` set to `NotDelete` (5). Its two unnamed abilities are
+205 and 206. The action-name presenter at RVA `3731C0` can show the item
+name again from that retained list.
+
+The original item action owns the localized Tool name through the ordinary
+actor and action speech path. Only the two verified Chainsaw continuation
+actions are excluded from name speech. The game's message UI and the
+damage, miss and confirmed-condition producers still run normally. The
+change checks the existing native action fields at the existing hooks.
+
 ## December 22 FFVI Slots assists
 
 The off-by-default Battle settings independently enable automatic matching
@@ -56,9 +78,9 @@ no ability and initiates the Tools item. Action 65 carries ability 205, which
 produces the actual execution and its result. The native Tools command is
 command 14 and uses `MSG_CMD_NAME_10`. The shared battle reader uses that
 command identity and the absence of an ability to retire the setup's name
-from both announcement paths. The native name presenter still runs and the
-tool ability supplies the announcement. Inventory use, Tools browsing, and
-damage and miss outcomes use their own producers.
+from both announcement paths in the December 17 build. The
+[December 28 fix](#december-28-ffvi-tool-announcements) replaces that rule
+so the original item action speaks for every Tool.
 
 ## December 16 FFVI target speech during close
 

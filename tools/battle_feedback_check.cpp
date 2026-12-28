@@ -397,17 +397,52 @@ int main(){using namespace fixture;namespace b=ffpr::battle;namespace s=b::speci
   expect(native_name_calls==6&&spoken.size()==2&&spoken.back()==result.name,
          "separate native messages retain their UI and speech");
   {
-   Node edgar,tools,item,setup,activation,chainsaw;
+   Node edgar,tools,item,use,execution_child,chainsaw;
    edgar.name=L"Edgar";tools.name=L"MSG_CMD_NAME_10";item.name=L"MSG_CMD_NAME_02";
-   setup.name=activation.name=L"Chainsaw";setup.actor=activation.actor=&edgar;
-   setup.command=activation.command=&tools;chainsaw.id=205;
-   List abilities{&chainsaw};activation.abilities=&abilities;
-   spoken.clear();execution.act=&setup;b::d_InitActionState(&execution,nullptr);flush_action();
-   expect(spoken.empty(),"Tools item setup stays silent even when the native game presents the name");
-   execution.act=&activation;b::d_InitActionState(&execution,nullptr);flush_action();
-   expect(spoken==std::vector<std::wstring>{L"Edgar: Chainsaw"},"the separate Tools technique activation is announced once");
-   setup.command=&item;setup.name=L"Potion";spoken.clear();execution.act=&setup;
-   b::d_InitActionState(&execution,nullptr);flush_action();
+   use.actor=execution_child.actor=&edgar;
+   use.command=&tools;
+   execution_child.name=L"Chainsaw";
+   execution_child.type=5;
+   List abilities{&chainsaw};execution_child.abilities=&abilities;
+   const auto start=[&](Node& act) {
+    execution.act=&act;
+    b::d_InitActionState(&execution,nullptr);
+    flush_action();
+   };
+   const auto finish=[&] { b::d_EndFinishingState(&execution,nullptr); };
+   const auto damage=[&] {
+    drawn=350;
+    b::d_CreateDamageView(nullptr,&ghost,350,0,false,nullptr);
+   };
+   spoken.clear();
+   use.name=L"Auto Crossbow";
+   start(use);damage();finish();
+   expect(spoken==std::vector<std::wstring>{L"Edgar: Auto Crossbow",L"Ghost: 350 damage"},
+          "a single-action Tool names the selected item before its damage");
+   spoken.clear();
+   use.name=L"Noiseblaster";
+   start(use);
+   Node confusion;
+   confusion.type=12;
+   b::enemy_status::announce_confirmed_application(&ghost,&confusion,&confusion);
+   finish();
+   expect(spoken==std::vector<std::wstring>{L"Edgar: Noiseblaster",L"Ghost: Confusion"},
+          "a status-only Tool speaks before its confirmed condition");
+   spoken.clear();
+   use.name=L"Chainsaw";
+   const int native_calls_before=native_name_calls;
+   for (const int outcome : {206,205}) {
+    chainsaw.id=outcome;
+    start(use);finish();
+    start(execution_child);damage();finish();
+   }
+   expect(spoken==std::vector<std::wstring>{L"Edgar: Chainsaw",L"Ghost: 350 damage",
+          L"Edgar: Chainsaw",L"Ghost: 350 damage"},
+          "each Chainsaw use speaks once across either outcome and preserves damage");
+   expect(native_name_calls==native_calls_before+4,
+          "both Chainsaw phases still reach the game's name presenter");
+   use.command=&item;use.name=L"Potion";spoken.clear();
+   start(use);finish();
    expect(spoken==std::vector<std::wstring>{L"Edgar: Potion"},"the Item command retains its activation speech");
   }
   for (const auto [activation, first_followup, name] :
