@@ -1,5 +1,7 @@
 # Native FFPR durable memory
 
+**December 28 FFVI Esper focus, voyage and Thamasa.** The native Esper cursor speaks spell focus, I reads its footer, and arrows review supplemental information. Visual descriptions cover the Albrook inn, voyage through landfall and the nighttime alarm at Thamasa Inn. Strago's front door is listed as Exit to Thamasa, and both shopkeepers use localized role names. [Focused evidence](docs/TESTING.md#december-28-ffvi-esper-focus-and-albrook-voyage).
+
 **December 28 FFVI Palace descriptions and timer readout.** The audience and both banquet paths use native scene descriptions. The FFVI timer reader selects the current native display, and defeat speech follows the final battle status. [Scene, timer and defeat evidence](docs/re/IMPERIAL_PALACE_GUIDE_20261104.md#visual-descriptions).
 
 **December 28 FFVI Palace soldier tour.** Shift+G qualifies the native four-minute timer and guides the 24 soldiers with unrecorded conversations. The escort and banquet use ordinary Storyline and dialogue. [Palace tour and acceptance](docs/re/IMPERIAL_PALACE_GUIDE_20261104.md#current-behavior).

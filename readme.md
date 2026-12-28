@@ -273,7 +273,9 @@ Shop comparisons follow the game's single stronger/weaker/equal/equipped icon; t
 
 In FFIII Fat Chocobo storage, Store, Retrieve and Exit speak on the command bar. Item rows read their name and visible quantity. Empty Retrieve speaks No stored items. Quantity selection reads the item, stock and selected amount, then speaks changed amounts. I reads the description; Shift+I reads the displayed controls.
 
-Equipment replacement comparisons, extra item-detail screens and FFVI Esper information use an arrow-key buffer. W/A/S/D retains native equipment selection. I reads the current item panel for comparisons and the full current buffer on an extra item-detail screen. Equipment slots speak the slot label, displayed Favored Hand and item name; Autodetail adds the current panel. Extra item-detail entry includes the displayed quantity once; its buffer follows the current native page. The old U equipment-information key has been removed.
+Equipment replacement comparisons and extra item-detail screens use an arrow-key buffer. W/A/S/D retains native equipment selection. I reads the current item panel for comparisons and the full current buffer on an extra item-detail screen. Equipment slots speak the slot label, displayed Favored Hand and item name. Autodetail adds the current panel. Extra item-detail entry includes the displayed quantity once, and its buffer follows the current native page.
+
+On FFVI's Esper spell panel, W/S or the controller moves the highlight and speaks the focused spell's learning progress, acquisition rate, and mastery. I reads the focused spell or summon description and displayed MP cost. The arrow keys review the column headings and any level-up bonus.
 
 ### Status, bestiary and controls lists
 

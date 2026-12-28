@@ -123,6 +123,27 @@ never use hidden parameter values as substitutes. H matches the native focused o
 executing player. Number keys preserve list slot indices even if an intervening row
 is hidden; cycles skip those empty slots. Party row count is bounded to nine.
 
+## December 28 FFVI Esper spell focus
+
+The Carbuncle screenshots show native focus moving from the Esper heading
+to Reflect. The footer changes from Ruby Light and 36 MP to the spell's
+description and 22 MP. The player log also shows the old Information buffer
+reading unrelated copied rows while the native panel has no row speech.
+
+The shipped FFVI key-input controller commits focus through
+`SelectAbilityDataContent` for zero-based spell rows and `SelectMagicStone`
+for the heading at cursor index −1. Its wait-input callbacks cover both
+movement directions and wrapping. The mod observes those native calls
+after the view update. It checks the active page, matching native cursor,
+and the one rendered row. Revisiting a row speaks again. The shared
+Information buffer contains only the column headings and displayed
+level-up bonus. I reads the current native description and cost, so it
+also works when Autodetail is off.
+
+The focused replay exercises changing spell rows, wrapping to the
+heading, hidden and stale rows, the bonus buffer, and the focused footer.
+The native menu keeps ownership of movement and equip actions.
+
 ## Speech preferences and essential messages
 
 - Speech / Status damage: persistent default on. Only a preference check was added to

@@ -363,9 +363,9 @@ Detection ff6_scripted_contact_detector(Context& c)
             return detected(std::move(gate));
         }
     }
-    if (id != 4 && id != 9 && id != 197 && id != 216 && id != 219) return not_handled();
+    if (id != 4 && id != 9 && id != 10 && id != 197 && id != 216 && id != 219) return not_handled();
     const auto map = current_map_id_or_user_data();
-    if (map != 1 && map != 3 && map != 119 && map != 121 && map != 268) return not_handled();
+    if (map != 1 && map != 3 && map != 119 && map != 121 && map != 185 && map != 268) return not_handled();
     const auto raw = ref::rd_str(property, r::fPropName);
     if (const int destination = ff6_scripted_exits::door_destination(map, id, type, raw)) {
         const auto name = resolve_map_name(destination);

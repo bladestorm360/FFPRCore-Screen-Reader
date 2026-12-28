@@ -1,5 +1,22 @@
 # Build and distribution security
 
+## December 28 FFVI Esper focus, voyage and Thamasa
+
+The Esper focus, scene timing, entity scanner and FFVI Storyline checks
+passed. The focused build matched all 79 embedded resources to their
+inputs. The isolated DLL smoke test resolved and forwarded all 47
+exports and verified the boot log.
+
+Defender reported zero detections on the exact 22-file unsigned payload.
+The exclusion query was unavailable. The FFVI installation matched all
+22 payload hashes and preserved 28 file states, including saves and settings.
+
+Installed DLL SHA-256
+`73a991cbaf4231bd315768fab367dd45dfa9db36cc47eb5947a6412d11ab6366`.
+The previous DLL SHA-256 was
+`59f63991eb0464be3cc379e5e078c1dfc7a206f684b651c28f82e787fbde9bac`.
+Receipts are in `build_check/ff6-albrook-thamasa-20261228`.
+
 ## December 28 FFVI Palace scenes and battle feedback
 
 The scene timing, timer readout and battle feedback checks passed. The

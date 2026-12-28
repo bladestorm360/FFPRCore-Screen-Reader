@@ -5,6 +5,40 @@ The status audit accounts for all 525 installed condition rows. The
 original field-script reconciliation is preserved as historical evidence.
 [Audit scope and completion criteria](VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#next-audit-after-usage-resets).
 
+## December 28 FFVI Thamasa inn alarm
+
+The player log identifies Strago waking the party at 34862 and asking
+them to help Relm at 34895. On map 184, the paid-rest script
+`sc_e_0522` brings in the night filter before the fade at instruction
+20. The following tracks cover Strago rushing in, Locke falling from the
+bed, Strago waving, Terra and Interceptor getting up, and the party
+rushing outside while Shadow pauses behind them. The exterior script
+`sc_e_0522_1` on map 180 applies the reddish-purple tint before its
+completed fade. These 11 cues cover the alarm through its return to the
+village. The Burning House has its own native entry and scene sequence.
+
+## December 28 FFVI Albrook inn and voyage
+
+The player log identifies Locke's conversation with Celes at 33579–33592,
+the departure order at 33840, and Terra's night conversation with Leo at
+33910–33996. The scene pass follows the sequence through landfall on
+Crescent Island. Each of the 48 cues uses the existing visual descriptions
+setting and has 12 locales.
+
+| Visible scene | Exact native scope |
+| --- | --- |
+| Inn and night conversation | Map 130, `sc_e_0514` and `sc_e_0514_2`. Map 125, `sc_e_0514_1`. Narrates the dim room, Locke leaving, the outside shot, Celes's movements, Locke left alone, and the morning return. |
+| Boarding and sailing | The dock exchange hands off to map 1, `sc_e_0515_1`. The overhead transport and its eastbound turn are visible before the first deck shot on map 623 in `sc_e_0515_2`. The second deck shot has the native blue night filter. |
+| Night at sea | Map 623, `sc_e_0516`. Covers the deck watch, Terra and Leo's movements, Leo's departure, Shadow's entrance and gestures, and Locke's visible seasickness. Map 1, `sc_e_0516_1`, returns to the ship seen from above. |
+| Approach and landfall | Map 623, `sc_e_0516_2`, `sc_e_0517` and `sc_e_0518`. Covers the deck after the crossing, the last exchanges, and the group leaving. Map 1, `sc_e_0518_1`, shows the shore approach and fades in with the party on the island. |
+
+Commands and puppet bindings were checked against the local FFVI
+Imperial Travel script extract and map entity placements. The descriptions
+follow a rendered actor move, gesture, camera displacement, or completed
+fade. The terminal FFVI fades use the completion return before the
+interpreter clears the scene's owner.
+[Offline checks and gameplay status](../TESTING.md#december-28-ffvi-esper-focus-and-albrook-voyage).
+
 ## December 28 FFVI Imperial Palace audience and banquet
 
 The Imperial Palace pass covers the retainer's arrival at the entrance,

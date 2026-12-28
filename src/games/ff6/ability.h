@@ -24,8 +24,8 @@ void set_ability_focus(void* controller, const std::wstring& description, const 
 
 // --- ability_espers.cpp -------------------------------------------------------------------------
 
-/// MagicStoneDetailsController_Show_Patch.TryReannounceEsperDetails, as text: the last full esper
-/// details line while that details controller is still active in the hierarchy; empty otherwise.
+/// Current rendered description and MP cost on the native spell panel, or
+/// the current Esper list entry's details.
 std::wstring esper_details_reannounce_text();
 
 /// True when `cursor` (a Last.UI.Cursor) is one of the esper screens' own cursors (list or

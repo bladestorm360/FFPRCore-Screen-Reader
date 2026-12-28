@@ -1089,6 +1089,8 @@ int main()
     int opera_cues = 0;
     int sealed_gate_cues = 0;
     int palace_cues = 0;
+    int albrook_cues = 0;
+    int thamasa_inn_cues = 0;
     int audited_scene_cues = 0;
     int opera_field_cues = 0;
     int camp_cues = 0;
@@ -1161,6 +1163,8 @@ int main()
         } else if (cue.title == game::Id::FF6) {
             if (cue.text.starts_with(L"Sealed Gate ") || cue.text.starts_with(L"Blackjack after gate ")) ++sealed_gate_cues;
             else if (cue.text.starts_with(L"Palace ")) ++palace_cues;
+            else if (cue.text.starts_with(L"Albrook ")) ++albrook_cues;
+            else if (cue.text.starts_with(L"Thamasa inn ")) ++thamasa_inn_cues;
             else if (cue.script == L"sc_e_0315" && cue.map == 112) ++opera_cues;
             else if (cue.text.starts_with(L"Opera description ") && cue.trigger != CueTrigger::StartFlight) ++opera_field_cues;
             else if (cue.text.starts_with(L"Phantom Train ")) ++train_cues;
@@ -1262,6 +1266,8 @@ int main()
     expect(opera_cues == 14, "all Impresario scene actions use exact commands and visible motion or pose evidence");
     expect(sealed_gate_cues == 17, "the gate and Blackjack replay includes the chamber, flight, and crash aftermath");
     expect(palace_cues == 44, "Palace descriptions cover the audience, both dinner paths, sparring and the messenger");
+    expect(albrook_cues == 48, "Albrook descriptions cover the overnight scene, departure, night on deck and disembarkation");
+    expect(thamasa_inn_cues == 11, "Thamasa inn descriptions cover Strago's visit and the return to town");
     expect(audited_scene_cues == 3, "the replay includes the Lute slab, Deist flight, and Fire-Powered Ship door");
     expect(opera_field_cues == 22, "all new Opera field cues use native commands through the world-map arrival");
     expect(veldt_cues == 76, "the Veldt replay covers Baren Falls, Gau's introduction and recruitment, and the cave scenes");

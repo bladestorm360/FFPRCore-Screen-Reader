@@ -939,6 +939,21 @@ void scenario_approaches()
 
     // The rescue continuation puts the player in Thamasa's storage room.
     receipts[274] = receipts[275] = 1;
+    const Arrival inside_strago_house{185, {2,6,21}};
+    baked_nav::MapGoal strago_door;
+    strago_door.map_id = 185;
+    strago_door.cell = {2,6,22};
+    strago_door.entity_id = 10;
+    strago_door.raw_name = L"GotoMapとインイベントsc_e_0540用トリガー";
+    auto door_receipts = receipts;
+    for (int shadow_scene_done : {0, 1}) {
+        door_receipts[276] = shadow_scene_done;
+        const auto door = exdeath_routes::route(inside_strago_house.map, inside_strago_house.cell,
+            scene_state(door_receipts, inside_strago_house), strago_door, TargetKind::Transition);
+        exdeath_routes::check(door.path.success && !door.path.walk_phases.empty() &&
+            !door.path.walk_phases.back().cells.empty() && door.path.walk_phases.back().cells.back() == strago_door.cell,
+            "the named Strago house exit reaches its physical threshold before and after the Shadow scene");
+    }
     Arrival after_fire{186,{1,12,9}};
     const bool shadow_scene = advance(receipts, after_fire, {276,185,10,Arrival{180,{1,27,17}}});
     exdeath_routes::check(shadow_scene, "the Burning House aftermath reaches Shadow's native scene through the house");

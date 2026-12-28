@@ -197,6 +197,7 @@ std::wstring resolve_map_name(int map) {
     case 16: return fixture::selected_game == game::Id::FF6 ? L"Narshe Treasure Room" : L"";
     case 72: return fixture::selected_game == game::Id::FF5 ? L"Castle Tycoon 1F" : L"";
     case 144: return L"Falgabard";
+    case 180: return L"Thamasa";
     case 143:
     case 149: return fixture::selected_game == game::Id::FF6 ? L"Vector" : L"";
     case 242: return L"Temple of Time";
@@ -262,6 +263,18 @@ std::optional<int> ready_scenario_flag(int id) {
 }
 int main(int argc, char** argv) {
     std::setvbuf(stdout,nullptr,_IONBF,0);
+    // The baked reader borrows the file bytes. Later scanner cases and
+    // queued fixture work still use them after individual cases end.
+    std::map<int, std::string> map_bakes;
+    const auto load_bake = [&map_bakes](int number) {
+        auto [entry, inserted] = map_bakes.try_emplace(number);
+        if (inserted) {
+            std::ifstream file("data/ff" + std::to_string(number) + "/maps.bin", std::ios::binary);
+            entry->second.assign(std::istreambuf_iterator<char>(file), {});
+        }
+        const auto& bytes = entry->second;
+        return field::baked::load(bytes.data(), bytes.size());
+    };
     const bool world_event_evidence=argc==2&&std::strcmp(argv[1],"--world-event-evidence")==0;
     if (argc>1&&!world_event_evidence) return 2;
     using namespace field;
@@ -683,8 +696,7 @@ int main(int argc, char** argv) {
     std::printf("Scanner: 2,000 rows prepared in %d capture/publication ticks; warm category %.3f us; %d failures\n",
         frames, category_us, failures);
     {
-        std::ifstream file("data/ff2/maps.bin",std::ios::binary);const std::string bytes{std::istreambuf_iterator<char>(file),{}};
-        expect(baked::load(bytes.data(),bytes.size()),"scripted exit detector loads matching FFII bake");
+        expect(load_bake(2), "scripted exit detector loads matching FFII bake");
         const auto* map=baked::submap_by_map_id(20);const auto& grid=baked::grids(*map);
         const baked::Object* exit=nullptr;
         for(const auto& object:grid.objects)if(baked::world_exit(object)&&object.tx==20&&object.ty==38){exit=&object;break;}
@@ -709,9 +721,7 @@ int main(int argc, char** argv) {
     }
     scanner::invalidate_map();
     {
-        std::ifstream source("data/ff6/maps.bin", std::ios::binary);
-        const std::string bytes{std::istreambuf_iterator<char>(source), {}};
-        expect(baked::load(bytes.data(), bytes.size()), "FFVI native detector loads the current map bake");
+        expect(load_bake(6), "FFVI native detector loads the current map bake");
         fixture::selected_game = game::Id::FF6;
         fixture::capture_cells = true;
         for (const auto& [map, raw, script, count] : std::array{
@@ -985,6 +995,19 @@ int main(int argc, char** argv) {
         const auto doors=build_remote(door_builder.input);
         expect(doors.size()==1&&doors[0]->category()==Category::MapExits&&doors[0]->dest_map_id==122,
                "a copied engine-room door never becomes an Event goal on its own threshold");
+        fixture::map=185;fixture::talk.id=10;
+        fixture::talk.name=L"GotoMapとインイベントsc_e_0540用トリガー";
+        Context strago_door;strago_door.fe=&fixture::object;strago_door.is_event_trigger=true;
+        const auto strago_exit=ff6_scripted_contact_detector(strago_door);
+        expect(strago_exit.entity&&strago_exit.entity->category()==Category::MapExits&&
+               strago_exit.entity->dest_map_id==180&&strago_exit.entity->name==L"Exit to Thamasa"&&
+               scene_interaction_label(&fixture::object)==L"Door",
+               "Strago's real doorway is labelled for Thamasa on the live floor");
+        contact.map_id=185;contact.entity_id=10;contact.raw_name=fixture::talk.name;
+        RemoteBuilder strago_builder({contact});while(strago_builder.step()){}
+        const auto strago_rows=build_remote(strago_builder.input);
+        expect(strago_rows.size()==1&&strago_rows[0]->category()==Category::MapExits&&strago_rows[0]->dest_map_id==180,
+               "Strago's House still publishes the same doorway as an exit from another floor");
         for(const auto& [map,id,raw] : {std::tuple{119,9,L"飛空艇を操縦"},std::tuple{268,4,L"飛空艇を発進するか選択"}}) {
             fixture::map=map;fixture::talk.id=id;fixture::talk.name=raw;
             fixture::talk.object_type=fixture::captured_object_type=5;
@@ -996,6 +1019,19 @@ int main(int argc, char** argv) {
         std::ifstream translations("data/ff6/translation.json",std::ios::binary);
         const std::string names((std::istreambuf_iterator<char>(translations)),{});
         expect(json::parse(names,fixture::event_translation),"FFVI disposal-room names load");
+        for (const auto& [before, after, label] : {
+             std::tuple{L"①商人（防具屋）フラグ分岐前",L"商人（防具屋）フラグ分岐後",L"Merchant (Armor Shop)"},
+             std::tuple{L"②商人（武器屋）フラグ分岐前",L"商人（武器屋）フラグ分岐後",L"Merchant (Weapon Shop)"}}) {
+            const auto* early=fixture::event_translation.get(before);
+            const auto* late=fixture::event_translation.get(after);
+            bool stable=early&&late&&late->get(L"en")&&late->get(L"en")->s==label;
+            for (const auto* locale : {L"en",L"ja",L"fr",L"it",L"de",L"es",L"ko",L"zht",L"zhc",L"ru",L"th",L"pt"}) {
+                const auto* first=early?early->get(locale):nullptr;
+                const auto* second=late?late->get(locale):nullptr;
+                stable=stable&&first&&second&&!first->s.empty()&&first->s==second->s;
+            }
+            expect(stable,"both Thamasa merchant variants share one localized player-facing name");
+        }
         fixture::map=398;
         for(const auto& [id,raw,name,category] : {
             std::tuple{14,L"シヴァ用のトリガー",L"Shiva",Category::NPCs},
@@ -1084,8 +1120,7 @@ int main(int argc, char** argv) {
         fixture::talk.object_type=0;fixture::real_event_labels=false;
     }
     {
-        std::ifstream f("data/ff3/maps.bin",std::ios::binary);const std::string bytes((std::istreambuf_iterator<char>(f)),{});
-        expect(baked::load(bytes.data(),bytes.size()),"FFIII border audit loads the actual bake");
+        expect(load_bake(3), "FFIII border audit loads the actual bake");
         std::ifstream labels("data/ff3/eventlabels.json");const std::string json_text((std::istreambuf_iterator<char>(labels)),{});
         expect(json::parse(json_text,fixture::event_metadata),"actual reviewed event identity catalog loads");
         fixture::selected_game=game::Id::FF3;fixture::real_event_labels=true;
@@ -1215,8 +1250,7 @@ int main(int argc, char** argv) {
         expect(json::parse(inventory,facts),"IV/V/VI exact world-event inventory is available");
         int scripted=0;
         for(int number:{4,5,6}){
-            std::ifstream file("data/ff"+std::to_string(number)+"/maps.bin",std::ios::binary);
-            std::string bytes{std::istreambuf_iterator<char>(file),{}};expect(baked::load(bytes.data(),bytes.size()),"world-event native detector loads matching real bake");
+            expect(load_bake(number), "world-event native detector loads matching real bake");
             std::ifstream labels("data/ff"+std::to_string(number)+"/eventlabels.json",std::ios::binary);
             std::string metadata{std::istreambuf_iterator<char>(labels),{}};expect(json::parse(metadata,fixture::event_metadata),"world-event native detector loads matching pruning metadata");
             fixture::selected_game=static_cast<game::Id>(number);
@@ -1260,8 +1294,7 @@ int main(int argc, char** argv) {
         fixture::filter_mode=ui::prefs::kFilterCurrentMap;
         fixture::candidates.clear();
         fixture::has_goal=fixture::air_capture=false;
-        const auto bytes=read("data/ff6/maps.bin");
-        if(!baked::load(bytes.data(),bytes.size())||
+        if(!load_bake(6)||
            !json::parse(read("data/ff6/eventlabels.json"),fixture::event_metadata)) return 2;
         fixture::real_event_labels=true;
         const auto* inn=baked::submap_by_map_id(386);
@@ -1295,8 +1328,7 @@ int main(int argc, char** argv) {
     }
     {
         scanner::invalidate_map();fixture::selected_game=game::Id::FF3;fixture::map=4;
-        std::ifstream source("data/ff3/maps.bin",std::ios::binary);const std::string bytes{std::istreambuf_iterator<char>(source),{}};
-        expect(baked::load(bytes.data(),bytes.size()),"World filter scanner loads the actual FFIII world identities");
+        expect(load_bake(3), "World filter scanner loads the actual FFIII world identities");
         fixture::candidates.clear();fixture::has_goal=fixture::air_capture=false;fixture::world_projections=0;
         baked_nav::RemoteObject door;door.map_id=3;door.cell={1,95,77};door.type=baked::ObjType::Event;
         door.world_exit=true;door.dest_map_id=234;door.entity_id=6;fixture::world_rows={door};
@@ -1312,10 +1344,7 @@ int main(int argc, char** argv) {
     }
     {
         fixture::selected_game=game::Id::FF3;fixture::map=1;fixture::filter_mode=2;
-        // baked::load borrows these bytes. Keep the new fixture's real bake
-        // alive through all guard/vehicle reads, outside the previous block.
-        std::ifstream source("data/ff3/maps.bin",std::ios::binary);const std::string bytes{std::istreambuf_iterator<char>(source),{}};
-        expect(baked::load(bytes.data(),bytes.size()),"stationary world fixture owns its complete bake lifetime");
+        expect(load_bake(3), "stationary world fixture loads the actual FFIII bake");
         const auto prime=[&](int vehicle){
             scanner::invalidate_map();fixture::vehicle_id=vehicle;fixture::pose={};
             auto door=std::make_shared<Entity>();door->kind=Kind::MapExit;door->name=L"Exit";
@@ -1344,9 +1373,7 @@ int main(int argc, char** argv) {
     }
     {
         scanner::invalidate_map();
-        std::ifstream f("data/ff5/maps.bin",std::ios::binary);
-        const std::string bytes((std::istreambuf_iterator<char>(f)),{});
-        expect(baked::load(bytes.data(),bytes.size()),"Kuza exit detector loads the actual FFV bake");
+        expect(load_bake(5), "Kuza exit detector loads the actual FFV bake");
         fixture::selected_game=game::Id::FF5;fixture::map=346;fixture::capture_cells=true;
         fixture::captured_cell_layer=1;
         const auto* floor=baked::submap_by_map_id(346);

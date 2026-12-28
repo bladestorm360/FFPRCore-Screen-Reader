@@ -13594,18 +13594,18 @@
     "pt": "Loja de Relíquias"
   },
   "商人（武器屋）フラグ分岐後": {
-    "ja": "",
-    "en": "Merchant (Weapon Shop) After Flag",
-    "fr": "Marchand (Armurier) (après le drapeau)",
-    "it": "Mercante (Negozio d'armi) (dopo il flag)",
-    "de": "Händler (Waffenladen) (nach dem Flag)",
-    "es": "Mercader (Tienda de armas) (tras la bandera)",
-    "ko": "상인 (무기점) (플래그 분기 후)",
-    "zht": "商人（武器店）（旗標分歧後）",
-    "zhc": "商人（武器店）（标志分歧后）",
-    "ru": "Торговец (Оружейная) (после флага)",
-    "th": "พ่อค้า (ร้านอาวุธ) (หลังแฟล็ก)",
-    "pt": "Mercador (Loja de Armas) (após a flag)"
+    "ja": "商人（武器屋）",
+    "en": "Merchant (Weapon Shop)",
+    "fr": "Marchand (Armurier)",
+    "it": "Mercante (Negozio d'armi)",
+    "de": "Händler (Waffenladen)",
+    "es": "Mercader (Tienda de armas)",
+    "ko": "상인 (무기점)",
+    "zht": "商人（武器店）",
+    "zhc": "商人（武器店）",
+    "ru": "Торговец (Оружейная)",
+    "th": "พ่อค้า (ร้านอาวุธ)",
+    "pt": "Mercador (Loja de Armas)"
   },
   "商人（道具屋）フラグ分岐後": {
     "ja": "",
@@ -13622,18 +13622,18 @@
     "pt": "Mercador (Loja de Itens) (após a flag)"
   },
   "商人（防具屋）フラグ分岐後": {
-    "ja": "",
-    "en": "Merchant (Armor Shop) After Flag",
-    "fr": "Marchand (Boutique d'armures) (après le drapeau)",
-    "it": "Mercante (Negozio d'armature) (dopo il flag)",
-    "de": "Händler (Rüstungsladen) (nach dem Flag)",
-    "es": "Mercader (Tienda de armaduras) (tras la bandera)",
-    "ko": "상인 (방어구점) (플래그 분기 후)",
-    "zht": "商人（防具店）（旗標分歧後）",
-    "zhc": "商人（防具店）（标志分歧后）",
-    "ru": "Торговец (Бронная) (после флага)",
-    "th": "พ่อค้า (ร้านเกราะ) (หลังแฟล็ก)",
-    "pt": "Mercador (Loja de Armaduras) (após a flag)"
+    "ja": "商人（防具屋）",
+    "en": "Merchant (Armor Shop)",
+    "fr": "Marchand (Boutique d'armures)",
+    "it": "Mercante (Negozio d'armature)",
+    "de": "Händler (Rüstungsladen)",
+    "es": "Mercader (Tienda de armaduras)",
+    "ko": "상인 (방어구점)",
+    "zht": "商人（防具店）",
+    "zhc": "商人（防具店）",
+    "ru": "Торговец (Бронная)",
+    "th": "พ่อค้า (ร้านเกราะ)",
+    "pt": "Mercador (Loja de Armaduras)"
   },
   "土嚢_右": {
     "ja": "",
@@ -21672,7 +21672,7 @@
     "pt": "Mercador (Loja de Itens)"
   },
   "①商人（防具屋）フラグ分岐前": {
-    "ja": "①商人（防具屋）フラグ分岐前",
+    "ja": "商人（防具屋）",
     "en": "Merchant (Armor Shop)",
     "fr": "Marchand (Boutique d'armures)",
     "it": "Mercante (Negozio d'armature)",
@@ -21686,7 +21686,7 @@
     "pt": "Mercador (Loja de Armaduras)"
   },
   "②商人（武器屋）フラグ分岐前": {
-    "ja": "②商人（武器屋）フラグ分岐前",
+    "ja": "商人（武器屋）",
     "en": "Merchant (Weapon Shop)",
     "fr": "Marchand (Armurier)",
     "it": "Mercante (Negozio d'armi)",

@@ -8,6 +8,22 @@ and native interaction contracts. Gameplay activation and physical speech remain
 separate player checks.
 [Status and remaining gameplay checks](../FIXES_2026_10_22.md).
 
+## December 28 FFVI Strago's door and Thamasa merchants
+
+The reported Event points to actor 10 at layer 2, tile (6,22) in map 185.
+Native script 568, `sc_e_0540`, transfers both branches to Thamasa
+map 180, entrance 8. The post-rescue branch starts `sc_e_0540_1` after
+that transfer and records receipt 276. The current bake already contains
+the traversable warp. Its native object type is Event, which caused both
+Pathfinder projections to label it Scene trigger. The known door identity
+now supplies Exit to Thamasa to the live and other-floor views. Storyline
+continues to target the same physical threshold for the post-rescue scene.
+
+The player log shows the “After Flag” suffix for both counters on map 182.
+The native early NPCs and later shopkeepers share the corresponding armor
+and weapon merchant names in all 12 locales. Their display names come
+through the existing translation catalog for both selection and interaction.
+
 ## December 10 FFV Phantom Village Black Chocobo
 
 The owner log records “Interact: Ride the Chocobo” and the same action

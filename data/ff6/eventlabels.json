@@ -102,7 +102,7 @@
   "GotoMapとインイベントsc_e_0412用トリガー": "Scene trigger",
   "@object:3:197:2:GotoMapとインイベントsc_e_0431用トリガー": "Door",
   "GotoMapとインイベントsc_e_0460用トリガー": "Scene trigger",
-  "GotoMapとインイベントsc_e_0540用トリガー": "Scene trigger",
+  "@object:185:10:2:GotoMapとインイベントsc_e_0540用トリガー": "Door",
   "GotoMapとインイベントsc_e_0639用トリガー": "Scene trigger",
   "GotoMapとインイベントsc_e_1072用トリガー": "Passage",
   "Goto＆シャドウを発見、ベヒーモスとバトル、サマサの村で回想": "Scene trigger",

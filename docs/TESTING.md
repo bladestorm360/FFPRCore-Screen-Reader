@@ -1,5 +1,39 @@
 # Playability and natural-play confirmation records
 
+## December 28 FFVI Esper focus and Albrook voyage
+
+Open Carbuncle's spell panel. Press S or use the controller to highlight
+Reflect, then press I. Expect Reflect's learning progress and rate on focus,
+and its description and MP cost on I. Up and Down review the column headings
+and any visible level-up bonus. Navigate back to the Esper heading and use I
+again for the summon description and cost.
+
+At the Albrook inn, listen for the cut outside to Locke and Celes and the
+return to the inn. Continue from Leo at the docks through both sea views,
+the night on deck, and the conversations and movement before disembarking.
+The last description follows the fade to the party ashore on Crescent Island.
+
+In Strago's House, browse Map Exits and select Exit to Thamasa. This is the
+same threshold used by the post-rescue Storyline scene. In the shared
+Thamasa shop, the armor and weapon merchants keep their own names across
+both story states.
+
+Rest at Thamasa Inn during the main story. The alarm sequence describes
+Strago rushing in, the party getting up and leaving, Shadow left in the
+room, and the tinted village exterior.
+
+The Esper focus, scene timing and entity scanner checks passed. All 59
+scene descriptions were checked against native commands and actor bindings
+across 12 locales. The Storyline replay passed 485 checks across 597
+production route legs, including the Strago doorway in both story states.
+The verified build is installed in FFVI. Listening in game remains open.
+
+[Esper focus](re/MENU_DETAILS.md#december-28-ffvi-esper-spell-focus).
+[Voyage cues](re/VISUAL_DESCRIPTIONS_20261119.md#december-28-ffvi-albrook-inn-and-voyage).
+[Thamasa inn cues](re/VISUAL_DESCRIPTIONS_20261119.md#december-28-ffvi-thamasa-inn-alarm).
+[Thamasa source evidence](re/OBJECT_IDENTITIES.md#december-28-ffvi-stragos-door-and-thamasa-merchants).
+[Verified installation](SECURITY_AND_DISTRIBUTION.md#december-28-ffvi-esper-focus-voyage-and-thamasa).
+
 ## December 28 FFVI banquet descriptions, timer and defeat speech
 
 With Visual descriptions enabled, the first Gestahl audience announces the
@@ -117,8 +151,9 @@ offline scene and dialogue checks passed. Gameplay timing remains open.
 In Espers, equip an unused stone, remove it, then accept a transfer.
 Each committed action should say “Equipped” or “Unequipped” once. A cancelled
 transfer stays silent. Open the spell and bonus panel on Phantom. Up and
-Down review that Esper's rows, and I reads the panel. A native Esper change
-speaks the new name. A redraw of the same Esper keeps the review position.
+Down review its supplemental information. Native selection speaks the
+focused row, and I reads the visible footer. A redraw of the same Esper
+keeps the supplemental review position.
 
 The B4 contact is called Sealed Gate under Objects. Before the scene it
 routes to the trigger. After the rockfall it routes beside the visible

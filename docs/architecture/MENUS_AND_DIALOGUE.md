@@ -116,10 +116,12 @@ character copy. The writer's confirmed change supplies one queued
 cancelling a transfer leaves the assignment unchanged. The former owner's
 cleanup runs outside the recipient's confirmation.
 
-The spells and bonuses page uses the shared information review. Up and
-Down read lines and I reads the page. A native Esper change speaks the
-new name and moves review to the heading. A refresh of the same Esper
-keeps the review position and any review keystroke already waiting.
+On the spells and bonuses page, W/S or the controller moves the native
+cursor between the Esper heading and spell rows. Speech follows that
+cursor. The arrow-key buffer covers the column headings and the level-up
+bonus, which have no native cursor rows. I reads the current description
+and MP cost directly from the footer. A same-Esper refresh preserves the
+supplemental review position.
 | Status and config | status/status_menu.cpp, status_displayed.cpp, status_navigation.cpp and config_menu.cpp | Native character/page/scroll selection owns the reader. Detail buffers use rendered fields/icons under MENU_DETAILS. Config changes actual native values; mod settings are separate |
 | Bestiary | bestiary/bestiary_patches.cpp, bestiary_reader.cpp, bestiary_navigation.cpp | Config and title Extras share completed content producer, bounded capture and owned NavigationBuffer; see BESTIARY |
 | Gallery | extras/gallery.cpp observes Extras scene state and displayed gallery focus/number/name | Read the focused native entry metadata only. Native view close/scene state clears ownership |

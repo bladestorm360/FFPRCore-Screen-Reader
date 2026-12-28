@@ -6,6 +6,7 @@
 #include "../../core/dedup.h"
 #include "../../core/frame.h"
 #include "../../core/hooks.h"
+#include "../../core/log.h"
 #include "../../core/modtext.h"
 #include "../../core/refs.h"
 #include "../../core/say.h"
@@ -28,8 +29,10 @@ ref::Field fStoneId{kStoneData, "<ContentId>k__BackingField"}, fStoneOwned{kSton
 ref::Class kScroll{"Last.UI", "InfiniteScrollView", k6};
 ref::Method mGetContent{kScroll, "GetContentObject", 1};
 ref::Class kDetails{"Serial.FF6.UI.KeyInput", "MagicStoneDetailsController", k6};
+ref::Field fDetailsCursor{kDetails, "selectCursor"};
 ref::Method mDetailsShow{kDetails, "Show", 3}, mDetailsUpdateView{kDetails, "UpdateView", 2};
 ref::Method mDetailsReady{kDetails, "WaitInputInit", 0};
+ref::Method mSelectDetailSpell{kDetails, "SelectAbilityDataContent", 1}, mSelectDetailHeading{kDetails, "SelectMagicStone", 1};
 ref::Method mEquipStone{kDetails, "EquipMagicStone", 3}, mEquipStoneInit{kDetails, "EquipMagicStoneInit", 0};
 ref::Class kEquipCharacter{"Last.Data.User", "OwnedCharacterData", k6};
 ref::Method mEquippedStone{kEquipCharacter, "get_MagicStoneId", 0};
@@ -41,6 +44,7 @@ std::wstring g_last_full;
 uint64_t g_generation = 0;
 bool g_show_pending = false;
 int g_details_id = -1;
+std::optional<int> g_details_focus;
 constexpr const char* kCtxList = "FF6.MagicStoneListController.SelectContent";
 
 std::wstring markers(void* view, const char* other) {
@@ -73,6 +77,10 @@ void buffer(void* controller, void* view, const std::wstring& heading, std::vect
     options.domain = ui::review::Domain::Information;
     options.include_headline = true;
     options.announce = announce;
+    if (controller == g_details_controller) {
+        options.include_headline = false;
+        options.details_action = "FF6.Esper.ReadDetails";
+    }
     if (refresh) ui::review::refresh(view, heading, std::move(rows), std::move(options));
     else ui::review::show(view, heading, std::move(rows), std::move(options));
 }
@@ -118,40 +126,86 @@ bool announce_list(void* self, int index) {
     if (dedup::text(kCtxList, focus, dedup::Scope::Menu)) ffpr::say(ui::menu_position(focus, index, count));
     return true;
 }
+std::wstring detail_heading(void* view) {
+    auto heading = displayed::text_field(view, "nameText");
+    if (heading.empty()) return {};
+    auto status = markers(view, "targetEquipeedIcon");
+    if (!status.empty()) heading += L", " + status;
+    return heading;
+}
+std::wstring detail_spell(void* row) {
+    auto* view = displayed::field(row, "view");
+    auto name = displayed::text_field(displayed::field(view, "magicNameText"), "nameText");
+    if (name.empty()) return {};
+    auto progress = displayed::text_field(view, "skillLevelText") + displayed::text_field(view, "percentText");
+    auto rate = text::trim(displayed::text_field(view, "multiplicationText") + L" " + displayed::text_field(view, "acquisitionRateText"));
+    if (!progress.empty()) name += L", " + progress;
+    if (!rate.empty()) name += L", " + rate;
+    if (displayed::image_visible(displayed::field(view, "masterImage"))) name += L", " + T(L"Mastered");
+    return name;
+}
 bool read_details(void* self, bool announce) {
     if (!unity::alive(self) || !unity::active_in_hierarchy(self)) return false;
     void* view = displayed::field(self, "view");
     if (!displayed::container_visible(view)) return false;
-    auto heading = displayed::text_field(view, "nameText");
+    auto heading = detail_heading(view);
     if (heading.empty()) return false;
-    auto status = markers(view, "targetEquipeedIcon");
-    if (!status.empty()) heading += L", " + status;
     std::vector<std::wstring> rows;
     auto progress_label = displayed::text_field(view, "skillLevelText");
     auto rate_label = displayed::text_field(view, "acquisitionRatetext");
     add(rows, progress_label + (rate_label.empty() ? L"" : L", " + rate_label));
-    void* contents = displayed::field(view, "contents");
-    const int count = unity::list_count(contents);
-    if (count < 0 || count > 32) return false;
-    for (int i = 0; i < count; ++i) {
-        void* row_view = displayed::field(unity::list_at(contents, i), "view");
-        auto name = displayed::text_field(displayed::field(row_view, "magicNameText"), "nameText");
-        if (name.empty()) continue;
-        auto progress = displayed::text_field(row_view, "skillLevelText") + displayed::text_field(row_view, "percentText");
-        auto rate = displayed::text_field(row_view, "multiplicationText") + L" " + displayed::text_field(row_view, "acquisitionRateText");
-        if (!progress.empty()) name += L", " + progress;
-        if (!text::trim(rate).empty()) name += L", " + text::trim(rate);
-        if (displayed::image_visible(displayed::field(row_view, "masterImage"))) name += L", " + T(L"Mastered");
-        add(rows, std::move(name));
-    }
+    // Review arrows reach the pieces the native heading and spell cursor
+    // cannot select. The contextual details key reads the native footer.
     std::vector<std::wstring> bonus;
     for (const char* field : {"levelUpText", "parameterNameText", "parameterFixText", "parameterValueText"})
         add(bonus, displayed::text_field(view, field));
     add(rows, text::join(bonus, L" "));
-    footer(view, rows);
     set_ability_focus(self, displayed::text_field(view, "descriptionText"));
     buffer(self, view, heading, std::move(rows), announce, !announce);
     return true;
+}
+
+void announce_detail_focus(void* self, int index) {
+    // The native wait-input callbacks select -1 for the Esper heading and
+    // zero-based content indices for spells, including keyboard wrap.
+    if (self != g_details_controller || !unity::active_in_hierarchy(self) ||
+        (g_last_controller != self && !g_show_pending) || g_details_focus == index) return;
+    auto* cursor = ref::rd<void*>(self, fDetailsCursor);
+    if (!unity::alive(cursor) || ui::cursor_index(cursor) != index) return;
+    auto* view = displayed::field(self, "view");
+    if (!displayed::container_visible(view)) return;
+    std::wstring line;
+    if (index == -1) {
+        if (g_show_pending) return; // the ready page already announces this heading
+        line = detail_heading(view);
+    } else if (index >= 0) {
+        auto* contents = displayed::field(view, "contents");
+        const int count = unity::list_count(contents);
+        if (count <= 0 || count > 32 || index >= count) return;
+        line = detail_spell(unity::list_at(contents, index));
+    }
+    LOGF("[FF6Esper] native focus esper=%d row=%d visible=%d", g_details_id, index, !line.empty());
+    if (line.empty()) return;
+    g_details_focus = index;
+    if (auto_detail()) {
+        std::vector<std::wstring> extra;
+        footer(view, extra);
+        if (!extra.empty()) line += L". " + text::join(extra, L". ");
+    }
+    ffpr::say(line);
+}
+
+using DetailSpell = void (*)(void*, int32_t, const void*);
+DetailSpell o_select_detail_spell;
+void d_select_detail_spell(void* self, int32_t index, const void* mi) {
+    o_select_detail_spell(self, index, mi);
+    if (frame::on_main_thread()) hooks::guarded("FF6.Esper.SpellFocus", [&] { announce_detail_focus(self, index); });
+}
+using DetailHeading = void (*)(void*, void*, const void*);
+DetailHeading o_select_detail_heading;
+void d_select_detail_heading(void* self, void* stone, const void* mi) {
+    o_select_detail_heading(self, stone, mi);
+    if (frame::on_main_thread()) hooks::guarded("FF6.Esper.HeadingFocus", [&] { announce_detail_focus(self, -1); });
 }
 using ListSelect = void (*)(void*, int32_t, int32_t, const void*);
 ListSelect o_ListSelectContent;
@@ -169,7 +223,15 @@ using Show = void (*)(void*, void*, void*, void*, const void*);
 Show o_DetailsShow;
 void d_DetailsShow(void* self, void* target, void* candidates, void* data, const void* mi) {
     hooks::guarded("FF6.Esper.Show", [self] {
-        if (kDetails.is(self)) { ++g_generation; clear_buffer(); set_ability_focus(self, {}); g_details_controller = self; g_show_pending = true; g_details_id = -1; }
+        if (kDetails.is(self)) {
+            ++g_generation;
+            clear_buffer();
+            set_ability_focus(self, {});
+            g_details_controller = self;
+            g_show_pending = true;
+            g_details_id = -1;
+            g_details_focus.reset();
+        }
     });
     o_DetailsShow(self, target, candidates, data, mi);
 }
@@ -178,7 +240,11 @@ void schedule_details(void* self) {
     frame::cancel_label("FF6.EsperDetails.UpdateView");
     frame::every_frame([self, generation] {
         if (generation != g_generation || !unity::alive(self) || !unity::active_in_hierarchy(self)) return false;
-        if (!read_details(self, g_show_pending)) return true;
+        if (!read_details(self, g_show_pending && !g_details_focus)) return true;
+        if (g_show_pending && !g_details_focus) {
+            auto* cursor = ref::rd<void*>(self, fDetailsCursor);
+            if (unity::alive(cursor)) g_details_focus = ui::cursor_index(cursor);
+        }
         g_show_pending = false;
         return false;
     }, "FF6.EsperDetails.UpdateView", INT_MAX);
@@ -190,7 +256,10 @@ void d_DetailsUpdateView(void* self, void* target, void* data, const void* mi) {
     hooks::guarded("FF6.Esper.UpdateView", [self, data] {
         if (!kDetails.is(self)) return;
         const int id = ref::rd<int32_t>(data, fStoneId);
-        g_show_pending |= g_details_controller != self || id != g_details_id;
+        if (g_details_controller != self || id != g_details_id) {
+            g_show_pending = true;
+            g_details_focus.reset();
+        }
         g_details_id = id;
         g_details_controller = self;
         schedule_details(self);
@@ -266,10 +335,18 @@ void d_window_active(void* self, bool active, const void* mi) {
     });
 }
 int install() {
+    actions::define("FF6.Esper.ReadDetails", [] {
+        hooks::guarded("FF6.Esper.ReadDetails", [] {
+            auto line = esper_details_reannounce_text();
+            ffpr::say(line.empty() ? T(L"No description") : line, false);
+        });
+    });
     return (hooks::attach(mListSelectContent, &d_ListSelectContent, &o_ListSelectContent) ? 1 : 0) +
         (hooks::attach(mDetailsShow, &d_DetailsShow, &o_DetailsShow) ? 1 : 0) +
         (hooks::attach(mDetailsUpdateView, &d_DetailsUpdateView, &o_DetailsUpdateView) ? 1 : 0) +
         (hooks::attach(mDetailsReady, &d_details_ready, &o_details_ready) ? 1 : 0) +
+        (hooks::attach(mSelectDetailSpell, &d_select_detail_spell, &o_select_detail_spell) ? 1 : 0) +
+        (hooks::attach(mSelectDetailHeading, &d_select_detail_heading, &o_select_detail_heading) ? 1 : 0) +
         (hooks::attach(mEquipStone, &d_equip_stone, &o_equip_stone) ? 1 : 0) +
         (hooks::attach(mEquipStoneInit, &d_equip_stone_init, &o_equip_stone_init) ? 1 : 0) +
         (hooks::attach(mSetEquippedStone, &d_set_equipped_stone, &o_set_equipped_stone) ? 1 : 0) +
@@ -278,7 +355,13 @@ int install() {
 core::Install s_install{"FF6.AbilityEspers", &install, 521, k6};
 }
 std::wstring esper_details_reannounce_text() {
-    return unity::alive(g_last_controller) && unity::active_in_hierarchy(g_last_controller) && displayed::container_visible(displayed::field(g_last_controller, "view")) ? g_last_full : std::wstring();
+    if (!unity::alive(g_last_controller) || !unity::active_in_hierarchy(g_last_controller)) return {};
+    auto* view = displayed::field(g_last_controller, "view");
+    if (!displayed::container_visible(view)) return {};
+    if (g_last_controller != g_details_controller) return g_last_full;
+    std::vector<std::wstring> rows;
+    footer(view, rows);
+    return text::join(rows, L" ");
 }
 void refresh_esper_list(void* window) {
     void* self = displayed::field(window, "magicStoneListController");
@@ -294,6 +377,7 @@ void refresh_esper_list(void* window) {
 void reset_esper_list_guard() {
     ++g_generation; g_show_pending = false;
     g_details_id = -1;
+    g_details_focus.reset();
     dedup::reset(kCtxList);
     frame::cancel_label("FF6.Esper.ListReady");
     frame::cancel_label("FF6.EsperDetails.UpdateView");
@@ -303,6 +387,6 @@ void reset_esper_list_guard() {
 }
 bool is_esper_cursor(void* cursor) {
     return cursor && ((unity::alive(g_list_controller) && ref::rd<void*>(g_list_controller, fListSelectCursor) == cursor) ||
-        (unity::alive(g_details_controller) && displayed::field(g_details_controller, "selectCursor") == cursor));
+        (unity::alive(g_details_controller) && ref::rd<void*>(g_details_controller, fDetailsCursor) == cursor));
 }
 }

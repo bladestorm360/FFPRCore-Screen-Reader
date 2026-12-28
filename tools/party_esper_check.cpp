@@ -351,21 +351,86 @@ int main(){using namespace fixture;background::prepare();int failed=0;auto expec
  Node window,portrait_owner,portrait=image(),front,back;window.command=5;portrait.parent=&front;set(row,"menuCharacterController",&portrait_owner);set(portrait_owner,"characterImageView",&portrait);set(view,"frontParent",&front);set(view,"backParent",&back);
  expect(displayed::formation_row(&window,&row)==L"Front Row","Formation row uses displayed portrait parent");portrait.parent=&back;expect(displayed::formation_row(&window,&row)==L"Back Row","whole FF4 formation shift reports actual resulting row");window.command=2;expect(displayed::formation_row(&window,&row).empty(),"magic/item/status selections never announce row");
  fixture::game=game::Id::FF6;Node esper,list_view,scroll,stone,stone_view,icon,equipped=image(),master=image();Node stone_name=make_text(L"Alexander"),desc=make_text(L"Divine Judgment: Sears all enemies with a beam of holy light."),cost_label=make_text(L"MP Cost"),cost=make_text(L"45");List stone_rows{&stone};List data{&unit};set(esper,"view",&list_view);set(esper,"contentDataList",&data);set(list_view,"scrollView",&scroll);set(scroll,"rows",&stone_rows);set(stone,"view",&stone_view);set(stone_view,"IconTextView",&icon);set(icon,"nameText",&stone_name);set(stone_view,"equipIcon",&equipped);set(stone_view,"masterImage",&master);set(list_view,"descriptionText",&desc);set(list_view,"fixedMpText",&cost_label);set(list_view,"mpValueText",&cost);
+ ui::review::install();
+ ffpr::ff6::install();
  Node ability_window,status_controller,status_view,terra_name=make_text(L"Terra"),job=make_text(L"Magitek Elite"),current_mp=make_text(L"585"),max_mp=make_text(L"713"),hidden_level=make_text(L"61");hidden_level.active=false;
  owners["AbilityWindowController"]=&ability_window;set(ability_window,"magicStoneListController",&esper);set(ability_window,"statusController",&status_controller);set(status_controller,"view",&status_view);set(status_view,"nameText",&terra_name);set(status_view,"jobNameText",&job);set(status_view,"currentMpText",&current_mp);set(status_view,"maxMpText",&max_mp);set(status_view,"currentLevelText",&hidden_level);
  ffpr::ff6::o_ListSelectContent=&list_select;ffpr::ff6::d_ListSelectContent(&esper,0,0,nullptr);tick();expect(contains(L"Alexander, Equipped, Mastered, MP Cost 45")&&ui::review::active(),"Esper list reads equip marker through native virtual-scroll lookup and builds current panel buffer");spoken.clear();ui::review::details();expect(contains(L"Divine Judgment")&&contains(L"45")&&!contains(L"Terra")&&!contains(L"61"),"Esper-only list buffer excludes active-character header and retains current description/cost");
  Node details,detail_view,spell,spell_view,spell_icon,holy=make_text(L"Holy"),progress=make_text(L"100"),percent=make_text(L"%"),rate=make_text(L"2"),times=make_text(L"x"),progress_label=make_text(L"Progress"),rate_label=make_text(L"Acquisition Rate"),level_label=make_text(L"At level up:"),strength=make_text(L"Strength"),plus=make_text(L"+"),bonus=make_text(L"2");List spells{&spell};set(details,"view",&detail_view);set(detail_view,"nameText",&stone_name);set(detail_view,"targetEquipeedIcon",&equipped);set(detail_view,"masterImage",&master);set(detail_view,"skillLevelText",&progress_label);set(detail_view,"acquisitionRatetext",&rate_label);set(detail_view,"contents",&spells);set(spell,"view",&spell_view);set(spell_view,"magicNameText",&spell_icon);set(spell_icon,"nameText",&holy);set(spell_view,"skillLevelText",&progress);set(spell_view,"percentText",&percent);set(spell_view,"acquisitionRateText",&rate);set(spell_view,"multiplicationText",&times);set(spell_view,"masterImage",&master);set(detail_view,"levelUpText",&level_label);set(detail_view,"parameterNameText",&strength);set(detail_view,"parameterFixText",&plus);set(detail_view,"parameterValueText",&bonus);set(detail_view,"descriptionText",&desc);set(detail_view,"fixedMpText",&cost_label);set(detail_view,"mpValueText",&cost);
  set(ability_window,"magicStoneDetailsController",&details);
- ffpr::ff6::o_DetailsShow=&show;ffpr::ff6::o_DetailsUpdateView=&details_update;spoken.clear();ffpr::ff6::d_DetailsShow(&details,nullptr,nullptr,nullptr,nullptr);ffpr::ff6::d_DetailsUpdateView(&details,nullptr,nullptr,nullptr);tick();tick();spoken.clear();ui::review::details();expect(contains(L"Alexander, Equipped")&&contains(L"Holy, 100%, x 2, Mastered")&&contains(L"At level up: Strength + 2")&&contains(L"MP Cost 45"),"acquired page buffer includes every rendered progress/rate/bonus/description/cost field");spoken.clear();ui::review::next();expect(contains(L"Progress, Acquisition Rate"),"arrows browse the assembled page without changing native Esper selection");
+ ffpr::ff6::o_DetailsShow=&show;ffpr::ff6::o_DetailsUpdateView=&details_update;
+ spoken.clear();ffpr::ff6::d_DetailsShow(&details,nullptr,nullptr,nullptr,nullptr);
+ ffpr::ff6::d_DetailsUpdateView(&details,nullptr,nullptr,nullptr);tick();tick();
+ spoken.clear();ui::review::details();
+ expect(contains(L"Divine Judgment")&&contains(L"MP Cost 45")&&!contains(L"Holy"),
+        "I reads the visible summon footer on the heading");
+ spoken.clear();ui::review::current();ui::review::next();
+ expect(spoken==std::vector<std::wstring>{L"Progress, Acquisition Rate",L"At level up: Strength + 2"},
+        "the arrow buffer contains only the column headings and nonselectable bonus");
  Node replacement;replacement.id=2;stone_name.value=L"Ramuh";spoken.clear();ffpr::ff6::d_DetailsUpdateView(&details,nullptr,&replacement,nullptr);tick();expect(contains(L"Ramuh, Equipped"),"native details highlight change announces the newly selected Esper and its equip marker");
- spoken.clear();ui::review::next();ui::review::next();
- expect(ui::review::index()==2,"details review is on the first spell");
+ spoken.clear();ui::review::next();
+ expect(ui::review::index()==1,"details review is on the level-up bonus");
  ffpr::ff6::read_details(&details,false);
  ui::review::previous();
  ffpr::ff6::read_details(&details,false);
  spoken.clear();tick();tick();
- expect(spoken==std::vector<std::wstring>{L"Progress, Acquisition Rate"}&&ui::review::index()==1,
+ expect(spoken==std::vector<std::wstring>{L"Progress, Acquisition Rate"}&&ui::review::index()==0,
         "a same-Esper view refresh keeps the review position and replays Up during publication");
+ {
+  namespace esper_ui = ffpr::ff6;
+  const auto previous_owner=frame::g_main_tid;
+  frame::g_main_tid=GetCurrentThreadId();
+  Node native_cursor, reflect, reflect_view, reflect_icon, reflect_name=make_text(L"Reflect");
+  Node reflect_progress=make_text(L"0"), reflect_rate=make_text(L"5");
+  native_cursor.id=-1;
+  set(details,"selectCursor",&native_cursor);
+  set(reflect,"view",&reflect_view);
+  set(reflect_view,"magicNameText",&reflect_icon);
+  set(reflect_icon,"nameText",&reflect_name);
+  set(reflect_view,"skillLevelText",&reflect_progress);
+  set(reflect_view,"percentText",&percent);
+  set(reflect_view,"multiplicationText",&times);
+  set(reflect_view,"acquisitionRateText",&reflect_rate);
+  spells.push_back(&reflect);
+  esper_ui::o_select_detail_spell=+[](void* self,int32_t index,const void*) {
+   auto* owner=static_cast<Node*>(self);
+   static_cast<Node*>(get(*owner,"selectCursor"))->id=index;
+   auto* view=static_cast<Node*>(get(*owner,"view"));
+   static_cast<Node*>(get(*view,"descriptionText"))->value=L"Protects the target.";
+  };
+  esper_ui::o_select_detail_heading=+[](void* self,void*,const void*) {
+   static_cast<Node*>(get(*static_cast<Node*>(self),"selectCursor"))->id=-1;
+  };
+  spoken.clear();
+  expect(queries::is("ReviewBuffer.IsInformation"),"Esper detail retains its supplemental arrow buffer");
+  esper_ui::d_select_detail_spell(&details,0,nullptr);
+  esper_ui::d_select_detail_spell(&details,1,nullptr);
+  esper_ui::d_select_detail_spell(&details,1,nullptr);
+  esper_ui::d_select_detail_heading(&details,&replacement,nullptr);
+  esper_ui::d_select_detail_spell(&details,1,nullptr);
+  expect(spoken==std::vector<std::wstring>{L"Holy, 100%, x 2, Mastered",L"Reflect, 0%, x 5",
+         L"Ramuh, Equipped, Mastered",L"Reflect, 0%, x 5"},
+         "native movement and wrap announce the real spell or heading once per focus change");
+  spoken.clear();
+  ui::review::details();
+  expect(spoken==std::vector<std::wstring>{L"Protects the target. MP Cost 45"},
+         "I reads the newly focused spell description and MP cost");
+  spoken.clear();
+  reflect_name.active=false;
+  esper_ui::d_select_detail_spell(&details,0,nullptr);
+  esper_ui::d_select_detail_spell(&details,1,nullptr);
+  esper_ui::d_select_detail_spell(&details,32,nullptr);
+  expect(spoken==std::vector<std::wstring>{L"Holy, 100%, x 2, Mastered"},
+         "unrendered and out-of-range rows stay silent");
+  details.active=false;
+  esper_ui::d_select_detail_heading(&details,&replacement,nullptr);
+  expect(spoken.size()==1,"a hidden detail controller cannot announce focus");
+  details.active=true;
+  spells.pop_back();
+  desc.value=L"Divine Judgment: Sears all enemies with a beam of holy light.";
+  set(details,"selectCursor",nullptr);
+  frame::g_main_tid=previous_owner;
+ }
  {
   Node menu_character, roster_character, former_owner;
   List candidates{&roster_character};
@@ -412,7 +477,7 @@ int main(){using namespace fixture;background::prepare();int failed=0;auto expec
  esper.active=false;spoken.clear();ffpr::ff6::d_DetailsShow(&details,nullptr,nullptr,&replacement,nullptr);
  ffpr::ff6::d_DetailsUpdateView(&details,nullptr,&replacement,nullptr);
  ffpr::ff6::d_details_ready(&details,nullptr);tick();tick();spoken.clear();ui::review::details();
- expect(contains(L"Holy, 100%, x 2")&&!contains(L"Terra"),"details native ready phase rebuilds on Q with the unchanged Esper identity and excludes active character");
+ expect(contains(L"Divine Judgment")&&!contains(L"Terra"),"details native ready phase restores the heading footer on Q with unchanged Esper identity");
  on_details_show=[&]{ffpr::ff6::d_DetailsUpdateView(&details,nullptr,&replacement,nullptr);ffpr::ff6::d_details_ready(&details,nullptr);};
  spoken.clear();ffpr::ff6::d_DetailsShow(&details,nullptr,nullptr,&replacement,nullptr);tick();tick();
  expect(contains(L"Ramuh, Equipped")&&ui::review::active(),"Show cannot cancel its nested native state-entry UpdateView/ready publication");on_details_show={};
