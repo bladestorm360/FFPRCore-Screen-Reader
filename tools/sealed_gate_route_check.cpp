@@ -430,13 +430,19 @@ int qualify(bool survey=false){
  follow(story,story_at,actor(408,48),TargetKind::Spot);story.local[5]=1;
  follow(story,story_at,actor(408,46),TargetKind::Spot);story.local[6]=1;
  follow(story,story_at,actor(408,38),TargetKind::Interact);story.local[1]=1;
+ const auto gate_trigger=actor(411,5);
  expect(follow(story,story_at,entrance(411,1,story),TargetKind::Spot)&&story.current_map_id==411&&
-        follow(story,story_at,actor(411,5),TargetKind::Spot),
+        follow(story,story_at,gate_trigger,TargetKind::Infer)&&story_at==gate_trigger.cell,
         "native gate approach and scene are reachable before any treasure or optional passage receipt");
  story.scenario[225]=1;
  const auto blocked_gate=actor(411,9);
- story_at={blocked_gate.cell.layer,10,29};
- expect(follow(story,story_at,blocked_gate,TargetKind::Interact)&&story_at.y==29,
+ // Arrival 2 uses the room's cropped bake coordinates. The native editor
+ // places this same point at (10, 29) before the 16-row origin is removed.
+ const auto returned=entrance(411,2,story).cell;
+ story_at=returned;
+ expect(returned.layer==blocked_gate.cell.layer && returned.x==blocked_gate.cell.x &&
+        returned.y==blocked_gate.cell.y+1 &&
+        follow(story,story_at,blocked_gate,TargetKind::Interact)&&story_at==returned,
         "the post-scene gate is an adjacent interaction with the central barrier");
  map_state::Resolver after_gate(story,fixture::records);
  const auto gate_rows=connected_objects_snapshot(408,after_gate,{});
