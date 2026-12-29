@@ -9,6 +9,10 @@ Autowalk on, expect the game to walk to it. Activate the control as prompted
 and listen for the next leg. The chest stays selectable with the story-gate
 filter on.
 
+The December 29 regression uses the live chest positions from the quick-save
+reproduction after the Gigantos chest. The startup log's DLL image line can
+be matched to the delivery receipt for this build.
+
 Before the timed escape, browse Current Map and select the fourth chest.
 Expect **Story gated**. During the escape,
 ask for its directions or follow Shift+G. Open the chest before stepping onto

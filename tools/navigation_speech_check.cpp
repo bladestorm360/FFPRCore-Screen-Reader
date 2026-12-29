@@ -849,7 +849,8 @@ int main() {
         fixture::entity=std::make_shared<field::Entity>();
         fixture::entity->kind=field::Kind::TreasureChest;
         fixture::entity->entity_id=switch_chest;
-        fixture::target_cell=field::baked_route::Cell{2,98,40};
+        // The game log records the live target one row north of its baked anchor.
+        fixture::target_cell=field::baked_route::Cell{1,98,39};
         std::wstring label;
         field::format_current_entity([&](std::wstring text){label=std::move(text);});
         expect(label.find(switch_route)!=label.npos && label.find(L"Story gated")==label.npos,
@@ -870,12 +871,16 @@ int main() {
         expect(fixture::continent_requests.size()==2 && fixture::continent_requests.back()==std::pair{switch_chest,true},
                "Autowalk requests the same highlighted chest's prerequisite route");
         fixture::entity->entity_id=escape_chest;
+        fixture::target_cell=field::baked_route::Cell{1,103,20};
+        fixture::browse_path.reason.clear();
+        field::format_current_entity([&](std::wstring text){label=std::move(text);});
+        expect(label.find(L"(Story gated)")!=label.npos,"the fourth live chest uses the standard story-gate label");
         fixture::entity->remote_map_id=escape_map;
         fixture::entity->cell_layer=2;
         fixture::entity->cell_x=103;
         fixture::entity->cell_y=21;
         field::format_current_entity([&](std::wstring text){label=std::move(text);});
-        expect(label.find(L"(Story gated)")!=label.npos,"the fourth chest uses the standard story-gate label");
+        expect(label.find(L"(Story gated)")!=label.npos,"the baked chest on the other map alias reports the same story gate");
     }
     std::printf("Navigation speech: category/focus, route-aware floors, beacon, Storyline, and selected chest routes: %d failures\n", failures);
     return failures ? 1 : 0;

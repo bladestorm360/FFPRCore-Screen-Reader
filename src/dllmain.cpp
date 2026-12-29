@@ -37,7 +37,7 @@
 
 namespace {
 
-constexpr const char* kBuild = "Final Fantasy Pixel Master Core Screen Reader V1.2 (" __DATE__ " " __TIME__ ")";
+constexpr const char* kVersion = "Final Fantasy Pixel Master Core Screen Reader V1.2";
 constexpr int kSpeechWaitMs = 30000;
 constexpr int kMaxWaitMs = 120000;
 constexpr int kPollMs = 50;
@@ -110,7 +110,7 @@ bool log_other_loaders()
     return melon || bepinex;
 }
 
-void boot_guarded(bool smoke)
+void boot_guarded(HMODULE self)
 {
     game::Id id = game::detect();
     const game::Module* module = games::module_for(id);
@@ -120,7 +120,11 @@ void boot_guarded(bool smoke)
     speech::init();
     settings::init();
     dedup::set_logging(settings::get_bool("DebugLogging", false));
-    LOGF("boot: %s", kBuild);
+    // Read the loaded image's link identity. The compile date of this
+    // translation unit can be older than the DLL in an incremental build.
+    const auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(self);
+    const auto* image = reinterpret_cast<const IMAGE_NT_HEADERS*>(reinterpret_cast<const char*>(self) + dos->e_lfanew);
+    LOGF("boot: %s, DLL image %08lX/%08lX", kVersion, image->FileHeader.TimeDateStamp, image->OptionalHeader.SizeOfImage);
     LOGF("boot: game %s (%s)%s, pid %lu", game::label(), module ? module->name : "not supported",
          game::product_confirmed() ? ", product name confirmed" : "", GetCurrentProcessId());
     if (settings::imported()) LOGF("boot: settings imported from MelonPreferences");
@@ -192,16 +196,12 @@ void boot_guarded(bool smoke)
     field::baked_nav::preload();
     speech::wait_and_load(kSpeechWaitMs);
     LOGF("boot: startup complete");
-    (void)smoke;
 }
 
-struct BootArgs { bool smoke; };
-BootArgs g_args{};
-
-DWORD WINAPI boot(LPVOID)
+DWORD WINAPI boot(LPVOID self)
 {
     __try {
-        boot_guarded(g_args.smoke);
+        boot_guarded(static_cast<HMODULE>(self));
     }
     __except (EXCEPTION_EXECUTE_HANDLER) {
         OutputDebugStringA("[FFPR reader] boot faulted; mod disabled, game continues\n");
@@ -226,8 +226,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID)
         DisableThreadLibraryCalls(module);
         bool smoke = false;
         if (host_should_boot(smoke)) {
-            g_args.smoke = smoke;
-            HANDLE thread = CreateThread(nullptr, 0, boot, nullptr, 0, nullptr);
+            HANDLE thread = CreateThread(nullptr, 0, boot, module, 0, nullptr);
             if (thread) CloseHandle(thread); // The boot thread owns its lifetime.
         }
         break;

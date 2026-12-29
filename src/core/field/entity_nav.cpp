@@ -559,9 +559,7 @@ void format_current_entity(std::function<void(std::wstring)> publish)
     bool switch_chest_before_escape = false;
     if (game::is(game::Id::FF6) && e->kind == Kind::TreasureChest && !e->is_opened()) {
         using namespace ffpr::ff6::floating_continent;
-        auto chest_goal = goal;
-        if (!e->remote() && e->game) chest_goal.cell.layer = game_object_layer(e->game) - 9;
-        if (const int chest = selected_chest(chest_goal)) {
+        if (const int chest = selected_chest(goal)) {
             const auto started = map_state::ready_scenario_flag(escape_started);
             std::wstring note;
             if (chest == escape_chest && started == 0) note = T(L"Story gated");

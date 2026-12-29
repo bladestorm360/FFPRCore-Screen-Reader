@@ -57,7 +57,8 @@ def verify_resources(dll):
                 raise ValueError(f'Unexpected resource input: {path}')
             if pe.get_data(entry.OffsetToData, entry.Size) != path.read_bytes():
                 raise ValueError(f'Stale or invalid built resource: {key}')
-    return len(inputs)
+        identity = f'{pe.FILE_HEADER.TimeDateStamp:08X}/{pe.OPTIONAL_HEADER.SizeOfImage:08X}'
+    return len(inputs), identity
 
 
 def main():
@@ -99,12 +100,12 @@ def main():
     run('imports-and-exports', python + ['tools/import_check.py', str(dll)], env)
     if 'ff6_opera_check' in checks:
         run('opera-payload', python + ['tools/opera_contract_check.py', '--payload', str(dll)], env)
-    resources = verify_resources(dll)
+    resources, image = verify_resources(dll)
     with dll.open('rb') as stream:
         sha256 = hashlib.file_digest(stream, 'sha256').hexdigest()
     elapsed = time.monotonic() - began
     receipt.write_text(json.dumps({
-        'checks': checks, 'resources': resources, 'dll_sha256': sha256,
+        'checks': checks, 'resources': resources, 'dll_sha256': sha256, 'dll_image': image,
         'bytes': dll.stat().st_size, 'elapsed_seconds': round(elapsed, 3)
     }, indent=2) + '\n', encoding='utf-8')
     print(f'Local build passed in {elapsed:.1f}s. Verified {resources} embedded resources.')

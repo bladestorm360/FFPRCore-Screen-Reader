@@ -1,5 +1,22 @@
 # Build and distribution security
 
+## December 29 FFVI live chest identification
+
+The navigation speech check recognized both live chest targets from the
+player's log. The production replay passed 88 steps across 12 cases,
+including the reported player position and the story-gate filter.
+
+The build verified 79 embedded resources. The smoke host resolved all
+47 exports and logged DLL image `6B33FF4B/028EA000`, matching the
+candidate's link timestamp and image size. Defender definitions 1.469.20.0
+reported zero detections in the exact 22-file payload. Exclusion
+verification was unavailable. The installed FFVI files matched all 22
+payload hashes and preserved 28 protected file states.
+
+Installed DLL SHA-256
+`adffa76b4b3742e22a51b0301b58a6e20fc2bbf27188e64209c60440bace95c1`.
+Receipts are in `build_check/ff6-floating-continent-live-actors-20261229`.
+
 ## December 29 FFVI standard chest gate label
 
 The Floating Continent route and navigation speech checks verified the

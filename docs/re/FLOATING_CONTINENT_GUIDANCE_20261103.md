@@ -123,5 +123,24 @@ beacon-only preference.
 The production story model and route worker passed 88 steps across 12
 cases with the existing map bake. The story controller regression also
 passed. The December 29 build is installed for FFVI.
-[Payload verification](../SECURITY_AND_DISTRIBUTION.md#december-29-ffvi-standard-chest-gate-label).
-In-game confirmation of the new labels and handoffs is pending.
+
+### Live chest identification
+
+The 10:37 player session on December 29 reproduced the old labels in browse
+and the generic Autowalk failure on chest three. The game reported live
+targets at upper 98,39 and 103,20. The bake places their anchors one row
+south, at upper 98,40 and 103,21. The previous matcher used the baked
+positions as identity and missed both live actors.
+
+The two map IDs share the same native treasure actors. Pathfinder identifies
+them by map, treasure type and actor ID. The guides still use their authored
+anchors and the native switch and escape receipts for movement. The
+navigation check uses the live positions from the log and the route replay
+starts at the recorded post-battle player cell, upper 48,24. The filtered
+list check covers the live positions and the shared map alias.
+
+The startup log records the link timestamp and image size from the DLL as
+loaded. The install check compares this identity with the smoke log and
+verifies the installed SHA-256.
+[Payload verification](../SECURITY_AND_DISTRIBUTION.md#december-29-ffvi-live-chest-identification).
+Confirmation in a player-run session with the corrected DLL is pending.

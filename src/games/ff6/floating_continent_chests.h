@@ -16,11 +16,10 @@ inline bool chest_actor(int map, int actor) {
 }
 inline int selected_chest(const field::baked_nav::MapGoal& goal)
 {
-    using field::baked_route::Cell;
-    if (!chest_actor(goal.map_id, goal.entity_id) || goal.object_type != int(field::baked::ObjType::TreasureBox)) return 0;
-    if (goal.entity_id == switch_chest && goal.cell == Cell{2,98,40}) return switch_chest;
-    if (goal.entity_id == escape_chest && goal.cell == Cell{2,103,21}) return escape_chest;
-    return 0;
+    // Both map IDs share the native treasure actors. The scanned position
+    // comes from the live transform and can differ from the authored anchor.
+    return chest_actor(goal.map_id, goal.entity_id) &&
+        goal.object_type == int(field::baked::ObjType::TreasureBox) ? goal.entity_id : 0;
 }
 }
 

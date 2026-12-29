@@ -226,7 +226,8 @@ bool chest_gates()
     !late.finished||!late.targets.empty()||late.note!=floating_continent::escape_cut_off||
     !opened.finished||!opened.targets.empty()||!opened.note.empty())return false;
  const std::vector<StoryTarget> targets{
-     {{.map_id=431,.cell={2,98,40},.entity_id=8,.object_type=int(baked::ObjType::TreasureBox)},TargetKind::Interact},
+     {{.map_id=431,.cell={2,98,39},.entity_id=8,.object_type=int(baked::ObjType::TreasureBox)},TargetKind::Interact},
+     {{.map_id=431,.cell={2,103,20},.entity_id=10,.object_type=int(baked::ObjType::TreasureBox)},TargetKind::Interact},
      {{.map_id=631,.cell={2,103,21},.entity_id=10,.object_type=int(baked::ObjType::TreasureBox)},TargetKind::Interact}
  };
  for (const int started : {0,1}) {
@@ -238,7 +239,7 @@ bool chest_gates()
     std::vector<bool> hidden;
     std::thread worker([&]{hidden=story_gate_mask(input,targets,{});});
     worker.join();
-    if(hidden!=std::vector<bool>{false,started==0})return false;
+    if(hidden!=std::vector<bool>{false,started==0,started==0})return false;
  }
  std::puts("Floating Continent: four baked chests, story-gate filter, escape cutoff, opened receipt");
  return true;
