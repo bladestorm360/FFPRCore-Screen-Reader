@@ -27,6 +27,23 @@ and the selected-chest regression use the existing bake. The native
 Autowalk fixture covers Gimmick entry before exact script acceptance and
 replanning after field handback. [Natural play](../TESTING.md#december-29-ffvi-esper-cave).
 
+### Autowalk after the second sighting
+
+The local log shows the route to chest 423/8 reaching Esper Cave 2F at
+83626.546. The second sighting returned control at 83627.015, with its
+moving actor temporarily at (26,28). The planner found a 16-cell safe
+approach ending in an NPC wait. The cave chest planner discarded that
+result and Autowalk said “No path” at 83627.078. The same destination
+planned a route to the statue chamber after the passage cleared.
+
+The cave planner accepts the proved waiting prefix and keeps the selected
+chest. Autowalk ends movement at the wait stance and uses its existing
+bounded refresh to continue. Directions describe the wait without naming
+the character. The focused route replay injects the logged actor after
+the second sighting, holds the obstruction through two observations and
+then follows the route to the same chest. The native Autowalk replay
+exercises zero movement during the wait and automatic continuation.
+
 ## December 29 cave guide and floor listings
 
 The player log records entry on map 422 at 78723.375, Thamasa contacts in

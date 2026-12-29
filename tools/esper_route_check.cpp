@@ -31,7 +31,7 @@ RouteSnapshot chest_snapshot(map_state::Flags flags, Cell from, int map, int id)
     obstacles(snapshot);
     return snapshot;
 }
-bool follow_chest(map_state::Flags flags, Cell at, int map, int id)
+bool follow_chest(map_state::Flags flags, Cell at, int map, int id, bool replay_sighting = false)
 {
     using namespace ffpr::fieldnav::autowalk;
     struct Scene { std::wstring_view script; int map, receipt; std::optional<Cell> after; };
@@ -40,17 +40,36 @@ bool follow_chest(map_state::Flags flags, Cell at, int map, int id)
         {L"sc_e_0546",425,279,Cell{1,15,17}}, {L"sc_e_0547",425,280,Cell{1,16,21}},
     };
     Pending pending;
+    int sighting_waits = 0;
     for (int leg=0; leg<24; ++leg) {
         auto snapshot=chest_snapshot(flags,at,map,id);
         snapshot.pending=pending;
+        // Live map 424 still had the moving sighting actor at (26,28)
+        // immediately after receipt 278 and field handback.
+        const bool sighting_blocked = replay_sighting && sighting_waits < 2 &&
+            flags.current_map_id==424 && flags.scenario[278]==1 && flags.scenario[279]==0;
+        if (sighting_blocked) {
+            const auto& actors=baked::grids(*snapshot.submap).objects;
+            const auto actor=std::find_if(actors.begin(),actors.end(),[](const auto& object) {
+                return object.type==baked::ObjType::NPC && object.entity_id()==20;
+            });
+            if (actor==actors.end()) return false;
+            NativeObstacle observed;
+            observed.cell={1,26,28};
+            observed.type=int(actor->type);
+            observed.id=actor->entity_id();
+            observed.raw_name=baked::object_identifier(*actor);
+            observed.npc=observed.movement_known=observed.wanders=true;
+            snapshot.obstacles.push_back(std::move(observed));
+        }
         Planned plan;
         std::thread worker([&] { plan=plan_snapshot(snapshot); });
         worker.join();
         const auto& path=plan.path;
-        std::printf("Chest %d/%d leg %d from %d (%d,%d): success %d next %d %.2f ms %s %s\n",
-            map,id,leg,flags.current_map_id,at.x,at.y,path.success,path.next_map_id,plan.compute_ms,
+        std::printf("Chest %d/%d leg %d from %d (%d,%d): success %d next %d NPC %d %.2f ms %s %s\n",
+            map,id,leg,flags.current_map_id,at.x,at.y,path.success,path.next_map_id,path.npc_approach,plan.compute_ms,
             text::to_utf8(path.reason).c_str(),text::to_utf8(path.error).c_str());
-        if (!path.success || path.walk_phases.empty() || path.npc_approach ||
+        if (!path.success || path.walk_phases.empty() ||
             plan.goal.map_id!=map || plan.goal.entity_id!=id) return false;
         Route walk;
         walk.set(path.walk_phases,path.map_width,path.map_height,path.wraps,path.loop_axes);
@@ -60,9 +79,21 @@ bool follow_chest(map_state::Flags flags, Cell at, int map, int id)
             if (step.result!=Result::Move) break;
             at=step.next;
         }
+        if (sighting_blocked) {
+            pending=std::move(plan.pending);
+            if (step.result!=Result::Wait || !path.npc_approach || path.next_map_id ||
+                path.reason!=L"Wait for the path to clear." ||
+                !step.field_action_script.empty() || step.interaction || !plan.active->npc_approach ||
+                !plan.active->key_approach || !pending.valid || pending.goal.map_id!=map ||
+                pending.goal.entity_id!=id || pending.incoming_transition || pending.incoming_trap) return false;
+            ++sighting_waits;
+            continue;
+        }
+        if (path.npc_approach) return false;
         if (step.result!=Result::Action && step.result!=Result::Arrived) return false;
         if (!path.next_map_id && step.field_action_script.empty()) {
-            return flags.current_map_id==map && step.interaction && step.face_direction>=0 &&
+            return (!replay_sighting || sighting_waits==2) && flags.current_map_id==map &&
+                step.interaction && step.face_direction>=0 &&
                 step.interaction->entity_id==id && !step.interaction->continue_route &&
                 step.interaction->object_type==int(baked::ObjType::TreasureBox);
         }
@@ -152,6 +183,8 @@ int main(){
      check(follow_chest(reported,{1,9,23},map,id),"selected chest routes from the reported pose through native actions to the chest Confirm stance");
      check(follow_chest(f,at,map,id),"selected chest routes from the original cave entrance without a prior sighting");
  }
+ check(follow_chest(reported,{1,9,23},423,8,true),
+       "the selected chest waits for the logged moving actor twice, then resumes through to Confirm");
  auto already_across=reported;
  already_across.current_map_id=427;
  check(follow_chest(already_across,entrance(427,1),427,4),"a reachable chest does not manufacture a previously missed battle prerequisite");

@@ -8,7 +8,8 @@ spoken NPC names. [Scene evidence](docs/re/VISUAL_DESCRIPTIONS_20261119.md#decem
 
 **December 29 FFVI Esper Cave.** The three remote chests route through
 their actual scenes, battle and cave crossings while keeping the chest
-selected. Visual descriptions cover the main events through the meeting and
+selected, including a brief wait for a moving actor after the second sighting.
+Visual descriptions cover the main events through the meeting and
 keep the girl anonymous until the cave battle identifies her. Shift+G uses
 the navigation guide and floor browsing ends at the cave's meeting. [Chest routes and inventory](docs/re/ESPER_CAVE_GUIDE_20261104.md#december-29-selected-treasure-routes) · [Scene evidence](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-29-ffvi-esper-cave).
 

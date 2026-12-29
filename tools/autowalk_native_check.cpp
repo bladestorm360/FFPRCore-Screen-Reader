@@ -948,8 +948,8 @@ template<class Expect> void check_esper_cave_contact(Expect expect)
     fixture::map_id = 424;
     fixture::controller.enabled = true;
     walk::o_run_script = &fixture::run_script;
-    field::baked_nav::MapGoal chest{427, {1,18,9}};
-    chest.entity_id = 4;
+    field::baked_nav::MapGoal chest{423, {1,14,9}};
+    chest.entity_id = 8;
     chest.object_type = int(field::baked::ObjType::TreasureBox);
     field::PathInfo path;
     path.success = true;
@@ -981,6 +981,34 @@ template<class Expect> void check_esper_cave_contact(Expect expect)
         expect(accepted ? fixture::requests == requests + 1 && fixture::last_requested.map_id == chest.map_id &&
                           fixture::last_requested.entity_id == chest.entity_id : fixture::requests == requests && !walk::active(),
                "Only the exact native sighting resumes the selected cave chest route");
+        if (accepted) {
+            field::PathInfo waiting;
+            waiting.success = waiting.npc_approach = true;
+            waiting.step_count = 1;
+            walk::Phase safe_prefix;
+            safe_prefix.cells = {fixture::cell, {1,16,25}};
+            safe_prefix.wait_for_npc = true;
+            waiting.walk_phases = {safe_prefix};
+            fixture::route_results.back()(waiting);
+            expect(walk::d_InputAxis(nullptr, nullptr).x == 1,
+                   "The cave walk follows the safe prefix after the sighting");
+            fixture::cell = safe_prefix.cells.back();
+            const auto axis = walk::d_InputAxis(nullptr, nullptr);
+            expect(walk::active() && !axis.x && !axis.y && fixture::requests == requests + 1,
+                   "At its wait stance the cave walk releases movement and keeps its target");
+            fixture::seconds += .6;
+            walk::input_updated();
+            expect(fixture::requests == requests + 2 && fixture::last_requested.map_id == chest.map_id &&
+                   fixture::last_requested.entity_id == chest.entity_id,
+                   "The existing obstacle refresh automatically requests the same cave chest");
+            auto onward = waiting;
+            onward.npc_approach = false;
+            onward.walk_phases.front().wait_for_npc = false;
+            onward.walk_phases.front().cells = {fixture::cell, {1,16,24}};
+            fixture::route_results.back()(onward);
+            expect(walk::d_InputAxis(nullptr, nullptr).y == 1,
+                   "The cave walk resumes native movement when the wait clears");
+        }
         walk::cancel();
         fixture::route_results.clear();
     }

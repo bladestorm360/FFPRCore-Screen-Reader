@@ -38,6 +38,11 @@ exit to the chest and check that the walk finishes facing it. The offline
 walk, scene replay and local installation are recorded separately from
 natural-play confirmation.
 
+On Esper Cave 2F, let Autowalk continue after the second sighting. If the
+character is still in the passage, the walk should pause at a safe stance
+and continue toward the same chest when the way clears. Report “No path”
+or any need to restart the walk after this handoff.
+
 ## December 28 FFVI Esper focus and Albrook voyage
 
 Open Carbuncle's spell panel. Press S or use the controller to highlight

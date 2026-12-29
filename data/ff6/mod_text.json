@@ -14867,6 +14867,20 @@
     "th": "อินเตอร์เซปเตอร์เดินตามแชโดว์ออกไป",
     "pt": "Interceptor sai atrás de Shadow."
   },
+  "Wait for the path to clear.": {
+    "en": "Wait for the path to clear.",
+    "ja": "道が空くまで待ってください。",
+    "fr": "Attendez que le passage se libère.",
+    "it": "Aspetta che il passaggio si liberi.",
+    "de": "Warte, bis der Weg frei ist.",
+    "es": "Espera a que se despeje el paso.",
+    "ko": "길이 비워질 때까지 기다리세요.",
+    "zht": "請等通道空出來。",
+    "zhc": "请等通道空出来。",
+    "ru": "Подождите, пока проход освободится.",
+    "th": "รอจนกว่าทางจะโล่ง",
+    "pt": "Espere a passagem ficar livre."
+  },
   "Continue through the cave scene.": {
     "en": "Continue through the cave scene.",
     "ja": "洞窟のイベントを進めてください。",

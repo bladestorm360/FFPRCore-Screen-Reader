@@ -49,23 +49,33 @@ bool approach(RouteSnapshot& snapshot, const Contact& next, PathInfo& path)
     snapshot.goal = chest;
     snapshot.kind = kind;
     snapshot.previous_active = previous;
-    if (!prefix.success || prefix.npc_approach || prefix.blocking_party >= 0 || prefix.walk_phases.empty()) return false;
+    if (!prefix.success || prefix.blocking_party >= 0 || prefix.walk_phases.empty()) return false;
 
-    if (!prefix.next_map_id) {
-        auto& end = prefix.walk_phases.back();
+    auto& end = prefix.walk_phases.back();
+    const bool waiting = prefix.npc_approach;
+    if (waiting && !end.wait_for_npc) return false;
+    prefix.reason = waiting ? T(L"Wait for the path to clear.") : T(next.instruction);
+    // The moving actor can still occupy the passage after the sighting
+    // returns control. Keep the native obstacle wait as the next walking
+    // phase. Only the actual scene contact can carry the script handoff.
+    if (waiting) {
+        end.action_after = prefix.reason;
+    } else if (!prefix.next_map_id) {
         end.manual_after = true;
         end.field_action_script = next.script;
         end.action_after = T(next.instruction);
-        remember_destination(chest, kind, snapshot.name);
-        fill_result(*snapshot.submap, prefix.walk_phases, prefix);
-    } else {
+    }
+    if (waiting || prefix.next_map_id) {
         snapshot.pending.goal = chest;
         snapshot.pending.kind = kind;
+    } else {
+        remember_destination(chest, kind, snapshot.name);
     }
-    prefix.reason = T(next.instruction);
+    if (!prefix.next_map_id) fill_result(*snapshot.submap, prefix.walk_phases, prefix);
     prefix.event_on_route = true;
     set_active(snapshot.map_id, chest.cell, chest.map_id, prefix.walk_phases, prefix.next_map_id);
     snapshot.active.key_approach = true;
+    snapshot.active.npc_approach = waiting;
     path = std::move(prefix);
     return true;
 }
