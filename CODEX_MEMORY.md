@@ -6,9 +6,11 @@ Burning Home encounter names follow Storyline spoilers. The item merchant
 uses one role across both story states. Keep internal flag wording out of
 spoken NPC names. [Scene evidence](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-29-ffvi-thamasa-fire) · [Encounter and merchant identities](docs/re/OBJECT_IDENTITIES.md#burning-home-encounter-names).
 
-**December 29 FFVI Esper Cave.** Shift+G selects the existing navigation
-guide. The ending's transfer to town stays in the route graph, while cave
-floor browsing ends at the meeting. [Guide and inventory evidence](docs/re/ESPER_CAVE_GUIDE_20261104.md#december-29-cave-guide-and-floor-listings).
+**December 29 FFVI Esper Cave.** The three remote chests route through
+their actual scenes, battle and cave crossings while keeping the chest
+selected. Visual descriptions cover both Relm sightings and the main
+cave events through the meeting. Shift+G uses the navigation guide and
+floor browsing ends at the cave's meeting. [Chest routes and inventory](docs/re/ESPER_CAVE_GUIDE_20261104.md#december-29-selected-treasure-routes) · [Scene evidence](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-29-ffvi-esper-cave).
 
 **December 28 FFVI Esper focus, voyage and Thamasa.** The native Esper cursor speaks spell focus, I reads its footer, and arrows review supplemental information. Visual descriptions cover the Albrook inn, voyage through landfall and the nighttime alarm at Thamasa Inn. Strago's front door is listed as Exit to Thamasa, and both shopkeepers use localized role names. [Focused evidence](docs/TESTING.md#december-28-ffvi-esper-focus-and-albrook-voyage).
 

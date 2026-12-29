@@ -976,9 +976,12 @@ bool following_guide() { return active() && !g_keep_destination; }
 bool field_action_started(bool scripted)
 {
     const auto script_frame = std::exchange(g_door_script_frame, std::nullopt);
-    // Event can be requested before or inside the exact script call. An
-    // armed final movement may suspend here, but only its script can resume.
-    if (scripted && step_contact_pending()) wait_for_step_contact(g_step_contact->script);
+    // The state can be requested before or inside the exact script call.
+    // The two Relm sightings use Gimmick; the same acceptance check proves
+    // the script owns the contact before allowing the route to resume.
+    if (step_contact_pending() && (scripted || (game::is(game::Id::FF6) &&
+        (g_step_contact->script == L"sc_e_0541" || g_step_contact->script == L"sc_e_0542"))))
+        wait_for_step_contact(g_step_contact->script);
     if (g_field_action_wait && !g_field_action_wait->started) {
         g_field_action_wait->started = true;
         g_field_action_wait->deadline = frame::now() + 30.;

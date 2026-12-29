@@ -9,6 +9,92 @@ int cases=0,errors=0,legs=0,falls=0,manuals=0;
 void check(bool ok,const char* why){++cases;if(!ok){++errors;std::printf("FAIL %s\n",why);}}
 void context(map_state::Flags& f){const auto* m=baked::submap_by_map_id(f.current_map_id);const auto* row=fixture::records.get(baked::str(m->name));if(const auto* a=row?row->get(L"area_id"):nullptr)f.current_area_id=int(a->n);}
 Cell entrance(int map,int id){for(const auto& o:baked::grids(*baked::submap_by_map_id(map)).objects)if(o.type==baked::ObjType::PointIn&&o.a==id)return{o.layer,o.tx,o.ty};std::abort();}
+RouteSnapshot chest_snapshot(map_state::Flags flags, Cell from, int map, int id)
+{
+    context(flags);
+    RouteSnapshot snapshot(map_state::Resolver(flags,fixture::records));
+    snapshot.map_id=flags.current_map_id;
+    snapshot.submap=baked::submap_by_map_id(snapshot.map_id);
+    snapshot.layer=from.layer;
+    snapshot.position=world_of_cell(*snapshot.submap,from);
+    snapshot.locale=L"en";
+    snapshot.vehicle={true,1,baked::transport(1)->type,{}};
+    snapshot.vehicle_shortcuts=false;
+    snapshot.kind=TargetKind::Interact;
+    const auto* target=baked::submap_by_map_id(map);
+    for(const auto& object:baked::grids(*target).objects) {
+        if(object.type!=baked::ObjType::TreasureBox||object.entity_id()!=id)continue;
+        snapshot.goal={map,{object.layer,object.tx,object.ty},true,{},0,id,baked::object_identifier(object)};
+        snapshot.goal.object_type=int(baked::ObjType::TreasureBox);
+        break;
+    }
+    obstacles(snapshot);
+    return snapshot;
+}
+bool follow_chest(map_state::Flags flags, Cell at, int map, int id)
+{
+    using namespace ffpr::fieldnav::autowalk;
+    struct Scene { std::wstring_view script; int map, receipt; std::optional<Cell> after; };
+    constexpr Scene scenes[]{
+        {L"sc_e_0541",422,277,{}}, {L"sc_e_0542",424,278,{}},
+        {L"sc_e_0546",425,279,Cell{1,15,17}}, {L"sc_e_0547",425,280,Cell{1,16,21}},
+    };
+    Pending pending;
+    for (int leg=0; leg<24; ++leg) {
+        auto snapshot=chest_snapshot(flags,at,map,id);
+        snapshot.pending=pending;
+        Planned plan;
+        std::thread worker([&] { plan=plan_snapshot(snapshot); });
+        worker.join();
+        const auto& path=plan.path;
+        std::printf("Chest %d/%d leg %d from %d (%d,%d): success %d next %d %.2f ms %s %s\n",
+            map,id,leg,flags.current_map_id,at.x,at.y,path.success,path.next_map_id,plan.compute_ms,
+            text::to_utf8(path.reason).c_str(),text::to_utf8(path.error).c_str());
+        if (!path.success || path.walk_phases.empty() || path.npc_approach ||
+            plan.goal.map_id!=map || plan.goal.entity_id!=id) return false;
+        Route walk;
+        walk.set(path.walk_phases,path.map_width,path.map_height,path.wraps,path.loop_axes);
+        Step step;
+        for (int tile=0; tile<=path.step_count; ++tile) {
+            step=walk.next(at);
+            if (step.result!=Result::Move) break;
+            at=step.next;
+        }
+        if (step.result!=Result::Action && step.result!=Result::Arrived) return false;
+        if (!path.next_map_id && step.field_action_script.empty()) {
+            return flags.current_map_id==map && step.interaction && step.face_direction>=0 &&
+                step.interaction->entity_id==id && !step.interaction->continue_route &&
+                step.interaction->object_type==int(baked::ObjType::TreasureBox);
+        }
+        pending=std::move(plan.pending);
+        if (!pending.valid || pending.goal.map_id!=map || pending.goal.entity_id!=id) return false;
+        if (!step.field_action_script.empty()) {
+            const auto s=std::find_if(std::begin(scenes),std::end(scenes),[&](const Scene& scene) {
+                return scene.script==step.field_action_script;
+            });
+            if (s==std::end(scenes) || s->map!=flags.current_map_id || flags.scenario[s->receipt]!=0 ||
+                step.result!=Result::Action || step.interaction || !plan.active->key_approach ||
+                (s->receipt==280 && flags.scenario[279]!=1)) return false;
+            flags.scenario[s->receipt]=1;
+            if (s->after) at=*s->after;
+            continue;
+        }
+        const auto hop=pending.incoming_transition ? pending.incoming_transition : pending.incoming_trap;
+        if (!hop || hop->destination!=path.next_map_id ||
+            std::abs(at.x-hop->entry.x)+std::abs(at.y-hop->entry.y)>1) return false;
+        if (hop->map_id==hop->destination && step.result!=Result::Action) return false;
+        if (pending.incoming_trap && (hop->map_id!=426 || flags.scenario[280]!=1)) return false;
+        auto* previous=g_pending;
+        g_pending=&pending;
+        note_trap_start(flags.current_map_id,at);
+        record_map_arrival(hop->destination,hop->arrival);
+        g_pending=previous;
+        flags.current_map_id=hop->destination;
+        at=hop->arrival;
+        flags.local.fill(0);
+    }
+    return false;
+}
 ffpr::ff6::story::Plan model(const map_state::Flags& f,Cell at,field::puzzle_policy::Policy policy=field::puzzle_policy::navigation_only(true)){ffpr::ff6::story::Snapshot s;s.map=f.current_map_id;s.flags=f;s.player=at;s.locale=L"en";s.guidance=policy;return ffpr::ff6::story::plan(s);}
 bool jump(map_state::Flags f,const baked::Object& arc,Cell landing){
  f.current_map_id=424;context(f);const auto* sm=baked::submap_by_map_id(424);const int delta[4][2]={{0,-1},{1,0},{0,1},{-1,0}};
@@ -56,6 +142,19 @@ int main(){
        "the final cave scene remains a destination in the wider cave inventory");
  check(model(f,at,field::puzzle_policy::navigation_only(false)).targets.empty(),
        "the navigation toggle still governs the cave guide");
+ auto reported=f;
+ reported.scenario[277]=1;reported.treasure[146]=1;
+ for(const auto [map,id]:{std::pair{423,8},std::pair{427,4},std::pair{428,4}}) {
+     auto snapshot=chest_snapshot(reported,{1,9,23},map,id);
+     const auto browse=plan_browse_snapshot(snapshot);
+     check(!browse.route.direct && !browse.route.via_map_id &&
+           browse.route.reason==L"Continue through the cave scene.","browse reports the actual first gate for the selected chest");
+     check(follow_chest(reported,{1,9,23},map,id),"selected chest routes from the reported pose through native actions to the chest Confirm stance");
+     check(follow_chest(f,at,map,id),"selected chest routes from the original cave entrance without a prior sighting");
+ }
+ auto already_across=reported;
+ already_across.current_map_id=427;
+ check(follow_chest(already_across,entrance(427,1),427,4),"a reachable chest does not manufacture a previously missed battle prerequisite");
  for(auto [flag,map,id]:{std::tuple{277,422,12},std::tuple{278,424,19},std::tuple{279,425,10},std::tuple{280,425,2}}){
   auto goal=next(f,at);check(goal==std::optional{std::pair{map,id}},"initial sightings/statues/actual Ultros trigger have complete physical routes");if(!goal)break;
   p=model(f,at);if(flag==280){check(p.puzzle_types==1&&p.targets.size()==1&&p.targets[0].instruction.find(L"Sketch")==std::wstring::npos,"the navigation guide reaches the battle without revealing its solution");}

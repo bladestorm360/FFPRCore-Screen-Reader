@@ -1,4 +1,5 @@
 #include "field_api.h"
+#include "field_internal.h"
 #include "map_state.h"
 #include "../core.h"
 #include "../dialogue/dialogue.h"
@@ -35,6 +36,9 @@ ref::Class kSceneFader{"Last.Interpreter.Instructions", "External.Fader", game::
 ref::Method mFadeIn{kSceneFader, "FadeIn", 1}, mFlash{kSceneFader, "Flash", 1};
 ref::Class kSceneMisc{"Last.Interpreter.Instructions", "External.Misc", game::kFF5 | game::kFF6};
 ref::Method mShake{kSceneMisc, "Shake", 1};
+ref::Class kAssignedRoute{"Last.Interpreter.Instructions", "External.Misc", game::kFF6};
+ref::Method mAssignMoveRoute{kAssignedRoute, "AssignMoveRoute", 1};
+ref::Method mRouteFieldEntity{::field::r::kFieldController, "GetFieldEntity", 1};
 ref::Class kScreenEffect{"Last.Interpreter.Instructions", "External.Misc", game::kFF5};
 ref::Method mScreenEffect{kScreenEffect, "ScreenEffect", 1};
 ref::Class kFlightScene{"Last.Interpreter.Instructions", "External.AirShipAutoManipulate", game::kFF6};
@@ -61,7 +65,7 @@ ref::Method mTileAnimFrame{kTileAnim, "GetElapsedFrame", 0};
 
 enum class CueTrigger : std::uint8_t {
     PlayAnim, Show, MoveBirdView, ColorFade, SetPos, Move, Lerp, MoveTo, Route, CueAnim,
-    Shake, FadeIn, Flash, ScreenEffect, LookAt, Hide, StartFlight
+    Shake, FadeIn, Flash, ScreenEffect, LookAt, Hide, StartFlight, AssignMoveRoute
 };
 enum class CueEvidence { Draw, TileFrame, NativeStart, PlayerDraw, FadeFinish, CameraMove, SpriteShow };
 struct Cue {
@@ -75,6 +79,7 @@ struct Cue {
     CueEvidence evidence = CueEvidence::Draw;
     bool gameplay_opening = false;
     int alternate_map = 0;
+    int route_actor = 0;
 };
 // The planet fracture is the largest inspected prefab in this registry.
 // Only eight emitters are checked on any one owner frame.
@@ -457,6 +462,7 @@ constexpr std::array cues{
 #include "ff6_thamasa_inn_scene_cues.inl"
 #include "ff6_thamasa_fire_scene_cues.inl"
 #include "ff6_thamasa_rescue_scene_cues.inl"
+#include "ff6_esper_cave_scene_cues.inl"
     Cue{game::Id::FF6, 1, 247, 44, L"sc_e_0036_2", L"Figaro first descent cue"},
     Cue{game::Id::FF6, 580, 7, 117, L"sc_e_0012_b", L"Frozen esper shines cue", CueTrigger::PlayAnim, L"mo_ff6_n085_c00"},
     Cue{game::Id::FF6, 50, 11, 136, L"sc_e_0079", L"Celes in the cell cue", CueTrigger::PlayAnim, L"mo_ff6_p007"},
@@ -489,6 +495,7 @@ SceneCommand native_fade_in = nullptr, native_flash = nullptr;
 SceneCommand native_screen_effect = nullptr;
 SceneCommand native_look_at = nullptr, native_hide = nullptr;
 SceneCommand native_start_flight = nullptr;
+SceneCommand native_assign_move_route = nullptr;
 uint64_t last_generation = 0;
 std::array<bool, cues.size()> queued{};
 bool opening_is_new_game = false;
@@ -506,7 +513,7 @@ constexpr bool observes_motion(CueTrigger trigger)
 
 constexpr bool requires_displacement(const Cue& cue)
 {
-    return observes_motion(cue.trigger) || cue.trigger == CueTrigger::SetPos ||
+    return observes_motion(cue.trigger) || cue.trigger == CueTrigger::AssignMoveRoute || cue.trigger == CueTrigger::SetPos ||
         (cue.title == game::Id::FF5 && cue.trigger == CueTrigger::MoveBirdView);
 }
 
@@ -614,7 +621,7 @@ void schedule_scene_cue(size_t index, int core_index, uint64_t generation, unity
 uint64_t cue_generation(CueTrigger trigger)
 {
     const auto event = system::field_event_generation();
-    if (event || trigger != CueTrigger::StartFlight) return event;
+    if (event || (trigger != CueTrigger::StartFlight && trigger != CueTrigger::AssignMoveRoute)) return event;
     return system::ff6_gimmick_event_generation();
 }
 
@@ -622,7 +629,7 @@ size_t current_cue(void* core, CueTrigger trigger, int& core_index, uint64_t& ge
 {
     const bool main_command = trigger == CueTrigger::ColorFade || trigger == CueTrigger::Shake ||
         trigger == CueTrigger::FadeIn || trigger == CueTrigger::Flash || trigger == CueTrigger::ScreenEffect ||
-        trigger == CueTrigger::StartFlight;
+        trigger == CueTrigger::StartFlight || trigger == CueTrigger::AssignMoveRoute;
     core_index = ref::rd<int>(core, fCoreId);
     if (main_command ? core_index != 0 : core_index < 1 || core_index > 32) return cues.size();
     const int actor = main_command ? 0 : ref::rd<int>(core, fActorId);
@@ -660,6 +667,59 @@ size_t current_cue(void* core, CueTrigger trigger, int& core_index, uint64_t& ge
         }
     }
     return cues.size();
+}
+
+void* assigned_route_transform(const Cue& cue, void** actor)
+{
+    auto* map = ::field::map_handle();
+    auto* controller = ref::rd<void*>(map, ::field::r::fFieldController);
+    if (!::field::r::kFieldController.is(controller)) return nullptr;
+    *actor = ref::call<void*>(mRouteFieldEntity, controller, cue.route_actor);
+    return unity::alive(*actor) ? unity::transform(*actor) : nullptr;
+}
+
+int assign_move_route(void* core, const void* method)
+{
+    size_t index = cues.size();
+    int core_index = 0;
+    uint64_t generation = 0;
+    unity::Vec3 origin{};
+    if (frame::on_main_thread()) hooks::guarded("SceneEffects.AssignMoveRouteBefore", [&] {
+        const auto found = current_cue(core, CueTrigger::AssignMoveRoute, core_index, generation);
+        if (found == cues.size()) return;
+        void* actor = nullptr;
+        if (auto* transform = assigned_route_transform(cues[found], &actor)) {
+            origin = unity::position(transform);
+            index = found;
+        }
+    });
+    const int result = native_assign_move_route(core, method);
+    if (index != cues.size()) hooks::guarded("SceneEffects.AssignMoveRouteAfter", [&] {
+        queued[index] = true;
+        const auto session = system::main_game_generation();
+        const auto deadline = frame::now() + cues[index].observe_seconds;
+        // AssignMoveRoute hands Relm to the field controller. Its first
+        // visible step can outlive the short interpreter script. Reacquire
+        // the placed actor only while this map and native owner are ready.
+        frame::every_frame([=] {
+            if (frame::now() > deadline || !ui::prefs::visual_descriptions_enabled() ||
+                system::main_game_generation() != session) return false;
+            const auto current = cue_generation(CueTrigger::AssignMoveRoute);
+            if (current ? current != generation : !system::is_field_navigation_ready()) return false;
+            const auto& cue = cues[index];
+            if (!matches_map(cue, ::field::current_map_id())) return false;
+            if (fieldnav::map_transition::is_screen_fading()) return true;
+            void* actor = nullptr;
+            auto* transform = assigned_route_transform(cue, &actor);
+            if (!transform) return false;
+            const auto now = unity::position(transform);
+            if (now.x == origin.x && now.y == origin.y && now.z == origin.z) return true;
+            if (drawn_field_actor_art(actor) != cue.art) return true;
+            say(T(cue.text), false);
+            return false;
+        }, "SceneEffects.AssignedRoute", 90);
+    });
+    return result;
 }
 
 void queue_native_start(size_t index, uint64_t generation, void* actor)
@@ -1122,6 +1182,7 @@ int install_effect_cues()
         if (hooks::attach(mScreenEffect, &screen_effect, &native_screen_effect)) ++count;
     }
     if (game::is(game::Id::FF6)) {
+        if (mRouteFieldEntity.ptr() && hooks::attach(mAssignMoveRoute, &assign_move_route, &native_assign_move_route)) ++count;
         if (hooks::attach(mStartFlight, &start_flight, &native_start_flight)) ++count;
         if (hook_blackjack_flight()) ++count;
         events::on(events::Kind::TitleScreen, [] { opening_is_new_game = false; });

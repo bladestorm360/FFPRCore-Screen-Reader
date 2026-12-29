@@ -941,6 +941,51 @@ template<class Expect> void check_library_shelf_continuation(Expect expect)
     fixture::route_results.clear();
 }
 
+template<class Expect> void check_esper_cave_contact(Expect expect)
+{
+    namespace walk = ffpr::fieldnav::autowalk;
+    fixture::game = game::Id::FF6;
+    fixture::map_id = 424;
+    fixture::controller.enabled = true;
+    walk::o_run_script = &fixture::run_script;
+    field::baked_nav::MapGoal chest{427, {1,18,9}};
+    chest.entity_id = 4;
+    chest.object_type = int(field::baked::ObjType::TreasureBox);
+    field::PathInfo path;
+    path.success = true;
+    path.step_count = 1;
+    walk::Phase approach;
+    approach.cells = {{1,15,26},{1,15,25}};
+    approach.manual_after = true;
+    approach.field_action_script = L"sc_e_0542";
+    path.walk_phases = {approach};
+    for (const bool accepted : {true, false}) {
+        fixture::ready = true;
+        fixture::cell = approach.cells.front();
+        const int requests = fixture::requests;
+        walk::start(path, &chest, field::TargetKind::Interact);
+        expect(walk::d_InputAxis(nullptr, nullptr).y == 1, "The cave route walks to its exact sighting trigger");
+        fixture::cell = approach.cells.back();
+        expect(walk::field_action_started(false), "Gimmick entry retains the selected chest before native script acceptance");
+        const auto* name = accepted ? L"sc_e_0542" : L"other_event";
+        fixture::ScriptName script{{}, static_cast<int32_t>(std::wcslen(name)), name};
+        walk::d_run_script(nullptr, &script, nullptr, nullptr);
+        fixture::ready = false;
+        fixture::transition_blocked = true;
+        walk::field_action_returned(424);
+        walk::input_updated();
+        expect(fixture::requests == requests, "The cave route does no work until native field handback");
+        fixture::transition_blocked = false;
+        fixture::ready = true;
+        walk::input_updated();
+        expect(accepted ? fixture::requests == requests + 1 && fixture::last_requested.map_id == chest.map_id &&
+                          fixture::last_requested.entity_id == chest.entity_id : fixture::requests == requests && !walk::active(),
+               "Only the exact native sighting resumes the selected cave chest route");
+        walk::cancel();
+        fixture::route_results.clear();
+    }
+}
+
 template<class Expect> void check_ff5_chest_confirm(Expect expect)
 {
     namespace walk = ffpr::fieldnav::autowalk;
@@ -1914,6 +1959,7 @@ int main(){
     fixture::game=previous_game;
  }
  check_library_shelf_continuation(expect);
+ check_esper_cave_contact(expect);
  {
     const auto previous_game=fixture::game;
     fixture::game=game::Id::FF6;fixture::map_id=396;fixture::cell={2,10,52};

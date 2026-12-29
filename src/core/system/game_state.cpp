@@ -111,7 +111,12 @@ void d_ChangeState(void* self, int32_t state, const void* mi)
     hooks::guarded("GameState.BattleTransition", [&] {
         if (self && kMainGame.is(self)) {
             if (state == kStateInit) ++g_session_generation;
-            if (state == kStateEvent && g_requested_state != kStateEvent) ++g_event_generation;
+            // FFVI has independent step-on Gimmick scenes as well as
+            // continuations of Event. Only a fresh field entry starts an
+            // additional generation for the Gimmick case.
+            const bool new_gimmick = state == kStateGimmick && game::is(game::Id::FF6) &&
+                (g_requested_state == kStatePlayer || g_requested_state == kStateTransport);
+            if ((state == kStateEvent && g_requested_state != kStateEvent) || new_gimmick) ++g_event_generation;
             g_requested_state = state;
             battle::main_game_transition(state);
         }
@@ -213,8 +218,7 @@ uint64_t ff6_gimmick_event_generation()
     if (!game::is(game::Id::FF6) || g_requested_state != kStateGimmick ||
         g_state_change_depth || fieldnav::map_transition::is_state_changing()) return 0;
     return hooks::guarded_r("GameState.FF6GimmickEventGeneration", uint64_t{0}, [] {
-        // Trance flight continues the field interpreter in native Gimmick.
-        // Its caller must also prove the exact running script and transport.
+        // The scene producer must also prove its exact script and actor or transport.
         return g_main_game && kMainGame.is(g_main_game) && !battle::in_battle() &&
             ref::call<int32_t>(mGetCurrentState, g_main_game) == kStateGimmick ? g_event_generation : 0;
     });

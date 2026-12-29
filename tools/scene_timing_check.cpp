@@ -25,13 +25,17 @@ Effect effect{false, &particles};
 Puppet puppet{1, 21, 110, &effect};
 Array cores{&puppet};
 Interpreter interpreter{true, true, false, &cores};
+int controller;
+struct Map { void* controller; } map{&controller};
+int placed_actor = 0;
 uint64_t generation = 1;
+uint64_t session = 1;
 game::Id title = game::Id::FF5;
 std::optional<int> attract = 0;
 bool fade_covers = false, drawn = false, enabled = true, first = true, advance_tile = true;
 bool accepted = true, actor_active = true;
 bool show_sprite = false, hide_with_fade = false;
-bool gimmick = false;
+bool gimmick = false, ready_field = false;
 int vehicle_id = 0;
 std::wstring displayed_pose, displayed_art;
 int map_id = 271;
@@ -84,6 +88,7 @@ int tile_frame(void*, const void*) { return effect.tile_frame; }
 int pc(void*, const void*) { return puppet.pc; }
 bool first_clock(void*, const void*) { return first; }
 int count(void*, const void*) { return 1; }
+void* get_field_actor(void*, int id, const void*) { return id == placed_actor ? &effect : nullptr; }
 }
 
 namespace core { Install::Install(const char* n, int (*f)(), int o, uint8_t g) : name(n), fn(f), order(o), games(g) {} }
@@ -92,12 +97,19 @@ namespace field {
 int current_map_id() { return fixture::map_id; }
 int current_vehicle_id() { return fixture::vehicle_id; }
 void* player() { return &fixture::effect; }
+void* map_handle() { return &fixture::map; }
+}
+namespace field::r {
+ref::Class kFieldController{"Last.Map", "FieldController"};
+ref::Field fFieldController{kFieldController, "fieldController"};
 }
 namespace field::map_state { std::optional<int> local_value(int, int index) { return index == 7 ? fixture::attract : std::nullopt; } }
 namespace events { void on(Kind, std::function<void()>) {} }
 namespace ffpr::system {
-uint64_t field_event_generation() { return fixture::gimmick ? 0 : fixture::generation; }
+uint64_t field_event_generation() { return fixture::gimmick || fixture::ready_field ? 0 : fixture::generation; }
 uint64_t ff6_gimmick_event_generation() { return fixture::gimmick ? fixture::generation : 0; }
+uint64_t main_game_generation() { return fixture::session; }
+bool is_field_navigation_ready() { return fixture::ready_field; }
 }
 namespace ffpr::fieldnav::map_transition { bool is_screen_fading() { return fixture::fade_covers; } }
 namespace ffpr::dialogue {
@@ -156,7 +168,7 @@ namespace ref {
 Class::Class(const char* n, const char* c, uint8_t g, const char* a) : ns(n), name(c), games(g), assembly(a) {}
 Field::Field(Class& c, const char* n, const char* a) : cls(c), name(n), alt(a) {}
 Method::Method(Class& c, const char* n, int a) : cls(c), name(n), argc(a) {}
-bool Class::is(void* object) { return object == &fixture::puppet || object == &fixture::effect; }
+bool Class::is(void* object) { return object == &fixture::puppet || object == &fixture::effect || object == &fixture::controller; }
 il2cpp::Class* Class::get() { return nullptr; }
 int32_t Field::get() { return off_; }
 il2cpp::Method* Method::get() { return nullptr; }
@@ -166,6 +178,7 @@ void* Method::ptr() {
     if (this == &mProgramCounter) return reinterpret_cast<void*>(&fixture::pc);
     if (this == &mParticleCount) return reinterpret_cast<void*>(&fixture::count);
     if (this == &mTileAnimFrame) return reinterpret_cast<void*>(&fixture::tile_frame);
+    if (this == &mRouteFieldEntity) return reinterpret_cast<void*>(&fixture::get_field_actor);
     return nullptr;
 }
 void* instance(Class&) { return &fixture::interpreter; }
@@ -189,6 +202,7 @@ int main()
     fSceneDirection.off_ = offsetof(Effect, direction);
     fSceneAlpha.off_ = offsetof(Effect, alpha);
     fSceneFadeStatus.off_ = offsetof(Effect, fade_status);
+    field::r::fFieldController.off_ = offsetof(Map, controller);
     native_show = fixture::show;
     native_set_pos = fixture::position;
     native_move_bird_view = fixture::move;
@@ -205,6 +219,7 @@ int main()
     native_look_at = fixture::turn;
     native_hide = fixture::hide;
     native_start_flight = fixture::move;
+    native_assign_move_route = fixture::move;
     // ColorFade forwards to the filter entity and leaves the main clock alone.
     native_color_fade = fixture::move;
     int failures = 0;
@@ -941,7 +956,7 @@ int main()
         puppet.id = cue.actor;
         const bool main_command = cue.trigger == CueTrigger::Flash || cue.trigger == CueTrigger::Shake ||
             cue.trigger == CueTrigger::FadeIn || cue.trigger == CueTrigger::ColorFade || cue.trigger == CueTrigger::ScreenEffect ||
-            cue.trigger == CueTrigger::StartFlight;
+            cue.trigger == CueTrigger::StartFlight || cue.trigger == CueTrigger::AssignMoveRoute;
         puppet.core = main_command ? 0 : 1;
         puppet.pc = cue.instruction;
         displayed_art = cue.art.empty() ? L"fixture actor" : cue.art;
@@ -955,8 +970,11 @@ int main()
         fade_covers = cue.trigger == CueTrigger::FadeIn || cue.trigger == CueTrigger::ColorFade ||
             cue.trigger == CueTrigger::ScreenEffect || cue.evidence == CueEvidence::SpriteShow ||
             (cue.trigger == CueTrigger::StartFlight && cue.observe_seconds >= 1.0);
-        gimmick = cue.trigger == CueTrigger::StartFlight;
-        vehicle_id = gimmick ? 7 : 0;
+        gimmick = cue.trigger == CueTrigger::StartFlight || cue.trigger == CueTrigger::AssignMoveRoute;
+        vehicle_id = cue.trigger == CueTrigger::StartFlight ? 7 : 0;
+        placed_actor = cue.route_actor;
+        ready_field = false;
+        interpreter.working = true;
         drawn = false;
         advance_tile = cue.evidence != CueEvidence::TileFrame;
     };
@@ -979,6 +997,7 @@ int main()
         case CueTrigger::LookAt: return sprite_change<CueTrigger::LookAt, native_look_at>(&puppet, nullptr);
         case CueTrigger::Hide: return sprite_change<CueTrigger::Hide, native_hide>(&puppet, nullptr);
         case CueTrigger::StartFlight: return start_flight(&puppet, nullptr);
+        case CueTrigger::AssignMoveRoute: return assign_move_route(&puppet, nullptr);
         default: return play_anim(&puppet, nullptr);
         }
     };
@@ -1150,6 +1169,7 @@ int main()
         {L"Barrier Tower ", "the Barrier Tower antenna, escape and submarine", 65, {}},
         {L"Epilogue ", "the beginning of the letter and its first visits", 463, L"sc_e_0162"},
     };
+    int esper_cues = 0;
     for (const auto& cue : cues) {
         const bool audited_scene_cue = cue.text == L"Lute slab disappears cue" ||
             cue.text == L"Deist mirror wyvern crosses landscape cue" || cue.text == L"Fire-Powered Ship door opens cue";
@@ -1169,6 +1189,7 @@ int main()
             else if (cue.text.starts_with(L"Thamasa inn ")) ++thamasa_inn_cues;
             else if (cue.text.starts_with(L"Thamasa fire ")) ++thamasa_fire_cues;
             else if (cue.text.starts_with(L"Thamasa rescue ")) ++thamasa_rescue_cues;
+            else if (cue.text.starts_with(L"Esper Cave ")) ++esper_cues;
             else if (cue.script == L"sc_e_0315" && cue.map == 112) ++opera_cues;
             else if (cue.text.starts_with(L"Opera description ") && cue.trigger != CueTrigger::StartFlight) ++opera_field_cues;
             else if (cue.text.starts_with(L"Phantom Train ")) ++train_cues;
@@ -1274,11 +1295,44 @@ int main()
     expect(thamasa_inn_cues == 11, "Thamasa inn descriptions cover Strago's visit and the return to town");
     expect(thamasa_fire_cues == 12, "Thamasa fire descriptions cover the exterior through the party's entry");
     expect(thamasa_rescue_cues == 24, "Thamasa rescue descriptions cover the burning room and the recovery through handback");
+    expect(esper_cues == 22, "Esper Cave replay covers the sightings, crossings, statue scene, battle and Esper meeting");
     expect(audited_scene_cues == 3, "the replay includes the Lute slab, Deist flight, and Fire-Powered Ship door");
     expect(opera_field_cues == 22, "all new Opera field cues use native commands through the world-map arrival");
     expect(veldt_cues == 76, "the Veldt replay covers Baren Falls, Gau's introduction and recruitment, and the cave scenes");
     expect(reunion_cues == 38, "the Narshe replay covers the reunion, Imperial orders, climb, and attack");
     expect(victory_cues == 50, "the victory replay covers the cliffs, esper, Trance flight and Jun's House");
+
+    {
+        const auto& sighting = cue_for(L"Esper Cave Relm runs cue");
+        const auto before = spoken_cues.size();
+        select(sighting);
+        placed_actor = 20;
+        expect(invoke(sighting) == 4, "the Relm route producer preserves the native result for another actor");
+        tick();
+        expect(spoken_cues.size() == before, "an unrelated field placement does not announce the sighting");
+        placed_actor = sighting.route_actor;
+        invoke(sighting);
+        gimmick = false;
+        ready_field = true;
+        interpreter.working = false;
+        effect.position.x = 1;
+        drawn = true;
+        fade_covers = true;
+        tick();
+        expect(spoken_cues.size() == before, "Relm's assigned route stays quiet behind a fade");
+        fade_covers = false;
+        tick();
+        expect(spoken_cues.size() == before + 1 && spoken_cues.back() == sighting.text,
+               "visible motion can outlive the short interpreter script on the same ready floor");
+
+        select(sighting);
+        invoke(sighting);
+        ++session;
+        effect.position.x = 1;
+        drawn = true;
+        tick();
+        expect(spoken_cues.size() == before + 1, "a new game session cancels a pending sighting");
+    }
 
     const auto& ascent = cue_for(L"Narshe victory Terra circles");
     select(ascent);
@@ -1379,6 +1433,7 @@ int main()
         {CueTrigger::ScreenEffect, &mScreenEffect},
         {CueTrigger::LookAt, &mLookAt}, {CueTrigger::Hide, &mHide},
         {CueTrigger::StartFlight, &mStartFlight},
+        {CueTrigger::AssignMoveRoute, &mAssignMoveRoute},
     };
     for (auto game_title : {game::Id::FF1, game::Id::FF2, game::Id::FF3, game::Id::FF4, game::Id::FF5, game::Id::FF6}) {
         title = game_title;
@@ -1396,8 +1451,8 @@ int main()
         }
     }
 
-    std::printf("Scene phases: %d FFVI opening cues, %d Opera cues, %d train cues, %d Veldt cues, %d Narshe reunion cues, %d Narshe victory cues",
-                opening_cues, opera_cues, train_cues, veldt_cues, reunion_cues, victory_cues);
+    std::printf("Scene phases: %d FFVI opening cues, %d Opera cues, %d train cues, %d Veldt cues, %d Narshe reunion cues, %d Narshe victory cues, %d Esper Cave cues",
+                opening_cues, opera_cues, train_cues, veldt_cues, reunion_cues, victory_cues, esper_cues);
     for (const auto& group : ff5_groups) std::printf(", %d %s cues", group.replayed, group.scene);
     std::printf(", %d failures\n", failures);
     return failures ? 1 : 0;

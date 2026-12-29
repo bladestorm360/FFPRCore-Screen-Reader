@@ -5,6 +5,34 @@ The status audit accounts for all 525 installed condition rows. The
 original field-script reconciliation is preserved as historical evidence.
 [Audit scope and completion criteria](VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#next-audit-after-usage-resets).
 
+## December 29 FFVI Esper Cave
+
+On map 422 the local game log records a silent Gimmick at 80224.203 and
+player control at 80224.234. The actor is Relm. Both `sc_e_0541` and
+`sc_e_0542` assign her a field movement route and leave the interpreter
+before the route completes. Their matching map assets are `Map_30551_1`
+route 541 and `Map_30561_1` route 542. In the latter she pauses and turns
+back. The new producer qualifies the exact script and placed actor, then
+checks rendered displacement on the native owner. Its observation is
+bounded to 90 frames and at most 1.2 seconds. A new event, session, map or
+unready native state retires the observation, which carries no native pointer.
+
+The remaining cave events were checked against their own script and pose,
+motion, camera, or fade evidence.
+
+| Visible action | Native evidence |
+| --- | --- |
+| Bridge jumps | Visible player Lerp 10 in each of `sc_e_0543` through `sc_e_0545`. |
+| Statue scene | Strago's movement and Relm's fall in `sc_e_0546`. The existing Locke cue still comes from his visible dialogue page. |
+| Battle approach and aftermath | Chamber shake, Ultros's entrance and the party's fall in `sc_e_0547`. His field sprite disappears in `sc_e_0547_1`. |
+| Pit falls | Player movement in `sc_e_0548` through `sc_e_0550` and the post-fade landing shakes in their continuations. |
+| Esper meeting | The dragon steps out, the party recoils, and blue light flashes in `sc_e_0551`. The fade reveals the Espers and the continuation moves the view to Thamasa. |
+
+The statue plaques and the save-point explanation present their information
+through native dialogue. The cave replay covers all 22 new hook entries and
+all twelve locales, including fade suppression and the short Relm scene's
+return to field control. [Natural play](../TESTING.md#december-29-ffvi-esper-cave).
+
 ## December 29 FFVI Thamasa fire
 
 The local FFVI log places Strago's first call outside the burning house

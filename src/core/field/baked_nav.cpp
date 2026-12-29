@@ -6124,6 +6124,7 @@ void annotate_selected_interaction(const RouteSnapshot& snapshot, PathInfo& path
 #include "ff6_factory_conveyor.inl"
 #include "ff6_research_chest.inl"
 #include "ff6_phantom_train_chests.inl"
+#include "ff6_esper_cave_chests.inl"
 
 void prepare_istory_spike_chest(RouteSnapshot& snapshot, PathInfo& path)
 {
@@ -6374,6 +6375,7 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     result.name = snapshot.name; result.keep_destination = snapshot.keep_destination;
     result.auto_readout = snapshot.auto_readout;
     bool train_chest_prerequisite = false;
+    const bool esper_chest = esper_cave_chests::selected(snapshot);
     // This exact chest needs the timed waterfall contact to be inactive.
     const bool waterfall_chest = game::is(game::Id::FF5) && snapshot.map_id == 478 &&
         snapshot.goal.map_id == 478 && snapshot.goal.entity_id == 12 && snapshot.goal.cell == Cell{1,10,8};
@@ -6412,6 +6414,9 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     }
     else if ((train_chest_prerequisite = phantom_train_chests::prepare(snapshot, result.path))) {
         // The selected chest stays active through the native detachment sequence.
+    }
+    else if (esper_chest) {
+        esper_cave_chests::plan(snapshot, result.path);
     }
     else if (!prepare_ff6_factory_pickup(snapshot, result.path) &&
              !sealed_gate_chest_routes::plan(snapshot, result.path) &&
@@ -6486,7 +6491,9 @@ Planned plan_single_snapshot(RouteSnapshot& snapshot) {
     result.flight_to_landing=std::move(snapshot.flight_to_landing);
     if (result.path.warning.empty()) result.path.warning = route_warning(result.path, snapshot.goal);
     apply_manual_readout(result.path, snapshot.goal.spoken_leg_limit, snapshot.auto_readout, snapshot.submap);
-    if (train_chest_prerequisite && result.path.success) {
+    const bool esper_prerequisite = esper_chest && result.active->key_approach && result.path.success;
+    if ((train_chest_prerequisite && result.path.success) ||
+        (esper_prerequisite && result.path.next_map_id)) {
         result.path.description = result.path.reason + L" " + result.path.description;
         result.path.full_description = result.path.reason + L" " + result.path.full_description;
     }
@@ -6887,7 +6894,8 @@ BrowsePlanned plan_browse_snapshot(RouteSnapshot& snapshot) {
     // is the result of following the directions and cannot be a prerequisite.
     const bool enters_istory_b6 = path.next_map_id == istory_lamp_room &&
         snapshot.vehicle.id == ff5_boko_lap::mount && istory_lamp_entrance_goal(snapshot.goal,snapshot.kind);
-    if (path.success && path.next_map_id != planned.map_id && !random && !enters_istory_b6) {
+    const bool esper_prerequisite = esper_cave_chests::selected(snapshot) && planned.active->key_approach;
+    if (path.success && path.next_map_id != planned.map_id && !random && !enters_istory_b6 && !esper_prerequisite) {
         result.route.via_map_id = path.next_map_id;
         if (baked::game_number() == 6 && planned.pending.incoming_transition) {
             const auto& hop = *planned.pending.incoming_transition;

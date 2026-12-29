@@ -1,5 +1,32 @@
 # Esper Cave navigation and Thamasa story conditions
 
+## December 29 selected treasure routes
+
+The local log shows all three reported failures after the entrance chest
+was opened at 80262.328. The user was on map 422 at baked cell (9,23).
+The remaining chests are 423/8, 427/4 and 428/4. The entrance from 422
+lands in a different section of map 423 from chest 423/8. Its shelf is
+entered from 424 at map 423's PointIn 3.
+
+Browsing, directions and Autowalk use the same selected-chest planner.
+It first checks the current walk, bridge and pit connections. When a
+scene blocks onward travel, the planner proves the approach to its actual
+contact. The two Relm sightings are used only where they block the walk.
+The statue scene opens the battle contact. The battle continuation opens
+the three return pits into 424. The original chest remains selected through
+those contacts, the battle and each real arrival. The final leg faces the
+selected chest using ordinary treasure interaction. The guide keeps its
+existing navigation-only policy.
+
+The route fixture covers all three chests from the reported cell and the
+original cave entrance. It advances the actual transition receipts and
+checks the statue and post-battle player positions, the pit landings and
+the final chest interaction. A chest reached from the far side has a direct
+route even if the fixture omits earlier receipts. Both the recipe regression
+and the selected-chest regression use the existing bake. The native
+Autowalk fixture covers Gimmick entry before exact script acceptance and
+replanning after field handback. [Natural play](../TESTING.md#december-29-ffvi-esper-cave).
+
 ## December 29 cave guide and floor listings
 
 The player log records entry on map 422 at 78723.375, Thamasa contacts in

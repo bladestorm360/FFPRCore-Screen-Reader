@@ -1,5 +1,28 @@
 # Build and distribution security
 
+## December 29 FFVI Esper Cave chest routes and descriptions
+
+The focused build verified all 79 embedded resources. Esper Cave passed
+44 assertions, the existing 29 guide legs and 64 selected-chest legs with
+no failures. The native Autowalk regression passed the exact Gimmick
+handoff and the retained input, battle and transition cases. The scene
+replay passed all 22 new entries, and the FFVI Storyline fixture passed 485
+checks and 597 production legs with zero worker-native calls. These are
+offline results. Gameplay and frame timing remain unconfirmed.
+
+The isolated smoke host resolved and forwarded all 47 exports and verified
+the boot log. Defender definitions `1.469.15.0` reported zero detections on
+the 22 exact unsigned payload files. Exclusion verification was unavailable.
+The FFVI installer matched all 22 file hashes and preserved 28 protected
+file states. The previous build is recoverable from `bebb0eae` using the
+documented focused build and installer.
+
+Installed DLL SHA-256
+`21670f16bb953bdbf2cd26b2be6f5f49f2ae82e1d7806e7fa1c383ddd2102538`.
+The previous installed DLL SHA-256 was
+`737780bb3df4b61570f44f2d4702fc81e2c86268e0c005542392767916d23131`.
+Receipts are in `build_check/ff6-esper-cave-20261229`.
+
 ## December 29 FFVI Thamasa and Esper Cave
 
 The focused build verified 79 embedded resources. The scene replay covered

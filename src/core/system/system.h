@@ -63,7 +63,7 @@ bool is_field_player_state();
 bool is_field_navigation_ready();
 /// Positive native Event state after the state-change callback has returned.
 uint64_t field_event_generation();
-/// Continuation of a FFVI field event while native Gimmick owns the scene.
+/// Positive FFVI scene identity while native Gimmick owns the scene.
 uint64_t ff6_gimmick_event_generation();
 /// Scalar lifetime of the initialized main game, read on the native UI owner.
 uint64_t main_game_generation();

@@ -23,8 +23,18 @@ Playback and label confirmation during natural play remain open.
 Enter Esper Cave after the Thamasa story scene with **Navigation puzzle
 guidance** on. Press **Shift+G** to get the next cave objective. Browse NPCs
 and Objects with the whole-cave filter. The objects include the cave's own
-bridges and statues, and the NPC list stays within the cave. Natural-play
-confirmation remains open.
+bridges and statues, and the NPC list stays within the cave.
+
+With **Visual descriptions** on, walk into the first silent scene. Expect
+“Relm runs past.” The second sighting, statue chamber, battle approach and
+aftermath, bridge jumps, pit falls and Esper meeting also have descriptions.
+
+From the entrance chest, select any of the three other chests. Directions
+should give the next cave step. Autowalk should keep the chest selected
+through the scenes and resume after the battle. Follow the routed pit and
+exit to the chest and check that the walk finishes facing it. The offline
+walk, scene replay and local installation are recorded separately from
+natural-play confirmation.
 
 ## December 28 FFVI Esper focus and Albrook voyage
 
