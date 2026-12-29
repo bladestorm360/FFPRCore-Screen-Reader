@@ -1,12 +1,12 @@
-    // Relm's brief sightings use an autonomous route, with no dialogue or
-    // puppet track. Check the two actual placements after the assignment.
-    Cue{game::Id::FF6, 422, 0, 1, L"sc_e_0541", L"Esper Cave Relm runs cue", CueTrigger::AssignMoveRoute, L"mo_ff6_p009", {}, 0, 1.2, CueEvidence::Draw, false, 0, 13},
-    Cue{game::Id::FF6, 424, 0, 1, L"sc_e_0542", L"Esper Cave Relm runs again cue", CueTrigger::AssignMoveRoute, L"mo_ff6_p009", {}, 0, 1.2, CueEvidence::Draw, false, 0, 20},
+    // The glimpses use autonomous routes with no dialogue. Keep the girl
+    // anonymous through the statue scene. The battle dialogue identifies her.
+    Cue{game::Id::FF6, 422, 0, 1, L"sc_e_0541", L"Esper Cave girl runs past cue", CueTrigger::AssignMoveRoute, L"mo_ff6_p009", {}, 0, 1.2, CueEvidence::Draw, false, 0, 13},
+    Cue{game::Id::FF6, 424, 0, 1, L"sc_e_0542", L"Esper Cave girl darts away cue", CueTrigger::AssignMoveRoute, L"mo_ff6_p009", {}, 0, 1.2, CueEvidence::Draw, false, 0, 20},
     Cue{game::Id::FF6, 424, -1001, 10, L"sc_e_0543", L"Esper Cave bridge jump cue", CueTrigger::Lerp, {}, {}, 0, 0.4, CueEvidence::PlayerDraw},
     Cue{game::Id::FF6, 424, -1001, 10, L"sc_e_0544", L"Esper Cave bridge jump cue", CueTrigger::Lerp, {}, {}, 0, 0.4, CueEvidence::PlayerDraw},
     Cue{game::Id::FF6, 424, -1001, 10, L"sc_e_0545", L"Esper Cave bridge jump cue", CueTrigger::Lerp, {}, {}, 0, 0.4, CueEvidence::PlayerDraw},
     Cue{game::Id::FF6, 425, 204, 58, L"sc_e_0546", L"Esper Cave statues cue", CueTrigger::Move, L"mo_ff6_p008"},
-    Cue{game::Id::FF6, 425, 203, 137, L"sc_e_0546", L"Esper Cave Relm falls cue", CueTrigger::PlayAnim, L"mo_ff6_p009"},
+    Cue{game::Id::FF6, 425, 203, 137, L"sc_e_0546", L"Esper Cave girl falls cue", CueTrigger::PlayAnim, L"mo_ff6_p009"},
     Cue{game::Id::FF6, 425, 0, 3, L"sc_e_0547", L"Esper Cave chamber shakes cue", CueTrigger::Shake},
     Cue{game::Id::FF6, 425, 1, 35, L"sc_e_0547", L"Esper Cave octopus drops cue", CueTrigger::MoveTo, L"mo_ff6_n041_c00"},
     Cue{game::Id::FF6, 425, -8, 56, L"sc_e_0547", L"Esper Cave party knocked down cue", CueTrigger::Lerp, L"mo_ff6_p008"},

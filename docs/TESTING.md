@@ -26,8 +26,10 @@ and Objects with the whole-cave filter. The objects include the cave's own
 bridges and statues, and the NPC list stays within the cave.
 
 With **Visual descriptions** on, walk into the first silent scene. Expect
-“Relm runs past.” The second sighting, statue chamber, battle approach and
-aftermath, bridge jumps, pit falls and Esper meeting also have descriptions.
+“A girl runs past.” The second sighting and the girl's fall in the statue
+chamber also use “a girl.” The battle dialogue identifies her. The battle
+approach and aftermath, bridge jumps, pit falls and Esper meeting have
+descriptions as well.
 
 From the entrance chest, select any of the three other chests. Directions
 should give the next cave step. Autowalk should keep the chest selected

@@ -17,6 +17,12 @@ checks rendered displacement on the native owner. Its observation is
 bounded to 90 frames and at most 1.2 seconds. A new event, session, map or
 unready native state retires the observation, which carries no native pointer.
 
+Thamasa introduces Relm before the cave. Inside the cave, the two silent
+sightings and the statue scene give no dialogue identifying the girl as
+Relm. The first local identification comes in the battle dialogue at
+`E0547_01_425_b_10` and `E0547_01_425_b_11`. Descriptions through the
+statue scene therefore call her “a girl” in all twelve locales.
+
 The remaining cave events were checked against their own script and pose,
 motion, camera, or fade evidence.
 

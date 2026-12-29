@@ -1303,7 +1303,7 @@ int main()
     expect(victory_cues == 50, "the victory replay covers the cliffs, esper, Trance flight and Jun's House");
 
     {
-        const auto& sighting = cue_for(L"Esper Cave Relm runs cue");
+        const auto& sighting = cue_for(L"Esper Cave girl runs past cue");
         const auto before = spoken_cues.size();
         select(sighting);
         placed_actor = 20;

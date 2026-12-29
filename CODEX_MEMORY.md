@@ -8,9 +8,9 @@ spoken NPC names. [Scene evidence](docs/re/VISUAL_DESCRIPTIONS_20261119.md#decem
 
 **December 29 FFVI Esper Cave.** The three remote chests route through
 their actual scenes, battle and cave crossings while keeping the chest
-selected. Visual descriptions cover both Relm sightings and the main
-cave events through the meeting. Shift+G uses the navigation guide and
-floor browsing ends at the cave's meeting. [Chest routes and inventory](docs/re/ESPER_CAVE_GUIDE_20261104.md#december-29-selected-treasure-routes) · [Scene evidence](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-29-ffvi-esper-cave).
+selected. Visual descriptions cover the main events through the meeting and
+keep the girl anonymous until the cave battle identifies her. Shift+G uses
+the navigation guide and floor browsing ends at the cave's meeting. [Chest routes and inventory](docs/re/ESPER_CAVE_GUIDE_20261104.md#december-29-selected-treasure-routes) · [Scene evidence](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-29-ffvi-esper-cave).
 
 **December 28 FFVI Esper focus, voyage and Thamasa.** The native Esper cursor speaks spell focus, I reads its footer, and arrows review supplemental information. Visual descriptions cover the Albrook inn, voyage through landfall and the nighttime alarm at Thamasa Inn. Strago's front door is listed as Exit to Thamasa, and both shopkeepers use localized role names. [Focused evidence](docs/TESTING.md#december-28-ffvi-esper-focus-and-albrook-voyage).
 

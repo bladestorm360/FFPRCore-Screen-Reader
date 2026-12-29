@@ -1,5 +1,19 @@
 # Build and distribution security
 
+## December 29 FFVI Esper Cave sighting wording
+
+The focused build matched all 79 embedded resources. The three early
+descriptions use anonymous wording in all twelve locales. The scene
+replay passed all 22 Esper Cave entries and the smoke host verified all
+47 exports and the boot log. Defender definitions `1.469.15.0` reported
+zero detections on the exact 22-file payload. Exclusion verification was
+unavailable. FFVI installation matched all 22 hashes and preserved 28
+protected file states. Natural-play confirmation remains open.
+
+Installed DLL SHA-256
+`262a39643d0f6a3af18c263750db66e71c9ea6b5dd448d3afaf8f4407e0857a4`.
+Receipts are in `build_check/ff6-esper-cave-sighting-20261229`.
+
 ## December 29 FFVI Esper Cave chest routes and descriptions
 
 The focused build verified all 79 embedded resources. Esper Cave passed

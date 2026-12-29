@@ -14909,33 +14909,33 @@
     "th": "จบการต่อสู้เพื่อเปิดทางผ่านหลุมในถ้ำ",
     "pt": "Conclua a batalha para abrir os buracos na caverna."
   },
-  "Esper Cave Relm runs cue": {
-    "en": "Relm runs past.",
-    "ja": "リルムが駆け抜ける。",
-    "fr": "Relm passe en courant.",
-    "it": "Relm passa di corsa.",
-    "de": "Relm rennt vorbei.",
-    "es": "Relm pasa corriendo.",
-    "ko": "릴름이 달려 지나간다.",
-    "zht": "瑞姆飛奔而過。",
-    "zhc": "瑞姆飞奔而过。",
-    "ru": "Релм пробегает мимо.",
-    "th": "รีล์มวิ่งผ่านไป",
-    "pt": "Relm passa correndo."
+  "Esper Cave girl runs past cue": {
+    "en": "A girl runs past.",
+    "ja": "少女が駆け抜ける。",
+    "fr": "Une fille passe en courant.",
+    "it": "Una ragazzina passa di corsa.",
+    "de": "Ein Mädchen rennt vorbei.",
+    "es": "Una niña pasa corriendo.",
+    "ko": "한 소녀가 달려 지나간다.",
+    "zht": "一名女孩飛奔而過。",
+    "zhc": "一名女孩飞奔而过。",
+    "ru": "Мимо пробегает девочка.",
+    "th": "เด็กผู้หญิงคนหนึ่งวิ่งผ่านไป",
+    "pt": "Uma menina passa correndo."
   },
-  "Esper Cave Relm runs again cue": {
-    "en": "Relm darts away.",
-    "ja": "リルムがさっと駆け去る。",
-    "fr": "Relm s’éloigne en courant.",
-    "it": "Relm scappa via di corsa.",
-    "de": "Relm huscht davon.",
-    "es": "Relm sale corriendo.",
-    "ko": "릴름이 재빨리 달아난다.",
-    "zht": "瑞姆飛快地跑開了。",
-    "zhc": "瑞姆飞快地跑开了。",
-    "ru": "Релм стремительно убегает.",
-    "th": "รีล์มรีบวิ่งหายไป",
-    "pt": "Relm sai correndo."
+  "Esper Cave girl darts away cue": {
+    "en": "A girl darts away.",
+    "ja": "少女がさっと駆け去る。",
+    "fr": "Une fille s’éloigne en courant.",
+    "it": "Una ragazzina scappa via di corsa.",
+    "de": "Ein Mädchen huscht davon.",
+    "es": "Una niña sale corriendo.",
+    "ko": "한 소녀가 재빨리 달아난다.",
+    "zht": "一名女孩飛快地跑開了。",
+    "zhc": "一名女孩飞快地跑开了。",
+    "ru": "Девочка стремительно убегает.",
+    "th": "เด็กผู้หญิงคนหนึ่งรีบวิ่งหายไป",
+    "pt": "Uma menina sai correndo."
   },
   "Esper Cave bridge jump cue": {
     "en": "The party jumps down from the bridge.",
@@ -14965,19 +14965,19 @@
     "th": "สตราโกก้าวออกไปด้านหน้ารูปปั้นสามองค์",
     "pt": "Strago se adianta diante de três estátuas."
   },
-  "Esper Cave Relm falls cue": {
-    "en": "Relm falls over.",
-    "ja": "リルムが倒れる。",
-    "fr": "Relm tombe par terre.",
-    "it": "Relm cade a terra.",
-    "de": "Relm fällt um.",
-    "es": "Relm cae al suelo.",
-    "ko": "릴름이 쓰러진다.",
-    "zht": "瑞姆倒在地上。",
-    "zhc": "瑞姆倒在地上。",
-    "ru": "Релм падает.",
-    "th": "รีล์มล้มลง",
-    "pt": "Relm cai no chão."
+  "Esper Cave girl falls cue": {
+    "en": "A girl falls over.",
+    "ja": "少女が倒れる。",
+    "fr": "Une fille tombe par terre.",
+    "it": "Una ragazzina cade a terra.",
+    "de": "Ein Mädchen fällt um.",
+    "es": "Una niña cae al suelo.",
+    "ko": "한 소녀가 쓰러진다.",
+    "zht": "一名女孩倒在地上。",
+    "zhc": "一名女孩倒在地上。",
+    "ru": "Девочка падает.",
+    "th": "เด็กผู้หญิงคนหนึ่งล้มลง",
+    "pt": "Uma menina cai no chão."
   },
   "Esper Cave chamber shakes cue": {
     "en": "The chamber shakes.",
