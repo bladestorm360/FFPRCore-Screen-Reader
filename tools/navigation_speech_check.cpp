@@ -44,6 +44,8 @@ bool timed_chest=false;
 bool cave_route_active=false;
 int timed_chest_requests=0;
 int timed_exit_requests=0;
+std::optional<int> escape_started, passage_open;
+std::vector<std::pair<int,bool>> continent_requests;
 bool (*storyline_arrival)()=nullptr;
 std::string guide_request;
 field::baked_route::Cell player_cell{1,0,0};
@@ -117,6 +119,7 @@ bool is(const char* name) {
     if (std::strcmp(name, "GameStatePatches.IsFieldNavigationReady") == 0) return fixture::field_ready;
     if (std::strcmp(name, "BattleStateHelper.IsInBattle") == 0) return fixture::battle;
     if (std::strcmp(name, "FF6.SealedGate.RouteActive") == 0) return fixture::cave_route_active;
+    if (std::strcmp(name, "FF6.FloatingContinent.ChestRouteActive") == 0) return false;
     return true;
 }
 void define_text(const char*, std::function<std::wstring()>) {}
@@ -225,6 +228,13 @@ std::wstring str(uint32_t) { return {}; }
 }
 namespace field::map_state {
 std::optional<int> area_value(int, int) { return {}; }
+std::optional<int> ready_scenario_flag(int flag) {
+    return flag==ffpr::ff6::floating_continent::escape_started ? fixture::escape_started : std::nullopt;
+}
+std::optional<int> area_value_on_loaded_map(int map,int area,int index) {
+    return map==fixture::map_id && area==ffpr::ff6::floating_continent::area && index==5 ?
+        fixture::passage_open : std::nullopt;
+}
 std::optional<int> local_value(int map, int key) {
     if (map != 67 || key != 1) return {};
     ++fixture::escort_local_reads;
@@ -277,6 +287,12 @@ unity::Vec3 world_of(void*, const baked_route::Cell& at) { return {16.f*at.x,-16
 void request_route(MapGoal goal, TargetKind kind, std::wstring name, std::function<void(PathInfo)> publish, bool) { fixture::requested_goal=goal;fixture::requested_kind=kind;fixture::requested_name=std::move(name);fixture::route = std::move(publish); }
 }
 namespace ffpr::ff6::story {
+bool request_floating_continent_chest(const field::baked_nav::MapGoal& goal,bool walking) {
+    const int chest = floating_continent::selected_chest(goal);
+    if (!chest) return false;
+    fixture::continent_requests.emplace_back(chest,walking);
+    return true;
+}
 bool request_sealed_gate_chest(const field::baked_nav::MapGoal& goal,bool walking) {
     if (!fixture::timed_chest || sealed_gate::bridge_chest(goal)!=sealed_gate::west_chest || walking) return false;
     ++fixture::timed_chest_requests;
@@ -817,6 +833,50 @@ int main() {
     field::announce_entity_only();
     expect(fixture::output.back().parts == std::vector<std::wstring>{L"Storyline destination complete", L"Main storyline (1 of 5)"},
            "a native receipt announces the selected branch's completion and the refreshed default");
-    std::printf("Navigation speech: category/focus, route-aware floors, beacon and Storyline selection: %d failures\n", failures);
+    {
+        using namespace ffpr::ff6::floating_continent;
+        fixture::game_id=game::Id::FF6;
+        fixture::map_id=first_map;
+        fixture::escape_started=0;
+        fixture::passage_open=0;
+        fixture::delay_browse=false;
+        fixture::beacons=true;
+        fixture::combined=false;
+        fixture::autowalk=false;
+        fixture::walk_active=false;
+        fixture::route={};
+        field::g_current_category=fixture::category=field::Category::Chests;
+        fixture::entity=std::make_shared<field::Entity>();
+        fixture::entity->kind=field::Kind::TreasureChest;
+        fixture::entity->entity_id=switch_chest;
+        fixture::target_cell=field::baked_route::Cell{2,98,40};
+        std::wstring label;
+        field::format_current_entity([&](std::wstring text){label=std::move(text);});
+        expect(label.find(switch_route)!=label.npos && label.find(L"Story gated")==label.npos,
+               "the selected third chest describes the passage switches");
+        fixture::passage_open.reset();
+        fixture::browse_path.direct=false;
+        fixture::browse_path.reason=L"Story gated";
+        field::format_current_entity([&](std::wstring text){label=std::move(text);});
+        expect(label.find(switch_route)!=label.npos && label.find(L"Story gated")==label.npos,
+               "an unclassified physical barrier cannot relabel the third chest as story gated");
+        const int beacons=fixture::beacon_requests;
+        field::navigate_to_entity(); fixture::finish();
+        expect(fixture::continent_requests==std::vector{std::pair{switch_chest,false}} &&
+               !fixture::route && fixture::beacon_requests==beacons,
+               "the default navigation action requests the third chest's directions even with beacon-only feedback");
+        fixture::autowalk=true;
+        field::navigate_to_entity(); fixture::finish();
+        expect(fixture::continent_requests.size()==2 && fixture::continent_requests.back()==std::pair{switch_chest,true},
+               "Autowalk requests the same highlighted chest's prerequisite route");
+        fixture::entity->entity_id=escape_chest;
+        fixture::entity->remote_map_id=escape_map;
+        fixture::entity->cell_layer=2;
+        fixture::entity->cell_x=103;
+        fixture::entity->cell_y=21;
+        field::format_current_entity([&](std::wstring text){label=std::move(text);});
+        expect(label.find(timed_escape_gate())!=label.npos,"the fourth chest reports the timed escape story gate");
+    }
+    std::printf("Navigation speech: category/focus, route-aware floors, beacon, Storyline, and selected chest routes: %d failures\n", failures);
     return failures ? 1 : 0;
 }

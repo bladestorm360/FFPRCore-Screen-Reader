@@ -73,6 +73,12 @@ namespace readout = ffpr::fieldnav::route_readout;
 
 void speak(const std::wstring& t) { ffpr::say(t, true); }
 
+bool guided_selection_active()
+{
+    return queries::is("FF6.SealedGate.RouteActive") ||
+           queries::is("FF6.FloatingContinent.ChestRouteActive");
+}
+
 void mark_entity()
 {
     scanner::remember_selection();
@@ -550,28 +556,31 @@ void format_current_entity(std::function<void(std::wstring)> publish)
     else if (!baked_nav::cell_at(ctx.map_handle, position, goal.cell)) {
         publish(e->format_description({}, false, T(L"Navigation map data unavailable")) + ordinal); return;
     }
+    bool switch_chest_before_escape = false;
     if (game::is(game::Id::FF6) && e->kind == Kind::TreasureChest && !e->is_opened()) {
         using namespace ffpr::ff6::floating_continent;
         auto chest_goal = goal;
         if (!e->remote() && e->game) chest_goal.cell.layer = game_object_layer(e->game) - 9;
         if (const int chest = selected_chest(chest_goal)) {
             const auto started = map_state::ready_scenario_flag(escape_started);
-            const wchar_t* note = nullptr;
-            if (chest == escape_chest && started == 0) note = escape_only;
+            std::wstring note;
+            if (chest == escape_chest && started == 0) note = timed_escape_gate();
             if (chest == escape_chest && started == 1) {
                 if (const auto stage = map_state::area_value_on_loaded_map(map_id, area, 1)) {
-                    if (*stage < 10) note = escape_onward;
-                    if (*stage >= 11) note = escape_cut_off;
+                    if (*stage < 10) note = T(escape_onward);
+                    if (*stage >= 11) note = T(escape_cut_off);
                 }
             }
-            if (chest == switch_chest && started == 0 &&
-                map_state::area_value_on_loaded_map(map_id, area, 5) == 0) note = switch_route;
-            if (note) { publish(e->format_description({}, false, T(note)) + ordinal); return; }
+            switch_chest_before_escape = chest == switch_chest && started != 1;
+            if (switch_chest_before_escape &&
+                map_state::area_value_on_loaded_map(map_id, area, 5) == 0) note = T(switch_route);
+            if (!note.empty()) { publish(e->format_description({}, false, note) + ordinal); return; }
         }
     }
     const auto generation = g_category_generation;
     baked_nav::request_browse_route(goal, target_kind_of(*e),
-        [e, position, map_id = goal.map_id, generation, publish = std::move(publish)](baked_nav::BrowseRoute path) {
+        [e, position, map_id = goal.map_id, generation, switch_chest_before_escape,
+         publish = std::move(publish)](baked_nav::BrowseRoute path) {
             if (generation != g_category_generation || scanner::current_entity() != e ||
                 !ensure_field_context() || !e->is_alive()) return;
             const auto now = e->position();
@@ -587,6 +596,8 @@ void format_current_entity(std::function<void(std::wstring)> publish)
                 if (path.via_arrival_label && !via.empty()) via += L", " + T(path.via_arrival_label);
                 note = !via.empty() ? TF(L"Requires travelling through {0} first", {via})
                     : (!path.reason.empty() ? path.reason : T(L"Not directly reachable"));
+                if (switch_chest_before_escape && note == T(L"Story gated"))
+                    note = T(ffpr::ff6::floating_continent::switch_route);
             }
             FilterContext current;
             if (!direct && !e->remote() && note == T(L"Story gated") && current.field_player) {
@@ -753,6 +764,15 @@ void navigate_to_entity()
         if (generation!=g_category_generation || !ensure_field_context()) return;
         mark_entity();
         const bool walking = ui::prefs::autowalk_enabled();
+        if (game::is(game::Id::FF6) && ffpr::ff6::floating_continent::region(current_map_id())) {
+            const auto target = scanner::current_entity();
+            if (target && target->kind==Kind::TreasureChest && !target->is_opened() &&
+                ffpr::ff6::floating_continent::chest_actor(
+                    target->remote()?target->remote_map_id:current_map_id(),target->entity_id)) {
+                announce_ready_entity(walking,requested_at);
+                return;
+            }
+        }
         // The cave owns bridge directions and its optional directional pings.
         // Ordinary beacon-only navigation can't arm the timed route.
         if(game::is(game::Id::FF6)&&ffpr::ff6::sealed_gate::cave_room(current_map_id())) {
@@ -829,10 +849,10 @@ void cycle(bool next)
     if (!ensure_field_context()) return;
     if (game::is(game::Id::FF5) && current_map_id() == pyramid_routes::timed_floor)
         actions::run("GameModule.PyramidChestSelectionChanged");
-    const bool cave_route=queries::is("FF6.SealedGate.RouteActive");
-    if(!cave_route)readout::cancel();
+    const bool guided_destination=guided_selection_active();
+    if(!guided_destination)readout::cancel();
     baked_nav::cancel_browse_route();
-    if (!cave_route&&!ffpr::fieldnav::autowalk::active()) baked_nav::cancel_requests();
+    if (!guided_destination&&!ffpr::fieldnav::autowalk::active()) baked_nav::cancel_requests();
     if (g_current_category == Category::Storyline) {
         retire_storyline_route();
         ffpr::fieldnav::autowalk::cancel(true);
@@ -856,7 +876,7 @@ void cycle(bool next)
             ffpr::fieldnav::autowalk::cancel(true);
             actions::run("FF6.StoryGuide.SelectionChanged");
         }
-        if ((selection_changed||!queries::is("FF6.SealedGate.RouteActive"))&&!ffpr::fieldnav::autowalk::active())
+        if ((selection_changed||!guided_selection_active())&&!ffpr::fieldnav::autowalk::active())
             baked_nav::clear_pending();
         const speech::Timing timing{speech::Feature::EntityBrowse, requested_at, scanner::captured_at()};
         if (scanner::no_reachable_entities()) { ffpr::say(T(L"No reachable entities"), true, timing); return; }
@@ -1054,7 +1074,7 @@ int install()
     // A route that goes on past a transition (user, 2026-10-11): 0.8 s after "Entering X", the
     // next leg to the remembered destination from where the player arrived.
     events::on(events::Kind::MapChanged, [] {
-        if (queries::is("FF6.SealedGate.RouteActive") || ffpr::fieldnav::autowalk::active() || readout::battle_refresh_pending() ||
+        if (guided_selection_active() || ffpr::fieldnav::autowalk::active() || readout::battle_refresh_pending() ||
             readout::guide_transition_pending()) return;
         const auto generation = g_category_generation;
         frame::every_frame([generation] {

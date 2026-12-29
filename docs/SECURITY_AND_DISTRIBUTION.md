@@ -1,5 +1,22 @@
 # Build and distribution security
 
+## December 29 FFVI Floating Continent Pathfinder gates
+
+The focused build verified 79 embedded resources. The navigation speech
+check exercised the selected chest commands and gate labels. The story
+controller and production route replay passed, including the story-gate
+filter and 88 journey steps.
+
+The smoke host resolved all 47 exports and verified the boot log.
+Defender definitions 1.469.20.0 reported zero detections in the exact
+22-file payload. Exclusion verification was unavailable. The FFVI
+installation matched all 22 payload hashes and preserved 28 protected
+file states. Natural-play confirmation is pending.
+
+Installed DLL SHA-256
+`6eb29703276d4f9312eba576ffca3c3b7d21dea3250ae9c8ba8676d301f17f76`.
+Receipts are in `build_check/ff6-floating-continent-pathfinder-20261229`.
+
 ## December 29 FFVI Floating Continent treasure
 
 The focused build verified all 79 embedded resources. The production

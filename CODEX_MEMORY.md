@@ -1,9 +1,10 @@
 # Native FFPR durable memory
 
 **December 29 FFVI Floating Continent treasure.** Four chest entries.
-The third follows the passage switches before Ultima Weapon. The fourth
-is reachable during the timed escape before the collapse. An explicit
-Pathfinder request uses the corresponding portion of the existing guide.
+The third follows passage switches before Ultima Weapon and remains in
+the story-gate-filtered list. Directions and Autowalk use its switch
+sequence directly from the highlighted entry. The fourth is story gated
+until the timed escape and must be reached before the collapse.
 [Chest receipts and route checks](docs/re/FLOATING_CONTINENT_GUIDANCE_20261103.md#december-29-selected-chest-routes).
 
 **December 29 FFVI fastest-fish guide.** Shift+G targets the fastest fish

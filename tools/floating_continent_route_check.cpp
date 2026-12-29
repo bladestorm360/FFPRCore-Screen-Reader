@@ -222,10 +222,25 @@ bool chest_gates()
  const auto late=story::plan_floating_continent_chest(state,floating_continent::escape_chest);
  state.flags.treasure[152]=1;
  const auto opened=story::plan_floating_continent_chest(state,floating_continent::escape_chest);
- if(!early.finished||!early.targets.empty()||early.note!=floating_continent::escape_only||
+ if(!early.finished||!early.targets.empty()||early.note!=floating_continent::timed_escape_gate()||
     !late.finished||!late.targets.empty()||late.note!=floating_continent::escape_cut_off||
     !opened.finished||!opened.targets.empty()||!opened.note.empty())return false;
- std::puts("Floating Continent: four baked chests, timed gate, collapse cutoff, opened receipt");
+ const std::vector<StoryTarget> targets{
+     {{.map_id=431,.cell={2,98,40},.entity_id=8,.object_type=int(baked::ObjType::TreasureBox)},TargetKind::Interact},
+     {{.map_id=631,.cell={2,103,21},.entity_id=10,.object_type=int(baked::ObjType::TreasureBox)},TargetKind::Interact}
+ };
+ for (const int started : {0,1}) {
+    auto live=flags();
+    live.scenario[292]=started;
+    ExitSnapshot input(false,map_state::Resolver(live,fixture::records));
+    auto& route=input.route;
+    route.map_id=431;route.submap=map;route.layer=2;route.position=world_of_cell(*map,{2,48,24});
+    std::vector<bool> hidden;
+    std::thread worker([&]{hidden=story_gate_mask(input,targets,{});});
+    worker.join();
+    if(hidden!=std::vector<bool>{false,started==0})return false;
+ }
+ std::puts("Floating Continent: four baked chests, story-gate filter, escape cutoff, opened receipt");
  return true;
 }
 }

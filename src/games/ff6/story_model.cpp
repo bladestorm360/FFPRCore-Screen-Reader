@@ -138,7 +138,7 @@ Plan plan_floating_continent_chest(const Snapshot& state, int chest)
     }
     if (*opened == 1 || (escape && *started == 0) || (escape && stage.value_or(0) >= 11)) {
         out.finished = true;
-        if (*opened != 1) out.note = T(*started == 0 ? escape_only : escape_cut_off);
+        if (*opened != 1) out.note = *started == 0 ? timed_escape_gate() : T(escape_cut_off);
         return out;
     }
 

@@ -304,6 +304,7 @@ static Categories categories_impl(FilterInput& input) {
             const TargetKind kind=navigation_target_kind(row.kind,row.category,false,!row.pad.empty());
             baked_nav::MapGoal goal;goal.map_id=map;goal.cell=cell;
             goal.entity_id=row.entity_id;goal.raw_name=row.raw_name;
+            if(row.kind==Kind::TreasureChest)goal.object_type=int(baked::ObjType::TreasureBox);
             targets.push_back({std::move(goal),kind});indices.push_back(i);
         }
         const auto hidden=baked_nav::story_gate_mask(*input.navigation,targets,input.cancelled);

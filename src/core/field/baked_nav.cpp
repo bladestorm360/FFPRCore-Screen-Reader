@@ -18,6 +18,7 @@
 #include <utility>
 #include "baked_nav.h"
 #include "ff6_factory.h"
+#include "../../games/ff6/floating_continent_chests.h"
 #include "ff5_istory_b5.h"
 #include "storyline.h"
 #include "current_directions.h"
@@ -7281,8 +7282,21 @@ std::vector<bool> story_gate_mask(ExitSnapshot& capture, const std::vector<Story
     // route search per entity. Each arrival is flooded once per traversal. The
     // graph uses the planner's exact edge, gate, pressure-state and PointIn rules.
     std::unordered_map<int,std::vector<size_t>> rows;
+    namespace continent = ffpr::ff6::floating_continent;
+    const bool floating = baked::game_number()==6 && continent::region(snapshot.map_id);
+    const auto escape_started = floating ? snapshot.state.scenario_value(continent::escape_started) : std::nullopt;
     for (size_t i=0;i<targets.size();++i) {
         const auto& goal=targets[i].goal;
+        if (floating) {
+            // The two chest routes depend on native receipts. Relaxing
+            // collision cannot distinguish an operable switch from the timer.
+            const int chest = continent::selected_chest(goal);
+            if (chest==continent::escape_chest) {
+                hidden[i]=escape_started==0;
+                continue;
+            }
+            if (chest==continent::switch_chest && escape_started!=1) continue;
+        }
         if (ff6_factory::local_route(snapshot.map_id, goal.map_id) && baked::game_number() == 6) continue;
         const auto* sm=baked::submap_by_map_id(goal.map_id);
         if (!sm || goal.cell.layer<0 || goal.cell.layer>2 || !baked::in_bounds(baked::grids(*sm),goal.cell.x,goal.cell.y)) continue;
@@ -7391,7 +7405,8 @@ std::vector<bool> story_gate_mask(ExitSnapshot& capture, const std::vector<Story
     if(!remaining)return hidden;
     const auto open=traverse(false);
     if(planning_cancelled())return hidden;
-    for(size_t i=0;i<targets.size();++i)hidden[i]=!closed.reached[i]&&open.reached[i];
+    for(const auto& [map,indices]:rows)
+        for(size_t index:indices)hidden[index]=!closed.reached[index]&&open.reached[index];
     return hidden;
 }
 std::vector<int> exit_distances(ExitSnapshot& capture, const std::vector<ExitTarget>& targets,

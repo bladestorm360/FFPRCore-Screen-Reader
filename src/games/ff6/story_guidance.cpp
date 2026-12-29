@@ -387,6 +387,7 @@ void stop(bool announce) {
     g_bridge_pending.reset();
     frame::cancel_label("FF6.SealedGate.Phase");
     g_route_chest=-1;
+    if(g_floating_chest)field::baked_nav::clear_pending();
     g_floating_chest=0;
     g_revisit_chest=false;
     g_route_exit=0;
@@ -881,6 +882,7 @@ int install() {
     });
     queries::define("GameModule.PuzzleGuideActive",[]{return g_active;});
     queries::define("FF6.SealedGate.RouteActive",[]{return owns_sealed_route();});
+    queries::define("FF6.FloatingContinent.ChestRouteActive",[]{return g_floating_chest!=0;});
     queries::define("FF6.SealedGate.InternalAutowalkLeg",[]{return owns_sealed_route()&&g_cave_walk_handoff;});
     queries::define("GameModule.PuzzleGuideRepeatDuringEvent",[]{return !g_storyline_route&&epitaph_repeat_available();});
     queries::define("GameModule.PuzzleGuideReadyDuringEvent",[]{return river_fork_map()!=0||serpent::choice_available()||(g_active&&g_roof_pending.has_value());});
@@ -964,6 +966,7 @@ bool request_floating_continent_chest(const field::baked_nav::MapGoal& goal, boo
     if (g_floating_chest != chest) stop(false);
     g_storyline_route = false;
     g_floating_chest = chest;
+    field::baked_nav::remember_destination(goal, field::TargetKind::Interact, T(L"Treasure Chest"));
     next(true, walking);
     return true;
 }
