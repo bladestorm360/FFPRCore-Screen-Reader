@@ -5,6 +5,35 @@ The status audit accounts for all 525 installed condition rows. The
 original field-script reconciliation is preserved as historical evidence.
 [Audit scope and completion criteria](VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#next-audit-after-usage-resets).
 
+## December 29 FFVI Esper Cave and Thamasa animation timing
+
+The gameplay log heard the chamber shake at 84559.140, then Ultros's
+first line at 84566.671. The puppet movements had no spoken descriptions.
+The field continuation ran from 84811.015 to 84825.109 with native
+dialogue alone. The earlier octopus disappearance cue was attached to
+setup behind the fade. The revised cue describes Relm and the changed
+chamber when the view returns.
+
+FFVI's `External.Puppet.ExecPuppet` calls `Integrator.ExecutePuppetCores`
+on its first native clock. The cue uses that clock, the exact field script,
+map, command location and native event generation. It preserves the
+original return and speaks after dispatch on the same owner clock if the
+view is uncovered. Shakes, color washes and reveals use their own native
+commands.
+
+| Scene | Native onset evidence |
+| --- | --- |
+| Ultros before battle | `sc_e_0547` dispatches the drop at 30, the party's fall at 43, the movement toward the statues at 88, the party's reaction at 122 and the last rush at 200. |
+| Ultros aftermath | `sc_e_0547_1` reveals the changed chamber at fade 2, then dispatches Strago's reaction at 71 and Relm's turn and wink at 86. |
+| Espers on the ledges | `sc_e_0551` dispatches Relm's jump at 204, the staggered approach of the Espers at 247 and Strago's surprise at 314 before native page `E0551_00_430_a_02`. The dragon, party bracing, recoil and stronger blue light have their own cues. |
+| Thamasa arrival of Kefka and Magitek | `sc_e_0551_1` starts the party reactions at 420 and 481, pans up at 531, and dispatches Kefka's entrance at 581 and armor movement at 605 and 661 before page `E0551_01_180_a_14`. |
+| The attack and magicite | Dispatch 693 starts the attack before the first red flash at 64. Dispatches 736 and 774 throw the soldier and party. The cast at 855 is followed by alternating color washes and crystals moving toward Kefka through dispatch 1044, before page `E0551_01_180_a_17`. |
+| After the torch order | Dispatch 1077 sends the armor apart after page `E0551_01_180_a_18`. The flares, Leo's movement and fall, and Kefka's jumps have their own starts through dispatch 1141. |
+
+All 58 cue entries in the two field groups match their native commands.
+The replay covers first-clock speech, the fade and event guards, and all
+twelve locales. [Natural play](../TESTING.md#december-29-ffvi-esper-cave).
+
 ## December 29 FFVI Esper Cave
 
 On map 422 the local game log records a silent Gimmick at 80224.203 and

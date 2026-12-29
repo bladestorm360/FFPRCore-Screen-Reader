@@ -43,6 +43,14 @@ character is still in the passage, the walk should pause at a safe stance
 and continue toward the same chest when the way clears. Report “No path”
 or any need to restart the walk after this handoff.
 
+With **Visual descriptions** on, listen as the octopus drops into the
+chamber and the party falls. After the fight, listen for Relm and the
+party as the chamber comes back into view. At the Esper meeting, expect
+the ledge arrivals and Strago's reaction before his question. In Thamasa,
+listen during Kefka's entrance, the armor movements, the magicite flashes
+and the attack after the torch order. Descriptions follow the start of
+each animated beat.
+
 ## December 28 FFVI Esper focus and Albrook voyage
 
 Open Carbuncle's spell panel. Press S or use the controller to highlight

@@ -1,5 +1,20 @@
 # Build and distribution security
 
+## December 29 FFVI Esper Cave and Thamasa animation timing
+
+The focused build verified all 79 embedded resources. The scene replay
+passed 35 Esper Cave and 23 Thamasa confrontation cues, with exact
+first-clock dispatch, fade suppression and catalog checks in all twelve
+locales. The isolated smoke host forwarded all 47 exports and verified
+the boot log. Defender definitions `1.469.15.0` found zero threats in
+the 22 exact payload files. Exclusion verification was unavailable. FFVI
+installation matched all 22 hashes and preserved 28 protected file states.
+Audible timing in normal play remains open.
+
+Installed DLL SHA-256
+`7906d090fc4ef91545e6b07d47cacc1a45648f9e5df0bf2862445cb1b011c208`.
+Receipts are in `build_check/ff6-esper-thamasa-animation-20261229`.
+
 ## December 29 FFVI Esper Cave Autowalk handoff
 
 The focused build verified all 79 embedded resources. The Esper Cave

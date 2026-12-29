@@ -213,6 +213,7 @@ int main()
     native_play = fixture::play;
     native_cue_anim = fixture::cue_anim;
     native_shake = fixture::shake;
+    native_exec_puppet = fixture::shake;
     native_fade_in = fixture::shake;
     native_flash = fixture::shake;
     native_screen_effect = fixture::shake;
@@ -956,7 +957,8 @@ int main()
         puppet.id = cue.actor;
         const bool main_command = cue.trigger == CueTrigger::Flash || cue.trigger == CueTrigger::Shake ||
             cue.trigger == CueTrigger::FadeIn || cue.trigger == CueTrigger::ColorFade || cue.trigger == CueTrigger::ScreenEffect ||
-            cue.trigger == CueTrigger::StartFlight || cue.trigger == CueTrigger::AssignMoveRoute;
+            cue.trigger == CueTrigger::StartFlight || cue.trigger == CueTrigger::AssignMoveRoute ||
+            cue.trigger == CueTrigger::ExecPuppet;
         puppet.core = main_command ? 0 : 1;
         puppet.pc = cue.instruction;
         displayed_art = cue.art.empty() ? L"fixture actor" : cue.art;
@@ -983,6 +985,7 @@ int main()
         switch (cue.trigger) {
         case CueTrigger::FadeIn: return fade_in(&puppet, nullptr);
         case CueTrigger::Shake: return ffpr::dialogue::shake(&puppet, nullptr);
+        case CueTrigger::ExecPuppet: return exec_puppet(&puppet, nullptr);
         case CueTrigger::Flash: return flash(&puppet, nullptr);
         case CueTrigger::ColorFade: return color_fade(&puppet, nullptr);
         case CueTrigger::ScreenEffect: return screen_effect(&puppet, nullptr);
@@ -1169,7 +1172,7 @@ int main()
         {L"Barrier Tower ", "the Barrier Tower antenna, escape and submarine", 65, {}},
         {L"Epilogue ", "the beginning of the letter and its first visits", 463, L"sc_e_0162"},
     };
-    int esper_cues = 0;
+    int esper_cues = 0, thamasa_peace_cues = 0;
     for (const auto& cue : cues) {
         const bool audited_scene_cue = cue.text == L"Lute slab disappears cue" ||
             cue.text == L"Deist mirror wyvern crosses landscape cue" || cue.text == L"Fire-Powered Ship door opens cue";
@@ -1190,6 +1193,7 @@ int main()
             else if (cue.text.starts_with(L"Thamasa fire ")) ++thamasa_fire_cues;
             else if (cue.text.starts_with(L"Thamasa rescue ")) ++thamasa_rescue_cues;
             else if (cue.text.starts_with(L"Esper Cave ")) ++esper_cues;
+            else if (cue.text.starts_with(L"Thamasa peace ")) ++thamasa_peace_cues;
             else if (cue.script == L"sc_e_0315" && cue.map == 112) ++opera_cues;
             else if (cue.text.starts_with(L"Opera description ") && cue.trigger != CueTrigger::StartFlight) ++opera_field_cues;
             else if (cue.text.starts_with(L"Phantom Train ")) ++train_cues;
@@ -1223,7 +1227,7 @@ int main()
         puppet.pc = cue.instruction;
         invoke(cue);
         tick();
-        if (cue.trigger != CueTrigger::Shake && cue.trigger != CueTrigger::Flash)
+        if (cue.trigger != CueTrigger::Shake && cue.trigger != CueTrigger::Flash && cue.trigger != CueTrigger::ExecPuppet)
             expect(spoken_cues.size() == before, "a covered, undrawn or unmoved visual stays quiet");
         if (requires_displacement(cue) && cue.trigger != CueTrigger::SetPos) {
             drawn = true;
@@ -1295,12 +1299,27 @@ int main()
     expect(thamasa_inn_cues == 11, "Thamasa inn descriptions cover Strago's visit and the return to town");
     expect(thamasa_fire_cues == 12, "Thamasa fire descriptions cover the exterior through the party's entry");
     expect(thamasa_rescue_cues == 24, "Thamasa rescue descriptions cover the burning room and the recovery through handback");
-    expect(esper_cues == 22, "Esper Cave replay covers the sightings, crossings, statue scene, battle and Esper meeting");
+    expect(esper_cues == 35, "Esper Cave replay covers the sightings, crossings, statue scene, battle and Esper meeting");
+    expect(thamasa_peace_cues == 23, "Thamasa continuation replay covers Kefka's entrance, the magicite and the order to burn the town");
     expect(audited_scene_cues == 3, "the replay includes the Lute slab, Deist flight, and Fire-Powered Ship door");
     expect(opera_field_cues == 22, "all new Opera field cues use native commands through the world-map arrival");
     expect(veldt_cues == 76, "the Veldt replay covers Baren Falls, Gau's introduction and recruitment, and the cave scenes");
     expect(reunion_cues == 38, "the Narshe replay covers the reunion, Imperial orders, climb, and attack");
     expect(victory_cues == 50, "the victory replay covers the cliffs, esper, Trance flight and Jun's House");
+
+    {
+        const auto& arrival = cue_for(L"Thamasa peace Kefka bounds in cue");
+        select(arrival);
+        const auto before = spoken_cues.size();
+        fade_covers = true;
+        expect(invoke(arrival) == 6 && spoken_cues.size() == before,
+               "A covered track dispatch runs without announcing its animation");
+        fade_covers = false;
+        expect(invoke(arrival) == 6 && spoken_cues.size() == before + 1 && spoken_cues.back() == arrival.text,
+               "The first uncovered track dispatch speaks immediately without a dialogue page or frame wait");
+        invoke(arrival);
+        expect(spoken_cues.size() == before + 1, "Waiting clocks cannot repeat an animation cue");
+    }
 
     {
         const auto& sighting = cue_for(L"Esper Cave girl runs past cue");
@@ -1434,6 +1453,7 @@ int main()
         {CueTrigger::LookAt, &mLookAt}, {CueTrigger::Hide, &mHide},
         {CueTrigger::StartFlight, &mStartFlight},
         {CueTrigger::AssignMoveRoute, &mAssignMoveRoute},
+        {CueTrigger::ExecPuppet, &mExecPuppet},
     };
     for (auto game_title : {game::Id::FF1, game::Id::FF2, game::Id::FF3, game::Id::FF4, game::Id::FF5, game::Id::FF6}) {
         title = game_title;
@@ -1451,8 +1471,8 @@ int main()
         }
     }
 
-    std::printf("Scene phases: %d FFVI opening cues, %d Opera cues, %d train cues, %d Veldt cues, %d Narshe reunion cues, %d Narshe victory cues, %d Esper Cave cues",
-                opening_cues, opera_cues, train_cues, veldt_cues, reunion_cues, victory_cues, esper_cues);
+    std::printf("Scene phases: %d FFVI opening cues, %d Opera cues, %d train cues, %d Veldt cues, %d Narshe reunion cues, %d Narshe victory cues, %d Esper Cave cues, %d Thamasa confrontation cues",
+                opening_cues, opera_cues, train_cues, veldt_cues, reunion_cues, victory_cues, esper_cues, thamasa_peace_cues);
     for (const auto& group : ff5_groups) std::printf(", %d %s cues", group.replayed, group.scene);
     std::printf(", %d failures\n", failures);
     return failures ? 1 : 0;

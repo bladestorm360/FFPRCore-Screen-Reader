@@ -36,6 +36,8 @@ ref::Class kSceneFader{"Last.Interpreter.Instructions", "External.Fader", game::
 ref::Method mFadeIn{kSceneFader, "FadeIn", 1}, mFlash{kSceneFader, "Flash", 1};
 ref::Class kSceneMisc{"Last.Interpreter.Instructions", "External.Misc", game::kFF5 | game::kFF6};
 ref::Method mShake{kSceneMisc, "Shake", 1};
+ref::Class kPuppetStage{"Last.Interpreter.Instructions", "External.Puppet", game::kFF6};
+ref::Method mExecPuppet{kPuppetStage, "ExecPuppet", 1};
 ref::Class kAssignedRoute{"Last.Interpreter.Instructions", "External.Misc", game::kFF6};
 ref::Method mAssignMoveRoute{kAssignedRoute, "AssignMoveRoute", 1};
 ref::Method mRouteFieldEntity{::field::r::kFieldController, "GetFieldEntity", 1};
@@ -65,7 +67,7 @@ ref::Method mTileAnimFrame{kTileAnim, "GetElapsedFrame", 0};
 
 enum class CueTrigger : std::uint8_t {
     PlayAnim, Show, MoveBirdView, ColorFade, SetPos, Move, Lerp, MoveTo, Route, CueAnim,
-    Shake, FadeIn, Flash, ScreenEffect, LookAt, Hide, StartFlight, AssignMoveRoute
+    Shake, FadeIn, Flash, ScreenEffect, LookAt, Hide, StartFlight, AssignMoveRoute, ExecPuppet
 };
 enum class CueEvidence { Draw, TileFrame, NativeStart, PlayerDraw, FadeFinish, CameraMove, SpriteShow };
 struct Cue {
@@ -463,6 +465,7 @@ constexpr std::array cues{
 #include "ff6_thamasa_fire_scene_cues.inl"
 #include "ff6_thamasa_rescue_scene_cues.inl"
 #include "ff6_esper_cave_scene_cues.inl"
+#include "ff6_thamasa_peace_scene_cues.inl"
     Cue{game::Id::FF6, 1, 247, 44, L"sc_e_0036_2", L"Figaro first descent cue"},
     Cue{game::Id::FF6, 580, 7, 117, L"sc_e_0012_b", L"Frozen esper shines cue", CueTrigger::PlayAnim, L"mo_ff6_n085_c00"},
     Cue{game::Id::FF6, 50, 11, 136, L"sc_e_0079", L"Celes in the cell cue", CueTrigger::PlayAnim, L"mo_ff6_p007"},
@@ -496,6 +499,7 @@ SceneCommand native_screen_effect = nullptr;
 SceneCommand native_look_at = nullptr, native_hide = nullptr;
 SceneCommand native_start_flight = nullptr;
 SceneCommand native_assign_move_route = nullptr;
+SceneCommand native_exec_puppet = nullptr;
 uint64_t last_generation = 0;
 std::array<bool, cues.size()> queued{};
 bool opening_is_new_game = false;
@@ -629,7 +633,8 @@ size_t current_cue(void* core, CueTrigger trigger, int& core_index, uint64_t& ge
 {
     const bool main_command = trigger == CueTrigger::ColorFade || trigger == CueTrigger::Shake ||
         trigger == CueTrigger::FadeIn || trigger == CueTrigger::Flash || trigger == CueTrigger::ScreenEffect ||
-        trigger == CueTrigger::StartFlight || trigger == CueTrigger::AssignMoveRoute;
+        trigger == CueTrigger::StartFlight || trigger == CueTrigger::AssignMoveRoute ||
+        trigger == CueTrigger::ExecPuppet;
     core_index = ref::rd<int>(core, fCoreId);
     if (main_command ? core_index != 0 : core_index < 1 || core_index > 32) return cues.size();
     const int actor = main_command ? 0 : ref::rd<int>(core, fActorId);
@@ -642,6 +647,12 @@ size_t current_cue(void* core, CueTrigger trigger, int& core_index, uint64_t& ge
     generation = cue_generation(trigger);
     if (!generation || !ui::prefs::visual_descriptions_enabled()) return cues.size();
     const int instruction = ref::call<int>(mProgramCounter, core);
+    if (trigger == CueTrigger::ExecPuppet) {
+        auto end = std::upper_bound(first, ordered_cues.end(), key,
+            [](const auto& target, size_t index) { return target < cue_key(cues[index]); });
+        if (std::none_of(first, end, [instruction](size_t index) { return cues[index].instruction == instruction; }))
+            return cues.size();
+    }
     auto* interpreter = running_scene();
     if (!interpreter) return cues.size();
     const auto script = ref::rd_str_bounded(interpreter, fScript, 48);
@@ -963,6 +974,25 @@ int shake(void* core, const void* method)
     return result;
 }
 
+int exec_puppet(void* core, const void* method)
+{
+    size_t index = cues.size();
+    int core_index = 0;
+    uint64_t generation = 0;
+    if (frame::on_main_thread()) hooks::guarded("SceneEffects.ExecPuppetBefore", [&] {
+        index = current_cue(core, CueTrigger::ExecPuppet, core_index, generation);
+    });
+    // The first native clock starts the authored tracks together. Describe
+    // their opening action here, including tracks that finish on this clock.
+    const int result = native_exec_puppet(core, method);
+    if (index != cues.size()) hooks::guarded("SceneEffects.ExecPuppetAfter", [&] {
+        if (system::field_event_generation() != generation || fieldnav::map_transition::is_screen_fading()) return;
+        queued[index] = true;
+        say(T(cues[index].text), false);
+    });
+    return result;
+}
+
 int flash(void* core, const void* method)
 {
     size_t index = cues.size();
@@ -1182,6 +1212,7 @@ int install_effect_cues()
         if (hooks::attach(mScreenEffect, &screen_effect, &native_screen_effect)) ++count;
     }
     if (game::is(game::Id::FF6)) {
+        if (hooks::attach(mExecPuppet, &exec_puppet, &native_exec_puppet)) ++count;
         if (mRouteFieldEntity.ptr() && hooks::attach(mAssignMoveRoute, &assign_move_route, &native_assign_move_route)) ++count;
         if (hooks::attach(mStartFlight, &start_flight, &native_start_flight)) ++count;
         if (hook_blackjack_flight()) ++count;

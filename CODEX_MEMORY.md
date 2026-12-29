@@ -1,5 +1,11 @@
 # Native FFPR durable memory
 
+**December 29 FFVI animation timing.** The Ultros approach and aftermath,
+Esper meeting and Kefka's return to Thamasa use native track dispatch,
+shakes, color washes and fades. Start descriptions on the first native
+animation clock, or on the visible reveal for a covered scene change.
+[Scene timing and evidence](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-29-ffvi-esper-cave-and-thamasa-animation-timing).
+
 **December 29 FFVI Thamasa fire.** Descriptions cover the outdoor fire,
 Flame Eater's aftermath and Relm's Room through the return of control.
 Burning Home encounter names follow Storyline spoilers. The item merchant
