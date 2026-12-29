@@ -9,7 +9,7 @@ int cases=0,errors=0,legs=0,falls=0,manuals=0;
 void check(bool ok,const char* why){++cases;if(!ok){++errors;std::printf("FAIL %s\n",why);}}
 void context(map_state::Flags& f){const auto* m=baked::submap_by_map_id(f.current_map_id);const auto* row=fixture::records.get(baked::str(m->name));if(const auto* a=row?row->get(L"area_id"):nullptr)f.current_area_id=int(a->n);}
 Cell entrance(int map,int id){for(const auto& o:baked::grids(*baked::submap_by_map_id(map)).objects)if(o.type==baked::ObjType::PointIn&&o.a==id)return{o.layer,o.tx,o.ty};std::abort();}
-ffpr::ff6::story::Plan model(const map_state::Flags& f,Cell at,field::puzzle_policy::Policy policy={}){ffpr::ff6::story::Snapshot s;s.map=f.current_map_id;s.flags=f;s.player=at;s.locale=L"en";s.guidance=policy;return ffpr::ff6::story::plan(s);}
+ffpr::ff6::story::Plan model(const map_state::Flags& f,Cell at,field::puzzle_policy::Policy policy=field::puzzle_policy::navigation_only(true)){ffpr::ff6::story::Snapshot s;s.map=f.current_map_id;s.flags=f;s.player=at;s.locale=L"en";s.guidance=policy;return ffpr::ff6::story::plan(s);}
 bool jump(map_state::Flags f,const baked::Object& arc,Cell landing){
  f.current_map_id=424;context(f);const auto* sm=baked::submap_by_map_id(424);const int delta[4][2]={{0,-1},{1,0},{0,1},{-1,0}};
  for(int side=0;side<4;++side){const Cell from{arc.layer,arc.tx+delta[side][0],arc.ty+delta[side][1]};if(!baked::walkable(baked::grids(*sm),from.layer,from.x,from.y,true))continue;
@@ -42,9 +42,23 @@ int main(){
  fixture::game_id=game::Id::FF6;g_loaded=g_prepared=true;
  auto f=floating_fixture::flags();f.scenario.fill(0);f.current_map_id=422;context(f);Cell at=entrance(422,1);
  auto p=model(f,at);check(!p.supported&&p.note==L"No puzzle guide for this map","ordinary earlier cave access does not select the later story guide");f.scenario[276]=1;
+ const auto navigation=field::puzzle_policy::navigation_only(true);
+ const auto initial=model(f,at,navigation);
+ check(initial.supported&&initial.targets.size()==1&&initial.targets[0].goal.entity_id==12,
+       "Shift+G navigation policy starts at the first reachable cave sighting");
+ map_state::Resolver browse(f,fixture::records);
+ const auto listed=connected_objects_snapshot(422,browse);
+ const auto town_row=[](const RemoteObject& row){return row.map_id>=180&&row.map_id<=187;};
+ check(std::none_of(listed.begin(),listed.end(),town_row),"Esper Cave inventory does not cross the later scene transfer to Thamasa");
+ check(std::any_of(listed.begin(),listed.end(),[](const RemoteObject& row){return row.map_id==424&&row.entity_id==16;}),
+       "the cave's own bridge controls stay in the remote floor inventory");
+ check(std::any_of(listed.begin(),listed.end(),[](const RemoteObject& row){return row.map_id==430&&row.entity_id==24;}),
+       "the final cave scene remains a destination in the wider cave inventory");
+ check(model(f,at,field::puzzle_policy::navigation_only(false)).targets.empty(),
+       "the navigation toggle still governs the cave guide");
  for(auto [flag,map,id]:{std::tuple{277,422,12},std::tuple{278,424,19},std::tuple{279,425,10},std::tuple{280,425,2}}){
   auto goal=next(f,at);check(goal==std::optional{std::pair{map,id}},"initial sightings/statues/actual Ultros trigger have complete physical routes");if(!goal)break;
-  p=model(f,at);if(flag==280){check(p.puzzle_types==2&&p.targets[0].instruction.find(L"Sketch")!=std::wstring::npos,"native portrait mechanic is a non-navigation instruction");check(model(f,at,{true,false}).targets.empty(),"non-navigation off suppresses the Sketch solution without skipping the fight");check(!model(f,at,{false,true}).targets.empty(),"Other can supply the current Sketch solution with navigation guidance off");}
+  p=model(f,at);if(flag==280){check(p.puzzle_types==1&&p.targets.size()==1&&p.targets[0].instruction.find(L"Sketch")==std::wstring::npos,"the navigation guide reaches the battle without revealing its solution");}
   f.scenario[size_t(flag)]=1;
  }
  if(f.scenario[280]==1){

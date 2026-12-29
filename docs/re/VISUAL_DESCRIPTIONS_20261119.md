@@ -5,6 +5,42 @@ The status audit accounts for all 525 installed condition rows. The
 original field-script reconciliation is preserved as historical evidence.
 [Audit scope and completion criteria](VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#next-audit-after-usage-resets).
 
+## December 29 FFVI Thamasa fire
+
+The local FFVI log places Strago's first call outside the burning house
+at 77324.250 and the group casting sequence at 77387.484–77407.765.
+The existing inn-alarm descriptions end before this scene. All twelve
+new descriptions use map 180 and the exterior event `sc_e_0523`.
+
+| Visible action | Native evidence |
+| --- | --- |
+| Camera rises and the fire surges | Camera displacement at 181 and the burning house tile animation at 190. |
+| Strago tries twice and villagers arrive | Strago's sprite at 275, the same cast-effect actor at 323 and 431, and the elder's on-screen movement at 346. |
+| Villagers gather, cast and recoil | Movement at 512, the elder's visible cast particles at 569 and Strago's recoil at 600 after the second flame group appears. |
+| Locke and Terra join Strago and enter | Movement at 680, the final shake at 108 and the party leader's movement at 774 before the fade and transfer to map 412. |
+
+The descriptions use the existing field hook, draw, and event-generation
+checks. Each cue has all twelve locales. The entry cue follows the leader
+toward the door while the exterior is visible. [Gameplay check](../TESTING.md#december-29-ffvi-thamasa-fire-and-burning-home).
+
+### Flame Eater rescue and return to control
+
+The local log records the battle win at 78336.812, Strago searching for
+Relm at 78357.453, Shadow's escape line at 78400.578, and field control
+in Relm's Room at 78516.812. The two continuations have 24 cues in all
+twelve locales. The descriptions span the burning room and the conversation
+in Relm's Room until Shadow and Interceptor leave.
+
+| Native continuation | Visible action and timing |
+| --- | --- |
+| Map 420, `sc_e_0539_1` | Fade 3 reveals the search. The motion at 185 shows Interceptor dragging Relm, and 206 brings Strago to her. Shake 20 and fade 32 reveal the group down near the flames. The dog paces before Shadow drops in at 350, lunges at 398, and the flame actors disperse on their native tracks. Shadow's hand rises at 484 before the exterior view gives way. |
+| Map 186, `sc_e_0539_3` | Fade 6 reveals Relm standing in her room. Exact actor tracks describe her reactions and the others' movements during the conversation. Shadow and Interceptor's exit movements at 398 and 407 lead into the native room-title and autosave handback. |
+
+The room reveals use completed, uncovered fades through the existing
+field scene checks. The last cues follow the departing actors before
+native readiness returns, so no description is attached to autosave.
+[Gameplay check](../TESTING.md#december-29-ffvi-thamasa-fire-and-burning-home).
+
 ## December 28 FFVI Thamasa inn alarm
 
 The player log identifies Strago waking the party at 34862 and asking

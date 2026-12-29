@@ -6642,6 +6642,7 @@
           "role": "items",
           "correct": false,
           "label_before": "Merchant (Item Shop) After Flag",
+          "label_current": "Merchant (Item Shop)",
           "caption": "Items",
           "product_group": 51,
           "script_sha256": ""
@@ -6657,6 +6658,7 @@
           "role": "armor",
           "correct": false,
           "label_before": "Merchant (Armor Shop) After Flag",
+          "label_current": "Merchant (Armor Shop)",
           "caption": "Armor",
           "product_group": 49,
           "script_sha256": ""
@@ -6672,6 +6674,7 @@
           "role": "weapons",
           "correct": false,
           "label_before": "Merchant (Weapon Shop) After Flag",
+          "label_current": "Merchant (Weapon Shop)",
           "caption": "Weapons",
           "product_group": 48,
           "script_sha256": ""

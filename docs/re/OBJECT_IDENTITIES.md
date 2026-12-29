@@ -8,6 +8,35 @@ and native interaction contracts. Gameplay activation and physical speech remain
 separate player checks.
 [Status and remaining gameplay checks](../FIXES_2026_10_22.md).
 
+## Burning Home encounter names
+
+The twelve moving flame contacts in FFVI Burning Home call formations
+159 and 160. The door ambush on map 414 calls formation 412. Each
+contains Balloons, monster 223. The rescue trigger on map 420 calls
+formation 450, whose enemy is Flame Eater, monster 279. The labels use
+the native monster names for each of the twelve supported languages.
+
+Field browsing and destination speech use **Battle** and **Boss Battle**
+by default. **Speech → Storyline spoilers** switches these to **Battle
+with Balloons** and **Battle with Flame Eater**. The speech formatter
+matches FFVI map, entity, and script before applying the names, including
+when browsing other floors. It reads the preference when speaking and
+retains the route identity and approach instructions for each encounter.
+
+The local player log recorded “No active timers” on entry and inside.
+The exterior and all nine Burning Home room scripts have no countdown.
+The rescue guide activates because these maps have encounter and boss
+targets. The Flame Eater follow-up transfers the party out, so collect
+both chests before the boss if desired.
+
+## Thamasa item merchant
+
+The local log at 78526.343 identifies the other-floor item merchant
+in Thamasa. Map 181 has two actor-zero placements at the same counter,
+selected by the story. Both spell out the same localized item shop role.
+NPC labels should omit internal flag names and state suffixes. The
+shared translator uses the corrected names in live and remote views.
+
 ## December 28 FFVI Strago's door and Thamasa merchants
 
 The reported Event points to actor 10 at layer 2, tile (6,22) in map 185.

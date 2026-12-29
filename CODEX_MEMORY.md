@@ -1,5 +1,15 @@
 # Native FFPR durable memory
 
+**December 29 FFVI Thamasa fire.** Descriptions cover the outdoor fire,
+Flame Eater's aftermath and Relm's Room through the return of control.
+Burning Home encounter names follow Storyline spoilers. The item merchant
+uses one role across both story states. Keep internal flag wording out of
+spoken NPC names. [Scene evidence](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-29-ffvi-thamasa-fire) · [Encounter and merchant identities](docs/re/OBJECT_IDENTITIES.md#burning-home-encounter-names).
+
+**December 29 FFVI Esper Cave.** Shift+G selects the existing navigation
+guide. The ending's transfer to town stays in the route graph, while cave
+floor browsing ends at the meeting. [Guide and inventory evidence](docs/re/ESPER_CAVE_GUIDE_20261104.md#december-29-cave-guide-and-floor-listings).
+
 **December 28 FFVI Esper focus, voyage and Thamasa.** The native Esper cursor speaks spell focus, I reads its footer, and arrows review supplemental information. Visual descriptions cover the Albrook inn, voyage through landfall and the nighttime alarm at Thamasa Inn. Strago's front door is listed as Exit to Thamasa, and both shopkeepers use localized role names. [Focused evidence](docs/TESTING.md#december-28-ffvi-esper-focus-and-albrook-voyage).
 
 **December 28 FFVI Palace descriptions and timer readout.** The audience and both banquet paths use native scene descriptions. The FFVI timer reader selects the current native display, and defeat speech follows the final battle status. [Scene, timer and defeat evidence](docs/re/IMPERIAL_PALACE_GUIDE_20261104.md#visual-descriptions).

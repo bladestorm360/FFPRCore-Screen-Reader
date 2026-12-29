@@ -2,7 +2,6 @@
 from pathlib import Path
 import hashlib,json,sys
 ROOT=Path(__file__).resolve().parents[1]
-SKETCH='Fight {0}. When Relm joins, use Sketch on the enemy.'
 def author(o):
  proof=json.loads((ROOT/'docs/re/esper_native_20261104.json').read_text(encoding='utf-8'))
  for locator,wanted in proof['source_script_hashes'].items():
@@ -16,7 +15,7 @@ def author(o):
  rules=[r([f(279),f(277)],t(422,12,'Continue to {0}, then request guidance again.','ev_e_0541')),
   r([f(279),f(278)],t(424,19,'Continue to {0}, then request guidance again.','ev_e_0542')),
   r([f(279)],t(425,10,'Continue to {0}, then request guidance again.','ev_e_0546')),
-  r([f(280)],t(425,2,SKETCH,'ev_e_0547')),
+  r([f(280)],t(425,2,'Continue to {0}, then request guidance again.','ev_e_0547')),
   r([c('treasure',148)],t(427,4,'Open the chest.','entity_default')),
   r([c('treasure',149)],t(428,4,'Open the chest.','entity_default')),
   r([],t(430,24,'Continue to {0}, then request guidance again.','ev_e_0551'))]
@@ -31,4 +30,4 @@ if __name__=='__main__':
  if '--check'in sys.argv:assert [g for g in data['story_guides']if g['id']==guide['id']]==[guide]
  else:
   data['story_guides']=[g for g in data['story_guides']if g['id']!=guide['id']]+[guide];p.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
- print('Esper guide:sightings/statues/native Ultros/Sketch,both pit treasures148/149,full Esper return281;no invented prerequisites.')
+ print('Esper guide: sightings, statues, native Ultros approach, pit treasures 148/149, and full Esper return 281.')

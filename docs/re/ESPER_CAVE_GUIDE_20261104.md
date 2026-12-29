@@ -1,5 +1,29 @@
 # Esper Cave navigation and Thamasa story conditions
 
+## December 29 cave guide and floor listings
+
+The player log records entry on map 422 at 78723.375, Thamasa contacts in
+the cave list at 78724.703, and “No puzzle guide for this map” at 78737.781.
+The existing recipe was classified as Other. Shift+G uses the navigation
+policy, so it could never select the recipe. The navigation classification
+now covers the approach, bridges, statues, pit branches and meeting. At
+Ultros, it routes to the battle trigger with the ordinary approach text.
+
+Floor browsing followed the native meeting's scripted transfer from map
+430 to Thamasa map 180 and included the town's NPCs and doors. The cave's
+other-floor list now stops at that transfer. The meeting itself stays in
+the list and the transfer stays in the route graph for native continuation.
+The decoded bake identifies the meeting as actor 24 and a scene warp to
+entrance 1, distinct from the ordinary scripted exit records.
+
+The original production fixture reproduced both reports from map 422 with
+the post-Thamasa receipt. The regression exercises the guide under the same
+navigation-only policy as Shift+G and follows its next steps through both
+treasure branches and the meeting. The affected map bake is reused.
+[The focused checks and FFVI installation passed](../SECURITY_AND_DISTRIBUTION.md#december-29-ffvi-thamasa-and-esper-cave).
+
+## Original guide and native investigation
+
 The twenty-seventh FFVI story guide follows the initial cave journey after
 native276. It covers the two initial Relm approach scenes, the statues, Ultros,
 both pit-branch treasure chests and the final Esper meeting. The sightings are

@@ -1,5 +1,31 @@
 # Playability and natural-play confirmation records
 
+## December 29 FFVI Thamasa fire and Burning Home
+
+With **Visual descriptions** on, speak to Strago outside the burning
+house after the inn alarm. Listen for the camera rising to the fire,
+Strago's spell sparks, the villagers gathering and calling up their own
+magic, and the party moving toward the door.
+
+Browse the Burning Home encounters from their own floor and from another
+floor. Expect **Battle** and **Boss Battle**. Turning **Storyline spoilers**
+on switches to **Battle with Balloons** and **Battle with Flame Eater**.
+
+After defeating Flame Eater, listen for Strago's search, Interceptor
+dragging Relm, Shadow's arrival and the escape. In Relm's Room, listen
+for the group during the conversation and for Shadow and Interceptor
+leaving before control returns. Browse NPCs across Thamasa and expect
+the item shop merchant's role to be spoken without any flag wording.
+Playback and label confirmation during natural play remain open.
+
+## December 29 FFVI Esper Cave
+
+Enter Esper Cave after the Thamasa story scene with **Navigation puzzle
+guidance** on. Press **Shift+G** to get the next cave objective. Browse NPCs
+and Objects with the whole-cave filter. The objects include the cave's own
+bridges and statues, and the NPC list stays within the cave. Natural-play
+confirmation remains open.
+
 ## December 28 FFVI Esper focus and Albrook voyage
 
 Open Carbuncle's spell panel. Press S or use the controller to highlight

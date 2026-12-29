@@ -1,5 +1,28 @@
 # Build and distribution security
 
+## December 29 FFVI Thamasa and Esper Cave
+
+The focused build verified 79 embedded resources. The scene replay covered
+36 new cues, the encounter speech test passed both spoiler settings, and
+the FFVI merchant audit passed 26,568 labels across twelve locales. The
+Storyline fixture passed 485 checks and 597 production route legs with
+zero worker-native calls. The Esper Cave check passed 34 assertions and
+29 real-bake legs, including the entrance report, all three bridges,
+both treasure branches and the final meeting.
+
+The isolated smoke host resolved all 47 exports and verified forwarding
+and the boot log. Defender definitions `1.469.15.0` reported zero
+detections on the 22 exact unsigned payload files. The exclusion query
+was unavailable. The FFVI installer verified all 22 installed file hashes
+and preserved 28 protected file states. Playback during natural play
+remains open.
+
+Installed DLL SHA-256
+`737780bb3df4b61570f44f2d4702fc81e2c86268e0c005542392767916d23131`.
+The previous installed DLL SHA-256 was
+`73a991cbaf4231bd315768fab367dd45dfa9db36cc47eb5947a6412d11ab6366`.
+Receipts are in `build_check/ff6-thamasa-fire-20261229`.
+
 ## December 28 FFVI Esper focus, voyage and Thamasa
 
 The Esper focus, scene timing, entity scanner and FFVI Storyline checks

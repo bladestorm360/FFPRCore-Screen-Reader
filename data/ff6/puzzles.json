@@ -27311,7 +27311,7 @@
               "raw": "オルトロスと戦闘、リルム仲間に",
               "group": "ev_e_0547",
               "kind": "spot",
-              "text": "Fight {0}. When Relm joins, use Sketch on the enemy.",
+              "text": "Continue to {0}, then request guidance again.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -29745,7 +29745,7 @@
       ]
     },
     "esper_cave": {
-      "kind": "other",
+      "kind": "navigation",
       "maps": [
         421,
         422,

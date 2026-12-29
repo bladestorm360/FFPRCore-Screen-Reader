@@ -25,6 +25,41 @@ namespace {
 
 constexpr float kRad2Deg = 57.29578f;
 
+std::wstring burning_home_battle_name(const Entity& entity)
+{
+    if (!entity.raw_name_known || !entity.audio_hint.starts_with(L"sc_e_05") ||
+        (entity.kind != Kind::NPC && entity.kind != Kind::Event) || !game::is(game::Id::FF6)) return {};
+
+    // The twelve flame NPCs and the door ambush use Balloon formations.
+    // Match the map, actor and script so the labels cannot leak to other rows.
+    const int map = entity.remote() ? entity.remote_map_id : current_map_id();
+    if (map == 420 && entity.kind == Kind::Event && entity.entity_id == 1 &&
+        entity.audio_hint.starts_with(L"sc_e_0539:")) {
+        return T(ui::prefs::storyline_spoilers_enabled() ? L"Battle with Flame Eater" : L"Boss Battle");
+    }
+    if (map == 414 && entity.kind == Kind::Event && entity.entity_id == 5 &&
+        entity.audio_hint.starts_with(L"sc_e_0532:")) {
+        return T(ui::prefs::storyline_spoilers_enabled() ? L"Battle with Balloons" : L"Battle");
+    }
+    if (entity.kind != Kind::NPC) return {};
+    struct Flame {
+        int map, entity_id;
+        std::wstring_view script;
+    };
+    static constexpr Flame flames[] = {
+        {413, 1, L"sc_e_0525:"}, {413, 2, L"sc_e_0526:"}, {413, 3, L"sc_e_0527:"},
+        {414, 1, L"sc_e_0528:"}, {414, 2, L"sc_e_0529:"}, {414, 3, L"sc_e_0530:"}, {414, 4, L"sc_e_0531:"},
+        {415, 1, L"sc_e_0533:"}, {415, 2, L"sc_e_0534:"}, {415, 3, L"sc_e_0535:"},
+        {417, 1, L"sc_e_0536:"}, {417, 2, L"sc_e_0537:"},
+    };
+    for (const auto& flame : flames) {
+        if (map == flame.map && entity.entity_id == flame.entity_id && entity.audio_hint.starts_with(flame.script)) {
+            return T(ui::prefs::storyline_spoilers_enabled() ? L"Battle with Balloons" : L"Battle");
+        }
+    }
+    return {};
+}
+
 /// .NET "F<n>" formatting: the exact value rounded half away from zero.
 std::wstring fixed(float v, int decimals)
 {
@@ -339,6 +374,9 @@ bool Entity::is_opened() const
 
 std::wstring Entity::display_name() const
 {
+    // Read the preference when speaking so it also applies to cached rows.
+    // The original names keep identifying the same live and remote routes.
+    if (auto battle = burning_home_battle_name(*this); !battle.empty()) return battle;
     if (kind == Kind::TreasureChest && locked_chest) return T(L"Locked Treasure Chest");
     // Remote chests use copied save flags; unknown state must not become Unopened.
     const auto chest_name = kind == Kind::TreasureChest && !ui::prefs::spoil_treasure_chest_contents_enabled()

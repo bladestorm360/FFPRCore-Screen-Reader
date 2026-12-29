@@ -137,7 +137,12 @@ int param_confirmed_or_base(void*, Stat) { return 0; }
 namespace menu_state {void reset_all(){}void set_active(const char*n,bool b){fixture::states[n]=b;}bool is_active(const char*n){return fixture::states[n];}void reset(const char*n){fixture::states[n]=false;auto i=fixture::resets.find(n);if(i!=fixture::resets.end())i->second();}void register_reset(const char*n,std::function<void()>f){fixture::resets[n]=std::move(f);} }
 namespace dedup {bool index(const char*,long long,Scope){return true;}void reset(const char*){} }
 namespace ffpr::shop {bool live(void*p,ref::Class&){return unity::alive(p);}void*master_get_data(ref::Class& k,int id){fixture::native();auto it=fixture::shop_content.find(id);return std::string(k.name)=="Content"&&it!=fixture::shop_content.end()?it->second:nullptr;}std::wstring strip_icon_markup(std::wstring_view s){return std::wstring(s);}void magic_reset_state(){} }
-namespace field {void*map_handle(){return nullptr;}int current_map_id(){return 0;}}
+namespace field {
+void* map_handle() { return nullptr; }
+VehicleState current_vehicle() { return {}; }
+int test_map_id=0;
+int current_map_id() { return test_map_id; }
+}
 namespace field::baked {const Submap*submap_by_map_id(int){return nullptr;}}
 namespace field::baked_nav {bool cell_at(void*,unity::Vec3,field::baked_route::Cell&){return false;}}
 namespace input {void add_binding(Key,Mod,Context,const char*,const char*){} }
@@ -389,5 +394,40 @@ int main(){background::prepare();using namespace fixture;using namespace ffpr::m
  chest.pickup=true;chest.opened=false;
  expect(chest.display_name()==L"Treasure"&&chest.format_description({})==L"Treasure (Deist Cavern B5) - Treasure","loose pickups have no chest or unopened wording and retain their floor");
  chest.pickup=false;expect(chest.display_name()==L"Unopened Treasure Chest","ordinary chest labels remain distinct from loose treasure");
+ {
+  const auto previous_game=fixture::game;
+  fixture::game=game::Id::FF6;
+  field::Entity encounter;
+  encounter.kind=field::Kind::NPC;
+  encounter.entity_id=2;
+  encounter.name=L"Touch Flame to Start Battle";
+  encounter.raw_name_known=true;
+  encounter.audio_hint=L"sc_e_0537:炎に触れると戦闘12";
+  encounter.remote_map_id=417;
+  encounter.floor_name=L"Burning Home";
+  expect(encounter.format_description({},false,L"Requires travelling through Burning Home first") ==
+         L"Battle (Burning Home) (Requires travelling through Burning Home first) - NPC",
+         "remote flame keeps its route note and receives a neutral name");
+  bools["StorylineSpoilers"]=true;
+  expect(encounter.display_name()==L"Battle with Balloons", "spoiler mode updates a cached flame row");
+  encounter.remote_map_id=0;
+  field::test_map_id=417;
+  expect(encounter.display_name()==L"Battle with Balloons", "the same name applies on the live floor");
+  field::test_map_id=418;
+  expect(encounter.display_name()==encounter.name, "the same raw name on another floor does not match");
+  encounter.kind=field::Kind::Event;
+  encounter.entity_id=5;
+  encounter.remote_map_id=414;
+  encounter.audio_hint=L"sc_e_0532:扉に入ろうとすると敵出現";
+  expect(encounter.display_name()==L"Battle with Balloons", "the door ambush uses its actual formation");
+  encounter.entity_id=1;
+  encounter.remote_map_id=420;
+  encounter.audio_hint=L"sc_e_0539:フレイムイーターとバトル、救出後西の山を目指す。シャドウ離脱";
+  expect(encounter.display_name()==L"Battle with Flame Eater", "only the final encounter names Flame Eater");
+  bools.erase("StorylineSpoilers");
+  expect(encounter.display_name()==L"Boss Battle", "turning spoilers off restores the neutral boss label");
+  field::test_map_id=0;
+  fixture::game=previous_game;
+ }
  std::printf("Equipment/party/status warning/chest disclosure and object floor labels: %d failures\n",failures);return failures?1:0;
 }

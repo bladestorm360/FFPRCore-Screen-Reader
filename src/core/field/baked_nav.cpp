@@ -4755,6 +4755,7 @@ std::vector<Floor> connected_floors(const baked::Submap* here, int here_map_id, 
     std::vector<Floor> out;
     if (!here || here->world) return out;
     const bool ff5_inventory = inventory && baked::game_number() == 5;
+    const bool ff6_inventory = inventory && baked::game_number() == 6;
     const bool kuza_inventory = ff5_inventory && ff5_kuza::floor(here_map_id);
     const auto merged = kuza_inventory ? state.scenario_value(ff5_kuza::merged_world_flag) : std::nullopt;
     std::vector<int> seen{baked::submap_index(here)};
@@ -4763,6 +4764,10 @@ std::vector<Floor> connected_floors(const baked::Submap* here, int here_map_id, 
         if (cancelled && cancelled()) return {};
         const Floor f = queue[qi];
         for (const Edge& e : edges_of(baked::grids(*f.submap), f.map_id)) {
+            // The Esper meeting ends with a scripted return to Thamasa. Keep
+            // the transition for route planning and listing the scene itself.
+            if (ff6_inventory && e.warp && f.map_id == 430 && e.dest_map_id == 180 &&
+                e.dest_point == 1 && e.object->entity_id() == 24) continue;
             // Kuza's seal scene cuts to the Rift. That scene does not make
             // the Rift's rooms part of the castle's cross-floor listings.
             const bool seal_scene_return = f.map_id == 346 && e.dest_map_id == 345 && e.dest_point == 1;

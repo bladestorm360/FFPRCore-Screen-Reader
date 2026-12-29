@@ -298,6 +298,20 @@ int main(int argc, char** argv)
     };
     for (const wchar_t* lang : {L"en", L"ja", L"fr", L"it", L"de", L"es", L"ko", L"zht", L"zhc", L"ru", L"th", L"pt"}) {
         fixture::language = lang;
+        if (game == "ff6") {
+            const std::wstring early = L"①商人（道具屋）フラグ分岐前";
+            const std::wstring late = L"①商人（道具屋）フラグ分岐後";
+            const auto* item_shop = fixture::dictionary.get(early);
+            const auto* expected = item_shop ? item_shop->get(lang) : nullptr;
+            const auto current = field::npc_display_label(field::translate_entity_name_for_actor(early, 181, 0));
+            const auto projected = field::npc_display_label_snapshot(field::translate_entity_name_snapshot(late, 181, 0));
+            if (!expected || expected->s.empty() || current.base != expected->s || projected.base != current.base ||
+                current.base.find(L"フラグ") != std::wstring::npos ||
+                (fixture::language == L"en" && current.base != L"Merchant (Item Shop)")) {
+                ++failures;
+                std::puts("FAIL Thamasa item merchant must keep the same localized role across the native story change");
+            }
+        }
         for (const auto& row : service_rows->arr) {
             const auto raw = row.get(L"raw")->s;
             const int map = static_cast<int>(row.get(L"map")->n), actor = static_cast<int>(row.get(L"entity")->n);
