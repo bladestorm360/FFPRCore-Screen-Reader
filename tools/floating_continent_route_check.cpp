@@ -65,6 +65,30 @@ bool follow(map_state::Flags& f,Cell& at,int id,bool guided=false,int selected_c
   std::printf("Floating journey map%d stage%d from%d,%d,%d to%d leg%d success%d next%d trap%d %s %s\n",f.current_map_id,f.area[1].value_or(-1),at.layer,at.x,at.y,id,leg,p.path.success,p.path.next_map_id,p.path.required_trap,text::to_utf8(p.path.reason).c_str(),text::to_utf8(p.path.full_description).c_str());
   if(!p.path.success||p.path.required_trap)return false;
   if(guided&&p.goal.entity_id!=id){std::printf("FAIL authored guide chose%d rather than expected%d\n",p.goal.entity_id,id);return false;}
+  if(!p.path.next_map_id && ffpr::ff6::floating_continent::passage_switch(s.map_id,id)) {
+   // Native zero-mask Confirm only succeeds with the party on the control.
+   // Apply the following receipt only after the walker offers that action.
+   constexpr std::array controls{std::pair{135,Cell{2,36,36}},std::pair{96,Cell{2,59,47}},
+                                 std::pair{87,Cell{2,52,32}},std::pair{80,Cell{2,82,38}}};
+   const auto native=std::ranges::find_if(controls,[id](const auto& control){return control.first==id;});
+   const auto& phases=p.path.walk_phases;
+   if(native==controls.end()||phases.empty()||phases.back().cells.empty()||
+      phases.back().cells.back()!=native->second||!phases.back().manual_after||
+      phases.back().action_after!=L"Interact: Switch"||phases.back().arrival_interaction) {
+    std::printf("FAIL switch %d did not end on its own tile with a Confirm prompt\n",id);
+    return false;
+   }
+   if(id==135&&at==Cell{2,36,37}&&p.path.step_count!=1)return false;
+  }
+  if(!p.path.next_map_id && selected_chest==id) {
+   const auto& phases=p.path.walk_phases;
+   if(phases.empty()||!phases.back().arrival_interaction||
+      phases.back().arrival_interaction->entity_id!=id||
+      phases.back().arrival_interaction->object_type!=int(baked::ObjType::TreasureBox)) {
+    std::printf("FAIL selected chest %d did not publish its native interaction\n",id);
+    return false;
+   }
+  }
   if(!follow_guide_walk(p.path,at,walked_tiles))return false;
   if(!p.path.next_map_id)return true;
   const auto receipt=p.pending.incoming_transition;if(!receipt)return false;

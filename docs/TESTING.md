@@ -5,9 +5,9 @@
 Select the third chest before Ultima Weapon. Expect **Passage switches
 required** while the approach is closed. Press **Backslash** in the default
 layout. With Autowalk off, expect directions to the next control. With
-Autowalk on, expect the game to walk to it. Activate the control as prompted
-and listen for the next leg. The chest stays selectable with the story-gate
-filter on.
+Autowalk on, expect the party to step onto the switch and hear
+**Interact: Switch**. Press Confirm on that tile. After the switch animation,
+listen for the next leg. The chest stays selectable with the story-gate filter on.
 
 The December 29 regression uses the live chest positions from the quick-save
 reproduction after the Gigantos chest. The startup log's DLL image line can

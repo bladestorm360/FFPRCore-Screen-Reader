@@ -6097,7 +6097,24 @@ void annotate_selected_interaction(const RouteSnapshot& snapshot, PathInfo& path
             return;
         }
     }
-    if (phase.arrival_interaction || phase.manual_after || phase.arrival_direction < 0) return;
+    if (phase.arrival_interaction || phase.manual_after) return;
+    if (phase.arrival_direction < 0) {
+        if (game::is(game::Id::FF6) && snapshot.kind == TargetKind::Interact &&
+            ffpr::ff6::floating_continent::passage_switch(snapshot.map_id, goal.entity_id) &&
+            !phase.cells.empty() && phase.cells.back() == goal.cell) {
+            baked::Object control;
+            if (live_interaction(*snapshot.submap, goal.cell, snapshot.kind, control) &&
+                baked::stand_on_contact(control)) {
+                // FFVI's native Confirm accepts the switch under the player.
+                // Keep this as an action at the end of the walking leg.
+                phase.action_after = TF(L"Interact: {0}", {T(L"Switch")});
+                phase.manual_after = true;
+                path.description = describe_phases(path.walk_phases, false, snapshot.submap);
+                path.full_description = describe_phases(path.walk_phases, true, snapshot.submap);
+            }
+        }
+        return;
+    }
     const auto narshe_chest = ff6_narshe::chest_state(baked::game_number(), goal.map_id, goal.entity_id, goal.raw_name,
         goal.cell.layer, goal.cell.x, goal.cell.y);
     const int object_type = (ff6_phantom_train::scripted_chest(baked::game_number(), goal.map_id, goal.entity_id, goal.raw_name)

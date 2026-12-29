@@ -128,9 +128,9 @@ passed. The December 29 build is installed for FFVI.
 
 The 10:37 player session on December 29 reproduced the old labels in browse
 and the generic Autowalk failure on chest three. The game reported live
-targets at upper 98,39 and 103,20. The bake places their anchors one row
-south, at upper 98,40 and 103,21. The previous matcher used the baked
-positions as identity and missed both live actors.
+targets at upper 98,39 and 103,20. Their raw tile anchors are the bottom
+edges at upper 98,40 and 103,21. The previous matcher compared those raw
+anchors with the live positions and missed both actors.
 
 The two map IDs share the same native treasure actors. Pathfinder identifies
 them by map, treasure type and actor ID. The guides still use their authored
@@ -143,4 +143,43 @@ The startup log records the link timestamp and image size from the DLL as
 loaded. The install check compares this identity with the smoke log and
 verifies the installed SHA-256.
 [Payload verification](../SECURITY_AND_DISTRIBUTION.md#december-29-ffvi-live-chest-identification).
-Confirmation in a player-run session with the corrected DLL is pending.
+The 11:04 player session loaded the recorded DLL image and confirmed both
+corrected labels. It also exposed a separate switch interaction failure.
+
+### Same-tile switch interaction
+
+In the 11:04 player session the selected route kept its chest through a
+same-map transfer and a random battle. It stopped at upper 36,37 after
+returning from battle. Repeating Autowalk from that position immediately
+announced Arrived again. The first switch is at upper 36,36.
+
+All four passage switches are walkable native Entities with a zero
+direction mask. The FFVI interaction check accepts zero displacement
+before testing the direction mask. The exact actors and script receipts
+are below. Their scripts move scenery and update the corresponding area
+slot while the party remains on the switch.
+
+| Actor | Baked contact | Native script | Area receipt |
+| --- | --- | --- | --- |
+| 135 | Upper 36,36 | sc_e_0578 | 2 |
+| 96 | Upper 59,47 | sc_e_0585 | 3 |
+| 87 | Upper 52,32 | sc_e_0586 | 4 |
+| 80 | Upper 82,38 | sc_e_0587 | 5 |
+
+The existing same-tile bake flag supplies the physical stance. The route
+ends with **Interact: Switch** and waits for the player's normal Confirm.
+The ready field state selects the next leg from the game's receipt.
+The first four approach markers still use walking contact.
+[Native zero-mask interaction evidence](MAGITEK_PASSAGES_20261104.md#december-22-escalator-and-lift-controls).
+
+The FFVI bake round trip matched its collision data. A decoded comparison
+matched every other map record and verified exactly four interaction flag
+and mask changes. The route replay uses the original player position and
+the position one tile south of switch 135. It requires each actual switch
+tile, a manual action at arrival and the native chest interaction before
+applying the corresponding receipt.
+Production replay passed 99 steps in 14 cases, including the one-step
+recovery from upper 36,37. Pathfinder speech and native Autowalk checks
+also passed. FFVI has the verified update installed.
+[Payload verification](../SECURITY_AND_DISTRIBUTION.md#december-29-ffvi-floating-continent-switch-contact).
+Gameplay confirmation of the four switch interactions is pending.

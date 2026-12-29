@@ -19,14 +19,16 @@ def author(o):
         def add(conditions,entity,text='Operate {0}, then request guidance again.',group=None):
             rules.append(r([*normal,*conditions],t(mid,entity,text,group)))
         add([f(287)],157,'Talk to {0}, then request guidance again.','ev_e_0566')
+        approach='Step on {0} to open the passage, then request guidance again.'
         for stage,entity in((0,151),(1,149),(2,147)):
-            add([c('area',1,stage)],entity)
-        add([c('area',1,3,'ge'),c('area',6)],145)
+            add([c('area',1,stage)],entity,approach)
+        add([c('area',1,3,'ge'),c('area',6)],145,approach)
         add([c('area',6,1),c('treasure',150)],6,'Open the Treasure Chest.')
         add([c('area',6,1),c('treasure',247),f(290)],154,'Open the Treasure Chest.')
-        add([c('area',6,1),c('area',2)],135)
+        # The route supplies the Confirm instruction at the switch itself.
+        add([c('area',6,1),c('area',2)],135,'')
         for prior,current,entity in((2,3,96),(3,4,87),(4,5,80)):
-            add([c('area',prior,1),c('area',current)],entity)
+            add([c('area',prior,1),c('area',current)],entity,'')
         add([c('area',5,1),c('treasure',151)],8,'Open the Treasure Chest.')
         # Prefer the path-opening marker after the native decline. Before that,
         # its route is blocked by the actual airship prompt; offer the prompt as

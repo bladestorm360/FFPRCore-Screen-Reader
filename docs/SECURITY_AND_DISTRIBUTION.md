@@ -1,5 +1,22 @@
 # Build and distribution security
 
+## December 29 FFVI Floating Continent switch contact
+
+The regenerated FFVI bake passed its collision round trip. Comparison
+with the preceding bake verified four switch contact changes and identical
+remaining map records. The production routes passed 99 steps in 14 cases.
+The Pathfinder speech and native Autowalk checks also passed.
+
+The build verified all 79 embedded resources. The smoke host resolved
+47 exports and logged DLL image `6B34065C/028E9000`. Defender definitions
+1.469.20.0 reported zero detections across the exact 22-file payload.
+Exclusion verification was unavailable. Local FFVI installation matched
+all 22 hashes and preserved 28 protected file states.
+
+Installed DLL SHA-256
+`03c5c45a181ec26c4674924ebf54af287cd09c7fce432b68fa251bf1a3fd7d64`.
+Receipts are in `build_check/ff6-floating-switch-contact-20261229`.
+
 ## December 29 FFVI live chest identification
 
 The navigation speech check recognized both live chest targets from the

@@ -47,7 +47,8 @@ Object fields: PointIn a=point(object_id) b=direction c=entity_id; GotoMap a=des
 b=point_id c=entity_id d=direction; ToLayer a=target layer b=direction c=entity_id;
 RelayInteraction a=object_id c=entity_id; NPC/ShopNPC/Entity/AnimEntity/TreasureBox
 a=link_object_id b=accept_action_direction c=entity_id d=flags(1 collision, 2 all_layers,
-4 script, 8 navigation action, 16 wanders, 32 loose pickup, 64 stand on the Entity tile facing north;
+4 script, 8 navigation action, 16 wanders, 32 loose pickup, 64 stand on the Entity tile facing north,
+128 interact while standing on the Entity tile;
 a TreasureBox also carries content_id << 8 in d);
 Warp (baked only: an Event / Entity whose script's Main runs ChangeMap, unless the destination's
 continuation script changes map straight back, a cutscene) a=dest map_id b=dest point_id
@@ -718,8 +719,15 @@ def bake_game(game, out_dir, check=False):
             a = to_int(p.get("link_object_id"))
             b = to_int(p.get("accept_action_direction"), 15) or 15
             same_tile = (o['submap'], o['id']) in stand_on_contacts
+            if game == 'ff6' and o['submap'] == 'Map_30600' and 490 <= o['id'] <= 493:
+                # These four switches accept Confirm from their own tile.
+                # Their zero mask rules out every adjacent approach.
+                entity, script = ((135, 606), (96, 613), (87, 614), (80, 615))[o['id'] - 490]
+                assert o['group'] == 'entity_default' and p['entity_id'] == entity
+                assert p['action_id'] == 2 and p['script_id'] == script and p['front'] is False
+                same_tile = True
             if same_tile:
-                # Exact Factory controls keep the native zero mask. Their
+                # Reviewed floor controls keep the native zero mask. Their
                 # colocated action accepts a zero displacement, unlike every
                 # direction from an adjacent tile.
                 assert game == 'ff6' and t == 'Entity' and p['accept_action_direction'] == 0 and not p['collision']

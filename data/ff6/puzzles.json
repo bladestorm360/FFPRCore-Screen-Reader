@@ -15701,7 +15701,7 @@
               "raw": "近づくと道が開く1",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Operate {0}, then request guidance again.",
+              "text": "Step on {0} to open the passage, then request guidance again.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -15735,7 +15735,7 @@
               "raw": "近づくと道が開く2",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Operate {0}, then request guidance again.",
+              "text": "Step on {0} to open the passage, then request guidance again.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -15769,7 +15769,7 @@
               "raw": "近づくと道が開く3",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Operate {0}, then request guidance again.",
+              "text": "Step on {0} to open the passage, then request guidance again.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -15809,7 +15809,7 @@
               "raw": "近づくと道が開く4",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Operate {0}, then request guidance again.",
+              "text": "Step on {0} to open the passage, then request guidance again.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -15935,7 +15935,7 @@
               "raw": "スイッチ押すと障害物なくなる1",
               "group": "entity_default",
               "kind": "interact",
-              "text": "Operate {0}, then request guidance again.",
+              "text": "",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -15975,7 +15975,7 @@
               "raw": "スイッチ踏むと障害物なくなる2",
               "group": "entity_default",
               "kind": "interact",
-              "text": "Operate {0}, then request guidance again.",
+              "text": "",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -16015,7 +16015,7 @@
               "raw": "スイッチ踏むと障害物なくなる3",
               "group": "entity_default",
               "kind": "interact",
-              "text": "Operate {0}, then request guidance again.",
+              "text": "",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -16055,7 +16055,7 @@
               "raw": "スイッチ踏むと障害物なくなる4",
               "group": "entity_default",
               "kind": "interact",
-              "text": "Operate {0}, then request guidance again.",
+              "text": "",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -17057,7 +17057,7 @@
               "raw": "近づくと道が開く1",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Operate {0}, then request guidance again.",
+              "text": "Step on {0} to open the passage, then request guidance again.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -17091,7 +17091,7 @@
               "raw": "近づくと道が開く2",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Operate {0}, then request guidance again.",
+              "text": "Step on {0} to open the passage, then request guidance again.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -17125,7 +17125,7 @@
               "raw": "近づくと道が開く3",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Operate {0}, then request guidance again.",
+              "text": "Step on {0} to open the passage, then request guidance again.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -17165,7 +17165,7 @@
               "raw": "近づくと道が開く4",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Operate {0}, then request guidance again.",
+              "text": "Step on {0} to open the passage, then request guidance again.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -17291,7 +17291,7 @@
               "raw": "スイッチ押すと障害物なくなる1",
               "group": "entity_default",
               "kind": "interact",
-              "text": "Operate {0}, then request guidance again.",
+              "text": "",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -17331,7 +17331,7 @@
               "raw": "スイッチ踏むと障害物なくなる2",
               "group": "entity_default",
               "kind": "interact",
-              "text": "Operate {0}, then request guidance again.",
+              "text": "",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -17371,7 +17371,7 @@
               "raw": "スイッチ踏むと障害物なくなる3",
               "group": "entity_default",
               "kind": "interact",
-              "text": "Operate {0}, then request guidance again.",
+              "text": "",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -17411,7 +17411,7 @@
               "raw": "スイッチ踏むと障害物なくなる4",
               "group": "entity_default",
               "kind": "interact",
-              "text": "Operate {0}, then request guidance again.",
+              "text": "",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }

@@ -14,6 +14,9 @@ inline bool region(int map) { return continent(map) || map == save_room; }
 inline bool chest_actor(int map, int actor) {
     return continent(map) && (actor == switch_chest || actor == escape_chest);
 }
+inline bool passage_switch(int map, int actor) {
+    return continent(map) && (actor == 135 || actor == 96 || actor == 87 || actor == 80);
+}
 inline int selected_chest(const field::baked_nav::MapGoal& goal)
 {
     // Both map IDs share the native treasure actors. The scanned position
