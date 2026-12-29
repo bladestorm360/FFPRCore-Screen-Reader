@@ -466,6 +466,7 @@ constexpr std::array cues{
 #include "ff6_thamasa_rescue_scene_cues.inl"
 #include "ff6_esper_cave_scene_cues.inl"
 #include "ff6_thamasa_peace_scene_cues.inl"
+#include "ff6_thamasa_aftermath_scene_cues.inl"
     Cue{game::Id::FF6, 1, 247, 44, L"sc_e_0036_2", L"Figaro first descent cue"},
     Cue{game::Id::FF6, 580, 7, 117, L"sc_e_0012_b", L"Frozen esper shines cue", CueTrigger::PlayAnim, L"mo_ff6_n085_c00"},
     Cue{game::Id::FF6, 50, 11, 136, L"sc_e_0079", L"Celes in the cell cue", CueTrigger::PlayAnim, L"mo_ff6_p007"},
@@ -773,6 +774,10 @@ void observe_first_play(void* core, CueTrigger trigger)
         return;
     }
     auto* actor = ref::rd<void*>(core, fActor);
+    if (cue.evidence == CueEvidence::NativeStart) {
+        queue_native_start(index, generation, actor);
+        return;
+    }
     if (cue.evidence == CueEvidence::SpriteShow) {
         // A zero-duration Show commits the active state and alpha before
         // the script can return control to the player on this clock.
@@ -1181,6 +1186,10 @@ int cue_anim(void* core, const void* method)
     const int result = native_cue_anim(core, method);
     if (index == cues.size() || system::field_event_generation() != generation) return result;
     hooks::guarded("SceneEffects.CueAnimAfter", [&] {
+        if (cues[index].evidence == CueEvidence::NativeStart) {
+            queue_native_start(index, generation, ref::rd<void*>(core, fActor));
+            return;
+        }
         if (cues[index].evidence != CueEvidence::TileFrame) {
             schedule_scene_cue(index, core_index, generation, {});
             return;

@@ -4746,6 +4746,16 @@ namespace {
 
 struct Floor { const baked::Submap* submap; int map_id; int depth=0; };
 
+bool ff6_inventory_boundary(int map_id, const Edge& edge)
+{
+    if (!edge.warp || edge.dest_point != 1) return false;
+    const int event = edge.object->entity_id();
+    // These travel scenes connect separate locations, even though the route
+    // planner can use their real transitions.
+    return (map_id == 430 && edge.dest_map_id == 180 && event == 24) ||
+        ((map_id == 431 || map_id == 631) && edge.dest_map_id == 119 && event == 155);
+}
+
 /// The sub-maps reachable from `here` through exits and warps without crossing a world map,
 /// each with the map id it was reached by (the exit's, so the floor's own title), in
 /// breadth-first order; `here` itself is not included.
@@ -4764,10 +4774,7 @@ std::vector<Floor> connected_floors(const baked::Submap* here, int here_map_id, 
         if (cancelled && cancelled()) return {};
         const Floor f = queue[qi];
         for (const Edge& e : edges_of(baked::grids(*f.submap), f.map_id)) {
-            // The Esper meeting ends with a scripted return to Thamasa. Keep
-            // the transition for route planning and listing the scene itself.
-            if (ff6_inventory && e.warp && f.map_id == 430 && e.dest_map_id == 180 &&
-                e.dest_point == 1 && e.object->entity_id() == 24) continue;
+            if (ff6_inventory && ff6_inventory_boundary(f.map_id, e)) continue;
             // Kuza's seal scene cuts to the Rift. That scene does not make
             // the Rift's rooms part of the castle's cross-floor listings.
             const bool seal_scene_return = f.map_id == 346 && e.dest_map_id == 345 && e.dest_point == 1;

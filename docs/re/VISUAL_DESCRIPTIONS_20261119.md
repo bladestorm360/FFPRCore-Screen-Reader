@@ -5,6 +5,13 @@ The status audit accounts for all 525 installed condition rows. The
 original field-script reconciliation is preserved as historical evidence.
 [Audit scope and completion criteria](VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#next-audit-after-usage-resets).
 
+## December 29 FFVI Leo and Blackjack continuation
+
+The battle renderer describes the smoke appearances and the attack on Leo
+after his encounter with Kefka. The field renderer describes Kefka's
+movements and the lights in the square, Terra on the Blackjack, and the
+flight toward the Floating Continent. [Scene locators and verification](FF6_THAMASA_CID_20261229.md).
+
 ## December 29 FFVI Esper Cave and Thamasa animation timing
 
 The gameplay log heard the chamber shake at 84559.140, then Ultros's

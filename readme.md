@@ -156,6 +156,7 @@ Scene triggers can be selected as destinations. For a story-gated destination, d
 - Press Ctrl+I on a bestiary detail page to hear the battle appearance description for the monster sprite shown there.
 - Automatic animation narration uses the same screen reader voice as game dialogue. Its gameplay status is under Known Issues.
 - **F8 → Speech → Visual descriptions** controls automatic scene cues and on-demand appearance descriptions. It defaults to On. Game dialogue and the usual item and spell descriptions remain available with either setting.
+- During FFVI's Solitary Island fishing, **F8 → Navigation → Save Cid automatically** lets you talk to Cid to trigger his recovery. It defaults to Off. **Shift+G** gives directions to useful fish and back to Cid.
 
 ### Waypoints (field only)
 

@@ -1,5 +1,23 @@
 # Build and distribution security
 
+## December 29 Game Over, FFVI scenes, fishing and Floating Continent
+
+The final build matched all 79 embedded resources. The modal replay covered all
+six Windows titles. The FFVI checks covered the new field and battle animation
+cues, optional Cid recovery, 35 Solitary Island route assertions and 66
+Floating Continent journey steps. The new inventory check verified the
+Blackjack return and save-room edges in the existing bake.
+
+The isolated smoke host forwarded all 47 exports and produced its boot log.
+Defender definitions 1.469.20.0 reported zero detections across the 22 exact
+payload files. Exclusion verification was unavailable. The local FFVI
+installer matched all 22 hashes and preserved 28 protected file states.
+FFVI was the available installation. Natural-play confirmation remains open.
+
+Installed DLL SHA-256
+3c488f7f1971cc2f02205b397301f832161e15f382050df9e4d83503f3a56726.
+Receipts are in build_check/ffpr-floating-continent-cid-20261229.
+
 ## December 29 FFVI Esper Cave and Thamasa animation timing
 
 The focused build verified all 79 embedded resources. The scene replay

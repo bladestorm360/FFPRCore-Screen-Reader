@@ -1,6 +1,7 @@
 // check-sources:
 // Actual scene detours with instrumented particle, position and event owners.
 #include "../src/core/field/scene_effect_cues.cpp"
+#include "../src/games/ff6/cid_fishing.cpp"
 #include <cstdio>
 #include <fstream>
 #include <tuple>
@@ -41,6 +42,14 @@ std::wstring displayed_pose, displayed_art;
 int map_id = 271;
 double clock_seconds = 0;
 std::wstring scene = L"sc_e_0046";
+int cid_health = 0;
+int cid_writes = 0;
+bool cid_eligible = true, cid_auto = false;
+void set_cid_health(void* storage, int category, int index, int value, const void*) {
+    if (storage != &cid_health || category != 8 || index != 2) std::abort();
+    cid_health = value;
+    ++cid_writes;
+}
 int forwarded = 0;
 std::vector<std::wstring> spoken_cues;
 std::vector<frame::Step> observations;
@@ -103,7 +112,11 @@ namespace field::r {
 ref::Class kFieldController{"Last.Map", "FieldController"};
 ref::Field fFieldController{kFieldController, "fieldController"};
 }
-namespace field::map_state { std::optional<int> local_value(int, int index) { return index == 7 ? fixture::attract : std::nullopt; } }
+namespace field::map_state {
+std::optional<int> local_value(int, int index) { return index == 7 ? fixture::attract : std::nullopt; }
+std::optional<int> scenario_flag(int index) { return index == 297 && fixture::cid_eligible ? 1 : 0; }
+std::optional<int> ready_scenario_flag(int index) { return scenario_flag(index); }
+}
 namespace events { void on(Kind, std::function<void()>) {} }
 namespace ffpr::system {
 uint64_t field_event_generation() { return fixture::gimmick || fixture::ready_field ? 0 : fixture::generation; }
@@ -122,7 +135,11 @@ std::wstring drawn_field_actor_art(void*, std::wstring_view pose) {
 }
 }
 namespace displayed { bool renderer_visible(void*) { return fixture::drawn; } }
-namespace settings { bool get_bool(const char*, bool) { return fixture::enabled; } }
+namespace settings {
+bool get_bool(const char* key, bool) {
+    return std::string_view(key) == ff6::cid_fishing::preference ? fixture::cid_auto : fixture::enabled;
+}
+}
 namespace hooks {
 bool attach_raw(ref::Method& method, void*, void**)
 {
@@ -138,6 +155,7 @@ Class* find_nested_prefix(Class*, const char*) { return nullptr; }
 int32_t field_offset(Class*, const char*) { return -1; }
 Method* find_method(Class*, const char*, int) { return nullptr; }
 void* method_pointer(Method*) { return nullptr; }
+void* read_static_ptr(Class*, const char*) { return &fixture::cid_health; }
 }
 namespace modtext { std::wstring T(std::wstring_view key) { return std::wstring(key); } }
 namespace ffpr { void say(std::wstring_view key, bool) { fixture::spoken_cues.emplace_back(key); } }
@@ -179,6 +197,8 @@ void* Method::ptr() {
     if (this == &mParticleCount) return reinterpret_cast<void*>(&fixture::count);
     if (this == &mTileAnimFrame) return reinterpret_cast<void*>(&fixture::tile_frame);
     if (this == &mRouteFieldEntity) return reinterpret_cast<void*>(&fixture::get_field_actor);
+    if (this == &ff6::cid_fishing::mPC) return reinterpret_cast<void*>(&fixture::pc);
+    if (this == &ff6::cid_fishing::mSet) return reinterpret_cast<void*>(&fixture::set_cid_health);
     return nullptr;
 }
 void* instance(Class&) { return &fixture::interpreter; }
@@ -1172,7 +1192,7 @@ int main()
         {L"Barrier Tower ", "the Barrier Tower antenna, escape and submarine", 65, {}},
         {L"Epilogue ", "the beginning of the letter and its first visits", 463, L"sc_e_0162"},
     };
-    int esper_cues = 0, thamasa_peace_cues = 0;
+    int esper_cues = 0, thamasa_peace_cues = 0, aftermath_cues = 0, departure_cues = 0, continent_flight_cues = 0;
     for (const auto& cue : cues) {
         const bool audited_scene_cue = cue.text == L"Lute slab disappears cue" ||
             cue.text == L"Deist mirror wyvern crosses landscape cue" || cue.text == L"Fire-Powered Ship door opens cue";
@@ -1194,6 +1214,9 @@ int main()
             else if (cue.text.starts_with(L"Thamasa rescue ")) ++thamasa_rescue_cues;
             else if (cue.text.starts_with(L"Esper Cave ")) ++esper_cues;
             else if (cue.text.starts_with(L"Thamasa peace ")) ++thamasa_peace_cues;
+            else if (cue.text.starts_with(L"Thamasa aftermath ")) ++aftermath_cues;
+            else if (cue.text.starts_with(L"Thamasa departure ")) ++departure_cues;
+            else if (cue.text.starts_with(L"Floating Continent flight ")) ++continent_flight_cues;
             else if (cue.script == L"sc_e_0315" && cue.map == 112) ++opera_cues;
             else if (cue.text.starts_with(L"Opera description ") && cue.trigger != CueTrigger::StartFlight) ++opera_field_cues;
             else if (cue.text.starts_with(L"Phantom Train ")) ++train_cues;
@@ -1226,10 +1249,15 @@ int main()
         effect.position = {};
         puppet.pc = cue.instruction;
         invoke(cue);
+        const bool native_onset = cue.evidence == CueEvidence::NativeStart && cue.settle_seconds == 0 &&
+            (cue.text.starts_with(L"Thamasa aftermath ") || cue.text.starts_with(L"Thamasa departure "));
+        if (native_onset)
+            expect(spoken_cues.size() == before + 1, "the Thamasa sprite cue speaks on the native clock");
         tick();
-        if (cue.trigger != CueTrigger::Shake && cue.trigger != CueTrigger::Flash && cue.trigger != CueTrigger::ExecPuppet)
+        if (!native_onset && cue.trigger != CueTrigger::Shake &&
+            cue.trigger != CueTrigger::Flash && cue.trigger != CueTrigger::ExecPuppet)
             expect(spoken_cues.size() == before, "a covered, undrawn or unmoved visual stays quiet");
-        if (requires_displacement(cue) && cue.trigger != CueTrigger::SetPos) {
+        if (!native_onset && requires_displacement(cue) && cue.trigger != CueTrigger::SetPos) {
             drawn = true;
             tick();
             expect(spoken_cues.size() == before, "actual movement is required for an on-screen motion cue");
@@ -1301,6 +1329,49 @@ int main()
     expect(thamasa_rescue_cues == 24, "Thamasa rescue descriptions cover the burning room and the recovery through handback");
     expect(esper_cues == 35, "Esper Cave replay covers the sightings, crossings, statue scene, battle and Esper meeting");
     expect(thamasa_peace_cues == 23, "Thamasa continuation replay covers Kefka's entrance, the magicite and the order to burn the town");
+    expect(aftermath_cues == 10 && departure_cues == 9 && continent_flight_cues == 3,
+           "the field replays cover the Thamasa square, Blackjack deck, island shot and approach flight");
+    {
+        namespace fishing = ff6::cid_fishing;
+        fishing::fFieldScript.off_ = offsetof(Interpreter, field);
+        fishing::native_check_health = +[](void*, const void*) { return 0; };
+        fishing::native_compare = +[](void*, const void*) { return cid_health > 255 ? 71 : 94; };
+        title = game::Id::FF6;
+        map_id = 191;
+        scene = L"sc_e_0616";
+        interpreter.field = true;
+        ready_field = true;
+        expect(fishing::can_offer_auto_success(), "Cid's unresolved island context offers the toggle");
+        map_id = 180;
+        expect(!fishing::can_offer_auto_success(), "other maps do not offer the toggle");
+        map_id = 191;
+        ready_field = false;
+        gimmick = false;
+        puppet.pc = 62;
+        cid_health = 29;
+        fishing::check_health(&puppet, nullptr);
+        expect(fishing::compare_health(&puppet, nullptr) == 94 && cid_writes == 0,
+               "auto-success off preserves the original health and outcome");
+        cid_auto = true;
+        fishing::check_health(&puppet, nullptr);
+        puppet.pc = 60;
+        expect(fishing::compare_health(&puppet, nullptr) == 94 && cid_writes == 0,
+               "a preceding instruction cannot change Cid's health");
+        puppet.pc = 62;
+        expect(fishing::compare_health(&puppet, nullptr) == 71 && cid_health == 256 && cid_writes == 1,
+               "the real health decision sees the recovery value after the native feeding bookkeeping");
+        fishing::compare_health(&puppet, nullptr);
+        expect(cid_writes == 1, "the write is consumed once");
+        fishing::check_health(&puppet, nullptr);
+        ++generation;
+        cid_health = 29;
+        expect(fishing::compare_health(&puppet, nullptr) == 94 && cid_writes == 1,
+               "a different event cannot inherit a pending write");
+        cid_eligible = false;
+        fishing::check_health(&puppet, nullptr);
+        fishing::compare_health(&puppet, nullptr);
+        expect(cid_writes == 1, "a resolved fishing episode cannot be modified");
+    }
     expect(audited_scene_cues == 3, "the replay includes the Lute slab, Deist flight, and Fire-Powered Ship door");
     expect(opera_field_cues == 22, "all new Opera field cues use native commands through the world-map arrival");
     expect(veldt_cues == 76, "the Veldt replay covers Baren Falls, Gau's introduction and recruitment, and the cave scenes");

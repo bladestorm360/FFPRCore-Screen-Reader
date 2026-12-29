@@ -82,3 +82,9 @@ retains the guide/state/passage/locale/semantic checks and actual route fixture.
 Final integration41.612s, peak aggregate tree288149504bytes,
 2GB/25%CPU/one worker,exit0/children drained. Exact identities and failed attempts
 are retained in completion.json. No combined Main release/install is claimed.
+
+## December 29 destination listing
+
+The Floating Continent's cross-floor inventory includes its save room and
+stops at the native return choice to the Blackjack.
+[Transition and regression check](FF6_THAMASA_CID_20261229.md#floating-continent-destinations).

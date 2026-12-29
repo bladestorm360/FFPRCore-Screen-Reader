@@ -17,6 +17,8 @@ bool stage_art = true;
 bool renderer_visible = true;
 bool visual_descriptions = true;
 bool finish_mesh = false;
+bool aftermath_field = false;
+std::wstring aftermath_script = L"sc_b_0555_1";
 bool forwarded = true;
 int spoken = 0;
 std::wstring last;
@@ -238,7 +240,8 @@ int32_t Field::get() { return off_; }
 il2cpp::Method* Method::get() { return nullptr; }
 void* Method::ptr() {
     if (this == &ffpr::battle::boss_visuals::mId || this == &ffpr::battle::boss_visuals::mSummonAbilityId ||
-        this == &ffpr::battle::boss_visuals::mRiftEffectId)
+        this == &ffpr::battle::boss_visuals::mRiftEffectId ||
+        this == &ffpr::battle::boss_visuals::mAftermathEffectId)
         return reinterpret_cast<void*>(&fixture::monster_id);
     if (this == &ffpr::battle::boss_visuals::mAsset) return reinterpret_cast<void*>(&fixture::monster_asset);
     if (this == &ffpr::battle::boss_visuals::mPlugInstance) return reinterpret_cast<void*>(&fixture::plug_instance);
@@ -254,6 +257,8 @@ void* Method::ptr() {
 }
 void call_failed_note(const char*) { std::abort(); }
 std::wstring str(void* object) { return object == &fixture::ending_tint_name ? L"_TintColor" : L""; }
+void* instance(Class&) { return &fixture::aftermath_field; }
+std::wstring rd_str_bounded(void*, Field&, size_t) { return fixture::aftermath_script; }
 }
 namespace il2cpp {
 void* read_static_ptr(Class*, const char*) { return &fixture::lord_manager; }
@@ -1046,6 +1051,44 @@ int main()
     expect(fixture::spoken == 0, "descriptions Off suppresses an automatic boss appearance cue");
     fixture::visual_descriptions = true;
     const auto iv=catalog(4), v=catalog(5), vi=catalog(6);
+    {
+        using namespace fixture;
+        title = game::Id::FF6;
+        fAftermathField.off_ = 0;
+        int native_starts = 0;
+        int before = spoken;
+        Monster effect{2018, 0};
+        o_aftermath_effect_start = +[](void* arg, const void*) {
+            ++static_cast<Monster*>(arg)->asset;
+        };
+        close();
+        d_aftermath_effect_start(&effect, nullptr);
+        expect(spoken == before, "Thamasa effect start ignores battle loading and teardown");
+        finish_mesh = true; // StartPlay is reached with its existing sprite and loaded effect.
+        open();
+        for (int asset : {2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2903, 2916}) {
+            check_key(vi, aftermath_effect_cue(asset));
+            effect.id = asset;
+            d_aftermath_effect_start(&effect, nullptr);
+            ++native_starts;
+            expect(spoken == before + native_starts && last == aftermath_effect_cue(asset),
+                   "the ready battle effect speaks on its native start call");
+        }
+        before = spoken;
+        aftermath_script = L"sc_b_unrelated";
+        d_aftermath_effect_start(&effect, nullptr);
+        expect(spoken == before && effect.asset == native_starts + 2,
+               "the shared animation asset stays quiet outside the exact battle script");
+        aftermath_script = L"sc_b_0555_1";
+        check_key(vi, L"Thamasa aftermath battle backdrop cue");
+        o_aftermath_backdrop = +[](void*, const void*) { return 0; };
+        expect(d_aftermath_backdrop(nullptr, nullptr) == 0 && spoken == before + 1,
+               "the same native clock describes the backdrop change");
+        close();
+        spoken = 0;
+        finish_mesh = false;
+        title = game::Id::FF4;
+    }
     for (const auto& cue : {
          scripted_sprite(Id::FF4,178,1,191,167),scripted_sprite(Id::FF4,178,2,190,167),
          scripted_sprite(Id::FF4,165,1,176,167),scripted_sprite(Id::FF4,163,4,168,167),

@@ -242,6 +242,10 @@ Main DLL/install/game/probe.1255logical/1287physical;350V+48VI=398 pending.
 Broader audit and final combined delivery remain active.
 [Topic](re/DREAM_EPISODE_20261104.md).
 
+**December 29 FFVI recovery assist.** The Navigation menu offers an optional
+native Cid recovery outcome during fishing. Shift+G guides useful catches,
+returning to Cid and the voyage. [Recovery and route checks](re/FF6_THAMASA_CID_20261229.md).
+
 **Solitary Island source/focused/documentation Closed, November4:**five exact
 discoveries;complete thirtieth FFVI guide uses actual beneficial fish/held-food/
 reroll receipts,correct Cid variants,both outcomes/cliff bird/hidden passage/

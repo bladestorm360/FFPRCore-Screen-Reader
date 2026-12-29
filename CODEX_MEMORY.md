@@ -1,5 +1,11 @@
 # Native FFPR durable memory
 
+**December 29 Game Over, FFVI scenes and fishing.** The shared modal reader
+announces Game Over, the visible question and the focused choice in order.
+FFVI adds animation cues from Leo's battle aftermath through the Blackjack
+approach to the Floating Continent and an optional Cid recovery assist.
+[Checkpoint and native ownership](docs/re/FF6_THAMASA_CID_20261229.md).
+
 **December 29 FFVI animation timing.** The Ultros approach and aftermath,
 Esper meeting and Kefka's return to Thamasa use native track dispatch,
 shakes, color washes and fades. Start descriptions on the first native

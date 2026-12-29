@@ -7,6 +7,8 @@
 #include <thread>
 #include <chrono>
 #include <cstdarg>
+#include <unordered_map>
+#include <utility>
 #include "../src/core/say.cpp"
 #include "../src/core/speech.cpp"
 #include "../src/core/ui/text_input.cpp"
@@ -83,9 +85,12 @@ struct PopupWindow {
     std::vector<void*> texts;
     std::wstring* description = nullptr;
 };
+struct GameOverView { PopupWindow* load = nullptr; };
+struct GameOverController { GameOverView* view = nullptr; };
 const char* naming_popup = nullptr;
 std::vector<PopupCommand*>* command_list = nullptr;
 frame::Step popup_ready;
+std::string popup_label;
 bool popup_active = false;
 std::function<void()> clear_story;
 void story_set(void* window, void* lines, uint32_t, float, float, float, const void*) {
@@ -156,8 +161,14 @@ void save_pending() {}
 namespace frame {
 uint64_t count() { return fixture::tick; }
 bool on_main_thread() { return true; }
-void cancel_label(const char*) { fixture::popup_ready = {}; }
-int every_frame(Step step, const char*, int) { fixture::popup_ready = std::move(step); return 1; }
+void cancel_label(const char* prefix) {
+    if (fixture::popup_label.starts_with(prefix)) fixture::popup_ready = {};
+}
+int every_frame(Step step, const char* label, int) {
+    fixture::popup_label = label;
+    fixture::popup_ready = std::move(step);
+    return 1;
+}
 void after_seconds(double, Task, const char*) { ++fixture::delayed; }
 void after_frames(int, Task, const char*) { ++fixture::delayed; }
 }
@@ -166,7 +177,17 @@ namespace events {
 void on(Kind kind, Handler action) { if (kind == Kind::MapChanging) fixture::clear_story = std::move(action); }
 void fire(Kind) {}
 }
-namespace dedup { bool text(const char*, std::wstring_view, Scope) { return true; } bool index(const char*, long long, Scope) { return true; } void reset(const char*) {} }
+namespace dedup {
+std::unordered_map<std::string, long long> game_over_indices;
+bool text(const char*, std::wstring_view, Scope) { return true; }
+bool index(const char* label, long long index, Scope) {
+    if (!std::string_view(label).starts_with("GameOver.")) return true;
+    auto [it, added] = game_over_indices.try_emplace(label, index);
+    if (added) return true;
+    return std::exchange(it->second, index) != index;
+}
+void reset(const char* label) { game_over_indices.erase(label); }
+}
 namespace menu_state {
 bool is_active(const char* name) { return std::strcmp(name, POPUP) == 0 && fixture::popup_active; }
 void set_active(const char*, bool active) { fixture::popup_active = active; }
@@ -182,6 +203,10 @@ bool Class::is(void*) { return std::strcmp(name,"MessageSelectController")==0 ||
 Field::Field(Class& c, const char* n, const char* a) : cls(c), name(n), alt(a) {}
 Method::Method(Class& c, const char* n, int a) : cls(c), name(n), argc(a) {}
 int32_t Field::get() {
+    if (std::strcmp(cls.name, "GameOverPopupController") == 0 && std::strcmp(name, "view") == 0)
+        return offsetof(fixture::GameOverController, view);
+    if (std::strcmp(name, "loadPopup") == 0) return offsetof(fixture::GameOverView, load);
+    if (std::strcmp(name, "messageText") == 0) return offsetof(fixture::PopupWindow, description);
     if (std::strcmp(name, "currentController") == 0) return offsetof(fixture::OperaChoiceManager, active);
     if (std::strcmp(name, "operaController") == 0) return offsetof(fixture::OperaChoiceManager, opera);
     if (std::strcmp(name, "isOpen") == 0) return offsetof(fixture::OperaChoiceManager, open);
@@ -612,6 +637,84 @@ int main() {
         expect(fixture::output.size() == 1 && fixture::output[0].text == "Monk. Are you sure you want to change jobs? Yes",
             "reopening uses the actual cursor instead of a fixed No default");
         popup_close();
+        fixture::command_list = nullptr;
+    }
+    {
+        using namespace ffpr::dialogue;
+        const auto no_op = +[](void*, const void*) {};
+        o_GameOverOpen = o_GameOverClose = o_GameOverLoadSetCursor = o_GameOverSetCursor = no_op;
+        o_PopupOpen = o_PopupClose = no_op;
+        o_InitSaveLoadPopup = +[](void* controller, const void*) {
+            auto* popup = static_cast<fixture::GameOverController*>(controller)->view->load;
+            d_GameOverLoadSetCursor(popup, nullptr);
+        };
+        int index = 0;
+        std::wstring yes = L"\u306f\u3044", no = L"\u3044\u3044\u3048", question = L"Start from recent save data?";
+        std::wstring load = L"Load", title = L"Title Screen";
+        fixture::PopupCommand yes_command{&yes}, no_command{&no}, load_command{&load}, title_command{&title};
+        std::vector<fixture::PopupCommand*> commands{&yes_command, &no_command};
+        std::vector<fixture::PopupCommand*> choices{&load_command, &title_command};
+        fixture::PopupWindow resume{&index, &commands};
+        fixture::PopupWindow select{&index, &choices};
+        fixture::GameOverView view{&resume};
+        fixture::GameOverController controller{&view};
+        const auto saved_game = fixture::game_id;
+        for (auto title_id : {game::Id::FF1, game::Id::FF2, game::Id::FF3, game::Id::FF4, game::Id::FF5, game::Id::FF6}) {
+            fixture::game_id = title_id;
+            fixture::output.clear();
+            fixture::naming_popup = "GameOverLoadPopup";
+            fixture::command_list = &commands;
+            index = 0;
+            resume.description = nullptr;
+            d_GameOverOpen(&controller, nullptr);
+            d_InitSaveLoadPopup(&controller, nullptr);
+            expect(fixture::popup_ready() && fixture::popup_ready(), "Game Over waits for the rendered prompt");
+            fixture::drain();
+            expect(fixture::output.empty(), "opening cursor assignment never speaks the Japanese placeholder");
+            resume.description = &question;
+            expect(!fixture::popup_ready(), "the recent-save opening produces one announcement");
+            fixture::drain();
+            expect(fixture::output.size() == 1 &&
+                fixture::output[0].text == "Game Over. Start from recent save data? Yes",
+                "direct resume announces Game Over, the question, then the actual choice");
+            fixture::output.clear();
+            d_GameOverLoadSetCursor(&resume, nullptr);
+            index = 1;
+            d_GameOverLoadSetCursor(&resume, nullptr);
+            fixture::drain();
+            expect(fixture::output.size() == 1 && fixture::output[0].text == "No",
+                "only the new localized choice is spoken when focus changes");
+            d_GameOverClose(&controller, nullptr);
+            fixture::output.clear();
+
+            d_GameOverOpen(&controller, nullptr);
+            fixture::naming_popup = "GameOverSelectPopup";
+            fixture::command_list = &choices;
+            index = 1;
+            d_PopupOpen(&select, nullptr);
+            d_GameOverSetCursor(&select, nullptr);
+            expect(fixture::popup_ready() && !fixture::popup_ready(), "the selection popup has one ready read");
+            fixture::drain();
+            expect(fixture::output.size() == 1 && fixture::output[0].text == "Game Over Title Screen",
+                "another defeat announces the title and the rendered selection");
+            fixture::output.clear();
+            d_PopupClose(&select, nullptr);
+            fixture::naming_popup = "GameOverLoadPopup";
+            fixture::command_list = &commands;
+            d_InitSaveLoadPopup(&controller, nullptr);
+            expect(fixture::popup_ready() && !fixture::popup_ready(), "select-to-resume has one ready read");
+            fixture::drain();
+            expect(fixture::output.size() == 1 && fixture::output[0].text == "Start from recent save data? No",
+                "switching panels keeps the existing Game Over presentation");
+            d_GameOverClose(&controller, nullptr);
+            fixture::output.clear();
+            d_GameOverOpen(&controller, nullptr);
+            d_InitSaveLoadPopup(&controller, nullptr);
+            d_GameOverClose(&controller, nullptr);
+            expect(!fixture::popup_ready, "closing Game Over cancels a pending opening read");
+        }
+        fixture::game_id = saved_game;
+        fixture::naming_popup = nullptr;
         fixture::command_list = nullptr;
     }
     {

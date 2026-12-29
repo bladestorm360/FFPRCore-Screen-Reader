@@ -71,6 +71,8 @@ ref::Method mCommonSetCursor{kCommonPopup, "SetCommandSelectCursor", 0};
 ref::Method mGameOverSetCursor{kGameOverSelectPopup, "SetCommandSelectCursor", 0};
 ref::Method mGameOverLoadSetCursor{kGameOverLoadPopup, "SetCommandSelectCursor", 0};
 ref::Method mInitSaveLoadPopup{kGameOverController, "InitSaveLoadPopup", 0};
+ref::Method mGameOverOpen{kGameOverController, "Open", 0};
+ref::Method mGameOverClose{kGameOverController, "Close", 0};
 ref::Method mPlayDataDisplay{kPlayDataPopup, "Open", 0};
 ref::Method mPlayDataClose{kPlayDataPopup, "Close", 0};
 ref::Method mWarehouseShow{kWarehousePopup, "Show", 7};
@@ -89,17 +91,15 @@ constexpr dedup::Scope kScope = dedup::Scope::Session;
 // read speaks "message button" together and this flag suppresses the open-time focus announce.
 bool g_suppress_next_common_focus = false;
 
-// Frames a game-over button read may wait for the popup's button text (open only).
+// Frames a game-over focus read may wait for native button text.
 constexpr int kGameOverButtonMaxFrames = 3;
 
-// The game-over load popup ("Start from recent save data?"), identity only (re-checked with
-// unity::alive). It is a MonoBehaviour, not a Popup: Popup.Open never registers it, and choosing
-// Load closes the select popup (Popup.Close clears PopupState) before InitSaveLoadPopup opens it.
-// Its moves run Cursor.NextIndex/PrevIndex (GameOverLoadPopup.<UpdateSelect>b__32_0) with
-// SetCommandSelectCursor as the callback, so each button was spoken by the focus reader below
-// and again one frame later by the generic cursor reader. The generic reader now skips exactly
-// this popup's cursor (identity, not text); the focus reader keeps the game's button label.
+// One controller presentation can open the load prompt directly or switch to it from
+// the select popup. The load prompt is a MonoBehaviour with its own cursor and no Popup.Open.
 void* g_game_over_load_popup = nullptr;
+bool g_game_over_announced = false;
+bool g_game_over_select_ready = false;
+bool g_game_over_load_ready = false;
 
 // ChangeNamePopup opens (see dialogue.h change_name_popup_opens).
 int g_change_name_popup_opens = 0;
@@ -171,8 +171,6 @@ std::wstring read_magic_stone_popup(void* p)
                               read_text(ref::rd<void*>(p, fMagicStoneDesc)));
 }
 
-std::wstring read_game_over_select_popup(void*) { return T(L"Game Over"); }
-
 std::wstring read_infomation_popup(void* p)
 {
     return build_announcement(read_icon_text_view(ref::rd<void*>(p, fInfoTitle)),
@@ -238,28 +236,35 @@ void common_popup_focus_changed(void* popup)
     if (!text::is_blank(button)) ffpr::say(strip_icons(button), true);
 }
 
-// ReadGameOverButton: speak the game-over popup's focused button when its index changed. False
-// only when the button text is not set yet (the cursor can be set before the texts, at open);
-// the index is then not stored, so the short retry can still speak it. (The text is checked
-// before the index compare: the outcome is FF1's, the deduplicator has no "peek".)
+std::wstring game_over_button(void* popup, ref::Field& list_field, int index)
+{
+    auto button = strip_icons(read_button_from_command_list(popup, list_field, index));
+    if (&list_field == &fGameOverLoadCommands) {
+        // The recent-save prefab can display its serialized Japanese labels even
+        // after the body is localized. Translate the displayed choice in this owner.
+        if (button == L"\u306f\u3044") return T(L"Yes");
+        if (button == L"\u3044\u3044\u3048") return T(L"No");
+    }
+    return button;
+}
+
+bool game_over_focus_ready(void* popup, const ref::Field& cursor_field)
+{
+    return &cursor_field == &fGameOverLoadCursor
+        ? g_game_over_load_ready && popup == g_game_over_load_popup
+        : g_game_over_select_ready && popup == popup_state::active_popup();
+}
+
 bool read_game_over_button(void* popup, ref::Field& cursor_field, ref::Field& list_field, const char* ctx)
 {
     void* cur = ref::rd<void*>(popup, cursor_field);
     if (!cur) return true;
     const int index = ui::cursor_index(cur);
-
-    void* list = ref::rd<void*>(popup, list_field);
-    if (!list) return false;
-    if (index < 0 || index >= unity::list_count(list)) return false;
-    void* command = unity::list_at(list, index);
-    if (!command) return false;
-    void* text_component = ref::rd<void*>(command, fCommonCommandText);
-    if (!text_component) return false;
-    std::wstring button = read_text(text_component);
-    if (text::is_blank(button)) return false;
+    auto button = game_over_button(popup, list_field, index);
+    if (button.empty()) return false;
 
     if (!dedup::index(ctx, index, kScope)) return true;
-    ffpr::say(strip_icons(button), true);
+    ffpr::say(button, true);
     return true;
 }
 
@@ -267,7 +272,8 @@ void retry_game_over_button(void* popup, ref::Field* cursor_field, ref::Field* l
 {
     int tries = 0;
     frame::every_frame([popup, cursor_field, list_field, ctx, tries]() mutable {
-        if (++tries > kGameOverButtonMaxFrames || !unity::alive(popup)) return false;
+        if (++tries > kGameOverButtonMaxFrames || !game_over_focus_ready(popup, *cursor_field)
+            || !unity::alive(popup) || !displayed::visible(popup)) return false;
         bool done = read_game_over_button(popup, *cursor_field, *list_field, ctx);
         return !done && tries < kGameOverButtonMaxFrames;
     }, "Popup.RetryGameOverButton", kGameOverButtonMaxFrames);
@@ -275,19 +281,50 @@ void retry_game_over_button(void* popup, ref::Field* cursor_field, ref::Field* l
 
 void game_over_focus_changed(void* popup, ref::Field& cursor_field, ref::Field& list_field, const char* ctx)
 {
-    if (!read_game_over_button(popup, cursor_field, list_field, ctx))
+    if (game_over_focus_ready(popup, cursor_field) &&
+        !read_game_over_button(popup, cursor_field, list_field, ctx))
         retry_game_over_button(popup, &cursor_field, &list_field, ctx);
 }
 
-// DelayedGameOverLoadPopupRead: one frame after InitSaveLoadPopup, read the load popup's message.
-void delayed_game_over_load_popup_read(void* controller)
+void* game_over_load_popup(void* controller)
 {
     void* view = ref::rd<void*>(controller, fGameOverCtrlView);
-    void* popup = view ? ref::rd<void*>(view, fGameOverViewLoadPopup) : nullptr;
-    if (!popup) return;
-    read_popup_when_ready(popup, "Popup.GameOverLoadRead", [popup] {
-        return read_text(ref::rd<void*>(popup, fGameOverLoadMessage));
-    }, [popup] { return popup == g_game_over_load_popup; });
+    return view ? ref::rd<void*>(view, fGameOverViewLoadPopup) : nullptr;
+}
+
+void read_game_over_opening(void* popup, bool load)
+{
+    const char* context = load ? "GameOverLoadRead" : "GameOverSelectRead";
+    read_popup_when_ready(popup, context, [popup, load] {
+        auto message = load ? read_text(ref::rd<void*>(popup, fGameOverLoadMessage)) : std::wstring();
+        if (load && text::is_blank(message)) return std::wstring();
+        void* cursor = ref::rd<void*>(popup, load ? fGameOverLoadCursor : fGameOverCursor);
+        if (!cursor) return std::wstring();
+        const int index = ui::cursor_index(cursor);
+        auto button = game_over_button(popup, load ? fGameOverLoadCommands : fGameOverCommands, index);
+        if (button.empty()) return std::wstring();
+        dedup::index(load ? kCtxGameOverLoad : kCtxGameOverButton, index, kScope);
+        (load ? g_game_over_load_ready : g_game_over_select_ready) = true;
+        if (!g_game_over_announced) {
+            message = build_announcement(T(L"Game Over"), message);
+            g_game_over_announced = true;
+        }
+        return message.empty() ? button : message + L" " + button;
+    }, [popup, load] {
+        return popup == (load ? g_game_over_load_popup : popup_state::active_popup());
+    });
+}
+
+void reset_game_over()
+{
+    frame::cancel_label("Popup.Body.GameOver");
+    frame::cancel_label("Popup.RetryGameOverButton");
+    g_game_over_load_popup = nullptr;
+    g_game_over_announced = false;
+    g_game_over_select_ready = false;
+    g_game_over_load_ready = false;
+    dedup::reset(kCtxGameOverButton);
+    dedup::reset(kCtxGameOverLoad);
 }
 
 // --- open / close -------------------------------------------------------------------------------
@@ -346,8 +383,10 @@ void popup_open(void* p)
         return;
     }
     if (kGameOverSelectPopup.is(p)) {
-        // Has its own focus reader: the generic reader must not also read the button.
-        handle_popup_detected("GameOverSelectPopup", p, &fGameOverCommands, &read_game_over_select_popup, true);
+        g_game_over_select_ready = false;
+        dedup::reset(kCtxGameOverButton);
+        popup_state::set_active("GameOverSelectPopup", p, &fGameOverCommands, true);
+        read_game_over_opening(p, false);
         return;
     }
     if (kInfoPopup.is(p)) {
@@ -387,7 +426,7 @@ void popup_close()
     if (popup_state::is_confirmation_popup_active()) popup_state::clear();
     dedup::reset(kCtxPopupButton);
     dedup::reset(kCtxGameOverButton);
-    dedup::reset(kCtxGameOverLoad);
+    g_game_over_select_ready = false;
     g_suppress_next_common_focus = false;
 
     // A Quit Game / Return to Title popup over the config menu closes WITHOUT changing config
@@ -406,6 +445,8 @@ Void_t o_PopupClose;
 Void_t o_CommonSetCursor;
 Void_t o_GameOverSetCursor;
 Void_t o_GameOverLoadSetCursor;
+Void_t o_GameOverOpen;
+Void_t o_GameOverClose;
 Void_t o_InitSaveLoadPopup;
 Void_t o_PlayDataDisplay, o_PlayDataClose, o_WarehouseClose;
 using WarehouseShow_t = void (*)(void*, void*, void*, void*, int32_t, int32_t, void*, void*, const void*);
@@ -502,13 +543,30 @@ void d_GameOverLoadSetCursor(void* self, const void* mi)
 
 void d_InitSaveLoadPopup(void* self, const void* mi)
 {
+    if (self) hooks::guarded("GameOverPopupController.InitSaveLoadPopupBefore", [&] {
+        g_game_over_load_ready = false;
+        g_game_over_load_popup = game_over_load_popup(self);
+        dedup::reset(kCtxGameOverLoad);
+        frame::cancel_label("Popup.Body.GameOverLoadRead");
+    });
     o_InitSaveLoadPopup(self, mi);
     hooks::guarded("GameOverPopupController.InitSaveLoadPopup", [&] {
-        if (!self || !kGameOverController.is(self)) return;
-        void* view = ref::rd<void*>(self, fGameOverCtrlView);
-        g_game_over_load_popup = view ? ref::rd<void*>(view, fGameOverViewLoadPopup) : nullptr;
-        delayed_game_over_load_popup_read(self);
+        if (!self) return;
+        g_game_over_load_popup = game_over_load_popup(self);
+        read_game_over_opening(g_game_over_load_popup, true);
     });
+}
+
+void d_GameOverOpen(void* self, const void* mi)
+{
+    hooks::guarded("GameOverPopupController.Open", &reset_game_over);
+    o_GameOverOpen(self, mi);
+}
+
+void d_GameOverClose(void* self, const void* mi)
+{
+    hooks::guarded("GameOverPopupController.Close", &reset_game_over);
+    o_GameOverClose(self, mi);
 }
 
 int install()
@@ -520,6 +578,8 @@ int install()
     if (hooks::attach(mGameOverSetCursor, &d_GameOverSetCursor, &o_GameOverSetCursor)) ++n;
     if (hooks::attach(mGameOverLoadSetCursor, &d_GameOverLoadSetCursor, &o_GameOverLoadSetCursor)) ++n;
     if (hooks::attach(mInitSaveLoadPopup, &d_InitSaveLoadPopup, &o_InitSaveLoadPopup)) ++n;
+    if (hooks::attach(mGameOverOpen, &d_GameOverOpen, &o_GameOverOpen)) ++n;
+    if (hooks::attach(mGameOverClose, &d_GameOverClose, &o_GameOverClose)) ++n;
     if (hooks::attach(mPlayDataDisplay, &d_PlayDataDisplay, &o_PlayDataDisplay)) ++n;
     if (hooks::attach(mPlayDataClose, &d_PlayDataClose, &o_PlayDataClose)) ++n;
     if (hooks::attach(mWarehouseShow, &d_WarehouseShow, &o_WarehouseShow)) ++n;

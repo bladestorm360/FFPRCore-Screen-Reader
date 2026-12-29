@@ -33,7 +33,9 @@ When neither is available it returns to Cid, whose actual0616 interaction
 rerolls the fish. Feeding consumes every fish carried; the instruction says so.
 The guide does not promise recovery if the player has already collected harmful
 fish or the game's timer expires. Both native story outcomes are fully guided.
-The mod does not change or automate that timer or the catch/feeding interaction.
+An optional recovery assist now appears during unresolved fishing in Mod Menu →
+Navigation. Turn it on and talk to Cid to use the native recovery scene. The
+manual guide remains available. [Recovery assist and checks](FF6_THAMASA_CID_20261229.md).
 
 The entire loop is Other guidance. Turning Other off with Navigation still on
 stops at that unfinished operation; it cannot skip directly to the raft.

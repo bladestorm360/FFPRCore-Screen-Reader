@@ -1,5 +1,24 @@
 # Playability and natural-play confirmation records
 
+## December 29 Game Over and FFVI follow-up
+
+On Game Over, listen for the heading, the recent-save question if present,
+and the focused option in that order. Move the cursor once and listen for
+the new option in the mod's selected language.
+
+With **Visual descriptions** on, listen during Leo's battle aftermath, the
+flashes in the square, Terra on the Blackjack, and the flight toward the
+Floating Continent. The cues should begin with the action or the visible
+reveal.
+
+During Solitary Island fishing, press **Shift+G** for the current useful fish
+or directions back to Cid. Turn on **F8 → Navigation → Save Cid automatically**,
+then talk to Cid to start his recovery. Natural-play confirmation is pending.
+
+On the Floating Continent, browse Current Map destinations. Expect the
+connected save room and the choice to return to the Blackjack. The ship's
+NPCs belong to the Blackjack's own list.
+
 ## December 29 FFVI Thamasa fire and Burning Home
 
 With **Visual descriptions** on, speak to Strago outside the burning

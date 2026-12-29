@@ -673,6 +673,7 @@ RiftPlayEffect o_rift_play_effect;
 RiftEffectCreated o_rift_effect_created;
 
 #include "ff5_finale_battle_cues.inl"
+#include "ff6_thamasa_aftermath.inl"
 
 RiftEffectCreated o_ff6_effect_created;
 
@@ -971,7 +972,7 @@ int install()
         return hide + show + painting + hooks::attach(mSetFloat, &d_set_float, &o_set_float) +
             hooks::attach(mStatueMiddle, &d_statue_middle, &o_statue_middle) +
             hooks::attach(mStatueUpper, &d_statue_upper, &o_statue_upper) +
-            effect_created + reaction + effect_request;
+            effect_created + reaction + effect_request + install_thamasa_aftermath();
     }
     const int sprite = hooks::attach(mCreateSprite, &d_create_sprite, &o_create_sprite);
     const int stage = hooks::attach(mStageSprite, &d_stage_sprite, &o_stage_sprite);

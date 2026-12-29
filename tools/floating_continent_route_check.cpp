@@ -32,6 +32,22 @@ void apply(map_state::Flags& f,const json::Value* values){
  const auto bank=[&](const wchar_t* name,auto& into){if(const auto* rows=values->get(name))for(const auto& r:rows->arr){if(r.arr.size()!=2)std::abort();const int i=int(r.arr[0].n);if(i<0||i>=int(into.size()))std::abort();into[size_t(i)]=int(r.arr[1].n);}};
  bank(L"scenario",f.scenario);bank(L"area",f.area);bank(L"local",f.local);bank(L"treasure",f.treasure);bank(L"global",f.global);
 }
+
+bool check_blackjack_inventory()
+{
+    const auto* continent = baked::submap_by_map_id(431);
+    if (!continent) return false;
+    bool return_filtered = false, save_room_browsable = false;
+    for (const auto& edge : edges_of(baked::grids(*continent), 431)) {
+        if (edge.dest_map_id == 119 && edge.object->entity_id() == 155)
+            return_filtered = ff6_inventory_boundary(431, edge) && ff6_inventory_boundary(631, edge);
+        if (edge.dest_map_id == 432 && edge.object->entity_id() == 72)
+            save_room_browsable = !ff6_inventory_boundary(431, edge) && !ff6_inventory_boundary(631, edge);
+    }
+    std::printf("Floating Continent inventory: return excluded %d, save room included %d\n",
+                return_filtered, save_room_browsable);
+    return return_filtered && save_room_browsable;
+}
 bool follow(map_state::Flags& f,Cell& at,int id,bool guided=false){
  for(int leg=0;leg<16;++leg){
   RouteSnapshot s(map_state::Resolver(f,fixture::records));s.map_id=f.current_map_id;s.submap=baked::submap_by_map_id(s.map_id);s.layer=at.layer;s.position=world_of_cell(*s.submap,at);s.vehicle={true,1,baked::transport(1)->type,{}};s.vehicle_shortcuts=false;s.locale=L"en";s.goal.map_id=s.map_id;s.goal.entity_id=id;s.goal.avoid_other_events=true;s.goal.allow_scripted_crossings=true;
@@ -189,6 +205,7 @@ int main(int argc,char** argv){using namespace floating_fixture;std::setvbuf(std
  const auto read=[](const char* p){std::ifstream f(p,std::ios::binary);return std::string(std::istreambuf_iterator<char>(f),{});};
  const auto bytes=read("data/ff6/maps.bin");if(!baked::load(bytes.data(),bytes.size())||!json::parse(read("data/ff6/mapstate.json"),fixture::records)||!json::parse(read("data/ff6/puzzles.json"),fixture::guide_recipes))return 2;
  fixture::game_id=game::Id::FF6;g_loaded=g_prepared=true;
+ if(!check_blackjack_inventory())return 1;
  if(argc==2&&std::string(argv[1])=="--burning-house")return burning_house();
  if(argc==1||(argc==2&&std::string(argv[1])!="--diagnostic")){json::Value cases;if(!json::parse(read(argc==1?"tools/floating_continent_cases.json":argv[1]),cases))return 2;return scenario(cases);}
  auto f=flags();for(Cell at:{Cell{2,4,19},Cell{2,4,9}})for(int id:{157,151,135,96,87,80,71,160})probe(f,at,id);

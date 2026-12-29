@@ -39,6 +39,7 @@
 #include "../fieldnav/audio_loops.h"
 #include "../../games/ff5/karnak_escape.h"
 #include "../../games/ff6/battle_slots.h"
+#include "../../games/ff6/cid_fishing.h"
 
 namespace ui::mod_menu {
 namespace {
@@ -205,6 +206,10 @@ void initialize()
                        L"Navigation puzzle guidance is on",L"Navigation puzzle guidance is off"));
     v.push_back(enumeration(L"Puzzle guide verbosity",{L"Minimal",L"Verbose"},p::kPuzzleGuideVerbosity,
                            p::kPuzzleGuideVerbosityDefault,p::kPuzzleGuideVerbosityMax,L"Puzzle guide verbosity help"));
+    if (game::is(game::Id::FF6) && ff6::cid_fishing::can_offer_auto_success()) {
+        v.push_back(toggle(L"Save Cid automatically", ff6::cid_fishing::preference, false,
+                           L"Talk to Cid to trigger his recovery.", L"Catch useful fish and bring them to Cid. Shift+G gives directions."));
+    }
     if (game::is(game::Id::FF5) && queries::is("FF5.KarnakEscape.Active")) {
         using Route = ff5::karnak::Route;
         v.push_back(enumeration(L"Karnak escape route",
