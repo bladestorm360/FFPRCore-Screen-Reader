@@ -222,7 +222,7 @@ bool chest_gates()
  const auto late=story::plan_floating_continent_chest(state,floating_continent::escape_chest);
  state.flags.treasure[152]=1;
  const auto opened=story::plan_floating_continent_chest(state,floating_continent::escape_chest);
- if(!early.finished||!early.targets.empty()||early.note!=floating_continent::timed_escape_gate()||
+ if(!early.finished||!early.targets.empty()||early.note!=L"Story gated"||
     !late.finished||!late.targets.empty()||late.note!=floating_continent::escape_cut_off||
     !opened.finished||!opened.targets.empty()||!opened.note.empty())return false;
  const std::vector<StoryTarget> targets{

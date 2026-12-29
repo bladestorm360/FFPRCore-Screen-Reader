@@ -564,7 +564,7 @@ void format_current_entity(std::function<void(std::wstring)> publish)
         if (const int chest = selected_chest(chest_goal)) {
             const auto started = map_state::ready_scenario_flag(escape_started);
             std::wstring note;
-            if (chest == escape_chest && started == 0) note = timed_escape_gate();
+            if (chest == escape_chest && started == 0) note = T(L"Story gated");
             if (chest == escape_chest && started == 1) {
                 if (const auto stage = map_state::area_value_on_loaded_map(map_id, area, 1)) {
                     if (*stage < 10) note = T(escape_onward);

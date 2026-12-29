@@ -10,7 +10,7 @@ and listen for the next leg. The chest stays selectable with the story-gate
 filter on.
 
 Before the timed escape, browse Current Map and select the fourth chest.
-Expect **Story gated. Available during the timed escape.** During the escape,
+Expect **Story gated**. During the escape,
 ask for its directions or follow Shift+G. Open the chest before stepping onto
 the final collapse trigger. If the approach has already collapsed, expect the
 chest entry to explain the cutoff.

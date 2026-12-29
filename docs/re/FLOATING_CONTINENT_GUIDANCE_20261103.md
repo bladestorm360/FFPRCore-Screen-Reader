@@ -101,7 +101,7 @@ in the same log.
 | First | Actor 6 at upper 35,17. Treasure receipt 150. |
 | Second | Actor 154 at upper 48,24. Treasure receipt 247 and native battle victory 290. |
 | Third | Actor 8 at upper 98,40. The last group of controls advances through 135, 96, 87 and 80. Control 80 opens the chest approach before Ultima Weapon. The story-gate filter leaves this entry available. Pathfinder reports the passage-switch prerequisite and routes to the next verified control. |
-| Fourth | Actor 10 at upper 103,21. The native timer start opens its route. Before that event, Pathfinder reports the timed escape as a story gate and the story-gate filter can hide this entry. During the escape, Pathfinder gives the active route steps. The chest is approached from the east before the collapse triggered by 21 or 22. After that collapse, the unopened entry reports the cutoff. |
+| Fourth | Actor 10 at upper 103,21. The native timer start opens its route. Before that event, Pathfinder uses the standard **Story gated** label and the story-gate filter can hide this entry. During the escape, Pathfinder gives the active route steps. The chest is approached from the east before the collapse triggered by 21 or 22. After that collapse, the unopened entry reports the cutoff. |
 
 The explicit chest request reuses the same authored journey and owned flag
 snapshot as Shift+G. It narrows the route to selected-chest prerequisites,
@@ -123,5 +123,5 @@ beacon-only preference.
 The production story model and route worker passed 88 steps across 12
 cases with the existing map bake. The story controller regression also
 passed. The December 29 build is installed for FFVI.
-[Payload verification](../SECURITY_AND_DISTRIBUTION.md#december-29-ffvi-floating-continent-pathfinder-gates).
+[Payload verification](../SECURITY_AND_DISTRIBUTION.md#december-29-ffvi-standard-chest-gate-label).
 In-game confirmation of the new labels and handoffs is pending.

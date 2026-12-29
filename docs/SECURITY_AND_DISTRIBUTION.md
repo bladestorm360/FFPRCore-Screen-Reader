@@ -1,5 +1,19 @@
 # Build and distribution security
 
+## December 29 FFVI standard chest gate label
+
+The Floating Continent route and navigation speech checks verified the
+standard **Story gated** label and the existing gate filter. The focused
+build verified 79 embedded resources and the smoke host resolved all 47
+exports. Defender definitions 1.469.20.0 reported zero detections in the
+22-file payload. Exclusion verification was unavailable. FFVI installation
+matched all 22 payload hashes and preserved 28 protected file states.
+Natural-play confirmation is pending.
+
+Installed DLL SHA-256
+`727fa9417f2719db978664ef7fa9c934aade8f8b976b31ab492876f1217cd085`.
+Receipts are in `build_check/ff6-floating-continent-gate-label-20261229`.
+
 ## December 29 FFVI Floating Continent Pathfinder gates
 
 The focused build verified 79 embedded resources. The navigation speech

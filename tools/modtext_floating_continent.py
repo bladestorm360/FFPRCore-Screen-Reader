@@ -6,13 +6,6 @@ ROOT=Path(__file__).resolve().parents[1]
 ROWS={
  MISSED:dict(en=MISSED,ja='崩壊により、その宝箱には到達できません。{0}へ進んでください。',fr='Ce coffre est inaccessible après l’effondrement. Continuez vers {0}.',it='Quel forziere è irraggiungibile dopo il crollo. Prosegui verso {0}.',de='Diese Truhe ist nach dem Einsturz nicht mehr erreichbar. Gehe weiter zu {0}.',es='Ese cofre queda aislado tras el derrumbe. Continúa hacia {0}.',ko='붕괴 후에는 그 보물 상자에 갈 수 없습니다. {0}(으)로 계속 이동하세요.',zht='崩塌後已無法到達那個寶箱。繼續前往{0}。',zhc='崩塌后已无法到达那个宝箱。继续前往{0}。',ru='После обвала этот сундук недоступен. Продолжайте к {0}.',pt='Esse baú ficou inacessível após o desabamento. Continue até {0}.',th='หลังทางถล่มจะไปถึงหีบใบนั้นไม่ได้แล้ว ไปต่อที่ {0}')}
 ROWS.update({
- 'Available during the timed escape.': dict(
-    en='Available during the timed escape.', ja='制限時間付きの脱出中に取れます。',
-    fr='Accessible pendant la fuite chronométrée.', it='Accessibile durante la fuga a tempo.',
-    de='Während der Flucht mit Zeitlimit erreichbar.', es='Accesible durante la huida contrarreloj.',
-    ko='시간 제한이 있는 탈출 중에 열 수 있습니다.', zht='可以在限時逃脫時取得。',
-    zhc='可以在限时逃脱时取得。', ru='Доступен во время побега с ограничением по времени.',
-    pt='Disponível durante a fuga cronometrada.', th='เปิดได้ระหว่างการหลบหนีแบบจำกัดเวลา'),
  'The collapse has cut off this chest.': dict(
     en='The collapse has cut off this chest.', ja='崩落でこの宝箱への道が断たれました。',
     fr='L’effondrement a coupé l’accès à ce coffre.', it='Il crollo ha bloccato l’accesso a questo forziere.',

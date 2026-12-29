@@ -875,7 +875,7 @@ int main() {
         fixture::entity->cell_x=103;
         fixture::entity->cell_y=21;
         field::format_current_entity([&](std::wstring text){label=std::move(text);});
-        expect(label.find(timed_escape_gate())!=label.npos,"the fourth chest reports the timed escape story gate");
+        expect(label.find(L"(Story gated)")!=label.npos,"the fourth chest uses the standard story-gate label");
     }
     std::printf("Navigation speech: category/focus, route-aware floors, beacon, Storyline, and selected chest routes: %d failures\n", failures);
     return failures ? 1 : 0;

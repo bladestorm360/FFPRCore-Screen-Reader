@@ -26638,20 +26638,6 @@
     "th": "เลือก “{0}”",
     "pt": "Escolha “{0}”."
   },
-  "Available during the timed escape.": {
-    "en": "Available during the timed escape.",
-    "ja": "制限時間付きの脱出中に取れます。",
-    "fr": "Accessible pendant la fuite chronométrée.",
-    "it": "Accessibile durante la fuga a tempo.",
-    "de": "Während der Flucht mit Zeitlimit erreichbar.",
-    "es": "Accesible durante la huida contrarreloj.",
-    "ko": "시간 제한이 있는 탈출 중에 열 수 있습니다.",
-    "zht": "可以在限時逃脫時取得。",
-    "zhc": "可以在限时逃脱时取得。",
-    "ru": "Доступен во время побега с ограничением по времени.",
-    "pt": "Disponível durante a fuga cronometrada.",
-    "th": "เปิดได้ระหว่างการหลบหนีแบบจำกัดเวลา"
-  },
   "The collapse has cut off this chest.": {
     "en": "The collapse has cut off this chest.",
     "ja": "崩落でこの宝箱への道が断たれました。",
