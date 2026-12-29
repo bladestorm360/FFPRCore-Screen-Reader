@@ -2,6 +2,7 @@
 // Each predicate is a documented game flag, local, party, or occupied switch.
 // The shared route worker still decides actual reachability with current gates.
 #include "story_model.h"
+#include "floating_continent_chests.h"
 #include "palace_tour.h"
 #include "dream_train_maze.h"
 #include "zone_eater_roof.h"
@@ -9,6 +10,7 @@
 #include <algorithm>
 #include <cmath>
 #include <climits>
+#include <span>
 #include "../../core/core.h"
 #include "../../core/modtext.h"
 #include "../../core/field/event_labels.h"
@@ -115,6 +117,55 @@ std::optional<Target> target(const json::Value& row) {
     out.route.instruction=string(row,L"text"); // key, localized after stable NPC numbering
     return out;
 }
+}
+
+Plan plan_floating_continent_chest(const Snapshot& state, int chest)
+{
+    using namespace floating_continent;
+    modtext::LocaleScope locale(state.locale);
+    Plan out;
+    out.map = state.map;
+    if (!region(state.map) || (chest != switch_chest && chest != escape_chest)) return out;
+    out.supported = true;
+    const bool escape = chest == escape_chest;
+    const auto started = state.flags.scenario[escape_started];
+    const auto opened = state.flags.treasure[escape ? 152 : 151];
+    const auto stage = state.flags.area[1];
+    if (!started || !opened || (escape && *started == 1 && !stage)) {
+        out.unknown = true;
+        out.note = T(L"Story guidance is waiting for current game state.");
+        return out;
+    }
+    if (*opened == 1 || (escape && *started == 0) || (escape && stage.value_or(0) >= 11)) {
+        out.finished = true;
+        if (*opened != 1) out.note = T(*started == 0 ? escape_only : escape_cut_off);
+        return out;
+    }
+
+    // Use the native receipts from the same full guide. A selected chest may
+    // guide its own prerequisite events and the actual save-room exit.
+    // Unrelated treasures and the collapse beyond the escape chest are excluded.
+    auto requested = state;
+    requested.guidance = {true, true};
+    auto itinerary = plan(requested);
+    if (state.map == save_room) {
+        out.targets = std::move(itinerary.targets);
+    } else if ((!escape && state.flags.area[5] == 1) || (escape && stage == 10)) {
+        for (auto& candidate : itinerary.targets)
+            if (candidate.goal.entity_id == chest) out.targets.push_back(std::move(candidate));
+    } else {
+        constexpr int switches[] = {157,151,149,147,145,135,96,87,80};
+        constexpr int escape_steps[] = {18,52,43,20,40,41,35,36,19,32,29};
+        const auto valid = escape ? std::span<const int>(escape_steps) : std::span<const int>(switches);
+        for (auto& candidate : itinerary.targets)
+            if (std::find(valid.begin(), valid.end(), candidate.goal.entity_id) != valid.end())
+                out.targets.push_back(std::move(candidate));
+    }
+    if (out.targets.empty()) {
+        out.unknown = true;
+        out.note = T(L"Story guidance is waiting for current game state.");
+    }
+    return out;
 }
 bool supported_map(int map) {
     if(palace_tour_map(map))return true;

@@ -6,6 +6,7 @@
 #include "owzer_doors.h"
 #include "sealed_gate_bridges.h"
 #include "sealed_gate_chests.h"
+#include "floating_continent_chests.h"
 #include "sealed_gate_model.h"
 #include "palace_tour.h"
 #include "serpent_choices.h"
@@ -123,6 +124,7 @@ struct BridgePending {
 };
 std::optional<BridgePending> g_bridge_pending;
 int g_route_chest=-1; // explicit Pathfinder request, never set by the Puzzle Guide
+int g_floating_chest=0;
 bool g_revisit_chest=false; // open at selection, rather than collected on this route
 int g_route_exit=0;
 bool g_cave_puzzle=false;
@@ -365,7 +367,7 @@ void schedule_refresh() {
             if(g_active&&g_roof_pending&&g_roof_pending->armed)release_roof(false);
             return false;
         }
-        if(g_active&&(g_follow_walk||g_light_guide||owns_sealed_route()||g_palace_tour||g_fishing_guide)&&!autowalk::following_guide()&&
+        if(g_active&&(g_follow_walk||g_light_guide||owns_sealed_route()||g_palace_tour||g_fishing_guide||g_floating_chest)&&!autowalk::following_guide()&&
            !g_roof_pending&&!g_bridge_pending&&!g_owzer_pending)next(false);
         // The shared readout handles eligible route continuations. Defense
         // and timed crossings keep their own native alert producers.
@@ -385,6 +387,7 @@ void stop(bool announce) {
     g_bridge_pending.reset();
     frame::cancel_label("FF6.SealedGate.Phase");
     g_route_chest=-1;
+    g_floating_chest=0;
     g_revisit_chest=false;
     g_route_exit=0;
     g_cave_puzzle=false;
@@ -458,7 +461,10 @@ void release_roof(bool explicit_request) {
     });
 }
 void next(bool explicit_request, bool allow_walk) {
-    if(g_route_chest<0&&g_route_exit==0&&!policy().any()){stop(false);if(explicit_request)ffpr::say(T(L"Puzzle guidance is off"),true);return;}
+    if(g_route_chest<0&&g_route_exit==0&&!g_floating_chest&&!policy().any()){stop(false);if(explicit_request)ffpr::say(T(L"Puzzle guidance is off"),true);return;}
+    if(g_floating_chest&&ready()&&!floating_continent::region(field::current_map_id())) {
+        stop(false);return;
+    }
     if((g_route_chest>=0||g_route_exit>0)&&(!ready()||!sealed_gate::cave_room(field::current_map_id()))) {
         stop(false);return;
     }
@@ -556,13 +562,15 @@ void next(bool explicit_request, bool allow_walk) {
     const auto epoch=g_work.epoch();const auto generation=epoch->load();
     snapshot.cancelled=[epoch,generation]{return epoch->load()!=generation;};
     const int chest=g_route_chest;
+    const int floating_chest=g_floating_chest;
     const int exit=g_route_exit;
     const bool revisit=g_revisit_chest;
-    const auto planning=[chest,exit,revisit](const Snapshot& state) {
+    const auto planning=[chest,floating_chest,exit,revisit](const Snapshot& state) {
+        if(floating_chest)return plan_floating_continent_chest(state,floating_chest);
         if(chest>=0)return sealed_gate_chest_plan(state,chest,revisit);
         return exit>0 ? sealed_gate_exit_plan(state,exit) : plan(state);
     };
-    worker_job::start(g_work,std::move(snapshot),planning,[context,explicit_request,requested_at,starting,readout_token,resume,chest,exit,revisit](Plan result) {
+    worker_job::start(g_work,std::move(snapshot),planning,[context,explicit_request,requested_at,starting,readout_token,resume,chest,floating_chest,exit,revisit](Plan result) {
         if(!readout::current(readout_token)||context!=g_context||!g_active||!ready()||result.map!=field::current_map_id()||!policy().allows_mask(result.puzzle_types))return;
         if(g_palace_tour&&!palace_tour_timer_running()){stop(false);return;}
         if(!result.supported||result.finished) {
@@ -591,7 +599,7 @@ void next(bool explicit_request, bool allow_walk) {
         if(g_fishing_guide && fast_fish && result.map==fishing::beach) fishing::arm_catch();
         else fishing::cancel_catch();
         std::wstring prefix;
-        if(chest<0&&exit==0&&starting&&ui::prefs::puzzle_guide_verbose()&&(!result.bridge||!result.bridge->immediate)) {
+        if(chest<0&&!floating_chest&&exit==0&&starting&&ui::prefs::puzzle_guide_verbose()&&(!result.bridge||!result.bridge->immediate)) {
             prefix=TF(L"Puzzle guide: {0}",{field::baked_nav::map_name_of(result.map)})+L". ";
             if(!result.introduction.empty())prefix+=result.introduction+L" ";
         }
@@ -795,7 +803,7 @@ void d_party(void* self,int32_t slot,const void* mi) {
 int install() {
     actions::define("GameModule.PuzzleGuidePolicyChanged",[]{stop(false);});
     actions::define("GameModule.PuzzleGuide",[]{hooks::guarded("FF6.StoryGuide.Next",[]{
-        if(g_storyline_route||g_route_chest>=0)stop(false);
+        if(g_storyline_route||g_route_chest>=0||g_floating_chest)stop(false);
         g_storyline_route=false;next(true);
     });});
     actions::define("GameModule.StorylineRoute",[]{hooks::guarded("FF6.StoryGuide.StorylineRoute",[]{
@@ -837,7 +845,7 @@ int install() {
     });
     actions::define("GameModule.GuidedWalkCancelled",[]{stop(false);});
     actions::define("GameModule.PuzzleGuideMove",[]{observe_manual_endpoint();});
-    actions::define("FF6.SealedGate.SelectionChanged",[]{if(g_route_chest>=0||g_route_exit>0)stop(false);});
+    actions::define("FF6.StoryGuide.SelectionChanged",[]{if(g_route_chest>=0||g_route_exit>0||g_floating_chest)stop(false);});
     actions::define("GameModule.AutowalkDisabled",[]{
         forget_walk();
         if(owns_sealed_route()) {
@@ -946,6 +954,17 @@ bool request_sealed_gate_exit(const field::baked_nav::MapGoal& goal,bool walking
     field::baked_nav::remember_destination(goal,field::TargetKind::Transition,
         field::map_exit_name(exit==2?406:408));
     next(true,walking);
+    return true;
+}
+bool request_floating_continent_chest(const field::baked_nav::MapGoal& goal, bool walking) {
+    using namespace floating_continent;
+    const int chest = selected_chest(goal);
+    if (!chest || !ready() || !region(field::current_map_id())) return false;
+    if (chest == switch_chest && field::map_state::ready_scenario_flag(escape_started) == 1) return false;
+    if (g_floating_chest != chest) stop(false);
+    g_storyline_route = false;
+    g_floating_chest = chest;
+    next(true, walking);
     return true;
 }
 Snapshot capture_snapshot() {

@@ -233,7 +233,7 @@ void* map_handle(){fixture::native();return nullptr;}void* player(){fixture::nat
 const std::wstring& scene_name(){fixture::native();return fixture::scene;}
 std::wstring map_exit_name(int id){fixture::native();return std::to_wstring(id);}
 }
-namespace field::map_state {Flags snapshot(){fixture::native();++fixture::state_reads;return fixture::flags;} std::optional<int> scenario_flag(int n){fixture::native();++fixture::scalar_reads;return n>=0&&n<1024?fixture::flags.scenario[size_t(n)]:std::optional<int>{};} }
+namespace field::map_state {Flags snapshot(){fixture::native();++fixture::state_reads;return fixture::flags;} std::optional<int> scenario_flag(int n){fixture::native();++fixture::scalar_reads;return n>=0&&n<1024?fixture::flags.scenario[size_t(n)]:std::optional<int>{};} std::optional<int> ready_scenario_flag(int n){return scenario_flag(n);} }
 namespace field::scanner {
 void invalidate_map(){fixture::native();}
 bool remembered_chest(baked_nav::MapGoal& goal, std::wstring&) {
@@ -278,6 +278,7 @@ int install_choices(){return 0;}
 }
 #endif
 namespace ffpr::ff6::story {
+Plan plan_floating_continent_chest(const Snapshot& input,int){Plan out;out.map=input.map;return out;}
 bool supported_map(int map){if(palace_tour_map(map))return true;if(map>=334&&map<=343)return true;if(map>=290&&map<=295)return true;if(map==311||(map>=488&&map<=492))return true;return map==274||map==278||map==383||map==472||map==474||map==475||map==201||map==433||map==434||map==496||map==300||map==304||map==597||(map>=190&&map<=193)||map==143||map==162||map==88||map==2||map==218||map==249||map==41||map==48||map==50||map==52||map==60||map==626||map==584||map==540||(map>=405&&map<=411)||map==498||map==499||map==19||map==318||map==320||map==117||map==504||map==507||map==372||map==577||map==466||map==486||map==445||map==386||map==387||map==431||map==631||map==345||map==346;}
 Plan plan(const Snapshot& input){
  Plan out;out.map=input.map;out.supported=true;out.finish_on_exit=fixture::finish_exit;out.finish_on_scenario=fixture::finish_scenario;out.finish_through=fixture::exit_through;out.introduction=L"Do not repeat this introduction";

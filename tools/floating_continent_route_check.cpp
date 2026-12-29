@@ -48,14 +48,15 @@ bool check_blackjack_inventory()
                 return_filtered, save_room_browsable);
     return return_filtered && save_room_browsable;
 }
-bool follow(map_state::Flags& f,Cell& at,int id,bool guided=false){
+bool follow(map_state::Flags& f,Cell& at,int id,bool guided=false,int selected_chest=0){
  for(int leg=0;leg<16;++leg){
   RouteSnapshot s(map_state::Resolver(f,fixture::records));s.map_id=f.current_map_id;s.submap=baked::submap_by_map_id(s.map_id);s.layer=at.layer;s.position=world_of_cell(*s.submap,at);s.vehicle={true,1,baked::transport(1)->type,{}};s.vehicle_shortcuts=false;s.locale=L"en";s.goal.map_id=s.map_id;s.goal.entity_id=id;s.goal.avoid_other_events=true;s.goal.allow_scripted_crossings=true;
   for(const auto& source:baked::grids(*s.submap).objects)if(source.type!=baked::ObjType::Warp&&source.type!=baked::ObjType::PointIn&&source.entity_id()==id){const auto o=s.state.effective(*s.submap,source);s.goal.cell={o.layer,o.tx,o.ty};s.goal.raw_name=baked::object_identifier(source);s.kind=baked_route::step_event(o)?TargetKind::Spot:TargetKind::Interact;break;}
   obstacles(s);Planned p;std::thread worker([&]{
    if(guided){
     ffpr::ff6::story::Snapshot input;input.map=f.current_map_id;input.flags=f;input.player=at;input.locale=L"en";
-    auto advice=ffpr::ff6::story::plan(input);
+    auto advice=selected_chest ? ffpr::ff6::story::plan_floating_continent_chest(input,selected_chest)
+                               : ffpr::ff6::story::plan(input);
     if(!advice.supported||advice.unknown||advice.finished||advice.targets.empty())return;
     s.candidates=std::move(advice.targets);
    }
@@ -83,7 +84,8 @@ int scenario(const json::Value& cases){
   const auto* start=row.get(L"start"),*list=row.get(L"steps");if(!start||start->arr.size()!=3||!list||list->arr.size()>128)return 2;
   Cell at{int(start->arr[0].n),int(start->arr[1].n),int(start->arr[2].n)};
   const auto* guide=row.get(L"guide");
-  for(const auto& step:list->arr){++steps;const auto* e=step.get(L"entity");if(!e)return 2;const bool ok=follow(f,at,int(e->n),guide&&guide->b);const auto* wanted=step.get(L"reachable");const bool expected=!wanted||wanted->b;
+  const auto* selected=row.get(L"selected_chest");
+  for(const auto& step:list->arr){++steps;const auto* e=step.get(L"entity");if(!e)return 2;const bool ok=follow(f,at,int(e->n),guide&&guide->b,selected?int(selected->n):0);const auto* wanted=step.get(L"reachable");const bool expected=!wanted||wanted->b;
    if(ok!=expected){++failures;std::printf("FAIL expected reachability%d\n",expected);break;}
    apply(f,step.get(L"after"));if(const auto* pos=step.get(L"landing")){if(pos->arr.size()!=3)return 2;at={int(pos->arr[0].n),int(pos->arr[1].n),int(pos->arr[2].n)};}
   }
@@ -200,12 +202,38 @@ int burning_house()
  }
  return 1;
 }
+
+bool chest_gates()
+{
+ using namespace ffpr::ff6;
+ const auto* map=baked::submap_by_map_id(floating_continent::first_map);
+ if(!map)return false;
+ std::vector<int> chests;
+ for(const auto& object:baked::grids(*map).objects)
+    if(object.type==baked::ObjType::TreasureBox)chests.push_back(object.entity_id());
+ std::sort(chests.begin(),chests.end());
+ if(chests!=std::vector{6,8,10,154})return false;
+ story::Snapshot state;
+ state.map=floating_continent::first_map;
+ state.flags=flags();
+ const auto early=story::plan_floating_continent_chest(state,floating_continent::escape_chest);
+ state.flags.scenario[292]=1;
+ state.flags.area[1]=11;
+ const auto late=story::plan_floating_continent_chest(state,floating_continent::escape_chest);
+ state.flags.treasure[152]=1;
+ const auto opened=story::plan_floating_continent_chest(state,floating_continent::escape_chest);
+ if(!early.finished||!early.targets.empty()||early.note!=floating_continent::escape_only||
+    !late.finished||!late.targets.empty()||late.note!=floating_continent::escape_cut_off||
+    !opened.finished||!opened.targets.empty()||!opened.note.empty())return false;
+ std::puts("Floating Continent: four baked chests, timed gate, collapse cutoff, opened receipt");
+ return true;
+}
 }
 int main(int argc,char** argv){using namespace floating_fixture;std::setvbuf(stdout,nullptr,_IONBF,0);
  const auto read=[](const char* p){std::ifstream f(p,std::ios::binary);return std::string(std::istreambuf_iterator<char>(f),{});};
  const auto bytes=read("data/ff6/maps.bin");if(!baked::load(bytes.data(),bytes.size())||!json::parse(read("data/ff6/mapstate.json"),fixture::records)||!json::parse(read("data/ff6/puzzles.json"),fixture::guide_recipes))return 2;
  fixture::game_id=game::Id::FF6;g_loaded=g_prepared=true;
- if(!check_blackjack_inventory())return 1;
+ if(!check_blackjack_inventory()||!chest_gates())return 1;
  if(argc==2&&std::string(argv[1])=="--burning-house")return burning_house();
  if(argc==1||(argc==2&&std::string(argv[1])!="--diagnostic")){json::Value cases;if(!json::parse(read(argc==1?"tools/floating_continent_cases.json":argv[1]),cases))return 2;return scenario(cases);}
  auto f=flags();for(Cell at:{Cell{2,4,19},Cell{2,4,9}})for(int id:{157,151,135,96,87,80,71,160})probe(f,at,id);

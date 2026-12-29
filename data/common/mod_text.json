@@ -26637,5 +26637,61 @@
     "ru": "Выберите «{0}».",
     "th": "เลือก “{0}”",
     "pt": "Escolha “{0}”."
+  },
+  "Available during the timed escape.": {
+    "en": "Available during the timed escape.",
+    "ja": "制限時間付きの脱出中に取れます。",
+    "fr": "Accessible pendant la fuite chronométrée.",
+    "it": "Accessibile durante la fuga a tempo.",
+    "de": "Während der Flucht mit Zeitlimit erreichbar.",
+    "es": "Accesible durante la huida contrarreloj.",
+    "ko": "시간 제한이 있는 탈출 중에 열 수 있습니다.",
+    "zht": "可以在限時逃脫時取得。",
+    "zhc": "可以在限时逃脱时取得。",
+    "ru": "Доступен во время побега с ограничением по времени.",
+    "pt": "Disponível durante a fuga cronometrada.",
+    "th": "เปิดได้ระหว่างการหลบหนีแบบจำกัดเวลา"
+  },
+  "The collapse has cut off this chest.": {
+    "en": "The collapse has cut off this chest.",
+    "ja": "崩落でこの宝箱への道が断たれました。",
+    "fr": "L’effondrement a coupé l’accès à ce coffre.",
+    "it": "Il crollo ha bloccato l’accesso a questo forziere.",
+    "de": "Der Einsturz hat den Weg zu dieser Truhe abgeschnitten.",
+    "es": "El derrumbe ha bloqueado el acceso a este cofre.",
+    "ko": "붕괴로 이 보물 상자에 가는 길이 막혔습니다.",
+    "zht": "崩塌已切斷通往這個寶箱的路。",
+    "zhc": "崩塌已切断通往这个宝箱的路。",
+    "ru": "Обвал отрезал путь к этому сундуку.",
+    "pt": "O desabamento bloqueou o acesso a este baú.",
+    "th": "ทางถล่มปิดเส้นทางไปยังหีบใบนี้แล้ว"
+  },
+  "Continue through the escape route to reach this chest.": {
+    "en": "Continue through the escape route to reach this chest.",
+    "ja": "脱出ルートを進むと、この宝箱にたどり着けます。",
+    "fr": "Poursuivez sur le chemin de fuite pour atteindre ce coffre.",
+    "it": "Continua lungo la via di fuga per raggiungere questo forziere.",
+    "de": "Folge dem Fluchtweg weiter, um diese Truhe zu erreichen.",
+    "es": "Sigue por la ruta de escape para llegar a este cofre.",
+    "ko": "탈출 경로를 계속 따라가면 이 보물 상자에 도착합니다.",
+    "zht": "沿逃脫路線繼續前進即可到達這個寶箱。",
+    "zhc": "沿逃脱路线继续前进即可到达这个宝箱。",
+    "ru": "Продолжайте по пути побега, чтобы добраться до этого сундука.",
+    "pt": "Siga pela rota de fuga para chegar a este baú.",
+    "th": "ไปต่อทางหนีเพื่อไปให้ถึงหีบใบนี้"
+  },
+  "Passage switches required.": {
+    "en": "Passage switches required.",
+    "ja": "通路のスイッチを操作する必要があります。",
+    "fr": "Il faut actionner les interrupteurs du passage.",
+    "it": "Devi azionare gli interruttori del passaggio.",
+    "de": "Die Schalter im Durchgang müssen betätigt werden.",
+    "es": "Hay que accionar los interruptores del paso.",
+    "ko": "통로 스위치를 작동해야 합니다.",
+    "zht": "需要操作通道的開關。",
+    "zhc": "需要操作通道的开关。",
+    "ru": "Нужно задействовать переключатели в проходе.",
+    "pt": "É preciso acionar os interruptores da passagem.",
+    "th": "ต้องเปิดสวิตช์ทางเดิน"
   }
 }

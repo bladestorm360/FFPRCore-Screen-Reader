@@ -1,5 +1,17 @@
 # Playability and natural-play confirmation records
 
+## December 29 Floating Continent treasure
+
+Select the third chest before Ultima Weapon. Expect **Passage switches
+required** while the approach is closed. Press **Backslash** in the
+default layout to get the next switch or route to the chest. Shift+G also
+follows these switches.
+
+Before the timed escape, the fourth chest says **Available during the timed
+escape**. During the escape, ask for its directions or follow Shift+G. Open
+the chest before stepping onto the final collapse trigger. If the approach
+has already collapsed, expect the chest entry to explain the cutoff.
+
 ## December 29 Game Over and FFVI follow-up
 
 On Game Over, listen for the heading, the recent-save question if present,

@@ -45,5 +45,6 @@ struct Plan {
 };
 bool supported_map(int map);
 Plan plan(const Snapshot& snapshot);
+Plan plan_floating_continent_chest(const Snapshot& snapshot, int chest);
 Snapshot capture_snapshot(); // native owner only, bounded three-party observation
 }

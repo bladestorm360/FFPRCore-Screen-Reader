@@ -31,6 +31,7 @@
 #include "ff5_istory_b5.h"
 #include "map_state.h"
 #include "../../games/ff6/sealed_gate_chests.h"
+#include "../../games/ff6/floating_continent_chests.h"
 #include "../core.h"
 #include "../frame.h"
 #include "../game.h"
@@ -549,6 +550,25 @@ void format_current_entity(std::function<void(std::wstring)> publish)
     else if (!baked_nav::cell_at(ctx.map_handle, position, goal.cell)) {
         publish(e->format_description({}, false, T(L"Navigation map data unavailable")) + ordinal); return;
     }
+    if (game::is(game::Id::FF6) && e->kind == Kind::TreasureChest && !e->is_opened()) {
+        using namespace ffpr::ff6::floating_continent;
+        auto chest_goal = goal;
+        if (!e->remote() && e->game) chest_goal.cell.layer = game_object_layer(e->game) - 9;
+        if (const int chest = selected_chest(chest_goal)) {
+            const auto started = map_state::ready_scenario_flag(escape_started);
+            const wchar_t* note = nullptr;
+            if (chest == escape_chest && started == 0) note = escape_only;
+            if (chest == escape_chest && started == 1) {
+                if (const auto stage = map_state::area_value_on_loaded_map(map_id, area, 1)) {
+                    if (*stage < 10) note = escape_onward;
+                    if (*stage >= 11) note = escape_cut_off;
+                }
+            }
+            if (chest == switch_chest && started == 0 &&
+                map_state::area_value_on_loaded_map(map_id, area, 5) == 0) note = switch_route;
+            if (note) { publish(e->format_description({}, false, T(note)) + ordinal); return; }
+        }
+    }
     const auto generation = g_category_generation;
     baked_nav::request_browse_route(goal, target_kind_of(*e),
         [e, position, map_id = goal.map_id, generation, publish = std::move(publish)](baked_nav::BrowseRoute path) {
@@ -627,6 +647,8 @@ void announce_ready_entity(bool walking, double requested_at, bool automatic = f
         name=e->display_name()+(floor.empty()?std::wstring():L" ("+floor+L")");
     }
     if (!automatic && game::is(game::Id::FF6)) {
+        if(kind==TargetKind::Interact&&(!e||!e->is_opened())&&
+           ffpr::ff6::story::request_floating_continent_chest(walk_goal,walking))return;
         if(kind==TargetKind::Interact&&ffpr::ff6::story::request_sealed_gate_chest(walk_goal,walking))return;
         if(kind==TargetKind::Transition&&ffpr::ff6::story::request_sealed_gate_exit(walk_goal,walking))return;
     }
@@ -832,7 +854,7 @@ void cycle(bool next)
         if (selection_changed) {
             readout::cancel();
             ffpr::fieldnav::autowalk::cancel(true);
-            actions::run("FF6.SealedGate.SelectionChanged");
+            actions::run("FF6.StoryGuide.SelectionChanged");
         }
         if ((selection_changed||!queries::is("FF6.SealedGate.RouteActive"))&&!ffpr::fieldnav::autowalk::active())
             baked_nav::clear_pending();
@@ -867,7 +889,7 @@ Category adjacent_category(Category from, bool next)
 void announce_category_change(double requested_at)
 {
     retire_storyline_route();
-    actions::run("FF6.SealedGate.SelectionChanged");
+    actions::run("FF6.StoryGuide.SelectionChanged");
     if (game::is(game::Id::FF5) && current_map_id() == pyramid_routes::timed_floor)
         actions::run("GameModule.PyramidChestSelectionChanged");
     readout::cancel();

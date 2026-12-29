@@ -88,3 +88,34 @@ are retained in completion.json. No combined Main release/install is claimed.
 The Floating Continent's cross-floor inventory includes its save room and
 stops at the native return choice to the Blackjack.
 [Transition and regression check](FF6_THAMASA_CID_20261229.md#floating-continent-destinations).
+
+## December 29 selected chest routes
+
+The map contains four type-only chest entries, shared by both Floating
+Continent map IDs. The inspected playthrough recorded the first pickup and
+the Gigantos victory and reward. The other two chest entries were unopened
+in the same log.
+
+| Chest | Native evidence and Pathfinder behavior |
+| --- | --- |
+| First | Actor 6 at upper 35,17. Treasure receipt 150. |
+| Second | Actor 154 at upper 48,24. Treasure receipt 247 and native battle victory 290. |
+| Third | Actor 8 at upper 98,40. The last group of controls advances through 135, 96, 87 and 80. Control 80 opens the chest approach before Ultima Weapon. Pathfinder reports the passage-switch prerequisite and gives directions to the next verified control. |
+| Fourth | Actor 10 at upper 103,21. The native timer start opens its route. Pathfinder explains the timed gate or gives directions through the active escape steps. The chest is approached from the east before the collapse triggered by 21 or 22. After that collapse, the unopened entry reports the cutoff. |
+
+The explicit chest request reuses the same authored journey and owned flag
+snapshot as Shift+G. It narrows the route to selected-chest prerequisites,
+retains the save-room return and removes unrelated treasures and onward
+collapse from the candidate list. The controller resumes after native
+field readiness, and changing the Pathfinder selection cancels the route.
+Browse only reads bounded state for the two exact unopened chest identities.
+The normal guide still offers the complete journey.
+
+The route fixture covers the four chest identities, the reported third-chest
+approach, a second starting position, the normal and alternate branches
+toward the escape chest, the early gate, the cutoff and the opened receipt.
+The production story model and route worker passed 88 steps across 12
+cases with the existing map bake. The story controller regression also
+passed. The December 29 build is installed for FFVI.
+[Payload verification](../SECURITY_AND_DISTRIBUTION.md#december-29-ffvi-floating-continent-treasure).
+In-game confirmation of the new labels and handoffs is pending.

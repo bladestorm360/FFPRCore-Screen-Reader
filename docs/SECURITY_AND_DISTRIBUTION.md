@@ -1,5 +1,21 @@
 # Build and distribution security
 
+## December 29 FFVI Floating Continent treasure
+
+The focused build verified all 79 embedded resources. The production
+route replay passed 88 steps across 12 cases. The story controller check
+and all 12 chest status translations passed.
+
+The smoke host resolved all 47 exports and verified the boot log.
+Defender definitions 1.469.20.0 reported zero detections across the
+22 exact staged files. Exclusion verification was unavailable. The FFVI
+installation matched all 22 payload hashes and preserved 28 protected
+file states. Natural-play confirmation is pending.
+
+Installed DLL SHA-256
+`708f91f8782055c5eec198478046c3cf5a5ac5951434dd0eff1d128aab896701`.
+Receipts are in `build_check/ff6-floating-continent-chests-20261229`.
+
 ## December 29 FFVI fastest-fish guide
 
 The focused build verified 79 embedded resources. The Solitary Island replay
