@@ -2,18 +2,23 @@
 #include "../../core/core.h"
 #include "../../core/field/field_api.h"
 #include "../../core/field/map_state.h"
+#include "../../core/fieldnav/autowalk.h"
 #include "../../core/frame.h"
 #include "../../core/hooks.h"
+#include "../../core/input/input.h"
 #include "../../core/refs.h"
 #include "../../core/settings.h"
 #include "../../core/system/system.h"
 
 namespace ff6::cid_fishing {
 namespace {
+namespace autowalk = ffpr::fieldnav::autowalk;
 constexpr int kCabin = 191;
 constexpr int kIslandStart = 297;
 constexpr int kRecovered = 305;
 constexpr int kDied = 525;
+constexpr int kFastFishCaught = 301;
+constexpr int kFastFishSpawned = 549;
 constexpr int kScenarioVariable = 8;
 constexpr int kHealth = 2;
 // The native health ladder selects recovery above 255. Its final comparison
@@ -35,6 +40,37 @@ ref::Method mSet{kStorage, "Set", 3};
 using Command = int (*)(void*, const void*);
 Command native_check_health, native_compare;
 uint64_t attempt = 0;
+uint64_t catch_generation = 0;
+bool catch_pending = false, catch_posted = false;
+
+bool catch_context_ready()
+{
+    return ffpr::system::is_field_navigation_ready() && !ffpr::system::input_transition_blocked() &&
+        input::game_window_focused() && !menu_state::any_active() && !queries::is("ModMenu.IsOpen") &&
+        field::current_map_id() == beach;
+}
+
+void observe_catch(void* observer)
+{
+    if (!catch_pending || catch_posted || !ffpr::system::is_field_navigation_ready()) return;
+    hooks::guarded("CidFishing.ObserveCatch", [&] {
+        if (!field::observed_guide_npc(observer, fastest_fish)) return;
+        catch_posted = true;
+        const auto generation = catch_generation;
+        const auto identity = reinterpret_cast<uintptr_t>(observer);
+        frame::next_frame([generation, identity] {
+            if (!catch_pending || generation != catch_generation) return;
+            catch_posted = false;
+            if (!catch_context_ready() || field::map_state::ready_scenario_flag(kFastFishCaught) != 0) return;
+            // Resolve the current observer and the moving fish again. The
+            // previous native object is retained only as an identity token.
+            field::confirm_guide_npc(reinterpret_cast<const void*>(identity), fastest_fish, [] {
+                cancel_catch();
+                if (autowalk::following_guide()) autowalk::cancel();
+            });
+        }, "FF6.CidFishing.Confirm");
+    });
+}
 
 bool unresolved()
 {
@@ -94,5 +130,27 @@ bool can_offer_auto_success()
     return field::map_state::ready_scenario_flag(kIslandStart) == 1 &&
         field::map_state::ready_scenario_flag(kRecovered) == 0 &&
         field::map_state::ready_scenario_flag(kDied) == 0;
+}
+
+bool arm_catch()
+{
+    if (catch_pending) return true;
+    using field::map_state::ready_scenario_flag;
+    if (!frame::on_main_thread() || !catch_context_ready() ||
+        ready_scenario_flag(kIslandStart) != 1 || ready_scenario_flag(kRecovered) != 0 ||
+        ready_scenario_flag(kDied) != 0 || ready_scenario_flag(kFastFishSpawned) != 1 ||
+        ready_scenario_flag(kFastFishCaught) != 0) return false;
+    catch_pending = autowalk::set_guide_interaction_observer(&observe_catch, fastest_fish);
+    return catch_pending;
+}
+
+bool catch_armed() { return catch_pending; }
+
+void cancel_catch()
+{
+    if (!catch_pending) return;
+    ++catch_generation;
+    catch_pending = catch_posted = false;
+    autowalk::set_guide_interaction_observer(nullptr);
 }
 }

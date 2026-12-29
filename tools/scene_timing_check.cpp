@@ -45,6 +45,10 @@ std::wstring scene = L"sc_e_0046";
 int cid_health = 0;
 int cid_writes = 0;
 bool cid_eligible = true, cid_auto = false;
+bool fastest_spawned = false, fastest_caught = false, fish_ready = false;
+bool fishing_blocked = false, fishing_walk = false;
+int catch_calls = 0;
+void (*fish_observer)(void*) = nullptr;
 void set_cid_health(void* storage, int category, int index, int value, const void*) {
     if (storage != &cid_health || category != 8 || index != 2) std::abort();
     cid_health = value;
@@ -114,7 +118,10 @@ ref::Field fFieldController{kFieldController, "fieldController"};
 }
 namespace field::map_state {
 std::optional<int> local_value(int, int index) { return index == 7 ? fixture::attract : std::nullopt; }
-std::optional<int> scenario_flag(int index) { return index == 297 && fixture::cid_eligible ? 1 : 0; }
+std::optional<int> scenario_flag(int index) {
+    return (index == 297 && fixture::cid_eligible) || (index == 549 && fixture::fastest_spawned) ||
+        (index == 301 && fixture::fastest_caught) ? 1 : 0;
+}
 std::optional<int> ready_scenario_flag(int index) { return scenario_flag(index); }
 }
 namespace events { void on(Kind, std::function<void()>) {} }
@@ -123,6 +130,29 @@ uint64_t field_event_generation() { return fixture::gimmick || fixture::ready_fi
 uint64_t ff6_gimmick_event_generation() { return fixture::gimmick ? fixture::generation : 0; }
 uint64_t main_game_generation() { return fixture::session; }
 bool is_field_navigation_ready() { return fixture::ready_field; }
+bool input_transition_blocked() { return fixture::fishing_blocked; }
+}
+namespace input { bool game_window_focused() { return true; } }
+namespace menu_state { bool any_active() { return false; } }
+namespace queries { bool is(const char*) { return false; } }
+namespace ffpr::fieldnav::autowalk {
+bool set_guide_interaction_observer(void (*callback)(void*), int id) {
+    if (callback && id != 16) std::abort();
+    fixture::fish_observer = callback;
+    return true;
+}
+bool following_guide() { return fixture::fishing_walk; }
+void cancel(bool, std::source_location) { fixture::fishing_walk = false; }
+}
+namespace field {
+bool observed_guide_npc(void* observer, int id) { return observer == &fixture::effect && id == 16 && fixture::fish_ready; }
+bool confirm_guide_npc(const void* observer, int id, void (*before_confirm)()) {
+    if (!observed_guide_npc(const_cast<void*>(observer),id)) return false;
+    before_confirm();
+    if (fixture::fishing_walk) std::abort();
+    ++fixture::catch_calls;
+    return true;
+}
 }
 namespace ffpr::fieldnav::map_transition { bool is_screen_fading() { return fixture::fade_covers; } }
 namespace ffpr::dialogue {
@@ -172,6 +202,7 @@ int every_frame(Step step, const char*, int cap) {
 void after_seconds(double delay, Task task, const char*) {
     fixture::delayed.emplace_back(fixture::clock_seconds + delay, std::move(task));
 }
+void next_frame(Task task, const char*) { fixture::delayed.emplace_back(fixture::clock_seconds, std::move(task)); }
 }
 namespace unity {
 bool alive(void* object) { return object != nullptr; }
@@ -1371,6 +1402,39 @@ int main()
         fishing::check_health(&puppet, nullptr);
         fishing::compare_health(&puppet, nullptr);
         expect(cid_writes == 1, "a resolved fishing episode cannot be modified");
+        cid_eligible = true;
+        ready_field = true;
+        map_id = 192;
+        expect(!fishing::arm_catch(), "no fast spawn cannot arm an automatic catch");
+        fastest_spawned = true;
+        expect(fishing::arm_catch() && fish_observer, "the active guide listens for the native catch window");
+        fish_observer(&effect);
+        tick();
+        expect(catch_calls == 0 && fishing::catch_armed(), "the wait lasts while the fish is out of reach");
+        fish_ready = true;
+        fish_observer(&effect);
+        fish_ready = false;
+        tick();
+        expect(catch_calls == 0 && fishing::catch_armed(), "a fish that moves before Confirm is not caught from a stale observation");
+        fish_ready = true;
+        fish_observer(&effect);
+        fishing_blocked = true;
+        tick();
+        expect(catch_calls == 0 && fishing::catch_armed(), "native event ownership delays the catch");
+        fishing_blocked = false;
+        fishing_walk = true;
+        fish_observer(&effect);
+        fish_observer(&effect);
+        tick();
+        expect(catch_calls == 1 && !fish_observer && !fishing_walk, "one native window catches once and releases the guide walk first");
+        fastest_caught = true;
+        expect(!fishing::arm_catch(), "a caught fish cannot be confirmed again");
+        fastest_caught = false;
+        expect(fishing::arm_catch(), "a newly available fast fish can be caught later");
+        fish_observer(&effect);
+        fishing::cancel_catch();
+        tick();
+        expect(catch_calls == 1 && !fish_observer, "closing the guide cancels a queued catch");
     }
     expect(audited_scene_cues == 3, "the replay includes the Lute slab, Deist flight, and Fire-Powered Ship door");
     expect(opera_field_cues == 22, "all new Opera field cues use native commands through the world-map arrival");

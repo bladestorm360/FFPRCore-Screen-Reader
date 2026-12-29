@@ -2157,5 +2157,37 @@ int main(){
     expect(has_trace("stop-source=autowalk_native_check.cpp:"),
            "the Storyline trace identifies the exact cancellation caller");
  }
+ {
+    fixture::game = game::Id::FF6;
+    fixture::map_id = 192;
+    fixture::cell = {1,21,8};
+    fixture::pose_ready = true;
+    fixture::auto_interact = false;
+    fixture::player = {};
+    fixture::player.heading = {1,0};
+    fixture::map.observer = &fixture::interaction_observer;
+    fixture::interaction_observer.player = &fixture::player;
+    fixture::interaction_observer.observing = true;
+    fixture::interaction_observer.candidate = &fixture::interactible;
+    fixture::interactible = {17,6,0,true,true,false,{22,8,0}};
+    const auto release = +[] { a::cancel(); };
+    const int before = fixture::interaction_calls;
+    expect(!field::observed_guide_npc(&fixture::interaction_observer,16) &&
+           !field::confirm_guide_npc(&fixture::interaction_observer,16,release),
+           "the guide cannot Confirm the ordinary fish even when the native observer selects it");
+    fixture::interactible.id = 16;
+    expect(field::observed_guide_npc(&fixture::interaction_observer,16), "native observer notices the fastest fish");
+    fixture::interactible.position.x = 23;
+    expect(!field::confirm_guide_npc(&fixture::interaction_observer,16,release),
+           "an observed fish that swims away before Confirm is out of reach");
+    fixture::interactible.position.x = 22;
+    fixture::interactible.actionable = false;
+    expect(!field::confirm_guide_npc(&fixture::interaction_observer,16,release), "native CanAction still controls the catch");
+    fixture::interactible.actionable = true;
+    expect(!field::confirm_guide_npc(&fixture::wrong_observer,16,release), "a stale observer cannot Confirm");
+    expect(field::confirm_guide_npc(&fixture::interaction_observer,16,release) &&
+           fixture::interaction_calls == before + 1 && fixture::dispatched_candidate == &fixture::interactible,
+           "the facing fish in reach receives a single native Confirm with Auto-interact off");
+ }
  std::printf("Autowalk native input, vehicle waits and route refresh: %d failures\n",failures);return failures?1:0;
 }

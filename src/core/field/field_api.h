@@ -108,6 +108,8 @@ bool autowalk_key_confirm_ready(void* player);
 /// whether the native controller queued an event action for the planned actor.
 bool confirm_autowalk_interaction(void* map, void* controller, void* player, int direction,
     const route_progress::InteractionTarget& expected, const void* identity, void* candidate);
+bool observed_guide_npc(void* observer, int id);
+bool confirm_guide_npc(const void* observer, int id, void (*before_confirm)());
 /// FFI_ScreenReaderMod.GetCurrentMapId: the current map id, or -1.
 int current_map_id();
 /// World positions of the current map's exits (for wall tones near exits).

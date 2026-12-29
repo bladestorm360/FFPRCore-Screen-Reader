@@ -216,6 +216,11 @@ bool start_windowed_guide_leg(const field::PathInfo& path,double safe_until) {
 }
 }
 namespace input {bool game_window_focused(){fixture::native();return fixture::focused;} }
+namespace ff6::cid_fishing {
+bool arm_catch() { return false; }
+bool catch_armed() { return false; }
+void cancel_catch() {}
+}
 namespace log_ {void write(const char*,...){} }
 namespace unity {int array_length(void* a){fixture::native();if(a==&fixture::door_locals)return 8;return a?int(static_cast<std::vector<void*>*>(a)->size()):0;} void* array_at(void* a,int i){fixture::native();return a&&i>=0&&i<array_length(a)?(*static_cast<std::vector<void*>*>(a))[i]:nullptr;} void* transform(void* p){fixture::native();return p;} Vec3 local_position(void* p){fixture::native();return static_cast<fixture::Actor*>(p)->position;} }
 namespace field {

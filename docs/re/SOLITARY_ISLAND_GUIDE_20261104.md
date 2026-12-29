@@ -22,17 +22,33 @@ actual player poses, route checks and previous-data preservation.
 
 ## Fishing loop
 
-The actual useful fish are NPC16/17. NPC18/19 are harmful and are never targets
-in the solution. Catch receipts301..304 and actual spawn receipts549..552 are
-already copied by the existing scenario snapshot. No new native getter, hook,
-polling or hidden numerical-health output is added.
+Shift+G goes only for the fastest fish, beach NPC 16. It uses movement-speed
+entry 26 and gives a 32-point benefit. Scenario 549 selects its spawn, and catch
+receipt 301 sends the guide back to Cid. When the fast fish is absent, Cid's
+normal interaction rerolls the spawns. Feeding consumes every carried fish,
+including any catches the player collected independently. Both native story
+outcomes are guided.
 
-Shift+G first returns any held useful catch to the real living Cid7. Otherwise
-it prefers the actual available tasty fish16, then the useful ordinary fish17.
-When neither is available it returns to Cid, whose actual0616 interaction
-rerolls the fish. Feeding consumes every fish carried; the instruction says so.
-The guide does not promise recovery if the player has already collected harmful
-fish or the game's timer expires. Both native story outcomes are fully guided.
+The guide waits for native field control after rerolls, catches and feeding.
+While the fastest-fish step is active on the beach, it uses the normal native
+interaction observer. The build-matched FFVI field Player update calls
+FieldController.UpdateObserver and InteractiveTargetObserver.SearchInteractiveArea.
+Face the fish as it comes within reach. The guide checks
+the current candidate, action availability and live tile again on the owner
+frame before issuing Confirm, including when Auto-interact is off. It keeps
+waiting if the fish moves out of range. The exact catch releases any guide
+walk and consumes the pending Confirm. Ctrl+G, map departure and battle entry
+cancel the catch. One pending callback carries the observer's identity and a
+guide generation. It re-resolves the active observer and fish before Confirm.
+Cid's conversation uses normal interaction.
+
+The December 29 route replay passed 36 assertions, including a reroll with
+only slower fish and a fastest-fish catch while the player holds an ordinary
+fish. The native owner fixture passed the observer identity, current range,
+action availability and Auto-interact-off checks. The guide fixture passed
+waiting, cancellation of a queued Confirm and one Confirm per catch window.
+[Verified FFVI installation](../SECURITY_AND_DISTRIBUTION.md#december-29-ffvi-fastest-fish-guide).
+
 An optional recovery assist now appears during unresolved fishing in Mod Menu →
 Navigation. Turn it on and talk to Cid to use the native recovery scene. The
 manual guide remains available. [Recovery assist and checks](FF6_THAMASA_CID_20261229.md).

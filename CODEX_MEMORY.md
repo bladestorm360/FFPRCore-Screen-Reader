@@ -1,5 +1,11 @@
 # Native FFPR durable memory
 
+**December 29 FFVI fastest-fish guide.** Shift+G targets the fastest fish
+only and waits for the native interaction window. The existing field
+observer owns the exact catch. The guide resumes from the ready field
+after fishing or talking to Cid.
+[Solitary Island fishing checks](docs/re/SOLITARY_ISLAND_GUIDE_20261104.md#fishing-loop).
+
 **December 29 Game Over, FFVI scenes and fishing.** The shared modal reader
 announces Game Over, the visible question and the focused choice in order.
 FFVI adds animation cues from Leo's battle aftermath through the Blackjack

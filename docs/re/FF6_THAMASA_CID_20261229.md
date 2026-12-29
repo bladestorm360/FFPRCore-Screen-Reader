@@ -43,7 +43,8 @@ All entries use the existing Visual descriptions control.
 During the unresolved fishing episode, Mod Menu → Navigation offers
 **Save Cid automatically**. It defaults to Off and is stored with the existing
 settings. With the setting on, talk to Cid in his house to trigger the normal
-recovery scene. Shift+G still directs the native fishing loop and raft route.
+recovery scene. Shift+G directs the fishing loop and raft route.
+[Fastest-fish wait and catch behavior](SOLITARY_ISLAND_GUIDE_20261104.md#fishing-loop).
 
 Map 191 sc_e_0616 runs the Cid timer health check at instruction 3, processes
 any held fish, then evaluates the health ladder beginning at instruction 62.

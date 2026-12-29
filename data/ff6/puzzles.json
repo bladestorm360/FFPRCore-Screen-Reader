@@ -24001,41 +24001,6 @@
             ],
             [
               "scenario",
-              302,
-              "eq",
-              1
-            ]
-          ],
-          "targets": [
-            {
-              "map": 191,
-              "entity": 7,
-              "raw": "シド:ev_e_0615(ベットへ)",
-              "group": "ev_e_0615",
-              "kind": "interact",
-              "text": "Give Cid every fish you are carrying.",
-              "avoid_other_events": false,
-              "allow_scripted_crossings": true,
-              "allow_world_transit": true
-            }
-          ]
-        },
-        {
-          "when": [
-            [
-              "scenario",
-              305,
-              "eq",
-              0
-            ],
-            [
-              "scenario",
-              525,
-              "eq",
-              0
-            ],
-            [
-              "scenario",
               549,
               "eq",
               1
@@ -24048,42 +24013,7 @@
               "raw": "うまい魚",
               "group": "ev_e_0611",
               "kind": "interact",
-              "text": "Catch this fish, then return to Cid.",
-              "avoid_other_events": false,
-              "allow_scripted_crossings": true,
-              "allow_world_transit": true
-            }
-          ]
-        },
-        {
-          "when": [
-            [
-              "scenario",
-              305,
-              "eq",
-              0
-            ],
-            [
-              "scenario",
-              525,
-              "eq",
-              0
-            ],
-            [
-              "scenario",
-              550,
-              "eq",
-              1
-            ]
-          ],
-          "targets": [
-            {
-              "map": 192,
-              "entity": 17,
-              "raw": "ふつうの魚",
-              "group": "ev_e_0612",
-              "kind": "interact",
-              "text": "Catch this fish, then return to Cid.",
+              "text": "Wait for the fastest fish to come within reach.",
               "avoid_other_events": false,
               "allow_scripted_crossings": true,
               "allow_world_transit": true

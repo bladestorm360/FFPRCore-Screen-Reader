@@ -89,6 +89,8 @@ using AxisFn = unity::Vec2 (*)(void*, const void*);
 AxisFn o_InputAxis = nullptr;
 using SearchInteractions = void (*)(void*, const void*);
 SearchInteractions o_search_interactions = nullptr;
+void (*g_guide_interaction_observer)(void*) = nullptr;
+int g_observed_guide_entity = -1;
 bool g_interact_hooked = false;
 bool g_hooked = false, g_active = false, g_has_goal = false;
 bool g_planning = false;
@@ -447,7 +449,8 @@ void begin_interaction_arrival(const Step& step, void* player, const Cell& at)
     g_interaction_approach.reset();
     const auto& target = *step.interaction;
     const bool faced = step.face_direction >= 0 && field::face_player(player, step.face_direction);
-    if (!faced || (!target.puzzle_action && !ui::prefs::auto_interact_enabled()) ||
+    const bool observed_by_guide = g_guide_interaction_observer && target.entity_id == g_observed_guide_entity;
+    if (!faced || observed_by_guide || (!target.puzzle_action && !ui::prefs::auto_interact_enabled()) ||
         (!g_interact_hooked && !field::autowalk_uses_key_confirm(field::player_controller()))) {
         finish_arrival(step.result, step.instruction, faced, target.continue_route);
         return;
@@ -523,8 +526,11 @@ void d_search_interactions(void* observer, const void* mi)
     o_search_interactions(observer, mi);
     // Store an identity only. The field owner checks it on the next input
     // update, after real input has had the opportunity to cancel.
-    if (frame::on_main_thread() && g_interaction && kInteractionObserver.is(observer))
-        g_interaction->observed_by = observer;
+    if ((g_interaction || g_guide_interaction_observer) && frame::on_main_thread() &&
+        kInteractionObserver.is(observer)) {
+        if (g_interaction) g_interaction->observed_by = observer;
+        if (g_guide_interaction_observer) g_guide_interaction_observer(observer);
+    }
 }
 
 unity::Vec2 axis(unity::Vec2 native)
@@ -1000,6 +1006,14 @@ void field_action_returned(int map_id)
 {
     if (g_field_action_wait && g_field_action_wait->started && map_id == g_map) g_field_action_wait->returned = true;
 }
+bool set_guide_interaction_observer(void (*observer)(void*), int entity_id)
+{
+    if (!g_interact_hooked) return false;
+    g_guide_interaction_observer = observer;
+    g_observed_guide_entity = entity_id;
+    return true;
+}
+
 void cancel(bool announce, std::source_location source)
 {
     stop_walk(announce, false, source);

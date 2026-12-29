@@ -2,7 +2,7 @@
 from pathlib import Path
 import hashlib,json,sys
 ROOT=Path(__file__).resolve().parents[1]
-CATCH='Catch this fish, then return to Cid.'
+CATCH='Wait for the fastest fish to come within reach.'
 FEED='Give Cid every fish you are carrying.'
 REFRESH='Talk to Cid to refresh the fish.'
 RAFT='Board the raft.'
@@ -14,12 +14,10 @@ def author(o):
   assert hashlib.sha256(json.dumps(body,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()==wanted,locator
  c,f,r,t=o.condition,o.flag,o.rule,o.target
  fishing=[f(305),f(525)]
- # Native feeding consumes every held fish and rerolls actual549..552 spawn
- # receipts. Only16/17 are beneficial; never invent a hidden HP announcement.
+ # Native feeding consumes every held fish and rerolls the spawn receipts.
+ # Only NPC16 is the fast, highest-value catch. Flag549 owns its availability.
  rules=[r([*fishing,f(301,1)],t(191,7,FEED,'ev_e_0615')),
-        r([*fishing,f(302,1)],t(191,7,FEED,'ev_e_0615')),
         r([*fishing,f(549,1)],t(192,16,CATCH,'ev_e_0611')),
-        r([*fishing,f(550,1)],t(192,17,CATCH,'ev_e_0612')),
         r(fishing,t(191,7,REFRESH,'ev_e_0615')),
         r([f(525,1),f(307)],t(191,8,'Continue to {0}, then request guidance again.','ev_e_0627')),
         r([f(525,1),f(307,1),f(308)],t(193,1,'Continue to {0}, then request guidance again.','ev_e_0628'),t(191,8,'Continue to {0}, then request guidance again.','ev_e_0627')),
@@ -46,4 +44,4 @@ if __name__=='__main__':
   # preserve every previous guide's relative order and accepted behavior.
   at=next(i for i,g in enumerate(prior)if g['id']=='gerad_passage');prior.insert(at,guide);data['story_guides']=prior
   p.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
- print('Solitary guide:actual beneficial fish/held inventory/reroll;both Cid outcomes/bird/hidden passage/raft/full ready306. No hidden HP or timer modification.')
+ print('Solitary guide: fastest fish, held catch, reroll, both Cid outcomes and full raft arrival.')

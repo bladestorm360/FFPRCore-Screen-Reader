@@ -9,6 +9,7 @@
 #include "sealed_gate_model.h"
 #include "palace_tour.h"
 #include "serpent_choices.h"
+#include "cid_fishing.h"
 #include <algorithm>
 #include <iterator>
 #include <utility>
@@ -35,6 +36,7 @@ namespace ffpr::ff6::story {
 namespace {
 namespace readout = fieldnav::route_readout;
 namespace autowalk = fieldnav::autowalk;
+namespace fishing = ::ff6::cid_fishing;
 readout::Guide guide_readout;
 ref::Class kUser{"Last.Management", "UserDataManager",game::kFF6};
 ref::Method mParty{kUser,"set_CorpsSlotIndex",1};
@@ -56,6 +58,7 @@ bool g_active=false,g_refresh=false,g_party_cleanup=false;
 bool g_follow_walk=false;
 bool g_storyline_route=false;
 bool g_palace_tour=false;
+bool g_fishing_guide=false;
 constexpr int kNarsheLightMap = 320;
 bool g_light_guide=false;
 uint64_t g_south_figaro_cider_clue_session=0;
@@ -362,7 +365,7 @@ void schedule_refresh() {
             if(g_active&&g_roof_pending&&g_roof_pending->armed)release_roof(false);
             return false;
         }
-        if(g_active&&(g_follow_walk||g_light_guide||owns_sealed_route()||g_palace_tour)&&!autowalk::following_guide()&&
+        if(g_active&&(g_follow_walk||g_light_guide||owns_sealed_route()||g_palace_tour||g_fishing_guide)&&!autowalk::following_guide()&&
            !g_roof_pending&&!g_bridge_pending&&!g_owzer_pending)next(false);
         // The shared readout handles eligible route continuations. Defense
         // and timed crossings keep their own native alert producers.
@@ -377,6 +380,8 @@ void stop(bool announce) {
     guide_readout.cancel();
     g_active=false;++g_context;g_work.cancel();retire_preview();
     g_palace_tour=false;
+    g_fishing_guide=false;
+    fishing::cancel_catch();
     g_bridge_pending.reset();
     frame::cancel_label("FF6.SealedGate.Phase");
     g_route_chest=-1;
@@ -575,6 +580,16 @@ void next(bool explicit_request, bool allow_walk) {
         g_finish_on_exit=result.finish_on_exit;
         g_finish_through=std::move(result.finish_through);
         g_finish_on_scenario=result.finish_on_scenario;
+        const auto is_fast_fish=[](const field::baked_nav::GuideTarget& target) {
+            return target.goal.map_id==fishing::beach && target.goal.entity_id==fishing::fastest_fish;
+        };
+        const bool fast_fish=std::any_of(result.targets.begin(),result.targets.end(),is_fast_fish);
+        g_fishing_guide=!g_storyline_route && result.map>=190 && result.map<=fishing::beach &&
+            (fast_fish || std::any_of(result.targets.begin(),result.targets.end(),[](const auto& target) {
+                return target.goal.map_id==191 && target.goal.entity_id==7;
+            }));
+        if(g_fishing_guide && fast_fish && result.map==fishing::beach) fishing::arm_catch();
+        else fishing::cancel_catch();
         std::wstring prefix;
         if(chest<0&&exit==0&&starting&&ui::prefs::puzzle_guide_verbose()&&(!result.bridge||!result.bridge->immediate)) {
             prefix=TF(L"Puzzle guide: {0}",{field::baked_nav::map_name_of(result.map)})+L". ";
@@ -641,6 +656,21 @@ void next(bool explicit_request, bool allow_walk) {
         field::baked_nav::request_guidance(std::move(result.targets),[context,explicit_request,requested_at,types=result.puzzle_types,prefix=std::move(prefix),goals,hold_note=std::move(result.hold_note),roof_timed=result.roof_timed,roof_start=result.roof_start,readout_token,resume](field::PathInfo path) {
             if(!readout::current(readout_token)||context!=g_context||!g_active||!ready()||!policy().allows_mask(types))return;
             if(g_palace_tour&&!palace_tour_timer_running()){stop(false);return;}
+            if(g_fishing_guide && fishing::catch_armed()) {
+                if(!path.success) {
+                    ffpr::say(T(L"The fastest fish is out of reach. Move closer and face it."),explicit_request);
+                    return;
+                }
+                if(!path.next_map_id && !path.walk_phases.empty()) {
+                    auto& phase=path.walk_phases.back();
+                    if(auto& contact=phase.arrival_interaction;
+                        contact && contact->entity_id==fishing::fastest_fish &&
+                        contact->object_type==int(field::baked::ObjType::NPC)) {
+                        phase.native_interaction_prompt=false;
+                        phase.action_after=T(L"Wait for the fastest fish to come within reach.");
+                    }
+                }
+            }
             if(roof_timed) {
                 guide_readout.cancel();
                 const auto discard=[&] {
@@ -846,8 +876,8 @@ int install() {
     queries::define("FF6.SealedGate.InternalAutowalkLeg",[]{return owns_sealed_route()&&g_cave_walk_handoff;});
     queries::define("GameModule.PuzzleGuideRepeatDuringEvent",[]{return !g_storyline_route&&epitaph_repeat_available();});
     queries::define("GameModule.PuzzleGuideReadyDuringEvent",[]{return river_fork_map()!=0||serpent::choice_available()||(g_active&&g_roof_pending.has_value());});
-    events::on(events::Kind::MapChanging,[]{++g_context;g_work.interrupt();g_walk_endpoint.reset();g_roof_pending.reset();g_roof_resume=false;g_repeat_instruction.clear();cancel_owzer();});
-    events::on(events::Kind::BattleEntering,[]{++g_context;g_work.interrupt();g_finish_on_exit=0;g_finish_through.clear();g_check_exit=false;g_roof_pending.reset();g_roof_resume=false;cancel_owzer();});
+    events::on(events::Kind::MapChanging,[]{++g_context;g_work.interrupt();g_walk_endpoint.reset();g_roof_pending.reset();g_roof_resume=false;g_repeat_instruction.clear();cancel_owzer();fishing::cancel_catch();});
+    events::on(events::Kind::BattleEntering,[]{++g_context;g_work.interrupt();g_finish_on_exit=0;g_finish_through.clear();g_check_exit=false;g_roof_pending.reset();g_roof_resume=false;cancel_owzer();fishing::cancel_catch();});
     const auto discard_light_leg = [] {
         if(g_light_guide)fieldnav::audio_loops::set_guide_beacon(kNarsheLightMap);
     };

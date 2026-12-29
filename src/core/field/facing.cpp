@@ -64,6 +64,15 @@ bool matches_interaction(void* map, void* candidate, const route_progress::Inter
         game_object_layer(candidate) - 9 == expected.cell.layer && call_virtual_bool(mCanAct, candidate);
 }
 
+void* guide_npc(void* observer, int id)
+{
+    if (!observer || !ref::rd<bool>(observer, fObserving)) return nullptr;
+    auto* candidate = ref::rd<void*>(observer, fNativeTarget);
+    auto* property = candidate ? entity_property(candidate) : nullptr;
+    return property && r::fPropEntityId.get() >= 0 && ref::rd<int>(property, r::fPropEntityId) == id &&
+        object_type_of(property) == int(baked::ObjType::NPC) ? candidate : nullptr;
+}
+
 // The field input owner lends the native candidate lookup this constraint
 // for one synchronous Confirm call. No live pointers survive the call.
 struct ConfirmScope;
@@ -140,6 +149,38 @@ void* autowalk_interaction_candidate(void* map, void* player, const void* observ
         !ref::rd<bool>(observer, fObserving)) return nullptr;
     auto* candidate = ref::rd<void*>(observer, fNativeTarget);
     return matches_interaction(map, candidate, expected, identity) ? candidate : nullptr;
+}
+
+bool observed_guide_npc(void* observer, int id)
+{
+    return guide_npc(observer, id) != nullptr;
+}
+
+bool confirm_guide_npc(const void* observed_by, int id, void (*before_confirm)())
+{
+    auto* map = map_handle();
+    auto* player = field::player();
+    if (!r::kFieldController.is(map) || !unity::alive(player) || !mFacingIsMoving ||
+        ref::call<bool>(mFacingIsMoving, player)) return false;
+    auto* observer = ref::rd<void*>(map, fTargetObserver);
+    if (!observer || observer != observed_by || ref::rd<void*>(observer, fObserverPlayer) != player)
+        return false;
+    auto* candidate = guide_npc(observer, id);
+    if (!candidate || !entity_is_active(candidate) || !implements(candidate, r::kIInteractiveEntity) ||
+        !call_virtual_bool(mCanAct, candidate) || !mTakeAction) return false;
+    int direction = 0;
+    while (direction < 4 && !faces(player, direction)) ++direction;
+    if (direction == 4) return false;
+    auto* transform = unity::transform(candidate);
+    baked_route::Cell stance, contact;
+    if (!transform || !baked_nav::player_cell(map, player, stance) ||
+        !baked_nav::cell_at(map, unity::local_position(transform), contact)) return false;
+    const int dx = contact.x - stance.x, dy = contact.y - stance.y;
+    if ((dx || dy) && (dx != int(headings[direction].x) || dy != -int(headings[direction].y))) return false;
+    // The fish can move between the native search and this owner frame.
+    // Its current tile must still be under the player or in front of them.
+    before_confirm();
+    return confirm_autowalk_interaction(map, nullptr, player, direction, {}, candidate, candidate);
 }
 
 bool install_ff5_autowalk_confirm()

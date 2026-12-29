@@ -11,9 +11,12 @@ flashes in the square, Terra on the Blackjack, and the flight toward the
 Floating Continent. The cues should begin with the action or the visible
 reveal.
 
-During Solitary Island fishing, press **Shift+G** for the current useful fish
-or directions back to Cid. Turn on **F8 → Navigation → Save Cid automatically**,
-then talk to Cid to start his recovery. Natural-play confirmation is pending.
+During Solitary Island fishing, turn Auto-interact off and press **Shift+G**.
+Face the fastest fish when it swims within reach and listen for the catch.
+After a catch, follow the guide back to Cid. When the fastest fish is absent,
+talk to Cid to refresh the spawns and wait for the guide to resume after the
+conversation. **F8 → Navigation → Save Cid automatically** offers instant
+recovery on the next conversation. Natural-play confirmation is pending.
 
 On the Floating Continent, browse Current Map destinations. Expect the
 connected save room and the choice to return to the Blackjack. The ship's

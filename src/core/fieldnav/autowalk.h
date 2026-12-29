@@ -3,6 +3,9 @@
 #include "../field/baked_nav.h"
 
 namespace ffpr::fieldnav::autowalk {
+
+// A scoped guide can follow the existing native target search for a moving contact.
+bool set_guide_interaction_observer(void (*observer)(void*), int entity_id = -1);
 bool active();
 /// A published route is driving the current field leg.
 bool travelling();

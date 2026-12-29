@@ -1,5 +1,23 @@
 # Build and distribution security
 
+## December 29 FFVI fastest-fish guide
+
+The focused build verified 79 embedded resources. The Solitary Island replay
+passed 36 route assertions. Native Autowalk, scene timing and FFVI story
+controller checks passed. The catch checks exercised Auto-interact off,
+an ordinary fish under the cursor, a moving fast fish, native readiness and
+cancellation of a pending catch.
+
+The smoke host verified all 47 exports and its boot log. Defender definitions
+1.469.20.0 reported zero detections across the exact 22-file payload.
+Exclusion verification was unavailable. The FFVI installation matched all
+22 hashes and preserved 28 protected file states. Natural-play confirmation
+remains open.
+
+Installed DLL SHA-256
+98557417b5c9f76141248a2853a03a1bd5f5504290bcb306fcee68aeda681460.
+Receipts are in build_check/ff6-fast-fish-20261229.
+
 ## December 29 Game Over, FFVI scenes, fishing and Floating Continent
 
 The final build matched all 79 embedded resources. The modal replay covered all
