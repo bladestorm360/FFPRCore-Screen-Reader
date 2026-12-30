@@ -1417,8 +1417,6 @@ std::optional<Phase> npc_approach(baked_route::Request request,const Blockers& l
     auto approach=npc_route::approach(request,live.actors,proof);
     if(!approach)return {};
     const auto& named_actor=live.actors[approach->actor];
-    auto label=npc_display_label_snapshot(translate_entity_name_snapshot(named_actor.raw_name,planning_map_id(),named_actor.interaction.entity_id())).base;
-    if(label.empty())label=T(L"NPC");
     const bool heavy_armor = game::is(game::Id::FF6) && planning_map_id() == 38 &&
         (named_actor.raw_name == L"sc_e_0068:NPC13魔導アーマー帝国兵" ||
          named_actor.raw_name == L"sc_e_0070:NPC11魔導アーマー帝国兵" ||
@@ -1429,11 +1427,10 @@ std::optional<Phase> npc_approach(baked_route::Request request,const Blockers& l
         approach->phase.action_after = T(L"Blocked by an NPC");
         approach->phase.arrival_interaction.reset();
         approach->phase.arrival_direction = -1;
-    } else {
-        approach->phase.action_after = TF(approach->phase.wait_for_npc ?
-            L"Wait for {0} to move." : L"Interact: {0}", {label});
-        approach->phase.native_interaction_prompt = !approach->phase.wait_for_npc;
-    }
+    } else if (approach->phase.wait_for_npc) {
+        auto label=npc_display_label_snapshot(translate_entity_name_snapshot(named_actor.raw_name,planning_map_id(),named_actor.interaction.entity_id())).base;
+        approach->phase.action_after = TF(L"Wait for {0} to move.", {label.empty() ? T(L"NPC") : label});
+    } else approach->phase.native_interaction_prompt = true;
     const auto& actor=live.actors[approach->actor];
     LOGF("[BakedNav] NPC %s: id %d at (%d,%d) L%d; %zu legal prefix cells",
         approach->phase.wait_for_npc?"wait":"approach",actor.interaction.entity_id(),
@@ -2406,8 +2403,8 @@ static std::wstring describe_phases(const std::vector<Phase>& phases, bool full,
             if(spoken>=cap)break;
             ++spoken; // a manual mountain crossing is one concise route action
         }
-        if (!p.action_after.empty()) {
-            parts.push_back(p.action_after);
+        if (p.native_interaction_prompt || !p.action_after.empty()) {
+            if (!p.native_interaction_prompt) parts.push_back(p.action_after);
             observable = false; // native action still has to complete
         }
         if (!p.arrival_facing.empty() && (route_progress::at_interaction(phases, pi) ||
@@ -3418,20 +3415,12 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
         if (scene_transfer(o)) {
             out.event_on_route = true;
         } else if (o.type == baked::ObjType::Warp && !(here->world && baked::world_exit(o) && req.goal_entry_mask)) {
-            p.action_after = out.trap_leg ? T(L"step on the trap") : (o.d&255) == 1 ?
-                (req.goal_entry_mask?TF(L"Step on {0}.",{T(L"Passage")}):T(L"step on the warp")) :
-                (o.d&255) == 2 ? T(L"interact to cross") : T(L"examine the warp");
             p.manual_after = (o.d&255) != 1;
-            if (baked::world_exit(o) && !out.trap_leg) {
-                if (!examine_warp && !req.goal_entry_mask)
-                    p.action_after = dest_name.empty() ? T(L"take the exit") : TF(L"take the exit to {0}", {dest_name});
-                else if (interaction_actor)
-                    p.action_after = TF(L"Interact: {0}", {translate_entity_name_snapshot(
-                        baked::object_identifier(o), here->first_map_id, o.entity_id())});
-            }
-            if (interaction_actor && baked::game_number() == 5 && here->first_map_id == 352 &&
-                (o.entity_id() == 10 || o.entity_id() == 18) && baked::object_identifier(*interaction_actor) == L"蓋（下）")
-                p.action_after = TF(L"Interact: {0}", {T(L"Hatch")});
+            if (out.trap_leg) p.action_after = T(L"step on the trap");
+            else if (!examine_warp && baked::world_exit(o) && !req.goal_entry_mask)
+                p.action_after = dest_name.empty() ? T(L"take the exit") : TF(L"take the exit to {0}", {dest_name});
+            else if (!p.manual_after)
+                p.action_after = req.goal_entry_mask?TF(L"Step on {0}.",{T(L"Passage")}):T(L"step on the warp");
             if(o.d&baked::kAutomaticCurrent)p.action_after=T(L"Ride the current");
             if (ff5_istory_b5::exit_drop(baked::game_number(),here->first_map_id,o.entity_id(),{o.layer,o.tx,o.ty}))
                 p.action_after = T(L"Step into the hole.");
@@ -3444,8 +3433,6 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
                     return actor.npc && actor.enabled && actor.navigation_available && actor.applies && actor.cell == contact &&
                         ff6_factory::crane(here->first_map_id, actor.id, actor.raw_name);
                 });
-            if (o.d & baked::kFireShipElevator)
-                p.action_after = TF(L"Interact: {0}", {T(L"Elevator")});
             if (o.d & baked::kRopeCrossing) {
                 // The native rope event moves the party to the opposite bank.
                 // Name the next action while retaining the farther destination.
@@ -3493,8 +3480,7 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
                 p.random_transfer=true;
                 p.action_after=T(L"Use the warp to try another room.");
             }
-            p.native_interaction_prompt = p.arrival_interaction && !crane && !timed_jump &&
-                !(o.d & baked::kRopeCrossing);
+            p.native_interaction_prompt = p.manual_after && p.action_after.empty();
         } else {
             p.action_after = dest_name.empty() ? T(L"take the exit") : TF(L"take the exit to {0}", {dest_name});
         }
@@ -3618,7 +3604,8 @@ void fill_result(const baked::Submap& sm, const std::vector<Phase>& phases, Path
     const auto* map=g_route_snapshot?snapshot_submap():&sm;
     out.description = describe_phases(phases,false,map);
     out.full_description = describe_phases(phases,true,map);
-    if((out.blocking_party>=0||out.npc_approach)&&!phases.empty()) {
+    if((out.blocking_party>=0||out.npc_approach)&&!phases.empty()&&
+       !phases.back().native_interaction_prompt&&!phases.back().action_after.empty()) {
         // Keep the terminal advisory after a brief route's "and n more" cap.
         // This is structural formatting, not suppression of equal speech text.
         auto spoken=phases;spoken.back().action_after.clear();
@@ -4497,7 +4484,10 @@ bool find(Vec3 from, Vec3 to, void* map_handle, void* player, bool full, TargetK
         if (!next_map && kind == TargetKind::Transition && !phases.back().cells.empty() && phases.back().cells.back() == target &&
             ff5_istory_b5::exit_drop(baked::game_number(),map_id,destination.entity_id,target))
             phases.back().action_after = T(L"Step into the hole.");
-        if (phases.back().action_after.empty()) annotate_facing(phases.back(), goals);
+        // An intermediate native contact owns its heading even when the
+        // proximity reader supplies all of its interaction speech.
+        if (!phases.back().native_interaction_prompt && phases.back().action_after.empty())
+            annotate_facing(phases.back(), goals);
         set_active(map_id, target, map_id, phases, next_map);
         if(g_route_snapshot) {g_route_snapshot->active.blocking_party=out.blocking_party;g_route_snapshot->active.npc_approach=out.npc_approach;}
         if (g_route_snapshot) g_route_snapshot->active.requires_trap = out.required_trap;
@@ -6106,7 +6096,7 @@ void annotate_selected_interaction(const RouteSnapshot& snapshot, PathInfo& path
                 baked::stand_on_contact(control)) {
                 // FFVI's native Confirm accepts the switch under the player.
                 // Keep this as an action at the end of the walking leg.
-                phase.action_after = TF(L"Interact: {0}", {T(L"Switch")});
+                phase.native_interaction_prompt = true;
                 phase.manual_after = true;
                 path.description = describe_phases(path.walk_phases, false, snapshot.submap);
                 path.full_description = describe_phases(path.walk_phases, true, snapshot.submap);
@@ -6179,7 +6169,7 @@ void prepare_istory_spike_chest(RouteSnapshot& snapshot, PathInfo& path)
         snapshot.pending.goal = selected;
     } else {
         auto& end = approach.walk_phases.back();
-        end.action_after = T(L"Examine the switch");
+        end.native_interaction_prompt = true;
         end.manual_after = true;
         fill_result(*snapshot.submap,approach.walk_phases,approach);
         remember_destination(selected,snapshot.kind,snapshot.name);
@@ -6928,7 +6918,7 @@ BrowsePlanned plan_browse_snapshot(RouteSnapshot& snapshot) {
             !phase.cells.empty()&&phase.cells.back()==snapshot.goal.cell;
         const bool own_current = current_endpoint && !phase.manual_after && &phase == &path.walk_phases.back() &&
             !phase.cells.empty() && phase.cells.back() == selected.front();
-        if (!phase.action_before.empty() || (!phase.action_after.empty()&&!own_surface&&!own_current) || event_on_route(phase.cells, live.triggers, selected,&movement))
+        if (!phase.action_before.empty() || ((phase.native_interaction_prompt||!phase.action_after.empty())&&!own_surface&&!own_current) || event_on_route(phase.cells, live.triggers, selected,&movement))
             result.route.direct = false;
     }
     const bool random=std::any_of(path.walk_phases.begin(),path.walk_phases.end(),[](const auto&p){return p.random_transfer;});
@@ -6950,8 +6940,10 @@ BrowsePlanned plan_browse_snapshot(RouteSnapshot& snapshot) {
     result.storyline_spoiler_key = path.storyline_spoiler_key;
     if(random&&path.success)result.route.reason=T(L"Random warp required");
     if(selected_trap && result.route.reason.empty())result.route.reason=T(L"Trap required");
-    browse_route_summary(path, snapshot.goal,
-        baked::submap_by_map_id(result.goal.map_id) == snapshot.submap, result.route);
+    const bool same_floor = baked::submap_by_map_id(result.goal.map_id) == snapshot.submap;
+    if (!same_floor && result.route.reason.empty() && path.success && path.next_map_id == planned.map_id)
+        result.route.reason = T(L"Passage required");
+    browse_route_summary(path, snapshot.goal, same_floor, result.route);
     result.compute_ms=(frame::now()-compute_started)*1000;
     // Route geometry, phase text and temporary plans are destroyed here on the
     // worker. Only small owned evidence goes back to the native owner.

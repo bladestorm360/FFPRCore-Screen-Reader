@@ -2,6 +2,7 @@
 // a wrong shelf clears the carried bit without restoring the hidden floor book.
 // Entering the room resets every unfinished arrangement. Observe those actual
 // states, never retain a linear step number across a native reset.
+#include "../../core/field/guidance_text.h"
 #include "book_model.h"
 #include "../../core/modtext.h"
 namespace ff5::book {
@@ -17,7 +18,7 @@ bool bind(const json::Value* row,int id,const wchar_t* name,field::baked::ObjTyp
  const auto* map=field::baked::submap_by_map_id(160);if(!map)return false;const field::baked::Object* found=nullptr;
  for(const auto& o:field::baked::grids(*map).objects)if(o.type==type&&o.entity_id()==id&&field::baked::object_identifier(o)==name&&o.tx==int(x->n)&&o.ty==int(y->n)&&o.layer==int(layer->n)){if(found)return false;found=&o;}
  if(!found)return false;out.goal.map_id=160;out.goal.cell={found->layer,found->tx,found->ty};out.goal.entity_id=id;out.goal.raw_name=name;out.goal.avoid_other_events=true;
- out.goal.examine=type==field::baked::ObjType::Entity||type==field::baked::ObjType::NPC;out.kind=out.goal.examine?field::TargetKind::Interact:field::TargetKind::Transition;out.instruction=T(text->s);return true;
+ out.goal.examine=type==field::baked::ObjType::Entity||type==field::baked::ObjType::NPC;out.kind=out.goal.examine?field::TargetKind::Interact:field::TargetKind::Transition;out.instruction=T(field::guidance_text::instruction(text->s,out.goal.examine));return true;
 }
 }
 bool supported(int map){return map==159||map==160;}

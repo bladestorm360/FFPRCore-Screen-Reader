@@ -509,7 +509,7 @@ int verify() {
     pirates.current_map_id = 193;
     const auto cave_switch = route(193, {1,7,18}, pirates, north_entrance, TargetKind::Transition);
     check(cave_switch.path.success && cave_switch.path.next_map_id == 0 && !cave_switch.path.walk_phases.empty() &&
-          cave_switch.path.walk_phases.back().action_after == L"Examine the switch" &&
+          cave_switch.path.walk_phases.back().native_interaction_prompt && cave_switch.path.walk_phases.back().action_after.empty() &&
           cave_switch.path.walk_phases.back().arrival_interaction && cave_switch.path.walk_phases.back().arrival_interaction->entity_id == 11 &&
           cave_switch.pending.goal.entity_id == north_entrance.entity_id,
           "the closed Cave 2F door routes to the exact switch and retains the destination");

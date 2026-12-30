@@ -1439,7 +1439,7 @@ void verify_ff5_ronka_assault()
                 const bool switch_ok = at_switch.path.success && !at_switch.path.next_map_id && has_face &&
                                        switch_phases.back().cells.back() == switch_face &&
                                        switch_phases.back().manual_after &&
-                                       switch_phases.back().action_after == L"Examine the switch";
+                                       switch_phases.back().native_interaction_prompt && switch_phases.back().action_after.empty();
                 check(switch_ok, "the closed Level 4 door offers its own switch and preserves the manual action");
                 if (!switch_ok) {
                     const auto end = has_face ? switch_phases.back().cells.back() : baked_route::Cell{};
@@ -1586,7 +1586,7 @@ void verify_ff5_ronka_floor_routes()
         const auto switch_route = walk_stairs(633,{1,13,4},target.goal,target.kind);
         const auto& steps = switch_route.path.walk_phases;
         check(switch_route.path.success && switch_route.active && switch_route.active->map_id == 646 &&
-              !steps.empty() && steps.back().manual_after && steps.back().action_after == L"Examine the switch",
+              !steps.empty() && steps.back().manual_after && steps.back().native_interaction_prompt && steps.back().action_after.empty(),
               "the complete gangway itinerary reaches the actual switch through its native stair");
     }
 

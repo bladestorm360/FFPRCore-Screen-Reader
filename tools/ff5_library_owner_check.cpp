@@ -256,7 +256,7 @@ int FFPR_LIBRARY_OWNER_MAIN(){
  check(fixture::native_control_reads==cat_reads+5&&jobs.size()==1&&routes==cat_routes,"Catapult captures exactly five controls without inline policy or routing");
  drain();check(!targets.empty()&&targets.front().goal.entity_id==30,"Catapult starts at the required planter, not the optional hint switch");respond();
  const auto cat_repeat=fixture::native_control_reads;const auto cat_speech=spoken.size();menu=true;ready=false;actions::run("GameModule.PuzzleGuide");
- check(fixture::native_control_reads==cat_repeat&&spoken.size()==cat_speech+1,"Catapult native-menu repeat uses owned advice");
+ check(fixture::native_control_reads==cat_repeat&&spoken.size()==cat_speech,"Catapult leaves the ordinary planter prompt with the native reader");
  for(int i=0;i<30;++i)actions::run("GameModule.FieldStateChanged");for(int i=0;i<30;++i)pulse();
  check(tasks.size()==1&&fixture::native_control_reads==cat_repeat,"Catapult blocked event burst coalesces without observation polling");
  menu=false;ready=true;pulse();drain();respond();
@@ -346,7 +346,7 @@ int FFPR_LIBRARY_OWNER_MAIN(){
  check(routes==manual_routes+1&&!targets.empty()&&targets[0].goal.entity_id==7,
        "manual guidance selects the same equipment-first objective");
  respond();
- check(!walk_active&&spoken.back()==L"Owned route. Open the chest.","manual guidance speaks without starting Autowalk");
+ check(!walk_active&&spoken.back()==L"Owned route","manual chest guidance gives the route without speaking a second contact prompt");
  karnak_time=180;phase_test_time+=1;
  pulse();pulse();drain();
  check(routes==manual_routes+2&&!targets.empty()&&targets[0].goal.entity_id==29,
@@ -360,10 +360,9 @@ int FFPR_LIBRARY_OWNER_MAIN(){
    const auto speech_before=spoken.size();
    actions::run("GameModule.PuzzleGuide");drain();respond();
    check(walk_active==walk,"a usable Karnak route starts walking only when Autowalk is on");
-   if (!walk) check(spoken.back()==L"Owned route. Open the chest.",
+   if (!walk) check(spoken.back()==L"Owned route",
                     "Auto-interact alone never replaces the spoken route");
-   else if (!interact) check(spoken.back()==L"Open the chest.","a guided walk keeps the manual chest cue");
-   else check(spoken.size()==speech_before,"a guided walk with Auto-interact leaves chest speech to native interaction");
+   else check(spoken.size()==speech_before,"a guided walk leaves the chest cue to native interaction in both Auto-interact settings");
    actions::run("GameModule.StopPuzzleGuide");
   }
  }
@@ -375,7 +374,7 @@ int FFPR_LIBRARY_OWNER_MAIN(){
  respond();pulse();drain();
  check(!walk_active&&routes==after_disable,"disabling Autowalk retires the queued walking route during the menu");
  mod_menu_open=false;pulse();drain();respond();
- check(!walk_active&&spoken.back()==L"Owned route. Open the chest.",
+ check(!walk_active&&spoken.back()==L"Owned route",
        "disabling Autowalk gives one manual readout even with automatic continuation off");
  actions::run("GameModule.StopPuzzleGuide");
  automatic_readout=true;
@@ -439,7 +438,7 @@ int FFPR_LIBRARY_OWNER_MAIN(){
  check(!targets.empty()&&targets.front().goal.entity_id==86&&targets.front().kind==field::TargetKind::Interact,
        "ordinary directions open the timed guide for the exact selected chest");
  respond();
- check(spoken.back()==L"Owned route. Open the chest.","the phase-invariant east stance retains the actual chest action");
+ check(spoken.back()==L"Owned route","directions to the phase-invariant chest leave the contact prompt to the native marker");
  actions::run("GameModule.PyramidChestSelectionChanged");
  check(!ff5::library::active,"browsing another entity cancels the timed chest request");
  selected_entity={};auto_walk=true;position={1,12,16};

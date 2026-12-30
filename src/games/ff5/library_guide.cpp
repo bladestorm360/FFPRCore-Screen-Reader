@@ -483,9 +483,7 @@ void start_exdeath_autowalk(field::exdeath_floor::Passage passage, uint64_t toke
      autowalk::start(path,&chosen.goal,chosen.kind,{},false);
      if(autowalk::following_guide()) {
       guide_readout.cancel();
-      // The native chest interaction supplies its own audio. A manual chest
-      // or a rapid-escape instruction still needs the guide's cue.
-      if(chest<0||!ui::prefs::auto_interact_enabled())ffpr::say(instruction,false);
+      if(!instruction.empty())ffpr::say(instruction,false);
       return;
      }
     }

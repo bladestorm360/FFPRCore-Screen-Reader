@@ -74,8 +74,8 @@ bool follow(map_state::Flags& f,Cell& at,int id,bool guided=false,int selected_c
    const auto& phases=p.path.walk_phases;
    if(native==controls.end()||phases.empty()||phases.back().cells.empty()||
       phases.back().cells.back()!=native->second||!phases.back().manual_after||
-      phases.back().action_after!=L"Interact: Switch"||phases.back().arrival_interaction) {
-    std::printf("FAIL switch %d did not end on its own tile with a Confirm prompt\n",id);
+      !phases.back().native_interaction_prompt||!phases.back().action_after.empty()||phases.back().arrival_interaction) {
+    std::printf("FAIL switch %d did not leave the prompt to the native marker at its own tile\n",id);
     return false;
    }
    if(id==135&&at==Cell{2,36,37}&&p.path.step_count!=1)return false;

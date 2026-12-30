@@ -216,7 +216,7 @@ void verify_pathfinder()
  const auto hidden_chest=destination(259,0,baked::ObjType::TreasureBox,TargetKind::Interact);
  const auto locked=route(0,{1,8,11},hidden_chest,256).path;
  check(locked.success&&!locked.walk_phases.empty()&&
-       locked.walk_phases.back().action_after==T(L"Examine the switch"),
+       locked.walk_phases.back().native_interaction_prompt && locked.walk_phases.back().action_after.empty(),
        "The one-switch side room explains which control opens the chest route");
  const Cell carried{1,12,21};
  std::set<int> carried_layouts;

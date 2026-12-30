@@ -84,8 +84,8 @@ int main(){
     auto s=observation(row);const auto advice=plan(s,puzzles);++profiles;
     check(advice.supported&&!advice.finished&&!advice.unknown&&!advice.targets.empty(),"every original policy observation produces a bounded plan");
     for(const auto& target:advice.targets){
-     check(target.goal.avoid_other_events&&!target.instruction.empty()&&target.instruction.find(L'{')==std::wstring::npos,"safe target has complete localized instruction");
-     if(s.map==283&&target.goal.entity_id==1)check(target.instruction==modtext::TF(L"Talk to {0}.",{mid}),"Mid continuation is localized through actual translator");
+     check(target.goal.avoid_other_events&&target.instruction.find(L'{')==std::wstring::npos,"safe target has no unfinished instruction placeholders");
+     if(s.map==283&&target.goal.entity_id==1)check(target.instruction.empty(),"Mid continuation leaves the interaction prompt to the game");
     }
    }
   }

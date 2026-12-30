@@ -14,7 +14,6 @@ void prepare_magnetic_cavern_prefix(RouteSnapshot& snapshot, PathInfo& path)
     const auto& objects = baked::grids(map).objects;
     PathInfo best;
     std::optional<TrapVisit> arrival;
-    const auto talk = TF(L"Talk to {0}.", {T(L"Black Chocobo")});
     for (const auto& object : objects) {
         if (planning_cancelled()) return;
         const int id = object.entity_id();
@@ -56,7 +55,7 @@ void prepare_magnetic_cavern_prefix(RouteSnapshot& snapshot, PathInfo& path)
         } else if (phase.arrival_direction >= 0) {
             phase.arrival_interaction = route_progress::InteractionTarget{approach.goal.cell, id, int(object.type), true};
         }
-        if (phase.action_after.empty()) phase.action_after = talk;
+        if (!entering && phase.action_after.empty()) phase.native_interaction_prompt = true;
         phase.manual_after = true;
         best = std::move(route);
     }
@@ -64,11 +63,6 @@ void prepare_magnetic_cavern_prefix(RouteSnapshot& snapshot, PathInfo& path)
 
     path = {};
     fill_result(map, best.walk_phases, path);
-    if (best.walk_phases.back().action_after == talk) {
-        auto brief_phases = best.walk_phases;
-        brief_phases.back().action_after.clear();
-        path.description = path.step_count ? describe_phases(brief_phases, false, &map) + L", " + talk : talk;
-    }
     path.event_on_route = best.event_on_route;
     path.verify_interaction_on_arrival = !entering;
     path.next_map_id = entering ? forest_id : 1;

@@ -111,7 +111,7 @@ void follow(::field::PathInfo& path, std::uint64_t token, std::function<void()> 
     // Keep the spoken interaction when walking to its stance did not finish
     // the route. The entry observation precedes any switch carry or hide.
     if (!path.readout_limited && !path.next_map_id && last.manual_after &&
-        !last.action_after.empty() && !last.cells.empty())
+        (last.native_interaction_prompt || !last.action_after.empty()) && !last.cells.empty())
         field_action = FieldAction{map, last.cells.back()};
     if (!path.readout_limited && !path.next_map_id && !last.manual_after &&
         !path.npc_approach && !path.event_on_route && !path.required_trap && !last.cells.empty()) {

@@ -368,6 +368,19 @@ void* scripted_talk_actor(void* controller, void* action, const std::wstring& me
     const auto* row = speaker_page(map, active, message);
     if (!row) return nullptr;
     if (row->is_object()) {
+        if (const auto* slot = row->get(L"partySlot"); slot && game::is(game::Id::FF6)) {
+            // A few unnamed pages belong to the puppet staged in a native
+            // party slot. The current field leader can be a different actor.
+            auto* party = ref::rd<void*>(controller, fPartyPuppets);
+            const int count = unity::list_count(party);
+            if (slot->type != json::Value::Type::Number || count < 1 || count > 5 ||
+                !(slot->n >= 0 && slot->n < count)) return nullptr;
+            const int index = static_cast<int>(slot->n);
+            if (index != slot->n) return nullptr;
+            auto* actor = ref::call<void*>(mPartyPuppet, controller, index);
+            return kSpriteEntity.is(actor) && ::field::live_entity(actor) &&
+                   displayed::renderer_visible(ref::rd<void*>(actor, fRenderer)) ? actor : nullptr;
+        }
         if (const auto* owner = row->get(L"npcScript")) {
             const int script_id = speaker_entity(*owner);
             return script_id > 0 ? script_owned_speaker(controller, *row, script_id) : nullptr;

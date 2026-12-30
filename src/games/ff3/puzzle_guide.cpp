@@ -12,6 +12,7 @@
 #include "../../core/text.h"
 #include "../../core/field/baked_nav.h"
 #include "../../core/field/field_api.h"
+#include "../../core/field/guidance_text.h"
 #include "../../core/field/map_state.h"
 #include "../../core/field/puzzle_policy.h"
 #include "../../core/field/scene_events.h"
@@ -134,7 +135,8 @@ void refresh(bool explicit_request, bool repeat_route = false) {
         return;
     }
     const auto argument=entry->arg.rfind(L"modtext:",0)==0?T(entry->arg.substr(8)):entry->arg;
-    auto instruction=entry->arg.empty()?T(entry->text):TF(entry->text,{argument});
+    const auto key=field::guidance_text::instruction(entry->text,entry->goal.examine);
+    auto instruction=entry->arg.empty()?T(key):TF(key,{argument});
     if((decision.action==Action::CastMini&&snapshot.mini==2)||(decision.action==Action::CastFrog&&snapshot.frog==2))
         instruction=TF(L"Cast {0} only on members who do not yet have its effect.",{argument});
     if((decision.action==Action::RemoveMini&&snapshot.mini==2)||(decision.action==Action::RemoveFrog&&snapshot.frog==2))

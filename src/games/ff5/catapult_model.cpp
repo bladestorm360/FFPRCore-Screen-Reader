@@ -1,6 +1,7 @@
 // Five receipt-backed clue actions. Current native visibility also handles a
 // re-entry/shortcut that has already retired an earlier clue or exposed a later
 // control. No native pointer, VM execution or layout search enters this model.
+#include "../../core/field/guidance_text.h"
 #include "catapult_model.h"
 #include <algorithm>
 #include "../../core/modtext.h"
@@ -38,7 +39,7 @@ Plan plan(const Snapshot& s,const json::Value& puzzles){
   // object capture owns its actual pose; do not invent a remote placement.
   if(!source)return loading();auto& target=targets[i];target.goal.map_id=s.map;target.goal.entity_id=actors[i].id;target.goal.raw_name=actors[i].raw;
   target.goal.cell={source->layer,source->tx,source->ty};target.goal.examine=true;target.goal.avoid_other_events=true;
-  target.kind=field::TargetKind::Interact;target.instruction=T(text->s);
+  target.kind=field::TargetKind::Interact;target.instruction=T(field::guidance_text::instruction(text->s));
  }
  std::vector<size_t> order;const auto offer=[&](size_t i){if(!*s.hidden[i]&&std::find(order.begin(),order.end(),i)==order.end())order.push_back(i);};
  // A native later-stage receipt/visible final switch outranks retired clues.

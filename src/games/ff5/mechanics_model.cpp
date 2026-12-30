@@ -1,6 +1,7 @@
 // Rules select real controls from current receipts. They never execute native
 // scripts,write flags,advance from proximity or retain a step counter on reload.
 #include "mechanics_model.h"
+#include "../../core/field/guidance_text.h"
 #include "../../core/modtext.h"
 #include <bit>
 #include <cmath>
@@ -35,7 +36,8 @@ std::optional<field::baked_nav::GuideTarget> target(const json::Value& row){
  const auto text=str(row,L"text");if(found!=1||text.empty()||text.size()>512)return {};
  t.goal.avoid_other_events=true;t.goal.allow_scripted_crossings=true;const auto mode=str(row,L"kind");
  if(mode!=L"spot"&&mode!=L"interact"&&mode!=L"transition")return {};
- t.kind=mode==L"spot"?field::TargetKind::Spot:mode==L"transition"?field::TargetKind::Transition:field::TargetKind::Interact;t.instruction=T(text);return t;
+ t.kind=mode==L"spot"?field::TargetKind::Spot:mode==L"transition"?field::TargetKind::Transition:field::TargetKind::Interact;
+ t.instruction=T(field::guidance_text::instruction(text,t.kind==field::TargetKind::Interact));return t;
 }
 
 enum class Loot { Other, Equipment, Elixir };
@@ -81,7 +83,7 @@ std::vector<KarnakChest> karnak_chests(const json::Value& root)
   goal.avoid_other_events = true;
   goal.allow_scripted_crossings = true;
   const auto category = loot_type==L"equipment" ? Loot::Equipment : loot_type==L"elixir" ? Loot::Elixir : Loot::Other;
-  chests.push_back({{std::move(goal),field::TargetKind::Interact,T(L"Open the chest.")},flag,int(n(L"room")->n),category});
+  chests.push_back({{std::move(goal),field::TargetKind::Interact,{}},flag,int(n(L"room")->n),category});
  }
  return chests;
 }
@@ -218,7 +220,6 @@ library::Plan exdeath(const Snapshot& snapshot, const json::Value& root) {
     chest.goal.raw_name = field::baked::object_identifier(object);
     chest.goal.object_type = int(object.type);
     chest.goal.examine = chest.goal.avoid_other_events = true;
-    chest.instruction = TF(L"Interact: {0}",{T(L"Treasure Chest")});
     out.targets.push_back(std::move(chest));
     break;
    }
@@ -328,7 +329,7 @@ library::Plan desert(const Snapshot& s,const json::Value& root){
   auto retry=fixed(L"retry");if(!retry)return unknown();
   // The exact initializer moves this native NPC from its off-map home after
   // intro287;the complete callback59 retires it. No new native read is needed.
-  retry->goal.cell={2,55,13};retry->instruction=T(s.policy.other?L"Choose Yes, then win the battle.":L"Interact.");return add(std::move(*retry));
+  retry->goal.cell={2,55,13};retry->instruction=s.policy.other?T(L"Choose Yes, then win the battle."):std::wstring{};return add(std::move(*retry));
  }
  const auto later=s.flags.scenario[63];if(!later||(*later!=0&&*later!=1)||s.player.layer!=2||s.player.x<0||s.player.x>=64||s.player.y<0||s.player.y>=64)return unknown();
  const auto* rows=data->get(L"rows");if(!rows||rows->arr.size()!=2||rows->arr[*later].s.size()!=8192)return unknown();
@@ -364,7 +365,7 @@ library::Plan ship(const Snapshot& s,const json::Value& root){
  if(matches!=1)return unknown();t.goal.avoid_other_events=true;t.goal.allow_scripted_crossings=true;
  if(direction>=0){
   constexpr int dx[]{0,1,0,-1},dy[]{-1,0,1,0};constexpr const wchar_t* names[]{L"North",L"East",L"South",L"West"};
-  t.goal.cell.x-=dx[direction];t.goal.cell.y-=dy[direction];t.goal.entity_id=-1;t.goal.raw_name.clear();t.kind=field::TargetKind::Spot;t.instruction=TF(L"Face {0}. Operate the switch.",{T(names[direction])});
+  t.goal.cell.x-=dx[direction];t.goal.cell.y-=dy[direction];t.goal.entity_id=-1;t.goal.raw_name.clear();t.kind=field::TargetKind::Spot;t.instruction=TF(L"face {0}",{T(names[direction])});
  }else{t.kind=field::TargetKind::Transition;t.instruction=T(L"Take this exit.");if(code==33)out.finish_map=271;}
  out.puzzle_types=1;out.targets.push_back(std::move(t));return out;
 }

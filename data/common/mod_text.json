@@ -26554,6 +26554,20 @@
     "pt": "Siga pela rota de fuga para chegar a este baú.",
     "th": "ไปต่อทางหนีเพื่อไปให้ถึงหีบใบนี้"
   },
+  "Passage required": {
+    "en": "Passage required",
+    "ja": "通路を経由する必要があります",
+    "fr": "Passage nécessaire",
+    "it": "Passaggio necessario",
+    "de": "Durchgang erforderlich",
+    "es": "Paso necesario",
+    "ko": "통로를 거쳐야 합니다",
+    "zht": "需要經過通道",
+    "zhc": "需要经过通道",
+    "ru": "Требуется пройти через проход",
+    "th": "ต้องผ่านทางเชื่อม",
+    "pt": "Passagem necessária"
+  },
   "Passage switches required.": {
     "en": "Passage switches required.",
     "ja": "通路のスイッチを操作する必要があります。",

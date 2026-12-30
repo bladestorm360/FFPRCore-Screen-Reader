@@ -39,9 +39,9 @@ bool prepare_narshe_mine_entrance(RouteSnapshot& snapshot, PathInfo& path)
 
     auto& end = path.walk_phases.back();
     end.manual_after = true;
-    end.action_after = T(L"Twist the stone to open the mine entrance");
+    end.native_interaction_prompt = true;
     end.arrival_interaction = route_progress::InteractionTarget{rock_cell,rock_id,kObjEntity,true};
-    path.reason = end.action_after;
+    path.reason = T(L"Twist the stone to open the mine entrance");
     fill_result(*snapshot.submap,path.walk_phases,path);
     set_active(snapshot.map_id,goal.cell,goal.map_id,path.walk_phases,0);
     snapshot.active.key_approach = true;

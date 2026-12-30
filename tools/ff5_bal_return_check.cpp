@@ -136,7 +136,7 @@ void verify_moat_return()
         const auto& final = path.walk_phases.back();
         if (leg.start == baked_route::Cell{1,15,47}) {
             check(final.manual_after && final.arrival_interaction && final.arrival_interaction->entity_id == 185 &&
-                  path.full_description.find(L"interact to cross") != std::wstring::npos &&
+                  final.native_interaction_prompt && final.action_after.empty() &&
                   route.pending.incoming_transition && route.pending.incoming_transition->arrival == baked_route::Cell{2,14,37},
                   "the first route stops at the real moat passage, requires Confirm, and records the inner bank");
         }

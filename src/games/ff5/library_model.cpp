@@ -1,5 +1,4 @@
 #include "library_model.h"
-#include "../../core/field/entity_translator.h"
 #include "../../core/modtext.h"
 
 namespace ff5::library {
@@ -16,7 +15,7 @@ std::wstring instruction(int map,int id,bool examine,bool waypoint,bool portal) 
  if(waypoint)return T(L"Move off this spot.");
  if((map==279&&id==4)||(map==281&&id==14))return T(L"Examine the book and win the battle.");
  if(map==283&&id==7)return T(L"Follow the route and win the battle.");
- if(map==283&&id==1)return TF(L"Talk to {0}.",{translate_entity_name_snapshot(L"ミド")});
+ if(map==283&&id==1)return {};
  if(map==278&&id==17)return T(L"Approach the blocked bookcase to clear the passage.");
  return T(examine?L"Examine the bookcase to move the shelves.":L"Follow the route to move the shelves, then wait.");
 }

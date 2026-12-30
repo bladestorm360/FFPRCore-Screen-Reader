@@ -94,8 +94,8 @@ int main(){
  auto f=floating_fixture::flags();f.scenario.fill(0);f.party_terra=false;f.active_party_members=2;f.current_map_id=143;context(f);Cell at=entrance(143,1);
  const auto opening=model(f,at);
  check(opening.targets.size()==1&&opening.targets[0].goal.entity_id==61&&
-       opening.targets[0].instruction.starts_with(L"Talk to ")&&opening.targets[0].instruction.find(L"{0}")==std::wstring::npos,
-       "Vector names the native contact and leaves the answer to the choice menu");
+       opening.targets[0].instruction.empty(),
+       "Vector routes to the native contact and leaves its prompt and choice to the game");
  const auto entry=at;
  for(const Cell start:{entry,Cell{1,37,51}}) {
   const auto approach=guided(f,start);
@@ -148,7 +148,7 @@ int main(){
  const auto helm_handoff=[](const field::PathInfo& path){
   if(path.walk_phases.empty())return false;
   const auto& end=path.walk_phases.back();
-  return end.manual_after&&end.action_after==L"Interact to fly the airship.";
+  return end.manual_after&&end.native_interaction_prompt&&end.action_after.empty();
  };
  check(!ffpr::ff6::story::supported_map(119),"the Blackjack flight deck does not advertise a puzzle guide");
  p=fly(f,{1,151,74});check(p.path.success&&p.path.next_map_id==1&&p.pending.goal.map_id==1&&p.pending.goal.cell==Cell{1,138,203},"Blackjack proves actual saved-pose continuation and retains final destination");

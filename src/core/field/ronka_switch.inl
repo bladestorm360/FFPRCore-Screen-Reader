@@ -70,7 +70,7 @@ bool prepare_ronka_switch_prefix(RouteSnapshot& snapshot, PathInfo& path, bool b
         if (map == floor && !approach.npc_approach) {
             auto& end = approach.walk_phases.back();
             end.manual_after = true;
-            end.action_after = T(L"Examine the switch");
+            end.native_interaction_prompt = true;
             end.arrival_interaction = route_progress::InteractionTarget{
                 switch_cell, switch_id, static_cast<int>(control->type), true};
             fill_result(*snapshot.submap, approach.walk_phases, approach);

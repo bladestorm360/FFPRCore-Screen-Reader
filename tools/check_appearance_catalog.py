@@ -62,17 +62,36 @@ def valid_party_bindings(title, actors, pages, catalog):
     return True
 
 
-def valid_speaker_binding(value, catalog):
+def valid_speaker_binding(title, value, catalog):
+    def valid_id(actor):
+        return type(actor) is int and 0 < actor < 2**31
+
+    def valid_art(art):
+        return isinstance(art, str) and f"Field appearance {art}" in catalog
+
     if type(value) is int:
-        return 0 < value < 2**31
-    if not isinstance(value, dict) or value.keys() != {"actors", "art"}:
+        return valid_id(value)
+    if not isinstance(value, dict):
+        return False
+    if value.keys() == {"partySlot"}:
+        slot = value["partySlot"]
+        return title == "ff6" and type(slot) is int and 0 <= slot < 5
+    if value.keys() == {"npcScript", "art"}:
+        return valid_id(value["npcScript"]) and valid_art(value["art"])
+    if value.keys() == {"group"}:
+        group = value["group"]
+        return (isinstance(group, list) and 2 <= len(group) <= 6 and
+                all(isinstance(row, dict) and row.keys() == {"actor", "art"} and
+                    valid_id(row["actor"]) and valid_art(row["art"]) for row in group) and
+                len({row["actor"] for row in group}) == len(group))
+    if value.keys() != {"actors", "art"} and (
+        value.keys() != {"actors", "alternate", "art"} or value["alternate"] is not True
+    ):
         return False
     actors = value["actors"]
-    art = value["art"]
-    return (isinstance(actors, list) and 2 <= len(actors) <= 4 and
-            all(type(actor) is int and 0 < actor < 2**31 for actor in actors) and
-            len(set(actors)) == len(actors) and isinstance(art, str) and
-            f"Field appearance {art}" in catalog)
+    return (isinstance(actors, list) and 1 <= len(actors) <= 11 and
+            all(valid_id(actor) for actor in actors) and len(set(actors)) == len(actors) and
+            valid_art(value["art"]))
 
 
 def main():
@@ -90,6 +109,9 @@ def main():
     failures = 0
     for title in args.titles:
         expected = set(expected_placements(args.index_dir, baseline, coverage, title))
+        if title == "ff6":
+            # The talking treasure chest in map 540 uses scenery art.
+            expected.add("Field appearance mo_ff6_b032_c00")
         directory = ROOT / "data" / title
         shipped = load(directory / "appearances.json")
         overrides = load(directory / "mod_text.json")
@@ -103,7 +125,7 @@ def main():
             if not isinstance(bindings, dict) or any(
                 not location.isdecimal() or not isinstance(scripts, dict) or
                 any(not script.startswith("sc_") or not isinstance(pages, dict) or
-                    any(not message or not valid_speaker_binding(entity, shipped)
+                    any(not message or not valid_speaker_binding(title, entity, shipped)
                         for message, entity in pages.items())
                     for script, pages in scripts.items())
                 for location, scripts in bindings.items()

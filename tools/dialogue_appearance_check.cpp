@@ -182,6 +182,7 @@ void* entity_property(void* actor) { return ref::rd<void*>(actor, fixture_proper
 bool live_entity(void* actor) { return unity::alive(actor); }
 int current_map_id() { return current_map; }
 int current_vehicle_id() { return 0; }
+void* map_handle() { return player_map; }
 void* player() { return nullptr; }
 }
 namespace field::cache { void* get(ref::Class&) { return player_map; } }
@@ -271,6 +272,8 @@ std::wstring T(std::wstring_view key) { return std::wstring(key); }
 }
 namespace ffpr { void say(std::wstring_view text, bool interrupt) { spoken = text; speech_interrupted = interrupt; } }
 namespace ffpr::system {
+bool is_field_navigation_ready() { return !transition && event_generation == 0; }
+uint64_t main_game_generation() { return 1; }
 uint64_t field_event_generation() { return transition ? 0 : event_generation; }
 uint64_t ff6_gimmick_event_generation() { return 0; }
 }
@@ -314,8 +317,10 @@ void check_effect_cues()
     native_lerp = native_move_to = native_route = native_animation;
     int expected_native_plays = original_plays;
     for (const auto& cue : cues) {
-        // The scene-timing fixture supplies the separate overworld flight controller.
-        if (cue.trigger == CueTrigger::StartFlight) continue;
+        // The scene-timing fixture owns the commands that hand off to
+        // separate flight, autonomous movement or group puppet tracks.
+        if (cue.trigger == CueTrigger::StartFlight || cue.trigger == CueTrigger::AssignMoveRoute ||
+            cue.trigger == CueTrigger::ExecPuppet) continue;
         checked_effect = cue.text;
         current_game = cue.title;
         current_map = cue.map;
@@ -1601,6 +1606,11 @@ int main()
         {574, L"sc_e_0239_b", L"E0239_00_001_b_28", 3, L"MO_FF6_P006", L"mo_ff6_p006"},
         {574, L"sc_e_0239_b", L"E0239_00_001_b_29", 2, L"MO_FF6_P012", L"mo_ff6_p012"},
         {378, L"sc_e_0246", L"E0246_00_378_a_04", 16, L"MO_FF6_P006", L"mo_ff6_p006"},
+        {323, L"sc_e_0011", L"E0011_00_323_a_01", 12, L"MO_FF6_N043_C00", L"mo_ff6_n043_c00"},
+        {431, L"sc_e_0594", L"E0594_00_431_a_01", 55, L"MO_FF6_N025_C00", L"mo_ff6_n025_c00"},
+        {431, L"sc_e_0594", L"E0594_00_431_a_08", 56, L"MO_FF6_P018", L"mo_ff6_p018"},
+        {431, L"sc_e_0594_1", L"E0594_02_431_a_01", 55, L"MO_FF6_N025_C00", L"mo_ff6_n025_c00"},
+        {641, L"sc_e_0594_b", L"E0594_01_431_b_07", 2, L"MO_FF6_N025_C00", L"mo_ff6_n025_c00"},
     };
     Node unrelated;
     for (const auto& speaker : train_and_camp_actors) {
@@ -1613,9 +1623,9 @@ int main()
         texture.value = std::wstring(L"sactx-64x64-Uncompressed-") + speaker.atlas + L"-12345678";
         renderer.visible = true;
         require(read() && spoken == std::wstring(L"Field appearance ") + speaker.description,
-                "camp and train actor bindings find their drawn costumes even after a long placement list");
+                "placed actor bindings find their drawn costumes on the native map ID");
         renderer.visible = false;
-        require(!read(), "undrawn scripted camp and train speakers give no description");
+        require(!read(), "undrawn scripted speakers give no description");
     }
     current_map = 365;
     battle_script.value = L"sc_e_0202";
@@ -1651,6 +1661,19 @@ int main()
     require(read() && spoken == L"Field appearance mo_ff6_p011", "a verified FFVI party slot may describe shared art");
     puppet_renderer.visible = false;
     require(!read(), "FFVI stays quiet when the exact Mog is hidden beside an identical visible sprite");
+
+    current_map = 631;
+    battle_script.value = L"sc_e_0594_2";
+    id.value = L"E0594_02_431_a_09";
+    player_texture.value = L"sactx-64x64-Uncompressed-MO_FF6_P007-12345678";
+    puppet_texture.value = L"sactx-64x64-Uncompressed-MO_FF6_P006-12345678";
+    party = {&player_actor};
+    staged_slots = {&puppet};
+    puppet_renderer.visible = true;
+    require(read() && spoken == L"Field appearance mo_ff6_p006",
+            "the unnamed escape speaker uses the exact staged party slot");
+    puppet_renderer.visible = false;
+    require(!read(), "a different visible party actor cannot stand in for the hidden speaker");
 
     check_effect_cues();
     std::puts("Dialogue appearance checks passed");

@@ -87,11 +87,9 @@ bool prepare_ff6_factory_pickup(RouteSnapshot& snapshot, PathInfo& path)
             const auto& grid = baked::grids(*snapshot.submap);
             const auto* object = baked_by_entity_id(grid, id, type, actor.cell, actor.raw_name);
             if (!object || !snapshot.state.active(*snapshot.submap,*object)) continue;
-            const auto label = translate_entity_name_snapshot(
-                id == 14 ? L"シヴァ" : actor.raw_name, disposal_room, id);
             return activate(*snapshot.submap, *object, actor.cell,
                 cleared ? L"sc_e_0400" : spoke_after_battle ? L"sc_e_0397" : L"sc_e_0394",
-                TF(L"Interact: {0}", {label}), true);
+                {}, true);
         }
         return false;
     }

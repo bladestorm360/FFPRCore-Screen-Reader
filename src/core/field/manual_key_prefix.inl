@@ -38,8 +38,7 @@ void prepare_manual_key_prefix(RouteSnapshot& snapshot,PathInfo& path) {
         path=PathInfo{};path.reason=path.error=T(L"No safe route found");snapshot.active={};return;
     }
     Phase prefix;prefix.cells=std::move(route.cells);annotate_facing(prefix,goals);
-    prefix.action_after=baked::game_number()!=3?T(L"Interact to unlock the door."):
-        TF(L"Interact: {0}",{translate_entity_name_snapshot(baked::object_identifier(actor),snapshot.map_id)});
+    prefix.native_interaction_prompt=true;
     prefix.manual_after=true;
     if (prefix.arrival_direction >= 0)
         prefix.arrival_interaction = route_progress::InteractionTarget{first->at, actor.entity_id(), int(actor.type), true};

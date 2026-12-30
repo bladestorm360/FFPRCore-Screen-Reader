@@ -1,5 +1,25 @@
 # Build and distribution security
 
+## December 30 FFVI summit and shared interaction guidance
+
+The focused build verified 79 embedded resources and passed both FFV
+progression replays, with 267 and 272 route legs and zero unresolved
+contacts. Nine additional checks covered the exact NPC handoff, all-game
+browse and interaction cues, Autowalk, the puzzle guide, the Floating
+Continent and Solitary Island routes, and FFVI animation and appearance.
+The native source audit matched all 83 scene bindings in twelve locales.
+The appearance audit verified 667 catalogue keys in all twelve locales.
+
+The smoke host resolved 47 exports and loaded image
+`6B353471/028DA000`. Defender definitions 1.469.40.0 reported zero
+detections in the exact 22-file payload. Exclusion verification was
+unavailable. The verified installer paused at the open-game guard.
+Installation is pending FFVI closure.
+
+Candidate DLL SHA-256
+`748136a93f0ebf396d3e7367ee6ee7cc21e72a32bd1d98955e87b504bb0db20d`.
+Receipts are in `build_check/interaction-summit-20261230`.
+
 ## December 30 all-game guidance handoffs
 
 The speech audit found no follow-up guide commands in 705 source and data

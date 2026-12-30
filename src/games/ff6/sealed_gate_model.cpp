@@ -51,7 +51,6 @@ void chest_target(Plan& out, int entity, BridgeCell cell) {
     auto& target = out.targets.back();
     target.kind = field::TargetKind::Interact;
     target.goal.object_type = int(field::baked::ObjType::TreasureBox);
-    target.instruction = T(L"Open the Treasure Chest.");
 }
 }
 namespace {

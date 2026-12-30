@@ -306,7 +306,7 @@ int verify() {
                         leg.path.success,end.x,end.y,leg.path.reason.c_str(),leg.path.description.c_str());
             if (chest.entity_id == 5 && !(mask&4)) {
                 check(leg.path.success && !leg.path.required_trap && !phases.empty() &&
-                      phases.back().manual_after && phases.back().action_after == L"Examine the switch" &&
+                      phases.back().manual_after && phases.back().native_interaction_prompt && phases.back().action_after.empty() &&
                       leg.path.reason == L"Spikes block the chest","raised spikes route to the native switch");
             } else {
                 const auto action = phases.empty() ? std::nullopt : phases.back().arrival_interaction;

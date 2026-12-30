@@ -1,10 +1,21 @@
 # Playability and natural-play confirmation records
 
+## December 30 FFVI summit and departure
+
+With Visual Descriptions enabled, approach Gestahl and Kefka at the
+summit. Press **I** on Gestahl's first line to hear his appearance.
+Listen for the camera lowering and the gestures, flashes, and movements
+as they start. During the escape and the sequence after boarding the
+Blackjack, listen for the changes in the ship, the land and the shots
+leading to Celes in bed. Ordinary field navigation becomes available
+after the cottage conversation finishes and the player regains movement.
+
 ## December 30 all-game guidance handoffs
 
 Start Autowalk on a route with a required interaction. Confirm the native
-prompt if Auto-interact is off. The original route continues when the field
-returns. At Ultima Weapon, listen for the native interaction prompt in context.
+prompt if Auto-interact is off. The proximity reader supplies the only
+ordinary interaction label. The original route continues when the field
+returns. At Ultima Weapon, listen for that prompt in context.
 On the FFVI roof or at Owzer’s left door, one guide request arms the next
 eligible timing cue. FFV selected-chest directions on the moving floor enter
 the timing guide from the approach. In FFIII, follow the route to a Nepto,

@@ -63,7 +63,7 @@ void prepare_ff5_phoenix_prefix(RouteSnapshot& snapshot, PathInfo& path)
             if (snapshot.map_id != world::phantom_village || terminal.arrival_direction < 0) return;
             terminal.arrival_interaction = route_progress::InteractionTarget{
                 approach.goal.cell,bird_actor,int(baked::ObjType::NPC),true};
-            terminal.action_after = TF(L"Talk to {0}.",{T(L"Black Chocobo")});
+            terminal.native_interaction_prompt = true;
             terminal.manual_after = true;
             terminal.field_action_script = board_script;
             leg.next_map_id = world::map;

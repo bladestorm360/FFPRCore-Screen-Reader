@@ -78,7 +78,7 @@ void prepare_pirate_cave_prefix(RouteSnapshot& snapshot, PathInfo& path)
         auto phases = std::move(approach.walk_phases);
         auto& end = phases.back();
         end.manual_after = true;
-        end.action_after = T(L"Examine the switch");
+        end.native_interaction_prompt = true;
         end.arrival_interaction = route_progress::InteractionTarget{switch_cell,switch_id,static_cast<int>(control->type),true};
         fill_result(*snapshot.submap,phases,approach);
         snapshot.active.phases = std::move(phases);

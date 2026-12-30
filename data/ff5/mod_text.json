@@ -20243,6 +20243,20 @@
     "th": "เดินเข้าไปในห้อง หากถามว่าจะพักหรือไม่ ให้เลือกไม่",
     "pt": "Entre no quarto. Se perguntarem se deseja descansar, escolha Não."
   },
+  "Stone must be moved": {
+    "en": "Stone must be moved",
+    "ja": "石を移動させる必要があります",
+    "fr": "La pierre doit être déplacée",
+    "it": "Bisogna spostare la pietra",
+    "de": "Der Stein muss versetzt werden",
+    "es": "Hay que mover la piedra",
+    "ko": "돌을 옮겨야 합니다",
+    "zht": "需要移動石頭",
+    "zhc": "需要移动石头",
+    "ru": "Нужно переместить камень",
+    "th": "ต้องย้ายก้อนหิน",
+    "pt": "É preciso mover a pedra"
+  },
   "Take the stone and choose Yes.": {
     "en": "Take the stone and choose Yes.",
     "ja": "石を取り、「はい」を選んでください。",

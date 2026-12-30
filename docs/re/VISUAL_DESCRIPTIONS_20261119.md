@@ -5,6 +5,54 @@ The status audit accounts for all 525 installed condition rows. The
 original field-script reconciliation is preserved as historical evidence.
 [Audit scope and completion criteria](VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#next-audit-after-usage-resets).
 
+## December 30 FFVI summit and departure
+
+The December 30 playthrough entered the summit on map 431. The original
+Gestahl page already had an actor binding, stored under the timed escape
+map 631. Both IDs share the same field asset and staging. The catalogue
+now has the same positive-identity speaker links on 431. The Narshe
+guard scene needed the same correction for map 323 and its variant 632.
+Thirty existing bindings gained their missing map copy. Three voiced
+spell calls use Gestahl's placed sprite, and the unnamed Celes and
+escape reactions use the visible puppet in the native party slot.
+
+The FFVI script census found 4,416 unique map, script and page placements.
+Of those, 2,643 have catalogue bindings and 23 already have documented
+offscreen or unused dispositions. The remaining named voice is the
+Narshe guard on map 317 before the guards come into view. Its camera
+starts near row 13 and moves two tiles toward the guards, who are staged
+at row 0. The following action brings them in. The 1,749 unnamed unbound
+placements mix narration, menus, offscreen voices and unattributed speech.
+The census cannot establish a visible speaker for each of those pages.
+The on-demand reader checks the exact staged actor's live renderer.
+
+The summit narration follows the opening camera track, the first spell
+overlay, the statues flaring, the duel, Shadow's arrival, and the escape
+handoff. The new scene table uses native dispatch for simultaneous
+tracks, the actual movement or animation command for actions that start
+later in a track, and the uncovered shot for fades. It reuses the event
+generation, transition and draw guards. Four existing cues for the
+statues, smoke, shock wave and planetary fracture now use the same scene
+table, with one cue at each visual onset. Puppet dispatch looks up the
+instruction in its ordered group before resolving the current script.
+
+Both final ledge branches commit to the same twelve native map
+continuations. The result includes boarding, the summit seen from
+above, the ruptures below it, the Blackjack breaking up, the world
+transition, and the bird and cottage on the island. In the playthrough,
+the scene lasted about three minutes and forty seconds from Shadow's
+arrival through Cid's first line. The native flyover alone waits twenty
+seconds. Native Event owns the intermediate maps. Navigation reads
+Player or Transport state after the scene exits at the Solitary Island
+cottage on map 191. The log ends during Cid's dialogue, so the next
+field handoff remains unconfirmed in play.
+
+The bounded source audit matched all 83 cue bindings and their twelve
+locales against the installed-build extraction. It also checked the
+native map chain and that the cottage dialogue precedes script exit.
+See [the scene replay](../../tools/replay_animation_timing.py) and the
+[natural gameplay scenarios](../TESTING.md#december-30-ffvi-summit-and-departure).
+
 ## December 29 FFVI Leo and Blackjack continuation
 
 The battle renderer describes the smoke appearances and the attack on Leo

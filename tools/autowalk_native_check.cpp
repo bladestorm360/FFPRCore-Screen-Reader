@@ -1998,13 +1998,14 @@ int main(){
     auto& phase=path.walk_phases.front();
     phase.cells={{1,15,58},{1,15,57}};phase.manual_after=true;phase.arrival_direction=0;
     phase.arrival_interaction=field::route_progress::InteractionTarget{{1,15,56},132,5,true};
-    phase.action_after=L"Twist the stone to open the mine entrance";
+    phase.native_interaction_prompt=true;
     a::start(path,&mine,field::TargetKind::Spot);
     const auto before=fixture::cleaned;
+    const auto before_speech=fixture::spoken.size();
     fixture::cell=phase.cells.back();fixture::step();a::d_InputAxis(nullptr,nullptr);
     expect(a::active()&&fixture::cleaned==before&&
-        fixture::spoken.back().find(phase.action_after)!=std::wstring::npos,
-        "the manual Narshe rock action keeps the mine destination active");
+        fixture::spoken.size()==before_speech,
+        "the manual Narshe rock keeps the mine destination active while the native marker owns speech");
     a::cancel();
     fixture::game=previous_game;
  }

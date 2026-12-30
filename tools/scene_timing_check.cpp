@@ -1224,9 +1224,14 @@ int main()
         {L"Epilogue ", "the beginning of the letter and its first visits", 463, L"sc_e_0162"},
     };
     int esper_cues = 0, thamasa_peace_cues = 0, aftermath_cues = 0, departure_cues = 0, continent_flight_cues = 0;
+    int continent_scene_cues = 0;
     for (const auto& cue : cues) {
         const bool audited_scene_cue = cue.text == L"Lute slab disappears cue" ||
             cue.text == L"Deist mirror wyvern crosses landscape cue" || cue.text == L"Fire-Powered Ship door opens cue";
+        const bool shared_departure_text = cue.text.starts_with(L"World of Ruin ") ||
+            cue.text == L"Warring Triad flashes cue";
+        const bool continent_scene = shared_departure_text ||
+            (cue.text.starts_with(L"Floating Continent ") && !cue.text.starts_with(L"Floating Continent flight "));
         if (audited_scene_cue) {
             ++audited_scene_cues;
         } else if (cue.title == game::Id::FF5) {
@@ -1248,6 +1253,7 @@ int main()
             else if (cue.text.starts_with(L"Thamasa aftermath ")) ++aftermath_cues;
             else if (cue.text.starts_with(L"Thamasa departure ")) ++departure_cues;
             else if (cue.text.starts_with(L"Floating Continent flight ")) ++continent_flight_cues;
+            else if (continent_scene) ++continent_scene_cues;
             else if (cue.script == L"sc_e_0315" && cue.map == 112) ++opera_cues;
             else if (cue.text.starts_with(L"Opera description ") && cue.trigger != CueTrigger::StartFlight) ++opera_field_cues;
             else if (cue.text.starts_with(L"Phantom Train ")) ++train_cues;
@@ -1281,9 +1287,10 @@ int main()
         puppet.pc = cue.instruction;
         invoke(cue);
         const bool native_onset = cue.evidence == CueEvidence::NativeStart && cue.settle_seconds == 0 &&
-            (cue.text.starts_with(L"Thamasa aftermath ") || cue.text.starts_with(L"Thamasa departure "));
+            (cue.text.starts_with(L"Thamasa aftermath ") || cue.text.starts_with(L"Thamasa departure ") ||
+             continent_scene);
         if (native_onset)
-            expect(spoken_cues.size() == before + 1, "the Thamasa sprite cue speaks on the native clock");
+            expect(spoken_cues.size() == before + 1, "the visual cue speaks on the native clock");
         tick();
         if (!native_onset && cue.trigger != CueTrigger::Shake &&
             cue.trigger != CueTrigger::Flash && cue.trigger != CueTrigger::ExecPuppet)
@@ -1323,14 +1330,16 @@ int main()
             ++failures;
             std::printf("FAIL visible cue did not speak once: %s\n", key.c_str());
         }
+        const auto after_first_cue = spoken_cues.size();
         invoke(cue);
         tick();
-        if (spoken_cues.size() != before + 1) {
+        if (spoken_cues.size() != after_first_cue) {
             ++failures;
             std::printf("FAIL another clock for %s spoke again\n", key.c_str());
         }
 
-        const auto& text = audited_scene_cue || cue.text == shards_key || cue.text == sphere_key || cue.text == trance_reveal_key ? common_catalog_text :
+        const auto& text = audited_scene_cue || shared_departure_text ||
+            cue.text == shards_key || cue.text == sphere_key || cue.text == trance_reveal_key ? common_catalog_text :
             (cue.title == game::Id::FF5 ? ff5_catalog_text : catalog_text);
         const size_t start = text.find("\"" + key + "\": {");
         const size_t end = text.find("\n  }",start);
@@ -1362,6 +1371,8 @@ int main()
     expect(thamasa_peace_cues == 23, "Thamasa continuation replay covers Kefka's entrance, the magicite and the order to burn the town");
     expect(aftermath_cues == 10 && departure_cues == 9 && continent_flight_cues == 3,
            "the field replays cover the Thamasa square, Blackjack deck, island shot and approach flight");
+    expect(continent_scene_cues == 83,
+           "the summit, escape, airship, and island transition use native animation cues");
     {
         namespace fishing = ff6::cid_fishing;
         fishing::fFieldScript.off_ = offsetof(Interpreter, field);

@@ -23,6 +23,7 @@
 #include <vector>
 #include <climits>
 #include "baked_nav.h"
+#include "guidance_text.h"
 #include "field_api.h"
 #include "field_internal.h"
 #include "map_names.h"
@@ -173,8 +174,10 @@ std::wstring resolve_arg(const std::wstring& arg)
 }
 
 std::wstring step_text(const Step& s) {
-    if(!s.arg2.empty())return TF(s.text,{resolve_arg(s.arg),resolve_arg(s.arg2)});
-    return s.arg.empty()?T(s.text):TF(s.text,{resolve_arg(s.arg)});
+    const auto key=guidance_text::instruction(s.text,s.examine);
+    if(key.empty())return {};
+    if(!s.arg2.empty())return TF(key,{resolve_arg(s.arg),resolve_arg(s.arg2)});
+    return s.arg.empty()?T(key):TF(key,{resolve_arg(s.arg)});
 }
 
 std::wstring puzzle_name(const Puzzle& p)
@@ -207,7 +210,7 @@ void announce_step(bool interrupt, bool requested = false)
         return;
     }
     const auto caption = [step = g_step, count = p->steps.size(), verbose = ui::prefs::puzzle_guide_verbose()](std::wstring line) {
-        return verbose ? TF(L"Step {0} of {1}: {2}", {text::num(step + 1), text::num(static_cast<long long>(count)),line}) : line;
+        return verbose&&!line.empty() ? TF(L"Step {0} of {1}: {2}", {text::num(step + 1), text::num(static_cast<long long>(count)),line}) : line;
     };
     if(can_repeat_during_event()) {
         // Choice/dialogue repeat speaks only the owned authored instruction.
@@ -300,15 +303,20 @@ void announce_step(bool interrupt, bool requested = false)
             }
             if (autowalk::start_guide_leg(info, destination, kind)) {
                 guide_readout.cancel();
-                if (destination.examine) ffpr::say(caption(instruction),false);
+                if (destination.examine&&!instruction.empty()) ffpr::say(caption(instruction),false);
                 return;
             }
         }
-        auto line = info.readout_limited ? caption(info.description) : caption(std::move(instruction));
+        auto line = info.readout_limited ? info.description : std::move(instruction);
+        const auto append=[&line](const std::wstring& text) {
+            if(!line.empty())line+=L". ";
+            line+=text;
+        };
         if (info.success) {
-            if (!info.readout_limited && !info.description.empty() && info.description != T(L"No movement needed"))
-                line += L". " + info.description;
-        } else line += L". " + (!info.reason.empty() ? info.reason : T(L"No path to the next step"));
+            if (!info.readout_limited && !info.description.empty() && (line.empty() || info.description != T(L"No movement needed")))
+                append(info.description);
+        } else append(!info.reason.empty() ? info.reason : T(L"No path to the next step"));
+        line=caption(std::move(line));
         if (ui::prefs::mod_warnings_enabled() && !info.warning.empty())
             ffpr::say_sequence({info.warning, std::move(line)}, interrupt);
         else ffpr::say(line, interrupt);
@@ -563,7 +571,8 @@ int install()
                 return;
             }
         }
-        ffpr::say(step_text(active()->steps[static_cast<size_t>(step)]), false);
+        if(const auto instruction=step_text(active()->steps[static_cast<size_t>(step)]);!instruction.empty())
+            ffpr::say(instruction, false);
     });
     actions::define("PuzzleGuide.WalkCancelled", [] { g_follow_walk = false; g_switch_staging.reset(); });
     actions::define("PuzzleGuide.FieldReturned", [] { if (active() && g_follow_walk) on_move(false, true); });

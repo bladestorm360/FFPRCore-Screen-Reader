@@ -1046,8 +1046,8 @@ template<class Expect> void check_ff4_magnetic_cavern(Expect expect)
         expect(falcon.path.success && falcon.path.next_map_id == 160 && falcon.pending.goal.cell == goal.cell &&
                falcon.pending.incoming_transition && falcon.pending.incoming_transition->entity_id == 82,
                "the Falcon route leads to the forest without losing the cavern destination");
-        expect(falcon.path.description.find(L"Black Chocobo") != std::wstring::npos,
-               "the Falcon route names the black chocobo interaction after the directions");
+        expect(falcon.path.description.find(L"Black Chocobo") == std::wstring::npos,
+               "the Falcon route gives the forest approach without announcing a later NPC");
 
         snapshot.vehicle = {};
         snapshot.position = world_of_cell(*world, {1, 45, 41});
@@ -1077,7 +1077,7 @@ template<class Expect> void check_ff4_magnetic_cavern(Expect expect)
         snapshot.obstacles.push_back(actor);
         const auto inside = plan_snapshot(snapshot);
         expect(inside.path.success && inside.path.next_map_id == 1 && inside.pending.goal.cell == goal.cell &&
-               inside.path.full_description.find(L"Black Chocobo") != std::wstring::npos,
+               inside.path.walk_phases.back().native_interaction_prompt && inside.path.walk_phases.back().action_after.empty(),
                "the forest route approaches the live mount NPC and retains the cavern");
 
         const auto departure = std::find_if(exits.begin(), exits.end(), [](const auto& object) {

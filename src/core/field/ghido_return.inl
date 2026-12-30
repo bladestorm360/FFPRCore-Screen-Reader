@@ -64,6 +64,7 @@ void prepare_ghido_return(RouteSnapshot& snapshot, PathInfo& path)
         last.arrival_interaction = route_progress::InteractionTarget{
             prerequisite.cell, prerequisite.entity_id, prerequisite.object_type, true};
         fill_result(*snapshot.submap, prefix.walk_phases, prefix);
+        prefix.reason = T(L"Stone must be moved");
         remember_destination(goal, snapshot.kind, snapshot.name);
     } else {
         if (!prefix.next_map_id || !snapshot.pending.incoming_transition) {

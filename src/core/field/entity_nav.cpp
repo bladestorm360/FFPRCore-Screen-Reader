@@ -17,6 +17,7 @@
 #include "field_api.h"
 #include "field_internal.h"
 #include "exdeath_floor.h"
+#include "guidance_text.h"
 #include "pyramid_routes.h"
 #include "ff5_flight.h"
 #include "ronka_routes.h"
@@ -431,7 +432,7 @@ void route_to_storyline(bool walking, double requested_at, bool automatic)
         readout::cancel();
         if (g_storyline_route) {
             for (auto& candidate : candidates)
-                if (!candidate.instruction.empty()) candidate.instruction = T(candidate.instruction);
+                candidate.instruction = T(guidance_text::instruction(candidate.instruction,candidate.kind==TargetKind::Interact));
             ffpr::fieldnav::autowalk::request_storyline(std::move(candidates),
                 game::is(game::Id::FF6) ? &hand_storyline_walk_to_guide : nullptr);
             return;
@@ -445,7 +446,7 @@ void route_to_storyline(bool walking, double requested_at, bool automatic)
     for (auto& candidate : candidates) {
         candidate.goal.moving_flight_directions = true;
         candidate.goal.spoken_leg_limit = readout::leg_limit();
-        if (!candidate.instruction.empty()) candidate.instruction = T(candidate.instruction);
+        candidate.instruction = T(guidance_text::instruction(candidate.instruction,candidate.kind==TargetKind::Interact));
     }
     const auto token = readout::begin([] {
         if (g_current_category == Category::Storyline) route_to_storyline(false, frame::now(), true);

@@ -259,14 +259,15 @@ bool walk_story(const Journey& journey, std::optional<BranchId> branch = {})
             seen.clear();
             continue;
         }
-        if (!path.success || !path.reason.empty() || path.walk_phases.empty()) {
+        const bool stone_prerequisite = journey.receipt == 118 && origin.map == 371;
+        const bool stone_summary = stone_prerequisite && path.reason == L"Stone must be moved";
+        if (!path.success || (!path.reason.empty() && !stone_summary) || path.walk_phases.empty()) {
             if (!path.walk_phases.empty() && path.walk_phases.back().arrival_interaction)
                 std::printf("    native interaction %d before final contact\n", path.walk_phases.back().arrival_interaction->entity_id);
             return false;
         }
         if (!path.next_map_id) {
             const auto& last = path.walk_phases.back();
-            const bool stone_prerequisite = journey.receipt == 118 && origin.map == 371;
             if (last.cells.empty() || (!stone_prerequisite && result.goal.map_id != origin.map)) return false;
             const auto end = last.cells.back();
             const auto target = result.goal.cell;
@@ -730,8 +731,9 @@ void audit_ghido_submarine_browse()
               "submarine browsing and directions preserve the destination across the stone prerequisite");
         const Arrival stone_room{371, {0,11,6}};
         const auto chest = follow_leg(journey, stone_room, receipts, {{goal, kind, {}}}, {}, &browse);
-        check(chest.path.success && !browse.direct && browse.reason.find(L"Take the stone") != std::wstring::npos,
-              "submarine browsing explains the reachable stone operation");
+        check(chest.path.success && !browse.direct && browse.reason == L"Stone must be moved" &&
+              chest.path.description.find(L"Take the stone") != std::wstring::npos,
+              "submarine browsing names the prerequisite and directions explain the reachable stone operation");
         auto centered = receipts;
         centered[176] = centered[177] = 0;
         Arrival origin{371, {0,9,12}};
@@ -815,7 +817,7 @@ void audit_fleet_doors()
         const auto result = follow_leg(from,from.start,after,{{goal,TargetKind::Spot,{}}});
         const auto& hop = result.pending.incoming_transition;
         check(result.path.success && hop && hop->entity_id == actor && !result.path.walk_phases.empty() &&
-              result.path.walk_phases.back().manual_after && result.path.full_description.find(L"Interact: Hatch") != std::wstring::npos,
+              result.path.walk_phases.back().manual_after && result.path.walk_phases.back().native_interaction_prompt && result.path.walk_phases.back().action_after.empty(),
               "the native hatch state describes the required manual interaction");
     }
 }
@@ -977,17 +979,25 @@ void audit_rift_ruins_chest()
             const auto& phase = phases.back();
             const auto& confirm = phase.arrival_interaction;
             const Cell contact{0, transition->x, transition->y};
-            check(phase.manual_after && phase.arrival_direction == step.facing && confirm &&
-                  confirm->continue_route && confirm->entity_id == step.actor && confirm->cell == contact &&
-                  confirm->object_type == static_cast<int>(baked::ObjType::Entity),
+            const bool exact_confirm = phase.manual_after && phase.arrival_direction == step.facing && confirm &&
+                confirm->continue_route && confirm->entity_id == step.actor && confirm->cell == contact &&
+                confirm->object_type == static_cast<int>(baked::ObjType::Entity);
+            if (!exact_confirm)
+                std::printf("Ruins manual contact %d: facing %d/%d manual %d identity %d type %d\n",
+                            step.actor, phase.arrival_direction, step.facing, phase.manual_after,
+                            confirm ? confirm->entity_id : -1, confirm ? confirm->object_type : -1);
+            check(exact_confirm,
                   "Ruins chain supplies an exact native Confirm and an onward route");
         }
         if (origin.map != step.map)
             check(browse.via_map_id == step.map && browse.reason.empty(),
                   "Ruins destination browse reports the reachable next room");
-        else
-            check(!browse.direct && browse.via_map_id == 0 && !browse.reason.empty(),
-                  "Ruins destination browse reports the intervening same-room chain");
+        else {
+            const bool local = target.goal.map_id == origin.map;
+            check(!browse.direct && browse.via_map_id == 0 &&
+                  (local ? browse.same_floor_detour && browse.reason.empty() : browse.reason == L"Passage required"),
+                  "Ruins destination browse gives a bearing or identifies the intervening passage");
+        }
         return reached;
     };
     const auto walk_crossings = [&](Arrival origin, const GuideTarget& target, const auto& steps) {

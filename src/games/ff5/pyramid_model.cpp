@@ -1,6 +1,7 @@
 // Current-floor native receipts choose the next real control. Departing a floor
 // can clear its puzzle bits,so an old missing bit never sends the player back
 // through an already completed floor. All work uses owned data on Navigation.
+#include "../../core/field/guidance_text.h"
 #include "pyramid_model.h"
 #include "../../core/field/pyramid_routes.h"
 #include "../../core/modtext.h"
@@ -74,7 +75,7 @@ library::Plan chest_plan(const Snapshot& s)
     }
     chest.avoid_other_events = true;
     out.targets.push_back({std::move(chest), approach_chest ? field::TargetKind::Interact : field::TargetKind::Spot,
-        approach_chest ? T(L"Open the chest.") : std::wstring{}});
+        {}});
     out.floor_phase = phase;
     return out;
 }
@@ -101,7 +102,7 @@ library::Plan plan(const Snapshot& s,const json::Value& puzzles){
   if(t.goal.entity_id>=0){int found=0;for(const auto& o:field::baked::grids(*sm).objects){if(o.type!=field::baked::ObjType::Entity&&o.type!=field::baked::ObjType::NPC&&o.type!=field::baked::ObjType::Event)continue;
     if(o.entity_id()==t.goal.entity_id&&field::baked::str(o.group)==str(L"group")&&field::baked::object_identifier(o)==t.goal.raw_name&&o.layer==t.goal.cell.layer&&o.tx==t.goal.cell.x&&o.ty==t.goal.cell.y)++found;}if(found!=1){uncertain();return;}
   }else if(!field::baked::walkable(field::baked::grids(*sm),t.goal.cell.layer,t.goal.cell.x,t.goal.cell.y,true)){uncertain();return;}
-  t.goal.avoid_other_events=true;t.goal.allow_scripted_crossings=true;t.kind=t.goal.entity_id<0?field::TargetKind::Spot:str(L"kind")==L"interact"?field::TargetKind::Interact:field::TargetKind::Spot;t.instruction=T(str(L"text"));out.targets.push_back(std::move(t));
+  t.goal.avoid_other_events=true;t.goal.allow_scripted_crossings=true;t.kind=t.goal.entity_id<0?field::TargetKind::Spot:str(L"kind")==L"interact"?field::TargetKind::Interact:field::TargetKind::Spot;t.instruction=T(field::guidance_text::instruction(str(L"text"),t.kind==field::TargetKind::Interact));out.targets.push_back(std::move(t));
  };
  if(!sliding){if(!bit(137)){uncertain();return out;}if(bit(137)==1){out.finished=true;return out;}}
  if(s.map==410){if(!bit(136)){uncertain();return out;}add(bit(136)==0?L"entrance":L"first_floor");return out;}

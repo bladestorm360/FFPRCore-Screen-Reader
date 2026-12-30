@@ -1,9 +1,16 @@
 # Native FFPR durable memory
 
+**December 30 FFVI summit and departure.** The native pre-escape map
+431 and Narshe map 323 have the speaker links missing from their shared
+asset variants. The summit, departure and long transition to Cid's
+cottage use 83 native visual cues. The native event chain owns control
+through the cottage conversation.
+[Speaker audit, native timing and handback](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-30-ffvi-summit-and-departure).
+
 **December 30 guidance handoffs.** Guides give the current movement, action
 or timed cue. Autowalk keeps the destination through a native prerequisite.
-The Floating Continent approach leaves Ultima Weapon’s interaction to native
-context. [Verification scenarios](docs/TESTING.md#december-30-all-game-guidance-handoffs).
+The proximity reader owns ordinary interaction labels.
+[Verification scenarios](docs/TESTING.md#december-30-all-game-guidance-handoffs).
 
 **December 30 FFVI Snort.** The applied Escape condition owns the target
 name. Successful removals use the ordinary battle format after the

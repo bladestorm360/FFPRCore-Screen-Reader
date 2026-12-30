@@ -3,6 +3,7 @@
 // The shared route worker still decides actual reachability with current gates.
 #include "story_model.h"
 #include "floating_continent_chests.h"
+#include "../../core/field/guidance_text.h"
 #include "palace_tour.h"
 #include "dream_train_maze.h"
 #include "zone_eater_roof.h"
@@ -394,7 +395,7 @@ Plan plan(const Snapshot& state) {
         field::npc_names::renumber(names);
         for(auto& item:targets) {
             item.route.goal.prefer_cardinal = id == L"south_figaro_infiltration";
-            item.route.instruction=TF(item.route.instruction,{item.label});
+            item.route.instruction=TF(field::guidance_text::instruction(item.route.instruction,item.route.kind==field::TargetKind::Interact),{item.label});
             out.targets.push_back(std::move(item.route));
         }
         if(const auto* defended=guide.get(L"defend")) {

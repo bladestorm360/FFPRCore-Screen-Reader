@@ -467,6 +467,7 @@ constexpr std::array cues{
 #include "ff6_esper_cave_scene_cues.inl"
 #include "ff6_thamasa_peace_scene_cues.inl"
 #include "ff6_thamasa_aftermath_scene_cues.inl"
+#include "ff6_floating_continent_scene_cues.inl"
     Cue{game::Id::FF6, 1, 247, 44, L"sc_e_0036_2", L"Figaro first descent cue"},
     Cue{game::Id::FF6, 580, 7, 117, L"sc_e_0012_b", L"Frozen esper shines cue", CueTrigger::PlayAnim, L"mo_ff6_n085_c00"},
     Cue{game::Id::FF6, 50, 11, 136, L"sc_e_0079", L"Celes in the cell cue", CueTrigger::PlayAnim, L"mo_ff6_p007"},
@@ -481,10 +482,6 @@ constexpr std::array cues{
     Cue{game::Id::FF6, 180, 219, 234, L"sc_e_0555_5", L"Thamasa magicite forms cue", CueTrigger::PlayAnim, L"mo_ff6_b065_c00"},
     Cue{game::Id::FF6, 2, 193, 44, L"sc_e_0673_1", L"Figaro return cue"},
     Cue{game::Id::FF6, 2, 197, 35, L"sc_e_1002_2", L"Light of Judgment sweep cue"},
-    Cue{game::Id::FF6, 431, 61, 70, L"sc_e_0607_2", L"Warring Triad flashes cue", CueTrigger::PlayAnim, L"mo_ff6_b009_c00"},
-    Cue{game::Id::FF6, 605, 6, 72, L"sc_e_0607_3", L"World of Ruin smoke cue"},
-    Cue{game::Id::FF6, 1, 253, 34, L"sc_e_0607_7", L"World of Ruin shockwave cue"},
-    Cue{game::Id::FF6, 584, 229, 25, L"sc_e_0607_9", L"World of Ruin planet fracture cue", CueTrigger::PlayAnim, L"", L"", 1.4},
     Cue{game::Id::FF6, 571, 28, 82, L"sc_e_1004", L"Kefka barrier cue"},
     Cue{game::Id::FF6, 592, 11, 41, L"sc_e_1032_14", L"Falcon finale flock cue", CueTrigger::PlayAnim, L"mo_ff6_e016_c00"},
     Cue{game::Id::FF6, 584, 230, 42, L"sc_e_1032_18", L"Ending title card cue", CueTrigger::Show, L"mo_ff6_e101_c00"}
@@ -542,7 +539,9 @@ constexpr auto ordered_cues = [] {
     std::array<size_t, cues.size()> order{};
     for (size_t index = 0; index < order.size(); ++index) order[index] = index;
     std::sort(order.begin(), order.end(), [](size_t left, size_t right) {
-        return cue_key(cues[left]) < cue_key(cues[right]);
+        const auto left_key = cue_key(cues[left]);
+        const auto right_key = cue_key(cues[right]);
+        return left_key == right_key ? cues[left].instruction < cues[right].instruction : left_key < right_key;
     });
     return order;
 }();
@@ -651,7 +650,9 @@ size_t current_cue(void* core, CueTrigger trigger, int& core_index, uint64_t& ge
     if (trigger == CueTrigger::ExecPuppet) {
         auto end = std::upper_bound(first, ordered_cues.end(), key,
             [](const auto& target, size_t index) { return target < cue_key(cues[index]); });
-        if (std::none_of(first, end, [instruction](size_t index) { return cues[index].instruction == instruction; }))
+        first = std::lower_bound(first, end, instruction,
+            [](size_t index, int offset) { return cues[index].instruction < offset; });
+        if (first == end || cues[*first].instruction != instruction)
             return cues.size();
     }
     auto* interpreter = running_scene();
@@ -665,6 +666,7 @@ size_t current_cue(void* core, CueTrigger trigger, int& core_index, uint64_t& ge
     for (auto next = first; next != ordered_cues.end() && cue_key(cues[*next]) == key; ++next) {
         const auto index = *next;
         const auto& cue = cues[index];
+        if (cue.instruction > instruction) break;
         if (!queued[index] && matches_map(cue, map) && cue.instruction == instruction && cue.script == script) {
             if (cue.gameplay_opening) {
                 // The shared opening scripts on these two maps call

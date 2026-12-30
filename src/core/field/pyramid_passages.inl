@@ -52,8 +52,8 @@ bool plan_leg(RouteSnapshot& snapshot, PathInfo& path, MapGoal leg, TargetKind k
     }
     auto& last = approach.walk_phases.back();
     if (action) {
-        last.action_after = T(action->examine ? L"Operate the switch." :
-            L"Cross this spot.");
+        if (action->examine) last.native_interaction_prompt = true;
+        else last.action_after = T(L"Cross this spot.");
         last.manual_after = true;
         last.field_action_script = action->script;
         if (action->examine)

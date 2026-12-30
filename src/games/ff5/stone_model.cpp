@@ -1,6 +1,7 @@
 // Ghido's one stone moves between five chests and the player's hands. The
 // center flag is inverted. Read current native receipts, including the two
 // return passages' resets, rather than remembering a presumed step number.
+#include "../../core/field/guidance_text.h"
 #include "stone_model.h"
 #include "../../core/modtext.h"
 namespace ff5::stone {
@@ -16,7 +17,7 @@ bool target(const json::Value* row,const Identity& expected,field::baked::ObjTyp
  for(const auto& o:field::baked::grids(*map).objects)if(o.type==type&&o.entity_id()==expected.id&&field::baked::object_identifier(o)==expected.raw&&o.tx==int(x->n)&&o.ty==int(y->n)&&o.layer==int(layer->n)){if(source)return false;source=&o;}
  if(!source)return false;out.goal.map_id=expected.map;out.goal.cell={source->layer,source->tx,source->ty};out.goal.avoid_other_events=true;out.goal.allow_scripted_crossings=true;
  out.goal.examine=type==field::baked::ObjType::Entity;out.kind=out.goal.examine?field::TargetKind::Interact:field::TargetKind::Spot;
- if(out.goal.examine){out.goal.entity_id=expected.id;out.goal.raw_name=expected.raw;}out.instruction=T(text->s);return true;
+ if(out.goal.examine){out.goal.entity_id=expected.id;out.goal.raw_name=expected.raw;}out.instruction=T(field::guidance_text::instruction(text->s,out.goal.examine));return true;
 }
 }
 bool supported(int map){return map>=370&&map<=373;}

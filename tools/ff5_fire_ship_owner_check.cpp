@@ -10,7 +10,7 @@ int main(){
  if(retained_ship_library_owner_main())return 1;using namespace owner;using namespace ship_owner;
  const auto bytes=fixture::read("data/ff5/maps.bin");if(!field::baked::load(bytes.data(),bytes.size()))return 2;
  ff5::library::stop(false);scene(270,{1,10,21});const auto observed=fixture::native_control_reads;step();
- check(targets.size()==1&&targets.front().goal.entity_id==-1&&targets.front().goal.cell==field::baked_route::Cell{1,10,13}&&targets.front().instruction==L"Face West. Operate the switch.","fresh ship requests the actual rider-side standing point and cardinal facing");check(fixture::native_control_reads==observed,"ship captures copied flags and position without scanning controls");respond();
+ check(targets.size()==1&&targets.front().goal.entity_id==-1&&targets.front().goal.cell==field::baked_route::Cell{1,10,13}&&targets.front().instruction==L"face West","fresh ship requests the rider-side standing point and cardinal facing");check(fixture::native_control_reads==observed,"ship captures copied flags and position without scanning controls");respond();
  position=targets.front().goal.cell;const auto old_reads=fixture::native_control_reads,old_routes=routes;const auto quiet=spoken.size();for(int i=0;i<200;++i)actions::run("GameModule.PuzzleGuideMove");
  check(fixture::native_control_reads==old_reads&&routes==old_routes&&spoken.size()==quiet&&tasks.empty(),"standing/facing input never advances,scans or repeats guidance before native switch use");
  ready=false;busy=false;for(int i=0;i<30;++i)actions::run("GameModule.FieldStateChanged");for(int i=0;i<100;++i)pulse();check(tasks.size()==1&&routes==old_routes,"native switch animation waits in one bounded continuation without layout work");

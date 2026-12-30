@@ -9,6 +9,20 @@ transfer uses the observed arrival. Manual movement, opening a menu, and the
 stop command release Autowalk. Native interaction prompts supply the action at
 a contact such as Ultima Weapon.
 
+Directions, puzzle steps, Storyline, and Autowalk all defer ordinary
+interaction labels to the native proximity reader. A route phase can
+still own a manual interaction handoff with zero guidance text. The
+route waits for the event and replans from its verified return. Authored
+recipe keys for ordinary contact are classified before localization.
+Facing, puzzle mechanics, choices and timed actions can still be spoken
+by their own guidance producers.
+The intermediate contact's facing stays attached to its route phase.
+For a same-room passage, Pathfinder can list the bearing to a local
+destination. A destination beyond that room can show **Passage required**
+when a passage in the current room is the next leg. The return from
+Ghido's Cave lists **Stone must be moved** while the stone blocks the
+submarine route. Explicit directions give the step to move it.
+
 ## December 11 FFV Rift sand currents
 
 Map 525 has 52 permanent ground-layer sliding-floor areas covering 169

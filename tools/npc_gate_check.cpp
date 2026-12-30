@@ -245,7 +245,10 @@ int main() {
     if(blocked.path.npc_approach) {
         const auto& phase=blocked.path.walk_phases.back();
         expect(blocked.path.step_count>0,"distant true obstruction retains usable walking directions");
-        expect(phase.manual_after&&phase.arrival_direction>=0&&phase.action_after==L"Interact: Soldier","NPC handback names and faces its actual interaction target");
+        const bool native_prompt=phase.manual_after&&phase.arrival_direction>=0&&phase.native_interaction_prompt&&phase.action_after.empty();
+        if(!native_prompt)std::printf("NPC boundary: manual%d facing%d native%d action=%ls\n",
+            phase.manual_after,phase.arrival_direction,phase.native_interaction_prompt,phase.action_after.c_str());
+        expect(native_prompt,"NPC handback faces its actual interaction target without repeating its native prompt");
         for(const auto& cell:phase.cells)expect(cell.y!=24,"interaction approach never walks into the blocking NPC wall");
         ffpr::fieldnav::autowalk::Route walk;walk.set(blocked.path.walk_phases,blocked.path.map_width,blocked.path.map_height,false);
         for(const auto& cell:phase.cells) {
@@ -257,7 +260,11 @@ int main() {
     if(blocked.path.npc_approach) {
         const auto original=wall->position;wall->position=world_of_cell(*wall->submap,blocked.path.walk_phases.back().cells.back());
         const auto adjacent=run(*wall);
-        expect(adjacent.path.success&&adjacent.path.npc_approach&&adjacent.path.step_count==0&&adjacent.path.description.find(L"face ")!=std::wstring::npos,
+        const bool adjacent_contact=adjacent.path.success&&adjacent.path.npc_approach&&adjacent.path.step_count==0&&
+            adjacent.path.description.find(L"face ")!=std::wstring::npos;
+        if(!adjacent_contact)std::printf("NPC adjacent boundary: success%d approach%d steps%d %ls\n",
+            adjacent.path.success,adjacent.path.npc_approach,adjacent.path.step_count,adjacent.path.description.c_str());
+        expect(adjacent_contact,
             "adjacent true blocker gives its interaction and facing without inventing movement");
         wall->position=original;
     }

@@ -250,7 +250,7 @@ int main(){using namespace narshe;int failures=0,cases=0,doors=0;std::setvbuf(st
     std::printf("Door%d mode%d success%d manual%d reason%s error%s\n",id,mode,p.path.success,p.active&&p.active->key_approach,text::to_utf8(p.path.reason).c_str(),text::to_utf8(p.path.error).c_str());
     expect(mode==2?p.path.success:!p.path.success&&p.path.reason==L"Story gated","behind-door route respects actual active Locke",id);
     if(mode==2)expect(p.active&&p.active->key_approach&&!p.path.walk_phases.empty()&&p.path.walk_phases.back().manual_after,"valid virtual journey stops for manual native unlocking",id);
-    if(mode==2&&!p.path.walk_phases.empty())expect(p.path.walk_phases.back().action_after==L"Interact to unlock the door.","manual action uses the concise localized instruction",id);
+    if(mode==2&&!p.path.walk_phases.empty())expect(p.path.walk_phases.back().native_interaction_prompt&&p.path.walk_phases.back().action_after.empty(),"the actual lock supplies the only interaction prompt",id);
     auto browsing=capture(*room,f,start,*exit);const auto b=plan_browse_snapshot(browsing);
     expect(mode==2?b.route.reason!=L"Story gated":!b.route.direct&&b.route.reason==L"Story gated","browse uses the same capability gate",id);
    }

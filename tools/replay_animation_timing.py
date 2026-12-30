@@ -127,8 +127,8 @@ CUE_ROW = re.compile(
 )
 
 
-def registry():
-    source = ROOT / "src/core/field/scene_effect_cues.cpp"
+def registry(filename="scene_effect_cues.cpp"):
+    source = ROOT / "src/core/field" / filename
     for text in source.read_text(encoding="utf-8").splitlines():
         row = text.strip()
         if not row.startswith("Cue{"):
@@ -170,11 +170,11 @@ def verify_locale(game, key):
          f"Incomplete locales for {key!r}")
 
 
-def verify_bindings(extract):
+def verify_bindings(extract, filename="scene_effect_cues.cpp"):
     count = 0
     faults = []
     seen = set()
-    for scope, identity, key in registry():
+    for scope, identity, key in registry(filename):
         try:
             actor, pc, command = identity
             need((scope, identity) not in seen, "Duplicate animation binding")
@@ -189,7 +189,8 @@ def verify_bindings(extract):
                 if 0 <= entry <= pc and not any(row["mnemonic"] in {"Exit", "Return", "SetPuppet"}
                                                for row in body[entry:pc]):
                     assignments.append(entity)
-            need(actor in assignments or (actor == 0 and command in {"ColorFade", "Shake"}),
+            main_commands = {"ColorFade", "ExecPuppet", "FadeIn", "Flash", "Shake"}
+            need(actor in assignments or (actor == 0 and command in main_commands and not assignments),
                  "Wrong puppet binding")
             if command == "Shake":
                 need(actor == 0 and operands(body[pc], "iValues")[0] == 1, "Expected a main-core shake start")
@@ -201,6 +202,37 @@ def verify_bindings(extract):
         print(fault)
     print(f"{count} matching scene bindings and catalogs, {len(faults)} unresolved")
     return 1 if faults else 0
+
+
+def verify_floating_continent(extract):
+    filename = "ff6_floating_continent_scene_cues.inl"
+    existing = {(scope, identity) for scope, identity, _ in registry()}
+    need(not existing.intersection((scope, identity) for scope, identity, _ in registry(filename)),
+         "A Floating Continent cue also has a producer in the shared scene table")
+    if verify_bindings(extract, filename):
+        return 1
+    # Both native ledge variants enter the same uninterrupted map-event chain.
+    # The final interior script speaks to Celes before returning to the field.
+    journey = (119, 431, 605, 608, 334, 582, 1, 584, 2, 192, 190, 191)
+    scripts = tuple(f"sc_e_0607_{i}" for i in (1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13))
+    for (map_id, script), (destination, continuation) in zip(
+        zip((631, *journey), ("sc_e_0607", *scripts)), zip(journey, scripts)
+    ):
+        commands = load_field(extract, "ff6", map_id, script)
+        transfers = [op for op in commands if op["mnemonic"] == "ChangeMap"]
+        need(len(transfers) == 1 and operands(transfers[0], "iValues")[0] == destination and
+             operands(transfers[0], "sValues")[0] == continuation, f"Unexpected transfer in {script}")
+    shadow = load_field(extract, "ff6", 631, "sc_e_0608")
+    need(any(op["mnemonic"] == "ChangeMap" and operands(op, "iValues")[0] == journey[0] and
+             operands(op, "sValues")[0] == scripts[0] for op in shadow), "Shadow departure diverged")
+    flyover = load_field(extract, "ff6", 2, "sc_e_0607_10")
+    need(any(op["mnemonic"] == "Wait" and operands(op, "rValues")[0] >= 20 for op in flyover),
+         "Expected an extended flyover")
+    interior = load_field(extract, "ff6", 191, "sc_e_0607_13")
+    exit_pc = next(pc for pc, op in enumerate(interior) if op["mnemonic"] == "Exit")
+    need(any(op["mnemonic"] == "Msg" for op in interior[:exit_pc]), "Expected the cottage dialogue before handback")
+    print("Both ledge variants reach the cottage via twelve native continuations. The flyover waits 20 seconds.")
+    return 0
 
 
 def audit(extract, location, fps, page, ready, branches=None, durations=None):
@@ -279,12 +311,15 @@ def main():
     parser.add_argument("--duration", action="append", default=[], metavar="PC=SECONDS")
     parser.add_argument("--verify-ff5-fire-scenes", action="store_true")
     parser.add_argument("--verify-bindings", action="store_true")
+    parser.add_argument("--verify-floating-continent", action="store_true")
     options = parser.parse_args()
     if options.verify_ff5_fire_scenes:
         verify_fire_scenes(options.extract)
         return
     if options.verify_bindings:
         return verify_bindings(options.extract)
+    if options.verify_floating_continent:
+        return verify_floating_continent(options.extract)
     if not options.map or not options.scene or options.fps <= 0:
         parser.error("Supply a map, scene and positive frame rate")
     model, trace, cues = audit(options.extract, (options.game, options.map, options.scene),

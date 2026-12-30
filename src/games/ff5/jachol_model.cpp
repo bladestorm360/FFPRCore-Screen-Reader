@@ -1,6 +1,7 @@
 // Jachol's real switch is Entity8. Native code moves it below a random skull
 // graphic and shows it for three seconds. Its off-map bake home is identity
 // metadata only;the existing loaded-object route snapshot owns its actual pose.
+#include "../../core/field/guidance_text.h"
 #include "jachol_model.h"
 #include "../../core/modtext.h"
 #include <cmath>
@@ -23,7 +24,7 @@ library::Plan plan(const Snapshot& s,const json::Value& root){
   const auto* sm=field::baked::submap_by_map_id(t.goal.map_id);if(!sm||text(L"text").empty()||text(L"text").size()>256){unknown();return;}
   if(t.goal.entity_id>=0){int count=0;for(const auto& o:field::baked::grids(*sm).objects)if((o.type==field::baked::ObjType::Entity||o.type==field::baked::ObjType::TreasureBox)&&o.entity_id()==t.goal.entity_id&&field::baked::object_identifier(o)==t.goal.raw_name&&field::baked::str(o.group)==text(L"group")&&o.layer==t.goal.cell.layer&&o.tx==t.goal.cell.x&&o.ty==t.goal.cell.y)++count;if(count!=1){unknown();return;}}
   else if(!field::baked::walkable(field::baked::grids(*sm),t.goal.cell.layer,t.goal.cell.x,t.goal.cell.y,true)){unknown();return;}
-  t.kind=t.goal.entity_id<0?field::TargetKind::Spot:field::TargetKind::Interact;t.goal.avoid_other_events=true;t.goal.allow_scripted_crossings=true;t.instruction=T(text(L"text"));out.targets.push_back(std::move(t));
+  t.kind=t.goal.entity_id<0?field::TargetKind::Spot:field::TargetKind::Interact;t.goal.avoid_other_events=true;t.goal.allow_scripted_crossings=true;t.instruction=T(field::guidance_text::instruction(text(L"text"),t.kind==field::TargetKind::Interact));out.targets.push_back(std::move(t));
  };
  const auto bit=[&](int id){return s.flags.scenario[size_t(id)];};
  if(s.map==285){
