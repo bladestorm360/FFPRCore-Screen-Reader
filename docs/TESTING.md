@@ -101,7 +101,13 @@ interact manually.
 After a catch, follow the guide back to Cid. When the fastest fish is absent,
 talk to Cid to refresh the spawns and wait for the guide to resume after the
 conversation. **F8 → Navigation → Save Cid automatically** offers instant
-recovery on the next conversation. Natural-play confirmation is pending.
+recovery on the next conversation. The December 30 gameplay log confirmed
+fastest-fish catches and Cid conversations with the updated native Confirm.
+After either outcome, the guide finishes when field control returns. The
+raft is available through Pathfinder and Storyline when its passage opens.
+With **Visual descriptions** on, expect cues in the cave, on the shore,
+out at sea, and as the coast comes into view. Both departures passed the
+offline scene check. Live confirmation is pending for the new cues.
 
 On the Floating Continent, browse Current Map destinations. Expect the
 connected save room and the choice to return to the Blackjack. The ship's

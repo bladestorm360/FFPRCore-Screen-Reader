@@ -24203,6 +24203,20 @@
           0
         ]
       ],
+      "entry_when": [
+        [
+          "scenario",
+          305,
+          "eq",
+          0
+        ],
+        [
+          "scenario",
+          525,
+          "eq",
+          0
+        ]
+      ],
       "complete_scenario": 306,
       "finish_on_completion": true,
       "source_script_hashes": {
@@ -29613,12 +29627,8 @@
       "navigation": [
         "Give Cid every fish you are carrying.",
         "Approach the fastest fish.",
-        "Talk to Cid to refresh the fish.",
-        "Continue to {0}."
+        "Talk to Cid to refresh the fish."
       ],
-      "navigation_text": {
-        "Board the raft.": ""
-      },
       "maps": [
         190,
         191,

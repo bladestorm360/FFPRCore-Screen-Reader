@@ -1234,7 +1234,7 @@ int main()
         {L"Epilogue ", "the beginning of the letter and its first visits", 463, L"sc_e_0162"},
     };
     int esper_cues = 0, thamasa_peace_cues = 0, aftermath_cues = 0, departure_cues = 0, continent_flight_cues = 0;
-    int continent_scene_cues = 0;
+    int continent_scene_cues = 0, solitary_departure_cues = 0;
     for (const auto& cue : cues) {
         const bool audited_scene_cue = cue.text == L"Lute slab disappears cue" ||
             cue.text == L"Deist mirror wyvern crosses landscape cue" || cue.text == L"Fire-Powered Ship door opens cue";
@@ -1264,6 +1264,7 @@ int main()
             else if (cue.text.starts_with(L"Thamasa departure ")) ++departure_cues;
             else if (cue.text.starts_with(L"Floating Continent flight ")) ++continent_flight_cues;
             else if (continent_scene) ++continent_scene_cues;
+            else if (cue.text.starts_with(L"Solitary Island ")) ++solitary_departure_cues;
             else if (cue.script == L"sc_e_0315" && cue.map == 112) ++opera_cues;
             else if (cue.text.starts_with(L"Opera description ") && cue.trigger != CueTrigger::StartFlight) ++opera_field_cues;
             else if (cue.text.starts_with(L"Phantom Train ")) ++train_cues;
@@ -1298,6 +1299,7 @@ int main()
         invoke(cue);
         const bool native_onset = cue.evidence == CueEvidence::NativeStart && cue.settle_seconds == 0 &&
             (cue.text.starts_with(L"Thamasa aftermath ") || cue.text.starts_with(L"Thamasa departure ") ||
+             cue.text.starts_with(L"Solitary Island ") ||
              continent_scene);
         if (native_onset)
             expect(spoken_cues.size() == before + 1, "the visual cue speaks on the native clock");
@@ -1383,6 +1385,8 @@ int main()
            "the field replays cover the Thamasa square, Blackjack deck, island shot and approach flight");
     expect(continent_scene_cues == 83,
            "the summit, escape, airship, and island transition use native animation cues");
+    expect(solitary_departure_cues == 20,
+           "both raft departures and the shared crossing use native visual cues");
     {
         namespace fishing = ff6::cid_fishing;
         fishing::fFieldScript.off_ = offsetof(Interpreter, field);

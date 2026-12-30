@@ -5,6 +5,22 @@ The status audit accounts for all 525 installed condition rows. The
 original field-script reconciliation is preserved as historical evidence.
 [Audit scope and completion criteria](VISUAL_DESCRIPTIONS_OPENINGS_20261119.md#next-audit-after-usage-resets).
 
+## December 30 FFVI Solitary Island raft departures
+
+The recovery and bereavement branches each describe Celes approaching the
+raft and leaving the cave. The beach descriptions follow Cid's farewell
+and Celes's movements in the recovery branch, and her solitary departure
+in the bereavement branch. Both follow the raft along the shore and out to
+sea. Once the branches join, the scene describes the overhead view, its
+change of direction, and Celes on the coast before field control resumes.
+
+The catalogue uses native puppet and animation starts, the player's first
+visible movement on the raft, and the uncovered shot at each fade. The
+offline source check binds 20 cues to exact commands and actors across the
+two cave scripts, two beach scripts and shared crossing and landing. The
+scene fixture checks one announcement per cue and suppression on other
+instructions. Natural gameplay has yet to confirm the new descriptions.
+
 ## December 30 FFVI summit and departure
 
 The December 30 playthrough entered the summit on map 431. The original

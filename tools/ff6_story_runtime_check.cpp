@@ -297,6 +297,10 @@ Plan plan(const Snapshot& input){
  Plan out;out.map=input.map;out.supported=true;out.finish_on_exit=fixture::finish_exit;out.finish_on_scenario=fixture::finish_scenario;out.finish_through=fixture::exit_through;out.introduction=L"Do not repeat this introduction";
  out.puzzle_types=input.map==162||input.map==88?2u:1u;
  if(input.map==192||input.map==191) {
+    if(!input.guidance.other&&(input.flags.scenario[305]==1||input.flags.scenario[525]==1)) {
+        out.finished=true;
+        return out;
+    }
     const bool feeding=input.flags.scenario[301]==1;
     field::baked_nav::GuideTarget target;
     target.goal.map_id=feeding?191:192;
@@ -1363,6 +1367,18 @@ int main(){
         actions::run("GameModule.PuzzleGuide");fixture::flush();fixture::route(walk);
         expect(fixture::first_target==7&&!fixture::fishing_armed&&!fixture::walking,
             "manual or audio guidance leaves Cid's conversation to the player");
+        const auto completed_requests=fixture::requests;
+        fixture::flags.scenario[305]=1;
+        fixture::ready=false;
+        actions::run("GameModule.FieldStateChanged");
+        expect(fixture::step&&fixture::step()&&g_active,"Cid's native scene retains control until the field returns");
+        fixture::ready=true;
+        if(fixture::step)fixture::step();
+        fixture::flush();
+        expect(!g_active&&!fixture::fishing_armed&&fixture::requests==completed_requests&&
+               fixture::speech.back()==L"Puzzle guide finished",
+            "ready recovery closes the active fishing guide without planning downstairs");
+        fixture::flags.scenario[305]=0;
         stop(false);
     }
     expect(fixture::wrong_owner==0,"worker owns no native API, pointer, speech or map-name operation");

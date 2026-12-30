@@ -2,6 +2,7 @@
 // Current source/route baseline for the complete fishing and raft episode.
 #define main retained_solitary_floating_main
 #include "floating_continent_route_check.cpp"
+#include "../src/core/field/puzzle_entry_notice.h"
 #undef main
 namespace solitary_fixture {
 using namespace floating_fixture;
@@ -72,10 +73,13 @@ int main(){using namespace solitary_fixture;std::setvbuf(stdout,nullptr,_IONBF,0
  check(journey(f,at,7),"second fast catch returns to Cid without a false trap");
  f.scenario[301]=f.scenario[302]=0;f.scenario[305]=1;at={1,9,15};
  advice=model(f,at);check(!advice.targets.empty()&&advice.targets[0].goal.map_id==597&&advice.targets[0].goal.entity_id==3&&advice.finish_on_scenario==306,"actual recovery advances to the real raft and full native voyage306");
- auto raft=model(f,at,shift_g);check(raft.targets.size()==1&&raft.targets[0].goal.entity_id==3&&raft.targets[0].instruction.empty(),"Shift+G keeps the raft passage and uses the native interaction prompt");
+ auto finished=model(f,at,shift_g);check(finished.finished&&finished.targets.empty(),"Cid's recovery finishes Shift+G before the basement route");
+ const auto entry_notice=[&](int map){return puzzle_guide::entry_guide_available(fixture::guide_recipes,map,false,[&](int bit){return f.scenario[bit];},shift_g);};
+ check(!entry_notice(191)&&!entry_notice(597),"completed fishing has no guide notice in the cottage or basement");
+ f.current_map_id=597;finished=model(f,entry(597),shift_g);check(finished.finished&&finished.targets.empty(),"Shift+G in the basement does not route to the raft");f.current_map_id=191;
  check(journey(f,at,3),"recovery branch follows the actual hidden passage through raft room597");f.current_map_id=2;f.scenario[306]=1;check(model(f,{1,146,212}).finish_on_scenario!=306,"finished island episode yields World2 back to the accepted next episode");
  f=floating_fixture::flags();f.scenario.fill(0);f.current_map_id=191;f.scenario[297]=f.scenario[300]=f.scenario[525]=1;context(f);at=entry(191);
- auto bereavement=model(f,at,shift_g);check(bereavement.targets.size()==1&&bereavement.targets[0].goal.entity_id==8,"navigation stays on the correct island continuation after either outcome");
+ auto bereavement=model(f,at,shift_g);check(bereavement.finished&&bereavement.targets.empty()&&!entry_notice(191),"Cid's death also finishes the fishing puzzle before Storyline resumes");
  check(model(f,at).targets[0].goal.entity_id==8&&journey(f,at,8),"native death outcome chooses the correct Cid variant rather than an unavailable living actor");
  // Exact native34,25 minus this room's actual16,0 crop, not a guessed origin.
  f.scenario[307]=1;f.current_map_id=193;context(f);at={1,18,25};check(model(f,at).targets[0].goal.entity_id==1&&journey(f,at,1,true),"actual full cliff arrival reaches the real current scene bird control");

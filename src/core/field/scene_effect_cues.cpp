@@ -468,6 +468,7 @@ constexpr std::array cues{
 #include "ff6_thamasa_peace_scene_cues.inl"
 #include "ff6_thamasa_aftermath_scene_cues.inl"
 #include "ff6_floating_continent_scene_cues.inl"
+#include "ff6_solitary_island_scene_cues.inl"
     Cue{game::Id::FF6, 1, 247, 44, L"sc_e_0036_2", L"Figaro first descent cue"},
     Cue{game::Id::FF6, 580, 7, 117, L"sc_e_0012_b", L"Frozen esper shines cue", CueTrigger::PlayAnim, L"mo_ff6_n085_c00"},
     Cue{game::Id::FF6, 50, 11, 136, L"sc_e_0079", L"Celes in the cell cue", CueTrigger::PlayAnim, L"mo_ff6_p007"},

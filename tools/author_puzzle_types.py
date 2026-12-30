@@ -7,7 +7,7 @@ their native receipt order; disabling a type never skips its unsolved operation.
 from pathlib import Path
 import json,sys
 from ordinary_interaction_fixtures import retired_recipes
-from author_solitary_guide import CATCH, FEED, REFRESH, RAFT
+from author_solitary_guide import CATCH, FEED, REFRESH
 ROOT=Path(__file__).resolve().parents[1]
 NAV={
 1:'citadel_of_trials',
@@ -47,7 +47,7 @@ NAVIGATION_OVERRIDES={
 'dream_armor':['Continue through the passage.'],
 'dream_doma':['Continue through the passage.','Continue to {0}.'],
 'late_opera_dragon':['Continue through the passage.','Talk to {0}.'],
-'solitary_island':[FEED,CATCH,REFRESH,'Continue to {0}.'],
+'solitary_island':[FEED,CATCH,REFRESH],
 }
 NAVIGATION_TEXT={
 'earth_rod_slab':{'Defeat the guardian.':'','Open the chest after the battle.':''},
@@ -62,7 +62,6 @@ NAVIGATION_TEXT={
 'lola_reply':{'Choose Yes to read the letter, then Yes to deliver the reply.':'','Choose Yes.':''},
 'cyan_zozo':{'Choose “Sure!” to buy Rust Rid for 1000 gil.':''},
 'mobliz_letters':{'Choose Send it.':''},
-'solitary_island':{RAFT:''},
 'dream_doma':{'Fight the boss. When it vanishes, knock out and revive allies one at a time until it returns. Keep one ally alive. Attack the boss when it returns; repeat if needed.':''},
 'late_opera_dragon':{'Operate {0}, then win the battle.':''},
 'dream_reunion':{'Move one step north into the bed, then choose Yes to rest.':'Step north into the bed.',

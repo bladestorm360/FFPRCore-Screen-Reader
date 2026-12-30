@@ -90,11 +90,11 @@ manual guide remains available. [Recovery assist and checks](FF6_THAMASA_CID_202
 The December 30 gameplay log reached the active episode and heard “No
 puzzle guide for this map” in Cid's house and on the beach. Shift+G had
 become navigation-only while the fishing steps still used the old Other
-classification. The three fishing steps are now available with Navigation
-Puzzle Guidance enabled. Shift+G also retains the verified routes after
-either outcome, including the hidden passage to the raft. The route fixture
-uses the same policy as Shift+G for house, beach, reroll, feeding and both
-outcome checks.
+classification. The three fishing steps are available with Navigation Puzzle
+Guidance enabled. The guide ends when either native outcome resolves and
+field control returns. Entry announcements use the same outcome receipts.
+Storyline handles the remaining journey. The route fixture exercises the
+Shift+G policy for the cottage, beach, reroll, feeding, and both outcomes.
 
 Field interaction and Pathfinder call actor 16 Fastest Fish, actors 17 and
 18 Slow Fish, and actor 19 Fast Fish. The beach initializer gives actors 17
@@ -104,7 +104,7 @@ localized fish names. Label lookup uses the exact actor and raw name on map
 
 ## Both story outcomes and the existing hidden-passage gate
 
-Actual recovery305 opens the later route. Death525 instead sends the guide to
+Actual recovery305 opens the later route. Death525 instead sends Storyline to
 the correct dead-Cid actor8, then the cliff's bird1 after the full307 arrival,
 then back from the full bird scene308. The bird is a current native scene actor
 selected by627_2, not a permanent initializer group. If that actor is unavailable,
@@ -115,7 +115,7 @@ reading it is not invented as an additional story gate.
 The original cabin-to-raft gate is already correct. Ordinary directions to
 raft room597 are Story gated before the real outcome and become valid after
 recovery305 or the complete death/bird outcome308. This state/geometry is
-preserved. The guide routes through the actual hidden passage to animated
+preserved. Storyline routes through the actual hidden passage to animated
 raft3, then gives the manual boarding action.
 
 Source poses used by the replay checks include recovered player99,39 in the

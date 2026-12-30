@@ -235,6 +235,36 @@ def verify_floating_continent(extract):
     return 0
 
 
+def verify_solitary_departures(extract):
+    filename = "ff6_solitary_island_scene_cues.inl"
+    if verify_bindings(extract, filename):
+        return 1
+    branches = (("sc_e_0626", "sc_e_0626_1"), ("sc_e_0630", "sc_e_0630_1"))
+    dispatcher = load_field(extract, "ff6", 597, branches[0][0])
+    need(any(op["mnemonic"] == "ChangeScript" and operands(op, "sValues")[0] == branches[1][0]
+             for op in dispatcher), "Missing bereavement departure dispatch")
+    bound = {(map_id, scene): sorted(identity[1] for scope, identity, _ in registry(filename)
+                                    if scope == ("ff6", map_id, scene))
+             for map_id, scene in ((597, cabin) for cabin, _ in branches)}
+    for cabin, beach in branches:
+        for map_id, script, destination, continuation in ((597, cabin, 192, beach),
+                 (192, beach, 2, "sc_e_0626_2"), (2, "sc_e_0626_2", 2, "sc_e_0626_3")):
+            commands = load_field(extract, "ff6", map_id, script)
+            transfers = [op for op in commands if op["mnemonic"] == "ChangeMap"]
+            need(len(transfers) == 1 and operands(transfers[0], "iValues")[0] == destination and
+                 operands(transfers[0], "sValues")[0] == continuation, f"Unexpected transfer in {script}")
+        need(bound[597, cabin], f"Missing cabin actions in {cabin}")
+    voyage = load_field(extract, "ff6", 2, "sc_e_0626_2")
+    need(voyage[27]["mnemonic"] == "Lerp" and operands(voyage[26], "rValues")[0] >= 16,
+         "Expected the second native camera track after the first leg")
+    landing = load_field(extract, "ff6", 2, "sc_e_0626_3")
+    need(landing[7]["mnemonic"] == "FadeIn" and landing[20]["mnemonic"] == "PlayAnim" and
+         operands(landing[20], "sValues")[0] == "Fall" and operands(landing[8], "rValues")[0] >= 5,
+         "The final reveal should show Celes on the coast before control returns")
+    print("Both native raft routes join the crossing and the final coast reveal")
+    return 0
+
+
 def audit(extract, location, fps, page, ready, branches=None, durations=None):
     game = location[0]
     model = FieldReplay(load_field(extract, *location), fps, page, ready, branches, durations)
@@ -312,6 +342,7 @@ def main():
     parser.add_argument("--verify-ff5-fire-scenes", action="store_true")
     parser.add_argument("--verify-bindings", action="store_true")
     parser.add_argument("--verify-floating-continent", action="store_true")
+    parser.add_argument("--verify-solitary-departures", action="store_true")
     options = parser.parse_args()
     if options.verify_ff5_fire_scenes:
         verify_fire_scenes(options.extract)
@@ -320,6 +351,8 @@ def main():
         return verify_bindings(options.extract)
     if options.verify_floating_continent:
         return verify_floating_continent(options.extract)
+    if options.verify_solitary_departures:
+        return verify_solitary_departures(options.extract)
     if not options.map or not options.scene or options.fps <= 0:
         parser.error("Supply a map, scene and positive frame rate")
     model, trace, cues = audit(options.extract, (options.game, options.map, options.scene),

@@ -29,7 +29,7 @@ def author(o):
   for goal in row['targets']:goal.update(avoid_other_events=False,allow_scripted_crossings=True,allow_world_transit=True)
  for row in rules[-2:]:row['finish_on_scenario']=306
  guide=o.guide('solitary_island',[190,191,192,193,597,2],'',rules)
- guide.update(first_match=True,select_when=[f(297,1),f(306)],complete_scenario=306,finish_on_completion=True,source_script_hashes=proof['source_script_hashes'],evidence='docs/re/SOLITARY_ISLAND_GUIDE_20261104.md')
+ guide.update(first_match=True,select_when=[f(297,1),f(306)],entry_when=fishing,complete_scenario=306,finish_on_completion=True,source_script_hashes=proof['source_script_hashes'],evidence='docs/re/SOLITARY_ISLAND_GUIDE_20261104.md')
  return guide
 if __name__=='__main__':
  import author_ff6_story_guides as o

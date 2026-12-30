@@ -15,8 +15,6 @@ namespace ff6::cid_fishing {
 namespace {
 namespace autowalk = ffpr::fieldnav::autowalk;
 constexpr int kIslandStart = 297;
-constexpr int kRecovered = 305;
-constexpr int kDied = 525;
 constexpr int kFastFishCaught = 301;
 constexpr int kFastFishSpawned = 549;
 constexpr int kScenarioVariable = 8;

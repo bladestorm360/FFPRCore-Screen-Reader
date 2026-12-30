@@ -1,5 +1,12 @@
 # Native FFPR durable memory
 
+**December 30 Solitary Island completion and departures.** Native recovery
+or death ends Shift+G at field handback. Storyline and Pathfinder keep the
+raft route. The two embarkations and shared sea crossing use 20 native
+scene cues. The preceding player log confirmed both fish and Cid contacts.
+[Fishing guide](docs/re/SOLITARY_ISLAND_GUIDE_20261104.md#fishing-loop) ·
+[Departure scenes](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-30-ffvi-solitary-island-raft-departures).
+
 **December 30 Solitary Island fishing contacts.** The guide takes over
 the final leg after each map landing and refreshes a stalled walk on
 Shift+G. Only the active fishing Autowalk queues native events at the

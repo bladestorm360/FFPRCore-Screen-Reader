@@ -597,7 +597,7 @@ void next(bool explicit_request, bool allow_walk) {
         if(!readout::current(readout_token)||context!=g_context||!g_active||!ready()||result.map!=field::current_map_id()||!policy().allows_mask(result.puzzle_types))return;
         if(g_palace_tour&&!palace_tour_timer_running()){stop(false);return;}
         if(!result.supported||result.finished) {
-            if(g_palace_tour&&result.finished){complete_guide();return;}
+            if((g_palace_tour||g_fishing_guide)&&result.finished){complete_guide();return;}
             if(chest>=0&&result.finished) {
                 field::baked_nav::clear_pending();
                 if(g_cave_walk_started){complete_guide();return;}

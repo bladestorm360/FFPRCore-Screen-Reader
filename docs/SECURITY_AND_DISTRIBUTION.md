@@ -1,5 +1,24 @@
 # Build and distribution security
 
+## December 30 FFVI fishing completion and raft departures
+
+The focused build verified 79 embedded resources. The Solitary Island
+fixture passed 41 assertions covering fishing completion and the existing
+Storyline and ordinary raft routes. The story runtime and scene timing
+checks passed, including 20 native scene cues in both departures. The
+source check matched all 20 bindings to the native scripts and all twelve
+languages. The new descriptions await natural gameplay confirmation.
+
+The smoke host resolved all 47 exports and loaded image
+`6B35566F/028E0000`. Defender definitions 1.469.40.0 reported zero
+detections in the exact 22-file payload, with exclusion verification
+unavailable. The installer verified 22 FFVI payload files and preserved
+28 protected file states.
+
+Installed DLL SHA-256
+`d5d5e58f84e302e6cdd7ad24b58c5c11ea54cb180a86135169c1c6fb72ee1ba4`.
+Receipts are in `build_check/ff6-raft-departures-20261230`.
+
 ## December 30 FFVI fishing native Confirm
 
 The focused build verified 79 embedded resources. The native Autowalk,

@@ -2,6 +2,7 @@
 // Each predicate is a documented game flag, local, party, or occupied switch.
 // The shared route worker still decides actual reachability with current gates.
 #include "story_model.h"
+#include "cid_fishing.h"
 #include "floating_continent_chests.h"
 #include "../../core/field/guidance_text.h"
 #include "palace_tour.h"
@@ -211,6 +212,14 @@ Plan plan(const Snapshot& state) {
             disabled.note=T(field::puzzle_policy::disabled_key(kind));return disabled;
         };
         if(!field::puzzle_policy::any_enabled(root,id,state.guidance))continue;
+        if(id==L"solitary_island"&&!state.guidance.other &&
+           (state.flags.scenario[::ff6::cid_fishing::kRecovered]==1 || state.flags.scenario[::ff6::cid_fishing::kDied]==1)) {
+            // Either native outcome ends the fishing puzzle. The full
+            // Storyline policy still owns the island's later travel.
+            out.supported=out.finished=true;
+            out.note=T(L"No puzzle guide for this map");
+            return out;
+        }
         const auto qualified=[&](Plan result) {
             result.puzzle_types=field::puzzle_policy::mask(base);return result;
         };
