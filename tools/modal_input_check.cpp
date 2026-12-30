@@ -43,7 +43,13 @@ void define(const char*, Fn) {}
 bool defined(const char*) { return false; }
 bool run(const char*) { return false; }
 }
-namespace fixture { bool karnak_escape = false; }
+namespace fixture {
+bool karnak_escape = false;
+bool cid_fishing_available = false;
+}
+namespace ff6::cid_fishing {
+bool can_offer_auto_success() { return fixture::cid_fishing_available; }
+}
 namespace queries {
 bool is(const char* name) {return std::strcmp(name,"FF5.KarnakEscape.Active")==0 ? fixture::karnak_escape : fixture::transition;}
 void define(const char*, std::function<bool()>) {}
@@ -665,6 +671,36 @@ int main()
     {
         fixture::game_id=6;
         using namespace ui::mod_menu;
+        const auto* cid_setting=ff6::cid_fishing::preference;
+        auto& menu=st();
+        const auto find_cid=[&] {
+            return std::find_if(menu.items.begin(),menu.items.end(),[&](const auto& item) {
+                return item.key&&std::strcmp(item.key,cid_setting)==0;
+            });
+        };
+        fixture::values.erase(cid_setting);
+        initialize();
+        expect(find_cid()==menu.items.end(),"the Cid toggle is hidden outside the fishing context");
+        fixture::cid_fishing_available=true;
+        initialize();
+        const auto cid_row=find_cid();
+        expect(cid_row!=menu.items.end()&&!settings::get_bool(cid_setting,false),
+               "the fishing context exposes the Cid toggle with its default off");
+        if(cid_row!=menu.items.end()) {
+            menu.index=int(cid_row-menu.items.begin());
+            menu.page=cid_row->parent;
+            toggle_current_item();
+        }
+        fixture::cid_fishing_available=false;
+        initialize();
+        expect(find_cid()==menu.items.end()&&settings::get_bool(cid_setting,false),
+               "leaving the fishing context hides the option and retains its setting");
+        fixture::game_id=5;
+        fixture::cid_fishing_available=true;
+        initialize();
+        expect(find_cid()==menu.items.end(),"the Cid toggle stays out of other games");
+        fixture::game_id=6;
+        fixture::cid_fishing_available=false;
         int selected=-1;
         expect(open_choices(L"Choose Slots outcome", {L"Mega Flare", L"Prismatic Flash"}, [&](int i){selected=i;}),
                "the Slots chooser opens with the existing mod-menu controls");
