@@ -110,6 +110,7 @@ bool confirm_autowalk_interaction(void* map, void* controller, void* player, int
     const route_progress::InteractionTarget& expected, const void* identity, void* candidate);
 bool observed_guide_npc(void* observer, int id);
 bool confirm_guide_npc(const void* observer, int id, void (*before_confirm)());
+bool guide_npc_cell(void* map, int id, baked_route::Cell& cell);
 /// FFI_ScreenReaderMod.GetCurrentMapId: the current map id, or -1.
 int current_map_id();
 /// World positions of the current map's exits (for wall tones near exits).

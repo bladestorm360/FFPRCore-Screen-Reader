@@ -2,7 +2,7 @@
 from pathlib import Path
 import hashlib,json,sys
 ROOT=Path(__file__).resolve().parents[1]
-CATCH='Wait for the fastest fish to come within reach.'
+CATCH='Approach the fastest fish.'
 FEED='Give Cid every fish you are carrying.'
 REFRESH='Talk to Cid to refresh the fish.'
 RAFT='Board the raft.'

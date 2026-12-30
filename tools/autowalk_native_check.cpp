@@ -18,11 +18,16 @@ bool sealed_gate_handoff=false;
 bool sealed_gate_route=false;
 int static_puzzle_arrivals=0, module_puzzle_arrivals=0;
 struct Node { void* player=nullptr; void* controller=nullptr; bool enabled=true, airship=false, moving=false, up=false, down=false; float angle=0; unity::Vec2 cached{}; int mode=0;float acceleration=0,left_scale=1,right_scale=1;bool translation=false;
-    void* observer=nullptr; void* candidate=nullptr; bool observing=true, moving_to_destination=false; unity::Vec2 heading{}; };
+    void* observer=nullptr; void* candidate=nullptr; bool observing=true, moving_to_destination=false; unity::Vec2 heading{}; void* entities=nullptr; };
 Node player, controller, map, field_controller;
 Node interaction_observer, wrong_observer;
 struct Interactive { int id = 19, type = 5, floor = 1; bool active = true, actionable = true, opened = false; unity::Vec3 position{2,1,0}; };
 Interactive interactible, wrong_interactible;
+int fishing_entity_count=4, fishing_entity_reads=0;
+void* guide_entity(void*, int id, const void*) {
+    ++fishing_entity_reads;
+    return interactible.id==id ? &interactible : nullptr;
+}
 bool auto_walk=true, auto_interact=false, request_pressed=false, face_available=true;
 std::function<void()> autowalk_setting_changed;
 std::function<void()> yield_puzzle;
@@ -153,6 +158,7 @@ int32_t Field::get(){std::string n=name;if(n=="fieldPlayer"||n=="fieldPlayerEnti
  if(n=="interactiveTargetEntity")return offsetof(fixture::Node,candidate);
  if(n=="isObserving")return offsetof(fixture::Node,observing);
  if(n=="directionVector")return offsetof(fixture::Node,heading);
+ if(n=="entityList")return offsetof(fixture::Node,entities);
  if(n=="<EntityId>k__BackingField")return offsetof(fixture::Interactive,id);
  if(n=="isOpen")return offsetof(fixture::Interactive,opened);
  return -1;}
@@ -164,6 +170,7 @@ void* Method::ptr(){std::string n=name;if(n=="get_IsMoving")return reinterpret_c
  if(n=="IsExistInteractiveIconByPosition")return reinterpret_cast<void*>(&fixture::find_confirm_target);
  if(n=="RequestEntityAction")return reinterpret_cast<void*>(&fixture::request_entity_action);
  if(n=="TakeAction")return reinterpret_cast<void*>(&fixture::take_action);
+ if(n=="GetFieldEntity")return reinterpret_cast<void*>(&fixture::guide_entity);
  return nullptr;}
 il2cpp::Method* Method::get(){return reinterpret_cast<il2cpp::Method*>(ptr());}
 std::wstring rd_str(void* key,Field&){return key==&fixture::cancel_key?L"Cancel":L"Action";}
@@ -176,6 +183,7 @@ void* method_pointer(Method* method) { return reinterpret_cast<void*>(method); }
 }
 il2cpp::Class* ref::Class::get() { return nullptr; }
 namespace unity {bool alive(void*p){return p!=nullptr;}bool active_in_hierarchy(void*p){return p!=nullptr;}void*transform(void*p){return p;}
+int list_count(void* p){return p==&fixture::fishing_entity_count ? fixture::fishing_entity_count : 0;}
 Vec3 local_position(void* p){if(p==&fixture::interactible||p==&fixture::wrong_interactible)return static_cast<fixture::Interactive*>(p)->position;return fixture::position;}}
 namespace log_ {
 void write(const char* format, ...)
@@ -267,6 +275,7 @@ namespace r {
 ref::Class kFieldController{"Last.Map","FieldController"}, kIInteractiveEntity{"Last.Entity.Field","IInteractiveEntity"};
 ref::Class kFieldTresureBox{"Last.Entity.Field","FieldTresureBox"};
 ref::Field fPropEntityId{kFieldController,"<EntityId>k__BackingField"};
+ref::Field fEntityList{kFieldController,"entityList"};
 ref::Field fTresureIsOpen{kFieldTresureBox,"isOpen"};
 }
 bool entity_is_active(void* target){return (target==&fixture::interactible||target==&fixture::wrong_interactible)&&static_cast<fixture::Interactive*>(target)->active;}
@@ -2211,6 +2220,58 @@ int main(){
     expect(field::confirm_guide_npc(&fixture::interaction_observer,16,release) &&
            fixture::interaction_calls == before + 1 && fixture::dispatched_candidate == &fixture::interactible,
            "the facing fish in reach receives a single native Confirm with Auto-interact off");
+
+    fixture::controller = {};
+    fixture::controller.player = &fixture::player;
+    fixture::map.entities = &fixture::fishing_entity_count;
+    fixture::ready = fixture::focus = fixture::auto_walk = fixture::edge_open = true;
+    fixture::transition_blocked = fixture::manual = fixture::menu = false;
+    fixture::cell = {1,20,8};
+    fixture::interactible.position = {22,8,0};
+    auto locate = +[](void* map, field::baked_route::Cell& cell) {return field::guide_npc_cell(map,16,cell);};
+    expect(a::set_guide_interaction_observer(+[](void*) {},16,locate),"the fish guide owns the live contact");
+    field::baked_nav::MapGoal fish;
+    fish.map_id=192;fish.entity_id=16;fish.cell={1,22,8};
+    field::PathInfo approach;
+    approach.success=true;approach.step_count=1;
+    auto& initial=approach.walk_phases.emplace_back();
+    initial.cells={{1,20,8},{1,21,8}};
+    initial.arrival_interaction=field::route_progress::InteractionTarget{{1,22,8},16,6};
+    expect(a::start_moving_guide_leg(approach,fish),"the fishing guide starts a native walk to the fastest fish");
+    fixture::step();
+    const int reads=fixture::fishing_entity_reads;
+    expect(a::d_InputAxis(nullptr,nullptr).x==1,"the first planned step moves toward the fish");
+    a::d_InputAxis(nullptr,nullptr);
+    expect(fixture::fishing_entity_reads==reads+1,"repeated input reads share one bounded fish observation per frame");
+    fixture::cell={1,21,8};
+    fixture::interactible.position={24,8,0};
+    fixture::step();
+    const int requests=fixture::requests;
+    a::d_InputAxis(nullptr,nullptr);
+    expect(a::following_guide()&&fixture::requests==requests,
+           "the old stance neither stops the guide nor submits route work inside the input hook");
+    a::input_updated();a::input_updated();
+    expect(fixture::requests==requests+1&&fixture::last_requested.entity_id==16,
+           "one owner request follows the same fastest fish when it swims away");
+    fixture::route_results.back()({});
+    fixture::seconds+=.04;a::input_updated();
+    expect(fixture::requests==requests+1,"failed moving-contact snapshots cannot queue a burst of retries");
+    fixture::seconds+=.04;a::input_updated();
+    expect(fixture::requests==requests+2&&a::following_guide(),"a short retry continues the chase after a transient no-path result");
+    auto next=approach;
+    next.step_count=2;
+    next.walk_phases.front().cells={{1,21,8},{1,22,8},{1,23,8}};
+    next.walk_phases.front().arrival_interaction->cell={1,24,8};
+    fixture::route_results.back()(next);
+    fixture::step();
+    expect(a::d_InputAxis(nullptr,nullptr).x==1,"the replanned route walks past the stale interaction stance");
+    fixture::cell={1,22,8};fixture::interactible.position={22,7,0};fixture::step();
+    const auto at_contact=a::d_InputAxis(nullptr,nullptr);
+    expect(!at_contact.x&&!at_contact.y&&fixture::player.heading.y==1&&a::following_guide(),
+           "the fish entering range from a new direction causes an immediate turn without advancing another tile");
+    expect(field::confirm_guide_npc(&fixture::interaction_observer,16,release)&&!a::following_guide()&&
+           fixture::interaction_calls==before+2,"the live facing contact ends the chase with exactly one native catch");
+    a::set_guide_interaction_observer(nullptr);
  }
  std::printf("Autowalk native input, vehicle waits and route refresh: %d failures\n",failures);return failures?1:0;
 }

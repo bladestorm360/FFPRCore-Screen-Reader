@@ -33,20 +33,29 @@ The guide waits for native field control after rerolls, catches and feeding.
 While the fastest-fish step is active on the beach, it uses the normal native
 interaction observer. The build-matched FFVI field Player update calls
 FieldController.UpdateObserver and InteractiveTargetObserver.SearchInteractiveArea.
-Face the fish as it comes within reach. The guide checks
-the current candidate, action availability and live tile again on the owner
-frame before issuing Confirm, including when Auto-interact is off. It keeps
-waiting if the fish moves out of range. The exact catch releases any guide
-walk and consumes the pending Confirm. Ctrl+G, map departure and battle entry
-cancel the catch. One pending callback carries the observer's identity and a
-guide generation. It re-resolves the active observer and fish before Confirm.
-Cid's conversation uses normal interaction.
+With Autowalk enabled, the walker follows the fastest fish's live tile and
+continues past a stale approach. A valid planned step that closes the gap can
+still be used. When the fish moves away from the route, the walker requests
+one fresh route from the settled player position. The input callback reads
+one bounded, exact actor position per settled frame and uses the normal
+native movement validator. The route worker receives copied cells. Temporary
+planning misses retry on the owner outside the input callback at intervals
+of at least 75 milliseconds.
+
+As soon as the fish is adjacent, the walker faces it through native input.
+The observer still verifies the candidate, action availability and live tile
+on the next owner frame before issuing Confirm, including when Auto-interact
+is off. If the fish leaves range, the chase continues. A confirmed catch
+releases the guide walk. Ctrl+G, map departure and battle entry cancel the
+catch. One pending callback carries the observer's identity and a guide
+generation. Cid's conversation uses normal interaction. With Autowalk off,
+the guide supplies directions and the player handles movement and facing.
 
 The December 29 route replay passed 36 assertions, including a reroll with
 only slower fish and a fastest-fish catch while the player holds an ordinary
 fish. The native owner fixture passed the observer identity, current range,
 action availability and Auto-interact-off checks. The guide fixture passed
-waiting, cancellation of a queued Confirm and one Confirm per catch window.
+cancellation of a queued Confirm and one Confirm per catch window.
 [Verified FFVI installation](../SECURITY_AND_DISTRIBUTION.md#december-29-ffvi-fastest-fish-guide).
 
 An optional recovery assist now appears during unresolved fishing in Mod Menu →

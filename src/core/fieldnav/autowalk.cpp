@@ -91,6 +91,10 @@ using SearchInteractions = void (*)(void*, const void*);
 SearchInteractions o_search_interactions = nullptr;
 void (*g_guide_interaction_observer)(void*) = nullptr;
 int g_observed_guide_entity = -1;
+GuideContactPosition g_locate_guide_contact = nullptr;
+std::optional<Cell> g_planned_guide_contact, g_live_guide_contact;
+std::optional<uint64_t> g_guide_contact_frame, g_guide_turn_frame;
+constexpr double kMovingContactRetrySeconds = .075;
 bool g_interact_hooked = false;
 bool g_hooked = false, g_active = false, g_has_goal = false;
 bool g_planning = false;
@@ -340,6 +344,13 @@ bool rift_sand_at(const Cell& cell)
     return g_rift_sand && (field::baked::current_bits(*g_rift_sand,cell.layer,cell.x,cell.y) & 15);
 }
 
+bool following_moving_contact()
+{
+    return g_locate_guide_contact && !g_keep_destination && g_has_goal &&
+        g_goal->map_id == g_map && g_kind == field::TargetKind::Interact &&
+        g_goal->entity_id == g_observed_guide_entity;
+}
+
 void begin(const field::PathInfo& path, bool speak_path=true)
 {
     if (!g_route) g_route = new Route();
@@ -364,6 +375,12 @@ void begin(const field::PathInfo& path, bool speak_path=true)
     g_progress_at = frame::now();
     g_interaction_approach.reset();
     g_step_contact.reset();
+    g_planned_guide_contact.reset();
+    if (following_moving_contact()) {
+        const auto& interaction = path.walk_phases.back().arrival_interaction;
+        if (interaction && interaction->entity_id == g_observed_guide_entity)
+            g_planned_guide_contact = interaction->cell;
+    }
     if (!g_verify_interaction && path.walk_phases.size() == 1 &&
         path.walk_phases.front().cells.size() == 1 && path.walk_phases.front().arrival_interaction)
         g_interaction_approach = path.walk_phases.front().cells.front();
@@ -389,6 +406,39 @@ void retry_obstacle()
     if(!g_replan_needed && g_retry_at<frame::now())g_retry_at=frame::now();
     if(g_retry_until==0)g_retry_until=frame::now()+30.0;
     g_replan_needed=true;
+}
+
+bool steer_to_moving_contact(void* map, void* player, const Cell& at, const Cell* next)
+{
+    if (!following_moving_contact()) return false;
+    const auto now_frame = frame::count();
+    if (g_guide_contact_frame != now_frame) {
+        g_guide_contact_frame = now_frame;
+        Cell live;
+        g_live_guide_contact = g_locate_guide_contact(map, live) ? std::optional<Cell>(live) : std::nullopt;
+    }
+    if (const auto& live = g_live_guide_contact) {
+        const int dx = live->x - at.x, dy = live->y - at.y;
+        if (std::abs(dx) + std::abs(dy) <= 1) {
+            // Let the native observer confirm the live contact. Turning here
+            // also works while a superseded worker route is still in flight.
+            if ((dx || dy) && g_guide_turn_frame != now_frame) {
+                g_guide_turn_frame = now_frame;
+                field::face_player(player, dx > 0 ? 1 : dx < 0 ? 3 : dy > 0 ? 2 : 0);
+            }
+            return true;
+        }
+        const bool same_target = g_planned_guide_contact &&
+            g_planned_guide_contact->x == live->x && g_planned_guide_contact->y == live->y;
+        if (next && (same_target ||
+            std::abs(live->x - next->x) + std::abs(live->y - next->y) < std::abs(dx) + std::abs(dy)))
+            return false;
+    }
+    if (!g_planning && !g_replan_needed) {
+        g_interaction_approach.reset();
+        retry_obstacle();
+    }
+    return true;
 }
 
 void replan_from_current_position()
@@ -556,7 +606,7 @@ unity::Vec2 axis(unity::Vec2 native)
     if (g_field_action_wait) return {};
     if (!safe_context()) { if (!step_contact_pending()) cancel(); return native; }
     if (g_interaction) return {};
-    if(g_planning || g_replan_needed)return {}; // release movement until a fresh route is published
+    if ((g_planning || g_replan_needed) && !following_moving_contact()) return {};
     if (g_vehicle_action != VehicleAction::None) {
         // Native loading and vehicle animation retain their own input and
         // pointers. Resume only on a settled, ready owner in the same field.
@@ -635,6 +685,10 @@ unity::Vec2 axis(unity::Vec2 native)
             cancel(); ffpr::say(T(L"Autowalk stopped. Destination moved.")); return {};
         }
     }
+    if (g_planning || g_replan_needed) {
+        steer_to_moving_contact(map, pl, at, nullptr);
+        return {};
+    }
     std::optional<PrecisionPosition> precise_position;
     // One position read scoped to FF1's reviewed pit room; ordinary movement
     // keeps its existing observation/callback path.
@@ -645,6 +699,8 @@ unity::Vec2 axis(unity::Vec2 native)
         precise_position=PrecisionPosition{(current.x-origin.x)/8.,(origin.y-current.y)/8.};
     }
     const Step step = g_route->next(at,precise_position);
+    if (steer_to_moving_contact(map, pl, at, step.result == Result::Move ? &step.next : nullptr))
+        return {};
     if (step.result == Result::Move) {
         if (g_crossing_window && g_crossing_window->unadmitted) {
             const auto seconds = ref::call<float>(mTimedTileDuration,pl);
@@ -1023,11 +1079,15 @@ void field_action_returned(int map_id)
 {
     if (g_field_action_wait && g_field_action_wait->started && map_id == g_map) g_field_action_wait->returned = true;
 }
-bool set_guide_interaction_observer(void (*observer)(void*), int entity_id)
+bool set_guide_interaction_observer(void (*observer)(void*), int entity_id, GuideContactPosition locate)
 {
     if (!g_interact_hooked) return false;
     g_guide_interaction_observer = observer;
     g_observed_guide_entity = entity_id;
+    g_locate_guide_contact = locate;
+    g_guide_contact_frame.reset();
+    g_guide_turn_frame.reset();
+    g_live_guide_contact.reset();
     return true;
 }
 
@@ -1054,6 +1114,10 @@ static void stop_walk(bool announce, bool keep_pending, std::source_location sou
     g_verify_interaction = false;
     g_interaction.reset();
     g_interaction_approach.reset();
+    g_planned_guide_contact.reset();
+    g_guide_contact_frame.reset();
+    g_guide_turn_frame.reset();
+    g_live_guide_contact.reset();
     g_field_action_wait.reset();
     g_step_contact.reset();
     g_storyline_arrival_instruction.clear();
@@ -1188,6 +1252,25 @@ void request_storyline(std::vector<field::baked_nav::GuideTarget> candidates, bo
                 g_storyline_arrival = on_arrival;
             }
         }, true);
+}
+
+bool start_moving_guide_leg(const field::PathInfo& path, const field::baked_nav::MapGoal& goal)
+{
+    if (!g_locate_guide_contact || g_observed_guide_entity != goal.entity_id || !context_ok() ||
+        goal.map_id != field::current_map_id() || !ui::prefs::autowalk_enabled()) return false;
+    if (path.success && !path.next_map_id && !path.required_trap && !path.walk_phases.empty()) {
+        start(path, &goal, field::TargetKind::Interact, {}, false);
+    } else {
+        // A moving contact can invalidate its first snapshot. Start from
+        // the verified current stance so the normal owner can replan it.
+        Cell at;
+        if (!field::baked_nav::player_cell(field::map_handle(), field::player(), at)) return false;
+        field::PathInfo stance;
+        stance.success = true;
+        stance.walk_phases.emplace_back().cells.push_back(at);
+        start(stance, &goal, field::TargetKind::Interact, {}, false);
+    }
+    return following_guide();
 }
 bool start_timed_step(const field::PathInfo& path, std::function<std::optional<bool>(double)> window,
                       std::function<void()> sent)
@@ -1358,6 +1441,11 @@ void input_updated()
             if(generation!=g_walk_generation || !g_active || !g_planning || !g_replan_needed)return;
             g_planning=false;
             if(!context_ok() || field::current_map_id()!=g_map) {cancel();return;}
+            const bool moving_contact = following_moving_contact();
+            if (moving_contact && (!path.success || path.walk_phases.empty() || path.next_map_id || path.required_trap)) {
+                g_retry_at = frame::now() + kMovingContactRetrySeconds;
+                return;
+            }
             if(!path.success || path.walk_phases.empty()) {
                 cancel();ffpr::say(path.reason.empty()?T(L"No path"):path.reason);return;
             }
@@ -1366,11 +1454,11 @@ void input_updated()
             // Standing beside the same patrol: keep zero input and retry with
             // a new capture twice a second. No growing queue or repeated speech.
             if(waiting && path.step_count==0) {
-                g_retry_at=frame::now()+.5;
+                g_retry_at=frame::now()+(moving_contact ? kMovingContactRetrySeconds : .5);
                 return;
             }
-            g_replan_needed=false;g_retry_at=frame::now()+.5;
-            begin(path,true);
+            g_replan_needed=false;g_retry_at=frame::now()+(moving_contact ? kMovingContactRetrySeconds : .5);
+            begin(path,!moving_contact);
         }, g_keep_destination);
         return;
     }
@@ -1390,7 +1478,8 @@ void input_updated()
         if (ref::call<bool>(mIsMoving, player) || !field::baked_nav::player_cell(map, player, at) ||
             at != *g_interaction_approach) return;
         const auto step = g_route->next(at);
-        if (step.interaction) begin_interaction_arrival(step, player, at);
+        if (steer_to_moving_contact(map, player, at, nullptr)) g_interaction_approach.reset();
+        else if (step.interaction) begin_interaction_arrival(step, player, at);
         else g_interaction_approach.reset();
         return;
     }

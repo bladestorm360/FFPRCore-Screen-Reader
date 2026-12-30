@@ -616,8 +616,9 @@ void next(bool explicit_request, bool allow_walk) {
             (fast_fish || std::any_of(result.targets.begin(),result.targets.end(),[](const auto& target) {
                 return target.goal.map_id==191 && target.goal.entity_id==7;
             }));
-        if(g_fishing_guide && fast_fish && result.map==fishing::beach) fishing::arm_catch();
-        else fishing::cancel_catch();
+        const bool catch_here = g_fishing_guide && fast_fish && result.map==fishing::beach;
+        const bool armed_catch = catch_here && fishing::arm_catch();
+        if(!catch_here) fishing::cancel_catch();
         std::wstring prefix;
         if(chest<0&&!floating_chest&&exit==0&&starting&&ui::prefs::puzzle_guide_verbose()&&(!result.bridge||!result.bridge->immediate)) {
             prefix=TF(L"Puzzle guide: {0}",{field::baked_nav::map_name_of(result.map)})+L". ";
@@ -681,22 +682,20 @@ void next(bool explicit_request, bool allow_walk) {
         if(!result.roof_timed)
             for(auto& target:result.targets)target.goal.spoken_leg_limit=readout::leg_limit();
         auto goals=std::make_shared<std::vector<field::baked_nav::GuideTarget>>(result.targets);
-        field::baked_nav::request_guidance(std::move(result.targets),[context,explicit_request,requested_at,types=result.puzzle_types,prefix=std::move(prefix),goals,hold_note=std::move(result.hold_note),roof_timed=result.roof_timed,roof_start=result.roof_start,readout_token,resume](field::PathInfo path) {
+        field::baked_nav::request_guidance(std::move(result.targets),[context,explicit_request,requested_at,types=result.puzzle_types,prefix=std::move(prefix),goals,hold_note=std::move(result.hold_note),roof_timed=result.roof_timed,roof_start=result.roof_start,readout_token,resume,armed_catch](field::PathInfo path) {
             if(!readout::current(readout_token)||context!=g_context||!g_active||!ready()||!policy().allows_mask(types))return;
             if(g_palace_tour&&!palace_tour_timer_running()){stop(false);return;}
-            if(g_fishing_guide && fishing::catch_armed()) {
-                if(!path.success) {
-                    ffpr::say(T(L"The fastest fish is out of reach. Move closer and face it."),explicit_request);
+            if(armed_catch) {
+                // The native observer can catch the fish while the first
+                // route is still on the worker. Retire that old result.
+                if(!fishing::catch_armed()) return;
+                if (g_follow_walk && goals->size() == 1 &&
+                    autowalk::start_moving_guide_leg(path, goals->front().goal)) {
+                    g_last_goal = goals->front().goal;
+                    g_walk_endpoint.reset();
+                    g_timed_origin.reset();
+                    guide_readout.cancel();
                     return;
-                }
-                if(!path.next_map_id && !path.walk_phases.empty()) {
-                    auto& phase=path.walk_phases.back();
-                    if(auto& contact=phase.arrival_interaction;
-                        contact && contact->entity_id==fishing::fastest_fish &&
-                        contact->object_type==int(field::baked::ObjType::NPC)) {
-                        phase.native_interaction_prompt=false;
-                        phase.action_after=T(L"Wait for the fastest fish to come within reach.");
-                    }
                 }
             }
             if(roof_timed) {

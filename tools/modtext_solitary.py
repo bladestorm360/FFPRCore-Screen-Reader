@@ -3,19 +3,19 @@ from pathlib import Path
 import json,sys
 from author_solitary_guide import CATCH,FEED,REFRESH,RAFT
 ROOT=Path(__file__).resolve().parents[1]
-WAIT={
-'en':(CATCH,'The fastest fish is out of reach. Move closer and face it.'),
-'ja':('いちばん速い魚が手の届くところに来るまで待ってください。','いちばん速い魚に手が届きません。近づいて魚の方を向いてください。'),
-'fr':('Attendez que le poisson le plus rapide soit à portée.','Le poisson le plus rapide est hors de portée. Approchez-vous et tournez-vous vers lui.'),
-'it':('Aspetta che il pesce più veloce sia a portata.','Il pesce più veloce è fuori portata. Avvicinati e voltati verso di lui.'),
-'de':('Warte, bis der schnellste Fisch in Reichweite schwimmt.','Der schnellste Fisch ist außer Reichweite. Geh näher heran und wende dich ihm zu.'),
-'es':('Espera a que el pez más rápido esté a tu alcance.','El pez más rápido está fuera de alcance. Acércate y ponte de cara a él.'),
-'ko':('가장 빠른 물고기가 손이 닿는 곳으로 올 때까지 기다리세요.','가장 빠른 물고기가 손이 닿지 않는 곳에 있습니다. 가까이 다가가 물고기를 바라보세요.'),
-'zht':('等最快的魚游進可捕捉的範圍。','最快的魚還在捕捉範圍外。靠近並面向牠。'),
-'zhc':('等最快的鱼游进可捕捉的范围。','最快的鱼还在捕捉范围外。靠近并面向它。'),
-'ru':('Подождите, пока самая быстрая рыба подплывёт ближе.','Самая быстрая рыба вне досягаемости. Подойдите ближе и повернитесь к ней.'),
-'pt':('Espere até o peixe mais rápido ficar ao alcance.','O peixe mais rápido está fora de alcance. Aproxime-se e vire-se para ele.'),
-'th':('รอให้ปลาที่ว่ายเร็วที่สุดเข้ามาในระยะจับ','ปลาที่ว่ายเร็วที่สุดอยู่นอกระยะจับ ขยับเข้าไปใกล้แล้วหันหน้าเข้าหาปลา'),
+APPROACH={
+'en': CATCH,
+'ja': 'いちばん速い魚に近づいてください。',
+'fr': 'Approchez-vous du poisson le plus rapide.',
+'it': 'Avvicinati al pesce più veloce.',
+'de': 'Geh auf den schnellsten Fisch zu.',
+'es': 'Acércate al pez más rápido.',
+'ko': '가장 빠른 물고기에게 가까이 가세요.',
+'zht': '靠近游得最快的魚。',
+'zhc': '靠近游得最快的鱼。',
+'ru': 'Подойдите к самой быстрой рыбе.',
+'pt': 'Aproxime-se do peixe mais rápido.',
+'th': 'เข้าไปใกล้ปลาที่ว่ายเร็วที่สุด',
 }
 TEXT={
 'en':('Catch this fish, then return to Cid.','Give Cid every fish you are carrying.','Talk to Cid to refresh the fish.','Board the raft.'),
@@ -32,15 +32,13 @@ TEXT={
 'th':('จับปลาตัวนี้แล้วกลับไปหาซิด','มอบปลาทั้งหมดที่ถืออยู่ให้ซิด','คุยกับซิดเพื่อเปลี่ยนปลาที่ปรากฏ','ขึ้นแพ'),
 }
 if __name__=='__main__':
- assert len(TEXT)==len(WAIT)==12 and TEXT['en'][1:]==(FEED,REFRESH,RAFT)
+ assert len(TEXT)==len(APPROACH)==12 and TEXT['en'][1:]==(FEED,REFRESH,RAFT)
  p=ROOT/'data/ff6/mod_text.json';data=json.loads(p.read_text(encoding='utf-8'))
  for i,key in enumerate(TEXT['en']):
   want={lang:values[i]for lang,values in TEXT.items()};assert all(want.values())
   if '--check'in sys.argv:assert data.get(key)==want
   else:assert key not in data or data[key]==want;data.setdefault(key,want)
- for i,key in enumerate(WAIT['en']):
-  want={lang:values[i]for lang,values in WAIT.items()};assert all(want.values())
-  if '--check'in sys.argv:assert data.get(key)==want
-  else:assert key not in data or data[key]==want;data.setdefault(key,want)
+ if '--check'in sys.argv:assert data.get(CATCH)==APPROACH
+ else:data[CATCH]=APPROACH
  if '--check'not in sys.argv:p.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
- print('Solitary: fishing, waiting, feeding and raft instructions in all 12 languages.')
+ print('Solitary: fish approach, feeding and raft instructions in all 12 languages.')

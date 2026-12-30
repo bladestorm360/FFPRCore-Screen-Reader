@@ -136,8 +136,8 @@ namespace input { bool game_window_focused() { return true; } }
 namespace menu_state { bool any_active() { return false; } }
 namespace queries { bool is(const char*) { return false; } }
 namespace ffpr::fieldnav::autowalk {
-bool set_guide_interaction_observer(void (*callback)(void*), int id) {
-    if (callback && id != 16) std::abort();
+bool set_guide_interaction_observer(void (*callback)(void*), int id, GuideContactPosition locate) {
+    if (callback && (id != 16 || !locate)) std::abort();
     fixture::fish_observer = callback;
     return true;
 }
@@ -145,6 +145,7 @@ bool following_guide() { return fixture::fishing_walk; }
 void cancel(bool, std::source_location) { fixture::fishing_walk = false; }
 }
 namespace field {
+bool guide_npc_cell(void*, int, baked_route::Cell&) { return false; }
 bool observed_guide_npc(void* observer, int id) { return observer == &fixture::effect && id == 16 && fixture::fish_ready; }
 bool confirm_guide_npc(const void* observer, int id, void (*before_confirm)()) {
     if (!observed_guide_npc(const_cast<void*>(observer),id)) return false;
@@ -1421,7 +1422,7 @@ int main()
         expect(fishing::arm_catch() && fish_observer, "the active guide listens for the native catch window");
         fish_observer(&effect);
         tick();
-        expect(catch_calls == 0 && fishing::catch_armed(), "the wait lasts while the fish is out of reach");
+        expect(catch_calls == 0 && fishing::catch_armed(), "the catch stays armed while the moving fish is out of reach");
         fish_ready = true;
         fish_observer(&effect);
         fish_ready = false;

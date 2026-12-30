@@ -24027,7 +24027,7 @@
               "raw": "うまい魚",
               "group": "ev_e_0611",
               "kind": "interact",
-              "text": "Wait for the fastest fish to come within reach.",
+              "text": "Approach the fastest fish.",
               "avoid_other_events": false,
               "allow_scripted_crossings": true,
               "allow_world_transit": true
@@ -29612,7 +29612,7 @@
       "kind": "other",
       "navigation": [
         "Give Cid every fish you are carrying.",
-        "Wait for the fastest fish to come within reach.",
+        "Approach the fastest fish.",
         "Talk to Cid to refresh the fish.",
         "Continue to {0}."
       ],

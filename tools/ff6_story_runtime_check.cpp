@@ -30,6 +30,8 @@ bool ready=true;int map=498;std::wstring scene=L"Field";
 int verbosity=-1,floating_control=155;
 bool nav_guidance=true,other_guidance=true;
 bool walk_enabled=false,walking=false;
+bool fishing_armed=false;
+int fish_walks=0;
 int selected_chest=-1, chest_requests=0;
 int walk_starts=0,walk_entity=-1;
 bool walk_announced=false;
@@ -214,12 +216,19 @@ bool start_windowed_guide_leg(const field::PathInfo& path,double safe_until) {
     start(path,nullptr,field::TargetKind::Spot,{},false,!queries::is("FF6.SealedGate.InternalAutowalkLeg"));
     return fixture::walking;
 }
+bool start_moving_guide_leg(const field::PathInfo&, const field::baked_nav::MapGoal& goal) {
+    fixture::native();
+    if (!fixture::fishing_armed || goal.map_id!=192 || goal.entity_id!=16) std::abort();
+    ++fixture::fish_walks;
+    fixture::walking=true;
+    return true;
+}
 }
 namespace input {bool game_window_focused(){fixture::native();return fixture::focused;} }
 namespace ff6::cid_fishing {
-bool arm_catch() { return false; }
-bool catch_armed() { return false; }
-void cancel_catch() {}
+bool arm_catch() { return fixture::fishing_armed=fixture::map==192; }
+bool catch_armed() { return fixture::fishing_armed; }
+void cancel_catch() { fixture::fishing_armed=false; }
 }
 namespace log_ {void write(const char*,...){} }
 namespace unity {int array_length(void* a){fixture::native();if(a==&fixture::door_locals)return 8;return a?int(static_cast<std::vector<void*>*>(a)->size()):0;} void* array_at(void* a,int i){fixture::native();return a&&i>=0&&i<array_length(a)?(*static_cast<std::vector<void*>*>(a))[i]:nullptr;} void* transform(void* p){fixture::native();return p;} Vec3 local_position(void* p){fixture::native();return static_cast<fixture::Actor*>(p)->position;} }
@@ -283,6 +292,15 @@ bool supported_map(int map){if(palace_tour_map(map))return true;if(map>=334&&map
 Plan plan(const Snapshot& input){
  Plan out;out.map=input.map;out.supported=true;out.finish_on_exit=fixture::finish_exit;out.finish_on_scenario=fixture::finish_scenario;out.finish_through=fixture::exit_through;out.introduction=L"Do not repeat this introduction";
  out.puzzle_types=input.map==162||input.map==88?2u:1u;
+ if(input.map==192) {
+    const bool feeding=input.flags.scenario[301]==1;
+    field::baked_nav::GuideTarget target;
+    target.goal.map_id=feeding?191:192;
+    target.goal.entity_id=feeding?7:16;
+    target.kind=field::TargetKind::Interact;
+    out.targets.push_back(target);
+    return out;
+ }
  if(palace_tour_map(input.map)) {
     out.supported=input.palace_tour_timer;
     const int target=input.flags.scenario[230]==0?24:input.flags.scenario[231]==0?25:0;
@@ -1285,6 +1303,29 @@ int main(){
         fixture::ready=true;
         expect(fixture::step&&!fixture::step()&&!g_active&&fixture::speech.back()==L"Puzzle guide finished",
             "the same guide finishes on the actual ready victory return");
+    }
+    {
+        stop(false);
+        fixture::map=192;fixture::walk_enabled=true;fixture::ready=true;
+        fixture::flags.scenario[301]=0;
+        const auto before=fixture::fish_walks;
+        actions::run("GameModule.PuzzleGuide");fixture::flush();
+        expect(fixture::first_target==16&&fixture::fishing_armed,"Shift+G arms only the beach's fastest fish");
+        fixture::route({});
+        expect(fixture::fish_walks==before+1&&fixture::walking,
+            "a failed initial fish snapshot still hands the live chase to Autowalk");
+        fixture::walking=false;
+        actions::run("GameModule.PuzzleGuide");fixture::flush();
+        fixture::fishing_armed=false;fixture::flags.scenario[301]=1;
+        fixture::route({});
+        expect(fixture::fish_walks==before+1&&!fixture::walking,
+            "a catch during the first worker request cannot restart the chase from its stale result");
+        events::fire(events::Kind::DialogueClosed);
+        if(fixture::step)fixture::step();
+        fixture::flush();
+        expect(fixture::first_target==7&&!fixture::fishing_armed&&fixture::fish_walks==before+1,
+            "after the verified catch the ready guide routes back to Cid without chasing another fish");
+        stop(false);
     }
     expect(fixture::wrong_owner==0,"worker owns no native API, pointer, speech or map-name operation");
     std::printf("FF6 story runtime: %d failures\n",failures);return failures?1:0;

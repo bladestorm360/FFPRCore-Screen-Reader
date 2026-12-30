@@ -1,5 +1,26 @@
 # Build and distribution security
 
+## December 30 FFVI moving fish chase
+
+The focused build verified 79 embedded resources. The native Autowalk
+fixture followed the fastest fish past the previous interaction stance,
+recovered from a transient route miss, turned toward a new adjacent contact
+and sent a single native Confirm. The FFVI guide owner retired a late route
+after a catch and resumed toward Cid. The scene and input fixtures passed.
+The Solitary Island fixture passed 39 assertions, including two displaced
+fish positions in the native move area.
+
+The smoke host resolved all 47 exports and loaded image
+`6B3548F5/028DD000`. Defender definitions 1.469.40.0 reported zero
+detections in the exact 22-file payload. Exclusion verification was
+unavailable. All 22 installed FFVI hashes matched, and 28 protected file
+states were preserved. The game was closed during installation. Gameplay
+timing remains unconfirmed.
+
+Installed DLL SHA-256
+`409aed3000fce2c5974ef446e2aa7428e4780b40d703aed1a456d2e9d4984f3a`.
+Receipts are in `build_check/ff6-fish-chase-20261230`.
+
 ## December 30 mixed guide routes, fish names and speaker handoffs
 
 The final focused build verified 79 embedded resources. The shared guide

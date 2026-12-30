@@ -20,6 +20,7 @@ ref::Field fNativeTarget{kTargetObserver, "interactiveTargetEntity"};
 ref::Field fObserving{kTargetObserver, "isObserving"};
 ref::Method mCanAct{r::kIInteractiveEntity, "get_CanAction", 0};
 ref::Method mTakeAction{kFacingPlayer, "TakeAction", 1};
+ref::Method mGuideFieldEntity{r::kFieldController, "GetFieldEntity", 1};
 ref::Class kConfirmController{"Last.Map", "FieldPlayerController", game::kFF5};
 ref::Class kKeyConfirm{"Last.Map", "FieldPlayerKeyController", game::kFF5};
 ref::Class kTouchConfirm{"Last.Map", "FieldPlayerTouchRouteMoveController", game::kFF5};
@@ -154,6 +155,24 @@ void* autowalk_interaction_candidate(void* map, void* player, const void* observ
 bool observed_guide_npc(void* observer, int id)
 {
     return guide_npc(observer, id) != nullptr;
+}
+
+bool guide_npc_cell(void* map, int id, baked_route::Cell& cell)
+{
+    if (!r::kFieldController.is(map) || !mGuideFieldEntity || r::fEntityList.get() < 0 ||
+        r::fPropEntityId.get() < 0)
+        return false;
+    const int count = unity::list_count(ref::rd<void*>(map, r::fEntityList));
+    // The native lookup scans the ready controller's registry. Bound this
+    // read before using it on a moving guide contact.
+    if (count < 1 || count > 64) return false;
+    auto* actor = ref::call<void*>(mGuideFieldEntity, map, id);
+    if (!entity_is_active(actor)) return false;
+    auto* property = entity_property(actor);
+    if (!property || ref::rd<int>(property, r::fPropEntityId) != id ||
+        object_type_of(property) != int(baked::ObjType::NPC)) return false;
+    auto* transform = unity::transform(actor);
+    return transform && baked_nav::cell_at(map, unity::local_position(transform), cell);
 }
 
 bool confirm_guide_npc(const void* observed_by, int id, void (*before_confirm)())

@@ -5,7 +5,10 @@
 namespace ffpr::fieldnav::autowalk {
 
 // A scoped guide can follow the existing native target search for a moving contact.
-bool set_guide_interaction_observer(void (*observer)(void*), int entity_id = -1);
+using GuideContactPosition = bool (*)(void*, field::baked_route::Cell&);
+bool set_guide_interaction_observer(void (*observer)(void*), int entity_id = -1,
+                                   GuideContactPosition locate = nullptr);
+bool start_moving_guide_leg(const field::PathInfo& path, const field::baked_nav::MapGoal& goal);
 bool active();
 /// A published route is driving the current field leg.
 bool travelling();

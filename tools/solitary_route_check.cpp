@@ -24,10 +24,13 @@ bool journey(map_state::Flags& f,Cell& at,int expected,bool native_bird=false){
  }
  return false;
 }
-Planned raw(map_state::Flags f,int map,int id,Cell at){
+Planned raw(map_state::Flags f,int map,int id,Cell at,std::optional<Cell> moved_actor={}){
  context(f);RouteSnapshot s(map_state::Resolver(f,fixture::records));s.map_id=f.current_map_id;s.submap=baked::submap_by_map_id(s.map_id);s.position=world_of_cell(*s.submap,at);s.layer=at.layer;s.locale=L"en";s.vehicle={true,1,baked::transport(1)->type,{}};s.goal.map_id=map;s.goal.entity_id=id;s.kind=TargetKind::Interact;
  for(const auto& o:baked::grids(*baked::submap_by_map_id(map)).objects)if(o.type!=baked::ObjType::PointIn&&o.type!=baked::ObjType::Warp&&o.entity_id()==id){s.goal.cell={o.layer,o.tx,o.ty};s.goal.raw_name=baked::object_identifier(o);break;}
- obstacles(s);Planned p;std::thread worker([&]{p=plan_snapshot(s);});worker.join();std::printf("Solitary map%d ->%d/%d life%d death%d bird%d success%d next%d reason%s\n",f.current_map_id,map,id,f.scenario[305].value_or(-1),f.scenario[525].value_or(-1),f.scenario[308].value_or(-1),p.path.success,p.path.next_map_id,text::to_utf8(p.path.reason).c_str());return p;
+ obstacles(s);
+ if(moved_actor)for(auto& actor:s.obstacles)
+  if(actor.npc&&actor.id==id)actor.cell=*moved_actor;
+ Planned p;std::thread worker([&]{p=plan_snapshot(s);});worker.join();std::printf("Solitary map%d ->%d/%d life%d death%d bird%d success%d next%d reason%s\n",f.current_map_id,map,id,f.scenario[305].value_or(-1),f.scenario[525].value_or(-1),f.scenario[308].value_or(-1),p.path.success,p.path.next_map_id,text::to_utf8(p.path.reason).c_str());return p;
 }
 Planned world_route(map_state::Flags f,Cell at,const MapGoal& goal){context(f);RouteSnapshot s(map_state::Resolver(f,fixture::records));s.map_id=f.current_map_id;s.submap=baked::submap_by_map_id(s.map_id);s.position=world_of_cell(*s.submap,at);s.layer=at.layer;s.locale=L"en";s.vehicle={true,1,baked::transport(1)->type,{}};s.goal=goal;s.kind=TargetKind::Transition;obstacles(s);Planned p;std::thread worker([&]{p=plan_snapshot(s);});worker.join();std::printf("Raft regular map%d success%d next%d trap%d reason%s\n",s.map_id,p.path.success,p.path.next_map_id,p.path.required_trap,text::to_utf8(p.path.reason).c_str());return p;}
 }
@@ -37,7 +40,19 @@ int main(){using namespace solitary_fixture;std::setvbuf(stdout,nullptr,_IONBF,0
  auto f=floating_fixture::flags();f.scenario.fill(0);f.current_map_id=191;f.scenario[297]=1;f.scenario[300]=1;
  auto p=raw(f,597,3,entry(191));check(!p.path.success&&p.path.reason==L"Story gated","existing raft gate remains closed before either real Cid outcome");f.scenario[305]=1;check(raw(f,597,3,entry(191)).path.success,"native recovery opens the real raft approach");f.scenario[305]=0;f.scenario[525]=1;f.scenario[307]=1;f.scenario[308]=1;check(raw(f,597,3,entry(191)).path.success,"full native bird outcome also opens the real raft approach");
  f.scenario[525]=0;f.scenario[307]=0;f.scenario[308]=0;f.current_map_id=192;for(int i=549;i<=552;++i)f.scenario[i]=1;
- check(raw(f,192,16,entry(192)).path.success,"actual tasty fish is reachable from the native beach entry");check(raw(f,192,17,entry(192)).path.success,"actual ordinary fish is reachable from the native beach entry");
+ const auto first=raw(f,192,16,entry(192));
+ check(first.path.success,"actual tasty fish is reachable from the native beach entry");check(raw(f,192,17,entry(192)).path.success,"actual ordinary fish is reachable from the native beach entry");
+ if(first.path.success&&!first.path.walk_phases.empty()&&!first.path.walk_phases.back().cells.empty()){
+  // Both live poses are inside native MoveArea3 after the map's one-row crop.
+  const auto old_stance=first.path.walk_phases.back().cells.back();
+  for(const auto [start,moved]:{std::pair{old_stance,Cell{0,25,6}},std::pair{entry(192),Cell{0,24,10}}}){
+   const auto revised=raw(f,192,16,start,moved);
+   const auto* end=revised.path.walk_phases.empty()?nullptr:&revised.path.walk_phases.back();
+   check(revised.path.success&&revised.path.step_count>0&&!revised.path.next_map_id&&end&&end->arrival_interaction&&
+     end->arrival_interaction->entity_id==16&&end->arrival_interaction->cell==moved,
+     "a new owned beach route targets the actual displaced fastest fish rather than its baked spawn");
+  }
+ }
  const auto shift_g=field::puzzle_policy::navigation_only(true);
  auto advice=model(f,entry(192),shift_g);check(advice.targets.size()==1&&advice.targets[0].goal.entity_id==16&&advice.puzzle_types==1,"Shift+G selects only the fastest fish when all fish are present");
  check(model(f,entry(192),field::puzzle_policy::navigation_only(false)).targets.empty(),"the fishing guide honors the Navigation Puzzle Guidance preference");

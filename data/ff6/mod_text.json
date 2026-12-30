@@ -16113,33 +16113,19 @@
     "th": "จับปลาที่มีประโยชน์ไปให้ซิด กด Shift+G เพื่อฟังเส้นทาง",
     "pt": "Pegue os peixes bons e leve-os a Cid. Shift+G dá as direções."
   },
-  "Wait for the fastest fish to come within reach.": {
-    "en": "Wait for the fastest fish to come within reach.",
-    "ja": "いちばん速い魚が手の届くところに来るまで待ってください。",
-    "fr": "Attendez que le poisson le plus rapide soit à portée.",
-    "it": "Aspetta che il pesce più veloce sia a portata.",
-    "de": "Warte, bis der schnellste Fisch in Reichweite schwimmt.",
-    "es": "Espera a que el pez más rápido esté a tu alcance.",
-    "ko": "가장 빠른 물고기가 손이 닿는 곳으로 올 때까지 기다리세요.",
-    "zht": "等最快的魚游進可捕捉的範圍。",
-    "zhc": "等最快的鱼游进可捕捉的范围。",
-    "ru": "Подождите, пока самая быстрая рыба подплывёт ближе.",
-    "pt": "Espere até o peixe mais rápido ficar ao alcance.",
-    "th": "รอให้ปลาที่ว่ายเร็วที่สุดเข้ามาในระยะจับ"
-  },
-  "The fastest fish is out of reach. Move closer and face it.": {
-    "en": "The fastest fish is out of reach. Move closer and face it.",
-    "ja": "いちばん速い魚に手が届きません。近づいて魚の方を向いてください。",
-    "fr": "Le poisson le plus rapide est hors de portée. Approchez-vous et tournez-vous vers lui.",
-    "it": "Il pesce più veloce è fuori portata. Avvicinati e voltati verso di lui.",
-    "de": "Der schnellste Fisch ist außer Reichweite. Geh näher heran und wende dich ihm zu.",
-    "es": "El pez más rápido está fuera de alcance. Acércate y ponte de cara a él.",
-    "ko": "가장 빠른 물고기가 손이 닿지 않는 곳에 있습니다. 가까이 다가가 물고기를 바라보세요.",
-    "zht": "最快的魚還在捕捉範圍外。靠近並面向牠。",
-    "zhc": "最快的鱼还在捕捉范围外。靠近并面向它。",
-    "ru": "Самая быстрая рыба вне досягаемости. Подойдите ближе и повернитесь к ней.",
-    "pt": "O peixe mais rápido está fora de alcance. Aproxime-se e vire-se para ele.",
-    "th": "ปลาที่ว่ายเร็วที่สุดอยู่นอกระยะจับ ขยับเข้าไปใกล้แล้วหันหน้าเข้าหาปลา"
+  "Approach the fastest fish.": {
+    "en": "Approach the fastest fish.",
+    "ja": "いちばん速い魚に近づいてください。",
+    "fr": "Approchez-vous du poisson le plus rapide.",
+    "it": "Avvicinati al pesce più veloce.",
+    "de": "Geh auf den schnellsten Fisch zu.",
+    "es": "Acércate al pez más rápido.",
+    "ko": "가장 빠른 물고기에게 가까이 가세요.",
+    "zht": "靠近游得最快的魚。",
+    "zhc": "靠近游得最快的鱼。",
+    "ru": "Подойдите к самой быстрой рыбе.",
+    "pt": "Aproxime-se do peixe mais rápido.",
+    "th": "เข้าไปใกล้ปลาที่ว่ายเร็วที่สุด"
   },
   "{0}: removed from battle": {
     "en": "{0}: removed from battle",

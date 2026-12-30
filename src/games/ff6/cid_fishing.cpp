@@ -140,7 +140,10 @@ bool arm_catch()
         ready_scenario_flag(kIslandStart) != 1 || ready_scenario_flag(kRecovered) != 0 ||
         ready_scenario_flag(kDied) != 0 || ready_scenario_flag(kFastFishSpawned) != 1 ||
         ready_scenario_flag(kFastFishCaught) != 0) return false;
-    catch_pending = autowalk::set_guide_interaction_observer(&observe_catch, fastest_fish);
+    catch_pending = autowalk::set_guide_interaction_observer(&observe_catch, fastest_fish,
+        [](void* map, field::baked_route::Cell& cell) {
+            return field::current_map_id() == beach && field::guide_npc_cell(map, fastest_fish, cell);
+        });
     return catch_pending;
 }
 
