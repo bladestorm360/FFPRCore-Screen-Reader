@@ -58,6 +58,10 @@ void field_action_started(int,const field::baked_route::Cell&){}
 void field_returned(bool){}
 }
 namespace ffpr::fieldnav::autowalk {
+namespace diagnostics {
+void departing(int, const field::baked_route::Cell*) {}
+void landed(int) {}
+}
 bool field_action_started(bool){return fixture::door;}
 void field_action_returned(int map) {
     if (fixture::door && map == fixture::map_id) {
