@@ -27,6 +27,7 @@ int32_t field_offset(Class*,const char* name){return fixture::offset(name);}
 namespace field {int current_map_id(){return 98;}}
 namespace field::baked {const Submap* submap_by_map_id(int){return nullptr;}}
 namespace ffpr {void say_parts(std::vector<std::wstring> values,bool){for(auto& value:values)fixture::spoken.push_back(std::move(value));}}
+namespace queries {std::wstring text(const char*){return {};}}
 namespace ui {std::wstring menu_position(const std::wstring& s,int,int){return s;}}
 namespace input {void add_binding(Key,Mod,Context,const char*,const char*){}}
 namespace {
