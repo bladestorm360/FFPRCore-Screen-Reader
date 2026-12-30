@@ -44,14 +44,32 @@ the scene lasted about three minutes and forty seconds from Shadow's
 arrival through Cid's first line. The native flyover alone waits twenty
 seconds. Native Event owns the intermediate maps. Navigation reads
 Player or Transport state after the scene exits at the Solitary Island
-cottage on map 191. The log ends during Cid's dialogue, so the next
-field handoff remains unconfirmed in play.
+cottage on map 191. The resumed log reached that map at 186879.031 and
+confirmed field movement through the fishing beach and back to Cid.
 
 The bounded source audit matched all 83 cue bindings and their twelve
 locales against the installed-build extraction. It also checked the
 native map chain and that the cottage dialogue precedes script exit.
 See [the scene replay](../../tools/replay_animation_timing.py) and the
 [natural gameplay scenarios](../TESTING.md#december-30-ffvi-summit-and-departure).
+
+## December 30 FFVI Kefka dialogue follow-up
+
+The field script inventory finds speaker bindings for all 117 named Kefka
+page placements and all 68 named Gestahl placements. That covers binding
+presence. It does not establish that the earlier reader resolved every
+drawn speaker in gameplay. The installed Kefka field bundle confirms the
+atlas key used by the description catalogue.
+
+The reader now uses the active field interpreter through event-action
+handoffs. If the interpreter has released the page, the verified script
+action can still identify the exact map, script and page. The visible actor
+must continue to match the page binding. The Thamasa line at instruction
+91 of `sc_e_0551_1` specifically uses the active Kefka puppet 84. Its
+previous two-actor binding expected a second Kefka puppet that the script
+stages later, at instruction 1224. The fixture exercises the camp, Magitek
+Factory, Thamasa and Floating Continent bindings, as well as the handoff,
+wrong-script and hidden-actor cases.
 
 ## December 29 FFVI Leo and Blackjack continuation
 

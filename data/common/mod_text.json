@@ -26609,5 +26609,19 @@
     "ru": "Воспользуйтесь {0}, чтобы перебраться.",
     "pt": "Use {0} para atravessar.",
     "th": "ใช้ {0} เพื่อข้าม"
+  },
+  "Remove metal equipment before exploring.": {
+    "en": "Remove metal equipment before exploring.",
+    "ja": "探索前に金属装備を外してください。",
+    "fr": "Retirez l’équipement métallique avant d’explorer.",
+    "it": "Rimuovi l’equipaggiamento metallico prima di esplorare.",
+    "de": "Lege vor der Erkundung Metallausrüstung ab.",
+    "es": "Quítate el equipo metálico antes de explorar.",
+    "ko": "탐험 전에 금속 장비를 해제하세요.",
+    "zht": "探索前卸下金屬裝備。",
+    "zhc": "探索前卸下金属装备。",
+    "ru": "Перед исследованием снимите металлическое снаряжение.",
+    "th": "ถอดอุปกรณ์โลหะก่อนสำรวจ",
+    "pt": "Remova o equipamento metálico antes de explorar."
   }
 }

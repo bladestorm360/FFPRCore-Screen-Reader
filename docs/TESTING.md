@@ -1,5 +1,23 @@
 # Playability and natural-play confirmation records
 
+## December 30 navigation routes and fish labels
+
+On Solitary Island, **Shift+G** works in Cid's cottage and on the beach
+during fishing. It leads to the fastest fish when it is available, back to
+Cid after a catch, or back to Cid for a new set of fish when the fastest is
+missing. Wait within reach of the moving fish so the guide can use Confirm.
+Storyline Spoilers restores the original names for the four fish. With
+spoilers off, it says Fastest Fish, Fast Fish or Slow Fish.
+
+In mixed guide sequences, listen for directions to the next contact or
+trigger. The native dialogue and battle screens continue to supply their
+own choices and messages. At the Catapult entrance in FFV, the guide
+directs entry to the room without speaking about the rest prompt.
+
+On a visible Kefka field page, **I** reads the drawn sprite. The earliest
+offline-regressed example is at the Imperial Camp. The later checks cover
+the factory, Thamasa and the Floating Continent.
+
 ## December 30 FFVI summit and departure
 
 With Visual Descriptions enabled, approach Gestahl and Kefka at the

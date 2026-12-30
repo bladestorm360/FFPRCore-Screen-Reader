@@ -931,7 +931,8 @@ struct RemoteBuilder {
             case baked::ObjType::NPC:
             case baked::ObjType::ShopNPC:
                 if (placeholder_fn && placeholder_fn(object.raw_name.c_str()) && !object.scripted) continue;
-                row.name = translate_entity_name_for_actor(object.raw_name,object.map_id,object.entity_id);
+                row.name = translate_entity_name_for_actor(object.raw_name,object.map_id,object.entity_id,
+                    object.map_id == 192 && ui::prefs::storyline_spoilers_enabled());
                 break;
             case baked::ObjType::TreasureBox:
                 if (ui::prefs::spoil_treasure_chest_contents_enabled() && object.content_id > 0) row.name = resolve_item_name(object.content_id);

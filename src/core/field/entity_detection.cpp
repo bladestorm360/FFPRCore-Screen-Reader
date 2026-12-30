@@ -17,6 +17,7 @@
 #include "../log.h"
 #include "../modtext.h"
 #include "../text.h"
+#include "../ui/preferences.h"
 
 namespace field {
 
@@ -275,19 +276,21 @@ std::wstring entity_name_from_property(void* fe)
     if (!property) return L"";
     std::wstring name = ref::rd_str(property, r::fPropName);
     const int entity_id = r::fPropEntityId.get() >= 0 ? ref::rd<int32_t>(property, r::fPropEntityId) : -1;
-    if (text::is_blank(name)) return translate_entity_name_for_actor(name,current_map_id(),entity_id);
+    const int map = current_map_id();
+    const bool spoilers = map == 192 && ui::prefs::storyline_spoilers_enabled();
+    if (text::is_blank(name)) return translate_entity_name_for_actor(name,map,entity_id,spoilers);
 
     if (starts_with_ci(name, L"mes_") || starts_with_ci(name, L"sys_") || starts_with_ci(name, L"field_")) {
         std::wstring localized = get_message(name);
         if (!text::is_blank(localized) && localized != name)
-            return translate_entity_name_for_actor(localized,current_map_id(),entity_id);
+            return translate_entity_name_for_actor(localized,map,entity_id,spoilers);
     }
 
     std::wstring lower = text::lower(name);
     if (lower == L"event" || lower == L"eventtrigger" || lower == L"event trigger" || lower == L"pointin")
         return L"";
 
-    return translate_entity_name_for_actor(name,current_map_id(),entity_id);
+    return translate_entity_name_for_actor(name,map,entity_id,spoilers);
 }
 
 std::wstring npc_navigation_name(void* fe, const std::wstring* object_name)

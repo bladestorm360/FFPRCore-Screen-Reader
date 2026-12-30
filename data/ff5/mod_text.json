@@ -20229,19 +20229,19 @@
     "th": "ดึงสวิตช์แล้วเลือกใช่",
     "pt": "Puxe o interruptor e escolha Sim."
   },
-  "Continue into the room. If asked to rest, choose No.": {
-    "en": "Continue into the room. If asked to rest, choose No.",
-    "ja": "部屋の中へ進んでください。休むか聞かれたら「いいえ」を選んでください。",
-    "fr": "Entrez dans la pièce. Si on vous propose de vous reposer, choisissez Non.",
-    "it": "Entra nella stanza. Se ti viene chiesto di riposare, scegli No.",
-    "de": "Gehe in den Raum. Wenn du dich ausruhen sollst, wähle Nein.",
-    "es": "Entra en la habitación. Si te preguntan si quieres descansar, elige No.",
-    "ko": "방 안으로 들어가세요. 쉴지 물으면 아니요를 선택하세요.",
-    "zht": "進入房間。若詢問是否休息，請選擇「否」。",
-    "zhc": "进入房间。若询问是否休息，请选择“否”。",
-    "ru": "Пройдите в комнату. Если предложат отдохнуть, выберите «Нет».",
-    "th": "เดินเข้าไปในห้อง หากถามว่าจะพักหรือไม่ ให้เลือกไม่",
-    "pt": "Entre no quarto. Se perguntarem se deseja descansar, escolha Não."
+  "Continue into the room.": {
+    "en": "Continue into the room.",
+    "ja": "部屋の中へ進んでください。",
+    "fr": "Entrez dans la pièce.",
+    "it": "Entra nella stanza.",
+    "de": "Gehe in den Raum.",
+    "es": "Entra en la habitación.",
+    "ko": "방 안으로 들어가세요.",
+    "zht": "進入房間。",
+    "zhc": "进入房间。",
+    "ru": "Пройдите в комнату.",
+    "th": "เดินเข้าไปในห้อง",
+    "pt": "Entre no quarto."
   },
   "Stone must be moved": {
     "en": "Stone must be moved",

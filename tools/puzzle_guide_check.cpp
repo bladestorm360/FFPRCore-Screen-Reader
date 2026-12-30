@@ -1,8 +1,10 @@
 // check-sources: json.cpp text.cpp
 // Actual guide controller, real FF2 guide data and native-phase callback contract.
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
+#include <tuple>
 #include "../src/core/field/puzzle_guide.cpp"
 #include "../src/core/fieldnav/route_readout.cpp"
 namespace fixture {
@@ -154,8 +156,10 @@ int main(){
     expect(fixture::puzzles.get(L"story_guides")->arr.size()>32,"entry regression uses the expanded FFVI story catalog");
     for(int map:{334,343,290,295}) {
         fixture::flags[297]=map<300?1:0;
+        fixture::flags[434]=0;
         fixture::map=map;fixture::spoken.clear();on_map_changed();
-        expect(fixture::step&&!fixture::step()&&fixture::spoken.empty(),"ordinary Mt. Kolts and the optional Opera dragon advertise no puzzle solution");
+        const auto expected=map<300 ? std::vector<std::wstring>{L"Puzzle guide active"} : std::vector<std::wstring>{};
+        expect(fixture::step&&!fixture::step()&&fixture::spoken==expected,"Opera traversal advertises a guide while ordinary Mt. Kolts remains silent");
     }
     load_game(5);fixture::module_has=true;fixture::map=424;
     for(int state:{0,1,-1}) {
@@ -247,7 +251,7 @@ int main(){
             }
         }
     }
-    expect(controls==23,"all active static navigation control operations are exercised");
+    expect(controls==45,"all active static navigation control operations are exercised");
     const std::array<std::vector<int>,6> ordinary_maps{{
         {115}, {21,41,118}, {43,153,305,306,336}, {4,5,16,24,25,29,42,47,84,109,125,220,268}, {256}, {162,472,478,488,491}
     }};
@@ -284,13 +288,18 @@ int main(){
     start_or_repeat();expect(fixture::module_guides==roof_delegates+1&&fixture::flag_reads==roof_reads,"roof readiness delegates during animation without native progress reads");
     fixture::module_ready=false;expect(!queries::is("PuzzleGuide.CanRepeatDuringEvent"),"ordinary FFVI field guides do not inherit the pending-ready exception");
     fixture::module_has=fixture::module_active=fixture::blocked=false;
-    for(const auto [game,map]:{std::pair{4,100},{4,192},{2,191},{2,43},{1,78},{6,343}}) {
-        load_game(game);fixture::map=map;
+    for(const auto [game,map,prerequisite,target]:{
+        std::tuple{4,192,-1,22},std::tuple{2,191,47,19},std::tuple{2,43,51,25},std::tuple{1,78,-1,54}}) {
+        load_game(game);fixture::map=map;if(prerequisite>=0)fixture::flags[prerequisite]=1;
         const int requests=fixture::requests;
         fixture::spoken.clear();start_or_repeat();
-        expect(!active()&&fixture::requests==requests&&
-               fixture::spoken==std::vector<std::wstring>{L"No puzzle guide for this map"},
-               "ordinary quest and battle walkthrough phases have no Puzzle Guide entry");
+        expect(active()&&fixture::requests>requests&&fixture::goal.entity_id==target,
+               "mixed episodes keep actual navigation to the first unmet native step");
+        if(active()&&fixture::route)fixture::route(info);
+        expect(std::ranges::none_of(fixture::spoken,[](const auto& speech) {
+            return speech.find(L"Defeat")!=std::wstring::npos||speech.find(L"Choose")!=std::wstring::npos;
+        }),"restored navigation does not provide battle advice or choose dialogue answers");
+        stop();
     }
     load_game(2);fixture::map=179;fixture::flags[41]=fixture::flags[42]=1;start_or_repeat();
     fixture::route(info); // the ready instruction is published with its asynchronous route

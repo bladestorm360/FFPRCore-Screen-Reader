@@ -29224,6 +29224,9 @@
     },
     "terra_defense": {
       "kind": "other",
+      "navigation_text": {
+        "Fight {0}.": ""
+      },
       "maps": [
         318
       ]
@@ -29241,6 +29244,9 @@
       "other": [
         "Fight {0}."
       ],
+      "navigation_text": {
+        "Fight {0}.": ""
+      },
       "maps": [
         542,
         543,
@@ -29286,6 +29292,12 @@
         "Enter the stage.",
         "Fight {0}."
       ],
+      "navigation_text": {
+        "Talk to {0}.": "",
+        "Read {0}.": "",
+        "Enter the stage.": "",
+        "Fight {0}.": ""
+      },
       "maps": [
         112,
         113,
@@ -29303,6 +29315,10 @@
         "Open the Treasure Chest.",
         "Talk to {0} to rescue Mog."
       ],
+      "navigation_text": {
+        "Open the Treasure Chest.": "",
+        "Talk to {0} to rescue Mog.": ""
+      },
       "maps": [
         3,
         16,
@@ -29327,6 +29343,9 @@
       "other": [
         "Fight {0}."
       ],
+      "navigation_text": {
+        "Fight {0}.": ""
+      },
       "maps": [
         412,
         413,
@@ -29344,6 +29363,9 @@
       "other": [
         "Fight {0}."
       ],
+      "navigation_text": {
+        "Fight {0}.": ""
+      },
       "maps": [
         355,
         356,
@@ -29430,6 +29452,9 @@
       "other": [
         "Fight {0}."
       ],
+      "navigation_text": {
+        "Fight {0}.": ""
+      },
       "maps": [
         442,
         443,
@@ -29440,6 +29465,13 @@
     },
     "lola_reply": {
       "kind": "other",
+      "navigation": [
+        "Continue to {0}."
+      ],
+      "navigation_text": {
+        "Choose Yes to read the letter, then Yes to deliver the reply.": "",
+        "Choose Yes.": ""
+      },
       "maps": [
         274,
         278
@@ -29447,6 +29479,14 @@
     },
     "cyan_zozo": {
       "kind": "other",
+      "navigation": [
+        "Deliver Lola’s reply to the pigeon in Maranda, then return to Zozo.",
+        "Continue to {0}.",
+        "Interact to unlock the door."
+      ],
+      "navigation_text": {
+        "Choose “Sure!” to buy Rust Rid for 1000 gil.": ""
+      },
       "maps": [
         383,
         384,
@@ -29502,6 +29542,9 @@
       "other": [
         "Fight {0}."
       ],
+      "navigation_text": {
+        "Fight {0}.": ""
+      },
       "maps": [
         539,
         540,
@@ -29518,6 +29561,14 @@
         "Choose Wind the clock.",
         "Fight {0}."
       ],
+      "navigation_text": {
+        "Choose Courage.": "",
+        "Choose Remove disguise.": "",
+        "Choose Remove her bindings.": "",
+        "Choose Take it.": "",
+        "Choose Wind the clock.": "",
+        "Fight {0}.": ""
+      },
       "maps": [
         1,
         38,
@@ -29559,6 +29610,15 @@
     },
     "solitary_island": {
       "kind": "other",
+      "navigation": [
+        "Give Cid every fish you are carrying.",
+        "Wait for the fastest fish to come within reach.",
+        "Talk to Cid to refresh the fish.",
+        "Continue to {0}."
+      ],
+      "navigation_text": {
+        "Board the raft.": ""
+      },
       "maps": [
         190,
         191,
@@ -29573,6 +29633,9 @@
       "other": [
         "Fight {0}."
       ],
+      "navigation_text": {
+        "Fight {0}.": ""
+      },
       "maps": [
         2,
         214,
@@ -29652,6 +29715,14 @@
     },
     "mobliz_letters": {
       "kind": "other",
+      "navigation": [
+        "Talk to {0}.",
+        "Read {0}.",
+        "Talk to {0}, then close the shop menu."
+      ],
+      "navigation_text": {
+        "Choose Send it.": ""
+      },
       "maps": [
         84,
         85,
@@ -29714,6 +29785,10 @@
       "other": [
         "Defeat {0}. Contact starts the encounter."
       ],
+      "navigation_text": {
+        "Move one step north into the bed, then choose Yes to rest.": "Step north into the bed.",
+        "Defeat {0}. Contact starts the encounter.": ""
+      },
       "maps": [
         300,
         520,
@@ -29722,6 +29797,9 @@
     },
     "dream_armor": {
       "kind": "other",
+      "navigation": [
+        "Continue through the passage."
+      ],
       "maps": [
         528,
         529
@@ -29729,6 +29807,13 @@
     },
     "dream_doma": {
       "kind": "other",
+      "navigation": [
+        "Continue through the passage.",
+        "Continue to {0}."
+      ],
+      "navigation_text": {
+        "Fight the boss. When it vanishes, knock out and revive allies one at a time until it returns. Keep one ally alive. Attack the boss when it returns; repeat if needed.": ""
+      },
       "maps": [
         530,
         531,
@@ -29757,6 +29842,10 @@
         "Choose Yes to take the magicite, then win the battle.",
         "Bring Mog in the active party before talking to the yeti."
       ],
+      "navigation_text": {
+        "Defeat {0}. Contact starts the encounter.": "",
+        "Choose Yes to take the magicite, then win the battle.": ""
+      },
       "maps": [
         20,
         493,
@@ -29775,6 +29864,13 @@
     },
     "late_opera_dragon": {
       "kind": "other",
+      "navigation": [
+        "Continue through the passage.",
+        "Talk to {0}."
+      ],
+      "navigation_text": {
+        "Operate {0}, then win the battle.": ""
+      },
       "maps": [
         290,
         291,

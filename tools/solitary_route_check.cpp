@@ -38,12 +38,15 @@ int main(){using namespace solitary_fixture;std::setvbuf(stdout,nullptr,_IONBF,0
  auto p=raw(f,597,3,entry(191));check(!p.path.success&&p.path.reason==L"Story gated","existing raft gate remains closed before either real Cid outcome");f.scenario[305]=1;check(raw(f,597,3,entry(191)).path.success,"native recovery opens the real raft approach");f.scenario[305]=0;f.scenario[525]=1;f.scenario[307]=1;f.scenario[308]=1;check(raw(f,597,3,entry(191)).path.success,"full native bird outcome also opens the real raft approach");
  f.scenario[525]=0;f.scenario[307]=0;f.scenario[308]=0;f.current_map_id=192;for(int i=549;i<=552;++i)f.scenario[i]=1;
  check(raw(f,192,16,entry(192)).path.success,"actual tasty fish is reachable from the native beach entry");check(raw(f,192,17,entry(192)).path.success,"actual ordinary fish is reachable from the native beach entry");
- auto advice=model(f,entry(192));check(advice.targets.size()==1&&advice.targets[0].goal.entity_id==16&&advice.puzzle_types==2,"only the fastest fish is a target when all fish are present");
- check(model(f,entry(192),{true,false}).targets.empty(),"Other off stops the current fishing operation without skipping to the raft");check(!model(f,entry(192),{false,true}).targets.empty(),"beneficial-fish solution is independent of Navigation preference");
- f.scenario[549]=0;advice=model(f,entry(192));check(advice.targets.size()==1&&advice.targets[0].goal.entity_id==7,"an ordinary fish never substitutes for the fastest fish");
- f.scenario[550]=0;advice=model(f,entry(192));check(advice.targets.size()==1&&advice.targets[0].goal.entity_id==7&&advice.targets[0].instruction==L"Talk to Cid to refresh the fish.","no fast spawn routes to the actual native reroll producer");
+ const auto shift_g=field::puzzle_policy::navigation_only(true);
+ auto advice=model(f,entry(192),shift_g);check(advice.targets.size()==1&&advice.targets[0].goal.entity_id==16&&advice.puzzle_types==1,"Shift+G selects only the fastest fish when all fish are present");
+ check(model(f,entry(192),field::puzzle_policy::navigation_only(false)).targets.empty(),"the fishing guide honors the Navigation Puzzle Guidance preference");
+ f.current_map_id=191;advice=model(f,entry(191),shift_g);check(advice.targets.size()==1&&advice.targets[0].goal.map_id==192&&advice.targets[0].goal.entity_id==16,"Shift+G in Cid's house sends the player to the fastest fish");
+ f.current_map_id=192;
+ f.scenario[549]=0;advice=model(f,entry(192),shift_g);check(advice.targets.size()==1&&advice.targets[0].goal.entity_id==7,"an ordinary fish never substitutes for the fastest fish");
+ f.scenario[550]=0;advice=model(f,entry(192),shift_g);check(advice.targets.size()==1&&advice.targets[0].goal.entity_id==7&&advice.targets[0].instruction==L"Talk to Cid to refresh the fish.","no fast spawn routes to the actual native reroll producer");
  f.scenario[303]=f.scenario[304]=1;advice=model(f,entry(192));check(advice.targets[0].goal.entity_id!=18&&advice.targets[0].goal.entity_id!=19,"guide never recommends either harmful fish");
- f.scenario[301]=1;advice=model(f,entry(192));check(advice.targets[0].goal.entity_id==7&&advice.targets[0].instruction==L"Give Cid every fish you are carrying.","feeding instruction reflects actual all-held-fish consumption");
+ f.scenario[301]=1;advice=model(f,entry(192),shift_g);check(advice.targets.size()==1&&advice.targets[0].goal.entity_id==7&&advice.targets[0].instruction==L"Give Cid every fish you are carrying.","feeding instruction reflects actual all-held-fish consumption");
  f.scenario[301]=0;f.scenario[549].reset();check(model(f,entry(192)).unknown,"unknown spawn state cannot invent a beneficial fish");
  f=floating_fixture::flags();f.scenario.fill(0);f.scenario[297]=f.scenario[300]=1;f.scenario[549]=f.scenario[550]=1;f.current_map_id=191;context(f);Cell at=entry(191);
  check(journey(f,at,16),"complete guided first tasty-fish journey uses actual cabin/upper-island/beach transfers");f.scenario[301]=1;
@@ -54,9 +57,10 @@ int main(){using namespace solitary_fixture;std::setvbuf(stdout,nullptr,_IONBF,0
  check(journey(f,at,7),"second fast catch returns to Cid without a false trap");
  f.scenario[301]=f.scenario[302]=0;f.scenario[305]=1;at={1,9,15};
  advice=model(f,at);check(!advice.targets.empty()&&advice.targets[0].goal.map_id==597&&advice.targets[0].goal.entity_id==3&&advice.finish_on_scenario==306,"actual recovery advances to the real raft and full native voyage306");
- check(model(f,at,field::puzzle_policy::navigation_only(true)).targets.empty(),"the ordinary raft interaction stays out of navigation-only Puzzle Guide");
+ auto raft=model(f,at,shift_g);check(raft.targets.size()==1&&raft.targets[0].goal.entity_id==3&&raft.targets[0].instruction.empty(),"Shift+G keeps the raft passage and uses the native interaction prompt");
  check(journey(f,at,3),"recovery branch follows the actual hidden passage through raft room597");f.current_map_id=2;f.scenario[306]=1;check(model(f,{1,146,212}).finish_on_scenario!=306,"finished island episode yields World2 back to the accepted next episode");
  f=floating_fixture::flags();f.scenario.fill(0);f.current_map_id=191;f.scenario[297]=f.scenario[300]=f.scenario[525]=1;context(f);at=entry(191);
+ auto bereavement=model(f,at,shift_g);check(bereavement.targets.size()==1&&bereavement.targets[0].goal.entity_id==8,"navigation stays on the correct island continuation after either outcome");
  check(model(f,at).targets[0].goal.entity_id==8&&journey(f,at,8),"native death outcome chooses the correct Cid variant rather than an unavailable living actor");
  // Exact native34,25 minus this room's actual16,0 crop, not a guessed origin.
  f.scenario[307]=1;f.current_map_id=193;context(f);at={1,18,25};check(model(f,at).targets[0].goal.entity_id==1&&journey(f,at,1,true),"actual full cliff arrival reaches the real current scene bird control");

@@ -441,12 +441,27 @@
     },
     "fynn_incantation": {
       "kind": "other",
+      "navigation_text": {
+        "Defeat the guardian.": "",
+        "Speak to the queen and learn {0}.": "",
+        "Ask about {0} and learn {1}.": "",
+        "Ask about {0} at the secret wall.": ""
+      },
       "maps": [
         43
       ]
     },
     "kashuan_sunfire": {
       "kind": "other",
+      "navigation": [
+        "Use {0} on the locked door.",
+        "Speak to your ally.",
+        "Open the chest.",
+        "Use {0} on the flame."
+      ],
+      "navigation_text": {
+        "Defeat the guardian.": ""
+      },
       "maps": [
         149,
         150,
@@ -491,6 +506,13 @@
     },
     "coliseum_escape": {
       "kind": "other",
+      "navigation": [
+        "Examine the cell bars and wait for your ally.",
+        "Examine the cell bars to free the prisoner."
+      ],
+      "navigation_text": {
+        "Defeat the guardian.": ""
+      },
       "maps": [
         191,
         192,

@@ -208,7 +208,7 @@ std::wstring direction_name(unity::Vec3 from,unity::Vec3 to) {return to.y<from.y
 void prepare_entity_translations() {}
 std::wstring translate_entity_name_snapshot(const std::wstring& value) { return value; }
 std::wstring translate_entity_name_snapshot(const std::wstring& value,int) { return value; }
-std::wstring translate_entity_name_snapshot(const std::wstring& value,int,int) { return value; }
+std::wstring translate_entity_name_snapshot(const std::wstring& value,int,int,bool) { return value; }
 npc_names::Label npc_display_label_snapshot(const std::wstring& value) { return npc_names::parse(value); }
 int current_map_id() { fixture::native(); return fixture::current_map; }
 void* map_handle() { fixture::native(); return fixture::capture_routine?&fixture::routine_handle:nullptr; }

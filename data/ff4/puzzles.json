@@ -135,6 +135,14 @@
     },
     "magnetic_cave": {
       "kind": "other",
+      "navigation": [
+        "Obtain {0} from your ally.",
+        "Collect the item."
+      ],
+      "navigation_text": {
+        "Remove metal equipment before exploring. Fight the first encounter, then wait for the harp scene.": "Remove metal equipment before exploring.",
+        "Equip metal equipment again, then defeat the guardian.": ""
+      },
       "maps": [
         100,
         192,

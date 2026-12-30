@@ -38,7 +38,7 @@ int main(){using namespace yeti_fixture;std::setvbuf(stdout,nullptr,_IONBF,0);
  check(journey(f,at,13),"complete first/second/third-floor journey reaches the correct switch through actual passages");
  check(model(f,at,{false,true}).targets.empty(),"Navigation off does not skip the actual fall switch to a later choice");
  at=operate(495,13,496);f.current_map_id=496;advice=model(f,at);check(advice.targets[0].goal.entity_id==6&&advice.puzzle_types==2,"full correct-switch landing selects the real magicite choice and battle as Other");
- check(model(f,at,{true,false}).targets.empty(),"Other off withholds the unsolved magicite choice without advancing to recruitment");
+ const auto skull=model(f,at,{true,false});check(skull.targets.size()==1&&skull.targets[0].goal.entity_id==6&&skull.targets[0].instruction.empty(),"Shift+G reaches the skull without providing the choice answer or advancing to recruitment");
  check(journey(f,at,6),"actual final chamber landing reaches the skull interaction");
  f.scenario[397]=1;at={1,12,13};advice=model(f,at);check(advice.note==L"Bring Mog in the active party before talking to the yeti.","actual battle397 is not sufficient to recruit without active Mog");
  check(route(f,at,496,1).path.success,"ordinary conversation remains reachable without Mog;only recruitment is gated");

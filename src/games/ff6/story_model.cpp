@@ -79,7 +79,7 @@ struct Target {
     field::npc_names::Label npc;
     bool is_npc=false;
 };
-std::optional<Target> target(const json::Value& row) {
+std::optional<Target> target(const json::Value& row, bool spoilers = false) {
     Target out;
     auto& goal=out.route.goal;
     goal.map_id=integer(row,L"map");goal.entity_id=integer(row,L"entity",-1);
@@ -99,7 +99,7 @@ std::optional<Target> target(const json::Value& row) {
         goal.raw_name=field::baked::object_identifier(*found);
         out.is_npc=found->type==field::baked::ObjType::NPC||found->type==field::baked::ObjType::ShopNPC;
         if(out.is_npc) {
-            out.label=field::translate_entity_name_snapshot(goal.raw_name,goal.map_id,goal.entity_id);
+            out.label=field::translate_entity_name_snapshot(goal.raw_name,goal.map_id,goal.entity_id,spoilers);
             out.npc=field::npc_display_label_snapshot(out.label);
         } else if(found->type==field::baked::ObjType::TreasureBox)out.label=T(L"Treasure Chest");
         else out.label=field::safe_event_label(goal.raw_name,L"Interactive Object",goal.map_id,goal.entity_id,static_cast<int>(found->type));
@@ -371,10 +371,16 @@ Plan plan(const Snapshot& state) {
                 const auto available=matches(row.get(L"when"),state);
                 if(!available){out.unknown=true;continue;}
                 if(!*available)continue;
-                const auto type=field::puzzle_policy::kind(root,id,string(row,L"text"));
+                const auto instruction=string(row,L"text");
+                const auto* words=state.guidance.other ? nullptr : field::puzzle_policy::navigation_text(root,id,instruction);
+                const auto type=words ? field::puzzle_policy::Kind::Navigation : field::puzzle_policy::kind(root,id,instruction);
                 if(!state.guidance.allows(type)){withheld=type;has_withheld=true;continue;}
-                auto ready=target(row);
-                if(ready){out.puzzle_types|=field::puzzle_policy::mask(type);targets.push_back(std::move(*ready));}else out.unknown=true;
+                auto ready=target(row,state.storyline_spoilers);
+                if(ready) {
+                    if(words) ready->route.instruction=*words;
+                    out.puzzle_types|=field::puzzle_policy::mask(type);
+                    targets.push_back(std::move(*ready));
+                } else out.unknown=true;
             }
             // Explicit opt-in: alternatives inside this one step still share
             // the planner, but later quest stages are never fallback targets.

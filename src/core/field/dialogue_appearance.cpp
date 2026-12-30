@@ -353,17 +353,19 @@ void* scripted_talk_actor(void* controller, void* action, const std::wstring& me
         case game::Id::FF6: speakers = narshe; break;
         default: return nullptr;
     }
-    const auto script = action ? ref::rd_str_bounded(action, fScriptName, 48) : active;
+    const auto script = active.empty() && kScriptAction.is(action)
+        ? ref::rd_str_bounded(action, fScriptName, 48) : active;
     const auto map = ::field::current_map_id();
     const auto speaker = std::find_if(speakers.begin(), speakers.end(), [&](const Speaker& row) {
         return row.map == map && row.script == script && row.message == message;
     });
     if (speaker != speakers.end()) return placed_actor(controller, speaker->entity);
 
-    // Import only unique placed actors verified for the caption's native
-    // speaker. A continuation can replace the original EventActionScript's
-    // script, so data bindings require the currently executing field script.
+    // A continuation takes precedence over the initiating EventActionScript.
+    // When the interpreter is inactive, that action can still own a visible
+    // page. Both identities must match the exact map, page and drawn actor.
     if (active.empty()) active = active_field_script();
+    if (active.empty()) active = script;
     if (active.empty()) return nullptr;
     const auto* row = speaker_page(map, active, message);
     if (!row) return nullptr;
@@ -698,14 +700,18 @@ bool read_dialogue_appearance()
     auto* controller = ref::rd<void*>(map, r::fFieldController);
     if (!r::kFieldController.is(controller)) return false;
     auto* event_owner = ref::rd<void*>(controller, fEventOwner);
-    if (!kEventProcedure.is(event_owner)) return false;
-    auto* action = ref::rd<void*>(event_owner, fRunAction);
-    if ((action && !kEventAction.is(action)) || !kScriptAction) return false;
+    const bool owned_event = kEventProcedure.is(event_owner);
+    auto* action = owned_event ? ref::rd<void*>(event_owner, fRunAction) : nullptr;
+    if (!kScriptAction) return false;
     // The direct Talk task finishes after starting the separate message
     // coroutine. Its action slot can clear while that page is still visible.
     // A running script still owns its pages and cannot borrow a direct speaker.
-    const auto active = action && !kScriptAction.is(action) ? std::wstring{} : active_field_script();
-    const bool scripted = kScriptAction.is(action) || !active.empty();
+    auto active = active_field_script();
+    const bool interpreter_owns_page = !active.empty();
+    const bool script_action = kScriptAction.is(action);
+    if (active.empty() && script_action) active = ref::rd_str_bounded(action, fScriptName, 48);
+    const bool scripted = script_action || !active.empty();
+    if (!scripted && (!owned_event || (action && !kEventAction.is(action)))) return false;
     auto art = visible_art(scripted ? scripted_talk_actor(controller, action, message, active)
                                     : direct_talk_actor(controller, message));
     if (art.empty() && !active.empty()) {
@@ -715,7 +721,7 @@ bool read_dialogue_appearance()
                 return true;
             }
         }
-        art = party_speaker_art(controller, message);
+        if (interpreter_owns_page) art = party_speaker_art(controller, message);
     }
     if (art.empty()) return false;
     const auto key = L"Field appearance " + art;

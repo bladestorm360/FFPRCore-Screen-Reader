@@ -7,6 +7,7 @@ their native receipt order; disabling a type never skips its unsolved operation.
 from pathlib import Path
 import json,sys
 from ordinary_interaction_fixtures import retired_recipes
+from author_solitary_guide import CATCH, FEED, REFRESH, RAFT
 ROOT=Path(__file__).resolve().parents[1]
 NAV={
 1:'citadel_of_trials',
@@ -35,6 +36,44 @@ OVERRIDES={
 'gerad_passage':['Fight {0}.'],
 'narshe_chase':['Open the Treasure Chest.','Talk to {0} to rescue Mog.'],
 }
+NAVIGATION_OVERRIDES={
+'earth_rod_slab':['Speak to the giant.','Speak to the sage to obtain the rod.','Examine the stone slab to use the rod.'],
+'kashuan_sunfire':['Use {0} on the locked door.','Speak to your ally.','Open the chest.','Use {0} on the flame.'],
+'coliseum_escape':['Examine the cell bars and wait for your ally.','Examine the cell bars to free the prisoner.'],
+'magnetic_cave':['Obtain {0} from your ally.','Collect the item.'],
+'lola_reply':['Continue to {0}.'],
+'cyan_zozo':['Deliver Lola’s reply to the pigeon in Maranda, then return to Zozo.','Continue to {0}.','Interact to unlock the door.'],
+'mobliz_letters':['Talk to {0}.','Read {0}.','Talk to {0}, then close the shop menu.'],
+'dream_armor':['Continue through the passage.'],
+'dream_doma':['Continue through the passage.','Continue to {0}.'],
+'late_opera_dragon':['Continue through the passage.','Talk to {0}.'],
+'solitary_island':[FEED,CATCH,REFRESH,'Continue to {0}.'],
+}
+NAVIGATION_TEXT={
+'earth_rod_slab':{'Defeat the guardian.':'','Open the chest after the battle.':''},
+'fynn_incantation':dict.fromkeys(('Defeat the guardian.','Speak to the queen and learn {0}.',
+    'Ask about {0} and learn {1}.','Ask about {0} at the secret wall.'),''),
+'kashuan_sunfire':{'Defeat the guardian.':''},
+'coliseum_escape':{'Defeat the guardian.':''},
+'magnetic_cave':{
+    'Remove metal equipment before exploring. Fight the first encounter, then wait for the harp scene.':'Remove metal equipment before exploring.',
+    'Equip metal equipment again, then defeat the guardian.':''},
+'terra_defense':{'Fight {0}.':''},
+'lola_reply':{'Choose Yes to read the letter, then Yes to deliver the reply.':'','Choose Yes.':''},
+'cyan_zozo':{'Choose “Sure!” to buy Rust Rid for 1000 gil.':''},
+'mobliz_letters':{'Choose Send it.':''},
+'solitary_island':{RAFT:''},
+'dream_doma':{'Fight the boss. When it vanishes, knock out and revive allies one at a time until it returns. Keep one ally alive. Attack the boss when it returns; repeat if needed.':''},
+'late_opera_dragon':{'Operate {0}, then win the battle.':''},
+'dream_reunion':{'Move one step north into the bed, then choose Yes to rest.':'Step north into the bed.',
+    'Defeat {0}. Contact starts the encounter.':''},
+'yeti_cave':{'Defeat {0}. Contact starts the encounter.':'','Choose Yes to take the magicite, then win the battle.':''},
+'narshe_chase':dict.fromkeys(OVERRIDES['narshe_chase'],''),
+'opera':dict.fromkeys(('Talk to {0}.','Read {0}.','Enter the stage.','Fight {0}.'),''),
+'south_figaro_infiltration':dict.fromkeys(OVERRIDES['south_figaro_infiltration'],''),
+}
+for name in ('ebots_rock','kefkas_tower','burning_house','phantom_train','owzers_mansion','gerad_passage'):
+ NAVIGATION_TEXT[name]={'Fight {0}.':''}
 def recipe_rows(data):
  for section in ('puzzles','form_guides','story_guides'):
   for row in data.get(section,[]):yield row['id'],row
@@ -51,10 +90,11 @@ def expected(n,data):
  result={}
  for name,row in rows.items():
   value=dict(kind='navigation'if name in nav else'other')
-  if name in OVERRIDES:
-   encoded=json.dumps(row,ensure_ascii=False)
-   for key in OVERRIDES[name]:assert key in encoded,(name,key)
-   value['other']=OVERRIDES[name]
+  for kind,overrides in (('navigation',NAVIGATION_OVERRIDES),('other',OVERRIDES),('navigation_text',NAVIGATION_TEXT)):
+   if name in overrides:
+    encoded=json.dumps(row,ensure_ascii=False)
+    for key in overrides[name]:assert key in encoded,(name,key)
+    value[kind]=overrides[name]
   maps=row.get('maps')
   if name=='library_policy':maps=list(range(272,284))
   if maps:value['maps']=maps

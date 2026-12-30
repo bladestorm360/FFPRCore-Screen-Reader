@@ -13,10 +13,10 @@ The appearance audit verified 667 catalogue keys in all twelve locales.
 The smoke host resolved 47 exports and loaded image
 `6B353471/028DA000`. Defender definitions 1.469.40.0 reported zero
 detections in the exact 22-file payload. Exclusion verification was
-unavailable. The verified installer paused at the open-game guard.
-Installation is pending FFVI closure.
+unavailable. Installation completed after FFVI closed. The installer
+verified all 22 installed payload files and preserved 28 protected file states.
 
-Candidate DLL SHA-256
+Installed DLL SHA-256
 `748136a93f0ebf396d3e7367ee6ee7cc21e72a32bd1d98955e87b504bb0db20d`.
 Receipts are in `build_check/interaction-summit-20261230`.
 

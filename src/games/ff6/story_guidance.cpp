@@ -1001,6 +1001,7 @@ Snapshot capture_snapshot() {
     snapshot.palace_tour_timer=palace_tour_map(snapshot.map)&&snapshot.flags.scenario[palace_tour_started]==1&&
         snapshot.flags.scenario[palace_tour_ended]==0&&palace_tour_timer_running();
     snapshot.guidance=policy();
+    snapshot.storyline_spoilers=ui::prefs::storyline_spoilers_enabled();
     if(!field::baked_nav::player_cell(field::map_handle(),field::player(),snapshot.player))snapshot.map=0;
     capture_parties(snapshot);capture_roof_timer(snapshot);return snapshot;
 }

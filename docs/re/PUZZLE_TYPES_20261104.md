@@ -1,5 +1,29 @@
 # Independent puzzle guidance controls
 
+## December 30 routes in mixed sequences
+
+Shift+G supplies the route for each qualified navigation stage, including
+stages that end at a conversation, encounter or item handoff. It uses the
+actual navigation mechanics and the game's completion receipts. The game
+continues to speak its visible choices and combat information. A guidance
+stage gives movement or any required traversal action, without answering
+story dialogue or providing combat tactics.
+
+The review covered 72 classifications across the six games and restored
+routes in 24 classified guides in FFI, FFII, FFIV and FFVI. FFIII's forms and
+FFV's Sandworm staging already exposed location guidance. The older
+ordinary map-interaction fixtures remain covered by regular navigation.
+In FFV's Catapult, the route to the room simply says to go in.
+
+The authoring table optionally pairs an exact existing instruction with
+navigation wording. An empty replacement gives directions alone, so the live
+interaction prompt can identify the object, person or encounter. The
+replacement is used only by the Puzzle Guide. An instruction that is
+already suitable for navigation can be classified directly. The model uses
+the original exact target and completion receipt with either wording.
+The policy adds bounded comparisons to existing requests and performs no
+additional native observation.
+
 ## December 14 navigation and spoiler policy
 
 Puzzle Guide serves navigation puzzles only. It gives the next direction or interaction needed for traversal and can route to a generically labeled chest before access closes. Default guidance keeps item names, rewards, dialogue outcomes, hidden interactions and optional puzzle explanations private. A spoiler detail requires the relevant explicit spoiler setting. If a guide has no such setting, keep the detail out of its text. A request for navigation guidance is permission to give the immediate navigation action only. Ordinary speech still reads options and results as the game shows them.

@@ -1,5 +1,14 @@
 # Native FFPR durable memory
 
+**December 30 navigation routes and fish names.** Shift+G keeps the route
+in mixed guidance sequences without speaking regular dialogue answers or
+combat tactics. The fishing catch, delivery, refresh and departure routes
+use that policy. Fish labels use movement speed by default and use the
+existing taste labels with Storyline Spoilers.
+[Guide policy](docs/re/PUZZLE_TYPES_20261104.md#december-30-routes-in-mixed-sequences).
+[Solitary Island](docs/re/SOLITARY_ISLAND_GUIDE_20261104.md#fishing-loop).
+[Kefka field-page handoffs](docs/re/VISUAL_DESCRIPTIONS_20261119.md#december-30-ffvi-kefka-dialogue-follow-up).
+
 **December 30 FFVI summit and departure.** The native pre-escape map
 431 and Narshe map 323 have the speaker links missing from their shared
 asset variants. The summit, departure and long transition to Cid's

@@ -12,7 +12,7 @@ SPECS=((30,'sc_e_0224_1',309,'Examine the planter.'),(31,'sc_e_0224_2',310,'Read
  (22,'sc_e_0224_3',311,'Examine the urn.'),(23,'sc_e_0224_4',312,'Read the fallen book.'),
  (18,'sc_e_0224_5',313,'Pull the switch and choose Yes.'))
 TEXT={
- 'Continue into the room. If asked to rest, choose No.':['Continue into the room. If asked to rest, choose No.','部屋の中へ進んでください。休むか聞かれたら「いいえ」を選んでください。','Entrez dans la pièce. Si on vous propose de vous reposer, choisissez Non.','Entra nella stanza. Se ti viene chiesto di riposare, scegli No.','Gehe in den Raum. Wenn du dich ausruhen sollst, wähle Nein.','Entra en la habitación. Si te preguntan si quieres descansar, elige No.','방 안으로 들어가세요. 쉴지 물으면 아니요를 선택하세요.','進入房間。若詢問是否休息，請選擇「否」。','进入房间。若询问是否休息，请选择“否”。','Пройдите в комнату. Если предложат отдохнуть, выберите «Нет».','เดินเข้าไปในห้อง หากถามว่าจะพักหรือไม่ ให้เลือกไม่','Entre no quarto. Se perguntarem se deseja descansar, escolha Não.'],
+ 'Continue into the room.':['Continue into the room.', '部屋の中へ進んでください。', 'Entrez dans la pièce.', 'Entra nella stanza.', 'Gehe in den Raum.', 'Entra en la habitación.', '방 안으로 들어가세요.', '進入房間。', '进入房间。', 'Пройдите в комнату.', 'เดินเข้าไปในห้อง', 'Entre no quarto.'],
  'Examine the planter.':['Examine the planter.','花壇を調べてください。','Examinez la jardinière.','Esamina la fioriera.','Untersuche den Blumenkasten.','Examina la jardinera.','화단을 조사하세요.','調查花壇。','调查花坛。','Осмотрите клумбу.','สำรวจแปลงดอกไม้','Examine a jardineira.'],
  'Read the notepad.':['Read the notepad.','メモを読んでください。','Lisez le bloc-notes.','Leggi il blocco degli appunti.','Lies den Notizblock.','Lee el bloc de notas.','메모를 읽으세요.','閱讀記事本。','阅读记事本。','Прочитайте записку.','อ่านสมุดบันทึก','Leia o bloco de notas.'],
  'Examine the urn.':['Examine the urn.','壺を調べてください。','Examinez l’urne.','Esamina l’urna.','Untersuche die Urne.','Examina la urna.','항아리를 조사하세요.','調查罈子。','调查坛子。','Осмотрите урну.','สำรวจไห','Examine a urna.'],
@@ -42,7 +42,7 @@ def main():
  data['catapult_guide']=dict(id='catapult_clues',maps=[293],done_scenario=313,
   _about='Five native clue operations and actor-visible recovery. The push switch supplies a repeatable hint. Book23 is staged outside the room; current exact native pose owns routing. Final313 opens chest access; item contents remain undisclosed.',steps=steps)
  entry=[r for r in objects if r['props'].get('entity_id')==17 and names.get(r['props'].get('script_id'))=='sc_e_0432'];assert len(entry)==1
- actor=entry[0];data['catapult_guide']['entry_step']=dict(map=293,entity=17,raw=actor['name'],layer=bake_maps.layer_index(actor['layer']),x=actor['tx'],y=bake_maps.tile_row(actor),text='Continue into the room. If asked to rest, choose No.')
+ actor=entry[0];data['catapult_guide']['entry_step']=dict(map=293,entity=17,raw=actor['name'],layer=bake_maps.layer_index(actor['layer']),x=actor['tx'],y=bake_maps.tile_row(actor),text='Continue into the room.')
  text_path=ROOT/'data/ff5/mod_text.json';catalog=json.loads(text_path.read_text(encoding='utf-8'));expected=dict(catalog)
  for key,values in TEXT.items():assert len(values)==12 and values[0]==key;expected[key]=dict(zip(LANGS,values))
  if '--check'in sys.argv:assert data==original and catalog==expected,'Catapult recipe or locales differ'

@@ -1529,6 +1529,9 @@ int main()
         {350, L"sc_e_0115", L"E0115_00_350_a_08", 32, L"MO_FF6_P021", L"mo_ff6_p021"},
         {350, L"sc_e_0117_1", L"E0117_01_350_a_01", 30, L"MO_FF6_P018", L"mo_ff6_p018"},
         {350, L"sc_e_0118_1", L"E0118_00_350_a_02", 30, L"MO_FF6_P018", L"mo_ff6_p018"},
+        {180, L"sc_e_0551_1", L"E0551_01_180_a_16", 84, L"MO_FF6_P018", L"mo_ff6_p018"},
+        {403, L"sc_e_0402", L"E0402_00_403_a_11", 8, L"MO_FF6_P018", L"mo_ff6_p018"},
+        {431, L"sc_e_0594", L"E0594_00_431_a_08", 56, L"MO_FF6_P018", L"mo_ff6_p018"},
         {75, L"sc_e_0118_2", L"E0118_01_075_a_04", 71, L"MO_FF6_N078_C01", L"mo_ff6_n078_c01"},
         {76, L"sc_e_0099_2", L"E0099_02_076_a_01", 28, L"MO_FF6_N078_C01", L"mo_ff6_n078_c01"},
         {76, L"sc_e_0099_2", L"E0099_02_076_a_02", 27, L"MO_FF6_N078_C01", L"mo_ff6_n078_c01"},
@@ -1563,6 +1566,26 @@ int main()
     texture.value = L"sactx-64x64-Uncompressed-MO_FF6_N078_C01-12345678";
     battle_script.value = L"sc_e_0118_2";
     require(!read(), "the shared sentry line needs the active script's exact binding");
+    current_map = 350;
+    battle_script.value = L"sc_e_0115";
+    script.value = battle_script.value;
+    id.value = L"E0115_00_350_a_01";
+    put(property, "entityId", reinterpret_cast<void*>(30));
+    texture.value = L"sactx-512x256-Uncompressed-MO_FF6_P018-c98fb917";
+    put(interpreter, "working", nullptr);
+    require(read() && spoken == L"Field appearance mo_ff6_p018",
+            "the visible field page remains bound when the native script action still owns it");
+    put(interpreter, "working", reinterpret_cast<void*>(1));
+    script.value = L"sc_e_0114";
+    action.type = "EventAction";
+    require(read() && spoken == L"Field appearance mo_ff6_p018",
+            "the active interpreter owns Kefka's page through an action handoff");
+    put(controller, "eventHandle", nullptr);
+    require(read(), "an exact interpreter, page, map and live speaker survive release of the event action");
+    battle_script.value = L"sc_e_0114";
+    require(!read(), "a visible Kefka sprite alone cannot claim a page owned by another script");
+    put(controller, "eventHandle", &procedure);
+    action.type = "EventActionScript";
     actors.clear();
 
     {

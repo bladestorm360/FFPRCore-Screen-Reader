@@ -14,8 +14,8 @@ also remains a separate pending scope. Extracted scripts remain in the
 established external Solitary context archive, outside every Git tree.
 
 `author_solitary_guide.py` owns the original recipe; `modtext_solitary.py` owns
-four instructions in all twelve supported languages. The existing purpose
-metadata classifies fishing as Other and the following navigation as Navigation.
+four instructions in all twelve supported languages. The recipe's guidance
+metadata exposes the catch, reroll and feeding steps to Navigation Puzzle Guidance.
 `solitary_passage.py` and `author_solitary_passage.py` own the exact manual
 departure/landing correction. Extension requires current source fingerprints,
 actual player poses, route checks and previous-data preservation.
@@ -53,12 +53,20 @@ An optional recovery assist now appears during unresolved fishing in Mod Menu �
 Navigation. Turn it on and talk to Cid to use the native recovery scene. The
 manual guide remains available. [Recovery assist and checks](FF6_THAMASA_CID_20261229.md).
 
-The entire loop is Other guidance. Turning Other off with Navigation still on
-stops at that unfinished operation; it cannot skip directly to the raft.
-Navigation off with Other on still permits the fish solution. Default Minimal
-speaks the current directions/action; eligible entry still uses the existing
-short guide-active notice. All settings retain their current persistence and
-independent keyboard/controller handling.
+The December 30 gameplay log reached the active episode and heard “No
+puzzle guide for this map” in Cid's house and on the beach. Shift+G had
+become navigation-only while the fishing steps still used the old Other
+classification. The three fishing steps are now available with Navigation
+Puzzle Guidance enabled. Shift+G also retains the verified routes after
+either outcome, including the hidden passage to the raft. The route fixture
+uses the same policy as Shift+G for house, beach, reroll, feeding and both
+outcome checks.
+
+Field interaction and Pathfinder call actor 16 Fastest Fish, actors 17 and
+18 Slow Fish, and actor 19 Fast Fish. The beach initializer gives actors 17
+and 18 the same movement-speed entry. Storyline Spoilers uses the existing
+localized fish names. Label lookup uses the exact actor and raw name on map
+192. The same identity still owns each route, catch and health effect.
 
 ## Both story outcomes and the existing hidden-passage gate
 

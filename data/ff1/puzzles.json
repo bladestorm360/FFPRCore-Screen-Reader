@@ -128,6 +128,15 @@
     },
     "earth_rod_slab": {
       "kind": "other",
+      "navigation": [
+        "Speak to the giant.",
+        "Speak to the sage to obtain the rod.",
+        "Examine the stone slab to use the rod."
+      ],
+      "navigation_text": {
+        "Defeat the guardian.": "",
+        "Open the chest after the battle.": ""
+      },
       "maps": [
         78,
         81,

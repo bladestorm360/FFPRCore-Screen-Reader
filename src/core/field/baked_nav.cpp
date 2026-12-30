@@ -533,6 +533,7 @@ struct WorldOriginKey {
 struct WorldOriginEntry {WorldOriginKey key;std::shared_ptr<const baked_route::Reach> reach;};
 struct RouteSnapshot {
     std::optional<bool> hovercraft_carried;
+    bool storyline_spoilers = false;
     double requested_at = 0, captured_at = 0;
     double native_ms = 0;
     unsigned capture_slices = 0;
@@ -1428,7 +1429,9 @@ std::optional<Phase> npc_approach(baked_route::Request request,const Blockers& l
         approach->phase.arrival_interaction.reset();
         approach->phase.arrival_direction = -1;
     } else if (approach->phase.wait_for_npc) {
-        auto label=npc_display_label_snapshot(translate_entity_name_snapshot(named_actor.raw_name,planning_map_id(),named_actor.interaction.entity_id())).base;
+        const bool spoilers=g_route_snapshot && g_route_snapshot->storyline_spoilers;
+        auto label=npc_display_label_snapshot(translate_entity_name_snapshot(named_actor.raw_name,
+            planning_map_id(),named_actor.interaction.entity_id(),spoilers)).base;
         approach->phase.action_after = TF(L"Wait for {0} to move.", {label.empty() ? T(L"NPC") : label});
     } else approach->phase.native_interaction_prompt = true;
     const auto& actor=live.actors[approach->actor];
@@ -6984,6 +6987,7 @@ void request_browse_route(MapGoal goal, TargetKind kind, std::function<void(Brow
     snapshot->position = unity::local_position(unity::transform(pl));
     snapshot->layer = submap->world ? 1 : player_layer(pl,*submap);
     snapshot->vehicle = field::current_vehicle(); snapshot->locale = modtext::lang();
+    snapshot->storyline_spoilers = ui::prefs::storyline_spoilers_enabled();
     snapshot->goal = std::move(goal); snapshot->kind = kind;
     snapshot->epoch = g_browse_owner.epoch(); snapshot->generation = snapshot->epoch->load();
     auto entities = std::make_shared<EntityCursor>(); // native-owner closure only
@@ -7059,6 +7063,7 @@ std::shared_ptr<ExitSnapshot> begin_exit_capture(bool with_vehicles, bool indoor
     snapshot.layer = sm->world ? 1 : player_layer(pl,*sm);
     snapshot.vehicle = field::current_vehicle();
     snapshot.locale=modtext::lang();
+    snapshot.storyline_spoilers = ui::prefs::storyline_spoilers_enabled();
     return capture;
 }
 void capture_exit_obstacle(ExitSnapshot& capture, void* entity) {
@@ -7727,6 +7732,7 @@ static void request_route_impl(MapGoal goal, TargetKind kind, std::wstring name,
     record_map_arrival(snapshot->map_id,cell_of(*submap,snapshot->position,snapshot->layer));
     snapshot->vehicle = field::current_vehicle();
     snapshot->locale = modtext::lang();
+    snapshot->storyline_spoilers = ui::prefs::storyline_spoilers_enabled();
     snapshot->epoch = g_route_owner.epoch(); snapshot->generation = snapshot->epoch->load();
     snapshot->goal = std::move(goal); snapshot->kind = kind; snapshot->name = std::move(name);
     snapshot->candidates = std::move(candidates);

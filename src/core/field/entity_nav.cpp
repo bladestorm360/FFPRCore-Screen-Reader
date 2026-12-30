@@ -1069,6 +1069,10 @@ int install()
     actions::define("Settings.Changed.StoryGateFilter", [] { scanner::reapply_filter(); });
     actions::define("Settings.Changed.StorylineSpoilers", [] {
         if (game::is(game::Id::FF5) && current_map_id() >= 167 && current_map_id() <= 176) scanner::reapply_filter();
+        if (game::is(game::Id::FF6) && current_map_id() >= 190 && current_map_id() <= 193) {
+            scanner::invalidate_map();
+            scanner::scan_entities();
+        }
     });
     actions::define("Settings.Changed.EntranceSuffixes", [] { scanner::reapply_filter(); });
     actions::define("Settings.Changed.ToLayerFilter", [] { scanner::set_filter_to_layer(true); });

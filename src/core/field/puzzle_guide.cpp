@@ -52,6 +52,7 @@ struct Step {
     int map_id = 0;
     baked_route::Cell cell;
     bool examine = false;
+    std::optional<std::wstring> navigation_text;
     int entity_id = -1;
     std::wstring raw_name;
     int done_scenario = -1, done_local = -1, done_value = 1;
@@ -83,6 +84,7 @@ bool g_follow_walk = false;
 std::optional<baked_route::Cell> g_switch_staging;
 puzzle_policy::Policy policy(){return puzzle_policy::navigation_only(ui::prefs::navigation_puzzle_guidance());}
 bool enabled(const Puzzle& p,const Step& step) {
+    if (step.navigation_text) return policy().navigation;
     return policy().allows(puzzle_policy::kind(data::game_json("puzzles"),p.id,step.text));
 }
 bool field_ready() {
@@ -127,7 +129,11 @@ void load()
                 if (const json::Value* x = s.get(L"reach_map")) st.reach_map = x->b;
                 if (const json::Value* x = s.get(L"allow_world_transit")) st.allow_world_transit = x->b;
                 if (const json::Value* x = s.get(L"done_keyword")) st.done_keyword = static_cast<int>(x->n);
-                if (const json::Value* x = s.get(L"text")) st.text = x->s;
+                if (const json::Value* x = s.get(L"text")) {
+                    st.text = x->s;
+                    if (const auto* words = puzzle_policy::navigation_text(root, pz.id, st.text))
+                        st.navigation_text = *words;
+                }
                 if (const json::Value* x = s.get(L"arg")) st.arg = x->s;
                 if (const json::Value* x = s.get(L"arg2")) st.arg2 = x->s;
                 if (st.map_id > 0 && !st.text.empty()) pz.steps.push_back(st);
@@ -174,7 +180,7 @@ std::wstring resolve_arg(const std::wstring& arg)
 }
 
 std::wstring step_text(const Step& s) {
-    const auto key=guidance_text::instruction(s.text,s.examine);
+    const auto key=guidance_text::instruction(s.navigation_text ? *s.navigation_text : s.text,s.examine);
     if(key.empty())return {};
     if(!s.arg2.empty())return TF(key,{resolve_arg(s.arg),resolve_arg(s.arg2)});
     return s.arg.empty()?T(key):TF(key,{resolve_arg(s.arg)});

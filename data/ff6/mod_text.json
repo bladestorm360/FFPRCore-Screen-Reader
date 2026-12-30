@@ -17008,5 +17008,19 @@
     "ru": "Селес лежит в кровати в домике.",
     "th": "เซลีสนอนอยู่บนเตียงในกระท่อม",
     "pt": "Celes está deitada numa cama dentro da cabana."
+  },
+  "Step north into the bed.": {
+    "en": "Step north into the bed.",
+    "ja": "北に1歩進んでベッドに入ってください。",
+    "fr": "Faites un pas vers le nord pour entrer dans le lit.",
+    "it": "Fai un passo verso nord per entrare nel letto.",
+    "de": "Gehe einen Schritt nach Norden ins Bett.",
+    "es": "Da un paso al norte para meterte en la cama.",
+    "ko": "북쪽으로 한 걸음 움직여 침대로 들어가세요.",
+    "zht": "往北走一步進入床鋪。",
+    "zhc": "往北走一步进入床铺。",
+    "ru": "Сделайте шаг на север к кровати.",
+    "th": "เดินไปทางเหนือหนึ่งก้าวเพื่อขึ้นเตียง",
+    "pt": "Dê um passo para o norte para entrar na cama."
   }
 }

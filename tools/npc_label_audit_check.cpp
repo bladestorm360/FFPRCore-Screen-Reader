@@ -105,6 +105,31 @@ int main(int argc, char** argv)
                 }
             }
         }
+        const std::array fish{
+            std::tuple{16,L"うまい魚",L"Fastest Fish"},
+            std::tuple{17,L"ふつうの魚",L"Slow Fish"},
+            std::tuple{18,L"まずい魚",L"Slow Fish"},
+            std::tuple{19,L"魚",L"Fast Fish"},
+        };
+        for (const auto& [actor,raw,english] : fish) {
+            const auto* names=fixture::dictionary.get(L"@unspoiled-actor/192/" + std::to_wstring(actor) + L"/" + raw);
+            const auto* original=fixture::dictionary.get(raw);
+            for (const auto* locale : {L"en", L"ja", L"fr", L"it", L"de", L"es", L"ko", L"zht", L"zhc", L"ru", L"th", L"pt"}) {
+                fixture::language=locale;
+                const auto* speed=names ? names->get(locale) : nullptr;
+                const auto* taste=original ? original->get(locale) : nullptr;
+                if (!speed || speed->s.empty() || !taste || taste->s.empty() ||
+                    field::translate_entity_name_for_actor(raw,192,actor) != speed->s ||
+                    field::translate_entity_name_snapshot(raw,192,actor) != speed->s ||
+                    field::translate_entity_name_for_actor(raw,192,actor,true) != taste->s ||
+                    field::translate_entity_name_snapshot(raw,192,actor,true) != taste->s ||
+                    field::translate_entity_name_for_actor(raw,191,actor) != taste->s ||
+                    (fixture::language == L"en" && speed->s != english)) {
+                    std::printf("FAIL FFVI fish label and spoiler preference for actor %d\n",actor);
+                    return 1;
+                }
+            }
+        }
     }
     if (game == "ff5") {
         json::Value common;

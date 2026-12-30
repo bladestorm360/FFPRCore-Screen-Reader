@@ -214,7 +214,7 @@ std::wstring resolve_item_name(int) { fixture::native(); return {}; }
 std::wstring current_map_asset_name() { fixture::native(); return {}; }
 std::wstring translate_entity_name(const std::wstring& name) { fixture::native(); return name; }
 std::wstring translate_entity_name_for_map(const std::wstring& name,int) { fixture::native(); return name; }
-std::wstring translate_entity_name_for_actor(const std::wstring& name,int,int) { fixture::native(); return name; }
+std::wstring translate_entity_name_for_actor(const std::wstring& name,int,int,bool) { fixture::native(); return name; }
 npc_names::Label npc_display_label(const std::wstring& name) { fixture::native(); return npc_names::parse(name); }
 bool is_decimal_digit(wchar_t c) { return c >= L'0' && c <= L'9'; }
 bool EntityCursor::next(void*& entity) { fixture::native();entity=nullptr;if(index>=static_cast<int>(fixture::candidates.size()))return false;entity=fixture::candidates[index++];seen.insert(entity);return true; }

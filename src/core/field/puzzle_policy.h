@@ -31,10 +31,19 @@ inline Kind kind(const json::Value& root,std::wstring_view id,std::wstring_view 
     }
     const auto* base=row->get(L"kind");return base?decode(base->s):Kind::Unknown;
 }
+// Mixed steps keep their native destination and completion receipt. The
+// player-facing guide uses only the navigation wording, if any.
+inline const std::wstring* navigation_text(const json::Value& root, std::wstring_view id, const std::wstring& instruction) {
+    const auto* row = definition(root, id);
+    const auto* steps = row ? row->get(L"navigation_text") : nullptr;
+    const auto* text = steps && steps->obj.size() <= 64 ? steps->get(instruction) : nullptr;
+    return text && text->is_string() ? &text->s : nullptr;
+}
 inline bool any_enabled(const json::Value& root,std::wstring_view id,Policy policy) {
     const auto* row=definition(root,id);if(!row)return policy.allows(Kind::Unknown);
     if(policy.allows(kind(root,id)))return true;
     if(policy.navigation)if(const auto* values=row->get(L"navigation");values&&!values->arr.empty())return true;
+    if(policy.navigation)if(const auto* values=row->get(L"navigation_text");values&&!values->obj.empty()&&values->obj.size()<=64)return true;
     if(policy.other)if(const auto* values=row->get(L"other");values&&!values->arr.empty())return true;
     if(const auto* extra=row->get(L"additional");extra&&extra->arr.size()<=2)
         for(const auto& value:extra->arr)if(policy.allows(decode(value.s)))return true;

@@ -41,8 +41,8 @@ int main(){using namespace dream_fixture;std::setvbuf(stdout,nullptr,_IONBF,0);
  const auto navigation=field::puzzle_policy::navigation_only(true);
  auto entry_guidance=model(f,at,navigation);
  expect(entry_guidance.targets.size()==1&&entry_guidance.targets[0].goal.entity_id==-1&&
-        entry_guidance.targets[0].instruction==plan.targets[0].instruction,
-        "navigation-only guidance retains the native entry step");
+        entry_guidance.targets[0].instruction==L"Step north into the bed.",
+        "navigation-only guidance retains the native entry step without the choice answer");
  expect(journey(f,at,-1),"guided approach reaches the south bed waypoint");
  auto normal=raw(f,520,55,at);std::printf("Ordinary dream entry success%d next%d reason%s error%s %s\n",normal.path.success,normal.path.next_map_id,text::to_utf8(normal.path.reason).c_str(),text::to_utf8(normal.path.error).c_str(),text::to_utf8(normal.path.full_description).c_str());expect(normal.path.success&&normal.pending.incoming_transition&&normal.pending.incoming_transition->arrival==Cell{1,22,21},"qualified ordinary entry retains the full actual dream arrival rather than door PointIn1");
  if(!normal.path.success){map_state::Resolver state(f,fixture::records);const auto* sm=baked::submap_by_map_id(300);for(const auto& o:baked::grids(*sm).objects)if(o.entity_id()==8)std::printf("Bed type%d %d,%d,%d a%d b%d d%d active%d consumed%d\n",int(o.type),o.layer,o.tx,o.ty,o.a,o.b,o.d,state.active(*sm,o),state.consumed(*sm,o));}
@@ -63,11 +63,12 @@ int main(){using namespace dream_fixture;std::setvbuf(stdout,nullptr,_IONBF,0);
  f.current_map_id=529;f.scenario[450]=1;context(f);at=entry(529,3);expect(journey(f,at,9),"second armor room reaches the actual dismount/Doma passage");
  f.current_map_id=530;f.scenario[451]=1;context(f);at=entry(530);expect(raw(f,537,2,at).path.success,"ordinary native route to the boss remains open without optional452/453 or family454");expect(journey(f,at,0),"actual Doma arrival routes through the full family-room episode");
  f.current_map_id=536;f.scenario[454]=1;context(f);at=entry(536);plan=model(f,at);expect(plan.puzzle_types==2&&plan.targets.size()==7,"possession battle instruction is a separate Other solution");
- expect(model(f,at,navigation).targets.empty(),"navigation-only guidance withholds the boss mechanic");
+ const auto approach=model(f,at,navigation);
+ expect(approach.targets.size()==7&&approach.targets[0].instruction.empty(),"navigation-only guidance keeps the encounter approach without the boss mechanic");
  expect(journey(f,at,2),"family-room return reaches the actual Wrexsoul encounter");
  f.current_map_id=300;context(f);at=entry(300);expect(!raw(f,304,1,at).path.success,"final animated pickup is unavailable before the native waking receipt455");
  f.scenario[455]=1;plan=model(f,at);expect(plan.finish_on_scenario==456&&!plan.targets.empty(),"the native post-waking route retains both pickup aliases");
- expect(model(f,at,navigation).targets.empty(),"the optional pickup stays out of navigation-only Puzzle Guide");
+ expect(model(f,at,navigation).targets.size()==2,"the route through the wake-up scene still reaches the animated pickup");
  expect(raw(f,304,1,at).path.success,"uncollected final animated pickup accepts an ordinary cross-floor path after waking");
  expect(journey(f,at,1),"post-waking route reaches the actual animated final pickup across Doma floors");
  f.scenario[456]=1;expect(model(f,at).finished,"only the native acquisition receipt finishes the complete episode");expect(!raw(f,304,1,at).path.success,"consumed native456 removes the animated alias normally");

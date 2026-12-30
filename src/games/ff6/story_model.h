@@ -12,6 +12,7 @@ struct Snapshot {
     field::baked_route::Cell player;
     std::wstring locale;
     field::puzzle_policy::Policy guidance; // owned settings, never read by a worker
+    bool storyline_spoilers = false;
     struct Party { int map=0;std::optional<unity::Vec3> position;std::wstring serialized; };
     std::array<Party,3> parties; // copied native saves; serialized fallback is parsed on the worker
     std::function<bool()> cancelled; // owned epoch only; no native pointers
