@@ -37,7 +37,7 @@
 
 namespace {
 
-constexpr const char* kVersion = "Final Fantasy Pixel Master Core Screen Reader V1.2";
+constexpr const char* kVersion = "Final Fantasy Pixel Master Core Screen Reader V1.2.1";
 constexpr int kSpeechWaitMs = 30000;
 constexpr int kMaxWaitMs = 120000;
 constexpr int kPollMs = 50;

@@ -22,9 +22,9 @@ Logger health is recorded every ten seconds, with session and part identifiers. 
 
 Requires 64-bit Windows, a Steam Pixel Remaster game and a running screen reader such as NVDA or JAWS. The release includes Prism 0.18.3, SDL3 and OpenAL Soft with its HRTF data and notices. MelonLoader, BepInEx, Python and separate dependency downloads are not required.
 
-If you have the FFPR setup package, extract it and open InstallFFPRScreenReader.exe. Select the games you want to manage, or choose Select all detected games. Install or update checks the latest stable GitHub release and changes only games that need it. Check for updates reports versions without downloading the mod. Use Rollback or Uninstall with the selected games closed.
+For guided installation or updates, download FFPR-Screen-Reader-Setup.zip, extract it, and open InstallFFPRScreenReader.exe. Select the games you want to manage, or choose Select all detected games. Install or update checks the latest stable GitHub release and changes only games that need it. Check for updates reports versions without downloading the mod. Use Rollback or Uninstall with the selected games closed.
 
-For manual installation:
+For manual installation, download the versioned Final Fantasy Pixel Master Core Screen Reader ZIP from the release.
 
 1. Close the game and extract the zip.
 2. Open the game's installation folder using Steam's Manage, Browse local files command. This is the folder containing FINAL FANTASY.exe, FINAL FANTASY II.exe, and so on.
@@ -156,7 +156,7 @@ Scene triggers can be selected as destinations. For a story-gated destination, d
 - Press Ctrl+I on a bestiary detail page to hear the battle appearance description for the monster sprite shown there.
 - Automatic animation narration uses the same screen reader voice as game dialogue. Its gameplay status is under Known Issues.
 - **F8 → Speech → Visual descriptions** controls automatic scene cues and on-demand appearance descriptions. It defaults to On. Game dialogue and the usual item and spell descriptions remain available with either setting.
-- During FFVI's Solitary Island fishing, **Shift+G** guides you to the fastest fish and catches it when you face it in reach, even with Auto-interact off. Talk to Cid after each catch or to refresh the fish. **F8 → Navigation → Save Cid automatically** lets you talk to Cid to trigger his recovery.
+- During FFVI's Solitary Island fishing, **Shift+G** guides you to the fastest fish and back to Cid. With Autowalk on, the guide catches the fish or opens Cid's conversation in reach, even with Auto-interact off. Manual directions and audio navigation leave those interactions to you. Advance Cid's dialogue yourself. The puzzle guide finishes after either outcome. **F8 → Navigation → Save Cid automatically** lets you talk to Cid to trigger his recovery.
 
 ### Waypoints (field only)
 

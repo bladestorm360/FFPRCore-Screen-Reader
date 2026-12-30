@@ -67,7 +67,7 @@ def verify_account(exe, env):
     repo = json.loads(gh_command(exe, env, ["api", f"repos/{REPO}"], timeout=40))
     if account.get("login", "").casefold() != OWNER or repo.get("id") != REPO_ID:
         raise ValueError("The saved Git credential does not match the established FFPR owner and repository.")
-    if repo.get("private") or repo.get("default_branch") != "master" or not repo.get("permissions", {}).get("push"):
+    if repo.get("private") or repo.get("default_branch") != "main" or not repo.get("permissions", {}).get("push"):
         raise ValueError("GitHub did not report push access to the expected public FFPR repository.")
 
 

@@ -16,14 +16,14 @@ namespace FFPR.Setup
             try
             {
                 SetupRuntime.Initialize();
-                if (args.Length != 1 && args.Length != 4)
-                    throw new ArgumentException("Supply a new fixture directory and optionally a ZIP, tag, and SHA-256.");
+                if (args.Length != 1 && args.Length != 4 && args.Length != 7)
+                    throw new ArgumentException("Supply a new fixture directory, optionally followed by ZIP, tag, and SHA-256 for the candidate and previous release.");
                 string scratch = Path.GetFullPath(args[0]);
                 if (Directory.Exists(scratch)) throw new IOException("Choose a new fixture directory.");
                 Directory.CreateDirectory(scratch);
                 Release release;
                 Dictionary<string, byte[]> payload;
-                if (args.Length == 4)
+                if (args.Length >= 4)
                 {
                     byte[] zip = SafeFiles.Read(args[1], SafeFiles.MaxFile);
                     release = TestRelease(args[2], zip.Length, args[3]);
@@ -36,7 +36,16 @@ namespace FFPR.Setup
                 }
                 Console.WriteLine("Verified the release ZIP, manifest and runtime pins for " + release.Tag + ".");
                 ReleaseChecks(release.Tag);
-                InstallChecks(scratch, release, payload);
+                Release previous = null;
+                Dictionary<string, byte[]> previousPayload = null;
+                if (args.Length == 7)
+                {
+                    byte[] zip = SafeFiles.Read(args[4], SafeFiles.MaxFile);
+                    previous = TestRelease(args[5], zip.Length, args[6]);
+                    previousPayload = ReleaseSource.Open(previous, zip);
+                    Check(previous.Version.CompareTo(release.Version) < 0, "the previous public release must be older");
+                }
+                InstallChecks(scratch, release, payload, previous, previousPayload);
                 Console.WriteLine("PASS: " + checks + " installer assertions. No games launched.");
                 return 0;
             }
@@ -88,7 +97,8 @@ namespace FFPR.Setup
             }
         }
 
-        private static void InstallChecks(string root, Release release, Dictionary<string, byte[]> payload)
+        private static void InstallChecks(string root, Release release, Dictionary<string, byte[]> payload,
+                                          Release previous, Dictionary<string, byte[]> previousPayload)
         {
             string steam = Path.Combine(root, "Steam");
             string extra = Path.Combine(root, "Other library");
@@ -154,12 +164,13 @@ namespace FFPR.Setup
             run(SetupAction.Rollback, new[] { first });
             Check(new GameInstall(first).InstalledVersion() == release.Version, "rollback can undo uninstall");
 
-            byte[] earlier = Stamp(payload["hid.dll"], 0, 9);
+            var earlierVersion = previous == null ? new Version(0, 9, 0, 0) : previous.Version;
+            byte[] earlier = previousPayload == null ? Stamp(payload["hid.dll"], 0, 9) : previousPayload["hid.dll"];
             File.WriteAllBytes(Path.Combine(third.Root, "hid.dll"), earlier);
             File.WriteAllText(Path.Combine(third.Root, "SDL3.dll"), "Unrelated SDL");
-            Check(new GameInstall(third).InstalledVersion() == new Version(0, 9, 0, 0), "Windows metadata recognizes an older manual install");
+            Check(new GameInstall(third).InstalledVersion() == earlierVersion, "Windows metadata recognizes an older manual install");
             run(SetupAction.Install, new[] { third });
-            Check(new GameInstall(third).InstalledVersion() == new Version(0, 9, 0, 0) &&
+            Check(new GameInstall(third).InstalledVersion() == earlierVersion &&
                   File.ReadAllText(Path.Combine(third.Root, "SDL3.dll")) == "Unrelated SDL",
                   "conflicting shared SDL is never replaced");
             File.Delete(Path.Combine(third.Root, "SDL3.dll"));
@@ -177,6 +188,24 @@ namespace FFPR.Setup
             run(SetupAction.Install, new[] { conflict });
             Check(downloads == priorDownloads && SafeFiles.HashFile(foreign) == SafeFiles.Hash(newer), "newer release is never downgraded");
             Check(!Directory.Exists(Path.Combine(conflict.Root, ".ffpr-setup")), "read-only failures and skips create no install record");
+            if (previousPayload != null)
+            {
+                var target = games[5];
+                var selected = new[] { target };
+                string settings = Path.Combine(target.Root, "ffpr_screen_reader.ini");
+                File.WriteAllText(settings, "Previous release settings.");
+                SetupActions.Run(SetupAction.Install, selected, messages.Add, () => previous, _ => previousPayload);
+                Check(new GameInstall(target).InstalledVersion() == previous.Version, "setup installs the exact previous public release");
+                run(SetupAction.Install, selected);
+                Check(new GameInstall(target).InstalledVersion() == release.Version && Payload.Names.All(name =>
+                    SafeFiles.HashFile(Path.Combine(target.Root, name)) == SafeFiles.Hash(payload[name])),
+                    "setup replaces the previous release with the exact patch payload");
+                Check(File.ReadAllText(settings) == "Previous release settings.", "a patch preserves existing settings");
+                run(SetupAction.Rollback, selected);
+                Check(new GameInstall(target).InstalledVersion() == previous.Version && Payload.Names.All(name =>
+                    SafeFiles.HashFile(Path.Combine(target.Root, name)) == SafeFiles.Hash(previousPayload[name])),
+                    "rollback restores the exact previous release payload");
+            }
         }
 
         private static void PendingRecovery(GameTarget game, Dictionary<string, byte[]> payload)
@@ -225,6 +254,8 @@ namespace FFPR.Setup
                     continue;
                 Buffer.BlockCopy(BitConverter.GetBytes((major << 16) | minor), 0, copy, i + 8, 4);
                 Buffer.BlockCopy(BitConverter.GetBytes((major << 16) | minor), 0, copy, i + 16, 4);
+                Array.Clear(copy, i + 12, 4);
+                Array.Clear(copy, i + 20, 4);
                 return copy;
             }
             throw new InvalidDataException("Fixture could not find the Windows version stamp.");
