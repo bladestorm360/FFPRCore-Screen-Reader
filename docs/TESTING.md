@@ -1,5 +1,15 @@
 # Playability and natural-play confirmation records
 
+## December 30 FFI optional Storyline routes
+
+The candidate replay reached the final battle but could not finish the
+optional routes to Matoya and the faerie witness. Both failed after a
+successful indoor crossing. The planner had skipped an already-used edge
+on a side branch and then declined to search for a separate exit to the
+world map. FFI now attempts that exit search with the same used-edge guard.
+The focused offline replay reached both clues and passed all 101 checks
+across 209 production legs. Natural gameplay confirmation is pending.
+
 ## December 30 navigation routes and fish labels
 
 On Solitary Island, **Shift+G** works in Cid's cottage and on the beach

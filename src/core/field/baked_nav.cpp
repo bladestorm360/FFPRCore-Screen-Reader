@@ -5646,7 +5646,11 @@ bool route_to_goal(void* map_handle, void* player, const MapGoal& goal_in, Targe
                 }
             }
         }
-        if (!ice_departure && !leg.found && !leg.incomplete && !leg.trap_repeat_blocked && !leg.transition_repeat_blocked &&
+        // An FFI search may reject an already-used stair on a side branch
+        // and still reach the overworld through another door. The separate
+        // departure search keeps the same completed-transition guard.
+        if (!ice_departure && !leg.found && !leg.incomplete && !leg.trap_repeat_blocked &&
+            (!leg.transition_repeat_blocked || game::is(game::Id::FF1)) &&
             goal.storyline && !here->world) {
             const auto& records = data::game_json("mapstate");
             const auto area = [&](const baked::Submap& map) {
