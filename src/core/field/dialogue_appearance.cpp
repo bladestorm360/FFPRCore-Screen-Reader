@@ -353,7 +353,9 @@ void* scripted_talk_actor(void* controller, void* action, const std::wstring& me
         case game::Id::FF6: speakers = narshe; break;
         default: return nullptr;
     }
-    const auto script = active.empty() && kScriptAction.is(action)
+    // Authored action cues and fixed opening scenes belong to the exact
+    // native event action. Catalogue continuations use the interpreter below.
+    const auto script = kScriptAction.is(action)
         ? ref::rd_str_bounded(action, fScriptName, 48) : active;
     const auto map = ::field::current_map_id();
     const auto speaker = std::find_if(speakers.begin(), speakers.end(), [&](const Speaker& row) {

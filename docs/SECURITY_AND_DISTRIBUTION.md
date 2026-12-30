@@ -1,5 +1,28 @@
 # Build and distribution security
 
+## December 30 mixed guide routes, fish names and speaker handoffs
+
+The final focused build verified 79 embedded resources. The shared guide
+controller covered 45 native receipts and 47 directional starts. The
+Solitary Island replay passed 37 assertions under the production Shift+G
+policy. The NPC label checks passed in all six games, including all twelve
+fish locales. The FFVI Dream, Cyan/Zozo, Yeti, later Opera and Mobliz route
+fixtures passed. The route worker passed with 131 manual crossings and 101
+direction restrictions, including the 16 previously reviewed factory
+crossings. The scanner and dialogue appearance fixtures passed.
+
+The smoke host resolved all 47 exports and loaded image
+`6B354275/028DC000`. Defender definitions 1.469.40.0 reported zero
+detections in the exact 22-file payload. Exclusion verification was
+unavailable. The installed FFVI payload matched all 22 hashes and
+preserved 28 protected file states. FFVI was the only installed Steam game
+in the series. The game was closed during installation. Natural gameplay
+confirmation is pending.
+
+Installed DLL SHA-256
+`6745dad9f4bbe2189458b9bf720451c5fd2c497acbe8a442d1d90b7d93666288`.
+Receipts are in `build_check/ff6-visual-followup-20261230/verified`.
+
 ## December 30 FFVI summit and shared interaction guidance
 
 The focused build verified 79 embedded resources and passed both FFV

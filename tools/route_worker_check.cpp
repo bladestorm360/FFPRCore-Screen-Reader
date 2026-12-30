@@ -990,7 +990,10 @@ int main() {
             // The later Opera lever adds one exact completed manual exit,
             // preserving its actual final landing and unrestricted native sides.
             // The factory conveyor adds one directional manual crossing.
-            expect(factory_conveyors==1&&crossings==91+3+1+10+2+3+1+2+1+1&&directional==71+3+10+2+3+1,
+            // The subsequent factory treasure routes add 16 examined
+            // crossings across the two B1 copies and B2. Five accept every
+            // native side, leaving eleven with a direction restriction.
+            expect(factory_conveyors==1&&crossings==91+3+1+10+2+3+1+2+1+1+16&&directional==71+3+10+2+3+1+11,
                    "the complete reviewed manual crossing inventory includes the factory conveyor");
             std::printf("FF6 reviewed travel: %d solid interactions, %d approach restrictions checked\n",crossings,directional);
             const auto* phoenix=field::baked::submap_by_map_id(498);
