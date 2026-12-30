@@ -112,8 +112,8 @@ def make_bundle(name, sevenzip):
     payload = sorted((p for p in folder.rglob("*") if p.is_file()), key=lambda p: p.relative_to(folder).as_posix())
     manifest = "".join(hashlib.sha256(p.read_bytes()).hexdigest() + "  " + p.relative_to(folder).as_posix() + "\n" for p in payload)
     (folder / "SHA256SUMS.txt").write_bytes(manifest.encode("utf-8"))
-    for command in ([sevenzip, "a", "-tzip", "-mx=9", archive.name, folder.name],
-                    [sevenzip, "t", archive.name]):
+    for command in ([sevenzip, "a", "-tzip", "-mx=9", "-mmt=1", archive.name, folder.name],
+                    [sevenzip, "t", "-mmt=1", archive.name]):
         completed = subprocess.run(command, cwd=release_root, capture_output=True, text=True, errors="replace")
         if completed.returncode:
             raise ValueError("7-Zip failed:\n" + completed.stdout + completed.stderr)
