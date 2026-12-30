@@ -153,6 +153,7 @@ struct BrowseRoute {
     int via_map_id = 0;
     std::wstring reason;
     const wchar_t* via_arrival_label = nullptr; // static mod text key, resolved on publication
+    bool same_floor_detour = false; // proved route, listed with a bearing
 };
 void request_browse_route(MapGoal goal, TargetKind kind, std::function<void(BrowseRoute)> publish);
 void cancel_browse_route();

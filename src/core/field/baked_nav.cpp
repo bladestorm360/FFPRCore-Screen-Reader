@@ -6853,6 +6853,24 @@ struct BrowsePlanned {
     MapGoal goal;
     TargetKind kind = TargetKind::Infer;
 };
+
+void browse_route_summary(const PathInfo& path, const MapGoal& goal, bool same_floor, BrowseRoute& route)
+{
+    if (route.direct || !path.success) return;
+    if (route.reason.empty())
+        for(const auto& phase : path.walk_phases) {
+            if(phase.transportation_id>0 && phase.vehicle_before!=route_progress::VehicleAction::None &&
+               !phase.action_before.empty()) {
+                route.reason=phase.action_before;
+                break;
+            }
+        }
+    if (route.reason.empty()) route.reason = route_warning(path,goal);
+    // A successful detour is enough to list a bearing. Step-by-step speech
+    // belongs to the explicit navigation command.
+    route.same_floor_detour = !route.via_map_id && same_floor;
+}
+
 BrowsePlanned plan_browse_snapshot(RouteSnapshot& snapshot) {
     const double compute_started=frame::now();
     // Browsing always evaluates the current snapshot from scratch. Kept walking
@@ -6933,45 +6951,8 @@ BrowsePlanned plan_browse_snapshot(RouteSnapshot& snapshot) {
     result.storyline_spoiler_key = path.storyline_spoiler_key;
     if(random&&path.success)result.route.reason=T(L"Random warp required");
     if(selected_trap && result.route.reason.empty())result.route.reason=T(L"Trap required");
-    if (!result.route.direct && result.route.reason.empty() && path.success)
-        for(size_t i=0;i<path.walk_phases.size();++i) {
-            const auto& phase=path.walk_phases[i];
-            const bool before=phase.transportation_id>0&&!phase.action_before.empty();
-            const bool after=phase.manual_after&&!phase.action_after.empty();
-            if(before||after) {
-                // A usable owned-vehicle route is not a missing vehicle. Match
-                // the same specific action/name spoken by explicit directions,
-                // but don't present a distant boarding heading as the next step.
-                int approach=0;
-                for(size_t j=0;j<i;++j) if(!path.walk_phases[j].cells.empty())
-                    approach+=static_cast<int>(path.walk_phases[j].cells.size())-1;
-                if(!before)approach+=route_progress::steps(phase);
-                const auto& action=before?phase.action_before:phase.action_after;
-                // Before the first vehicle action the captured current mode
-                // still owns movement. Parked-vehicle approaches are on foot;
-                // the destination vehicle does not decide this verb.
-                const auto& moving=snapshot.vehicle;
-                const wchar_t* approach_key=L"Walk {0}, then {1}";
-                if(moving.valid) {
-                    if(moving.type==3||moving.type==8||
-                        (moving.type==7&&game::is(game::Id::FF4)))approach_key=L"Fly {0}, then {1}";
-                    else if(moving.type==2||moving.type==6||
-                        (moving.type==5&&moving.id==2&&game::in(game::kFF1|game::kFF2|game::kFF3)))
-                        approach_key=L"Sail {0}, then {1}";
-                }
-                result.route.reason=approach>0
-                    ? TF(approach_key, {field::format_steps(approach*kTile),action})
-                    : action;
-                break;
-            }
-        }
-    if (!result.route.direct && result.route.reason.empty() && path.success)
-        result.route.reason = route_warning(path,snapshot.goal);
-    // The directions key can give a usable same-floor detour or a scripted
-    // crossing with no change of map ID. Keep its first-leg instructions
-    // instead of presenting that successful plan as unreachable.
-    if (!result.route.direct && !result.route.via_map_id && result.route.reason.empty() && path.success)
-        result.route.reason = path.description;
+    browse_route_summary(path, snapshot.goal,
+        baked::submap_by_map_id(result.goal.map_id) == snapshot.submap, result.route);
     result.compute_ms=(frame::now()-compute_started)*1000;
     // Route geometry, phase text and temporary plans are destroyed here on the
     // worker. Only small owned evidence goes back to the native owner.

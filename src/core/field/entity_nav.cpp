@@ -588,16 +588,21 @@ void format_current_entity(std::function<void(std::wstring)> publish)
                 !e->remote() && e->kind == Kind::NPC && e->entity_id == 19;
             const bool direct = path.direct &&
                 (accessory_counter || (now.x == position.x && now.y == position.y && now.z == position.z));
+            FilterContext current;
             std::wstring note;
             if (!direct) {
-                auto via = path.via_map_id > 0 ? baked_nav::map_name_of(path.via_map_id) : std::wstring();
+                const bool destination_floor = e->remote() && path.via_map_id == map_id && !path.via_arrival_label;
+                auto via = path.via_map_id > 0 && !destination_floor ?
+                    baked_nav::map_name_of(path.via_map_id) : std::wstring();
                 if (path.via_arrival_label && !via.empty()) via += L", " + T(path.via_arrival_label);
-                note = !via.empty() ? TF(L"Requires travelling through {0} first", {via})
-                    : (!path.reason.empty() ? path.reason : T(L"Not directly reachable"));
+                note = !via.empty() ? TF(L"Requires travelling through {0} first", {via}) : path.reason;
                 if (switch_chest_before_escape && note == T(L"Story gated"))
                     note = T(ffpr::ff6::floating_continent::switch_route);
+                if (note.empty() && path.same_floor_detour && !e->remote() && current.field_player)
+                    note = straight_line_bearing(map_id, current.player_position, now);
+                if (note.empty() && !destination_floor && !path.same_floor_detour)
+                    note = T(L"Not directly reachable");
             }
-            FilterContext current;
             if (!direct && !e->remote() && note == T(L"Story gated") && current.field_player) {
                 const auto bearing = straight_line_bearing(map_id, current.player_position, now);
                 if (!bearing.empty()) note += L". " + bearing;

@@ -5,6 +5,7 @@
 namespace ffpr::ff6::floating_continent {
 inline constexpr int first_map = 431, save_room = 432, escape_map = 631, area = 58;
 inline constexpr int switch_chest = 8, escape_chest = 10, escape_started = 292;
+inline constexpr int escape_waiting = 296;
 inline constexpr auto escape_cut_off = L"The collapse has cut off this chest.";
 inline constexpr auto escape_onward = L"Continue through the escape route to reach this chest.";
 inline constexpr auto switch_route = L"Passage switches required.";

@@ -55,7 +55,8 @@ bool entry_guide_available(const json::Value& root,int map,bool module_available
     if(const auto* rows=root.get(L"story_guides");rows&&rows->arr.size()<=48)
         for(const auto& row:rows->arr) {
             if(!here(row,false))continue;story_here=true;
-            if(!conditions(row.get(L"select_when"))||!conditions(row.get(L"when")))continue;
+            if(!conditions(row.get(L"entry_when"))||!conditions(row.get(L"select_when"))||
+               !conditions(row.get(L"when")))continue;
             const auto* id=row.get(L"id");
             if(!id||!puzzle_policy::any_enabled(root,id->s,policy))continue;
             if(const auto* end=row.get(L"complete_scenario");end&&flag(static_cast<int>(end->n))==1)continue;

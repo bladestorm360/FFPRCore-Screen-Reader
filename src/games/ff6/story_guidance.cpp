@@ -83,14 +83,13 @@ field::puzzle_policy::Policy policy(){
 }
 bool repeat_solution_goal(const field::baked_nav::MapGoal& goal) {
     return (goal.map_id==466&&goal.entity_id==0)||(goal.map_id==386&&goal.entity_id==11)||(goal.map_id==408&&goal.entity_id==34)||
-        ((goal.map_id==431||goal.map_id==631)&&(goal.entity_id==155||goal.entity_id==11))||
         (goal.map_id==540&&goal.entity_id==2)||(goal.map_id==60&&goal.entity_id==1)||(goal.map_id==41&&goal.entity_id==12)||
         (goal.map_id==50&&(goal.entity_id==11||goal.entity_id==6))||(goal.map_id==52&&goal.entity_id==1)||
         (goal.map_id==48&&goal.entity_id==19)||(goal.map_id==218&&goal.entity_id==5)||(goal.map_id==88&&goal.entity_id==10)||
         (goal.map_id==377&&(goal.entity_id==1||goal.entity_id==2));
 }
 bool epitaph_repeat_available() {
-    // Native tomb/clock/bridge/airship/coral choices own their focus. Repeat only the last
+    // Native tomb/clock/bridge/coral choices own their focus. Repeat only the last
     // published instruction for these exact controls, never a route,
     // snapshot or remembered instruction from another field context.
     return g_active&&policy().allows_mask(g_repeat_types)&&!g_repeat_instruction.empty()&&g_last_goal&&
@@ -125,6 +124,7 @@ struct BridgePending {
 std::optional<BridgePending> g_bridge_pending;
 int g_route_chest=-1; // explicit Pathfinder request, never set by the Puzzle Guide
 int g_floating_chest=0;
+bool g_floating_escape_guide=false;
 bool g_revisit_chest=false; // open at selection, rather than collected on this route
 int g_route_exit=0;
 bool g_cave_puzzle=false;
@@ -172,6 +172,12 @@ bool ready() {
     return queries::is("GameStatePatches.IsFieldNavigationReady") &&
         !queries::is("GameStatePatches.IsInputTransitionBlocked") &&
         !queries::is("BattleStateHelper.IsInBattle") && !menu_state::any_active();
+}
+bool floating_escape_available(int map) {
+    using namespace floating_continent;
+    return region(map) && ready() && !queries::is("MessageChoice.IsOpen") &&
+        field::map_state::ready_scenario_flag(escape_started)==1 &&
+        field::map_state::ready_scenario_flag(escape_waiting)==0;
 }
 bool palace_tour_ready() {
     return ready() && field::map_state::scenario_flag(palace_tour_started)==1 &&
@@ -316,6 +322,10 @@ void schedule_refresh() {
         if(!g_refresh)return false;
         if(!ready())return true;
         g_refresh=false;
+        if(g_floating_escape_guide&&!floating_escape_available(field::current_map_id())) {
+            stop(false);
+            return false;
+        }
         if(g_light_guide && field::current_map_id()!=kNarsheLightMap) {
             fieldnav::audio_loops::set_guide_beacon(0);
             g_light_guide=false;
@@ -389,6 +399,7 @@ void stop(bool announce) {
     g_route_chest=-1;
     if(g_floating_chest)field::baked_nav::clear_pending();
     g_floating_chest=0;
+    g_floating_escape_guide=false;
     g_revisit_chest=false;
     g_route_exit=0;
     g_cave_puzzle=false;
@@ -530,6 +541,11 @@ void next(bool explicit_request, bool allow_walk) {
     if(!ready())return;
     const double requested_at=frame::now();
     const int map=field::current_map_id();
+    const bool floating_puzzle=!g_storyline_route&&!g_floating_chest&&floating_continent::region(map);
+    if((floating_puzzle||g_floating_escape_guide)&&!floating_escape_available(map)) {
+        stop(false);
+        return;
+    }
     const bool palace=palace_tour_map(map);
     if(g_palace_tour&&!palace) {
         stop(false);
@@ -553,6 +569,7 @@ void next(bool explicit_request, bool allow_walk) {
         return;
     }
     g_palace_tour=palace;
+    g_floating_escape_guide=floating_puzzle;
     if(starting&&g_route_chest>=0)
         g_revisit_chest=snapshot.flags.treasure[g_route_chest]==1;
     if(snapshot.flags.global[4]&&*snapshot.flags.global[4]>=0&&*snapshot.flags.global[4]<3)g_slot=*snapshot.flags.global[4];
@@ -584,11 +601,12 @@ void next(bool explicit_request, bool allow_walk) {
             if((explicit_request||revisit)&&!result.note.empty())ffpr::say(result.note,explicit_request);
             return;
         }
-        // Only a source-verified final stage may arm completion. Native map
-        // arrival, after field readiness, owns the actual completion message.
-        g_finish_on_exit=result.finish_on_exit;
-        g_finish_through=std::move(result.finish_through);
-        g_finish_on_scenario=result.finish_on_scenario;
+        // The timed guide hands off at the edge. Only Storyline follows the
+        // native departure through the subsequent scenes.
+        g_finish_on_exit=g_floating_escape_guide?0:result.finish_on_exit;
+        if(g_floating_escape_guide)g_finish_through.clear();
+        else g_finish_through=std::move(result.finish_through);
+        g_finish_on_scenario=g_floating_escape_guide?-1:result.finish_on_scenario;
         const auto is_fast_fish=[](const field::baked_nav::GuideTarget& target) {
             return target.goal.map_id==fishing::beach && target.goal.entity_id==fishing::fastest_fish;
         };
@@ -878,6 +896,7 @@ int install() {
         if(river_fork_map()!=0||serpent::choice_available())return true;
         const int map=field::current_map_id();
         if(palace_tour_map(map))return palace_tour_ready();
+        if(floating_continent::region(map))return floating_escape_available(map);
         return supported_map(map);
     });
     queries::define("GameModule.PuzzleGuideActive",[]{return g_active;});

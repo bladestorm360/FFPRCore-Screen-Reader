@@ -77,6 +77,8 @@ ref::Field fContinuousFight{kActData, "ContinuousFight"};
 ref::Field fActAbilities{kActData, "abilityList"};
 ref::Class kBushidoAbility{"Last.Data.Master", "Ability", game::kFF6};
 ref::Method mBushidoAbilityId{kBushidoAbility, "get_Id", 0};
+ref::Class kEscapeCondition{"Last.Battle", "EscapeConditionFunction", game::kFF6};
+ref::Method mEscapeStart{kEscapeCondition, "Start", 0};
 
 ref::Class kBasicFn{"Last.Battle.Function", "BattleBasicFunction", kFF1346};
 ref::Method mCreateDamageView{kBasicFn, "CreateDamageView", 4};
@@ -139,6 +141,7 @@ struct DamageContext {
 thread_local DamageContext g_damage_context;
 thread_local uint64_t g_battle_action_sequence = 0;
 thread_local uint64_t g_battle_action = 0;
+thread_local uint64_t g_snort_action = 0;
 thread_local uint64_t g_damage_popup_sequence = 0;
 struct DamageScope {
     DamageContext previous = g_damage_context;
@@ -186,6 +189,23 @@ using message_line::game_message;
 // --- InitActionState (postfix): the action's actor ------------------------------------------------
 using Void_t = void (*)(void* self, const void* mi);
 Void_t o_InitActionState;
+Void_t o_EscapeStart;
+
+void d_EscapeStart(void* self, const void* mi)
+{
+    o_EscapeStart(self, mi);
+    if (!g_battle_action || g_snort_action != g_battle_action ||
+        !frame::on_main_thread() || !battle_presentation_ready()) return;
+    hooks::guarded("Battle.SnortRemoval", [self] {
+        // The successfully started Escape condition owns the actual unit.
+        // Snort presents the removal visually and has no native result text.
+        if (void* unit = function_unit(self)) {
+            const auto name = unit_name(unit);
+            if (!name.empty()) ffpr::say(TF(L"{0}: removed from battle", {name}), false);
+        }
+    });
+}
+
 ref::Class kActionMessageProvider{"Last.Battle","ActFunctionProvider",game::kFF3 | game::kFF6};
 ref::Method mViewActionMessage{kActionMessageProvider,"ViewMessage",1};
 ref::Method mHitActionMessage{kActionMessageProvider,"HitViewMessage",2};
@@ -283,6 +303,8 @@ void d_InitActionState(void* self, const void* mi)
         std::wstring actor = unit_name(unit);
         const int continuous_fight = ff6_continuous_fight(act);
         const int ability = ff6_action_ability_id(act);
+        // These three master entries use the same localized Snort name and effect.
+        if (ability == 340 || ability == 1322 || ability == 1429) g_snort_action = g_battle_action;
         const bool continuation = follows_activation(continuous_fight, ability) || ff6_chainsaw_execution(act, ability);
         const auto action=continuation ? ActionSpeech{} : action_speech(act);
         const auto& description=action.text;
@@ -822,6 +844,7 @@ int install()
         n += hooks::attach(mSetSystemMessage, &d_SetSystemMessage, &o_SetSystemMessage) ? 1 : 0;
     }
     if (game::in(game::kFF6)) {
+        n += hooks::attach(mEscapeStart, &d_EscapeStart, &o_EscapeStart) ? 1 : 0;
         n += hooks::attach(mGenerateSlipDamageTo, &d_GenerateSlipDamageTo, &o_GenerateSlipDamageTo) ? 1 : 0;
         n += hooks::attach(mSetMessageFF6, &d_SetMessageFF6, &o_SetMessageFF6) ? 1 : 0;
         n += hooks::attach(mSetSystemMessageFF6, &d_SetSystemMessageFF6, &o_SetSystemMessageFF6) ? 1 : 0;

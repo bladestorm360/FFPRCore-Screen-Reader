@@ -2,8 +2,6 @@
 from pathlib import Path
 import hashlib,json,sys
 ROOT=Path(__file__).resolve().parents[1]
-STAY='At the airship prompt, choose No to stay here.'
-WAIT='Choose Wait or Gotta wait for Shadow to stay at the edge.'
 MISSED='That chest is cut off after the collapse. Continue to {0}.'
 
 def author(o):
@@ -36,8 +34,8 @@ def author(o):
         # the exact restored tile, so the controller cannot retain it forever.
         branch=[c('area',1,3),c('area',5,1)]
         add(branch,74,'Step on {0} to open the passage, then request guidance again.')
-        add([*branch,c('player_y',0,37,'ne')],155,STAY)
-        add([*branch,c('player_y',0,37),c('player_x',0,70,'ne')],155,STAY)
+        add([*branch,c('player_y',0,37,'ne')],155,'')
+        add([*branch,c('player_y',0,37),c('player_x',0,70,'ne')],155,'')
         add([c('area',1,4),f(291)],71,'Continue to {0}, then request guidance again.','ev_e_0592')
         add([f(291,1)],160,'Continue through the passage.','ev_e_0594')
         escape=[c('map',0,mid),f(292,1)]
@@ -59,12 +57,12 @@ def author(o):
         for obtained in(0,1):
             flee([c('area',1,11),f(295),c('treasure',152,obtained)],17,
                  'Continue to {0}, then request guidance again.'if obtained else MISSED)
-        end=r([*escape,c('area',1,11),f(295,1)],t(mid,11,WAIT))
+        end=r([*escape,c('area',1,11),f(295,1)],t(mid,11,''))
         end.update(finish_on_exit=m['escape_completion']['final_ready_map'],
                    finish_through=m['escape_completion']['through'])
         rules.append(end)
     g=o.guide('floating_continent',[431,631,432],'',rules)
-    g.update(complete_scenario=297,source_script_hashes=m['source_script_hashes'],
+    g.update(complete_scenario=297,entry_when=[f(292,1),f(296)],source_script_hashes=m['source_script_hashes'],
              evidence='docs/re/FLOATING_CONTINENT_GUIDANCE_20261103.md')
     for rule in rules:
         for target in rule.get('targets',[]):target.update(avoid_other_events=True,allow_scripted_crossings=True)
@@ -77,4 +75,4 @@ if __name__=='__main__':
     else:
         d['story_guides']=[row for row in d['story_guides']if row['id']!=g['id']]+[g]
         p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-    print('Floating Continent: full normal/escape objectives, four treasures, native stay/wait choices, save-room return and final ready191 completion.')
+    print('Floating Continent: normal and escape objectives, four treasures, save-room return and final ready191 Storyline completion.')

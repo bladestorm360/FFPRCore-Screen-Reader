@@ -16181,7 +16181,7 @@
               "raw": "飛空艇がきて戻るか選択",
               "group": "entity_default",
               "kind": "spot",
-              "text": "At the airship prompt, choose No to stay here.",
+              "text": "",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -16233,7 +16233,7 @@
               "raw": "飛空艇がきて戻るか選択",
               "group": "entity_default",
               "kind": "spot",
-              "text": "At the airship prompt, choose No to stay here.",
+              "text": "",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -16975,7 +16975,7 @@
               "raw": "飛空艇に乗るか選択",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Choose Wait or Gotta wait for Shadow to stay at the edge.",
+              "text": "",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -17537,7 +17537,7 @@
               "raw": "飛空艇がきて戻るか選択",
               "group": "entity_default",
               "kind": "spot",
-              "text": "At the airship prompt, choose No to stay here.",
+              "text": "",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -17589,7 +17589,7 @@
               "raw": "飛空艇がきて戻るか選択",
               "group": "entity_default",
               "kind": "spot",
-              "text": "At the airship prompt, choose No to stay here.",
+              "text": "",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -18331,7 +18331,7 @@
               "raw": "飛空艇に乗るか選択",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Choose Wait or Gotta wait for Shadow to stay at the edge.",
+              "text": "",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -18354,6 +18354,20 @@
       ],
       "complete": "No pending objective is available here. Continue through the opened passage and request guidance again.",
       "complete_scenario": 297,
+      "entry_when": [
+        [
+          "scenario",
+          292,
+          "eq",
+          1
+        ],
+        [
+          "scenario",
+          296,
+          "eq",
+          0
+        ]
+      ],
       "source_script_hashes": {
         "Map_10010/sc_e_0607_7": "bf071a15b59ea84a11a350ae3c18b2ddec91b10f1b6e57aa560755f32d00d426",
         "Map_10020/sc_e_0607_10": "f00bbb0b876a453ce62665e4a853c03f7abfb3e6d607079cb8bbdd366cee3708",

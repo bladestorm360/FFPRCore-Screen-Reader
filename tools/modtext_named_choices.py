@@ -14,14 +14,12 @@ CHOOSE = dict(zip(LANG, (
 SHADOW = dict(zip(LANG, ('Shadow', 'シャドウ', 'Shadow', 'Shadow', 'Shadow', 'Shadow',
                          '섀도', '暗影', '暗影', 'Шэдоу', 'ชาโดว์', 'Shadow')))
 NATIVE = {
-    'Yes': 'S9999_999_c_01', 'No': 'S9999_999_c_02',
+    'Yes': 'S9999_999_c_01',
     'Flick the switch': 'E0459_00_408_c_01', 'Courage': 'E0075_00_060_c_02',
     'Remove disguise': 'E0077_00_048_c_01', 'Remove her bindings': 'E0079_01_050_c_01',
     'Take it': 'E0082_00_050_c_01', 'Wind the clock': 'E0083_00_052_c_01',
     'Hop aboard': 'E0248_00_095_c_02', 'Send it': 'E0225_00_088_c_01',
     'Jump': 'E0218_00_375_c_01', 'Sure!': 'E0731_00_383_c_01',
-    'Wait': 'E0607_00_431_c_02',
-    'Gotta wait for Shadow…': 'E0607_00_431_c_04',
     'Straight': 'E0141_00_345_c_01', 'Left': 'E1048_00_347_c_02',
     'WEHT': 'E0696_00_466_c_04', 'DLRO': 'E0696_00_466_c_01',
     'QSSI': 'E0696_00_466_c_03', 'ERAU': 'E0696_00_466_c_02',
@@ -82,9 +80,6 @@ def choice_rows():
         operate = common['Operate {0}.'][lang]
         add(6, 'Operate {0}. Choose Flick the switch, then request guidance again.', lang,
             f'{operate} {guide("Flick the switch")} {again}')
-        add(6, 'At the airship prompt, choose No to stay here.', lang, guide('No'))
-        wait = WAIT[lang].format(names['Wait'], names['Gotta wait for Shadow…'])
-        add(6, 'Choose Wait or Gotta wait for Shadow to stay at the edge.', lang, wait)
         add(6, 'Choose “Sure!” to buy Rust Rid for 1000 gil.', lang, BUY[lang].format(names['Sure!']))
         add(6, 'Choose Yes to read the letter, then Yes to deliver the reply.', lang,
             LETTER[lang].format(native('E0727_00_278_c_01'), native('E0727_02_278_c_01')))
@@ -155,14 +150,6 @@ AGAIN = dict(zip(LANG, (
     'Richiedi di nuovo la guida.', 'Rufe die Hilfe erneut auf.', 'Vuelve a pedir la guía.',
     '안내를 다시 요청하세요.', '再次請求引導。', '再次请求引导。', 'Снова запросите подсказку.',
     'ขอคำแนะนำอีกครั้ง', 'Peça orientação novamente.',
-)))
-WAIT = dict(zip(LANG, (
-    'Choose {0} or {1} to stay at the edge.', '「{0}」か「{1}」を選んで崖の端に残ってください。',
-    'Choisissez « {0} » ou « {1} » pour rester au bord.', 'Scegli «{0}» o «{1}» per restare sul bordo.',
-    'Wähle „{0}“ oder „{1}“, um am Rand zu bleiben.', 'Elige «{0}» o «{1}» para quedarte al borde.',
-    '‘{0}’ 또는 ‘{1}’을(를) 골라 가장자리에 머무르세요.', '選擇「{0}」或「{1}」留在邊緣。',
-    '选择“{0}”或“{1}”留在边缘。', 'Выберите «{0}» или «{1}», чтобы остаться на краю.',
-    'เลือก “{0}” หรือ “{1}” เพื่ออยู่ที่ขอบ', 'Escolha “{0}” ou “{1}” para ficar na borda.',
 )))
 
 

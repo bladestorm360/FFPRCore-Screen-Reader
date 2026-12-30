@@ -1,5 +1,25 @@
 # Build and distribution security
 
+## December 30 FFVI escape guide, Pathfinder and Snort
+
+The focused build passed battle feedback, navigation speech and both the
+FFVI story model and controller checks. The production routes passed 99
+steps in 14 Floating Continent cases. The all-six browse check and the
+three vehicle route checks passed. The Save Point listing check uses the
+successful detour recorded in the playthrough log as input to the browse
+summary.
+
+The build verified all 79 embedded resources. The smoke host resolved
+47 exports and logged candidate image `6B3514C4/028E9000`. Defender
+definitions 1.469.40.0 reported zero detections across the exact 22-file
+payload. Exclusion verification was unavailable. The FFVI installation
+matched all 22 hashes and preserved 28 protected file states. Gameplay
+confirmation is pending.
+
+Installed DLL SHA-256
+`1fd5e46bde7d8599e2dcb4d28a5bbdc8886729e019ef4e60c83e4159240a83ae`.
+Receipts are in `build_check/ff6-snort-pathfinder-20261230`.
+
 ## December 29 FFVI Floating Continent switch contact
 
 The regenerated FFVI bake passed its collision round trip. Comparison

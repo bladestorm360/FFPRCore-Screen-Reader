@@ -500,6 +500,39 @@ int main(){using namespace fixture;namespace b=ffpr::battle;namespace s=b::speci
          spoken[spoken.size()-2]==L"Ghost: 1 damage"&&spoken.back()==L"Ghost: 648 damage",
          "Sap and a subsequent attack log distinct sources and preserve their visible damage results");
   record_battle_logs=false;battle_logs.clear();spoken.clear();
+  // Native action initialization supplies the ability. Only a successful
+  // Escape condition start supplies a removed unit.
+  b::o_EscapeStart=&empty;
+  Node terra,snort,ability;
+  terra.name=L"Terra";snort.name=L"Snort";snort.actor=&ghost;
+  List snort_abilities{&ability};snort.abilities=&snort_abilities;execution.act=&snort;
+  for (const int id : {340,1322,1429}) {
+   ability.id=id;
+   b::d_InitActionState(&execution,nullptr);
+   flush_action();
+   expect(spoken==std::vector<std::wstring>{L"Ghost: Snort"},"a selected Snort target produces no speculative removal");
+   b::d_EscapeStart(&terra,nullptr);
+   expect(spoken==std::vector<std::wstring>{L"Ghost: Snort",L"Terra: removed from battle"},
+          "the applied Escape condition names its own unit after the native Snort name");
+   b::d_EndFinishingState(&execution,nullptr);
+   b::d_EscapeStart(&terra,nullptr);
+   expect(spoken.size()==2,"an Escape callback after action completion does not repeat the removal");
+   spoken.clear();
+  }
+  ability.id=340;
+  b::d_InitActionState(&execution,nullptr);flush_action();
+  presentation_ready=false;
+  b::d_EscapeStart(&terra,nullptr);
+  presentation_ready=true;
+  b::d_EndFinishingState(&execution,nullptr);
+  expect(spoken==std::vector<std::wstring>{L"Ghost: Snort"},"a callback outside ready battle presentation stays silent");
+  spoken.clear();
+  ability.id=331;snort.name=L"Flee";
+  b::d_InitActionState(&execution,nullptr);flush_action();
+  b::d_EscapeStart(&terra,nullptr);
+  b::d_EndFinishingState(&execution,nullptr);
+  expect(spoken==std::vector<std::wstring>{L"Ghost: Flee"},"ordinary Flee preserves the game's message");
+  spoken.clear();
  }
  // Joint production postfix -> actual target-effect module -> speech, without
  // stubbing the helper result. The native zero-Hit path has no digit renderer.

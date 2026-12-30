@@ -1,5 +1,26 @@
 # Playability and natural-play confirmation records
 
+## December 30 FFVI Snort
+
+When Snort successfully removes a combatant, listen for the native action
+name, then the affected combatant in the usual battle format, such as
+**Terra: removed from battle**.
+
+## December 30 Pathfinder destination listings
+
+After the third Floating Continent chest, browse Save Points. The
+same-floor Save Point gives a straight-line bearing. The other Save Point
+gives its floor. Press Backslash for the full directions to the selected
+destination.
+
+## December 30 FFVI timed escape guide
+
+Approach the summit before the escape timer. Shift+G reports that there is no
+puzzle guide, while Storyline and selected-chest directions remain available.
+After the timer starts, Shift+G gives the next escape step. At the final edge,
+listen to the game's prompt. The guide gives no suggested choice, including
+when Shift+G is pressed during either airship prompt.
+
 ## December 29 Floating Continent treasure
 
 Select the third chest before Ultima Weapon. Expect **Passage switches
@@ -569,14 +590,8 @@ is insufficient. With him active, follow directions to the door and unlock it
 manually. An opened door should stay usable after he leaves. Actual offline
 reader/route checks pass; no gameplay test requested before delivery.
 
-After final combined delivery, Floating Continent: request Shift+G after each
-switch, chest, encounter and native scene. Follow the treasure instruction before
-the later escape collapse. At the first airship prompt, choose the second option
-to stay; at the escape edge choose the second option to wait for Shadow and
-remain there. The guide should finish only after native scenes return control.
-If the alternate collapse has already happened, guidance should clear its extra
-encounter and resume. Offline routes/choices are qualified; natural gameplay and
-audible response remain unconfirmed. No test is requested before delivery.
+The current Floating Continent guide check is in the
+[December 30 entry](#december-30-ffvi-timed-escape-guide).
 
 After final combined delivery, [puzzle verbosity](re/PUZZLE_VERBOSITY_20261103.md):
 request Shift+G in an available guide. Default Minimal should give the current

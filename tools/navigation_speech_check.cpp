@@ -446,6 +446,17 @@ int main() {
         field::announce_entity_only();
         expect(fixture::output.size()==1 && fixture::output.back().parts.front()==L"Chest (Not directly reachable) (1 of 1)",
             "indirect or unknown browsing evidence never publishes direct distance");
+        const auto position=fixture::entity->pos;
+        const auto player=fixture::player_position;
+        fixture::entity->pos={32,0,0};
+        fixture::player_position={};
+        fixture::browse_path.same_floor_detour=true;
+        field::announce_entity_only();
+        expect(fixture::output.back().parts.front()==L"Chest (2 steps East in a straight line) (1 of 1)",
+               "a proved same-floor detour publishes only a straight-line bearing");
+        fixture::entity->pos=position;
+        fixture::player_position=player;
+        fixture::browse_path={};
     }
     fixture::delay_browse=true; fixture::output.clear();
     field::announce_entity_only();fixture::index=2;fixture::total=5;
@@ -475,6 +486,10 @@ int main() {
     field::baked_nav::BrowseRoute gated;gated.reason=L"Story gated";fixture::browse(gated);
     expect(fixture::output.back().parts.front()==L"Chest (Deist Cavern B5) (Story gated) (1 of 1)",
         "other-floor browsing preserves floor and story-gate evidence without false reachability");
+    fixture::output.clear();field::announce_entity_only();
+    fixture::browse({false,187,{}});
+    expect(fixture::output.back().parts.front()==L"Chest (Deist Cavern B5) (1 of 1)",
+        "a directly connected other-floor destination says its floor once");
     fixture::entity->remote_map_id=0;
     fixture::world.world=true;fixture::world.width=256;fixture::world.height=256;
     fixture::player_position={255*16.f,0,0};fixture::entity->pos={16,0,0};

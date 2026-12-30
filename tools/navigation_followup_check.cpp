@@ -356,8 +356,8 @@ void check_mysidia_followup() {
         "logged Ship start has a genuine walking approach before boarding");
     if(full.path.walk_phases.size()==2) {
         const auto count=full.path.walk_phases[0].cells.size()-1;
-        expect(browse.route.reason==L"Sail "+std::to_wstring(count)+L".0 steps, then "+full.path.walk_phases[1].action_before,
-            "distant Ship listing uses the current Canoe's Sail approach before its later boarding heading");
+        expect(browse.route.reason==full.path.walk_phases[1].action_before,
+            "distant Ship listing gives the boarding prerequisite without the Canoe's approach directions");
         std::printf("Logged Ship: %zu approach steps before boarding; full route %d steps\n",count,full.path.step_count);
     }
     const auto* statue=baked::submap_by_map_id(98);expect(statue!=nullptr,"actual Statue Room exists");

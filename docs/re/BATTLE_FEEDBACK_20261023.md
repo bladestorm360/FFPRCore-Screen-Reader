@@ -355,3 +355,27 @@ The maximum MP-observation fixture (64 target slots/16 functions) measured media
 2.100 microseconds, p99 3.800 and maximum32.200 over2,000 samples. This is fake-native
 observation cost only, without real Unity, queue or audible response measurements.
 Battle-end epochs cancel queued obsolete Swap feedback.
+
+## December 30 FFVI Snort target
+
+The latest player log records the Dragon's Snort and the next action
+with no intervening target result. Ability 340 and its variants 1322
+and 1429 all use the game's localized Snort name and effect. Their
+content rows have no battle result text. The applied Escape condition
+has no name, description or icon text, and its native start stops the
+unit's animation and actions. The fallback line keeps the battle format
+and identifies the affected unit, for example **Terra: removed from battle**.
+
+In the installed FFVI GameAssembly, function type 16 reaches
+`BattleFucntion16FF6.ExecuteEscape`. It applies condition type Escape through
+the interrupt path, which bypasses the normal Add hook. Successful
+application starts `EscapeConditionFunction.Start`, whose `BattleUnitData`
+field names the unit that actually left the fight. The FFVI-only postfix
+observes that start on the ready battle owner. It uses the existing
+action sequence, so ordinary Flee and callbacks outside that action
+do not produce the fallback line. There is no party scan or polling.
+
+The focused battle feedback check exercises the three Snort variants,
+native action speech, an action with no removal callback, a late callback,
+an unready battle and Flee. Native dispatch and condition evidence is in
+the local `ff6-snort-native-20261230` archive outside Git.

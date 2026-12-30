@@ -12361,34 +12361,6 @@
     "th": "ใช้งาน{0} เลือก “กดสวิตช์” ขอคำแนะนำอีกครั้ง",
     "pt": "Acione {0}. Escolha “Apertar o botão”. Peça orientação novamente."
   },
-  "At the airship prompt, choose No to stay here.": {
-    "en": "At the airship prompt, choose No to stay here.",
-    "ja": "「いいえ」を選んでください。",
-    "fr": "Choisissez « Non ».",
-    "it": "Scegli «No».",
-    "de": "Wähle „Nein“.",
-    "es": "Elige «No».",
-    "ko": "‘아니요’을(를) 고르세요.",
-    "zht": "選擇「否」。",
-    "zhc": "选择“否”。",
-    "ru": "Выберите «Нет».",
-    "th": "เลือก “ไม่ต้องการ”",
-    "pt": "Escolha “Não”."
-  },
-  "Choose Wait or Gotta wait for Shadow to stay at the edge.": {
-    "en": "Choose Wait or Gotta wait for Shadow to stay at the edge.",
-    "ja": "「そのまま」か「シャドウが気になる」を選んで崖の端に残ってください。",
-    "fr": "Choisissez « Attendre » ou « Nous devons attendre Shadow… » pour rester au bord.",
-    "it": "Scegli «Aspetta» o «Aspetta Shadow» per restare sul bordo.",
-    "de": "Wähle „Hierbleiben“ oder „Auf Shadow warten“, um am Rand zu bleiben.",
-    "es": "Elige «Esperar» o «Hay que esperar a Shadow…» para quedarte al borde.",
-    "ko": "‘이대로 대기하자’ 또는 ‘섀도가 걱정인데…’을(를) 골라 가장자리에 머무르세요.",
-    "zht": "選擇「不跳」或「暗影還沒來」留在邊緣。",
-    "zhc": "选择“不跳”或“暗影还没来”留在边缘。",
-    "ru": "Выберите «Подождать» или «Подождем, пока придет Шэдоу…», чтобы остаться на краю.",
-    "th": "เลือก “รอก่อน” หรือ “ต้องรอชาโดว์ก่อน…” เพื่ออยู่ที่ขอบ",
-    "pt": "Escolha “Esperar” ou “Temos que esperar o Shadow…” para ficar na borda."
-  },
   "Choose “Sure!” to buy Rust Rid for 1000 gil.": {
     "en": "Choose “Sure!” to buy Rust Rid for 1000 gil.",
     "ja": "「はい」を選び、1000ギルでサビトレールを買ってください。",
@@ -16196,5 +16168,19 @@
     "ru": "Самая быстрая рыба вне досягаемости. Подойдите ближе и повернитесь к ней.",
     "pt": "O peixe mais rápido está fora de alcance. Aproxime-se e vire-se para ele.",
     "th": "ปลาที่ว่ายเร็วที่สุดอยู่นอกระยะจับ ขยับเข้าไปใกล้แล้วหันหน้าเข้าหาปลา"
+  },
+  "{0}: removed from battle": {
+    "en": "{0}: removed from battle",
+    "ja": "{0}：戦闘から離脱",
+    "fr": "{0} : hors du combat",
+    "it": "{0}: fuori dal combattimento",
+    "de": "{0}: aus dem Kampf entfernt",
+    "es": "{0}: fuera del combate",
+    "ko": "{0}: 전투에서 이탈",
+    "zht": "{0}：已離開戰鬥",
+    "zhc": "{0}：已离开战斗",
+    "ru": "{0}: выбыл из боя",
+    "pt": "{0}: fora da batalha",
+    "th": "{0}: ออกจากการต่อสู้"
   }
 }

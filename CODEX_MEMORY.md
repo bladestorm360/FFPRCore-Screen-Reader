@@ -1,5 +1,14 @@
 # Native FFPR durable memory
 
+**December 30 FFVI Snort.** The applied Escape condition owns the target
+name. Successful removals use the ordinary battle format after the
+native action name. [Native producer and checks](docs/re/BATTLE_FEEDBACK_20261023.md#december-30-ffvi-snort-target).
+
+**December 30 FFVI Floating Continent guide.** The entry announcement and
+Shift+G use the timed escape receipts. Airship choices remain in the native
+menus. Storyline keeps physical triggers and Pathfinder keeps selected-chest
+routes. [Escape guide timing](docs/re/FLOATING_CONTINENT_GUIDANCE_20261103.md#december-30-escape-guide-timing).
+
 **December 29 FFVI Floating Continent treasure.** Four chest entries.
 The third follows passage switches before Ultima Weapon and remains in
 the story-gate-filtered list. Directions and Autowalk use its switch

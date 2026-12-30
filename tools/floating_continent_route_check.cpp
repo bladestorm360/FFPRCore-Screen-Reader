@@ -268,12 +268,29 @@ bool chest_gates()
  std::puts("Floating Continent: four baked chests, story-gate filter, escape cutoff, opened receipt");
  return true;
 }
+
+bool save_point_browse()
+{
+    // The player log supplied this successful same-map detour. Replay the
+    // browse projection separately from path search using the logged result.
+    const MapGoal goal{.map_id=431,.cell={2,7,20},.entity_id=4,.object_type=int(baked::ObjType::SavePoint)};
+    PathInfo directions;
+    directions.success=true;
+    directions.step_count=136;
+    directions.next_map_id=431;
+    directions.description=L"2 West, 1 South, 1 West, 2 South, 6 West, 2 North, and 32 more";
+    BrowseRoute browse;
+    browse_route_summary(directions,goal,true,browse);
+    std::printf("Floating save point browse: bearing %d, explicit steps %d\n",
+                browse.same_floor_detour,directions.step_count);
+    return browse.same_floor_detour && browse.reason.empty() && !directions.description.empty();
+}
 }
 int main(int argc,char** argv){using namespace floating_fixture;std::setvbuf(stdout,nullptr,_IONBF,0);
  const auto read=[](const char* p){std::ifstream f(p,std::ios::binary);return std::string(std::istreambuf_iterator<char>(f),{});};
  const auto bytes=read("data/ff6/maps.bin");if(!baked::load(bytes.data(),bytes.size())||!json::parse(read("data/ff6/mapstate.json"),fixture::records)||!json::parse(read("data/ff6/puzzles.json"),fixture::guide_recipes))return 2;
  fixture::game_id=game::Id::FF6;g_loaded=g_prepared=true;
- if(!check_blackjack_inventory()||!chest_gates())return 1;
+ if(!check_blackjack_inventory()||!chest_gates()||!save_point_browse())return 1;
  if(argc==2&&std::string(argv[1])=="--burning-house")return burning_house();
  if(argc==1||(argc==2&&std::string(argv[1])!="--diagnostic")){json::Value cases;if(!json::parse(read(argc==1?"tools/floating_continent_cases.json":argv[1]),cases))return 2;return scenario(cases);}
  auto f=flags();for(Cell at:{Cell{2,4,19},Cell{2,4,9}})for(int id:{157,151,135,96,87,80,71,160})probe(f,at,id);

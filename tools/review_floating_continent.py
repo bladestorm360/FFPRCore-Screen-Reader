@@ -35,7 +35,7 @@ def main():
    kind='guided party interaction';reason='Actual Shadow conversation is included before the normal switch/lift journey. Native recruitment receipts287/288 and object availability remain authoritative; no party mutation or hidden timer inference.'
   elif entity==155:
    assert row['script']=='sc_e_0567'
-   kind='guided native choice';reason='Choose the second option to stay. The exact decline returns to Upper70,37, unlike departure-only70,43. Owned XY predicates retire the receipt-free fallback there, so the next request reaches path marker74 rather than repeating the prompt forever.'
+   kind='Storyline waypoint';reason='Storyline can route to this trigger without announcing an answer. The return to Upper70,37 retires the fallback through the position predicates, allowing path marker74 on the next request.'
   elif entity in(52,53):
    assert row['script']=='sc_e_0595'
    kind='guided native passage';reason='Both physical escape-entry triggers retain the exact automatic Upper75,29 passage and area1=5 receipt. Normal/escape aliases remain distinct; native controls and collision are preserved.'
@@ -47,10 +47,10 @@ def main():
    kind='hazardous alternate trigger';reason='The west-side collapse sets299 and spawns encounter18; its victory records area7=1. The default treasure route avoids this trigger, and an actual resumed route now explicitly clears18 before returning to29/chest/escape. No wall or terrain is bypassed.'
   elif entity==11:
    assert row['script']=='sc_e_0607'
-   kind='guided native choice';reason='Choose the second option to wait for Shadow, then remain at the native edge. Initial wait296, arrival298 and native callback ownership are retained; no fixed timer estimate or automation. Completion waits through the exact catastrophe chain to ready191/native297.'
+   kind='timed escape endpoint';reason='The Puzzle Guide routes to the edge and hands off to the native menu. Receipt296 or leaving the continent retires the timed guide. Storyline retains the native continuation to ready191 and receipt297.'
   else:
    assert entity in range(168,175)and row['script']=='sc_e_0608'and row['group']=='ev_e_0608'
-   kind='automatic story continuation';reason='Seven native arrival/escape-event counterparts of the same Shadow continuation, not seven independent puzzle operations. The edge wait instruction preserves native timer/arrival ownership and the real airship/movie chain; no premature completion or fabricated timing.'
+   kind='automatic story continuation';reason='Seven native arrival and escape-event counterparts serve the same continuation. The game owns the timer and arrival sequence. Storyline observes the final ready map.'
   result=dict(game='ff6',**{k:row[k]for k in('submap','group','entity','raw','script')},
               script_sha256=facts.get(row['submap']+'/'+row['script'],{}).get('sha256'),
               disposition=kind,guides=['floating_continent'],reason=reason,

@@ -13371,11 +13371,11 @@
       "raw": "飛空艇がきて戻るか選択",
       "script": "sc_e_0567",
       "script_sha256": "c6f2c0aed70db8d009efcab717e10d9c2ee91df3267bdc74bba87d052d09ec7c",
-      "disposition": "guided native choice",
+      "disposition": "Storyline waypoint",
       "guides": [
         "floating_continent"
       ],
-      "reason": "Choose the second option to stay. The exact decline returns to Upper70,37, unlike departure-only70,43. Owned XY predicates retire the receipt-free fallback there, so the next request reaches path marker74 rather than repeating the prompt forever.",
+      "reason": "Storyline can route to this trigger without announcing an answer. The return to Upper70,37 retires the fallback through the position predicates, allowing path marker74 on the next request.",
       "evidence": "docs/re/FLOATING_CONTINENT_GUIDANCE_20261103.md; source hashes/exact choices/timer ownership,8 actual guide/planner cases66 actions,real model/controller and older-guide regressions."
     },
     {
@@ -13641,11 +13641,11 @@
       "raw": "飛空艇に乗るか選択",
       "script": "sc_e_0607",
       "script_sha256": "db6e1c3c76080918676b6f747a6ce12eebc7905afbb5a01fa2e82d4ea95dd038",
-      "disposition": "guided native choice",
+      "disposition": "timed escape endpoint",
       "guides": [
         "floating_continent"
       ],
-      "reason": "Choose the second option to wait for Shadow, then remain at the native edge. Initial wait296, arrival298 and native callback ownership are retained; no fixed timer estimate or automation. Completion waits through the exact catastrophe chain to ready191/native297.",
+      "reason": "The Puzzle Guide routes to the edge and hands off to the native menu. Receipt296 or leaving the continent retires the timed guide. Storyline retains the native continuation to ready191 and receipt297.",
       "evidence": "docs/re/FLOATING_CONTINENT_GUIDANCE_20261103.md; source hashes/exact choices/timer ownership,8 actual guide/planner cases66 actions,real model/controller and older-guide regressions."
     },
     {
@@ -13660,7 +13660,7 @@
       "guides": [
         "floating_continent"
       ],
-      "reason": "Seven native arrival/escape-event counterparts of the same Shadow continuation, not seven independent puzzle operations. The edge wait instruction preserves native timer/arrival ownership and the real airship/movie chain; no premature completion or fabricated timing.",
+      "reason": "Seven native arrival and escape-event counterparts serve the same continuation. The game owns the timer and arrival sequence. Storyline observes the final ready map.",
       "evidence": "docs/re/FLOATING_CONTINENT_GUIDANCE_20261103.md; source hashes/exact choices/timer ownership,8 actual guide/planner cases66 actions,real model/controller and older-guide regressions."
     },
     {
@@ -13675,7 +13675,7 @@
       "guides": [
         "floating_continent"
       ],
-      "reason": "Seven native arrival/escape-event counterparts of the same Shadow continuation, not seven independent puzzle operations. The edge wait instruction preserves native timer/arrival ownership and the real airship/movie chain; no premature completion or fabricated timing.",
+      "reason": "Seven native arrival and escape-event counterparts serve the same continuation. The game owns the timer and arrival sequence. Storyline observes the final ready map.",
       "evidence": "docs/re/FLOATING_CONTINENT_GUIDANCE_20261103.md; source hashes/exact choices/timer ownership,8 actual guide/planner cases66 actions,real model/controller and older-guide regressions."
     },
     {
@@ -13690,7 +13690,7 @@
       "guides": [
         "floating_continent"
       ],
-      "reason": "Seven native arrival/escape-event counterparts of the same Shadow continuation, not seven independent puzzle operations. The edge wait instruction preserves native timer/arrival ownership and the real airship/movie chain; no premature completion or fabricated timing.",
+      "reason": "Seven native arrival and escape-event counterparts serve the same continuation. The game owns the timer and arrival sequence. Storyline observes the final ready map.",
       "evidence": "docs/re/FLOATING_CONTINENT_GUIDANCE_20261103.md; source hashes/exact choices/timer ownership,8 actual guide/planner cases66 actions,real model/controller and older-guide regressions."
     },
     {
@@ -13705,7 +13705,7 @@
       "guides": [
         "floating_continent"
       ],
-      "reason": "Seven native arrival/escape-event counterparts of the same Shadow continuation, not seven independent puzzle operations. The edge wait instruction preserves native timer/arrival ownership and the real airship/movie chain; no premature completion or fabricated timing.",
+      "reason": "Seven native arrival and escape-event counterparts serve the same continuation. The game owns the timer and arrival sequence. Storyline observes the final ready map.",
       "evidence": "docs/re/FLOATING_CONTINENT_GUIDANCE_20261103.md; source hashes/exact choices/timer ownership,8 actual guide/planner cases66 actions,real model/controller and older-guide regressions."
     },
     {
@@ -13720,7 +13720,7 @@
       "guides": [
         "floating_continent"
       ],
-      "reason": "Seven native arrival/escape-event counterparts of the same Shadow continuation, not seven independent puzzle operations. The edge wait instruction preserves native timer/arrival ownership and the real airship/movie chain; no premature completion or fabricated timing.",
+      "reason": "Seven native arrival and escape-event counterparts serve the same continuation. The game owns the timer and arrival sequence. Storyline observes the final ready map.",
       "evidence": "docs/re/FLOATING_CONTINENT_GUIDANCE_20261103.md; source hashes/exact choices/timer ownership,8 actual guide/planner cases66 actions,real model/controller and older-guide regressions."
     },
     {
@@ -13735,7 +13735,7 @@
       "guides": [
         "floating_continent"
       ],
-      "reason": "Seven native arrival/escape-event counterparts of the same Shadow continuation, not seven independent puzzle operations. The edge wait instruction preserves native timer/arrival ownership and the real airship/movie chain; no premature completion or fabricated timing.",
+      "reason": "Seven native arrival and escape-event counterparts serve the same continuation. The game owns the timer and arrival sequence. Storyline observes the final ready map.",
       "evidence": "docs/re/FLOATING_CONTINENT_GUIDANCE_20261103.md; source hashes/exact choices/timer ownership,8 actual guide/planner cases66 actions,real model/controller and older-guide regressions."
     },
     {
@@ -13750,7 +13750,7 @@
       "guides": [
         "floating_continent"
       ],
-      "reason": "Seven native arrival/escape-event counterparts of the same Shadow continuation, not seven independent puzzle operations. The edge wait instruction preserves native timer/arrival ownership and the real airship/movie chain; no premature completion or fabricated timing.",
+      "reason": "Seven native arrival and escape-event counterparts serve the same continuation. The game owns the timer and arrival sequence. Storyline observes the final ready map.",
       "evidence": "docs/re/FLOATING_CONTINENT_GUIDANCE_20261103.md; source hashes/exact choices/timer ownership,8 actual guide/planner cases66 actions,real model/controller and older-guide regressions."
     },
     {

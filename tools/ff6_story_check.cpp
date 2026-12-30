@@ -567,6 +567,19 @@ int main(){
             const auto bank=[&](const wchar_t* name,auto& into){if(const auto* rows=values->get(name))for(const auto& row:rows->arr)into.at(size_t(row.arr[0].n))=int(row.arr[1].n);};
             bank(L"scenario",flags.scenario);bank(L"area",flags.area);bank(L"local",flags.local);bank(L"treasure",flags.treasure);bank(L"global",flags.global);
         };
+        field::map_state::Flags notice_flags;notice_flags.scenario.fill(0);
+        const auto notice=[&](int map) {
+            return field::puzzle_guide::entry_guide_available(fixture::puzzles,map,false,
+                [&](int bit){return notice_flags.scenario[static_cast<size_t>(bit)];});
+        };
+        for(int map:{431,631,432}) {
+            notice_flags.scenario[292]=0;notice_flags.scenario[296]=0;
+            expect(!notice(map),"Floating Continent entry is quiet before the escape timer");
+            notice_flags.scenario[292]=1;
+            expect(notice(map),"active escape mechanics are announced on a ready Floating Continent floor");
+            notice_flags.scenario[296]=1;
+            expect(!notice(map),"the native decision ends the escape guide entry notice");
+        }
         for(const auto& row:cases.arr){
             Snapshot s;s.locale=L"en";s.map=row.get(L"map")?int(row.get(L"map")->n):431;
             s.flags.scenario.fill(0);s.flags.treasure.fill(0);s.flags.area.fill(0);s.flags.local.fill(0);s.flags.global.fill(0);s.flags.scenario[286]=1;
@@ -574,7 +587,10 @@ int main(){
             for(const auto& step:row.get(L"steps")->arr){
                 const int id=int(step.get(L"entity")->n);++plans;const auto p=plan(s);
                 expect(p.supported&&!p.unknown&&!p.finished,"Floating Continent native receipt state has valid unfinished guidance");
-                bool found=false;for(const auto& target:p.targets)found|=target.goal.entity_id==id;
+                bool found=false;for(const auto& target:p.targets)if(target.goal.entity_id==id){
+                    found=true;
+                    if(id==155||id==11)expect(target.instruction.empty(),"Storyline routes to the native trigger without preferring a choice");
+                }
                 expect(found,"every full journey/resume includes its actual next native objective");
                 if(id==74)expect(!has_target(p,s.map,155),"exact native decline landing retires the otherwise receipt-free airship fallback");
                 if(id==10)expect(!has_target(p,s.map,21)&&!has_target(p,s.map,22),"escape chest must be collected before either irreversible collapse trigger");

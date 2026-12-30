@@ -331,7 +331,7 @@ Plan plan(const Snapshot& input){
     return out;
  }
  if(input.map==540){field::baked_nav::GuideTarget target;target.goal.map_id=540;target.goal.entity_id=2;target.instruction=L"Choose Yes to feed at least 22 coral at once.";out.targets.push_back(target);return out;}
- if(input.map==431||input.map==631){field::baked_nav::GuideTarget target;target.goal.map_id=input.map;target.goal.entity_id=fixture::floating_control;target.instruction=L"At the airship prompt, choose No to stay here.";out.targets.push_back(target);return out;}
+ if(input.map==431||input.map==631){field::baked_nav::GuideTarget target;target.goal.map_id=input.map;target.goal.entity_id=fixture::floating_control;out.targets.push_back(target);return out;}
  if(input.map==445&&fixture::door_wait){out.owzer_door_wait=true;out.note=L"Left door preview";return out;}
  if(input.map==504){field::baked_nav::GuideTarget roof;roof.goal.map_id=504;roof.goal.cell={1,37,12};roof.kind=field::TargetKind::Spot;if(input.player==field::baked_route::Cell{1,9,19}){roof.goal.cell={1,9,20};out.finish_on_exit=505;out.roof_timed=false;}else out.roof_timed=true;out.targets.push_back(roof);out.roof_start=input.player;return out;}
  field::baked_nav::GuideTarget target;target.goal.map_id=input.map==386?386:input.map==466?466:498;target.goal.cell={1,4,5};target.goal.entity_id=input.map==386?11:input.map==466?0:42;target.instruction=input.map==386?fixture::clock_instruction:input.map==466?L"Examine the gravestone. Choose Yes, then WEHT, DLRO, QSSI, ERAU.":L"Guide";out.targets.push_back(target);
@@ -935,15 +935,39 @@ int main(){
     stop(false);fixture::verbosity=-1;fixture::speech.clear();next(true);fixture::flush();
     {auto delivered=std::move(fixture::route);field::PathInfo selected;selected.success=true;selected.guidance_index=0;selected.description=L"3 West";selected.guidance=L"Operate the switch.";if(delivered)delivered(selected);}
     expect(!fixture::speech.empty()&&fixture::speech.back().find(L"Puzzle guide:")==std::wstring::npos&&fixture::speech.back().find(L"Operate the switch.")!=std::wstring::npos,"FFVI default Minimal retains directions/action and omits activation metadata");stop(false);
-    for(int mid:{431,631})for(int control:{155,11}){
-        stop(false);fixture::map=mid;fixture::floating_control=control;next(true);fixture::flush();
-        auto delivered=std::move(fixture::route);field::PathInfo selected;selected.success=true;selected.guidance_index=0;selected.guidance=L"At the airship prompt, choose No to stay here.";if(delivered)delivered(selected);
-        fixture::choice=true;fixture::ready=false;const int reads=fixture::state_reads,calls=fixture::requests;const auto lines=fixture::speech.size();next(true);next(true);
-        expect(fixture::state_reads==reads&&fixture::requests==calls&&fixture::speech.size()==lines+2&&fixture::speech.back()==selected.guidance,"both Floating Continent airship choices repeat owned instructions on both aliases without native snapshots or routes");
-        g_last_goal->entity_id=71;expect(!epitaph_repeat_available(),"the nearby boss cannot inherit an airship-choice instruction");g_last_goal->entity_id=control;
-        events::fire(events::Kind::MapChanging);expect(!epitaph_repeat_available(),"native map boundary retires Floating Continent choice cache");fixture::choice=false;fixture::ready=true;stop(false);
+    for(int mid:{431,631}) {
+        stop(false);fixture::map=mid;fixture::floating_control=155;
+        fixture::flags.scenario[292]=0;fixture::flags.scenario[296]=0;
+        expect(!queries::is("GameModule.HasPuzzleGuide"),"no Floating Continent Puzzle Guide before the timer");
+        const auto before=fixture::requests;
+        actions::run("GameModule.PuzzleGuide");fixture::flush();
+        expect(!g_active&&fixture::requests==before,"pre-escape Puzzle Guide starts no route");
+        actions::run("GameModule.StorylineWalk");fixture::flush();
+        field::PathInfo selected;selected.success=true;selected.guidance_index=0;selected.description=L"3 West";
+        if(auto delivered=std::move(fixture::route))delivered(selected);
+        expect(g_last_goal&&g_last_goal->entity_id==155&&fixture::speech.back()==L"3 West",
+               "pre-escape Storyline still routes to the trigger without giving a choice instruction");
+
+        fixture::flags.scenario[292]=1;fixture::floating_control=11;fixture::finish_exit=191;
+        expect(queries::is("GameModule.HasPuzzleGuide"),"real timer exposes the Floating Continent Puzzle Guide");
+        actions::run("GameModule.PuzzleGuide");fixture::flush();
+        if(auto delivered=std::move(fixture::route))delivered(selected);
+        expect(g_floating_escape_guide&&g_last_goal&&g_last_goal->entity_id==11&&g_finish_on_exit==0&&
+            fixture::speech.back()==L"3 West","timed Puzzle Guide routes to the edge without an answer or story continuation");
+        fixture::choice=true;fixture::ready=false;
+        const int reads=fixture::state_reads,calls=fixture::requests;const auto lines=fixture::speech.size();
+        expect(!queries::is("GameModule.PuzzleGuideRepeatDuringEvent"),"native airship choice receives no repeated guide hint");
+        next(true);
+        expect(fixture::state_reads==reads&&fixture::requests==calls&&fixture::speech.size()==lines,
+               "the native choice owns its input without guide speech or routing");
+        fixture::choice=false;fixture::ready=true;
+        if(mid==431)fixture::flags.scenario[296]=1;
+        else fixture::map=191;
+        actions::run("GameModule.FieldStateChanged");
+        expect(fixture::step&&!fixture::step()&&!g_active,"waiting or leaving retires the timed escape guide");
+        if(mid==431)expect(!queries::is("GameModule.HasPuzzleGuide"),"waiting does not reoffer the guide");
     }
-    fixture::map=631;fixture::floating_control=11;fixture::finish_exit=191;fixture::exit_through={119,431,605,608,334,582,1,584,2,192,190};next(true);fixture::flush();
+    fixture::map=631;fixture::floating_control=11;fixture::finish_exit=191;fixture::exit_through={119,431,605,608,334,582,1,584,2,192,190};actions::run("GameModule.StorylineWalk");fixture::flush();
     for(int mid:fixture::exit_through){
         fixture::ready=false;events::fire(events::Kind::MapChanging);fixture::map=mid;events::fire(events::Kind::MapChanged);
         expect(fixture::step&&fixture::step()&&g_active,"native catastrophe transition waits for input readiness");
@@ -951,7 +975,7 @@ int main(){
     }
     events::fire(events::Kind::MapChanging);fixture::map=191;events::fire(events::Kind::MapChanged);fixture::ready=false;
     expect(fixture::step&&fixture::step()&&g_active,"final191 still waits for native field readiness");fixture::ready=true;
-    expect(!fixture::step()&&!g_active&&fixture::speech.back()==L"Puzzle guide finished","only final ready191 finishes the complete native escape chain");fixture::finish_exit=0;fixture::exit_through.clear();
+    expect(!fixture::step()&&!g_active&&fixture::speech.back()==L"Puzzle guide finished","only final ready191 finishes the complete Storyline escape chain");fixture::finish_exit=0;fixture::exit_through.clear();g_storyline_route=false;
     stop(false);fixture::map=540;fixture::finish_scenario=461;fixture::flags.scenario[461]=0;next(true);fixture::flush();
     {auto delivered=std::move(fixture::route);field::PathInfo selected;selected.success=true;selected.guidance_index=0;selected.guidance=L"Choose Yes to feed at least 22 coral at once.";if(delivered)delivered(selected);fixture::choice=true;fixture::ready=false;const auto reads=fixture::state_reads,calls=fixture::requests;const auto lines=fixture::speech.size();next(true);next(true);expect(fixture::state_reads==reads&&fixture::requests==calls&&fixture::speech.size()==lines+2&&fixture::speech.back()==selected.guidance,"coral choice repeats owned instructions without reads or routing");fixture::choice=false;fixture::ready=true;}
     events::fire(events::Kind::BattleEntering);events::fire(events::Kind::BattleEnd);

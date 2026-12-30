@@ -68,7 +68,8 @@ int main(){
  std::thread vehicle_directions([&]{directions=plan_snapshot(vehicle_target->route);});vehicle_directions.join();
  std::thread vehicle_browse([&]{browse=plan_browse_snapshot(browse_copy);});vehicle_browse.join();
  expect(directions.path.success,"logged Invincible197,42 to parked Nautilus46,57 has an actual selected route");
- expect(browse.route.direct||!browse.route.reason.empty(),"a valid vehicle route's browse label gives distance or its required action, never bare Not directly reachable");
+ expect(browse.route.same_floor_detour&&browse.route.reason.empty(),
+        "the parked Nautilus listing gives a bearing without the route's mountain-crossing directions");
  std::printf("Nautilus browse: direct%d reason=%ls; directions%d phases%zu\n",browse.route.direct,browse.route.reason.c_str(),directions.path.success,directions.path.walk_phases.size());
  expect(fixture::wrong_owner==0,"all journey decisions use owned snapshot data without native calls");
  std::printf("Wind route: success%d board9%d listed%d; moved%d/%d; missing%d; two-craft%d, %.3fms owned selected+list\n",original.path.success,boards(original,9),listed.empty()?-1:listed[0],board_cell(updated,9).x,board_cell(updated,9).y,missing.path.success,two.path.success,elapsed);

@@ -1011,8 +1011,8 @@ template<class Expect> void check_ff4_lunar_subterrane_exits(Expect expect)
             if (!directions.success) continue;
             if (exit.a == 296) ++reachable_stairs;
             const auto browse = plan_browse_snapshot(snapshot).route;
-            expect(browse.direct || browse.via_map_id || !browse.reason.empty(),
-                   "A reachable Lunar Subterrane exit always has a meaningful browse description");
+            expect(browse.direct || browse.same_floor_detour || browse.via_map_id || !browse.reason.empty(),
+                   "A reachable Lunar Subterrane exit has a bearing, a floor or a prerequisite");
         }
         expect(reachable_stairs > 0, "The fixture exercises the real same-map stairs on B1");
     });
@@ -2078,7 +2078,9 @@ int main() {
                     hover.position=world_of_cell(*world,start);hover.vehicle={true,2,7,L""};
                     hover.goal.map_id=hover.map_id;hover.goal.cell={1,exit.tx,exit.ty};hover.goal.entity_id=exit.entity_id();hover.kind=field::TargetKind::Transition;
                     BrowsePlanned result;std::thread flight([&]{result=plan_browse_snapshot(hover);});flight.join();
-                    expect(result.route.reason.rfind(L"Fly ",0)==0&&result.route.reason.find(L"land")!=std::wstring::npos,"Antlion hovercraft browse says Fly then land");
+                    expect(!result.route.reason.starts_with(L"Fly ")&&
+                        (result.route.direct||result.route.same_floor_detour||result.route.via_map_id>0||!result.route.reason.empty()),
+                        "Antlion hovercraft listing gives a bearing or brief prerequisite without flight directions");
                     std::printf("FF4 Hovercraft Antlion from %d,%d: %ls\n",start.x,start.y,result.route.reason.c_str());checked=true;break;
                 }
             }

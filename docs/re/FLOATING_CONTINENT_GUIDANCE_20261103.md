@@ -1,22 +1,16 @@
 # Floating Continent complete map and story guide
 
-Source/focused/documentation Closed. Actual guide/planner/model/controller,
-semantic, canonical wiring and preservation checks pass. No Main DLL,
-installation, game execution or gameplay confirmation yet. See the single
-[audit ledger](MAP_AUDIT_FOLLOWUPS_20261028.md) for the wider assignment.
+See the [audit ledger](MAP_AUDIT_FOLLOWUPS_20261028.md) for the wider assignment.
 
-Shift+G follows the normal switch/lift/path journey, four treasures, Ultima
-Weapon, confrontation/collapse, timed escape, Nerapa, native airship choice and
-catastrophe continuation. Ctrl+G stops. Shared Minimal verbosity defaults to
-directions and essential actions; Verbose adds metadata. No input automation or
-timer manipulation is added. Treasure labels remain type-only.
+Shift+G covers the timed escape mechanics through the final edge. Ctrl+G
+stops. Storyline covers the normal journey, Ultima Weapon, the collapse and
+the native story continuation. The selected chest drives its Pathfinder
+directions and Autowalk. Minimal verbosity gives directions and actions.
+Verbose adds context. Treasure labels identify the type.
 
-The normal airship prompt must be declined to continue toward the summit.
-Choose its second option. Native staging moves the player and then restores
-Upper70,37 on decline. Upper70,43 belongs to departure, not the stay branch.
-The guide first tries path marker74, then offers the blocking prompt if needed.
-An owned XY predicate removes that receipt-free fallback at its actual restored
-tile; the controller cannot keep prioritizing the finished prompt indefinitely.
+Storyline can route to the native trigger 155 while its passage blocks marker
+74. The game presents the choice upon contact. The exact return to upper 70,37
+retires the trigger as a fallback through the authored position predicates.
 
 During escape, collect chest10 from the east before either21/22 changes the
 stage to11. The latter closes native walls24–27 and cuts off the approaches.
@@ -29,13 +23,11 @@ records area7=1. A real resume check initially failed because that branch was
 missing; the guide now clears18 before returning through29 and the chest/exit
 sequence. The normal safe route never invents encounter18 when it is absent.
 
-At the final airship prompt choose the second option to wait for Shadow and
-remain at the edge. The first wait sets296; actual arrival sets298. The native
-timer/callback retains ownership; the guide does not guess how many seconds to
-wait. Shadow's arrival and the temporary airship119 are not final completion.
-The exact sc_e_0607_1 through _13 continuation passes119,431,605,608,334,582,1,
-584,2,192,190 and reaches ready191/native297. Existing completion ownership
-preserves those reviewed intermediate maps and waits for native field readiness.
+The timed guide routes to the final edge, where the native menu takes focus.
+The guide expires when the player remains at the edge (receipt 296) or leaves
+the continent. For Storyline, the native continuation passes through maps 119,
+431, 605, 608, 334, 582, 1, 584, 2, 192 and 190, then finishes at ready map 191
+with receipt 297.
 
 The save-room432 guide returns through the actual431 PointIn3 at Upper90,50.
 Its factual entry is Default9,11. An earlier working note called the return
@@ -47,11 +39,11 @@ PointIn3/continuation; no new save-room geometry or arrival override is needed.
 | --- | --- |
 | Authored objectives | `tools/author_floating_continent_guide.py`,18th story guide on431/631/432. Both shared-geometry aliases select phase by actual receipts. All17 older story/five static recipes and prior catalog values preserved. |
 | Rule evaluation | `src/games/ff6/story_model.cpp`; existing bounded32-guide model. New player_x predicate reads the existing owned cell, with no new native capture. Native flags/area/treasure receipts own advancement. |
-| Live guide and choices | `src/games/ff6/story_guidance.cpp`; existing Navigation worker and native owner. Exact431/631 controls155/11 reuse the512-character owned instruction cache during native choices. No snapshots/routes/native reads on those repeats. Map/battle/stop/title ownership remains. |
+| Live guide availability | `src/games/ff6/story_guidance.cpp` checks the native escape start and edge receipts on the ready owner. `entry_when` in the recipe applies the same receipts to map-entry announcements without gating Storyline. Both airship triggers have empty advice and are excluded from modal hints. |
 | Initializer projection | `tools/author_floating_continent_state.py`, exact hash guard in `tools/bake_map_state.py`: four native scenery/timer-registration initializer operations are projection no-ops. Real game timer and scenery still execute. Other state code and rooms unchanged. |
 | Automatic passages | `tools/author_floating_continent_passages.py`: twelve exact native transfers/arrivals. Same-map encoding preserves431/631 identity, current native layer and all collision. Native geometry/objects/masters remain; only12 Warp/12 graph-only PointIn rows added. |
 | Native evidence | `floating_continent_native_20261103.json`: exact script identities, two choices, save return, irreversible chest and final continuation. Raw recovered bodies/disassembly remain outside every Git tree. Existing FFVI build-matched timer/scenery evidence is in the external `ff6_floating_continent_20261103` archive. |
-| Language | `tools/modtext_floating_continent.py`: three new stay/wait/missed-chest instructions in all12 languages; no unrelated catalog edits. |
+| Language | `tools/modtext_floating_continent.py` maintains the missed-chest and gate text in all 12 languages. The game provides its own choice text. |
 | Physical qualification | `tools/floating_continent_route_check.cpp`, `tools/floating_continent_cases.json`: actual authored model plus production planner, native-state blockers and real bakes. Four complete alias journeys, save return, missed chest, alternate collapse and waiting resume. `--diagnostic` retains the earlier investigative census. |
 
 Eight actual guide/planner cases cover66 actions, including full16-action normal
@@ -59,8 +51,8 @@ and12-action escape journeys on both aliases. The save-room case validates its
 real transition arrival; alternate-collapse and native-wait cases retain actual
 state and collision. Actual `ff6_story_check` validates all prior guides/current
 target identities, every new state, unknown receipts and completion. Actual
-`ff6_story_runtime_check` covers choice-repeat ownership on both aliases and
-all11 intermediate maps through ready191; stop/map/modal guards remain.
+`ff6_story_runtime_check` covers phase availability, neutral route delivery,
+native choice focus and the intermediate Storyline maps through ready 191.
 
 The guide adds no hook, timer, poll, native pointer on workers or input action.
 Existing copied cells/flag snapshots and context/preview cancellation are reused.
@@ -183,3 +175,22 @@ recovery from upper 36,37. Pathfinder speech and native Autowalk checks
 also passed. FFVI has the verified update installed.
 [Payload verification](../SECURITY_AND_DISTRIBUTION.md#december-29-ffvi-floating-continent-switch-contact).
 Gameplay confirmation of the four switch interactions is pending.
+
+### December 30 Save Point listing
+
+The player log recorded a same-map detour from upper 98,40 to the
+Save Point at upper 7,20. The browse planner used the full route description
+as a fallback when the detour had no specific gate or intermediate floor.
+It now publishes that detour as a straight-line bearing. A destination
+reached directly through its named floor uses that floor label once.
+Explicit directions still use the planned walking legs.
+
+### December 30 escape guide timing
+
+The playthrough log at 176135.328 recorded Storyline Walk announcing an
+airship answer during the approach, before the timer. The rule for the earlier
+trigger supplied that answer as soon as the route was ready. Both trigger rules
+now leave the choice to the game. The map-entry announcement and Shift+G use
+the start receipt 292 and edge receipt 296. The timed guide ends at the native
+handoff while Storyline can complete the later scripted route. Pathfinder keeps
+its selected-chest routes for both phases.

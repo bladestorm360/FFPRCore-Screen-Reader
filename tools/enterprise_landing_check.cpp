@@ -43,8 +43,9 @@ int main() {
         std::thread worker([&]{plan=plan_snapshot(snapshot);});worker.join();
         const auto plan_ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-t).count();
         std::thread browse_worker([&]{browse=plan_browse_snapshot(snapshot);});browse_worker.join();
-        expect(browse.route.reason.starts_with(L"Fly ")&&!browse.route.reason.starts_with(L"Walk "),
-            "actual airborne browse approach uses Fly before its native landing action");
+        expect(browse.route.reason==L"land on water"||
+               (browse.route.reason.empty()&&(browse.route.direct||browse.route.same_floor_detour||browse.route.via_map_id>0)),
+            "airborne browse gives the landing prerequisite or location without flight instructions");
         Cell plan_land{};bool plan_has=false;for(const auto& p:plan.path.walk_phases)
             if(p.vehicle_before==route_progress::VehicleAction::ConfirmBoard && p.transportation_id==13 && p.action_cell){plan_land=*p.action_cell;plan_has=true;break;}
         std::printf("start (%d,%d): steps=%d air=%d ship=%d foot=%d landing=(%d,%d), witness=(%d,%d) valid=%d pure=%.3fms expansions=%zu queue=%zu plan=%d steps=%d landing=(%d,%d) %.3fms\n",start.x,start.y,route.steps,moved[1],moved[0]+moved[2],moved[3],landing.x,landing.y,later.x,later.y,witness,pure_ms,route.expansions,route.peak_queue,plan.path.success,plan.path.step_count,plan_land.x,plan_land.y,plan_ms);

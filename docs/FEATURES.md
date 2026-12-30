@@ -18,11 +18,11 @@ opened receipts remain passable without him. Reader18/six-door93 and current
 FFI/FFIII key regressions pass. No native writes/clone/hook or new puzzle recipe.
 Combined delivery/gameplay pending; other43 Narshe interactions remain required.
 
-November3 [Floating Continent](re/FLOATING_CONTINENT_GUIDANCE_20261103.md):
-Shift+G covers the complete normal/timed escape journey and all four treasures,
-native stay/wait choices, save return, alternate-collapse recovery and final
-ready completion. Eight actual guide/planner cases66 actions and current/older
-model/controller checks pass; source/focused Closed. Combined delivery pending.
+December 30 [Floating Continent](re/FLOATING_CONTINENT_GUIDANCE_20261103.md):
+Shift+G covers the timed escape mechanics through the final edge. Storyline
+directs the normal route and the native story continuation. Pathfinder routes
+to the selected treasure and its switches. The game's menus present both
+airship decisions.
 
 November3 [puzzle verbosity](re/PUZZLE_VERBOSITY_20261103.md): all-six F8 >
 Navigation > Puzzle guide verbosity, saved0/Minimal by default or1/Verbose.
