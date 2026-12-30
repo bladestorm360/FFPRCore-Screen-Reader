@@ -235,7 +235,9 @@ python tools\modtext_lethe.py --check > build_check\modtext_lethe_report.txt 2>&
 if errorlevel 1 exit /b 1
 python tools\author_mt_kolts.py --check > build_check\author_mt_kolts_report.txt 2>&1
 if errorlevel 1 exit /b 1
-python tools\review_mt_kolts.py --check > build_check\review_mt_kolts_report.txt 2>&1
+python tools\review_mt_kolts.py --check --native-evidence > build_check\review_mt_kolts_report.txt 2>&1
+if errorlevel 1 exit /b 1
+python tools\modtext_south_figaro.py --check --native-evidence > build_check\modtext_south_figaro_report.txt 2>&1
 if errorlevel 1 exit /b 1
 python tools\author_late_opera.py --check > build_check\author_late_opera_report.txt 2>&1
 if errorlevel 1 exit /b 1

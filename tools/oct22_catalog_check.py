@@ -6,6 +6,7 @@ from modtext_oct22 import extend
 from event_label_identities import SPRITES
 
 ROOT=Path(__file__).absolute().parent.parent
+ROUTE_ONLY={(3,'世界一周'),(6,'帝国兵領のブラックジャック号')}
 
 def main():
     common=json.loads((ROOT/'data/common/mod_text.json').read_text(encoding='utf8'))
@@ -17,6 +18,7 @@ def main():
         placeholders=set(re.findall(r'\{\d+\}',key))
         assert all(set(re.findall(r'\{\d+\}',value))==placeholders for value in entry.values()), key
     physical=0
+    route_only=set()
     for n in range(1,7):
         labels=json.loads((ROOT/f'data/ff{n}/eventlabels.json').read_text(encoding='utf8'))
         override=json.loads((ROOT/f'data/ff{n}/mod_text.json').read_text(encoding='utf8'))
@@ -27,7 +29,7 @@ def main():
             if label=='@route-only':
                 # Reviewed navigation metadata is filtered before speech. Its
                 # defensive formatter yields the existing Event trigger key.
-                assert n==3 and raw=='世界一周', (n,raw,label)
+                route_only.add((n,raw))
                 assert set(common['Event trigger'])==langs
                 continue
             if label.startswith('@name:'):
@@ -39,6 +41,7 @@ def main():
             assert translated and set(translated)==langs and all(translated.values()), (n,label)
         audit=json.loads((ROOT/f'docs/re/ff{n}_event_label_audit.json').read_text(encoding='utf8'))
         physical+=sum(row['reason'].startswith(('reviewed physical','reviewed mapobject','physical-object','bare interactible')) for row in audit)
+    assert route_only==ROUTE_ONLY, route_only
     gate=json.loads((ROOT/'data/ff2/eventlabels.json').read_text(encoding='utf8'))
     assert gate['鉄格子']=='Iron gate' and gate['@sprite:72']=='Iron gate'
     print(f'October22 catalogs: {len(recipes)} entries x12 locales; {sum(map(len,SPRITES.values()))} reviewed sprite IDs; {physical} physical identity rows; passed')

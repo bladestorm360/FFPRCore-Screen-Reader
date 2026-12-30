@@ -234,6 +234,11 @@ default branch and push permission. A separate GitHub CLI login is unnecessary.
    repository data. Run `smoketest.bat` for the isolated proxy, boot and logger
    checks. Both run without a game installation. Gameplay confirmations are in
    [TESTING.md](TESTING.md).
+
+   The Mt. Kolts and South Figaro checks validate the checked-in data during the
+   standard build. The native-evidence phase additionally checks their pinned
+   source captures. The guide authoring checks share the current localized text
+   used by the game build.
 4. Prepare a folder with the requested release name, containing the mod and all required
    runtime dependencies, notices and both README formats. Use the already-installed
    7-Zip through the complete-bundle command, substituting the requested version/name:

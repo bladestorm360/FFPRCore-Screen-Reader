@@ -5,17 +5,17 @@ from author_ff5_pyramid import SWITCH,TRIGGER,GO,WAIT,TABLET
 R=Path(__file__).resolve().parents[1]
 TEXT={
 'en':(SWITCH,TRIGGER,GO,WAIT,TABLET,'Defeat the guardians.'),
-'ja':('スイッチを操作してください。','この地点を通過して、もう一度ガイドを呼び出してください。','今です。安全な床まで進んでください。','床が切り替わるまで待ってください。','石板に触れ、イベントが終わるまで待ってください。','守護者たちを倒してください。'),
-'fr':('Actionnez l’interrupteur.','Traversez ce point, puis redemandez le guidage.','Allez-y. Rejoignez le sol sûr.','Attendez que le sol change.','Touchez la tablette et attendez la fin des scènes.','Battez les gardiens.'),
-'it':('Aziona l’interruttore.','Attraversa questo punto, poi richiedi la guida.','Vai ora. Raggiungi il pavimento sicuro.','Attendi che il pavimento cambi.','Tocca la tavoletta e attendi la fine delle scene.','Sconfiggi i guardiani.'),
-'de':('Betätige den Schalter.','Überquere diesen Punkt und fordere erneut Führung an.','Jetzt los. Gehe zum sicheren Boden.','Warte, bis sich der Boden ändert.','Berühre die Tafel und warte das Ende der Szenen ab.','Besiege die Wächter.'),
-'es':('Acciona el interruptor.','Cruza este punto y vuelve a solicitar la guía.','Ve ahora. Llega al suelo seguro.','Espera a que cambie el suelo.','Toca la tablilla y espera a que terminen las escenas.','Derrota a los guardianes.'),
-'ko':('스위치를 조작하세요.','이 지점을 지나고 안내를 다시 요청하세요.','지금 이동하세요. 안전한 바닥으로 가세요.','바닥이 바뀔 때까지 기다리세요.','석판을 만지고 장면이 끝날 때까지 기다리세요.','수호자들을 쓰러뜨리세요.'),
-'zht':('操作開關。','通過此處，然後再次請求引導。','現在前進，到安全的地板。','等待地板切換。','觸碰石板，等待劇情結束。','打倒守護者。'),
-'zhc':('操作开关。','通过此处，然后再次请求引导。','现在前进，到安全的地板。','等待地板切换。','触碰石板，等待剧情结束。','打倒守护者。'),
-'ru':('Нажмите переключатель.','Пройдите через эту точку и снова запросите указания.','Идите сейчас. Дойдите до безопасного пола.','Дождитесь смены пола.','Коснитесь таблички и дождитесь окончания сцен.','Победите стражей.'),
-'pt':('Acione o interruptor.','Atravesse este ponto e solicite a orientação novamente.','Vá agora. Alcance o piso seguro.','Espere o piso mudar.','Toque a tábua e espere as cenas terminarem.','Derrote os guardiões.'),
-'th':('ใช้งานสวิตช์','ผ่านจุดนี้ แล้วขอคำแนะนำอีกครั้ง','ไปตอนนี้ มุ่งไปยังพื้นปลอดภัย','รอให้พื้นเปลี่ยน','แตะแผ่นศิลาแล้วรอจนฉากจบ','เอาชนะผู้พิทักษ์'),
+'ja':('スイッチを操作してください。','この地点を通過してください。','今です。安全な床まで進んでください。','床が切り替わるまで待ってください。','石板に触れ、イベントが終わるまで待ってください。','守護者たちを倒してください。'),
+'fr':('Actionnez l’interrupteur.','Traversez ce point.','Allez-y. Rejoignez le sol sûr.','Attendez que le sol change.','Touchez la tablette et attendez la fin des scènes.','Battez les gardiens.'),
+'it':('Aziona l’interruttore.','Attraversa questo punto.','Vai ora. Raggiungi il pavimento sicuro.','Attendi che il pavimento cambi.','Tocca la tavoletta e attendi la fine delle scene.','Sconfiggi i guardiani.'),
+'de':('Betätige den Schalter.','Überquere diese Stelle.','Jetzt los. Gehe zum sicheren Boden.','Warte, bis sich der Boden ändert.','Berühre die Tafel und warte das Ende der Szenen ab.','Besiege die Wächter.'),
+'es':('Acciona el interruptor.','Cruza este punto.','Ve ahora. Llega al suelo seguro.','Espera a que cambie el suelo.','Toca la tablilla y espera a que terminen las escenas.','Derrota a los guardianes.'),
+'ko':('스위치를 조작하세요.','이 지점을 지나세요.','지금 이동하세요. 안전한 바닥으로 가세요.','바닥이 바뀔 때까지 기다리세요.','석판을 만지고 장면이 끝날 때까지 기다리세요.','수호자들을 쓰러뜨리세요.'),
+'zht':('操作開關。','經過這個位置。','現在前進，到安全的地板。','等待地板切換。','觸碰石板，等待劇情結束。','打倒守護者。'),
+'zhc':('操作开关。','经过这个位置。','现在前进，到安全的地板。','等待地板切换。','触碰石板，等待剧情结束。','打倒守护者。'),
+'ru':('Нажмите переключатель.','Пройдите через эту точку.','Идите сейчас. Дойдите до безопасного пола.','Дождитесь смены пола.','Коснитесь таблички и дождитесь окончания сцен.','Победите стражей.'),
+'pt':('Acione o interruptor.','Passe por este ponto.','Vá agora. Alcance o piso seguro.','Espere o piso mudar.','Toque a tábua e espere as cenas terminarem.','Derrote os guardiões.'),
+'th':('ใช้งานสวิตช์','เดินผ่านจุดนี้','ไปตอนนี้ มุ่งไปยังพื้นปลอดภัย','รอให้พื้นเปลี่ยน','แตะแผ่นศิลาแล้วรอจนฉากจบ','เอาชนะผู้พิทักษ์'),
 }
 ENEMY={'en':'Defeat the enemy.','ja':'敵を倒してください。','fr':'Battez l’ennemi.','it':'Sconfiggi il nemico.','de':'Besiege den Gegner.','es':'Derrota al enemigo.','ko':'적을 쓰러뜨리세요.','zht':'打倒敵人。','zhc':'打倒敌人。','ru':'Победите врага.','pt':'Derrote o inimigo.','th':'เอาชนะศัตรู'}
 TEXT={lang:(*v,ENEMY[lang])for lang,v in TEXT.items()}

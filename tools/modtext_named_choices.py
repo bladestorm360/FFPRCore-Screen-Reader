@@ -81,10 +81,6 @@ def choice_rows():
         add(6, 'Choose “Sure!” to buy Rust Rid for 1000 gil.', lang, BUY[lang].format(names['Sure!']))
         add(6, 'Choose Yes to read the letter, then Yes to deliver the reply.', lang,
             LETTER[lang].format(native('E0727_00_278_c_01'), native('E0727_02_278_c_01')))
-        add(6, 'Choose Yes to feed at least 22 coral at once.', lang,
-            CORAL[lang].format(native('E0943_00_540_c_01')))
-        keep_coral = CHOOSE[lang].format(native('E0943_00_540_c_02'))
-        add(6, 'Choose No to keep the coral.', lang, keep_coral)
         add(6, 'Move one step north into the bed, then choose Yes to rest.', lang,
             f'{BED[lang]} {guide("Yes")}')
         add(6, 'Choose Yes to take the magicite, then win the battle.', lang, f'{guide("Yes")} {WIN[lang]}')
@@ -112,14 +108,6 @@ LETTER = dict(zip(LANG, (
     'Выберите «{0}», чтобы прочитать письмо, а затем «{1}», чтобы доставить ответ.',
     'เลือก “{0}” เพื่ออ่านจดหมาย แล้วเลือก “{1}” เพื่อส่งคำตอบ',
     'Escolha “{0}” para ler a carta e depois “{1}” para entregar a resposta.',
-)))
-CORAL = dict(zip(LANG, (
-    'Choose {0} to feed at least 22 coral at once.', '「{0}」を選び、一度にサンゴを22個以上与えてください。',
-    'Choisissez « {0} » pour donner au moins 22 coraux d’un coup.', 'Scegli «{0}» per dare almeno 22 coralli in una volta.',
-    'Wähle „{0}“, um mindestens 22 Korallen auf einmal zu füttern.', 'Elige «{0}» para darle al menos 22 corales de una vez.',
-    '‘{0}’을(를) 골라 산호를 한 번에 22개 이상 주세요.', '選擇「{0}」，一次餵至少22個珊瑚。',
-    '选择“{0}”，一次喂至少22个珊瑚。', 'Выберите «{0}», чтобы скормить за раз не меньше 22 кораллов.',
-    'เลือก “{0}” เพื่อป้อนปะการังอย่างน้อย 22 ชิ้นในครั้งเดียว', 'Escolha “{0}” para dar pelo menos 22 corais de uma vez.',
 )))
 BUY = dict(zip(LANG, (
     'Choose “{0}” to buy Rust Rid for 1000 gil.', '「{0}」を選び、1000ギルでサビトレールを買ってください。',
