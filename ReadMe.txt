@@ -1,14 +1,14 @@
-Final Fantasy Pixel Master Core Screen Reader V1.2
+Final Fantasy Pixel Master Core Screen Reader V1.2.1
 
 Purpose
 
 Adds speech, menu and battle reading, pathfinding, optional autowalk and audio navigation to FINAL FANTASY I-VI Pixel Remaster on Steam. One set of files supports all six games. Keyboard and controller controls are supported.
 
-V1.2 improves Storyline, vehicle and dungeon routing, especially in FFV. Autowalk can follow supported puzzle steps and resume toward the same destination after a battle. The release also adds on-demand map, terrain and Bestiary descriptions, and improves announcements for visible enemy statuses. The Windows setup checks GitHub for updates and manages installations across all six games.
+V1.2.1 improves Pathfinder labels, route summaries and Autowalk through scripted transitions and puzzles. It corrects Game Over speech across all six games and expands descriptions for the FFV finale and several FFVI scenes. The Windows setup checks GitHub for updates and manages installations across all six games.
 
 Known Issues
 
-The player confirmed completing FFI through FFV with the mod. Many automatic animation cues are still missing or have not played in reported testing. In FFV this includes the final Exdeath event, battle and ending through the credits. Some dialogue speakers and battle targets, including Neo Exdeath's four target regions, are still missing on-demand sprite descriptions.
+The player confirmed completing FFI through FFV with the mod. The new descriptions for the FFV finale and Neo Exdeath's four target regions have passed offline checks and await gameplay confirmation. Automatic animation and on-demand sprite description coverage remains incomplete.
 
 In FFV, the field Magic menu still displays the standard MP cost with a Gold Hairpin equipped. The mod reads the value the game shows. In battle the game displays the reduced cost and the mod reads that value.
 
