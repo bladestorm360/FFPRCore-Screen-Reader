@@ -343,9 +343,11 @@ int verify() {
                 riding.path.reason.c_str(),riding.path.description.c_str());
     check(riding.path.success && riding.path.next_map_id==484 && riding.pending.incoming_transition &&
           riding.pending.incoming_transition->arrival == Cell{0,12,5},"Boko enters B6 at the upper native landing");
-    check(!entrance.via_map_id && !entrance.reason.empty() && entrance.reason == riding.path.description &&
-          !riding.path.walk_phases.empty() && riding.path.walk_phases.back().action_after == L"take the exit",
-          "Boko's selected B6 entrance reads its mounted directions without calling its own landing a prerequisite");
+    check(!entrance.via_map_id && entrance.same_floor_detour && entrance.reason.empty(),
+          "Boko's selected B6 entrance lists its bearing without its landing as a prerequisite");
+    check(!riding.path.description.empty() && !riding.path.walk_phases.empty() &&
+          riding.path.walk_phases.back().action_after == L"take the exit",
+          "the explicit route gives mounted directions to the entrance");
     const auto lamp_leg = route(484,{0,12,5},flags(484,0),lamp,TargetKind::Interact);
     check(lamp_leg.path.success && !lamp_leg.path.next_map_id,"the upper landing reaches the actual Lamp on foot");
     const auto return_leg = route(483,{1,4,19},flags(483,4),lamp,TargetKind::Interact);
