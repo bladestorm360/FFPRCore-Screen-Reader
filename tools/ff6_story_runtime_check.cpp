@@ -31,7 +31,7 @@ int verbosity=-1,floating_control=155;
 bool nav_guidance=true,other_guidance=true;
 bool walk_enabled=false,walking=false;
 bool fishing_armed=false;
-int fish_walks=0;
+int fish_walks=0,fishing_refreshes=0;
 int selected_chest=-1, chest_requests=0;
 int walk_starts=0,walk_entity=-1;
 bool walk_announced=false;
@@ -218,17 +218,18 @@ bool start_windowed_guide_leg(const field::PathInfo& path,double safe_until) {
 }
 bool start_moving_guide_leg(const field::PathInfo&, const field::baked_nav::MapGoal& goal) {
     fixture::native();
-    if (!fixture::fishing_armed || goal.map_id!=192 || goal.entity_id!=16) std::abort();
+    if (!fixture::fishing_armed || !::ff6::cid_fishing::is_contact(goal.map_id,goal.entity_id)) std::abort();
     ++fixture::fish_walks;
     fixture::walking=true;
     return true;
 }
+bool refresh_guide_contact() { ++fixture::fishing_refreshes;return fixture::fishing_armed; }
 }
 namespace input {bool game_window_focused(){fixture::native();return fixture::focused;} }
 namespace ff6::cid_fishing {
-bool arm_catch() { return fixture::fishing_armed=fixture::map==192; }
-bool catch_armed() { return fixture::fishing_armed; }
-void cancel_catch() { fixture::fishing_armed=false; }
+bool arm_contact(int map,int actor) { return fixture::fishing_armed=fixture::map==map&&is_contact(map,actor); }
+bool contact_armed() { return fixture::fishing_armed; }
+void cancel_contact() { fixture::fishing_armed=false; }
 }
 namespace log_ {void write(const char*,...){} }
 namespace unity {int array_length(void* a){fixture::native();if(a==&fixture::door_locals)return 8;return a?int(static_cast<std::vector<void*>*>(a)->size()):0;} void* array_at(void* a,int i){fixture::native();return a&&i>=0&&i<array_length(a)?(*static_cast<std::vector<void*>*>(a))[i]:nullptr;} void* transform(void* p){fixture::native();return p;} Vec3 local_position(void* p){fixture::native();return static_cast<fixture::Actor*>(p)->position;} }
@@ -292,7 +293,7 @@ bool supported_map(int map){if(palace_tour_map(map))return true;if(map>=334&&map
 Plan plan(const Snapshot& input){
  Plan out;out.map=input.map;out.supported=true;out.finish_on_exit=fixture::finish_exit;out.finish_on_scenario=fixture::finish_scenario;out.finish_through=fixture::exit_through;out.introduction=L"Do not repeat this introduction";
  out.puzzle_types=input.map==162||input.map==88?2u:1u;
- if(input.map==192) {
+ if(input.map==192||input.map==191) {
     const bool feeding=input.flags.scenario[301]==1;
     field::baked_nav::GuideTarget target;
     target.goal.map_id=feeding?191:192;
@@ -1314,6 +1315,9 @@ int main(){
         fixture::route({});
         expect(fixture::fish_walks==before+1&&fixture::walking,
             "a failed initial fish snapshot still hands the live chase to Autowalk");
+        const auto reissues=fixture::fishing_refreshes;
+        actions::run("GameModule.PuzzleGuide");
+        expect(fixture::fishing_refreshes==reissues+1,"Shift+G refreshes the running contact route");
         fixture::walking=false;
         actions::run("GameModule.PuzzleGuide");fixture::flush();
         fixture::fishing_armed=false;fixture::flags.scenario[301]=1;
@@ -1325,6 +1329,27 @@ int main(){
         fixture::flush();
         expect(fixture::first_target==7&&!fixture::fishing_armed&&fixture::fish_walks==before+1,
             "after the verified catch the ready guide routes back to Cid without chasing another fish");
+        field::PathInfo walk;
+        walk.success=true;walk.step_count=1;walk.guidance_index=0;
+        walk.walk_phases.emplace_back().cells={{1,1,1},{1,1,2}};
+        fixture::route(walk);
+        events::fire(events::Kind::MapChanging);fixture::map=191;
+        expect(queries::is("FF6.CidFishing.OwnsLanding"),"the fishing guide takes over at Cid's ready cabin landing");
+        fixture::walking=false;
+        actions::run("FF6.CidFishing.Landed");fixture::flush();
+        fixture::route({});
+        expect(fixture::fishing_armed&&fixture::fish_walks==before+2,
+            "the cabin's last leg uses its one-shot native guide interaction");
+        stop(false);
+        fixture::map=191;fixture::flags.scenario[301]=0;
+        actions::run("GameModule.PuzzleGuide");fixture::flush();fixture::route(walk);
+        events::fire(events::Kind::MapChanging);fixture::map=192;
+        expect(queries::is("FF6.CidFishing.OwnsLanding"),"the fishing guide takes over at the ready beach landing");
+        fixture::walking=false;
+        actions::run("FF6.CidFishing.Landed");fixture::flush();
+        fixture::route({});
+        expect(fixture::first_target==16&&fixture::fishing_armed&&fixture::fish_walks==before+3,
+            "a guide started in Cid's cabin also arms the beach catch without a second Shift+G");
         stop(false);
     }
     expect(fixture::wrong_owner==0,"worker owns no native API, pointer, speech or map-name operation");

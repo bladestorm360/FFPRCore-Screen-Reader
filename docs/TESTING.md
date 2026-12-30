@@ -6,7 +6,9 @@ On Solitary Island, **Shift+G** works in Cid's cottage and on the beach
 during fishing. It leads to the fastest fish when it is available, back to
 Cid after a catch, or back to Cid for a new set of fish when the fastest is
 missing. With Autowalk enabled, the guide follows the moving fish until it
-can use Confirm. With Autowalk off, approach and face the fish yourself.
+can interact. It also opens Cid's conversation upon reaching him. Both
+interactions work with Auto-interact off. Advance Cid's dialogue yourself.
+With Autowalk off, approach and face the contact yourself.
 Storyline Spoilers restores the original names for the four fish. With
 spoilers off, it says Fastest Fish, Fast Fish or Slow Fish.
 

@@ -1,9 +1,10 @@
 # Native FFPR durable memory
 
-**December 30 Solitary Island chase.** With Autowalk enabled, the fishing
-guide tracks actor 16 through changes of position, replans past stale
-approaches and faces the live contact for native Confirm. The catch
-receipt still advances to Cid. [Fishing guide](docs/re/SOLITARY_ISLAND_GUIDE_20261104.md#fishing-loop).
+**December 30 Solitary Island fishing contacts.** The guide takes over
+the final leg after each map landing and refreshes a stalled walk on
+Shift+G. The fastest fish and Cid each use one native field interaction
+independent of Auto-interact. Cid's dialogue uses manual advancement.
+[Fishing guide](docs/re/SOLITARY_ISLAND_GUIDE_20261104.md#fishing-loop).
 
 **December 30 navigation routes and fish names.** Shift+G keeps the route
 in mixed guidance sequences without speaking regular dialogue answers or

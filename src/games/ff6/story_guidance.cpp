@@ -393,7 +393,7 @@ void stop(bool announce) {
     g_active=false;++g_context;g_work.cancel();retire_preview();
     g_palace_tour=false;
     g_fishing_guide=false;
-    fishing::cancel_catch();
+    fishing::cancel_contact();
     g_bridge_pending.reset();
     frame::cancel_label("FF6.SealedGate.Phase");
     g_route_chest=-1;
@@ -509,7 +509,10 @@ void next(bool explicit_request, bool allow_walk) {
     if(epitaph_repeat_available()) {ffpr::say(g_repeat_instruction,explicit_request);return;}
     if(explicit_request&&ready()) {
         g_follow_walk=allow_walk&&ui::prefs::autowalk_enabled();
-        if(g_follow_walk&&autowalk::following_guide())return;
+        if(g_follow_walk&&autowalk::following_guide()) {
+            if(g_fishing_guide) autowalk::refresh_guide_contact();
+            return;
+        }
     }
     if(g_active&&g_bridge_pending) {
         field::baked_route::Cell at;
@@ -608,17 +611,13 @@ void next(bool explicit_request, bool allow_walk) {
         if(g_floating_escape_guide)g_finish_through.clear();
         else g_finish_through=std::move(result.finish_through);
         g_finish_on_scenario=g_floating_escape_guide?-1:result.finish_on_scenario;
-        const auto is_fast_fish=[](const field::baked_nav::GuideTarget& target) {
-            return target.goal.map_id==fishing::beach && target.goal.entity_id==fishing::fastest_fish;
-        };
-        const bool fast_fish=std::any_of(result.targets.begin(),result.targets.end(),is_fast_fish);
         g_fishing_guide=!g_storyline_route && result.map>=190 && result.map<=fishing::beach &&
-            (fast_fish || std::any_of(result.targets.begin(),result.targets.end(),[](const auto& target) {
-                return target.goal.map_id==191 && target.goal.entity_id==7;
-            }));
-        const bool catch_here = g_fishing_guide && fast_fish && result.map==fishing::beach;
-        const bool armed_catch = catch_here && fishing::arm_catch();
-        if(!catch_here) fishing::cancel_catch();
+            result.targets.size()==1 &&
+            fishing::is_contact(result.targets.front().goal.map_id,result.targets.front().goal.entity_id);
+        const bool contact_here = g_fishing_guide && result.map==result.targets.front().goal.map_id;
+        const bool armed_contact = contact_here &&
+            fishing::arm_contact(result.map,result.targets.front().goal.entity_id);
+        if(!armed_contact) fishing::cancel_contact();
         std::wstring prefix;
         if(chest<0&&!floating_chest&&exit==0&&starting&&ui::prefs::puzzle_guide_verbose()&&(!result.bridge||!result.bridge->immediate)) {
             prefix=TF(L"Puzzle guide: {0}",{field::baked_nav::map_name_of(result.map)})+L". ";
@@ -682,13 +681,13 @@ void next(bool explicit_request, bool allow_walk) {
         if(!result.roof_timed)
             for(auto& target:result.targets)target.goal.spoken_leg_limit=readout::leg_limit();
         auto goals=std::make_shared<std::vector<field::baked_nav::GuideTarget>>(result.targets);
-        field::baked_nav::request_guidance(std::move(result.targets),[context,explicit_request,requested_at,types=result.puzzle_types,prefix=std::move(prefix),goals,hold_note=std::move(result.hold_note),roof_timed=result.roof_timed,roof_start=result.roof_start,readout_token,resume,armed_catch](field::PathInfo path) {
+        field::baked_nav::request_guidance(std::move(result.targets),[context,explicit_request,requested_at,types=result.puzzle_types,prefix=std::move(prefix),goals,hold_note=std::move(result.hold_note),roof_timed=result.roof_timed,roof_start=result.roof_start,readout_token,resume,armed_contact](field::PathInfo path) {
             if(!readout::current(readout_token)||context!=g_context||!g_active||!ready()||!policy().allows_mask(types))return;
             if(g_palace_tour&&!palace_tour_timer_running()){stop(false);return;}
-            if(armed_catch) {
-                // The native observer can catch the fish while the first
-                // route is still on the worker. Retire that old result.
-                if(!fishing::catch_armed()) return;
+            if(armed_contact) {
+                // The native interaction may start while the first route
+                // is still on the worker. Retire that old result.
+                if(!fishing::contact_armed()) return;
                 if (g_follow_walk && goals->size() == 1 &&
                     autowalk::start_moving_guide_leg(path, goals->front().goal)) {
                     g_last_goal = goals->front().goal;
@@ -836,6 +835,12 @@ int install() {
         g_storyline_route=true;next(true);
     });});
     actions::define("GameModule.StopPuzzleGuide",[]{stop(true);});
+    queries::define("FF6.CidFishing.OwnsLanding",[]{
+        return g_active&&g_follow_walk&&g_fishing_guide&&g_last_goal&&
+            field::current_map_id()==g_last_goal->map_id&&
+            fishing::is_contact(g_last_goal->map_id,g_last_goal->entity_id);
+    });
+    actions::define("FF6.CidFishing.Landed",[]{next(false);});
     actions::define("GameModule.GuidedWalkArrived",[]{
         if(!g_follow_walk||!g_walk_endpoint)return;
         const auto endpoint=std::exchange(g_walk_endpoint,std::nullopt);
@@ -907,8 +912,8 @@ int install() {
     queries::define("FF6.SealedGate.InternalAutowalkLeg",[]{return owns_sealed_route()&&g_cave_walk_handoff;});
     queries::define("GameModule.PuzzleGuideRepeatDuringEvent",[]{return !g_storyline_route&&epitaph_repeat_available();});
     queries::define("GameModule.PuzzleGuideReadyDuringEvent",[]{return river_fork_map()!=0||serpent::choice_available()||(g_active&&g_roof_pending.has_value());});
-    events::on(events::Kind::MapChanging,[]{++g_context;g_work.interrupt();g_walk_endpoint.reset();g_roof_pending.reset();g_roof_resume=false;g_repeat_instruction.clear();cancel_owzer();fishing::cancel_catch();});
-    events::on(events::Kind::BattleEntering,[]{++g_context;g_work.interrupt();g_finish_on_exit=0;g_finish_through.clear();g_check_exit=false;g_roof_pending.reset();g_roof_resume=false;cancel_owzer();fishing::cancel_catch();});
+    events::on(events::Kind::MapChanging,[]{++g_context;g_work.interrupt();g_walk_endpoint.reset();g_roof_pending.reset();g_roof_resume=false;g_repeat_instruction.clear();cancel_owzer();fishing::cancel_contact();});
+    events::on(events::Kind::BattleEntering,[]{++g_context;g_work.interrupt();g_finish_on_exit=0;g_finish_through.clear();g_check_exit=false;g_roof_pending.reset();g_roof_resume=false;cancel_owzer();fishing::cancel_contact();});
     const auto discard_light_leg = [] {
         if(g_light_guide)fieldnav::audio_loops::set_guide_beacon(kNarsheLightMap);
     };

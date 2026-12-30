@@ -1,5 +1,24 @@
 # Build and distribution security
 
+## December 30 FFVI fishing handoff and native contacts
+
+The focused build verified 79 embedded resources. The native Autowalk,
+FFVI story runtime, and scene timing checks reproduced the beach handoff,
+stalled route recovery, and one native interaction each for the fastest
+fish and Cid with Auto-interact off. The Cid fixture left the dialogue
+open for manual advancement. The Solitary Island route fixture passed
+39 assertions.
+
+The smoke host resolved all 47 exports and loaded image
+`6B354C46/028DD000`. Defender definitions 1.469.40.0 reported zero
+detections in the exact 22-file payload. Exclusion verification was
+unavailable. The installer verified all 22 FFVI payload files and
+preserved 28 protected file states. Gameplay timing remains unconfirmed.
+
+Installed DLL SHA-256
+`6d863a16367211ee7846bf6c3ad702328bd3462056712a4a328dbbf36be4cae6`.
+Receipts are in `build_check/ff6-fishing-contact-20261230`.
+
 ## December 30 FFVI moving fish chase
 
 The focused build verified 79 embedded resources. The native Autowalk

@@ -37,6 +37,8 @@ void* same_cell_interaction=nullptr;
 void* forward_interaction=nullptr;
 bool native_accepts_confirm=true;
 bool guide_can_replan=false;
+bool fishing_landing=false;
+int fishing_landings=0;
 bool dispatched_while_walking=false;
 void* dispatched_candidate=nullptr;
 bool confirm_starts_event=false;
@@ -214,11 +216,13 @@ void define(const char* name,Fn handler){
     if(std::string_view(name)=="Settings.Changed.Autowalk") fixture::autowalk_setting_changed=std::move(handler);
 }
 bool defined(const char* name) {
+    if (std::string_view(name)=="FF6.CidFishing.Landed") return fixture::fishing_landing;
     if (std::string_view(name)=="GameModule.GuidedWalkArrived") return fixture::module_puzzle_walk;
     if (std::string_view(name)=="PuzzleGuide.YieldToAutowalk") return bool(fixture::yield_puzzle);
     return fixture::guide_can_replan && std::string_view(name)=="GameModule.GuidedWalkReturnedAfterBattle";
 }
 bool run(const char* name) {
+    if (std::string_view(name)=="FF6.CidFishing.Landed") {++fixture::fishing_landings;return true;}
     if (std::string_view(name)=="PuzzleGuide.WalkArrived") {++fixture::static_puzzle_arrivals;return true;}
     if (std::string_view(name)=="GameModule.GuidedWalkArrived") {++fixture::module_puzzle_arrivals;return true;}
     if (!defined(name)) return false;
@@ -232,6 +236,7 @@ namespace queries {
 void define(const char*, std::function<bool()>) {}
 bool is(const char* name) {
     const std::string_view key = name;
+    if (key=="FF6.CidFishing.OwnsLanding") return fixture::fishing_landing;
     if (key == "PuzzleGuide.OwnsAutowalk") return fixture::static_puzzle_walk;
     if (key == "GameModule.PuzzleGuideActive") return fixture::module_puzzle_walk;
     if (key == "FF6.SealedGate.RouteActive") return fixture::sealed_gate_route;
@@ -2237,12 +2242,32 @@ int main(){
     auto& initial=approach.walk_phases.emplace_back();
     initial.cells={{1,20,8},{1,21,8}};
     initial.arrival_interaction=field::route_progress::InteractionTarget{{1,22,8},16,6};
+    auto transfer=approach;
+    transfer.next_map_id=192;
+    transfer.walk_phases.front().arrival_interaction.reset();
+    fixture::map_id=190;
+    a::start(transfer,&fish,field::TargetKind::Interact,{},false);
+    events::fire(events::Kind::MapChanging);
+    fixture::map_id=192;fixture::ready=false;
+    fixture::fishing_landing=true;
+    const int before_landing_requests=fixture::requests;
+    events::fire(events::Kind::MapChanged);
+    const auto landed=fixture::waits.back();
+    expect(landed()&&fixture::fishing_landings==0,"the fishing landing waits for settled native control");
+    fixture::ready=true;
+    expect(!landed()&&fixture::fishing_landings==1&&fixture::requests==before_landing_requests,
+           "the beach hands the walk to the fishing guide before a generic final leg can start");
+    fixture::fishing_landing=false;
     expect(a::start_moving_guide_leg(approach,fish),"the fishing guide starts a native walk to the fastest fish");
     fixture::step();
     const int reads=fixture::fishing_entity_reads;
     expect(a::d_InputAxis(nullptr,nullptr).x==1,"the first planned step moves toward the fish");
     a::d_InputAxis(nullptr,nullptr);
     expect(fixture::fishing_entity_reads==reads+1,"repeated input reads share one bounded fish observation per frame");
+    fixture::fishing_entity_count=65;fixture::step();
+    expect(a::d_InputAxis(nullptr,nullptr).x==1&&fixture::fishing_entity_reads==reads+1&&!a::g_replan_needed,
+           "a bounded live lookup that cannot sample the fish still permits the planner's native-checked edge");
+    fixture::fishing_entity_count=4;
     fixture::cell={1,21,8};
     fixture::interactible.position={24,8,0};
     fixture::step();
@@ -2256,8 +2281,14 @@ int main(){
     fixture::route_results.back()({});
     fixture::seconds+=.04;a::input_updated();
     expect(fixture::requests==requests+1,"failed moving-contact snapshots cannot queue a burst of retries");
-    fixture::seconds+=.04;a::input_updated();
+    fixture::seconds+=.09;a::input_updated();
     expect(fixture::requests==requests+2&&a::following_guide(),"a short retry continues the chase after a transient no-path result");
+    auto abandoned=fixture::route_results.back();
+    expect(a::refresh_guide_contact(),"Shift+G can interrupt a stalled contact request");
+    a::input_updated();
+    expect(fixture::requests==requests+3&&a::g_planning,"the refresh submits one new request from the current stance");
+    abandoned(approach);
+    expect(a::g_planning,"the old request cannot publish into the refreshed chase");
     auto next=approach;
     next.step_count=2;
     next.walk_phases.front().cells={{1,21,8},{1,22,8},{1,23,8}};

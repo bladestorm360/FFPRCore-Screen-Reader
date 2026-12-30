@@ -92,9 +92,11 @@ SearchInteractions o_search_interactions = nullptr;
 void (*g_guide_interaction_observer)(void*) = nullptr;
 int g_observed_guide_entity = -1;
 GuideContactPosition g_locate_guide_contact = nullptr;
-std::optional<Cell> g_planned_guide_contact, g_live_guide_contact;
+std::optional<Cell> g_live_guide_contact;
 std::optional<uint64_t> g_guide_contact_frame, g_guide_turn_frame;
-constexpr double kMovingContactRetrySeconds = .075;
+constexpr double kMovingContactRetrySeconds = .12;
+struct ContactTurn { Cell stance; int direction; double until; };
+std::optional<ContactTurn> g_contact_turn;
 bool g_interact_hooked = false;
 bool g_hooked = false, g_active = false, g_has_goal = false;
 bool g_planning = false;
@@ -375,12 +377,6 @@ void begin(const field::PathInfo& path, bool speak_path=true)
     g_progress_at = frame::now();
     g_interaction_approach.reset();
     g_step_contact.reset();
-    g_planned_guide_contact.reset();
-    if (following_moving_contact()) {
-        const auto& interaction = path.walk_phases.back().arrival_interaction;
-        if (interaction && interaction->entity_id == g_observed_guide_entity)
-            g_planned_guide_contact = interaction->cell;
-    }
     if (!g_verify_interaction && path.walk_phases.size() == 1 &&
         path.walk_phases.front().cells.size() == 1 && path.walk_phases.front().arrival_interaction)
         g_interaction_approach = path.walk_phases.front().cells.front();
@@ -408,7 +404,7 @@ void retry_obstacle()
     g_replan_needed=true;
 }
 
-bool steer_to_moving_contact(void* map, void* player, const Cell& at, const Cell* next)
+bool steer_to_moving_contact(void* map, void* player, const Cell& at, const Step* step)
 {
     if (!following_moving_contact()) return false;
     const auto now_frame = frame::count();
@@ -417,23 +413,30 @@ bool steer_to_moving_contact(void* map, void* player, const Cell& at, const Cell
         Cell live;
         g_live_guide_contact = g_locate_guide_contact(map, live) ? std::optional<Cell>(live) : std::nullopt;
     }
+    const bool can_walk = step && step->result == Result::Move;
+    const int no_direction = -2;
+    int direction = no_direction;
     if (const auto& live = g_live_guide_contact) {
         const int dx = live->x - at.x, dy = live->y - at.y;
-        if (std::abs(dx) + std::abs(dy) <= 1) {
-            // Let the native observer confirm the live contact. Turning here
-            // also works while a superseded worker route is still in flight.
-            if ((dx || dy) && g_guide_turn_frame != now_frame) {
+        if (std::abs(dx) + std::abs(dy) <= 1)
+            direction = dx > 0 ? 1 : dx < 0 ? 3 : dy > 0 ? 2 : dy < 0 ? 0 : -1;
+    } else if (step && step->interaction && step->interaction->entity_id == g_observed_guide_entity) {
+        direction = step->face_direction;
+    }
+    if (direction != no_direction) {
+        if (!g_contact_turn || g_contact_turn->stance != at || g_contact_turn->direction != direction)
+            g_contact_turn = ContactTurn{at, direction, frame::now() + kMovingContactRetrySeconds};
+        if (frame::now() < g_contact_turn->until) {
+            if (direction >= 0 && g_guide_turn_frame != now_frame) {
                 g_guide_turn_frame = now_frame;
-                field::face_player(player, dx > 0 ? 1 : dx < 0 ? 3 : dy > 0 ? 2 : 0);
+                field::face_player(player, direction);
             }
             return true;
         }
-        const bool same_target = g_planned_guide_contact &&
-            g_planned_guide_contact->x == live->x && g_planned_guide_contact->y == live->y;
-        if (next && (same_target ||
-            std::abs(live->x - next->x) + std::abs(live->y - next->y) < std::abs(dx) + std::abs(dy)))
-            return false;
-    }
+    } else g_contact_turn.reset();
+    // A missing or newer pose does not veto an existing walk edge. The
+    // native movement check below still validates every actual step.
+    if (can_walk) return false;
     if (!g_planning && !g_replan_needed) {
         g_interaction_approach.reset();
         retry_obstacle();
@@ -699,7 +702,7 @@ unity::Vec2 axis(unity::Vec2 native)
         precise_position=PrecisionPosition{(current.x-origin.x)/8.,(origin.y-current.y)/8.};
     }
     const Step step = g_route->next(at,precise_position);
-    if (steer_to_moving_contact(map, pl, at, step.result == Result::Move ? &step.next : nullptr))
+    if (steer_to_moving_contact(map, pl, at, &step))
         return {};
     if (step.result == Result::Move) {
         if (g_crossing_window && g_crossing_window->unadmitted) {
@@ -1011,6 +1014,14 @@ int install()
             g_planning = false;
             if (!g_transition.can_resume(landed_player_ready()) || field::current_map_id() != arrival) return true;
             if (g_storyline_arrival && g_storyline_arrival()) return false;
+            if (!g_keep_destination && g_goal->map_id == arrival &&
+                queries::is("FF6.CidFishing.OwnsLanding")) {
+                // Arm the exact destination contact before the terminal leg
+                // takes its first step on the ready beach or cabin floor.
+                stop_walk(false, false);
+                actions::run("FF6.CidFishing.Landed");
+                return false;
+            }
             if (g_keep_destination && game::is(game::Id::FF5) &&
                 field::current_map_id() == field::pyramid_routes::timed_floor &&
                 field::pyramid_routes::timed_passage_chest(g_goal->map_id,g_goal->entity_id,g_goal->cell) &&
@@ -1088,6 +1099,7 @@ bool set_guide_interaction_observer(void (*observer)(void*), int entity_id, Guid
     g_guide_contact_frame.reset();
     g_guide_turn_frame.reset();
     g_live_guide_contact.reset();
+    g_contact_turn.reset();
     return true;
 }
 
@@ -1114,7 +1126,7 @@ static void stop_walk(bool announce, bool keep_pending, std::source_location sou
     g_verify_interaction = false;
     g_interaction.reset();
     g_interaction_approach.reset();
-    g_planned_guide_contact.reset();
+    g_contact_turn.reset();
     g_guide_contact_frame.reset();
     g_guide_turn_frame.reset();
     g_live_guide_contact.reset();
@@ -1271,6 +1283,20 @@ bool start_moving_guide_leg(const field::PathInfo& path, const field::baked_nav:
         start(stance, &goal, field::TargetKind::Interact, {}, false);
     }
     return following_guide();
+}
+bool refresh_guide_contact()
+{
+    if (!g_active || !context_ok() || !following_moving_contact() ||
+        field::current_map_id() != g_map) return false;
+    if (g_planning) {
+        ++g_walk_generation;
+        field::baked_nav::cancel_requests();
+        g_planning = false;
+    }
+    g_contact_turn.reset();
+    g_retry_at = g_retry_until = 0;
+    replan_from_current_position();
+    return true;
 }
 bool start_timed_step(const field::PathInfo& path, std::function<std::optional<bool>(double)> window,
                       std::function<void()> sent)
@@ -1478,7 +1504,7 @@ void input_updated()
         if (ref::call<bool>(mIsMoving, player) || !field::baked_nav::player_cell(map, player, at) ||
             at != *g_interaction_approach) return;
         const auto step = g_route->next(at);
-        if (steer_to_moving_contact(map, player, at, nullptr)) g_interaction_approach.reset();
+        if (steer_to_moving_contact(map, player, at, &step)) g_interaction_approach.reset();
         else if (step.interaction) begin_interaction_arrival(step, player, at);
         else g_interaction_approach.reset();
         return;

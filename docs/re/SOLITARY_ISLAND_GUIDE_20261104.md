@@ -33,23 +33,30 @@ The guide waits for native field control after rerolls, catches and feeding.
 While the fastest-fish step is active on the beach, it uses the normal native
 interaction observer. The build-matched FFVI field Player update calls
 FieldController.UpdateObserver and InteractiveTargetObserver.SearchInteractiveArea.
-With Autowalk enabled, the walker follows the fastest fish's live tile and
-continues past a stale approach. A valid planned step that closes the gap can
-still be used. When the fish moves away from the route, the walker requests
-one fresh route from the settled player position. The input callback reads
-one bounded, exact actor position per settled frame and uses the normal
-native movement validator. The route worker receives copied cells. Temporary
-planning misses retry on the owner outside the input callback at intervals
-of at least 75 milliseconds.
+With Autowalk enabled, the guide retakes ownership when normal field control
+returns on the beach or in Cid's cottage. It arms the exact contact before
+asking for the final leg. The input callback reads one bounded actor position
+per settled frame. A valid planned step can still advance during an
+unavailable live position, subject to the normal native movement validator.
+At a stale approach the guide requests a fresh route from the settled
+position. The route worker receives copied cells. Temporary misses retry at
+intervals of at least 120 milliseconds. Pressing Shift+G during an active
+contact leg replaces its pending route with a fresh request.
 
 As soon as the fish is adjacent, the walker faces it through native input.
-The observer still verifies the candidate, action availability and live tile
-on the next owner frame before issuing Confirm, including when Auto-interact
-is off. If the fish leaves range, the chase continues. A confirmed catch
-releases the guide walk. Ctrl+G, map departure and battle entry cancel the
-catch. One pending callback carries the observer's identity and a guide
-generation. Cid's conversation uses normal interaction. With Autowalk off,
-the guide supplies directions and the player handles movement and facing.
+The observer verifies the candidate, action availability and live tile on the
+next owner frame. If the fish leaves range, the chase continues. The same
+one-shot native field interaction opens Cid's conversation for feeding or a
+reroll. Both contacts work with Auto-interact off. The guide leaves dialogue
+input with the player. Ctrl+G, map departure and battle entry retire an
+outstanding contact. With Autowalk off, the guide supplies directions and the
+player handles movement and facing.
+
+The December 30 player log reached the fish and spoke “Arrived” before the
+guide armed the beach contact. Later attempts kept planning from the same
+tile with no intervening movement. The ready handoff now arms the contact
+on each destination floor. The replay also covers a missing live position
+while a valid route edge exists and rejection of a cancelled planner result.
 
 The December 29 route replay passed 36 assertions, including a reroll with
 only slower fish and a fastest-fish catch while the player holds an ordinary

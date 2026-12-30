@@ -6,6 +6,7 @@
 #include "../../core/frame.h"
 #include "../../core/hooks.h"
 #include "../../core/input/input.h"
+#include "../../core/log.h"
 #include "../../core/refs.h"
 #include "../../core/settings.h"
 #include "../../core/system/system.h"
@@ -13,7 +14,6 @@
 namespace ff6::cid_fishing {
 namespace {
 namespace autowalk = ffpr::fieldnav::autowalk;
-constexpr int kCabin = 191;
 constexpr int kIslandStart = 297;
 constexpr int kRecovered = 305;
 constexpr int kDied = 525;
@@ -40,34 +40,53 @@ ref::Method mSet{kStorage, "Set", 3};
 using Command = int (*)(void*, const void*);
 Command native_check_health, native_compare;
 uint64_t attempt = 0;
-uint64_t catch_generation = 0;
-bool catch_pending = false, catch_posted = false;
+uint64_t contact_generation = 0;
+int contact_map = 0, contact_actor = -1;
+bool contact_posted = false;
 
-bool catch_context_ready()
+bool contact_context_ready(int map)
 {
     return ffpr::system::is_field_navigation_ready() && !ffpr::system::input_transition_blocked() &&
         input::game_window_focused() && !menu_state::any_active() && !queries::is("ModMenu.IsOpen") &&
-        field::current_map_id() == beach;
+        !queries::is("MessageWindowPatches.IsInDialogue") && !queries::is("MessageChoice.IsOpen") &&
+        field::current_map_id() == map;
 }
 
-void observe_catch(void* observer)
+bool contact_available(int actor)
 {
-    if (!catch_pending || catch_posted || !ffpr::system::is_field_navigation_ready()) return;
-    hooks::guarded("CidFishing.ObserveCatch", [&] {
-        if (!field::observed_guide_npc(observer, fastest_fish)) return;
-        catch_posted = true;
-        const auto generation = catch_generation;
+    using field::map_state::ready_scenario_flag;
+    if (ready_scenario_flag(kIslandStart) != 1 || ready_scenario_flag(kRecovered) != 0 ||
+        ready_scenario_flag(kDied) != 0) return false;
+    const auto held = ready_scenario_flag(kFastFishCaught);
+    const auto spawned = ready_scenario_flag(kFastFishSpawned);
+    return actor == fastest_fish ? held == 0 && spawned == 1 :
+        actor == cid && (held == 1 || (held == 0 && spawned == 0));
+}
+
+void observe_contact(void* observer)
+{
+    if (!contact_armed() || contact_posted || !ffpr::system::is_field_navigation_ready()) return;
+    hooks::guarded("CidFishing.ObserveContact", [&] {
+        if (!field::observed_guide_npc(observer, contact_actor)) return;
+        contact_posted = true;
+        const auto generation = contact_generation;
         const auto identity = reinterpret_cast<uintptr_t>(observer);
         frame::next_frame([generation, identity] {
-            if (!catch_pending || generation != catch_generation) return;
-            catch_posted = false;
-            if (!catch_context_ready() || field::map_state::ready_scenario_flag(kFastFishCaught) != 0) return;
-            // Resolve the current observer and the moving fish again. The
-            // previous native object is retained only as an identity token.
-            field::confirm_guide_npc(reinterpret_cast<const void*>(identity), fastest_fish, [] {
-                cancel_catch();
+            if (!contact_armed() || generation != contact_generation) return;
+            const int map = contact_map, actor = contact_actor;
+            if (!contact_context_ready(map) || !contact_available(actor)) {
+                contact_posted = false;
+                return;
+            }
+            // Recheck native range and facing. TakeAction opens the field
+            // interaction once and sends no key to a dialogue or choice.
+            const bool sent = field::confirm_guide_npc(reinterpret_cast<const void*>(identity), actor, [] {
                 if (autowalk::following_guide()) autowalk::cancel();
             });
+            if (sent) LOGF("[CidFishing] dispatched field contact map %d actor %d", map, actor);
+            if (generation != contact_generation) return;
+            if (sent) cancel_contact();
+            else contact_posted = false;
         }, "FF6.CidFishing.Confirm");
     });
 }
@@ -91,7 +110,7 @@ int check_health(void* core, const void* method)
     const int result = native_check_health(core, method);
     if (frame::on_main_thread()) hooks::guarded("CidFishing.NativeHealthCheck", [&] {
         const auto event = ffpr::system::field_event_generation();
-        if (event && settings::get_bool(preference, false) && field::current_map_id() == kCabin &&
+        if (event && settings::get_bool(preference, false) && field::current_map_id() == cabin &&
             cid_script() && unresolved()) attempt = event;
     });
     return result;
@@ -132,28 +151,31 @@ bool can_offer_auto_success()
         field::map_state::ready_scenario_flag(kDied) == 0;
 }
 
-bool arm_catch()
+bool arm_contact(int map, int actor)
 {
-    if (catch_pending) return true;
-    using field::map_state::ready_scenario_flag;
-    if (!frame::on_main_thread() || !catch_context_ready() ||
-        ready_scenario_flag(kIslandStart) != 1 || ready_scenario_flag(kRecovered) != 0 ||
-        ready_scenario_flag(kDied) != 0 || ready_scenario_flag(kFastFishSpawned) != 1 ||
-        ready_scenario_flag(kFastFishCaught) != 0) return false;
-    catch_pending = autowalk::set_guide_interaction_observer(&observe_catch, fastest_fish,
+    if (!is_contact(map, actor) || !frame::on_main_thread() || !contact_context_ready(map) ||
+        !contact_available(actor)) return false;
+    if (contact_map == map && contact_actor == actor) return true;
+    cancel_contact();
+    if (!autowalk::set_guide_interaction_observer(&observe_contact, actor,
         [](void* map, field::baked_route::Cell& cell) {
-            return field::current_map_id() == beach && field::guide_npc_cell(map, fastest_fish, cell);
-        });
-    return catch_pending;
+            return field::current_map_id() == contact_map && field::guide_npc_cell(map, contact_actor, cell);
+        })) return false;
+    contact_map = map;
+    contact_actor = actor;
+    LOGF("[CidFishing] armed field contact map %d actor %d", map, actor);
+    return true;
 }
 
-bool catch_armed() { return catch_pending; }
+bool contact_armed() { return contact_actor >= 0; }
 
-void cancel_catch()
+void cancel_contact()
 {
-    if (!catch_pending) return;
-    ++catch_generation;
-    catch_pending = catch_posted = false;
+    if (!contact_armed()) return;
+    ++contact_generation;
+    contact_map = 0;
+    contact_actor = -1;
+    contact_posted = false;
     autowalk::set_guide_interaction_observer(nullptr);
 }
 }
