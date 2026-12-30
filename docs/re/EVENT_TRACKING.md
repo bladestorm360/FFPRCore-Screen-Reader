@@ -85,6 +85,15 @@ It also checks cancellation, the three-leg logged Deist route, safe labels/categ
 through the real scanner conversion, and native-state retirement. These three flag
 profiles are broad regression coverage, not an exhaustive proof of every quest state.
 
+The December 30 release audit uses the Current Map inventory scope. It checks
+state-dependent travel in Vector and the Phantom Forest, the Sealed Gate approach
+and barrier, and the treasure category and state of scripted chest actors in
+Narshe and on the Phantom Train. The Esper Cave route fixture independently
+checks that cave controls and the final scene remain in the inventory and that
+the scripted transfer does not add Thamasa destinations to that list. The
+portable six-game event audit passed 2,454 master roots and 1,963 projected
+event identities. The release evidence is in `build_check/v121_20261230`.
+
 `entity_scanner_check.cpp` exercises actual capture/worker/publication from a live event
 to another-floor row, then back to its native instance, for IDs0 and32. Removing it must
 leave selection empty; previous/next must recover only on explicit input. Beacon and
