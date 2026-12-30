@@ -23,7 +23,7 @@ def author(o):
     for eligibility in([f(298,1)],[f(298),f(378,1)]):
         prefix=[*eligibility,f(391)]
         for receipt,mid,entity,text,group in((379,442,19,'Continue through the passage.','ev_e_0756'),
-            (577,442,20,'Read the diary.','ev_e_0757'),(380,442,18,'Operate {0}, then request guidance again.','ev_e_0758'),
+            (577,442,20,'Read the diary.','ev_e_0757'),(380,442,18,'Operate {0}.','ev_e_0758'),
             (381,442,15,'Examine the painting','entity_default'),(382,442,13,'Examine the painting','ev_e_0762'),
             (384,444,2,'Continue through the passage.','ev_e_0763')):
             rules.append(r([*prefix,f(receipt)],t(mid,entity,text,group)))
@@ -33,7 +33,7 @@ def author(o):
         rules.append(r([*floor,c('local',2)],t(445,88,'Continue through the passage.','ev_e_1064')))
         stage=dict(map=445,x=23,y=23,layer=1,kind='spot',label='Passage',text='Continue through the passage.')
         timed=[*floor,c('local',2,1)]
-        rules.append(dict(when=timed,at=stage,note='Left door: 1 North. Request the guide again when ready, then wait for Go now.',owzer_door=True))
+        rules.append(dict(when=timed,at=stage,note='Left door: 1 North. Wait for Go now.',owzer_door=True))
         rules.append(r(timed,stage))
         rules.append(r([*floor,c('local',2,2),c('area',1)],t(445,56,'Continue through the passage.')))
         chest_prefix=[*floor,c('area',1,1)]

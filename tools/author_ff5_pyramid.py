@@ -4,7 +4,7 @@ import csv,hashlib,json,sys
 import bake_maps
 R=Path(__file__).resolve().parents[1];D=R.parent/'tools/mapdump'
 SWITCH='Operate the switch.'
-TRIGGER='Cross this trigger, then request guidance again.'
+TRIGGER='Cross this spot.'
 GO='Go now. Continue to the safe floor.'
 WAIT='Wait for the floor to change.'
 TABLET='Touch the tablet and wait for the scenes to finish.'

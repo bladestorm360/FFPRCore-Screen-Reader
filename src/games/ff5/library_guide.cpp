@@ -355,7 +355,7 @@ void start_exdeath_autowalk(field::exdeath_floor::Passage passage, uint64_t toke
  });
 }
 
-void refresh(bool explicit_request, bool resumed = false) {
+ void refresh(bool explicit_request, bool resumed = false, bool allow_exdeath_walk = true) {
  if(!enabled()){stop(false);if(explicit_request)ffpr::say(T(field::puzzle_policy::disabled_key(kind())),true);return;}
  if(!ready())return;
  if(!explicit_request&&!resumed&&guide_readout.resuming())return;
@@ -377,8 +377,8 @@ void refresh(bool explicit_request, bool resumed = false) {
         *exdeath_manual_cue,mechanics_state->player.x,mechanics_state->player.y,phase.value_or(-1),layout.value_or(-1));
    exdeath_manual_cue.reset();
   }
-  if(explicit_request){
-   exdeath_auto_chest=ui::prefs::autowalk_enabled()?std::optional{mechanics_state->exdeath_chest}:std::nullopt;
+   if(explicit_request){
+    exdeath_auto_chest=allow_exdeath_walk&&ui::prefs::autowalk_enabled()?std::optional{mechanics_state->exdeath_chest}:std::nullopt;
    exdeath_landing.reset();
    exdeath_manual_cue.reset();
   } else if(exdeath_auto_chest){
@@ -403,7 +403,8 @@ void refresh(bool explicit_request, bool resumed = false) {
  }
  const bool karnak_changed=std::exchange(karnak_replan,false);
  const auto resume=[] {refresh(false,true);};
- const auto readout_token=explicit_request||resumed||follow_walk||follow_karnak||exdeath_auto_chest||pyramid_chest||ui::prefs::auto_route_readout()?guide_readout.begin(resume):0;
+ const bool exdeath_route=mechanics_state&&mechanics_state->map==field::exdeath_floor::map;
+ const auto readout_token=explicit_request||resumed||follow_walk||follow_karnak||exdeath_route||pyramid_chest||ui::prefs::auto_route_readout()?guide_readout.begin(resume):0;
  active=true;const auto token=++context;work.cancel();const auto epoch=work.epoch();const auto generation=epoch->load();
  std::visit([epoch,generation](auto& s){s.cancelled=[epoch,generation]{return epoch->load()!=generation;};},snapshot);
  worker_job::start(work,std::move(snapshot),[](const CurrentSnapshot& s){return std::visit([](const auto& input){
@@ -646,6 +647,7 @@ void move() {
 int install() {
  actions::define("GameModule.PuzzleGuidePolicyChanged",[]{stop(false);});
  actions::define("GameModule.PuzzleGuide",[]{hooks::guarded("FF5.Library.Next",[]{next();});});
+  actions::define("GameModule.ExdeathChestDirections",[]{refresh(true,false,false);});
  actions::define("GameModule.PyramidChestDirections",[]{next_pyramid_chest(false,false);});
  actions::define("GameModule.PyramidChestWalk",[]{next_pyramid_chest(true,false);});
  actions::define("GameModule.PyramidChestContinue",[]{next_pyramid_chest(true,true);});

@@ -433,7 +433,8 @@ bool roof_cells(const field::PathInfo& path,std::vector<field::baked_route::Cell
 void roof_wait(bool interrupt) {ffpr::say(T(L"Wait here for Go now."),interrupt);}
 void roof_changed(bool interrupt) {
     g_roof_pending.reset();g_roof_resume=false;
-    ffpr::say(T(L"Your position changed. Request the roof guide again."),interrupt);
+    ffpr::say(T(L"Your position changed."),interrupt);
+    if(g_follow_walk)schedule_refresh();
 }
 bool roof_attention() {
     return input::game_window_focused()&&!queries::is("ModMenu.IsOpen")&&!queries::is("ReviewBuffer.IsActive")&&
@@ -446,8 +447,8 @@ void release_roof(bool explicit_request) {
     if(!roof_position(at)||!(at==g_roof_pending->start)){roof_changed(explicit_request);return;}
     Snapshot timing;timing.map=504;capture_roof_timer(timing);
     if(!timing.roof_seconds) {
-        g_roof_pending->armed=false;
-        ffpr::say(T(L"Roof timing is not ready. Wait in a safe area, then request the guide again."),explicit_request);return;
+        if(explicit_request)ffpr::say(T(L"Roof timing is not ready. Wait in a safe area."),true);
+        return;
     }
     if(!roof_fresh(timing)) {if(explicit_request)roof_wait(true);return;}
     const auto expected=*g_roof_pending;
@@ -656,8 +657,8 @@ void next(bool explicit_request, bool allow_walk) {
                     ffpr::say(T(L"Story guidance is waiting for current game state."),explicit_request);return;
                 }
                 g_owzer_pending=true;
-                g_owzer_armed=g_follow_walk;
-                if(g_owzer_armed){roof_wait(false);return;}
+                g_owzer_armed=true;
+                if(g_follow_walk){roof_wait(false);return;}
             }
             if(!result.note.empty())ffpr::say(prefix+result.note,explicit_request,
                 {speech::Feature::Directions,requested_at,requested_at});
@@ -709,11 +710,13 @@ void next(bool explicit_request, bool allow_walk) {
                 if(!roof_position(here)||!(here==roof_start)){discard();roof_changed(true);return;}
                 if(path.guidance_index>=0&&path.guidance_index<static_cast<int>(goals->size())&&roof_cells(path,cells)) {
                     RoofPending pending;pending.start=here;pending.target=(*goals)[static_cast<size_t>(path.guidance_index)];pending.cells=std::move(cells);
-                    pending.armed=g_follow_walk;
+                    // A spoken preview waits for the next native cycle, so
+                    // its directions can be heard before the movement cue.
+                    pending.armed=true;
                     discard();
                     g_roof_pending=std::move(pending);
                     if(g_follow_walk){release_roof(false);return;}
-                    ffpr::say(TF(L"Next safe area: {0}. Request the guide again when ready, then wait for Go now.",{path.description}),explicit_request,
+                    ffpr::say(TF(L"Next safe area: {0}. Wait for Go now.",{path.description}),explicit_request,
                         {speech::Feature::Directions,requested_at,requested_at});return;
                 }
                 discard();
@@ -913,6 +916,8 @@ int install() {
     events::on(events::Kind::MapChanging,discard_light_leg);
     events::on(events::Kind::BattleEntering,discard_light_leg);
     events::on(events::Kind::BattleEnd,[]{if(g_active)schedule_refresh();});
+    for(auto event:{events::Kind::MenuClosed,events::Kind::DialogueClosed})
+        events::on(event,[]{if(g_active&&g_follow_walk)schedule_refresh();});
     events::on(events::Kind::MapChanged,[]{if(g_active){g_check_exit=g_finish_on_exit>0;schedule_refresh();}});
     events::on(events::Kind::SceneLoaded,[]{
         if(field::scene_name()!=L"Title")return;

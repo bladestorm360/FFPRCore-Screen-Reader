@@ -17,7 +17,7 @@ def author():
  def target(e,exit=False):
   o,=[o for o in objects if o['group']==('entity_default'if exit else'ev_e_0193')and o['props'].get('entity_id')==e and o['type_name']==('GotoMap'if exit else'Event')]
   if exit:assert o['props']['map_id']==1 and o['props']['point_id']==32
-  return dict(map=118,entity=e,raw=o['name'],group=o['group'],layer=bake_maps.layer_index(o['layer']),x=o['tx']-ox,y=bake_maps.tile_row(o)-oy,kind='transition'if exit else'spot',text='Take this exit, then request guidance again.'if exit else'Cross this trigger, then request guidance again.')
+  return dict(map=118,entity=e,raw=o['name'],group=o['group'],layer=bake_maps.layer_index(o['layer']),x=o['tx']-ox,y=bake_maps.tile_row(o)-oy,kind='transition'if exit else'spot',text='Take this exit.'if exit else'Cross this spot.')
  condition=lambda bit,value:['scenario',bit,'eq',value]
  rules=[]
  for bit,e in((296,31),(297,28),(298,33)):

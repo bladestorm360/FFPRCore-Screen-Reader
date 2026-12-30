@@ -34,16 +34,16 @@ def author(owner):
         assert owner.physical(map_id,entity)['type_name']=='GotoMap'
         row['kind']='transition';return row
     bridges=owner.guide('zone_eater_bridges',[500,501,502,503],
-        'Cross the bridges. Avoid the moving guards. If you fall, request guidance again.',[
+        'Cross the bridges. Avoid the moving guards.',[
         rule([c('map',0,500)],owner.entrance(501,1)),
         rule([c('map',0,501)],exit(501,6)),
-        rule([c('map',0,502),c('local',1,0)],t(502,8,'Step on {0} to open the return passage, then request guidance again.',spot=True)),
+        rule([c('map',0,502),c('local',1,0)],t(502,8,'Step on {0} to open the return passage.',spot=True)),
         rule([c('map',0,502),c('local',1,1)],exit(502,2)),
         rule([c('map',0,503)],owner.entrance(504,1))])
     stones=owner.guide('zone_eater_stepping_stones',[505,506,507],
-        'Use the stepping stones to reach Gogo. Request guidance after each jump and switch.',[
+        'Use the stepping stones to reach Gogo.',[
         rule([c('map',0,505)],owner.entrance(506,1)),
-        rule([c('map',0,506),owner.flag(409)],t(506,25,'Step on {0} to raise the stepping stones, then request guidance again.','ev_e_0857',spot=True)),
+        rule([c('map',0,506),owner.flag(409)],t(506,25,'Step on {0} to raise the stepping stones.','ev_e_0857',spot=True)),
         rule([c('map',0,506),owner.flag(409,1)],exit(506,2)),
         rule([c('map',0,507)],t(507,1,'Speak to {0} to continue.','ev_e_0865'))])
     stones.update(complete_scenario=410,finish_on_completion=True)

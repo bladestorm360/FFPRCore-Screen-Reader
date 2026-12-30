@@ -9,28 +9,24 @@ Train designs remain Closed. Further roof refactoring is human-user-triggered.
 
 ## Controls and producer connection
 
-Shift+G, or the existing controller guide command, first previews the cardinal
-route to the next safe area. A second deliberate request confirms readiness.
-The guide waits for a fresh native cycle, revalidates the same physical steps
-and says only “Go now.” This avoids guessing how long the player needs to hear
-the directions. Native keyboard/controller edge handling requires a new press.
-At the next safe area repeat the two requests. The final one-step exit is
-ordinary guidance and completes only on actual ready arrival at505.
+Shift+G or the controller guide command previews the cardinal route to the
+next safe area and arms that leg. Spoken directions wait for a fresh native
+cycle. The controller revalidates the same physical steps before the short
+**Go now** cue. Autowalk uses the eligible movement window. The final one-step
+exit completes upon ready arrival at map 505.
 
-Readiness may be confirmed during the ceiling animation: only the stored mod
-intent changes then. The existing ready continuation defers all timer/player
-observation until normal control returns. The shared core grants that context
-only to an already pending FFVI roof request. Existing static/event/other-game
-guide contexts are preserved and their controller tests pass.
+The ready continuation defers timer and player observations until normal
+control returns. The blocked-scene repeat context belongs to an already
+pending roof leg and can repeat its current wait instruction.
 
 The roof uses fresh native five-second cycles after removal of timer freeze.
 Unknown, wrong-script, expired and nonfinite clocks never create a movement window.
 Late results keep the request waiting for another real cycle; changed routes
 require a new preview. Stop, map/load, battle and title retire pending intent.
-Go publication requires game focus and no mod modal owner; an attempted release
-without that ownership is disarmed for another explicit readiness request.
-Unexpected positions receive a real shortest safe-area recovery, rather than a
-blind next waypoint. No automatic game input or timer modification is added.
+Go publication requires game focus and a free mod input context. An attempted
+release outside that context disarms the cue. After a position change during an
+active Autowalk request, the guide replans from the settled position to a safe
+area. The timing and movement window remain based on the native clock.
 
 ## Primary facts and route boundary
 

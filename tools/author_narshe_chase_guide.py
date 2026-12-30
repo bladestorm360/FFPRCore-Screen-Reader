@@ -2,9 +2,9 @@
 from pathlib import Path
 import hashlib,json,sys
 ROOT=Path(__file__).resolve().parents[1]
-ROOM_WAIT='Wait for the treasure-room scene to finish, then use Shift+G.'
+ROOM_WAIT='Wait for the treasure-room scene to finish.'
 LEDGE_START='Reach {0}, then stay still until the ledge scene finishes.'
-LEDGE_WAIT='Stay still until the ledge scene finishes, then use Shift+G.'
+LEDGE_WAIT='Stay still until the ledge scene finishes.'
 RESCUE='Talk to {0} to rescue Mog.'
 def author(o):
  manifest=json.loads((ROOT/'docs/re/narshe_chase_native_20261103.json').read_text(encoding='utf-8'))
@@ -14,11 +14,11 @@ def author(o):
  c=o.condition;f=o.flag;r=o.rule;t=o.target
  rules=[dict(when=[c('map',0,16),f(208)],note=ROOM_WAIT),r([f(208)],o.entrance(16,1)),
         r([f(209)],t(16,19,'Open the Treasure Chest.','ev_e_0432')),
-        r([f(210)],t(3,124,'Continue to {0}, then request guidance again.','ev_e_0433')),
-        r([f(211)],*[t(3,i,'Continue to {0}, then request guidance again.','ev_e_0434')for i in(120,121,122)]),
+        r([f(210)],t(3,124,'Continue to {0}.','ev_e_0433')),
+        r([f(211)],*[t(3,i,'Continue to {0}.','ev_e_0434')for i in(120,121,122)]),
         r([f(212),c('map',0,18,'ne')],o.entrance(18,1)),
-        r([f(212)],*[t(18,i,'Continue to {0}, then request guidance again.','ev_e_0435')for i in(18,19,20)]),
-        r([f(213)],t(20,35,'Continue to {0}, then request guidance again.','ev_e_0436')),
+        r([f(212)],*[t(18,i,'Continue to {0}.','ev_e_0435')for i in(18,19,20)]),
+        r([f(213)],t(20,35,'Continue to {0}.','ev_e_0436')),
         dict(when=[c('map',0,20),f(214),c('local',1,1)],note=LEDGE_WAIT),
         r([f(214)],*[t(20,i,LEDGE_START,'ev_e_0437')for i in(29,30,31)]),
         r([f(214,1)],t(20,28,RESCUE,'ev_e_0438'))]

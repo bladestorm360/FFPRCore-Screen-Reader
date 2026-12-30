@@ -54,8 +54,8 @@ Plan roof_plan(const Snapshot& s,const json::Value& guide) {
     baked_nav::GuideTarget next;next.goal.map_id=504;next.goal.cell=destination;
     next.kind=TargetKind::Spot;
     next.instruction=out.finish_on_exit?T(L"Walk through the exit."):
-        protected_cell?T(L"Stop in the next safe area, then request the guide again."):
-        T(L"Reach this safe area immediately, then request the guide again.");
+        protected_cell?T(L"Stop in the next safe area."):
+        T(L"Reach this safe area immediately.");
     out.targets.push_back(std::move(next));
     return out;
 }

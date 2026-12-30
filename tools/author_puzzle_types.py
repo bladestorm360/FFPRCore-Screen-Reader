@@ -23,11 +23,8 @@ OTHER={
 6:'mobliz_letters terra_defense lola_reply cyan_zozo solitary_island dream_armor dream_doma late_opera_dragon',
 }
 OVERRIDES={
-'nepto_forms':['Defeat the guardian.'],
-'owen_forms':['Defeat the guardian.'],
-'lake_forms':['Defeat the guardian.','Speak to the dwarf.'],
-'yeti_cave':['Defeat {0}. Contact starts this encounter; request guidance again after battle.','Choose Yes to take the magicite, then win the battle.','Bring Mog in the active party before talking to the yeti.'],
-'dream_reunion':['Defeat {0}. Contact starts this encounter; request guidance again after battle.'],
+'yeti_cave':['Defeat {0}. Contact starts the encounter.','Choose Yes to take the magicite, then win the battle.','Bring Mog in the active party before talking to the yeti.'],
+'dream_reunion':['Defeat {0}. Contact starts the encounter.'],
 'opera':['Follow performance cues.','Talk to {0}.','Read {0}.','Enter the stage.','Fight {0}.'],
 'ebots_rock':['Fight {0}.'],
 'south_figaro_infiltration':['Choose Courage.','Choose Remove disguise.','Choose Remove her bindings.','Choose Take it.','Choose Wind the clock.','Fight {0}.'],

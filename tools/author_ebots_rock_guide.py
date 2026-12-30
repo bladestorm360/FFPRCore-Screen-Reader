@@ -3,9 +3,9 @@ from pathlib import Path
 import hashlib,json,sys
 ROOT=Path(__file__).resolve().parents[1]
 PARTY='Bring Strago in the active party before feeding the chest.'
-KEEP='Choose No to keep the coral, then request guidance again.'
+KEEP='Choose No to keep the coral.'
 FEED='Choose Yes to feed at least 22 coral at once.'
-WARP='Use the warp to try another room, then request guidance again.'
+WARP='Use the warp to try another room.'
 
 def author(o):
  manifest=json.loads((ROOT/'docs/re/ebots_rock_native_20261104.json').read_text(encoding='utf-8'))
@@ -17,7 +17,7 @@ def author(o):
  # Native local1 is scoped to the hungry-chest floor. Once fed, coral and
  # party membership no longer gate the passage or its boss objectives.
  fed=[c('map',0,540),c('local',1,1)]
- rules.append(r([*fed,f(460)],t(540,7,'Continue to {0}, then request guidance again.','ev_e_0949')))
+ rules.append(r([*fed,f(460)],t(540,7,'Continue to {0}.','ev_e_0949')))
  rules.append(dict(when=[*fed,f(460,1),f(461)],targets=[t(540,6,'Fight {0}.','ev_e_0950')],finish_on_scenario=461))
  rules.append(dict(when=[*fed,f(462,1),f(463)],targets=[t(540,5,'Fight {0}.','ev_e_0952')],finish_on_scenario=463))
  for map_id in (539,540,541):

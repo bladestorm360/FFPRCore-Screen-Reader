@@ -12,13 +12,13 @@ def author(o):
  # The approach can be announced at map entry. The actor's native prompt
  # and choice menu speak their own question and answers after contact.
  vector=[r([f(523),c('local',1,0)],t(143,61,'Talk to {0}.','ev_e_0373')),
-         r([f(523),c('local',1,1)],t(143,60,'Continue to {0}, then request guidance again.','ev_e_0374')),
+         r([f(523),c('local',1,1)],t(143,60,'Continue to {0}.','ev_e_0374')),
          dict(when=[f(523,1)],targets=[t(143,i,'Continue through the passage.','entity_default')for i in(28,29,30)],finish_on_exit=396)]
  # These are different puzzle purposes: Vector's actual physical distraction
  # and traversal; the camp's party-setup mechanic. Native gating applies with
  # either guidance preference off, independently of solution disclosure.
  camp=[dict(when=[c('terra',0,0)],note=PARTY),dict(when=[c('members',0,2,'lt')],note=PARTY),
-       r([],*[t(162,i,'Continue to {0}, then request guidance again.','ev_e_0442')for i in(18,19,20,51,52)])]
+       r([],*[t(162,i,'Continue to {0}.','ev_e_0442')for i in(18,19,20,51,52)])]
  for rules in(vector,camp):
   for row in rules:
    for target in row.get('targets',[]):target.update(avoid_other_events=True,allow_scripted_crossings=True,allow_world_transit=False)

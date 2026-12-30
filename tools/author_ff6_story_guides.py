@@ -72,7 +72,7 @@ def hold(map_id, entity, latch, conditions=(), group=None):
 
 def guide(name, maps, introduction, rules, when=()):
     return dict(id=name, maps=maps, introduction=introduction, when=list(when), rules=rules,
-                complete='No pending objective is available here. Continue through the opened passage and request guidance again.')
+                complete='Continue through the opened passage.')
 
 
 # Full reviewed native bodies remain external; only source identity is stored.
@@ -101,10 +101,10 @@ def author_guides():
         body=SCRIPTS[room,name]['mnemonics']
         actual=hashlib.sha256(json.dumps(body,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
         assert actual==expected, ('Phoenix native source changed; recheck handoffs/poses/reunion',locator)
-    encounter = 'Defeat {0}. Contact starts this encounter; request guidance again after battle.'
-    switch = 'Operate {0}, then request guidance again.'
+    encounter = 'Defeat {0}. Contact starts the encounter.'
+    switch = 'Operate {0}.'
     plate = 'Stand on {0}. Keep this party here and change parties.'
-    crossing = 'Use {0} to cross, then request guidance again.'
+    crossing = 'Use {0} to cross.'
     guides = [guide('terra_defense', [318],
         'Protect Terra. Reach an approaching enemy or the commander. You can change between three parties.',
         [rule([], *[target(318, i, encounter, 'ev_e_0018') for i in range(18, 24)],
@@ -164,7 +164,7 @@ def author_guides():
     # route through arbitrary active events on the way to a distant switch.
     phoenix.append(rule([flag(405,1),flag(399),flag(406,1),
                          condition('map',0,498),condition('player_y',0,29,'ge')],
-                        target(498,143,'Cross the save point. Close any prompt, then use Shift+G.',
+                        target(498,143,'Cross the save point. Close any prompt that opens.',
                                'entity_default',20,spot=True)))
     # Complete reachable permanent mechanisms before revisiting released
     # temporary plates. The full episode otherwise cycles backwards forever.
@@ -227,13 +227,13 @@ def author_guides():
         tower.append(rule([flag(completed,1),condition('map',0,map_id),
                            condition('player_layer',0,1,'ge' if map_id==568 else 'eq'),
                            condition('player_y',0,save_y+1,'ge')],
-                          target(map_id,entity,'Cross the save point. Close any prompt, then use Shift+G.',
+                          target(map_id,entity,'Cross the save point. Close any prompt that opens.',
                                  group,20,spot=True)))
         if map_id==569:
             # The preceding playable room must target this intermediate prompt,
             # rather than asking a strict final-switch route to cross it unseen.
             tower.append(rule([flag(completed,1),condition('map',0,542)],
-                              target(map_id,entity,'Cross the save point. Close any prompt, then use Shift+G.',
+                              target(map_id,entity,'Cross the save point. Close any prompt that opens.',
                                      group,20,spot=True)))
     # The complete episode must resume from each victory scene's real final
     # player pose, not from the preceding interaction approach. Pin those
@@ -361,7 +361,7 @@ def author_guides():
         row=target(320,entity,text,group,spot=True)
         row['avoid_other_events']=True
         return row
-    light=[dict(when=[flag(559,1)],note='Press a direction to resolve the light trap, then use Shift+G.'),
+    light=[dict(when=[flag(559,1)],note='Press a direction to resolve the light trap.'),
            dict(when=[flag(559),condition('local',1,99,'ge')],note='Leave and re-enter this room to restart the light path.'),
            rule([flag(559),condition('local',1,0)],light_target(17,'Start the light demonstration.'))]
     for value,entity in enumerate((20,33,29,28,30,24,23,18,19,22,35,31,32),2):

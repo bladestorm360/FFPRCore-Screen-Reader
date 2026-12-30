@@ -27,15 +27,15 @@ def extend(owner,engine):
       r([f(110,1),f(111)],t(624,1,passage,'ev_e_0186',spot=True)),
       r([f(111,1),f(112)],t(624,2,passage,'ev_e_0187',spot=True)),
       r([f(112,1),f(113)],t(624,3,passage,'ev_e_0188',spot=True)),
-      r([f(113,1),f(114)],t(362,20,'Operate {0}, then request guidance again.','ev_e_0189')),
+      r([f(113,1),f(114)],t(362,20,'Operate {0}.','ev_e_0189')),
       r([f(114,1),f(115),c('map',0,624)],t(624,22,passage,spot=True)),
-      r([f(114,1),f(115),c('map',0,624,'ne')],t(362,20,'Operate {0}, then request guidance again.','ev_e_0189'))]
+      r([f(114,1),f(115),c('map',0,624,'ne')],t(362,20,'Operate {0}.','ev_e_0189'))]
     assert len(engine['rules'])==5
     # The same original engine objectives remain, after the actual detachment
     # passage opens. The final Cyan conversation owns the real world-map exit.
     for row in engine['rules'][:4]:row['when']=[f(115,1),f(123),*row['when']]
     last=engine['rules'][4];last['when'].append(f(123,1));last['finish_on_exit']=1
-    engine['rules']=stages+engine['rules'];engine['introduction']='Follow the train puzzle. Use Shift+G after each action.'
+    engine['rules']=stages+engine['rules'];engine['introduction']='Follow the train puzzle.'
     engine['source_script_hashes']=manifest['script_sha256'];engine['evidence']='docs/re/PHANTOM_TRAIN_JOURNEY_20261103.md'
     return engine
 

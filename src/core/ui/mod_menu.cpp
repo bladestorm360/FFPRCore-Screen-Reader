@@ -245,7 +245,7 @@ void initialize()
     v.push_back(std::move(legs));
     v.push_back(toggle(L"Automatically speak next leg of route", p::kAutoRouteReadout, p::kAutoRouteReadoutDefault,
                        L"Speak more directions when the current chunk is complete.",
-                       L"Request directions again for the next chunk."));
+                       L"Automatic route readout is off."));
     v.push_back(enumeration(L"Pathfinding Filter", {p::kPathfindingFilterModeNames[0], p::kPathfindingFilterModeNames[1], p::kPathfindingFilterModeNames[2], p::kPathfindingFilterModeNames[3]},
                             p::kPathfindingFilterMode, p::kPathfindingFilterModeDefault, p::kPathfindingFilterModeMax,
                             L"Current floor: entity cycling shows only what walking reaches on this floor. Current map with vehicles: also what a vehicle you have here reaches. Current map: everything, and a target cut off on this floor is routed through another floor."));

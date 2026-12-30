@@ -3491,7 +3491,7 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
             }
             if(out.random_transfer) {
                 p.random_transfer=true;
-                p.action_after=T(L"Use the warp to try another room, then request guidance again.");
+                p.action_after=T(L"Use the warp to try another room.");
             }
             p.native_interaction_prompt = p.arrival_interaction && !crane && !timed_jump &&
                 !(o.d & baked::kRopeCrossing);
@@ -3504,7 +3504,6 @@ CrossLeg find_across(void* map_handle, void* player, const MapGoal& goal, bool w
         for(const auto& phase:phases)out.cells.insert(out.cells.end(),phase.cells.begin(),phase.cells.end());
         out.phases = phases;
         out.description = describe(phases);
-        if (to_world_departure) out.description += L" " + T(L"Request directions again on the world map.");
         for(const auto& phase:phases){const auto movement=phase_movement(req,phase);
             out.event_on_route|=event_on_route(phase.cells,req.hazards,req.goals,&movement);}
         out.steps_here = phase_steps(phases);
@@ -6207,7 +6206,7 @@ void prepare_exdeath_floor_chest(RouteSnapshot& snapshot, PathInfo& path)
     });
     if (control == objects.end() || !snapshot.state.active(*snapshot.submap,*control)) return;
 
-    const auto note = T(L"Request directions again on the moving floor for the timed step.");
+    const auto note = T(L"Moving floor ahead.");
     if (cell_of(*snapshot.submap,snapshot.position,snapshot.layer) == center) {
         invalidate_active();
         clear_pending();

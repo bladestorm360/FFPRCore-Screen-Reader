@@ -168,6 +168,7 @@ struct FieldActionWait {
     std::wstring instruction;
     std::wstring_view script;
     bool script_accepted = false;
+    bool manual = false;
 };
 std::optional<FieldActionWait> g_field_action_wait;
 // FFV can queue a shelf action before the Event state owns the controller.
@@ -450,16 +451,22 @@ void begin_interaction_arrival(const Step& step, void* player, const Cell& at)
     const auto& target = *step.interaction;
     const bool faced = step.face_direction >= 0 && field::face_player(player, step.face_direction);
     const bool observed_by_guide = g_guide_interaction_observer && target.entity_id == g_observed_guide_entity;
-    if (!faced || observed_by_guide || (!target.puzzle_action && !ui::prefs::auto_interact_enabled()) ||
-        (!g_interact_hooked && !field::autowalk_uses_key_confirm(field::player_controller()))) {
-        finish_arrival(step.result, step.instruction, faced, target.continue_route);
-        return;
-    }
     if (target.continue_route && g_last_prerequisite &&
         target.entity_id == g_last_prerequisite->target.entity_id &&
         target.object_type == g_last_prerequisite->target.object_type &&
         target.cell == g_last_prerequisite->target.cell && step.face_direction == g_last_prerequisite->direction) {
         finish_arrival(step.result, step.instruction, true, target.continue_route);
+        return;
+    }
+    if (!faced || observed_by_guide || (!target.puzzle_action && !ui::prefs::auto_interact_enabled()) ||
+        (!g_interact_hooked && !field::autowalk_uses_key_confirm(field::player_controller()))) {
+        if (!observed_by_guide && g_keep_destination && g_has_goal && target.continue_route) {
+            // Keep the exact destination while the player owns Confirm. The
+            // native event entry and return drive the next route from live state.
+            g_last_prerequisite = ConfirmedPrerequisite{target, step.face_direction};
+            g_field_action_wait = FieldActionWait{.script=step.field_action_script, .manual=true};
+            if (!step.instruction.empty()) ffpr::say(step.instruction, false);
+        } else finish_arrival(step.result, step.instruction, faced, target.continue_route);
         return;
     }
     const bool selected_here = !target.continue_route && g_has_goal &&
@@ -538,7 +545,8 @@ unity::Vec2 axis(unity::Vec2 native)
     if (!g_active) return native;
     // During a reviewed shelf handoff the axis is game-owned. The regular
     // input owner still honours manual keys, controller input and cancellation.
-    if (g_field_action_wait && !g_field_action_wait->script.empty()) return native;
+    if (g_field_action_wait && !g_field_action_wait->script.empty() &&
+        (!g_field_action_wait->manual || g_field_action_wait->started)) return native;
     if (std::fabs(native.x) > .1f || std::fabs(native.y) > .1f) {
         diagnostics::decision(diagnostics::Decision::NativeAxis, "native-axis-override", {-1, -1, -1}, native);
         cancel(true); return native; // native remaps/touch input take immediate priority
@@ -773,6 +781,11 @@ unity::Vec2 axis(unity::Vec2 native)
         g_vehicle_deadline = frame::now() + kVehicleHandoffSeconds;
         return {};
     }
+    if (step.result == Result::Action && step.random_transfer && g_has_goal && g_keep_destination && g_next_map > 0) {
+        g_field_action_wait = FieldActionWait{.manual=true};
+        if (!step.instruction.empty()) ffpr::say(step.instruction, false);
+        return {};
+    }
     if (step.result == Result::OffRoute) {
         LOGF("[Autowalk] route displaced on map %d at (%d,%d) L%d",g_map,at.x,at.y,at.layer);
         if (field::ff6_factory::local_route(g_map,g_map) && game::is(game::Id::FF6)) {
@@ -989,6 +1002,10 @@ bool field_action_started(bool scripted)
         (g_step_contact->script == L"sc_e_0541" || g_step_contact->script == L"sc_e_0542"))))
         wait_for_step_contact(g_step_contact->script);
     if (g_field_action_wait && !g_field_action_wait->started) {
+        if (g_field_action_wait->manual && g_next_map > 0 && g_next_map != g_map && g_transition.begin(frame::now())) {
+            g_field_action_wait.reset();
+            return true;
+        }
         g_field_action_wait->started = true;
         g_field_action_wait->deadline = frame::now() + 30.;
         return true;
@@ -1224,24 +1241,28 @@ void input_updated()
     using K = input::Key;
     namespace b=input::bindings;
     const bool request_key=b::navigation_request_pressed();
-    const bool review_allowed=input::field_active() && input::interception_enabled();
-    bool manual_key=false;
-    if(!request_key)for(int i=0;i<int(K::Count);++i)
-        if((i<int(K::LeftShift)||i>int(K::RightWindows)) && input::key_pressed(K(i)) &&
-            !(review_allowed && b::entity_review_key(K(i)))) {manual_key=true;break;}
-    const auto pad_owned = [review_allowed](int physical) {
-        return b::navigation_controller_input(physical) || (review_allowed && b::entity_review_controller_input(physical));
-    };
-    const auto stick_manual = [&pad_owned](float x,float y,int base) {
-        return (y>.5f&&!pad_owned(base)) || (y<-.5f&&!pad_owned(base+1))
-            || (x<-.5f&&!pad_owned(base+2)) || (x>.5f&&!pad_owned(base+3));
-    };
-    bool manual_pad=stick_manual(input::left_stick_x(),input::left_stick_y(),b::kLeftUp)
-        || stick_manual(input::right_stick_x(),input::right_stick_y(),b::kRightUp)
-        || (input::left_trigger()>.5f&&!pad_owned(b::kLeftTrigger))
-        || (input::right_trigger()>.5f&&!pad_owned(b::kRightTrigger));
-    for(int i=0;i<input::kButtonCount;++i)manual_pad|=input::button_pressed(i)&&!pad_owned(i);
-    if (manual_key || (manual_pad && !request_key)) { cancel(true); return; }
+    // While waiting for the player's confirmation, native movement still
+    // cancels through the axis hook and opening a menu cancels as usual.
+    if (!g_field_action_wait || !g_field_action_wait->manual) {
+        const bool review_allowed=input::field_active() && input::interception_enabled();
+        bool manual_key=false;
+        if(!request_key)for(int i=0;i<int(K::Count);++i)
+            if((i<int(K::LeftShift)||i>int(K::RightWindows)) && input::key_pressed(K(i)) &&
+                !(review_allowed && b::entity_review_key(K(i)))) {manual_key=true;break;}
+        const auto pad_owned = [review_allowed](int physical) {
+            return b::navigation_controller_input(physical) || (review_allowed && b::entity_review_controller_input(physical));
+        };
+        const auto stick_manual = [&pad_owned](float x,float y,int base) {
+            return (y>.5f&&!pad_owned(base)) || (y<-.5f&&!pad_owned(base+1))
+                 || (x<-.5f&&!pad_owned(base+2)) || (x>.5f&&!pad_owned(base+3));
+        };
+        bool manual_pad=stick_manual(input::left_stick_x(),input::left_stick_y(),b::kLeftUp)
+            || stick_manual(input::right_stick_x(),input::right_stick_y(),b::kRightUp)
+            || (input::left_trigger()>.5f&&!pad_owned(b::kLeftTrigger))
+            || (input::right_trigger()>.5f&&!pad_owned(b::kRightTrigger));
+        for(int i=0;i<input::kButtonCount;++i)manual_pad|=input::button_pressed(i)&&!pad_owned(i);
+        if (manual_key || (manual_pad && !request_key)) { cancel(true); return; }
+    }
     if (g_vehicle_action != VehicleAction::None && frame::now() >= g_vehicle_deadline) {
         fail_vehicle_handoff();
         return;
@@ -1267,7 +1288,7 @@ void input_updated()
     }
     if (g_field_action_wait) {
         if (request_key) return;
-        if (frame::now() >= g_field_action_wait->deadline) {
+        if (g_field_action_wait->deadline > 0 && frame::now() >= g_field_action_wait->deadline) {
             auto instruction = std::move(g_field_action_wait->instruction);
             if (instruction.empty()) cancel(true);
             else finish_arrival(Result::Action, std::move(instruction), true);

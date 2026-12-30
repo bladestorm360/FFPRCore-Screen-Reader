@@ -43,7 +43,7 @@ def author(target,guide,entrance):
     # The locomotive levers animate only. Native event8 is the real departure;
     # arrival528/intro449, never standing beside a control, completes this guide.
     add([here(527)],target(527,8,'Continue through the passage.'),finish_on_exit=528)
-    result=guide('dream_train',list(range(522,528)),'Follow the train puzzle. Use Shift+G after each action.',rules)
+    result=guide('dream_train',list(range(522,528)),'Follow the train puzzle.',rules)
     result.update(complete_scenario=449,finish_on_completion=True)
     result['_about']='Native two-pull timer stop, actual treasure receipts200/199 and story443/444, complete maze/chest sequence, real departure528/449. No reward-name disclosure or locomotive lever combination. docs/re/DREAM_TRAIN_20261031.md.'
     result['maze_targets']=switches+[exit_]

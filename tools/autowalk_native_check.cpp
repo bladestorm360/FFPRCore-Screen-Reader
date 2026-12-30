@@ -1137,18 +1137,38 @@ template<class Expect> void check_ff5_ruins_chain_confirm(Expect expect)
         walk::d_InputAxis(nullptr, nullptr);
         fixture::step();
         walk::input_updated();
-        expect(fixture::confirm_keys == keys + int(enabled) && walk::active() == enabled &&
-               fixture::facing == 3, "Ruins chain faces west and confirms once only with Auto-interact enabled");
+        expect(fixture::confirm_keys == keys + int(enabled) && walk::active() &&
+               fixture::facing == 3, "Ruins chain keeps its destination and only sends Confirm with Auto-interact enabled");
+        if (!enabled) {
+            fixture::manual = true;
+            walk::input_updated();
+            fixture::manual = false;
+            expect(walk::active() && walk::field_action_started(true),
+                "the player's Confirm preserves the chain route and the native event owns the handoff");
+            fixture::ready = false;
+            events::fire(events::Kind::MapChanging);
+            fixture::cell = {0,19,12};
+            events::fire(events::Kind::MapChanged);
+            for (auto& wait : fixture::waits) wait();
+            expect(fixture::requests == requests, "the manual chain waits for native field readiness");
+            fixture::ready = true;
+            for (auto& wait : fixture::waits) wait();
+            expect(fixture::requests == requests + 1 && fixture::last_requested.cell == chest.cell &&
+                fixture::confirm_keys == keys, "manual Confirm resumes the original chest route without another command");
+            walk::cancel();
+            fixture::waits.clear();
+            fixture::cell = {0,20,4};
+        }
     }
     events::fire(events::Kind::MapChanging);
     fixture::cell = {0,19,12};
     events::fire(events::Kind::MapChanged);
     for (auto& wait : fixture::waits) wait();
-    expect(fixture::requests == requests && fixture::confirm_keys == keys + 1,
+    expect(fixture::requests == requests + 1 && fixture::confirm_keys == keys + 1,
            "The same-room chain owns movement until the field controller is ready");
     fixture::ready = true;
     for (auto& wait : fixture::waits) wait();
-    expect(fixture::requests == requests + 1 && fixture::last_requested.map_id == 529 &&
+    expect(fixture::requests == requests + 2 && fixture::last_requested.map_id == 529 &&
            fixture::last_requested.cell == chest.cell && fixture::confirm_keys == keys + 1,
            "Ruins chain keeps the chest selected and resumes once from the chain landing");
     walk::cancel();
@@ -1875,8 +1895,9 @@ int main(){
     a::start(forest,&chest,field::TargetKind::Interact);
     const int cleared = fixture::cleaned;
     a::d_InputAxis(nullptr,nullptr);
-    expect(!a::active() && fixture::cleaned == cleared && fixture::spoken.back() == L"Autowalk stopped" &&
-        !fixture::last_speech_interrupt, "a manual tree stop queues status and retains the chest destination");
+    expect(a::active() && fixture::cleaned == cleared && a::g_field_action_wait && a::g_field_action_wait->manual,
+        "the manual tree interaction keeps the chest route armed for the native script");
+    a::cancel();
     fixture::map_id = 1;
  }
  {
@@ -1981,9 +2002,10 @@ int main(){
     a::start(path,&mine,field::TargetKind::Spot);
     const auto before=fixture::cleaned;
     fixture::cell=phase.cells.back();fixture::step();a::d_InputAxis(nullptr,nullptr);
-    expect(!a::active()&&fixture::cleaned==before&&
+    expect(a::active()&&fixture::cleaned==before&&
         fixture::spoken.back().find(phase.action_after)!=std::wstring::npos,
-        "the manual Narshe rock stop speaks the required action and retains the mine destination");
+        "the manual Narshe rock action keeps the mine destination active");
+    a::cancel();
     fixture::game=previous_game;
  }
  check_library_shelf_continuation(expect);
@@ -2003,10 +2025,10 @@ int main(){
     phase.native_interaction_prompt=true;
     a::start(path,&chest,field::TargetKind::Interact);
     const auto escalator_cleared=fixture::cleaned;
+    const auto escalator_speech=fixture::spoken.size();
     fixture::cell=phase.cells.back();fixture::step();a::d_InputAxis(nullptr,nullptr);
-    expect(!a::active()&&fixture::cleaned==escalator_cleared&&
-        fixture::spoken.back()==L"Autowalk stopped"&&!fixture::last_speech_interrupt,
-        "the escalator stops without interrupting the native prompt and retains the chest");
+    expect(a::active()&&fixture::cleaned==escalator_cleared&&fixture::spoken.size()==escalator_speech,
+        "the escalator keeps the chest route active and leaves the interaction prompt to the game");
     const field::baked_nav::MapGoal research{401,{1,10,19}};
     phase.cells={{1,4,23},{1,4,22}};
     path.step_count=1;

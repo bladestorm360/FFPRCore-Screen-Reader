@@ -2,7 +2,7 @@
 from pathlib import Path
 import hashlib,json,sys
 ROOT=Path(__file__).resolve().parents[1]
-WAIT='Wait for Gerad to stop, then request guidance again.'
+WAIT='Wait for Gerad to stop.'
 CROSS='Face {0} and keep interacting until you cross.'
 
 def author(o):
@@ -28,7 +28,7 @@ def author(o):
  rules.append(r([f(328),f(576,1)],t(214,72,'Talk to {0}.','ev_e_0659')))
  rules.append(r([f(328),f(575,1)],*[t(214,i,'Talk to {0}.','ev_e_0659')for i in(1,72)]))
  rules.append(r([f(328)],t(214,1,'Talk to {0}.','ev_e_0659')))
- rules.append(r([f(329)],t(218,6,'Continue to {0}, then request guidance again.','ev_e_0662')))
+ rules.append(r([f(329)],t(218,6,'Continue to {0}.','ev_e_0662')))
  # A player can leave South Figaro before speaking to Gerad. At Nikeah's port
  # the repeat captain requires the second option, unlike the first boarding.
  rules.append(r([f(330),c('map',0,214,'ge'),c('map',0,219,'lt')],t(218,5,'Choose Hop aboard.','entity_default')))
@@ -40,10 +40,10 @@ def author(o):
  #game already inside448 must leave and return; arrival alone grants no flag.
  rules.append(r([f(332),c('map',0,448)],o.entrance(449,2)))
  rules.append(r([f(332)],o.entrance(448,1)))
- rules.append(r([f(333)],t(454,1,'Continue to {0}, then request guidance again.','ev_e_0670')))
- rules.append(r([f(334)],t(250,14,'Continue to {0}, then request guidance again.','ev_e_0671')))
+ rules.append(r([f(333)],t(454,1,'Continue to {0}.','ev_e_0670')))
+ rules.append(r([f(334)],t(250,14,'Continue to {0}.','ev_e_0671')))
  rules.append(r([f(335)],t(440,1,'Fight {0}.','ev_e_0672')))
- rules.append(dict(when=[f(335,1)],targets=[t(249,6,'Continue to {0}, then request guidance again.','ev_e_0673')],finish_on_scenario=336))
+ rules.append(dict(when=[f(335,1)],targets=[t(249,6,'Continue to {0}.','ev_e_0673')],finish_on_scenario=336))
  for row in rules:
   for goal in row.get('targets',[]):goal.update(avoid_other_events=not goal.get('allow_world_transit',False),allow_scripted_crossings=True)
  maps=[2,*range(214,219),*range(219,252),*range(435,442),*range(447,455)]

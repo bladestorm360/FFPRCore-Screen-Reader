@@ -4,10 +4,10 @@ import json,subprocess,sys
 import bake_maps
 from ff5_rule_resources import update_header
 R=Path(__file__).resolve().parents[1];D=R.parent/'tools/mapdump'
-RIDE='Let the current carry you, then request guidance again.'
-STEP='Step South, then request guidance again.'
+RIDE='Let the current carry you.'
+STEP='Step South.'
 FIGHT='Choose Yes, then win the battle.'
-RETRY='Interact, then request guidance again.'
+RETRY='Interact.'
 def author():
  proof=json.loads((R/'docs/re/ff5_desert_native_20261105.json').read_text(encoding='utf-8'));policy=json.loads((R/'build_check/ff5_desert_policy.json').read_text(encoding='utf-8'));assert len(policy['rows'])==2 and all(len(r)==8192 for r in policy['rows'])
  objects=[]
@@ -16,7 +16,7 @@ def author():
   if o['submap']=='Map_30170':objects.append(o)
  def actor(id):
   o,=[o for o in objects if o['props'].get('entity_id')==id and o['type_name']in('NPC','GotoMap','Event')]
-  return dict(map=286,entity=id,raw=o['name'],group=o['group'],layer=bake_maps.layer_index(o['layer']),x=o['tx'],y=bake_maps.tile_row(o),kind='transition'if o['type_name']=='GotoMap'else'interact',text='Take this exit, then request guidance again.'if o['type_name']=='GotoMap'else RETRY)
+  return dict(map=286,entity=id,raw=o['name'],group=o['group'],layer=bake_maps.layer_index(o['layer']),x=o['tx'],y=bake_maps.tile_row(o),kind='transition'if o['type_name']=='GotoMap'else'interact',text='Take this exit.'if o['type_name']=='GotoMap'else RETRY)
  data=dict(rows=policy['rows'],north=actor(63),south=actor(64),retry=actor(61),currents=[actor(a['entity'])for a in proof['actors']if a['type']=='Event'and a['entity']not in(26,65)],source_script_hashes=proof['source_script_hashes'],evidence='docs/re/FF5_DESERT_20261105.md')
  f=lambda i,op,n:['scenario',i,op,n]
  stories=[dict(id='desert_sandworm',maps=[286],select_when=[f(58,'eq',1),f(59,'eq',0)],complete_scenario=59,rules=[],evidence=data['evidence']),dict(id='desert_crossing',maps=[286],select_when=[f(59,'ge',0)],rules=[],evidence=data['evidence'])]

@@ -828,7 +828,7 @@
               "raw": "セーブポイントについての説明を受けるかを問われる",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Cross the save point. Close any prompt, then use Shift+G.",
+              "text": "Cross the save point. Close any prompt that opens.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -1763,7 +1763,7 @@
               "raw": "セーブポイントについての説明を受けるかを問われる",
               "group": "ev_e_0992_1",
               "kind": "spot",
-              "text": "Cross the save point. Close any prompt, then use Shift+G.",
+              "text": "Cross the save point. Close any prompt that opens.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -1803,7 +1803,7 @@
               "raw": "セーブポイントについての説明を受けるかを問われる",
               "group": "ev_e_0996_1",
               "kind": "spot",
-              "text": "Cross the save point. Close any prompt, then use Shift+G.",
+              "text": "Cross the save point. Close any prompt that opens.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -1843,7 +1843,7 @@
               "raw": "セーブポイントについての説明を受けるかを問われる",
               "group": "ev_e_0997_1",
               "kind": "spot",
-              "text": "Cross the save point. Close any prompt, then use Shift+G.",
+              "text": "Cross the save point. Close any prompt that opens.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -1883,7 +1883,7 @@
               "raw": "セーブポイントについての説明を受けるかを問われる",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Cross the save point. Close any prompt, then use Shift+G.",
+              "text": "Cross the save point. Close any prompt that opens.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -1911,7 +1911,7 @@
               "raw": "セーブポイントについての説明を受けるかを問われる",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Cross the save point. Close any prompt, then use Shift+G.",
+              "text": "Cross the save point. Close any prompt that opens.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -3366,7 +3366,7 @@
               0
             ]
           ],
-          "note": "Wait for the treasure-room scene to finish, then use Shift+G."
+          "note": "Wait for the treasure-room scene to finish."
         },
         {
           "when": [
@@ -3429,7 +3429,7 @@
               "raw": "コソドロを見付けるが逃げる",
               "group": "ev_e_0433",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -3451,7 +3451,7 @@
               "raw": "コソドロを見付けるが逃げられる",
               "group": "ev_e_0434",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             },
@@ -3461,7 +3461,7 @@
               "raw": "コソドロを見付けるが逃げられる",
               "group": "ev_e_0434",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             },
@@ -3471,7 +3471,7 @@
               "raw": "コソドロを見付けるが逃げられる",
               "group": "ev_e_0434",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -3522,7 +3522,7 @@
               "raw": "山上にコソドロ見付けるが逃げる",
               "group": "ev_e_0435",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             },
@@ -3532,7 +3532,7 @@
               "raw": "山上にコソドロ見付けるが逃げる",
               "group": "ev_e_0435",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             },
@@ -3542,7 +3542,7 @@
               "raw": "山上にコソドロ見付けるが逃げる",
               "group": "ev_e_0435",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -3564,7 +3564,7 @@
               "raw": "コソドロを見付けるが逃げていく",
               "group": "ev_e_0436",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -3591,7 +3591,7 @@
               1
             ]
           ],
-          "note": "Stay still until the ledge scene finishes, then use Shift+G."
+          "note": "Stay still until the ledge scene finishes."
         },
         {
           "when": [
@@ -3658,7 +3658,7 @@
           ]
         }
       ],
-      "complete": "No pending objective is available here. Continue through the opened passage and request guidance again.",
+      "complete": "Continue through the opened passage.",
       "select_when": [
         [
           "scenario",
@@ -3998,7 +3998,7 @@
         372,
         624
       ],
-      "introduction": "Follow the train puzzle. Use Shift+G after each action.",
+      "introduction": "Follow the train puzzle.",
       "when": [],
       "rules": [
         {
@@ -4249,7 +4249,7 @@
               "raw": "sc_e_0189:レバー",
               "group": "ev_e_0189",
               "kind": "interact",
-              "text": "Operate {0}, then request guidance again."
+              "text": "Operate {0}."
             }
           ]
         },
@@ -4313,7 +4313,7 @@
               "raw": "sc_e_0189:レバー",
               "group": "ev_e_0189",
               "kind": "interact",
-              "text": "Operate {0}, then request guidance again."
+              "text": "Operate {0}."
             }
           ]
         },
@@ -4547,7 +4547,7 @@
               1
             ]
           ],
-          "note": "Press a direction to resolve the light trap, then use Shift+G."
+          "note": "Press a direction to resolve the light trap."
         },
         {
           "when": [
@@ -4987,7 +4987,7 @@
         526,
         527
       ],
-      "introduction": "Follow the train puzzle. Use Shift+G after each action.",
+      "introduction": "Follow the train puzzle.",
       "when": [],
       "rules": [
         {
@@ -6027,7 +6027,7 @@
           "finish_on_exit": 528
         }
       ],
-      "complete": "No pending objective is available here. Continue through the opened passage and request guidance again.",
+      "complete": "Continue through the opened passage.",
       "complete_scenario": 449,
       "finish_on_completion": true,
       "_about": "Native two-pull timer stop, actual treasure receipts200/199 and story443/444, complete maze/chest sequence, real departure528/449. No reward-name disclosure or locomotive lever combination. docs/re/DREAM_TRAIN_20261031.md.",
@@ -6374,7 +6374,7 @@
         502,
         503
       ],
-      "introduction": "Cross the bridges. Avoid the moving guards. If you fall, request guidance again.",
+      "introduction": "Cross the bridges. Avoid the moving guards.",
       "when": [],
       "rules": [
         {
@@ -6444,7 +6444,7 @@
               "raw": "スイッチを踏むと道が開く",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the return passage, then request guidance again.",
+              "text": "Step on {0} to open the return passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -6502,7 +6502,7 @@
           ]
         }
       ],
-      "complete": "No pending objective is available here. Continue through the opened passage and request guidance again.",
+      "complete": "Continue through the opened passage.",
       "source_script_hashes": {
         "Map_30791_2/sc_e_0833": "03300dc97e2c3548f95ea9fee57c042eb158b31eaa2336614c4c430b0405d2ba",
         "Map_30791_3/sc_e_0833_1": "e196819114d94de3a7f10f298ee93cf077d79e3e38ab5b15e0d5e6294e83622e",
@@ -6522,7 +6522,7 @@
         506,
         507
       ],
-      "introduction": "Use the stepping stones to reach Gogo. Request guidance after each jump and switch.",
+      "introduction": "Use the stepping stones to reach Gogo.",
       "when": [],
       "rules": [
         {
@@ -6570,7 +6570,7 @@
               "raw": "スイッチを押すと足場が出現",
               "group": "ev_e_0857",
               "kind": "spot",
-              "text": "Step on {0} to raise the stepping stones, then request guidance again.",
+              "text": "Step on {0} to raise the stepping stones.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -6627,7 +6627,7 @@
           ]
         }
       ],
-      "complete": "No pending objective is available here. Continue through the opened passage and request guidance again.",
+      "complete": "Continue through the opened passage.",
       "complete_scenario": 410,
       "finish_on_completion": true,
       "source_script_hashes": {
@@ -6776,7 +6776,7 @@
               "raw": "調べると水位上昇",
               "group": "ev_e_0684",
               "kind": "interact",
-              "text": "Raise the water, then request guidance again.",
+              "text": "Raise the water.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -7264,7 +7264,7 @@
               "raw": "調べると水位上昇or下降",
               "group": "entity_default",
               "kind": "interact",
-              "text": "Raise the water, then request guidance again.",
+              "text": "Raise the water.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -7358,7 +7358,7 @@
               "raw": "調べると亀に乗って移動",
               "group": "entity_default",
               "kind": "interact",
-              "text": "Ride the turtle, then request guidance again.",
+              "text": "Ride the turtle.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -7553,7 +7553,7 @@
           ]
         }
       ],
-      "complete": "No pending objective is available here. Continue through the opened passage and request guidance again.",
+      "complete": "Continue through the opened passage.",
       "complete_when": [
         [
           "scenario",
@@ -8320,7 +8320,7 @@
               "raw": "電気をオンオフできる",
               "group": "ev_e_0758",
               "kind": "interact",
-              "text": "Operate {0}, then request guidance again.",
+              "text": "Operate {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -8739,7 +8739,7 @@
             "avoid_other_events": true,
             "allow_scripted_crossings": true
           },
-          "note": "Left door: 1 North. Request the guide again when ready, then wait for Go now.",
+          "note": "Left door: 1 North. Wait for Go now.",
           "owzer_door": true
         },
         {
@@ -9875,7 +9875,7 @@
               "raw": "電気をオンオフできる",
               "group": "ev_e_0758",
               "kind": "interact",
-              "text": "Operate {0}, then request guidance again.",
+              "text": "Operate {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -10330,7 +10330,7 @@
             "avoid_other_events": true,
             "allow_scripted_crossings": true
           },
-          "note": "Left door: 1 North. Request the guide again when ready, then wait for Go now.",
+          "note": "Left door: 1 North. Wait for Go now.",
           "owzer_door": true
         },
         {
@@ -11424,7 +11424,7 @@
           "note": "Story gated"
         }
       ],
-      "complete": "No pending objective is available here. Continue through the opened passage and request guidance again.",
+      "complete": "Continue through the opened passage.",
       "complete_when": [
         [
           "scenario",
@@ -11531,7 +11531,7 @@
               "raw": "ローラ",
               "group": "entity_default",
               "kind": "interact",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -11599,7 +11599,7 @@
               "raw": "鳥",
               "group": "ev_e_0725",
               "kind": "interact",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -11608,7 +11608,7 @@
           "finish_on_scenario": 359
         }
       ],
-      "complete": "No pending objective is available here. Continue through the opened passage and request guidance again.",
+      "complete": "Continue through the opened passage.",
       "first_match": true,
       "select_when": [
         [
@@ -11931,7 +11931,7 @@
               "raw": "鳥が上の方に飛んでいく:sc_e_0730",
               "group": "ev_e_0730",
               "kind": "interact",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -12000,7 +12000,7 @@
               "raw": "Goto&ゾゾ山の頂上でカイエンに出会う(カイエンが仲間に)",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -12023,7 +12023,7 @@
               "raw": "調べると宝の鍵入手",
               "group": "ev_e_0736",
               "kind": "interact",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -12039,7 +12039,7 @@
               "raw": "鍵入手後、宝箱を開けれる",
               "group": "entity_default",
               "kind": "interact",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -12048,7 +12048,7 @@
           "finish_on_scenario": 367
         }
       ],
-      "complete": "No pending objective is available here. Continue through the opened passage and request guidance again.",
+      "complete": "Continue through the opened passage.",
       "first_match": true,
       "select_when": [
         [
@@ -12358,7 +12358,7 @@
           ]
         }
       ],
-      "complete": "No pending objective is available here. Continue through the opened passage and request guidance again.",
+      "complete": "Continue through the opened passage.",
       "complete_when": [
         [
           "treasure",
@@ -12885,7 +12885,7 @@
           ]
         }
       ],
-      "complete": "No pending objective is available here. Continue through the opened passage and request guidance again.",
+      "complete": "Continue through the opened passage.",
       "complete_when": [
         [
           "scenario",
@@ -15667,7 +15667,7 @@
               "raw": "シャドウ",
               "group": "ev_e_0566",
               "kind": "interact",
-              "text": "Talk to {0}, then request guidance again.",
+              "text": "Talk to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -15701,7 +15701,7 @@
               "raw": "近づくと道が開く1",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -15735,7 +15735,7 @@
               "raw": "近づくと道が開く2",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -15769,7 +15769,7 @@
               "raw": "近づくと道が開く3",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -15809,7 +15809,7 @@
               "raw": "近づくと道が開く4",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -16135,7 +16135,7 @@
               "raw": "近づくと道が開く5",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -16273,7 +16273,7 @@
               "raw": "アルテマウエポン",
               "group": "ev_e_0592",
               "kind": "interact",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -16353,7 +16353,7 @@
               "raw": "ノーデとバトル3",
               "group": "ev_e_0605",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -16387,7 +16387,7 @@
               "raw": "大地が崩れる1",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -16421,7 +16421,7 @@
               "raw": "大地が崩れる2",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -16461,7 +16461,7 @@
               "raw": "ノーデとバトル1",
               "group": "ev_e_0603",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -16501,7 +16501,7 @@
               "raw": "大地が崩れる3",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -16541,7 +16541,7 @@
               "raw": "大地が崩れる3",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -16575,7 +16575,7 @@
               "raw": "大地が崩れる4",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -16609,7 +16609,7 @@
               "raw": "大地が崩れる4",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -16649,7 +16649,7 @@
               "raw": "ノーデとバトル2",
               "group": "ev_e_0604",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -16689,7 +16689,7 @@
               "raw": "大地が崩れる5",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -16723,7 +16723,7 @@
               "raw": "大地が崩れる7",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -16803,7 +16803,7 @@
               "raw": "大地が崩れる8",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -16843,7 +16843,7 @@
               "raw": "大地が崩れる8",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -16935,7 +16935,7 @@
               "raw": "調べるとネラパとバトル",
               "group": "ev_e_0606",
               "kind": "interact",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -17023,7 +17023,7 @@
               "raw": "シャドウ",
               "group": "ev_e_0566",
               "kind": "interact",
-              "text": "Talk to {0}, then request guidance again.",
+              "text": "Talk to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -17057,7 +17057,7 @@
               "raw": "近づくと道が開く1",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -17091,7 +17091,7 @@
               "raw": "近づくと道が開く2",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -17125,7 +17125,7 @@
               "raw": "近づくと道が開く3",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -17165,7 +17165,7 @@
               "raw": "近づくと道が開く4",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -17491,7 +17491,7 @@
               "raw": "近づくと道が開く5",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -17629,7 +17629,7 @@
               "raw": "アルテマウエポン",
               "group": "ev_e_0592",
               "kind": "interact",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -17709,7 +17709,7 @@
               "raw": "ノーデとバトル3",
               "group": "ev_e_0605",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -17743,7 +17743,7 @@
               "raw": "大地が崩れる1",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -17777,7 +17777,7 @@
               "raw": "大地が崩れる2",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -17817,7 +17817,7 @@
               "raw": "ノーデとバトル1",
               "group": "ev_e_0603",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -17857,7 +17857,7 @@
               "raw": "大地が崩れる3",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -17897,7 +17897,7 @@
               "raw": "大地が崩れる3",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -17931,7 +17931,7 @@
               "raw": "大地が崩れる4",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -17965,7 +17965,7 @@
               "raw": "大地が崩れる4",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -18005,7 +18005,7 @@
               "raw": "ノーデとバトル2",
               "group": "ev_e_0604",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -18045,7 +18045,7 @@
               "raw": "大地が崩れる5",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -18079,7 +18079,7 @@
               "raw": "大地が崩れる7",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -18159,7 +18159,7 @@
               "raw": "大地が崩れる8",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -18199,7 +18199,7 @@
               "raw": "大地が崩れる8",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Step on {0} to open the passage, then request guidance again.",
+              "text": "Step on {0} to open the passage.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -18291,7 +18291,7 @@
               "raw": "調べるとネラパとバトル",
               "group": "ev_e_0606",
               "kind": "interact",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -18352,7 +18352,7 @@
           ]
         }
       ],
-      "complete": "No pending objective is available here. Continue through the opened passage and request guidance again.",
+      "complete": "Continue through the opened passage.",
       "complete_scenario": 297,
       "entry_when": [
         [
@@ -18483,7 +18483,7 @@
               "raw": "ヒドゥンを発見して驚く",
               "group": "ev_e_0949",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             }
@@ -18662,7 +18662,7 @@
               "raw": "ワープする（2回目以降）",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Use the warp to try another room, then request guidance again.",
+              "text": "Use the warp to try another room.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             },
@@ -18672,7 +18672,7 @@
               "raw": "ワープする（初回）",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Use the warp to try another room, then request guidance again.",
+              "text": "Use the warp to try another room.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             }
@@ -18712,7 +18712,7 @@
               "raw": "ワープする（初回）",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Use the warp to try another room, then request guidance again.",
+              "text": "Use the warp to try another room.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             }
@@ -18798,7 +18798,7 @@
               "raw": "ワープする（2回目以降）",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Use the warp to try another room, then request guidance again.",
+              "text": "Use the warp to try another room.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             },
@@ -18808,7 +18808,7 @@
               "raw": "ワープする（初回）",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Use the warp to try another room, then request guidance again.",
+              "text": "Use the warp to try another room.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             }
@@ -18854,7 +18854,7 @@
               "raw": "ワープする（初回）",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Use the warp to try another room, then request guidance again.",
+              "text": "Use the warp to try another room.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             }
@@ -18969,7 +18969,7 @@
               "raw": "通せんぼ宝箱が腹が減っている（初回）",
               "group": "ev_e_0943",
               "kind": "spot",
-              "text": "Choose No to keep the coral, then request guidance again.",
+              "text": "Choose No to keep the coral.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             }
@@ -19015,7 +19015,7 @@
               "raw": "ワープする（2回目以降）",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Use the warp to try another room, then request guidance again.",
+              "text": "Use the warp to try another room.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             }
@@ -19113,7 +19113,7 @@
               "raw": "通せんぼ宝箱が腹が減っている（初回）",
               "group": "ev_e_0943",
               "kind": "spot",
-              "text": "Choose No to keep the coral, then request guidance again.",
+              "text": "Choose No to keep the coral.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             }
@@ -19165,7 +19165,7 @@
               "raw": "ワープする（2回目以降）",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Use the warp to try another room, then request guidance again.",
+              "text": "Use the warp to try another room.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             }
@@ -19416,7 +19416,7 @@
               "raw": "ワープする（2回目以降）",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Use the warp to try another room, then request guidance again.",
+              "text": "Use the warp to try another room.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             },
@@ -19426,7 +19426,7 @@
               "raw": "ワープする（2回目以降）",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Use the warp to try another room, then request guidance again.",
+              "text": "Use the warp to try another room.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             },
@@ -19436,7 +19436,7 @@
               "raw": "ワープする（2回目以降）",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Use the warp to try another room, then request guidance again.",
+              "text": "Use the warp to try another room.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             },
@@ -19446,7 +19446,7 @@
               "raw": "ワープする（2回目以降）",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Use the warp to try another room, then request guidance again.",
+              "text": "Use the warp to try another room.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             },
@@ -19456,7 +19456,7 @@
               "raw": "ワープする（2回目以降）",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Use the warp to try another room, then request guidance again.",
+              "text": "Use the warp to try another room.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             },
@@ -19466,7 +19466,7 @@
               "raw": "ワープする（2回目以降）",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Use the warp to try another room, then request guidance again.",
+              "text": "Use the warp to try another room.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             },
@@ -19476,7 +19476,7 @@
               "raw": "ワープする（2回目以降）",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Use the warp to try another room, then request guidance again.",
+              "text": "Use the warp to try another room.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             },
@@ -19486,7 +19486,7 @@
               "raw": "ワープする（2回目以降）",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Use the warp to try another room, then request guidance again.",
+              "text": "Use the warp to try another room.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             },
@@ -19496,7 +19496,7 @@
               "raw": "ワープする（2回目以降）",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Use the warp to try another room, then request guidance again.",
+              "text": "Use the warp to try another room.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             }
@@ -19760,7 +19760,7 @@
               "raw": "ワープする（2回目以降）",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Use the warp to try another room, then request guidance again.",
+              "text": "Use the warp to try another room.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             },
@@ -19770,7 +19770,7 @@
               "raw": "ワープする（2回目以降）",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Use the warp to try another room, then request guidance again.",
+              "text": "Use the warp to try another room.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             },
@@ -19780,7 +19780,7 @@
               "raw": "ワープする（2回目以降）",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Use the warp to try another room, then request guidance again.",
+              "text": "Use the warp to try another room.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             },
@@ -19790,7 +19790,7 @@
               "raw": "ワープする（2回目以降）",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Use the warp to try another room, then request guidance again.",
+              "text": "Use the warp to try another room.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             },
@@ -19800,7 +19800,7 @@
               "raw": "ワープする（2回目以降）",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Use the warp to try another room, then request guidance again.",
+              "text": "Use the warp to try another room.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             },
@@ -19810,7 +19810,7 @@
               "raw": "ワープする（2回目以降）",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Use the warp to try another room, then request guidance again.",
+              "text": "Use the warp to try another room.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             },
@@ -19820,7 +19820,7 @@
               "raw": "ワープする（2回目以降）",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Use the warp to try another room, then request guidance again.",
+              "text": "Use the warp to try another room.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             },
@@ -19830,7 +19830,7 @@
               "raw": "ワープする（2回目以降）",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Use the warp to try another room, then request guidance again.",
+              "text": "Use the warp to try another room.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             },
@@ -19840,14 +19840,14 @@
               "raw": "ワープする（2回目以降）",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Use the warp to try another room, then request guidance again.",
+              "text": "Use the warp to try another room.",
               "avoid_other_events": true,
               "allow_scripted_crossings": false
             }
           ]
         }
       ],
-      "complete": "No pending objective is available here. Continue through the opened passage and request guidance again.",
+      "complete": "Continue through the opened passage.",
       "complete_when": [
         [
           "scenario",
@@ -22366,7 +22366,7 @@
               "raw": "主人の部屋で隙間風が聞こえる",
               "group": "ev_e_0038_1",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -22377,7 +22377,7 @@
               "raw": "主人の部屋で隙間風が聞こえる",
               "group": "ev_e_0038_1",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -22388,7 +22388,7 @@
               "raw": "主人の部屋で隙間風が聞こえる",
               "group": "ev_e_0038_1",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -22399,7 +22399,7 @@
               "raw": "主人の部屋で隙間風が聞こえる",
               "group": "ev_e_0038_1",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -22498,7 +22498,7 @@
               "raw": "sc_e_0078:セリスを発見",
               "group": "ev_e_0078",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -22509,7 +22509,7 @@
               "raw": "sc_e_0078:セリスを発見",
               "group": "ev_e_0078",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -22625,7 +22625,7 @@
               "raw": "sc_e_0084:脱出口前でのセリスとロック会話",
               "group": "ev_e_0084",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -23662,7 +23662,7 @@
               "raw": "フィガロ洞窟へ逃げ込み音で異変を感じる:sc_e_0085",
               "group": "ev_e_0085",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -23697,7 +23697,7 @@
               "raw": "洞窟で異音がする①",
               "group": "ev_e_0085_1",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -23738,7 +23738,7 @@
               "raw": "洞窟で異音がする②",
               "group": "ev_e_0085_2",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -23779,7 +23779,7 @@
               "raw": "フィガロ洞窟へ逃げ込み音で異変を感じる:sc_e_0085",
               "group": "ev_e_0085",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -23787,7 +23787,7 @@
           ]
         }
       ],
-      "complete": "No pending objective is available here. Continue through the opened passage and request guidance again.",
+      "complete": "Continue through the opened passage.",
       "first_match": true,
       "select_when": [
         [
@@ -24085,7 +24085,7 @@
               "raw": "シド:ev_e_0627(死亡)",
               "group": "ev_e_0627",
               "kind": "interact",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": false,
               "allow_scripted_crossings": true,
               "allow_world_transit": true
@@ -24120,7 +24120,7 @@
               "raw": "鳥の死骸",
               "group": "ev_e_0628",
               "kind": "interact",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": false,
               "allow_scripted_crossings": true,
               "allow_world_transit": true
@@ -24131,7 +24131,7 @@
               "raw": "シド:ev_e_0627(死亡)",
               "group": "ev_e_0627",
               "kind": "interact",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": false,
               "allow_scripted_crossings": true,
               "allow_world_transit": true
@@ -24187,7 +24187,7 @@
           "finish_on_scenario": 306
         }
       ],
-      "complete": "No pending objective is available here. Continue through the opened passage and request guidance again.",
+      "complete": "Continue through the opened passage.",
       "first_match": true,
       "select_when": [
         [
@@ -24523,7 +24523,7 @@
               1
             ]
           ],
-          "note": "Wait for Gerad to stop, then request guidance again."
+          "note": "Wait for Gerad to stop."
         },
         {
           "when": [
@@ -24546,7 +24546,7 @@
               2
             ]
           ],
-          "note": "Wait for Gerad to stop, then request guidance again."
+          "note": "Wait for Gerad to stop."
         },
         {
           "when": [
@@ -24652,7 +24652,7 @@
               "raw": "ジェフを追って船に乗り込む",
               "group": "ev_e_0662",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -24839,7 +24839,7 @@
               "raw": "ジークフリート逃げていく",
               "group": "ev_e_0670",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -24861,7 +24861,7 @@
               "raw": "フィガロ城の地下1Fの牢屋に出てジェフの会話を聞く",
               "group": "ev_e_0671",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -24905,7 +24905,7 @@
               "raw": "フィガロ城が浮上",
               "group": "ev_e_0673",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true
             }
@@ -24913,7 +24913,7 @@
           "finish_on_scenario": 336
         }
       ],
-      "complete": "No pending objective is available here. Continue through the opened passage and request guidance again.",
+      "complete": "Continue through the opened passage.",
       "first_match": true,
       "select_when": [
         [
@@ -26212,7 +26212,7 @@
           ]
         }
       ],
-      "complete": "No pending objective is available here. Continue through the opened passage and request guidance again.",
+      "complete": "Continue through the opened passage.",
       "first_match": true,
       "complete_scenario": 517,
       "finish_on_completion": true,
@@ -26361,7 +26361,7 @@
               "raw": "犬がやってきて子供に気付かれる",
               "group": "ev_e_0644",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -26372,7 +26372,7 @@
               "raw": "犬がやってきて子供に気付かれる",
               "group": "ev_e_0644",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -26395,7 +26395,7 @@
               "raw": "小屋の地下でティナと再会",
               "group": "ev_e_0648",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -26441,7 +26441,7 @@
               "raw": "部屋を出るとフンババが襲ってくる",
               "group": "ev_e_0650",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -26464,7 +26464,7 @@
               "raw": "子供から魔石をもらえる",
               "group": "ev_e_0651",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -26499,7 +26499,7 @@
               "raw": "GotoMap",
               "group": "entity_default",
               "kind": "transition",
-              "text": "Leave the village, then return and request guidance again.",
+              "text": "Leave the village, then return.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -26522,7 +26522,7 @@
               "raw": "一番左の家に入ると犬が隠し通路に走っていく",
               "group": "ev_e_0706",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -26533,7 +26533,7 @@
               "raw": "一番左の家に入ると犬が隠し通路に走っていく",
               "group": "ev_e_0706",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -26544,7 +26544,7 @@
               "raw": "一番左の家に入ると犬が隠し通路に走っていく",
               "group": "ev_e_0706",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -26567,7 +26567,7 @@
               "raw": "ティナたちを発見、フンババの報",
               "group": "ev_e_0707",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -26590,7 +26590,7 @@
               "raw": "フンババとバトル、ティナ仲間に",
               "group": "ev_e_0709",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -26598,7 +26598,7 @@
           ]
         }
       ],
-      "complete": "No pending objective is available here. Continue through the opened passage and request guidance again.",
+      "complete": "Continue through the opened passage.",
       "first_match": true,
       "select_when": [
         [
@@ -26723,7 +26723,7 @@
               0
             ]
           ],
-          "note": "Bring Gau in the active party, then request guidance again."
+          "note": "Bring Gau in the active party."
         },
         {
           "when": [
@@ -26747,7 +26747,7 @@
               "raw": "sc_e_0242:ガウの宝（ヘルメット）の存在を知らされる",
               "group": "ev_e_0242",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_world_transit": false,
               "allow_scripted_crossings": true
@@ -26770,7 +26770,7 @@
               "raw": "sc_e_0246:ガウの宝（ヘルメット）を発見",
               "group": "ev_e_0246",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_world_transit": false,
               "allow_scripted_crossings": true
@@ -26897,7 +26897,7 @@
               "raw": "sc_e_1501:蛇の道を通って、蛇の道内観2へ",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_world_transit": false,
               "allow_scripted_crossings": true
@@ -26932,7 +26932,7 @@
               "raw": "sc_e_1034:蛇の道の洞窟でスイッチを押すと水が引く",
               "group": "ev_e_1069",
               "kind": "spot",
-              "text": "Operate {0}, then request guidance again.",
+              "text": "Operate {0}.",
               "avoid_other_events": true,
               "allow_world_transit": false,
               "allow_scripted_crossings": true
@@ -27008,7 +27008,7 @@
               "raw": "sc_e_1502:蛇の道内観4から蛇の道を通ってニケアへ",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_world_transit": false,
               "allow_scripted_crossings": true
@@ -27042,7 +27042,7 @@
               "raw": "sc_e_1502:蛇の道内観4から蛇の道を通ってニケアへ",
               "group": "entity_default",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_world_transit": false,
               "allow_scripted_crossings": true
@@ -27074,7 +27074,7 @@
           ]
         }
       ],
-      "complete": "No pending objective is available here. Continue through the opened passage and request guidance again.",
+      "complete": "Continue through the opened passage.",
       "first_match": true,
       "complete_when": [
         [
@@ -27180,7 +27180,7 @@
               "raw": "リルムがどこかへ走っていく",
               "group": "ev_e_0541",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -27209,7 +27209,7 @@
               "raw": "リルムがどこかに走りさっていく",
               "group": "ev_e_0542",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -27232,7 +27232,7 @@
               "raw": "三戦神の情報をストラゴスから聞く",
               "group": "ev_e_0546",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -27255,7 +27255,7 @@
               "raw": "オルトロスと戦闘、リルム仲間に",
               "group": "ev_e_0547",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -27317,7 +27317,7 @@
               "raw": "幻獣を発見",
               "group": "ev_e_0551",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -27325,7 +27325,7 @@
           ]
         }
       ],
-      "complete": "No pending objective is available here. Continue through the opened passage and request guidance again.",
+      "complete": "Continue through the opened passage.",
       "first_match": true,
       "select_when": [
         [
@@ -27519,7 +27519,7 @@
               "raw": "箱に飛び乗り魔導工場のほうへ",
               "group": "ev_e_0374",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -27573,7 +27573,7 @@
           "finish_on_exit": 396
         }
       ],
-      "complete": "No pending objective is available here. Continue through the opened passage and request guidance again.",
+      "complete": "Continue through the opened passage.",
       "first_match": true,
       "select_when": [
         [
@@ -27808,7 +27808,7 @@
               "raw": "3兄弟の1人を発見1",
               "group": "ev_e_0896",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -27819,7 +27819,7 @@
               "raw": "3兄弟の1人を発見1",
               "group": "ev_e_0896",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -27842,7 +27842,7 @@
               "raw": "倒れている仲間がPTに加入1",
               "group": "ev_e_0897",
               "kind": "interact",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -27865,7 +27865,7 @@
               "raw": "3兄弟の1人を発見2",
               "group": "ev_e_0898",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -27876,7 +27876,7 @@
               "raw": "3兄弟の1人を発見2",
               "group": "ev_e_0898",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -27899,7 +27899,7 @@
               "raw": "倒れている仲間がPTに加入2",
               "group": "ev_e_0899",
               "kind": "interact",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -27922,7 +27922,7 @@
               "raw": "レーヴ・ソーニョ・スエーニョとバトル",
               "group": "ev_e_0901",
               "kind": "spot",
-              "text": "Defeat {0}. Contact starts this encounter; request guidance again after battle.",
+              "text": "Defeat {0}. Contact starts the encounter.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -27947,7 +27947,7 @@
           "finish_on_scenario": 441
         }
       ],
-      "complete": "No pending objective is available here. Continue through the opened passage and request guidance again.",
+      "complete": "Continue through the opened passage.",
       "first_match": true,
       "select_when": [
         [
@@ -28121,7 +28121,7 @@
           "finish_on_scenario": 451
         }
       ],
-      "complete": "No pending objective is available here. Continue through the opened passage and request guidance again.",
+      "complete": "Continue through the opened passage.",
       "first_match": true,
       "select_when": [
         [
@@ -28397,7 +28397,7 @@
               "raw": "魔石アレクサンダー入手",
               "group": "ev_e_0940",
               "kind": "interact",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -28408,7 +28408,7 @@
               "raw": "",
               "group": "ev_e_0940",
               "kind": "interact",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -28417,7 +28417,7 @@
           "finish_on_scenario": 456
         }
       ],
-      "complete": "No pending objective is available here. Continue through the opened passage and request guidance again.",
+      "complete": "Continue through the opened passage.",
       "first_match": true,
       "select_when": [
         [
@@ -28556,7 +28556,7 @@
               "raw": "ヴァリガルマンダとバトル",
               "group": "ev_e_0780",
               "kind": "spot",
-              "text": "Defeat {0}. Contact starts this encounter; request guidance again after battle.",
+              "text": "Defeat {0}. Contact starts the encounter.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -28654,7 +28654,7 @@
               "raw": "ウーマロ",
               "group": "ev_e_0790",
               "kind": "interact",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -28679,7 +28679,7 @@
           ]
         }
       ],
-      "complete": "No pending objective is available here. Continue through the opened passage and request guidance again.",
+      "complete": "Continue through the opened passage.",
       "first_match": true,
       "select_when": [
         [
@@ -28808,7 +28808,7 @@
               "raw": "町に入ると地震発生",
               "group": "ev_e_0634",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -28819,7 +28819,7 @@
               "raw": "町に入ると地震発生",
               "group": "ev_e_0634",
               "kind": "spot",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -28865,7 +28865,7 @@
               "raw": "男の子",
               "group": "entity_default",
               "kind": "interact",
-              "text": "Continue to {0}, then request guidance again.",
+              "text": "Continue to {0}.",
               "avoid_other_events": true,
               "allow_scripted_crossings": true,
               "allow_world_transit": false
@@ -28890,7 +28890,7 @@
           "finish_on_scenario": 312
         }
       ],
-      "complete": "No pending objective is available here. Continue through the opened passage and request guidance again.",
+      "complete": "Continue through the opened passage.",
       "first_match": true,
       "select_when": [
         [
@@ -29018,7 +29018,7 @@
           "finish_on_scenario": 434
         }
       ],
-      "complete": "No pending objective is available here. Continue through the opened passage and request guidance again.",
+      "complete": "Continue through the opened passage.",
       "first_match": true,
       "select_when": [
         [
@@ -29172,7 +29172,7 @@
           "finish_on_scenario": 50
         }
       ],
-      "complete": "No pending objective is available here. Continue through the opened passage and request guidance again.",
+      "complete": "Continue through the opened passage.",
       "first_match": true,
       "select_when": [
         [
@@ -29712,7 +29712,7 @@
     "dream_reunion": {
       "kind": "navigation",
       "other": [
-        "Defeat {0}. Contact starts this encounter; request guidance again after battle."
+        "Defeat {0}. Contact starts the encounter."
       ],
       "maps": [
         300,
@@ -29753,7 +29753,7 @@
     "yeti_cave": {
       "kind": "navigation",
       "other": [
-        "Defeat {0}. Contact starts this encounter; request guidance again after battle.",
+        "Defeat {0}. Contact starts the encounter.",
         "Choose Yes to take the magicite, then win the battle.",
         "Bring Mog in the active party before talking to the yeti."
       ],

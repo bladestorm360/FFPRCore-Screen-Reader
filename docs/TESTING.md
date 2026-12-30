@@ -1,5 +1,16 @@
 # Playability and natural-play confirmation records
 
+## December 30 all-game guidance handoffs
+
+Start Autowalk on a route with a required interaction. Confirm the native
+prompt if Auto-interact is off. The original route continues when the field
+returns. At Ultima Weapon, listen for the native interaction prompt in context.
+On the FFVI roof or at Owzer’s left door, one guide request arms the next
+eligible timing cue. FFV selected-chest directions on the moving floor enter
+the timing guide from the approach. In FFIII, follow the route to a Nepto,
+Owen, or Lake guardian and let the encounter return to the field. The guide
+continues from the resulting objective. Manual directions remain available.
+
 ## December 30 FFVI Snort
 
 When Snort successfully removes a combatant, listen for the native action

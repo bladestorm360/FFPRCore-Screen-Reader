@@ -26,6 +26,7 @@ struct Step {
     bool manual_endpoint = false; // the walking edge does not start a map transition
     bool interaction_approach = false; // this edge reaches the named Confirm stance
     std::wstring_view field_action_script;
+    bool random_transfer = false;
 };
 struct PrecisionPosition {double x2=0,y2=0;};
 class Route {
@@ -132,6 +133,7 @@ public:
                     false, p.arrival_direction};
                 arrival.interaction = p.arrival_interaction;
                 arrival.field_action_script = p.field_action_script;
+                arrival.random_transfer = p.random_transfer;
                 return arrival;
             }
             ++phase_; cell_ = 0; action_done_ = false;

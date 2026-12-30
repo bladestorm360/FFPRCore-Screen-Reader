@@ -15,8 +15,8 @@ def author(o):
  assert(intro,rock,shadow,relm)==(371,533,372,373)
  f,r,t=o.flag,o.rule,o.target;result=[]
  for name,variant,done in(('veldt_cave_shadow',1,shadow),('veldt_cave_relm',0,relm)):
-  rules=[r([f(intro)],t(488,1,'Continue to {0}, then request guidance again.','ev_e_0741')),
-         r([f(rock)],t(491,21,'Operate {0}, then request guidance again.','ev_e_0743')),
+  rules=[r([f(intro)],t(488,1,'Continue to {0}.','ev_e_0741')),
+         r([f(rock)],t(491,21,'Operate {0}.','ev_e_0743')),
          r([],t(492,4,RESCUE,'entity_default'))]
   for row in rules:
    for goal in row['targets']:goal.update(avoid_other_events=True,allow_scripted_crossings=True,allow_world_transit=False)

@@ -12,11 +12,11 @@ def author(o):
  for locator,wanted in proof['source_script_hashes'].items():
   room,name=locator.split('/');assert sha(o.SCRIPTS[room,name]['mnemonics'])==wanted,locator
  c,f,r,t=o.condition,o.flag,o.rule,o.target
- rules=[r([f(395)],t(20,1,'Defeat {0}. Contact starts this encounter; request guidance again after battle.','ev_e_0780')),
+ rules=[r([f(395)],t(20,1,'Defeat {0}. Contact starts the encounter.','ev_e_0780')),
         r([c('map',0,20),f(395,1)],t(20,26,ENTRY,'ev_e_0781')),
         r([c('map',0,496),f(397)],t(496,6,SKULL,'ev_e_0789')),
         dict(when=[f(397,1),c('mog',0,0)],note=MOG),
-        r([f(397,1)],t(496,1,'Continue to {0}, then request guidance again.','ev_e_0790')),
+        r([f(397,1)],t(496,1,'Continue to {0}.','ev_e_0790')),
         r([],t(495,13,FALL,'entity_default'))]
  for row in rules:
   for goal in row.get('targets',[]):goal.update(avoid_other_events=True,allow_scripted_crossings=True,allow_world_transit=False)

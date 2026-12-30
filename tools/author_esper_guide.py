@@ -12,13 +12,13 @@ def author(o):
  c,f,r,t=o.condition,o.flag,o.rule,o.target
  # The sightings are approach cues, not gates required by the later statue or
  # fight. Do not send a player backwards for them after actual statue279.
- rules=[r([f(279),f(277)],t(422,12,'Continue to {0}, then request guidance again.','ev_e_0541')),
-  r([f(279),f(278)],t(424,19,'Continue to {0}, then request guidance again.','ev_e_0542')),
-  r([f(279)],t(425,10,'Continue to {0}, then request guidance again.','ev_e_0546')),
-  r([f(280)],t(425,2,'Continue to {0}, then request guidance again.','ev_e_0547')),
+ rules=[r([f(279),f(277)],t(422,12,'Continue to {0}.','ev_e_0541')),
+  r([f(279),f(278)],t(424,19,'Continue to {0}.','ev_e_0542')),
+  r([f(279)],t(425,10,'Continue to {0}.','ev_e_0546')),
+  r([f(280)],t(425,2,'Continue to {0}.','ev_e_0547')),
   r([c('treasure',148)],t(427,4,'Open the chest.','entity_default')),
   r([c('treasure',149)],t(428,4,'Open the chest.','entity_default')),
-  r([],t(430,24,'Continue to {0}, then request guidance again.','ev_e_0551'))]
+  r([],t(430,24,'Continue to {0}.','ev_e_0551'))]
  for row in rules:
   for goal in row['targets']:goal.update(avoid_other_events=True,allow_scripted_crossings=True,allow_world_transit=False)
  guide=o.guide('esper_cave',list(range(421,431)),'',rules)

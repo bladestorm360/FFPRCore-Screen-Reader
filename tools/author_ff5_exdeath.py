@@ -11,12 +11,12 @@ from ff5_rule_resources import update_header
 ROOT = Path(__file__).resolve().parents[1]
 DUMP = ROOT.parent / 'tools/mapdump'
 TOPIC = 'docs/re/FF5_EXDEATH_20261105.md'
-STOP = 'Stop the floor. Request guidance after it stops or after the battle.'
-RETRY = 'Restart the floor, then request guidance again.'
+STOP = 'Stop the floor.'
+RETRY = 'Restart the floor.'
 REARM = 'Step South once, then North once to restart the floor.'
 RESTORE = 'Step on this tile to restore the bridge.'
-CROSS = 'Cross this trigger, then request guidance again.'
-EXIT = 'Take this exit, then request guidance again.'
+CROSS = 'Cross this spot.'
+EXIT = 'Take this exit.'
 
 def read(path):
     return json.loads(path.read_text(encoding='utf-8'))

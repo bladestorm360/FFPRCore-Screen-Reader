@@ -16,7 +16,7 @@
           "id": "cast_mini",
           "step": 1,
           "manual_only": true,
-          "text": "Cast {0} on every party member, then repeat the guide.",
+          "text": "Cast {0} on every party member.",
           "arg": "modtext:FF3 spell Mini"
         },
         {
@@ -42,7 +42,7 @@
           "x": 13,
           "y": 7,
           "examine": true,
-          "text": "Defeat the guardian.",
+          "text": "",
           "done_scenario": 33
         },
         {
@@ -94,7 +94,7 @@
           "id": "cast_frog",
           "step": 1,
           "manual_only": true,
-          "text": "Cast {0} on every party member, then repeat the guide.",
+          "text": "Cast {0} on every party member.",
           "arg": "modtext:FF3 spell Toad"
         },
         {
@@ -114,7 +114,7 @@
           "id": "remove_frog",
           "step": 3,
           "manual_only": true,
-          "text": "Cast {0} on every party member again to return to normal, then repeat the guide.",
+          "text": "Cast {0} on every party member again to return to normal.",
           "arg": "modtext:FF3 spell Toad"
         },
         {
@@ -179,7 +179,7 @@
           "x": 10,
           "y": 14,
           "examine": true,
-          "text": "Defeat the guardian.",
+          "text": "",
           "done_scenario": 43
         },
         {
@@ -212,7 +212,7 @@
           "id": "cast_mini",
           "step": 1,
           "manual_only": true,
-          "text": "Cast {0} on every party member, then repeat the guide.",
+          "text": "Cast {0} on every party member.",
           "arg": "modtext:FF3 spell Mini"
         },
         {
@@ -265,7 +265,7 @@
           "id": "cast_mini",
           "step": 2,
           "manual_only": true,
-          "text": "Cast {0} on every party member, then repeat the guide.",
+          "text": "Cast {0} on every party member.",
           "arg": "modtext:FF3 spell Mini"
         },
         {
@@ -285,7 +285,7 @@
           "id": "remove_mini",
           "step": 4,
           "manual_only": true,
-          "text": "Cast {0} on every party member again to return to normal, then repeat the guide.",
+          "text": "Cast {0} on every party member again to return to normal.",
           "arg": "modtext:FF3 spell Mini"
         }
       ]
@@ -323,7 +323,7 @@
           "id": "cast_frog",
           "step": 2,
           "manual_only": true,
-          "text": "Cast {0} on every party member, then repeat the guide.",
+          "text": "Cast {0} on every party member.",
           "arg": "modtext:FF3 spell Toad"
         },
         {
@@ -343,7 +343,7 @@
           "id": "remove_frog",
           "step": 4,
           "manual_only": true,
-          "text": "Cast {0} on every party member again to return to normal, then repeat the guide.",
+          "text": "Cast {0} on every party member again to return to normal.",
           "arg": "modtext:FF3 spell Toad"
         },
         {
@@ -356,7 +356,7 @@
           "x": 10,
           "y": 7,
           "examine": true,
-          "text": "Defeat the guardian.",
+          "text": "",
           "done_scenario": 48
         },
         {
@@ -369,7 +369,7 @@
           "x": 20,
           "y": 13,
           "examine": true,
-          "text": "Speak to the dwarf.",
+          "text": "",
           "done_scenario": 49
         },
         {
@@ -430,7 +430,7 @@
           "id": "cast_mini",
           "step": 3,
           "manual_only": true,
-          "text": "Cast {0} on every party member, then repeat the guide.",
+          "text": "Cast {0} on every party member.",
           "arg": "modtext:FF3 spell Mini"
         },
         {
@@ -465,9 +465,6 @@
   "guidance_types": {
     "nepto_forms": {
       "kind": "navigation",
-      "other": [
-        "Defeat the guardian."
-      ],
       "maps": [
         169,
         170,
@@ -478,9 +475,6 @@
     },
     "owen_forms": {
       "kind": "navigation",
-      "other": [
-        "Defeat the guardian."
-      ],
       "maps": [
         174,
         175,
@@ -525,10 +519,6 @@
     },
     "lake_forms": {
       "kind": "navigation",
-      "other": [
-        "Defeat the guardian.",
-        "Speak to the dwarf."
-      ],
       "maps": [
         84,
         85,

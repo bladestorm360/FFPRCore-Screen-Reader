@@ -1,5 +1,24 @@
 # Build and distribution security
 
+## December 30 all-game guidance handoffs
+
+The speech audit found no follow-up guide commands in 705 source and data
+inputs and verified 177 localized recipe strings. Ten focused checks passed,
+including native Autowalk, FFII gate journeys, the FFIII form controller,
+FFV timing, FFVI Storyline and 14 Floating Continent production routes.
+
+The build verified all 79 resources. The smoke host resolved 47 exports
+and loaded image `6B351DFE/028E0000`. Defender definitions 1.469.40.0
+reported zero detections on the exact 22-file payload. Exclusion verification
+was unavailable. All installed FFVI payload hashes matched and 28 protected
+file states were preserved. FFI–V have no game executables at the established
+Steam targets. The FFV folder contains residual mod files. Gameplay
+confirmation is pending.
+
+Installed DLL SHA-256
+`5d1232fe551dccde9ad71056185d4139c6a68e5413daa26a22569264ca91e3b1`.
+Receipts are in `build_check/guidance-continuation-20261230`.
+
 ## December 30 FFVI escape guide, Pathfinder and Snort
 
 The focused build passed battle feedback, navigation speech and both the

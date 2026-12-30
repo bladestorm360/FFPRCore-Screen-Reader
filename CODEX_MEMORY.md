@@ -1,5 +1,10 @@
 # Native FFPR durable memory
 
+**December 30 guidance handoffs.** Guides give the current movement, action
+or timed cue. Autowalk keeps the destination through a native prerequisite.
+The Floating Continent approach leaves Ultima Weapon’s interaction to native
+context. [Verification scenarios](docs/TESTING.md#december-30-all-game-guidance-handoffs).
+
 **December 30 FFVI Snort.** The applied Escape condition owns the target
 name. Successful removals use the ordinary battle format after the
 native action name. [Native producer and checks](docs/re/BATTLE_FEEDBACK_20261023.md#december-30-ffvi-snort-target).

@@ -27,11 +27,11 @@ def author(o):
  reunion=[dict(when=[c('map',0,300),f(435),c('cyan',0,0)],note=PARTY),
           dict(when=[c('map',0,300),f(435),c('members',0,4,'ne')],note=PARTY),
           r([c('map',0,300),f(435)],bed),
-          r([f(436)],*[t(520,i,'Continue to {0}, then request guidance again.','ev_e_0896')for i in(56,57)]),
-          r([f(437)],t(520,55,'Continue to {0}, then request guidance again.','ev_e_0897')),
-          r([f(438)],*[t(520,i,'Continue to {0}, then request guidance again.','ev_e_0898')for i in(52,53)]),
-          r([f(439)],t(520,51,'Continue to {0}, then request guidance again.','ev_e_0899')),
-          r([f(440)],t(521,8,'Defeat {0}. Contact starts this encounter; request guidance again after battle.','ev_e_0901')),
+          r([f(436)],*[t(520,i,'Continue to {0}.','ev_e_0896')for i in(56,57)]),
+          r([f(437)],t(520,55,'Continue to {0}.','ev_e_0897')),
+          r([f(438)],*[t(520,i,'Continue to {0}.','ev_e_0898')for i in(52,53)]),
+          r([f(439)],t(520,51,'Continue to {0}.','ev_e_0899')),
+          r([f(440)],t(521,8,'Defeat {0}. Contact starts the encounter.','ev_e_0901')),
           r([],t(521,7,'Continue through the passage.','ev_e_0902'))]
  #529 is also part of the initial looping route to the real0934 marker.
  #Merely entering it through a normal door does not set450 or reach point3.
@@ -42,7 +42,7 @@ def author(o):
  #it for the complete story, while ordinary routes may take the direct path.
  doma=[r([f(455),f(454)],named(532,0,'Continue through the passage.','entity_default','sc_e_0938')),
        r([f(455)],*[t(537,i,POSSESSION,'ev_e_0939')for i in range(2,9)]),
-       r([f(455,1)],*[t(304,i,'Continue to {0}, then request guidance again.','ev_e_0940')for i in(1,5)])]
+       r([f(455,1)],*[t(304,i,'Continue to {0}.','ev_e_0940')for i in(1,5)])]
  for rules in(reunion,armor,doma):
   for row in rules:
    for goal in row.get('targets',[]):goal.update(avoid_other_events=True,allow_scripted_crossings=True,allow_world_transit=False)

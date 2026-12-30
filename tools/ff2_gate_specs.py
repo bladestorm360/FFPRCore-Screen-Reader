@@ -2,8 +2,8 @@
 def control(map_id,entity,script,flag,text,arg='',**extra):
     return dict(map=map_id,entity=entity,script=script,flag=flag,text=text,arg=arg,**extra)
 
-QUEEN='Speak to the queen and learn {0}. Repeat the guide after learning it.'
-LEARN='Ask about {0} and learn {1}. Repeat the guide after learning it.'
+QUEEN='Speak to the queen and learn {0}.'
+LEARN='Ask about {0} and learn {1}.'
 RECIPES=[
  ('fynn_incantation',[43],[
   control(43,25,'sc_e_0058',52,'Defeat the guardian.',receipt_script='sc_e_0058_1'),

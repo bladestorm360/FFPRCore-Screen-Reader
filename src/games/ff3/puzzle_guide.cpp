@@ -39,7 +39,7 @@ int owned_step=0,owned_count=0;
 std::wstring presented_line() {
     // Cache the instruction rather than its optional caption, so changing the
     // setting also affects a repeat inside a native menu without a game read.
-    return ui::prefs::puzzle_guide_verbose()&&owned_step>0&&owned_count>0?
+    return !owned_line.empty()&&ui::prefs::puzzle_guide_verbose()&&owned_step>0&&owned_count>0?
         TF(L"Step {0} of {1}: {2}",{text::num(owned_step),text::num(owned_count),owned_line}):owned_line;
 }
 bool ready() {
@@ -82,7 +82,7 @@ bool load() {
                 entry.goal.cell={static_cast<int>(layer->n),static_cast<int>(x->n),static_cast<int>(y->n)};entry.goal.examine=examine->b;
                 if(family_at(entry.goal.map_id)!=definition.family||entry.goal.entity_id<0||entry.goal.raw_name.empty()||entry.goal.cell.layer<0||entry.goal.cell.layer>2){definitions.clear();return false;}
             }
-            if(entry.id.empty()||entry.text.empty()||entry.step<1||entry.step>definition.count){definitions.clear();return false;}
+            if(entry.id.empty()||(entry.manual&&entry.text.empty())||entry.step<1||entry.step>definition.count){definitions.clear();return false;}
             for(const auto& old:definition.actions)if(old.id==entry.id){definitions.clear();return false;}
             definition.actions.push_back(std::move(entry));
         }
@@ -122,7 +122,7 @@ void refresh(bool explicit_request, bool repeat_route = false) {
     guide_readout.cancel();++epoch;clear_preview();last=decision.action;
     if(decision.action==Action::Loading) {
         owned_step=owned_count=0;
-        owned_line=T(explicit_request?L"Navigation data is loading":L"Repeat the guide to check the party's current form.");
+        owned_line=T(explicit_request?L"Navigation data is loading":L"Party form is unavailable.");
         ffpr::say(owned_line,explicit_request);return;
     }
     const Definition* definition=nullptr;const Entry* entry=nullptr;
@@ -136,12 +136,13 @@ void refresh(bool explicit_request, bool repeat_route = false) {
     const auto argument=entry->arg.rfind(L"modtext:",0)==0?T(entry->arg.substr(8)):entry->arg;
     auto instruction=entry->arg.empty()?T(entry->text):TF(entry->text,{argument});
     if((decision.action==Action::CastMini&&snapshot.mini==2)||(decision.action==Action::CastFrog&&snapshot.frog==2))
-        instruction=TF(L"Cast {0} only on members who do not yet have its effect, then repeat the guide.",{argument});
+        instruction=TF(L"Cast {0} only on members who do not yet have its effect.",{argument});
     if((decision.action==Action::RemoveMini&&snapshot.mini==2)||(decision.action==Action::RemoveFrog&&snapshot.frog==2))
-        instruction=TF(L"Cast {0} only on members who still have its effect, then repeat the guide.",{argument});
+        instruction=TF(L"Cast {0} only on members who still have its effect.",{argument});
     owned_line=std::move(instruction);owned_step=entry->step;owned_count=definition->count;
     if(entry->manual||(!explicit_request&&!follow_walk&&!ui::prefs::auto_route_readout())) {
-        ffpr::say(presented_line(),explicit_request);return;
+        if(!owned_line.empty())ffpr::say(presented_line(),explicit_request);
+        return;
     }
     preview=entry->goal;const auto context=epoch;const auto family=current;auto line=presented_line();
     auto goal=entry->goal;goal.spoken_leg_limit=readout::leg_limit();
@@ -153,14 +154,21 @@ void refresh(bool explicit_request, bool repeat_route = false) {
             if(!readout::current(readout_token)||current!=family||epoch!=context||!ready()||!ui::prefs::navigation_puzzle_guidance())return;
             if(follow_walk&&ui::prefs::autowalk_enabled()&&preview&&autowalk::start_guide_leg(path,*preview,kind)) {
                 guide_readout.cancel();
-                ffpr::say(line,false);
+                if(!line.empty())ffpr::say(line,false);
                 return;
             }
+            const auto append=[&line](const std::wstring& text) {
+                if(!line.empty()) {
+                    if(line.back()!=L'.'&&line.back()!=L'。')line+=L'.';
+                    line+=L' ';
+                }
+                line+=text;
+            };
             if(path.readout_limited)line=path.description;
-            else if(path.success) {if(!path.description.empty()&&path.description!=T(L"No movement needed"))line+=L". "+path.description;}
-            else line+=L". "+(!path.reason.empty()?path.reason:T(L"No path to the next step"));
+            else if(path.success) {if(!path.description.empty()&&path.description!=T(L"No movement needed"))append(path.description);}
+            else append(!path.reason.empty()?path.reason:T(L"No path to the next step"));
             if(ui::prefs::mod_warnings_enabled()&&!path.warning.empty())ffpr::say_sequence({path.warning,std::move(line)},explicit_request);
-            else ffpr::say(line,explicit_request);
+            else if(!line.empty())ffpr::say(line,explicit_request);
             readout::follow(path,readout_token,resume);
         },false);
 }

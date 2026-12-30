@@ -301,7 +301,7 @@ int main(){
             expect(out.hold_note==L"Leave and re-enter this room to restart the light path.","a genuinely blocked light route has explicit restart feedback");
         }
         state.flags.scenario[559]=1;out=plan(state);++plans;
-        expect(out.targets.empty()&&out.note==L"Press a direction to resolve the light trap, then use Shift+G."&&!out.finish_on_exit,
+        expect(out.targets.empty()&&out.note==L"Press a direction to resolve the light trap."&&!out.finish_on_exit,
             "a native failure gives trap feedback rather than another memory route");
         state.flags.scenario[559]=0;
         for(int progress:{99,100}){state.flags.local[1]=progress;out=plan(state);++plans;
@@ -589,7 +589,8 @@ int main(){
                 expect(p.supported&&!p.unknown&&!p.finished,"Floating Continent native receipt state has valid unfinished guidance");
                 bool found=false;for(const auto& target:p.targets)if(target.goal.entity_id==id){
                     found=true;
-                    if(id==155||id==11)expect(target.instruction.empty(),"Storyline routes to the native trigger without preferring a choice");
+                    if(id==155||id==11||id==71)expect(target.instruction.empty(),
+                        "Floating Continent routes to native interactions and choices without extra advice");
                 }
                 expect(found,"every full journey/resume includes its actual next native objective");
                 if(id==74)expect(!has_target(p,s.map,155),"exact native decline landing retires the otherwise receipt-free airship fallback");

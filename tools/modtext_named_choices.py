@@ -74,19 +74,17 @@ def choice_rows():
         add(6, 'Examine the gravestone. Choose Yes, then WEHT, DLRO, QSSI, ERAU.', lang,
             f'{examine.rstrip(".。")} {stop} {epitaph}'.replace(f' {stop}', stop))
 
-        # These prefixes and follow-up instructions are mod prose. The answer
-        # words themselves come from the game's locale-specific prompt labels.
-        again = AGAIN[lang]
+        # The answer words come from the game's locale-specific prompt labels.
         operate = common['Operate {0}.'][lang]
-        add(6, 'Operate {0}. Choose Flick the switch, then request guidance again.', lang,
-            f'{operate} {guide("Flick the switch")} {again}')
+        add(6, 'Operate {0}. Choose Flick the switch.', lang,
+            f'{operate} {guide("Flick the switch")}')
         add(6, 'Choose “Sure!” to buy Rust Rid for 1000 gil.', lang, BUY[lang].format(names['Sure!']))
         add(6, 'Choose Yes to read the letter, then Yes to deliver the reply.', lang,
             LETTER[lang].format(native('E0727_00_278_c_01'), native('E0727_02_278_c_01')))
         add(6, 'Choose Yes to feed at least 22 coral at once.', lang,
             CORAL[lang].format(native('E0943_00_540_c_01')))
         keep_coral = CHOOSE[lang].format(native('E0943_00_540_c_02'))
-        add(6, 'Choose No to keep the coral, then request guidance again.', lang, f'{keep_coral} {again}')
+        add(6, 'Choose No to keep the coral.', lang, keep_coral)
         add(6, 'Move one step north into the bed, then choose Yes to rest.', lang,
             f'{BED[lang]} {guide("Yes")}')
         add(6, 'Choose Yes to take the magicite, then win the battle.', lang, f'{guide("Yes")} {WIN[lang]}')
@@ -144,12 +142,6 @@ WIN = dict(zip(LANG, (
 CHEST = dict(zip(LANG, (
     'Examine the chest.', '宝箱を調べてください。', 'Examinez le coffre.', 'Esamina il forziere.', 'Untersuche die Truhe.',
     'Examina el cofre.', '상자를 조사하세요.', '調查寶箱。', '调查宝箱。', 'Осмотрите сундук.', 'สำรวจหีบ', 'Examine o baú.',
-)))
-AGAIN = dict(zip(LANG, (
-    'Request guidance again.', 'もう一度ガイドを呼び出してください。', 'Demandez de nouveau le guide.',
-    'Richiedi di nuovo la guida.', 'Rufe die Hilfe erneut auf.', 'Vuelve a pedir la guía.',
-    '안내를 다시 요청하세요.', '再次請求引導。', '再次请求引导。', 'Снова запросите подсказку.',
-    'ขอคำแนะนำอีกครั้ง', 'Peça orientação novamente.',
 )))
 
 

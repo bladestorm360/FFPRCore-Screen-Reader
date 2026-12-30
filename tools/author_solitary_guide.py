@@ -19,8 +19,8 @@ def author(o):
  rules=[r([*fishing,f(301,1)],t(191,7,FEED,'ev_e_0615')),
         r([*fishing,f(549,1)],t(192,16,CATCH,'ev_e_0611')),
         r(fishing,t(191,7,REFRESH,'ev_e_0615')),
-        r([f(525,1),f(307)],t(191,8,'Continue to {0}, then request guidance again.','ev_e_0627')),
-        r([f(525,1),f(307,1),f(308)],t(193,1,'Continue to {0}, then request guidance again.','ev_e_0628'),t(191,8,'Continue to {0}, then request guidance again.','ev_e_0627')),
+        r([f(525,1),f(307)],t(191,8,'Continue to {0}.','ev_e_0627')),
+        r([f(525,1),f(307,1),f(308)],t(193,1,'Continue to {0}.','ev_e_0628'),t(191,8,'Continue to {0}.','ev_e_0627')),
         r([f(305,1)],t(597,3,RAFT,'ev_e_0626')),
         r([f(308,1)],t(597,3,RAFT,'ev_e_0626'))]
  for row in rules:

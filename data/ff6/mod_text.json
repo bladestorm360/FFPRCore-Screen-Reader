@@ -3709,19 +3709,19 @@
     "pt": "Fale com {0} e feche o menu da loja.",
     "th": "คุยกับ{0} แล้วปิดเมนูร้านค้า"
   },
-  "Leave the village, then return and request guidance again.": {
-    "en": "Leave the village, then return and request guidance again.",
-    "ja": "村を出てから戻り、もう一度ガイドを呼び出してください。",
-    "fr": "Quittez le village, puis revenez et demandez à nouveau le guide.",
-    "it": "Esci dal villaggio, poi torna e richiedi di nuovo la guida.",
-    "de": "Verlasse das Dorf, kehre zurück und rufe die Hilfe erneut auf.",
-    "es": "Sal del pueblo, vuelve y pide la guía otra vez.",
-    "ko": "마을을 나갔다 돌아온 뒤 안내를 다시 요청하세요.",
-    "zht": "離開村莊後返回，再次請求引導。",
-    "zhc": "离开村庄后返回，再次请求引导。",
-    "ru": "Выйдите из деревни, затем вернитесь и снова запросите подсказку.",
-    "pt": "Saia da vila, volte e peça orientação novamente.",
-    "th": "ออกจากหมู่บ้านแล้วกลับมา จากนั้นขอคำแนะนำอีกครั้ง"
+  "Leave the village, then return.": {
+    "en": "Leave the village, then return.",
+    "ja": "村を出てから戻ってください。",
+    "fr": "Quittez le village, puis revenez.",
+    "it": "Esci dal villaggio e poi torna.",
+    "de": "Verlasse das Dorf und kehre dann zurück.",
+    "es": "Sal de la aldea y luego vuelve.",
+    "ko": "마을을 나갔다가 다시 돌아오세요.",
+    "zht": "離開村莊後再返回。",
+    "zhc": "离开村庄后再返回。",
+    "ru": "Выйдите из деревни, затем вернитесь.",
+    "pt": "Saia da vila e depois volte.",
+    "th": "ออกจากหมู่บ้านแล้วกลับเข้ามา"
   },
   "Leave one slot open in the active party.": {
     "en": "Leave one slot open in the active party.",
@@ -3807,19 +3807,19 @@
     "th": "เก็บดาบอิชิเกคิไว้ในกระเป๋าไอเท็มก่อนวางเดิมพัน",
     "pt": "Guarde Ichigeki no inventário antes de o apostar."
   },
-  "Bring Gau in the active party, then request guidance again.": {
-    "en": "Bring Gau in the active party, then request guidance again.",
-    "ja": "ガウを現在のパーティに入れて、もう一度ガイドを呼び出してください。",
-    "fr": "Ajoutez Gau au groupe actif, puis demandez à nouveau le guide.",
-    "it": "Metti Gau nel gruppo attivo, poi richiedi di nuovo la guida.",
-    "de": "Nimm Gau in die aktive Gruppe auf und rufe die Hilfe erneut auf.",
-    "es": "Añade a Gau al grupo activo y vuelve a pedir la guía.",
-    "ko": "가우를 현재 파티에 넣은 뒤 안내를 다시 요청하세요.",
-    "zht": "將嘎嗚加入目前隊伍後，再次請求引導。",
-    "zhc": "将嘎呜加入当前队伍后，再次请求引导。",
-    "ru": "Добавьте Гау в активную группу, затем снова запросите подсказку.",
-    "pt": "Coloque Gau no grupo ativo e peça orientação novamente.",
-    "th": "เพิ่มเกาว์ในปาร์ตี้ปัจจุบัน แล้วขอคำแนะนำอีกครั้ง"
+  "Bring Gau in the active party.": {
+    "en": "Bring Gau in the active party.",
+    "ja": "ガウを現在のパーティに入れてください。",
+    "fr": "Ajoutez Gau au groupe actif.",
+    "it": "Porta Gau nel gruppo attivo.",
+    "de": "Nimm Gau in die aktive Gruppe auf.",
+    "es": "Incluye a Gau en el grupo activo.",
+    "ko": "가우를 현재 파티에 넣으세요.",
+    "zht": "將嘎嗚加入目前的隊伍。",
+    "zhc": "将嘎呜加入当前的队伍。",
+    "ru": "Возьмите Гау в активный отряд.",
+    "pt": "Inclua Gau no grupo ativo.",
+    "th": "ให้เกาว์อยู่ในปาร์ตี้ที่ใช้งาน"
   },
   "Choose Right at the junction.": {
     "en": "Choose Right at the junction.",
@@ -12193,19 +12193,19 @@
     "pt": "Acione o interruptor.",
     "th": "ใช้งานสวิตช์"
   },
-  "Cross this trigger, then request guidance again.": {
-    "en": "Cross this trigger, then request guidance again.",
-    "ja": "この地点を通過して、もう一度ガイドを呼び出してください。",
-    "fr": "Traversez ce point, puis redemandez le guidage.",
-    "it": "Attraversa questo punto, poi richiedi la guida.",
-    "de": "Überquere diesen Punkt und fordere erneut Führung an.",
-    "es": "Cruza este punto y vuelve a solicitar la guía.",
-    "ko": "이 지점을 지나고 안내를 다시 요청하세요.",
-    "zht": "通過此處，然後再次請求引導。",
-    "zhc": "通过此处，然后再次请求引导。",
-    "ru": "Пройдите через эту точку и снова запросите указания.",
-    "pt": "Atravesse este ponto e solicite a orientação novamente.",
-    "th": "ผ่านจุดนี้ แล้วขอคำแนะนำอีกครั้ง"
+  "Cross this spot.": {
+    "en": "Cross this spot.",
+    "ja": "この地点を通過してください。",
+    "fr": "Traversez ce point.",
+    "it": "Attraversa questo punto.",
+    "de": "Überquere diese Stelle.",
+    "es": "Cruza este punto.",
+    "ko": "이 지점을 지나세요.",
+    "zht": "經過這個位置。",
+    "zhc": "经过这个位置。",
+    "ru": "Пройдите через эту точку.",
+    "pt": "Passe por este ponto.",
+    "th": "เดินผ่านจุดนี้"
   },
   "Choose Flick the switch.": {
     "en": "Choose Flick the switch.",
@@ -12347,20 +12347,6 @@
     "th": "ตรวจสอบหลุมศพ. เลือก “ต้องการ, โลก, นี้, สี่, เหลี่ยม”",
     "pt": "Examine a lápide. Escolha “Sim, PEOV, COLE, ADUÉ, LLIR”."
   },
-  "Operate {0}. Choose Flick the switch, then request guidance again.": {
-    "en": "Operate {0}. Choose Flick the switch, then request guidance again.",
-    "ja": "{0}を操作してください。 「スイッチを押す」を選んでください。 もう一度ガイドを呼び出してください。",
-    "fr": "Actionnez {0}. Choisissez « Manœuvrer le levier ». Demandez de nouveau le guide.",
-    "it": "Aziona {0}. Scegli «Azionalo». Richiedi di nuovo la guida.",
-    "de": "Betätige {0}. Wähle „Ja“. Rufe die Hilfe erneut auf.",
-    "es": "Activa {0}. Elige «Pulsarlo». Vuelve a pedir la guía.",
-    "ko": "{0}을(를) 조작하세요. ‘스위치를 누르자’을(를) 고르세요. 안내를 다시 요청하세요.",
-    "zht": "操作{0}。 選擇「按下開關」。 再次請求引導。",
-    "zhc": "操作{0}。 选择“按下开关”。 再次请求引导。",
-    "ru": "Используйте {0}. Выберите «Переключить рычаг». Снова запросите подсказку.",
-    "th": "ใช้งาน{0} เลือก “กดสวิตช์” ขอคำแนะนำอีกครั้ง",
-    "pt": "Acione {0}. Escolha “Apertar o botão”. Peça orientação novamente."
-  },
   "Choose “Sure!” to buy Rust Rid for 1000 gil.": {
     "en": "Choose “Sure!” to buy Rust Rid for 1000 gil.",
     "ja": "「はい」を選び、1000ギルでサビトレールを買ってください。",
@@ -12402,20 +12388,6 @@
     "ru": "Выберите «Да», чтобы скормить за раз не меньше 22 кораллов.",
     "th": "เลือก “ต้องการ” เพื่อป้อนปะการังอย่างน้อย 22 ชิ้นในครั้งเดียว",
     "pt": "Escolha “Sim” para dar pelo menos 22 corais de uma vez."
-  },
-  "Choose No to keep the coral, then request guidance again.": {
-    "en": "Choose No to keep the coral, then request guidance again.",
-    "ja": "「食べさせない」を選んでください。 もう一度ガイドを呼び出してください。",
-    "fr": "Choisissez « Non ». Demandez de nouveau le guide.",
-    "it": "Scegli «No». Richiedi di nuovo la guida.",
-    "de": "Wähle „Du bist viel zu dick!“. Rufe die Hilfe erneut auf.",
-    "es": "Elige «No». Vuelve a pedir la guía.",
-    "ko": "‘먹이지 말자’을(를) 고르세요. 안내를 다시 요청하세요.",
-    "zht": "選擇「不給」。 再次請求引導。",
-    "zhc": "选择“不给”。 再次请求引导。",
-    "ru": "Выберите «Нет». Снова запросите подсказку.",
-    "th": "เลือก “ไม่ต้องการ” ขอคำแนะนำอีกครั้ง",
-    "pt": "Escolha “Não”. Peça orientação novamente."
   },
   "Move one step north into the bed, then choose Yes to rest.": {
     "en": "Move one step north into the bed, then choose Yes to rest.",
@@ -16182,5 +16154,33 @@
     "ru": "{0}: выбыл из боя",
     "pt": "{0}: fora da batalha",
     "th": "{0}: ออกจากการต่อสู้"
+  },
+  "Operate {0}. Choose Flick the switch.": {
+    "en": "Operate {0}. Choose Flick the switch.",
+    "ja": "{0}を操作してください。 「スイッチを押す」を選んでください。",
+    "fr": "Actionnez {0}. Choisissez « Manœuvrer le levier ».",
+    "it": "Aziona {0}. Scegli «Azionalo».",
+    "de": "Betätige {0}. Wähle „Ja“.",
+    "es": "Activa {0}. Elige «Pulsarlo».",
+    "ko": "{0}을(를) 조작하세요. ‘스위치를 누르자’을(를) 고르세요.",
+    "zht": "操作{0}。 選擇「按下開關」。",
+    "zhc": "操作{0}。 选择“按下开关”。",
+    "ru": "Используйте {0}. Выберите «Переключить рычаг».",
+    "th": "ใช้งาน{0} เลือก “กดสวิตช์”",
+    "pt": "Acione {0}. Escolha “Apertar o botão”."
+  },
+  "Choose No to keep the coral.": {
+    "en": "Choose No to keep the coral.",
+    "ja": "「食べさせない」を選んでください。",
+    "fr": "Choisissez « Non ».",
+    "it": "Scegli «No».",
+    "de": "Wähle „Du bist viel zu dick!“.",
+    "es": "Elige «No».",
+    "ko": "‘먹이지 말자’을(를) 고르세요.",
+    "zht": "選擇「不給」。",
+    "zhc": "选择“不给”。",
+    "ru": "Выберите «Нет».",
+    "th": "เลือก “ไม่ต้องการ”",
+    "pt": "Escolha “Não”."
   }
 }

@@ -13,7 +13,7 @@ TABLET = 'Map_30611_13'
 TOPIC = 'docs/re/FF5_GREAT_SEA_TRENCH_20261105.md'
 PROOF = ROOT/'docs/re/ff5_trench_native_20261105.json'
 SWITCHES = ((192,8,'sc_e_0314_2'),(193,10,'sc_e_0314_3'),(194,9,'sc_e_0314_4'))
-INTERACT = 'Interact, then request guidance again.'
+INTERACT = 'Interact.'
 REASONS = {
     'sc_e_0313':'An ordinary lamp-restoration contact uses the native possession receipt.',
     'sc_e_0315':'The skull control opens the switch room route and records the area-local latch.',

@@ -14,10 +14,10 @@ def author(o):
     rules.append(r([c('map',0,432)],o.entrance(431,3)))
     for mid in(431,631):
         normal=[c('map',0,mid),f(292)]
-        def add(conditions,entity,text='Operate {0}, then request guidance again.',group=None):
+        def add(conditions,entity,text='Operate {0}.',group=None):
             rules.append(r([*normal,*conditions],t(mid,entity,text,group)))
-        add([f(287)],157,'Talk to {0}, then request guidance again.','ev_e_0566')
-        approach='Step on {0} to open the passage, then request guidance again.'
+        add([f(287)],157,'Talk to {0}.','ev_e_0566')
+        approach='Step on {0} to open the passage.'
         for stage,entity in((0,151),(1,149),(2,147)):
             add([c('area',1,stage)],entity,approach)
         add([c('area',1,3,'ge'),c('area',6)],145,approach)
@@ -33,30 +33,30 @@ def author(o):
         # fallback. Its two position predicates omit that completed fallback at
         # the exact restored tile, so the controller cannot retain it forever.
         branch=[c('area',1,3),c('area',5,1)]
-        add(branch,74,'Step on {0} to open the passage, then request guidance again.')
+        add(branch,74,'Step on {0} to open the passage.')
         add([*branch,c('player_y',0,37,'ne')],155,'')
         add([*branch,c('player_y',0,37),c('player_x',0,70,'ne')],155,'')
-        add([c('area',1,4),f(291)],71,'Continue to {0}, then request guidance again.','ev_e_0592')
+        add([c('area',1,4),f(291)],71,'','ev_e_0592')
         add([f(291,1)],160,'Continue through the passage.','ev_e_0594')
         escape=[c('map',0,mid),f(292,1)]
-        def flee(conditions,entity,text='Step on {0} to open the passage, then request guidance again.'):
+        def flee(conditions,entity,text='Step on {0} to open the passage.'):
             rules.append(r([*escape,*conditions],t(mid,entity,text)))
         # The west-side collapse299 spawns encounter18. Its native victory
         # callback records area7=1; it is absent on the normal safe approach.
-        flee([f(299,1),c('area',7),c('area',1,11,'lt')],18,'Continue to {0}, then request guidance again.')
+        flee([f(299,1),c('area',7),c('area',1,11,'lt')],18,'Continue to {0}.')
         flee([c('area',1,4)],52)
         flee([c('area',1,5)],43)
-        flee([c('area',1,6),f(293)],20,'Continue to {0}, then request guidance again.')
+        flee([c('area',1,6),f(293)],20,'Continue to {0}.')
         for entity in(40,41):flee([c('area',1,6),f(293,1)],entity)
         for entity in(35,36):flee([c('area',1,7)],entity)
-        flee([c('area',1,8),f(294)],19,'Continue to {0}, then request guidance again.')
+        flee([c('area',1,8),f(294)],19,'Continue to {0}.')
         flee([c('area',1,8),f(294,1)],32)
         flee([c('area',1,9)],29)
         flee([c('area',1,10),c('treasure',152)],10,'Open the Treasure Chest.')
         for entity in(21,22):flee([c('area',1,10),c('treasure',152,1)],entity)
         for obtained in(0,1):
             flee([c('area',1,11),f(295),c('treasure',152,obtained)],17,
-                 'Continue to {0}, then request guidance again.'if obtained else MISSED)
+                 'Continue to {0}.'if obtained else MISSED)
         end=r([*escape,c('area',1,11),f(295,1)],t(mid,11,''))
         end.update(finish_on_exit=m['escape_completion']['final_ready_map'],
                    finish_through=m['escape_completion']['through'])

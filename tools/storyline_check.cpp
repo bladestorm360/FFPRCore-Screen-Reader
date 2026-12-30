@@ -252,8 +252,7 @@ int verify()
             auto goal = goals.front().goal;
             const auto kind = goals.front().kind;
             const auto leave = exdeath_routes::route(60, {1,63,60}, state, goal, kind);
-            check(leave.path.success && leave.path.next_map_id == 1 &&
-                  leave.path.description.find(L"Request directions again on the world map.") != std::wstring::npos,
+            check(leave.path.success && leave.path.next_map_id == 1 && leave.path.step_count > 0,
                   "Storyline proves Gaia's real departure when it cannot project a parked craft");
             goal.storyline = false;
             const auto ordinary = exdeath_routes::route(60, {1,63,60}, state, goal, kind);

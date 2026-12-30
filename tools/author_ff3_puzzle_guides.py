@@ -9,8 +9,8 @@ import bake_maps
 from ordinary_interaction_fixtures import author_recipe, retired_recipes
 ROOT=Path(__file__).resolve().parents[1];DUMP=ROOT.parent/'tools/mapdump'
 
-CAST='Cast {0} on every party member, then repeat the guide.'
-NORMAL='Cast {0} on every party member again to return to normal, then repeat the guide.'
+CAST='Cast {0} on every party member.'
+NORMAL='Cast {0} on every party member again to return to normal.'
 VOICE='Follow the passage and listen to the voice.'
 def target(action,step,map_id,entity,script,flag,text,arg='',receipt_script=''):
  return dict(id=action,step=step,map=map_id,entity=entity,script=script,flag=flag,text=text,arg=arg,receipt_script=receipt_script or script)
@@ -19,7 +19,7 @@ FORM_GUIDES=[
  ('nepto_forms',list(range(169,174)),[
   manual('cast_mini',1,CAST,'modtext:FF3 spell Mini'),
   target('mini_opening',2,169,8,'sc_e_0032',31,'Examine the small opening.'),
-  target('nepto_guardian',3,173,6,'sc_e_0033',33,'Defeat the guardian.',receipt_script='sc_e_0033_1'),
+  target('nepto_guardian',3,173,6,'sc_e_0033',33,'',receipt_script='sc_e_0033_1'),
   target('nepto_eye_pickup',3,173,5,'sc_e_0033_1',33,'Collect the item.'),
   target('return_eye',4,169,7,'sc_e_0035',34,'Use {0} on the statue.','modtext:FF3 item Nepto Eye')]),
  ('owen_forms',list(range(174,185)),[
@@ -30,7 +30,7 @@ FORM_GUIDES=[
   target('voice_fourth',5,178,9,'sc_e_0042',41,VOICE),
   target('voice_fifth',6,179,10,'sc_e_0043',42,VOICE),
   target('owen_switch',7,179,7,'sc_sw_30071_6',225,'Examine the hidden switch'),
-  target('owen_guardian',8,184,4,'sc_e_0044',43,'Defeat the guardian.',receipt_script='sc_e_0044_1'),
+  target('owen_guardian',8,184,4,'sc_e_0044',43,'',receipt_script='sc_e_0044_1'),
   target('owen_engine',9,184,9,'sc_e_0045',44,'Examine the mechanism and wait for the escape.')]),
  ('tozus_forms',list(range(45,51)),[
   manual('cast_mini',1,CAST,'modtext:FF3 spell Mini'),
@@ -45,8 +45,8 @@ FORM_GUIDES=[
   manual('cast_frog',2,CAST,'modtext:FF3 spell Toad'),
   target('lake_waterway',3,90,5,'sc_e_0047',46,'Examine the waterway.'),
   manual('remove_frog',4,NORMAL,'modtext:FF3 spell Toad'),
-  target('lake_guardian',5,188,9,'sc_e_0048',48,'Defeat the guardian.',receipt_script='sc_e_0048_1'),
-  target('dwarf_talk',6,85,21,'sc_e_0050',49,'Speak to the dwarf.'),
+  target('lake_guardian',5,188,9,'sc_e_0048',48,'',receipt_script='sc_e_0048_1'),
+  target('dwarf_talk',6,85,21,'sc_e_0050',49,''),
   target('dwarf_altar',7,85,27,'sc_e_0051',50,'Use {0} at the altar.','modtext:FF3 item Horn of Ice')]),
  ('magic_circle_forms',list(range(131,134))+list(range(238,242)),[
   target('doga_intro',1,131,10,'sc_e_0078',77,VOICE),

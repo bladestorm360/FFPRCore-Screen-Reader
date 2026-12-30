@@ -13,7 +13,7 @@ constexpr Control lower[]={{13,L"sc_e_0223:本棚が動く"},{14,L"sc_e_0431:バ
 bool integer(const json::Value& v,int lo,int hi){return v.type==json::Value::Type::Number&&v.n>=lo&&v.n<=hi&&v.n==int(v.n);}
 std::wstring instruction(int map,int id,bool examine,bool waypoint,bool portal) {
  if(portal)return T(L"Continue through the passage.");
- if(waypoint)return T(L"Move off this spot, then repeat the guide.");
+ if(waypoint)return T(L"Move off this spot.");
  if((map==279&&id==4)||(map==281&&id==14))return T(L"Examine the book and win the battle.");
  if(map==283&&id==7)return T(L"Follow the route and win the battle.");
  if(map==283&&id==1)return TF(L"Talk to {0}.",{translate_entity_name_snapshot(L"ミド")});

@@ -10,9 +10,9 @@ def author(o):
   room,name=locator.split('/');assert hashlib.sha256(json.dumps(o.SCRIPTS[room,name]['mnemonics'],sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()==wanted,locator
  c,f,r,t=o.condition,o.flag,o.rule,o.target
  exit_script,=[i for i,name in o.SCRIPT_NAMES.items()if name=='sc_e_0639_0']
- rules=[r([f(309)],*[t(201,i,'Continue to {0}, then request guidance again.','ev_e_0634')for i in(54,55)]),
+ rules=[r([f(309)],*[t(201,i,'Continue to {0}.','ev_e_0634')for i in(54,55)]),
         r([f(310)],t(201,52,START,'ev_e_0636')),
-        r([f(311)],t(434,9,'Continue to {0}, then request guidance again.','entity_default')),
+        r([f(311)],t(434,9,'Continue to {0}.','entity_default')),
         r([],t(433,0,EXIT,'entity_default',exit_script))]
  for row in rules:
   for goal in row['targets']:goal.update(avoid_other_events=True,allow_scripted_crossings=True,allow_world_transit=False)

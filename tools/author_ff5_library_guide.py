@@ -39,12 +39,12 @@ VALUES={
   'Segui il percorso e vinci la battaglia.','Folge der Route und gewinne den Kampf.','Sigue la ruta y gana la batalla.',
   '안내 경로를 따라가 전투에서 승리하세요.','沿著路線前進，並贏得戰鬥。','沿着路线前进，并赢得战斗。',
   'Следуйте по маршруту и победите в бою.','เดินตามเส้นทางแล้วชนะการต่อสู้','Siga a rota e vença a batalha.'],
- 'Move off this spot, then repeat the guide.':[
-  'Move off this spot, then repeat the guide.','この場所から離れて、ガイドをもう一度実行してください。',
-  'Quittez cet emplacement, puis répétez le guide.','Spostati da questo punto, poi ripeti la guida.',
-  'Verlasse diese Stelle und rufe die Anleitung erneut auf.','Sal de este punto y repite la guía.',
-  '이 지점에서 벗어난 뒤 안내를 다시 실행하세요.','離開這個位置，然後再次啟動引導。','离开这个位置，然后再次启动引导。',
-  'Сойдите с этого места и снова запросите подсказку.','เดินออกจากจุดนี้ แล้วขอคำแนะนำอีกครั้ง','Saia deste ponto e repita o guia.']}
+ 'Move off this spot.':[
+  'Move off this spot.','この場所から離れてください。',
+  'Quittez cet emplacement.','Allontanati da questo punto.',
+  'Verlasse diese Stelle.','Sal de este punto.',
+  '이 자리에서 벗어나세요.','離開這個位置。','离开这个位置。',
+  'Сойдите с этой клетки.','ออกจากจุดนี้','Saia deste ponto.']}
 
 def main():
  path=ROOT/'data/ff5/puzzles.json';original=json.loads(path.read_text(encoding='utf-8-sig'))

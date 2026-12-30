@@ -1,5 +1,14 @@
 # Shared autowalk and simultaneous navigation, 2026-10-11
 
+## December 30 guidance handoffs
+
+A route can reach a prerequisite that needs the player's Confirm. The walking
+axis releases and the selected goal stays active. The native event starts the
+handoff. A same-floor return replans from the settled position, and a map
+transfer uses the observed arrival. Manual movement, opening a menu, and the
+stop command release Autowalk. Native interaction prompts supply the action at
+a contact such as Ultima Weapon.
+
 ## December 11 FFV Rift sand currents
 
 Map 525 has 52 permanent ground-layer sliding-floor areas covering 169

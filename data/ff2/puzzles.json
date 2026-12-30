@@ -53,7 +53,7 @@
           "x": 21,
           "y": 18,
           "examine": true,
-          "text": "Speak to the mother and learn {0}. Repeat the guide after learning it.",
+          "text": "Speak to the mother and learn {0}.",
           "allow_world_transit": true,
           "done_keyword": 927,
           "arg": "modtext:FF2 keyword Wyverns"
@@ -136,7 +136,7 @@
           "x": 24,
           "y": 10,
           "examine": true,
-          "text": "Speak to the queen and learn {0}. Repeat the guide after learning it.",
+          "text": "Speak to the queen and learn {0}.",
           "arg": "modtext:FF2 keyword Mysidia",
           "done_keyword": 924
         },
@@ -148,7 +148,7 @@
           "x": 24,
           "y": 10,
           "examine": true,
-          "text": "Ask about {0} and learn {1}. Repeat the guide after learning it.",
+          "text": "Ask about {0} and learn {1}.",
           "arg": "modtext:FF2 keyword Mysidia",
           "arg2": "modtext:FF2 keyword Mask",
           "done_keyword": 930
@@ -161,7 +161,7 @@
           "x": 24,
           "y": 10,
           "examine": true,
-          "text": "Ask about {0} and learn {1}. Repeat the guide after learning it.",
+          "text": "Ask about {0} and learn {1}.",
           "arg": "modtext:FF2 keyword Mask",
           "arg2": "modtext:FF2 keyword Ekmet Teloess",
           "done_keyword": 931

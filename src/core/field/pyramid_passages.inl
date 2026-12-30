@@ -53,7 +53,7 @@ bool plan_leg(RouteSnapshot& snapshot, PathInfo& path, MapGoal leg, TargetKind k
     auto& last = approach.walk_phases.back();
     if (action) {
         last.action_after = T(action->examine ? L"Operate the switch." :
-            L"Cross this trigger, then request guidance again.");
+            L"Cross this spot.");
         last.manual_after = true;
         last.field_action_script = action->script;
         if (action->examine)

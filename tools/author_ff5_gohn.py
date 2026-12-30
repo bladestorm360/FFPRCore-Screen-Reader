@@ -4,7 +4,7 @@ import hashlib,json,sys
 import bake_maps
 from ff5_rule_resources import update_header
 R=Path(__file__).resolve().parents[1];D=R.parent/'tools/mapdump';read=lambda p:json.loads(p.read_text(encoding='utf-8'))
-KEY='Cross this trigger, then request guidance again.'
+KEY='Cross this spot.'
 def author():
  scripts={};objects=[];rooms={'Map_30180','Map_30181_1'}
  for line in(D/'ff5_scripts.jsonl').open(encoding='utf-8'):

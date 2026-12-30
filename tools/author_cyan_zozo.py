@@ -12,7 +12,7 @@ def author(o):
  proof=json.loads((ROOT/'docs/re/cyan_zozo_native_20261104.json').read_text(encoding='utf-8'))
  for locator,want in proof['source_script_hashes'].items():
   room,name=locator.split('/');assert hashlib.sha256(json.dumps(o.SCRIPTS[room,name]['mnemonics'],sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()==want,locator
- c,f,r,t=o.condition,o.flag,o.rule,o.target;go='Continue to {0}, then request guidance again.'
+ c,f,r,t=o.condition,o.flag,o.rule,o.target;go='Continue to {0}.'
  letters=[r([f(357)],t(278,14,go,'entity_default')),
           r([f(358),f(529)],t(278,15,READ,'ev_e_0727')),
           r([f(358)],t(278,14,'Choose Yes.','entity_default')),
@@ -27,7 +27,7 @@ def author(o):
        r([],t(474,7,go,'entity_default'))]
  main[-1]['finish_on_scenario']=367
  dragon=[r([f(363)],t(472,1,DRAGON,'ev_e_0733')),
-         r([],t(472,2,'Defeat {0}. Contact starts this encounter; request guidance again after battle.','ev_e_0734'))]
+         r([],t(472,2,'Defeat {0}. Contact starts the encounter.','ev_e_0734'))]
  dragon[-1]['finish_on_scenario']=364
  for row in letters+main+dragon:
   for goal in row.get('targets',[]):goal.update(avoid_other_events=True,allow_scripted_crossings=True,allow_world_transit=False)

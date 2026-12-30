@@ -684,11 +684,9 @@ void announce_ready_entity(bool walking, double requested_at, bool automatic = f
     if (!automatic && e && e->kind == Kind::TreasureChest && game::is(game::Id::FF5) &&
         current_map_id() == exdeath_floor::map && walk_goal.map_id == exdeath_floor::map &&
         exdeath_floor::is_chest(walk_goal.entity_id, walk_goal.cell)) {
-        baked_route::Cell at;
-        if (!e->is_opened() && (walking ||
-            (baked_nav::player_cell(map_handle(), player(), at) && at == exdeath_floor::center))) {
+        if (!e->is_opened()) {
             readout::cancel();
-            if (actions::run("GameModule.PuzzleGuide")) return;
+            if (actions::run(walking ? "GameModule.PuzzleGuide" : "GameModule.ExdeathChestDirections")) return;
         }
     }
     if (walking) {

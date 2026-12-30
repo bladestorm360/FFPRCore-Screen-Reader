@@ -121,9 +121,9 @@ FF4 and custom-sound payloads are unchanged. Eight exact original discoveries
 bring the audit to649 logical/681 physical reviewed, with350 FFV and654 FFVI
 logical candidates still pending. This does not complete the all-six audit.
 
-After final delivery, request Shift+G at the mansion entrance and after each
-operation. At the timed door, memorize one step north, request the guide again,
-then take that step only on Go now. Continue after the boss to the bookshelf.
+Start Shift+G at the mansion entrance. At the timed door, the guide previews
+one step north and arms the next native opening. With Autowalk off, take that
+step on **Go now**. Continue after the boss to the bookshelf.
 On a later visit, unfinished hanging-chest encounters must still be guided.
 The expected result is full progression without hidden coordinates or visual
 door timing. Actual speech-to-movement timing remains a gameplay check.

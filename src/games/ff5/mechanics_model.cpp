@@ -322,13 +322,13 @@ library::Plan desert(const Snapshot& s,const json::Value& root){
   out.puzzle_types=s.policy.other?2:1;
   if(!*intro){
    field::baked_nav::GuideTarget t;t.goal.map_id=286;t.goal.entity_id=-1;t.goal.cell={2,53,13};t.kind=field::TargetKind::Spot;
-   t.instruction=T(L"Step South, then request guidance again.");
+   t.instruction=T(L"Step South.");
    if(s.policy.other)t.instruction+=L" "+T(L"Choose Yes, then win the battle.");return add(std::move(t));
   }
   auto retry=fixed(L"retry");if(!retry)return unknown();
   // The exact initializer moves this native NPC from its off-map home after
   // intro287;the complete callback59 retires it. No new native read is needed.
-  retry->goal.cell={2,55,13};retry->instruction=T(s.policy.other?L"Choose Yes, then win the battle.":L"Interact, then request guidance again.");return add(std::move(*retry));
+  retry->goal.cell={2,55,13};retry->instruction=T(s.policy.other?L"Choose Yes, then win the battle.":L"Interact.");return add(std::move(*retry));
  }
  const auto later=s.flags.scenario[63];if(!later||(*later!=0&&*later!=1)||s.player.layer!=2||s.player.x<0||s.player.x>=64||s.player.y<0||s.player.y>=64)return unknown();
  const auto* rows=data->get(L"rows");if(!rows||rows->arr.size()!=2||rows->arr[*later].s.size()!=8192)return unknown();
@@ -336,7 +336,7 @@ library::Plan desert(const Snapshot& s,const json::Value& root){
  const auto& row=rows->arr[*later].s;const int at=(s.player.y*64+s.player.x)*2;const auto hi=alphabet.find(row[at]),lo=alphabet.find(row[at+1]);if(hi==alphabet.npos||lo==alphabet.npos)return unknown();const int goal=int(hi*64+lo);
  out.puzzle_types=1;
  if(goal==58*64+49){auto exit=fixed(L"south");if(!exit)return unknown();return add(std::move(*exit));}
- field::baked_nav::GuideTarget t;t.goal.map_id=286;t.goal.entity_id=-1;t.goal.cell={2,goal%64,goal/64};t.kind=field::TargetKind::Spot;t.instruction=T(L"Let the current carry you, then request guidance again.");
+ field::baked_nav::GuideTarget t;t.goal.map_id=286;t.goal.entity_id=-1;t.goal.cell={2,goal%64,goal/64};t.kind=field::TargetKind::Spot;t.instruction=T(L"Let the current carry you.");
  const auto* currents=data->get(L"currents");if(!currents||currents->arr.size()!=17)return unknown();
  for(const auto& r:currents->arr)if(r.get(L"x")&&r.get(L"y")&&r.get(L"x")->n==t.goal.cell.x&&r.get(L"y")->n==t.goal.cell.y){auto real=target(r);if(!real)return unknown();t.goal=real->goal;t.kind=field::TargetKind::Spot;break;}
  const auto* map=field::baked::submap_by_map_id(286);if(!map||!field::baked::current_bits(field::baked::grids(*map),2,t.goal.cell.x,t.goal.cell.y))return unknown();return add(std::move(t));
@@ -365,7 +365,7 @@ library::Plan ship(const Snapshot& s,const json::Value& root){
  if(direction>=0){
   constexpr int dx[]{0,1,0,-1},dy[]{-1,0,1,0};constexpr const wchar_t* names[]{L"North",L"East",L"South",L"West"};
   t.goal.cell.x-=dx[direction];t.goal.cell.y-=dy[direction];t.goal.entity_id=-1;t.goal.raw_name.clear();t.kind=field::TargetKind::Spot;t.instruction=TF(L"Face {0}. Operate the switch.",{T(names[direction])});
- }else{t.kind=field::TargetKind::Transition;t.instruction=T(L"Take this exit, then request guidance again.");if(code==33)out.finish_map=271;}
+ }else{t.kind=field::TargetKind::Transition;t.instruction=T(L"Take this exit.");if(code==33)out.finish_map=271;}
  out.puzzle_types=1;out.targets.push_back(std::move(t));return out;
 }
 }

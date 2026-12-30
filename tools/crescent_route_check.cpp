@@ -38,7 +38,7 @@ int main(){
  const auto bytes=read("data/ff6/maps.bin");if(!baked::load(bytes.data(),bytes.size())||!json::parse(read("data/ff6/mapstate.json"),fixture::records)||!json::parse(read("data/ff6/puzzles.json"),fixture::guide_recipes))return 2;
  fixture::game_id=game::Id::FF6;g_loaded=g_prepared=true;
  auto f=floating_fixture::flags();f.scenario.fill(0);f.party_gau=false;f.current_map_id=378;context(f);Cell at=entrance(378,1);
- auto p=model(f,at);check(p.targets.empty()&&p.note==L"Bring Gau in the active party, then request guidance again.","reserve/absent Gau cannot unlock helmet search");
+ auto p=model(f,at);check(p.targets.empty()&&p.note==L"Bring Gau in the active party.","reserve/absent Gau cannot unlock helmet search");
  f.party_gau.reset();check(model(f,at).unknown,"unknown active party cannot certify Gau's physical event");f.party_gau=true;
  auto goal=next(f,at);check(goal==std::optional{std::pair{378,5}},"first native helmet-information region is reachable");f.scenario[129]=1;
  goal=next(f,at);check(goal==std::optional{std::pair{378,10}},"actual helmet is reached without optional wrong-search/prank regions");

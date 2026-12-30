@@ -61,31 +61,27 @@ Source/focused Closed; final combined delivery pending.
 
 November3UTC [Ancient Castle](re/ANCIENT_CASTLE_20261103.md): existing Shift+G/
 controller guidance continues through both statue interactions and the hidden
-switch. Request again after each native scene. Native completion receipts own
+switch. Native completion receipts own
 advancement; no new binding or automatic input. Source/focused Closed; queued
 for the final combined delivery.
 
 November3UTC [ordinary Phantom Train](re/PHANTOM_TRAIN_JOURNEY_20261103.md):
 the existing Shift+G/controller command follows boarding through the final
-conversation. Request again after native scenes, jumps, battle and each lever
-operation; detachment requires two native lever phases with a return between.
+conversation through native scenes, jumps, battle and lever operation.
+Detachment requires two native lever phases with a return between.
 Stop binding is unchanged. Source/focused Closed; not installed yet.
 
 November3UTC [FFVI Zone Eater crossings](re/ZONE_EATER_CROSSINGS_20261103.md):
-use the existing Shift+G/controller guide command after each manual jump or
-switch. If a bridge guard knocks the party down, request again for the recovery
-switch and return. The later guide continues through the stepping stones and
+use Shift+G or the controller guide command to start. The route covers the
+recovery switch and return if a bridge guard knocks the party down.
+The later guide continues through the stepping stones and
 joining dialogue. Ctrl+G/controller stop remains unchanged. No new controls
 or automatic movement. Source/focused Closed; not installed yet.
 
-November3UTC [FFVI roof guide](re/ZONE_EATER_ROOF_20261103.md): the first Shift+G
-(existing controller guide command) previews the next cardinal leg. Request
-again when ready, then wait for the short Go cue. Repeat from each safe area;
-Ctrl+G/controller stop cancels. Confirming readiness during the ceiling animation
-changes only pending mod intent; it does not read the actor or start movement.
-Only that pending VI request owns the extra blocked-scene repeat context.
-There is no held-key repeat or new binding. Source/focused qualification is
-Closed; the combined new guide is not installed yet.
+[FFVI roof guide](re/ZONE_EATER_ROOF_20261103.md): Shift+G or the controller
+guide command previews the next cardinal leg and arms the native timing cue.
+With Autowalk off, listen for **Go now** before moving. Ctrl+G or the controller
+stop command cancels the guide.
 
 November1 FFV Library: Shift+G starts/repeats the state-based guide on272–283;
 Ctrl+G stops it, including during a blocked native scene. An owned instruction

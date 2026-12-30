@@ -64,15 +64,15 @@ def author(o):
   rules.append(r([f(57,1),f(58),c('map',0,map_id)],o.entrance(58,2)))
  for map_id in (58,57):rules.append(r([f(57,1),f(58),c('map',0,map_id)],o.entrance(38,7)))
  for map_id in (38,44,45):rules.append(r([f(57,1),f(58),c('map',0,map_id)],o.entrance(46,1)))
- rules.append(r([f(57,1),f(58),c('map',0,46),c('local',1)],*[t(46,i,'Continue to {0}, then request guidance again.','ev_e_0038_1')for i in(7,8,9,10)]))
+ rules.append(r([f(57,1),f(58),c('map',0,46),c('local',1)],*[t(46,i,'Continue to {0}.','ev_e_0038_1')for i in(7,8,9,10)]))
  # The mansion corridor's costume-removal choice is a real blocking operation
  # before the Celes sighting, distinct from freeing Celes after that scene.
  for disguise in (52,53):rules.append(r([f(57,1),f(58),f(disguise,1)],t(48,19,'Choose Remove disguise.','ev_e_0077')))
- rules.append(r([f(57,1),f(58)],*[t(48,i,'Continue to {0}, then request guidance again.','ev_e_0078')for i in(1,21)]))
+ rules.append(r([f(57,1),f(58)],*[t(48,i,'Continue to {0}.','ev_e_0078')for i in(1,21)]))
  rules.append(r([f(58,1),f(59)],t(50,11,'Choose Remove her bindings.','ev_e_0079')))
  rules.append(r([f(59,1),f(60)],t(50,6,'Choose Take it.','ev_e_0082')))
  rules.append(r([f(60,1),f(61)],t(52,1,'Choose Wind the clock.','entity_default')))
- rules.append(r([f(61,1),f(62)],t(55,1,'Continue to {0}, then request guidance again.','ev_e_0084')))
+ rules.append(r([f(61,1),f(62)],t(55,1,'Continue to {0}.','ev_e_0084')))
  rules.append(r([f(62,1),c('map',0,55)],o.entrance(38,14)))
  rules.append(r([f(62,1),c('map',0,38)],o.entrance(1,5)))
  # Native51 switches interior links to aliases626..629. The world initializer
@@ -84,10 +84,10 @@ def author(o):
  rules.append(r([f(62,1),c('map',0,1)],o.entrance(630,2),o.entrance(333,2)))
  rules.append(r([f(62,1),c('map',0,328)],o.entrance(626,1)))
  rules.append(dict(when=[f(62,1),f(63,1)],targets=[t(626,3,'Fight {0}.','ev_e_0086')],finish_on_scenario=64))
- rules.append(r([f(62,1),f(63),c('map',0,626)],t(626,2,'Continue to {0}, then request guidance again.','ev_e_0085')))
- rules.append(r([f(62,1),f(63),f(582)],t(629,7,'Continue to {0}, then request guidance again.','ev_e_0085_1')))
- rules.append(r([f(62,1),f(63),f(582,1),f(583)],t(627,21,'Continue to {0}, then request guidance again.','ev_e_0085_2')))
- rules.append(r([f(62,1),f(63),f(582,1),f(583,1)],t(626,2,'Continue to {0}, then request guidance again.','ev_e_0085')))
+ rules.append(r([f(62,1),f(63),c('map',0,626)],t(626,2,'Continue to {0}.','ev_e_0085')))
+ rules.append(r([f(62,1),f(63),f(582)],t(629,7,'Continue to {0}.','ev_e_0085_1')))
+ rules.append(r([f(62,1),f(63),f(582,1),f(583)],t(627,21,'Continue to {0}.','ev_e_0085_2')))
+ rules.append(r([f(62,1),f(63),f(582,1),f(583,1)],t(626,2,'Continue to {0}.','ev_e_0085')))
  for rule in rules:
   for goal in rule.get('targets',[]):
    world=goal['map']in(1,333,630) and goal.get('entity',-1)<0

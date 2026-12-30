@@ -10,7 +10,7 @@ ROOT=Path(__file__).resolve().parents[1];DUMP=ROOT.parent/'tools/mapdump'
 SPECS=[
  (176,32,'sc_e_0045','sc_e_0045',41,'Speak to the boy.'),
  (176,32,'sc_e_0045','sc_e_0045',42,'Follow the boy and speak to him again.'),
- (179,28,'sc_e_0047','sc_e_0047',None,'Speak to the mother and learn {0}. Repeat the guide after learning it.'),
+ (179,28,'sc_e_0047','sc_e_0047',None,'Speak to the mother and learn {0}.'),
  (184,32,'sc_e_0049','sc_e_0049',43,'Examine the pendant.'),
  (180,6,'sc_e_0050','sc_e_0050',44,'Ask the wyvern about {0} to receive its egg.'),
  (187,34,'sc_e_0051','sc_e_0051_1',45,'Follow the safe stairs past the B3 pitfall.'),

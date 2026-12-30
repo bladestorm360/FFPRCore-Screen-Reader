@@ -612,11 +612,10 @@ int main(){
             field::route_progress::Phase phase;for(int y=18;y>=12;--y)phase.cells.push_back({1,37,y});p.walk_phases.push_back(std::move(phase));return p;
         };
         const auto deliver=[&]{auto callback=std::move(route);expect(bool(callback),"one bounded pending route callback exists");if(callback)callback(roof_path());};
-        const auto preview=[&]{owner_cell={1,37,18};next(true);flush();deliver();expect(g_roof_pending&&!g_roof_pending->armed,"first request previews; it cannot arm a timed leg");};
+        const auto preview=[&]{owner_cell={1,37,18};next(true);flush();deliver();expect(g_roof_pending&&g_roof_pending->armed,"one request previews and arms the next native cycle");};
         const auto go_count=[&]{return std::count(fixture::speech.begin(),fixture::speech.end(),L"Go now.");};
         preview();expect(fixture::speech.back().find(L"6 North")!=std::wstring::npos,"preview speaks the real directions before the movement window");
-        const auto before_arm=requests;next(true);
-        expect(g_roof_pending&&g_roof_pending->armed&&requests==before_arm&&fixture::speech.back()==L"Wait here for Go now.","second request arms and waits when current cycle is already late");
+        const auto before_arm=requests;
         fixture::ready=false;d_roof_set(&roof_manager,5,nullptr,&roof_names,false,nullptr);
         expect(step&&step()&&requests==before_arm,"native reset schedules one continuation and cannot route while input is unavailable");
         fixture::ready=true;expect(step&&!step()&&requests==before_arm+1,"native ready boundary requests exactly one release route");
@@ -679,10 +678,10 @@ int main(){
         offsets["<currentMapId>k__BackingField"]=offsetof(DoorStorage,map);offsets["map"]=offsetof(DoorStorage,values);
         finish_scenario=-1;finish_exit=0;exit_through.clear();door_test_time=100;
         const auto count_go=[&]{return std::count(fixture::speech.begin(),fixture::speech.end(),L"Go now.");};
-        const auto preview=[&]{stop(false);next(true);flush();expect(g_owzer_pending&&!g_owzer_armed,"door staging first previews one cardinal step");};
-        const auto arm=[&]{preview();next(true);expect(g_owzer_armed,"second explicit request arms only this exact native door");};
-        preview();const auto initial=count_go();door_phase=0;d_cycle(nullptr,nullptr);flush();expect(count_go()==initial,"unarmed preview never receives an unsolicited timed cue");
-        next(true);door_phase=1;d_cycle(nullptr,nullptr);flush();expect(count_go()==initial&&g_owzer_armed,"middle opening cannot release left-door advice");
+        const auto preview=[&]{stop(false);next(true);flush();expect(g_owzer_pending&&g_owzer_armed,"one request stages and arms the exact native door");};
+        const auto arm=preview;
+        const auto initial=count_go();door_phase=0;d_cycle(nullptr,nullptr);flush();expect(count_go()==initial,"without a guide request there is no timed cue");
+        preview();door_phase=1;d_cycle(nullptr,nullptr);flush();expect(count_go()==initial&&g_owzer_armed,"middle opening cannot release left-door advice");
         door_phase=2;d_cycle(nullptr,nullptr);flush();expect(count_go()==initial,"right opening cannot release left-door advice");
         door_phase=0;d_cycle(nullptr,nullptr);expect(count_go()==initial&&g_owzer_posted,"native callback only queues a bounded owned notification");flush();expect(count_go()==initial+1&&!g_owzer_pending,"fresh actual left opening releases exactly one Go cue");
         arm();const auto before=count_go();d_cycle(nullptr,nullptr);door_test_time+=.3;flush();expect(count_go()==before&&g_owzer_armed,"stale quarter-window notification waits for the next true opening");d_cycle(nullptr,nullptr);flush();expect(count_go()==before+1,"next fresh opening recovers without polling or changing the clock");
@@ -976,6 +975,26 @@ int main(){
     events::fire(events::Kind::MapChanging);fixture::map=191;events::fire(events::Kind::MapChanged);fixture::ready=false;
     expect(fixture::step&&fixture::step()&&g_active,"final191 still waits for native field readiness");fixture::ready=true;
     expect(!fixture::step()&&!g_active&&fixture::speech.back()==L"Puzzle guide finished","only final ready191 finishes the complete Storyline escape chain");fixture::finish_exit=0;fixture::exit_through.clear();g_storyline_route=false;
+    {
+        stop(false);fixture::map=431;fixture::floating_control=71;fixture::walk_enabled=true;
+        actions::run("GameModule.StorylineWalk");fixture::flush();
+        field::PathInfo approach;approach.success=true;approach.guidance_index=0;approach.step_count=1;
+        auto& leg=approach.walk_phases.emplace_back();leg.cells={{2,72,29},{2,72,28}};
+        leg.arrival_interaction=field::route_progress::InteractionTarget{{2,72,27},71,9};
+        const auto lines=fixture::speech.size();
+        if(auto delivered=std::move(fixture::route))delivered(approach);
+        expect(fixture::walking&&g_last_goal&&g_last_goal->entity_id==71&&fixture::speech.size()==lines,
+               "Ultima Weapon approach carries no separate guide instruction");
+        fixture::walking=false;actions::run("GameModule.GuidedWalkArrived");
+        fixture::ready=false;events::fire(events::Kind::BattleEntering);events::fire(events::Kind::BattleEnd);
+        const auto before=fixture::requests;
+        expect(fixture::step&&fixture::step()&&fixture::requests==before,"the encounter keeps the route paused until native field readiness");
+        fixture::floating_control=160;fixture::ready=true;
+        expect(fixture::step&&!fixture::step(),"field return schedules the next Storyline step");
+        fixture::flush();
+        expect(fixture::requests==before+1&&fixture::first_target==160,"the next Floating Continent objective is chosen without a new request");
+        stop(false);g_storyline_route=false;fixture::walk_enabled=false;
+    }
     stop(false);fixture::map=540;fixture::finish_scenario=461;fixture::flags.scenario[461]=0;next(true);fixture::flush();
     {auto delivered=std::move(fixture::route);field::PathInfo selected;selected.success=true;selected.guidance_index=0;selected.guidance=L"Choose Yes to feed at least 22 coral at once.";if(delivered)delivered(selected);fixture::choice=true;fixture::ready=false;const auto reads=fixture::state_reads,calls=fixture::requests;const auto lines=fixture::speech.size();next(true);next(true);expect(fixture::state_reads==reads&&fixture::requests==calls&&fixture::speech.size()==lines+2&&fixture::speech.back()==selected.guidance,"coral choice repeats owned instructions without reads or routing");fixture::choice=false;fixture::ready=true;}
     events::fire(events::Kind::BattleEntering);events::fire(events::Kind::BattleEnd);

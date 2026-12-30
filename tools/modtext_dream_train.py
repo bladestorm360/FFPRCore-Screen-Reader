@@ -5,8 +5,8 @@ from modtext_opera_guide import LOCALES
 from author_dream_train_guide import TWO_PULL,STOP_TIMER
 P=Path(__file__).resolve().parents[1]/'data/common/mod_text.json'
 ROWS={
-'Follow the train puzzle. Use Shift+G after each action.':(
- 'Follow the train puzzle. Use Shift+G after each action.','列車の仕掛けを順に解いてください。操作のたびにShift+Gで案内を確認してください。','Résolvez les mécanismes du train. Appuyez sur Maj+G après chaque action.','Risolvi gli enigmi del treno. Premi Maiusc+G dopo ogni azione.','Löse die Zugrätsel. Drücke nach jeder Aktion Umschalt+G.','Resuelve los mecanismos del tren. Pulsa Mayús+G después de cada acción.','열차 퍼즐을 진행하세요. 각 조작 후 Shift+G를 누르세요.','依序解開列車機關。每次操作後按Shift+G。','依次解开列车机关。每次操作后按Shift+G。','Решайте загадки поезда. После каждого действия нажимайте Shift+G.','Resolva os mecanismos do trem. Pressione Shift+G após cada ação.','ไขกลไกบนรถไฟ กด Shift+G หลังทำแต่ละขั้นตอน'),
+'Follow the train puzzle.':(
+ 'Follow the train puzzle.','列車の仕掛けを順に解いてください。','Résolvez les mécanismes du train.','Risolvi gli enigmi del treno.','Löse die Zugrätsel.','Resuelve los mecanismos del tren.','열차 퍼즐을 진행하세요.','依序解開列車機關。','依次解开列车机关。','Решайте загадки поезда.','Resolva os mecanismos do trem.','ไขกลไกบนรถไฟ'),
 'Open the upper-left chest.':(
  'Open the upper-left chest.','左上の宝箱を開けてください。','Ouvrez le coffre en haut à gauche.','Apri il forziere in alto a sinistra.','Öffne die Truhe oben links.','Abre el cofre de arriba a la izquierda.','왼쪽 위 보물상자를 여세요.','打開左上方的寶箱。','打开左上方的宝箱。','Откройте верхний левый сундук.','Abra o baú superior esquerdo.','เปิดหีบด้านซ้ายบน'),
 'Open the upper-middle chest.':(

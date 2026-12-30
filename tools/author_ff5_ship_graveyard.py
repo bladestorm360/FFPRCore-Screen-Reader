@@ -225,9 +225,9 @@ def qualified():
                    for command in body)
         assert body[pose_pc]['mnemonic'] == 'SetPos' and body[pose_pc]['operands']['iValues'][:2] == pose
         rules.append(dict(when=[['scenario',receipt,'eq',0]],targets=[
-            target(entity,'Event','spot','Cross this trigger, then request guidance again.',room,map_id)]))
-    rules.extend([dict(when=[['scenario',28,'eq',0]],targets=[target(17,'Entity','interact','Interact, then request guidance again.')]),
-                  dict(when=[['scenario',28,'eq',1]],targets=[target(109,'Entity','interact','Interact, then request guidance again.')])])
+            target(entity,'Event','spot','Cross this spot.',room,map_id)]))
+    rules.extend([dict(when=[['scenario',28,'eq',0]],targets=[target(17,'Entity','interact','Interact.')]),
+                  dict(when=[['scenario',28,'eq',1]],targets=[target(109,'Entity','interact','Interact.')])])
     guide = dict(id='ship_graveyard_jumps',maps=list(range(211,226)),when=[['scenario',25,'eq',1]],
                  complete_scenario=29,rules=rules,evidence=TOPIC)
     hashes = {room+'/'+name:signature(row['mnemonics']) for (room,name),row in sorted(all_scripts.items())}
