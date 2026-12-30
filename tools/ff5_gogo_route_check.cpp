@@ -32,9 +32,17 @@ int main(){using namespace gogo_fixture;std::setvbuf(stdout,nullptr,_IONBF,0);co
   bool ok=journey(f,at,490,3);if(ok){f.scenario[347]=1;at={0,7,6};ok=journey(f,at,494,8);}if(ok){f.scenario[166]=1;ok=journey(f,at,485,2);}check(ok,"every actual tower entry reaches air,actual Gogo and the real final exit");if(ok)std::printf("PASS journey from%d/%d,%d,%d\n",map,entry.layer,entry.x,entry.y);
  }
  auto f=flags();f.scenario.fill(0);f.current_map_id=494;f.current_area_id=83;f.scenario[347]=1;
- check(advice(f,{0,10,9},{true,false}).targets.empty(),"Other disable independently blocks the combat-puzzle solution");check(advice(f,{0,10,9},{false,true}).targets.front().goal.entity_id==8,"Navigation disable preserves the Other solution");
+ const auto approach=advice(f,{0,10,9},{true,false});
+ check(approach.puzzle_types==1&&approach.targets.size()==1&&approach.targets.front().goal.entity_id==8,
+       "navigation alone retains the actual crystal approach");
+ const auto disabled=advice(f,{0,10,9},{false,true});
+ check(disabled.targets.empty()&&disabled.note==L"Navigation puzzle guidance is off",
+       "the tower route is controlled by the navigation setting");
  f.scenario[166].reset();check(advice(f,{0,10,9}).unknown,"unknown native job receipt cannot finish or expose an exit");f.scenario[166]=0;f.scenario[347].reset();check(advice(f,{0,10,9}).unknown,"unknown air receipt cannot skip the real reset control");
- f.scenario[166]=1;const auto leave=advice(f,{0,10,9});check(!leave.finished&&leave.finish_map==622&&leave.puzzle_types==2&&leave.targets.front().goal.map_id==485,"real Mime receipt retains the full Other-owned return instead of finishing in the tower");
+ f.scenario[166]=1;
+ const auto leave=advice(f,{0,10,9},{true,false});
+ check(!leave.finished&&leave.finish_map==622&&leave.puzzle_types==1&&leave.targets.size()==1&&
+       leave.targets.front().goal.map_id==485,"the real Mime receipt keeps the navigable return active until leaving the tower");
  f.current_map_id=622;f.scenario[347]=0;check(!advice(f,{1,9,10}).supported,"safe outside-room air reset cannot restart a completed battle puzzle");
  check(fixture::wrong_owner==0,"all route and rule work uses owned data");std::printf("Gogo:%d assertions/%d route legs/%d walked tiles/%d failures\n",cases,legs,walked,errors);return errors||fixture::wrong_owner?1:0;
 }

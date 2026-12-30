@@ -220,8 +220,8 @@ void verify_chest_browsing()
     const auto local = browse({381,17,{1,55,54}});
     check(local.direct && !local.via_map_id, "the playable local chest can announce its bearing");
     const auto old_row = browse({377,17,{1,55,54}});
-    check(!old_row.direct && !old_row.via_map_id && !old_row.reason.empty(),
-        "an old remote row speaks its proved local walk");
+    check(!old_row.direct && !old_row.via_map_id && old_row.reason.empty(),
+        "an old remote row can use its floor label without turning the route into listing text");
     const auto remote = browse({379,5,{1,65,23}});
     check(!remote.direct && remote.via_map_id == 380, "the middle-floor chest names the passage to take first");
     const auto gated = browse(north_chest);
