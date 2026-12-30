@@ -2,8 +2,9 @@
 
 **December 30 Solitary Island fishing contacts.** The guide takes over
 the final leg after each map landing and refreshes a stalled walk on
-Shift+G. The fastest fish and Cid each use one native field interaction
-independent of Auto-interact. Cid's dialogue uses manual advancement.
+Shift+G. Only the active fishing Autowalk queues native events at the
+fastest fish and Cid, independent of Auto-interact. Manual and audio
+guidance leave Confirm with the player. Cid's dialogue uses manual advancement.
 [Fishing guide](docs/re/SOLITARY_ISLAND_GUIDE_20261104.md#fishing-loop).
 
 **December 30 navigation routes and fish names.** Shift+G keeps the route

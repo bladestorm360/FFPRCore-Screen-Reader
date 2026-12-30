@@ -227,7 +227,10 @@ bool refresh_guide_contact() { ++fixture::fishing_refreshes;return fixture::fish
 }
 namespace input {bool game_window_focused(){fixture::native();return fixture::focused;} }
 namespace ff6::cid_fishing {
-bool arm_contact(int map,int actor) { return fixture::fishing_armed=fixture::map==map&&is_contact(map,actor); }
+bool arm_contact(int map,int actor) {
+    return fixture::fishing_armed=fixture::map==map&&is_contact(map,actor)&&
+        (actor!=fastest_fish||fixture::flags.scenario[301]==0);
+}
 bool contact_armed() { return fixture::fishing_armed; }
 void cancel_contact() { fixture::fishing_armed=false; }
 }
@@ -1311,9 +1314,9 @@ int main(){
         fixture::flags.scenario[301]=0;
         const auto before=fixture::fish_walks;
         actions::run("GameModule.PuzzleGuide");fixture::flush();
-        expect(fixture::first_target==16&&fixture::fishing_armed,"Shift+G arms only the beach's fastest fish");
+        expect(fixture::first_target==16&&!fixture::fishing_armed,"Shift+G plans only the fastest fish before starting Autowalk");
         fixture::route({});
-        expect(fixture::fish_walks==before+1&&fixture::walking,
+        expect(fixture::fish_walks==before+1&&fixture::walking&&fixture::fishing_armed,
             "a failed initial fish snapshot still hands the live chase to Autowalk");
         const auto reissues=fixture::fishing_refreshes;
         actions::run("GameModule.PuzzleGuide");
@@ -1350,6 +1353,16 @@ int main(){
         fixture::route({});
         expect(fixture::first_target==16&&fixture::fishing_armed&&fixture::fish_walks==before+3,
             "a guide started in Cid's cabin also arms the beach catch without a second Shift+G");
+        stop(false);
+        fixture::walking=false;fixture::walk_enabled=false;
+        actions::run("GameModule.PuzzleGuide");fixture::flush();fixture::route(walk);
+        expect(fixture::first_target==16&&!fixture::fishing_armed&&!fixture::walking,
+            "manual or audio guidance still selects the fastest fish without arming Confirm");
+        stop(false);
+        fixture::map=191;fixture::flags.scenario[301]=1;
+        actions::run("GameModule.PuzzleGuide");fixture::flush();fixture::route(walk);
+        expect(fixture::first_target==7&&!fixture::fishing_armed&&!fixture::walking,
+            "manual or audio guidance leaves Cid's conversation to the player");
         stop(false);
     }
     expect(fixture::wrong_owner==0,"worker owns no native API, pointer, speech or map-name operation");

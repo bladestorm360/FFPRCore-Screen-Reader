@@ -99,9 +99,9 @@ bool face_player(void* player, int direction);
 /// the planned ID, cell, heading and optional exact live identity.
 void* autowalk_interaction_candidate(void* map, void* player, const void* observed_by, int direction,
     const route_progress::InteractionTarget& expected, const void* identity);
-/// FFV's keyboard/controller Confirm finds its own candidate after the player
-/// settles. The touch route controller still uses an observed exact candidate.
-bool install_ff5_autowalk_confirm();
+/// Verified native Confirm for FFV and the FFVI fishing guide. FFV's touch
+/// route controller still uses an observed exact candidate.
+bool install_field_autowalk_confirm();
 bool autowalk_uses_key_confirm(void* controller);
 bool autowalk_key_confirm_ready(void* player);
 /// Dispatch after releasing movement or arming continuation. FFV reports
@@ -109,7 +109,7 @@ bool autowalk_key_confirm_ready(void* player);
 bool confirm_autowalk_interaction(void* map, void* controller, void* player, int direction,
     const route_progress::InteractionTarget& expected, const void* identity, void* candidate);
 bool observed_guide_npc(void* observer, int id);
-bool confirm_guide_npc(const void* observer, int id, void (*before_confirm)());
+bool confirm_guide_npc(const void* observer, int id);
 bool guide_npc_cell(void* map, int id, baked_route::Cell& cell);
 /// FFI_ScreenReaderMod.GetCurrentMapId: the current map id, or -1.
 int current_map_id();

@@ -33,6 +33,7 @@ std::function<void()> autowalk_setting_changed;
 std::function<void()> yield_puzzle;
 int interaction_calls=0, guided_battle_returns=0;
 int confirm_keys=0, confirm_taps=0;
+int fishing_events_queued=0;
 void* same_cell_interaction=nullptr;
 void* forward_interaction=nullptr;
 bool native_accepts_confirm=true;
@@ -94,6 +95,12 @@ void take_action(void*, void* target, const void*) {
 }
 void* request_entity_action(void*, void* target, const void*) {
     if (!native_accepts_confirm) return nullptr;
+    if (game == ::game::Id::FF6) {
+        // A field animation alone cannot queue either fishing script.
+        ++fishing_events_queued;
+        dispatched_candidate = target;
+        return target;
+    }
     // Bookshelves and chests queue their actions here. Some native event
     // types need no later FieldPlayer.TakeAction call.
     take_action(&player, target, nullptr);
@@ -855,7 +862,7 @@ template<class Expect> void check_library_shelf_continuation(Expect expect)
     namespace walk = ffpr::fieldnav::autowalk;
     using field::TargetKind;
     fixture::game = game::Id::FF5;
-    expect(field::install_ff5_autowalk_confirm(), "FFV attaches both ends of the native Confirm path");
+    expect(field::install_field_autowalk_confirm(), "FFV attaches both ends of the native Confirm path");
     fixture::map_id = 281;
     fixture::ready = fixture::door_changes_state = fixture::controller.enabled = true;
     fixture::auto_interact = fixture::transition_blocked = fixture::manual = false;
@@ -2201,30 +2208,41 @@ int main(){
     fixture::pose_ready = true;
     fixture::auto_interact = false;
     fixture::player = {};
+    fixture::controller = {};
+    fixture::controller.player = &fixture::player;
     fixture::player.heading = {1,0};
     fixture::map.observer = &fixture::interaction_observer;
     fixture::interaction_observer.player = &fixture::player;
     fixture::interaction_observer.observing = true;
     fixture::interaction_observer.candidate = &fixture::interactible;
     fixture::interactible = {17,6,0,true,true,false,{22,8,0}};
-    const auto release = +[] { a::cancel(); };
+    expect(field::install_field_autowalk_confirm(), "FFVI installs the native target and event receipt hooks");
+    fixture::same_cell_interaction = &fixture::wrong_interactible;
+    fixture::forward_interaction = &fixture::interactible;
     const int before = fixture::interaction_calls;
+    const int events_before = fixture::fishing_events_queued;
     expect(!field::observed_guide_npc(&fixture::interaction_observer,16) &&
-           !field::confirm_guide_npc(&fixture::interaction_observer,16,release),
+           !field::confirm_guide_npc(&fixture::interaction_observer,16),
            "the guide cannot Confirm the ordinary fish even when the native observer selects it");
     fixture::interactible.id = 16;
     expect(field::observed_guide_npc(&fixture::interaction_observer,16), "native observer notices the fastest fish");
     fixture::interactible.position.x = 23;
-    expect(!field::confirm_guide_npc(&fixture::interaction_observer,16,release),
+    expect(!field::confirm_guide_npc(&fixture::interaction_observer,16),
            "an observed fish that swims away before Confirm is out of reach");
     fixture::interactible.position.x = 22;
     fixture::interactible.actionable = false;
-    expect(!field::confirm_guide_npc(&fixture::interaction_observer,16,release), "native CanAction still controls the catch");
+    expect(!field::confirm_guide_npc(&fixture::interaction_observer,16), "native CanAction still controls the catch");
     fixture::interactible.actionable = true;
-    expect(!field::confirm_guide_npc(&fixture::wrong_observer,16,release), "a stale observer cannot Confirm");
-    expect(field::confirm_guide_npc(&fixture::interaction_observer,16,release) &&
-           fixture::interaction_calls == before + 1 && fixture::dispatched_candidate == &fixture::interactible,
-           "the facing fish in reach receives a single native Confirm with Auto-interact off");
+    expect(!field::confirm_guide_npc(&fixture::wrong_observer,16), "a stale observer cannot Confirm");
+    fixture::player.moving_to_destination = true;
+    const int confirm_before = fixture::confirm_keys;
+    expect(!field::confirm_guide_npc(&fixture::interaction_observer,16) && fixture::confirm_keys == confirm_before,
+           "FFVI waits for the native tile move to settle before trying Confirm");
+    fixture::player.moving_to_destination = false;
+    fixture::forward_interaction = &fixture::wrong_interactible;
+    expect(!field::confirm_guide_npc(&fixture::interaction_observer,16) && fixture::fishing_events_queued == events_before,
+           "the field Confirm cannot queue the wrong actor when the observed fish moves out of native range");
+    fixture::forward_interaction = &fixture::interactible;
 
     fixture::controller = {};
     fixture::controller.player = &fixture::player;
@@ -2300,9 +2318,22 @@ int main(){
     const auto at_contact=a::d_InputAxis(nullptr,nullptr);
     expect(!at_contact.x&&!at_contact.y&&fixture::player.heading.y==1&&a::following_guide(),
            "the fish entering range from a new direction causes an immediate turn without advancing another tile");
-    expect(field::confirm_guide_npc(&fixture::interaction_observer,16,release)&&!a::following_guide()&&
-           fixture::interaction_calls==before+2,"the live facing contact ends the chase with exactly one native catch");
+    fixture::native_accepts_confirm = false;
+    expect(!field::confirm_guide_npc(&fixture::interaction_observer,16) && a::following_guide_contact(192,16) &&
+           fixture::fishing_events_queued == events_before, "a native refusal does not end the active chase");
+    fixture::native_accepts_confirm = true;
+    expect(field::confirm_guide_npc(&fixture::interaction_observer,16) && fixture::interaction_calls == before &&
+           fixture::fishing_events_queued == events_before+1 && fixture::dispatched_candidate == &fixture::interactible,
+           "native Confirm queues exactly one catch with Auto-interact off, without relying on player animation");
+    a::cancel();
     a::set_guide_interaction_observer(nullptr);
+    fixture::map_id = 191;
+    fixture::controller.mode = 1;
+    fixture::interactible.id = 7;
+    const int taps_before = fixture::confirm_taps;
+    expect(field::confirm_guide_npc(&fixture::interaction_observer,7) && fixture::confirm_taps == taps_before+1 &&
+           fixture::fishing_events_queued == events_before+2 && fixture::dispatched_candidate == &fixture::interactible,
+           "FFVI's native touch route queues Cid's exact field event once through its interactive-entity overload");
  }
  std::printf("Autowalk native input, vehicle waits and route refresh: %d failures\n",failures);return failures?1:0;
 }

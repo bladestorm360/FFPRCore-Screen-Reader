@@ -8,7 +8,7 @@ Cid after a catch, or back to Cid for a new set of fish when the fastest is
 missing. With Autowalk enabled, the guide follows the moving fish until it
 can interact. It also opens Cid's conversation upon reaching him. Both
 interactions work with Auto-interact off. Advance Cid's dialogue yourself.
-With Autowalk off, approach and face the contact yourself.
+With manual directions or audio navigation, approach and interact yourself.
 Storyline Spoilers restores the original names for the four fish. With
 spoilers off, it says Fastest Fish, Fast Fish or Slow Fish.
 
@@ -96,7 +96,8 @@ reveal.
 
 During Solitary Island fishing, turn Auto-interact off and press **Shift+G**.
 With Autowalk enabled, listen for the catch as the guide follows and faces
-the fastest fish. Otherwise, approach and face it yourself.
+the fastest fish. With manual directions or audio navigation, approach and
+interact manually.
 After a catch, follow the guide back to Cid. When the fastest fish is absent,
 talk to Cid to refresh the spawns and wait for the guide to resume after the
 conversation. **F8 → Navigation → Save Cid automatically** offers instant

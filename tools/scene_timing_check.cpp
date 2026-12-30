@@ -47,6 +47,7 @@ int cid_writes = 0;
 bool cid_eligible = true, cid_auto = false;
 bool fastest_spawned = false, fastest_caught = false, fish_ready = false;
 bool fishing_blocked = false, fishing_walk = false;
+bool fishing_accepts_confirm = true;
 int catch_calls = 0;
 void (*fish_observer)(void*) = nullptr;
 void set_cid_health(void* storage, int category, int index, int value, const void*) {
@@ -145,7 +146,9 @@ bool set_guide_interaction_observer(void (*callback)(void*), int id, GuideContac
     fixture::fish_observer = callback;
     return true;
 }
-bool following_guide() { return fixture::fishing_walk; }
+bool following_guide_contact(int map, int actor) {
+    return fixture::fishing_walk && map == fixture::map_id && actor == fixture::fishing_target;
+}
 void cancel(bool, std::source_location) { fixture::fishing_walk = false; }
 }
 namespace field {
@@ -153,10 +156,9 @@ bool guide_npc_cell(void*, int, baked_route::Cell&) { return false; }
 bool observed_guide_npc(void* observer, int id) {
     return observer == &fixture::effect && id == fixture::fishing_target && fixture::fish_ready;
 }
-bool confirm_guide_npc(const void* observer, int id, void (*before_confirm)()) {
-    if (!observed_guide_npc(const_cast<void*>(observer),id)) return false;
-    before_confirm();
-    if (fixture::fishing_walk) std::abort();
+bool confirm_guide_npc(const void* observer, int id) {
+    if (!fixture::fishing_walk) std::abort();
+    if (!fixture::fishing_accepts_confirm || !observed_guide_npc(const_cast<void*>(observer),id)) return false;
     ++fixture::catch_calls;
     if (id == 7) fixture::cid_dialogue = true;
     return true;
@@ -1427,6 +1429,12 @@ int main()
         expect(!fishing::arm_contact(192,16), "no fast spawn cannot arm an automatic catch");
         fastest_spawned = true;
         expect(fishing::arm_contact(192,16) && fish_observer, "the active guide listens for the native catch window");
+        fish_ready = true;
+        fish_observer(&effect);
+        tick();
+        expect(catch_calls == 0, "a fish within range cannot act before the specific Autowalk leg begins");
+        fish_ready = false;
+        fishing_walk = true;
         fish_observer(&effect);
         tick();
         expect(catch_calls == 0 && fishing::contact_armed(), "the catch stays armed while the moving fish is out of reach");
@@ -1435,30 +1443,44 @@ int main()
         fish_ready = false;
         tick();
         expect(catch_calls == 0 && fishing::contact_armed(), "a fish that moves before Confirm is not caught from a stale observation");
+        clock_seconds += .08;
         fish_ready = true;
         fish_observer(&effect);
         fishing_blocked = true;
         tick();
         expect(catch_calls == 0 && fishing::contact_armed(), "native event ownership delays the catch");
         fishing_blocked = false;
-        fishing_walk = true;
+        fishing_accepts_confirm = false;
+        fish_observer(&effect);
+        tick();
+        expect(catch_calls == 0 && fishing::contact_armed() && fishing_walk, "a native refusal keeps the fish walk armed");
+        fishing_accepts_confirm = true;
+        fish_observer(&effect);
+        tick();
+        expect(catch_calls == 0 && fishing_walk, "retry waits for the next bounded native Confirm opportunity");
+        clock_seconds += .08;
         fish_observer(&effect);
         fish_observer(&effect);
         tick();
-        expect(catch_calls == 1 && !fish_observer && !fishing_walk, "one native window catches once and releases the guide walk first");
+        expect(catch_calls == 1 && !fish_observer && !fishing_walk, "one accepted native Confirm catches once and ends the guide walk");
         fastest_caught = true;
         expect(!fishing::arm_contact(192,16), "a caught fish cannot be confirmed again");
         fastest_caught = false;
         expect(fishing::arm_contact(192,16), "a newly available fast fish can be caught later");
+        fishing_walk = true;
         fish_observer(&effect);
         fishing::cancel_contact();
         tick();
         expect(catch_calls == 1 && !fish_observer, "closing the guide cancels a queued catch");
+        fishing_walk = false;
         map_id = 191;
         fishing_target = 7;
         expect(!fishing::arm_contact(191,7), "Cid is only armed when feeding or rerolling is the actual fishing step");
         fastest_caught = true;
         expect(fishing::arm_contact(191,7) && fish_observer, "the ready cabin arms the exact living Cid contact");
+        fish_observer(&effect);
+        tick();
+        expect(catch_calls == 1, "reaching Cid manually never opens his conversation");
         fishing_walk = true;
         auto queued = fish_observer;
         fish_observer(&effect);

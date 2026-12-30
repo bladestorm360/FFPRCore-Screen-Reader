@@ -509,6 +509,7 @@ void next(bool explicit_request, bool allow_walk) {
     if(epitaph_repeat_available()) {ffpr::say(g_repeat_instruction,explicit_request);return;}
     if(explicit_request&&ready()) {
         g_follow_walk=allow_walk&&ui::prefs::autowalk_enabled();
+        if(!g_follow_walk&&g_fishing_guide) fishing::cancel_contact();
         if(g_follow_walk&&autowalk::following_guide()) {
             if(g_fishing_guide) autowalk::refresh_guide_contact();
             return;
@@ -615,9 +616,7 @@ void next(bool explicit_request, bool allow_walk) {
             result.targets.size()==1 &&
             fishing::is_contact(result.targets.front().goal.map_id,result.targets.front().goal.entity_id);
         const bool contact_here = g_fishing_guide && result.map==result.targets.front().goal.map_id;
-        const bool armed_contact = contact_here &&
-            fishing::arm_contact(result.map,result.targets.front().goal.entity_id);
-        if(!armed_contact) fishing::cancel_contact();
+        if(!contact_here || !g_follow_walk) fishing::cancel_contact();
         std::wstring prefix;
         if(chest<0&&!floating_chest&&exit==0&&starting&&ui::prefs::puzzle_guide_verbose()&&(!result.bridge||!result.bridge->immediate)) {
             prefix=TF(L"Puzzle guide: {0}",{field::baked_nav::map_name_of(result.map)})+L". ";
@@ -681,21 +680,19 @@ void next(bool explicit_request, bool allow_walk) {
         if(!result.roof_timed)
             for(auto& target:result.targets)target.goal.spoken_leg_limit=readout::leg_limit();
         auto goals=std::make_shared<std::vector<field::baked_nav::GuideTarget>>(result.targets);
-        field::baked_nav::request_guidance(std::move(result.targets),[context,explicit_request,requested_at,types=result.puzzle_types,prefix=std::move(prefix),goals,hold_note=std::move(result.hold_note),roof_timed=result.roof_timed,roof_start=result.roof_start,readout_token,resume,armed_contact](field::PathInfo path) {
+        field::baked_nav::request_guidance(std::move(result.targets),[context,explicit_request,requested_at,types=result.puzzle_types,prefix=std::move(prefix),goals,hold_note=std::move(result.hold_note),roof_timed=result.roof_timed,roof_start=result.roof_start,readout_token,resume,contact_here](field::PathInfo path) {
             if(!readout::current(readout_token)||context!=g_context||!g_active||!ready()||!policy().allows_mask(types))return;
             if(g_palace_tour&&!palace_tour_timer_running()){stop(false);return;}
-            if(armed_contact) {
-                // The native interaction may start while the first route
-                // is still on the worker. Retire that old result.
-                if(!fishing::contact_armed()) return;
-                if (g_follow_walk && goals->size() == 1 &&
-                    autowalk::start_moving_guide_leg(path, goals->front().goal)) {
-                    g_last_goal = goals->front().goal;
+            if(contact_here && g_follow_walk) {
+                const auto& goal = goals->front().goal;
+                if(fishing::arm_contact(goal.map_id,goal.entity_id) && autowalk::start_moving_guide_leg(path,goal)) {
+                    g_last_goal = goal;
                     g_walk_endpoint.reset();
                     g_timed_origin.reset();
                     guide_readout.cancel();
                     return;
                 }
+                fishing::cancel_contact();
             }
             if(roof_timed) {
                 guide_readout.cancel();
@@ -783,7 +780,7 @@ void next(bool explicit_request, bool allow_walk) {
                         }
                     }
                 }
-                if(!score_here&&g_follow_walk&&ui::prefs::autowalk_enabled()&&
+                if(!contact_here&&!score_here&&g_follow_walk&&ui::prefs::autowalk_enabled()&&
                     (explicit_request||path.step_count>0)&&
                     autowalk::start_guide_leg(path,chosen.goal,chosen.kind,!g_light_guide||explicit_request)) {
                     const auto& end=path.walk_phases.back();
@@ -874,6 +871,7 @@ int install() {
     actions::define("FF6.StoryGuide.SelectionChanged",[]{if(g_route_chest>=0||g_route_exit>0||g_floating_chest)stop(false);});
     actions::define("GameModule.AutowalkDisabled",[]{
         forget_walk();
+        fishing::cancel_contact();
         if(owns_sealed_route()) {
             g_bridge_pending.reset();
             schedule_refresh();

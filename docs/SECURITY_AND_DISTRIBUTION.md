@@ -1,5 +1,24 @@
 # Build and distribution security
 
+## December 30 FFVI fishing native Confirm
+
+The focused build verified 79 embedded resources. The native Autowalk,
+FFVI story runtime, and scene timing checks passed. They cover the native
+event request for the fastest fish and Cid, retention of the chase after
+a declined Confirm, manual and audio guidance, and Cid's dialogue
+remaining under player control. The Solitary Island route fixture passed
+39 assertions. In-game catch timing remains unconfirmed.
+
+The smoke host resolved all 47 exports and loaded image
+`6B355232/028DD000`. Defender definitions 1.469.40.0 reported zero
+detections in the exact 22-file payload. Exclusion verification was
+unavailable. The installer verified all 22 FFVI payload files and
+preserved 28 protected file states.
+
+Installed DLL SHA-256
+`5adbc070f66f05a2877d8783f0e4d9c4a31a1532abe54d4119fcf8ffa80b41f5`.
+Receipts are in `build_check/ff6-fishing-native-confirm-20261230`.
+
 ## December 30 FFVI fishing handoff and native contacts
 
 The focused build verified 79 embedded resources. The native Autowalk,

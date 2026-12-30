@@ -917,7 +917,7 @@ int install()
     g_key_bird.left_scale=&fLeftScale;g_key_bird.right_scale=&fRightScale;
     g_hooked = mIsMoving.ptr() && hooks::attach(mInputAxis, &d_InputAxis, &o_InputAxis);
     g_interact_hooked = g_hooked && hooks::attach(mSearchInteractions, &d_search_interactions, &o_search_interactions);
-    const bool ff5_confirm_hooked = g_hooked && field::install_ff5_autowalk_confirm();
+    const bool native_confirm_hooked = g_hooked && field::install_field_autowalk_confirm();
     const bool open_hooked = g_hooked && hooks::attach(mOpenTrigger, &d_open_trigger, &o_open_trigger);
     const bool script_hooked = g_hooked && game::in(game::kFF4|game::kFF5|game::kFF6) &&
         hooks::attach(mRunScript, &d_run_script, &o_run_script);
@@ -1047,7 +1047,7 @@ int install()
             return g_transition.waiting();
         }, "Autowalk.Continue", 3600);
     });
-    return int(g_hooked) + int(g_interact_hooked) + int(ff5_confirm_hooked) + int(open_hooked) + int(script_hooked);
+    return int(g_hooked) + int(g_interact_hooked) + int(native_confirm_hooked) + int(open_hooked) + int(script_hooked);
 }
 core::Install s_install{"Autowalk", &install, 120};
 }
@@ -1059,6 +1059,10 @@ bool travelling()
         !g_transition.waiting() && !g_field_action_wait && !g_interaction;
 }
 bool following_guide() { return active() && !g_keep_destination; }
+bool following_guide_contact(int map, int entity_id)
+{
+    return g_active && following_moving_contact() && g_map == map && g_observed_guide_entity == entity_id;
+}
 bool field_action_started(bool scripted)
 {
     const auto script_frame = std::exchange(g_door_script_frame, std::nullopt);

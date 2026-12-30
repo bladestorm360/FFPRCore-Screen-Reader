@@ -21,14 +21,15 @@ ref::Field fObserving{kTargetObserver, "isObserving"};
 ref::Method mCanAct{r::kIInteractiveEntity, "get_CanAction", 0};
 ref::Method mTakeAction{kFacingPlayer, "TakeAction", 1};
 ref::Method mGuideFieldEntity{r::kFieldController, "GetFieldEntity", 1};
-ref::Class kConfirmController{"Last.Map", "FieldPlayerController", game::kFF5};
-ref::Class kKeyConfirm{"Last.Map", "FieldPlayerKeyController", game::kFF5};
-ref::Class kTouchConfirm{"Last.Map", "FieldPlayerTouchRouteMoveController", game::kFF5};
+constexpr auto kNativeConfirmGames = game::kFF5 | game::kFF6;
+ref::Class kConfirmController{"Last.Map", "FieldPlayerController", kNativeConfirmGames};
+ref::Class kKeyConfirm{"Last.Map", "FieldPlayerKeyController", kNativeConfirmGames};
+ref::Class kTouchConfirm{"Last.Map", "FieldPlayerTouchRouteMoveController", kNativeConfirmGames};
 ref::Method mFindConfirmTarget{kConfirmController, "IsExistInteractiveIconByPosition", 3};
 ref::Method mKeyDown{kKeyConfirm, "OnKeyDown", 1};
-ref::Class kFF5Entity{"Last.Entity.Field", "FieldEntity", game::kFF5};
-ref::Method mMovingToDestination{kFF5Entity, "get_IsMovingDestPosition", 0};
-ref::Class kEventProcedure{"Last.Map", "EventProcedure", game::kFF5};
+ref::Class kConfirmEntity{"Last.Entity.Field", "FieldEntity", kNativeConfirmGames};
+ref::Method mMovingToDestination{kConfirmEntity, "get_IsMovingDestPosition", 0};
+ref::Class kEventProcedure{"Last.Map", "EventProcedure", kNativeConfirmGames};
 ref::Method mRequestEntityAction{kEventProcedure, "RequestEntityAction", 1};
 using FindTarget = bool (*)(void*, unity::Vec2, void**, void*, const void*);
 using TakeAction = void (*)(void*, void*, const void*);
@@ -114,13 +115,37 @@ void* d_request_action(void* event, void* target, const void* mi)
 {
     auto* action = o_request_action(event, target, mi);
     auto* confirm = g_confirm;
-    // FFV's interactive FieldEntity implementations return self from
-    // IntaractiveFieldEntity. A nonnull native action means its task was queued.
+    // A nonnull native action means its task was queued for the selected
+    // FieldEntity. The later player animation cannot establish acceptance.
     if (confirm && !confirm->dispatched && action && target == confirm->candidate) {
         confirm->dispatched = true;
         LOGF("[Autowalk] native Confirm queued an action for actor %d", confirm->target.entity_id);
     }
     return action;
+}
+
+bool confirm_key_contact(void* controller, void* map, const route_progress::InteractionTarget& expected,
+                         const void* identity)
+{
+    if (g_confirm || !g_key_confirm || !kKeyConfirm.is(controller)) return false;
+    ConfirmScope confirm{controller, map, expected, identity, nullptr};
+    // FieldInputKey.Action is field Confirm. The native controller owns
+    // range lookup, event acceptance, and the target notification.
+    ref::call<void>(mKeyDown, controller, int32_t{0});
+    return confirm.dispatched;
+}
+
+bool confirm_touch_contact(void* controller, void* map, const route_progress::InteractionTarget& expected,
+                           const void* identity, void* candidate)
+{
+    if (g_confirm || !candidate || !g_touch_action || !kTouchConfirm.is(controller)) return false;
+    auto* action = il2cpp::method_pointer(g_touch_action);
+    if (!action) return false;
+    ConfirmScope confirm{nullptr, map, expected, identity, candidate};
+    timing::Scope measured("Field.AutoInteractTap", timing::Kind::Native);
+    try { reinterpret_cast<TakeAction>(action)(controller, candidate, g_touch_action); }
+    catch (...) { ref::call_failed_note("Field.AutoInteractTap"); }
+    return confirm.dispatched;
 }
 }
 
@@ -175,18 +200,22 @@ bool guide_npc_cell(void* map, int id, baked_route::Cell& cell)
     return transform && baked_nav::cell_at(map, unity::local_position(transform), cell);
 }
 
-bool confirm_guide_npc(const void* observed_by, int id, void (*before_confirm)())
+bool confirm_guide_npc(const void* observed_by, int id)
 {
+    if (!game::in(game::kFF6)) return false;
     auto* map = map_handle();
     auto* player = field::player();
+    auto* controller = field::player_controller();
+    const bool key = g_key_confirm && kKeyConfirm.is(controller);
     if (!r::kFieldController.is(map) || !unity::alive(player) || !mFacingIsMoving ||
         ref::call<bool>(mFacingIsMoving, player)) return false;
+    if (key ? !autowalk_key_confirm_ready(player) : !(g_touch_action && kTouchConfirm.is(controller))) return false;
     auto* observer = ref::rd<void*>(map, fTargetObserver);
     if (!observer || observer != observed_by || ref::rd<void*>(observer, fObserverPlayer) != player)
         return false;
     auto* candidate = guide_npc(observer, id);
     if (!candidate || !entity_is_active(candidate) || !implements(candidate, r::kIInteractiveEntity) ||
-        !call_virtual_bool(mCanAct, candidate) || !mTakeAction) return false;
+        !call_virtual_bool(mCanAct, candidate)) return false;
     int direction = 0;
     while (direction < 4 && !faces(player, direction)) ++direction;
     if (direction == 4) return false;
@@ -198,13 +227,15 @@ bool confirm_guide_npc(const void* observed_by, int id, void (*before_confirm)()
     if ((dx || dy) && (dx != int(headings[direction].x) || dy != -int(headings[direction].y))) return false;
     // The fish can move between the native search and this owner frame.
     // Its current tile must still be under the player or in front of them.
-    before_confirm();
-    return confirm_autowalk_interaction(map, nullptr, player, direction, {}, candidate, candidate);
+    contact.layer = game_object_layer(candidate) - 9;
+    const route_progress::InteractionTarget expected{contact, id, int(baked::ObjType::NPC)};
+    return key ? confirm_key_contact(controller, map, expected, candidate) :
+        confirm_touch_contact(controller, map, expected, candidate, candidate);
 }
 
-bool install_ff5_autowalk_confirm()
+bool install_field_autowalk_confirm()
 {
-    if (!game::in(game::kFF5)) return false;
+    if (!game::in(kNativeConfirmGames)) return false;
     const auto key = mKeyDown.ptr() && mMovingToDestination.ptr() &&
         hooks::attach(mFindConfirmTarget, &d_find_confirm_target, &o_find_target);
     auto* touch = il2cpp::find_method_overload(kTouchConfirm.get(), "TakeAction", 1, r::kIInteractiveEntity.get());
@@ -216,7 +247,7 @@ bool install_ff5_autowalk_confirm()
 
 bool autowalk_uses_key_confirm(void* controller)
 {
-    return g_key_confirm && kKeyConfirm.is(controller);
+    return game::in(game::kFF5) && g_key_confirm && kKeyConfirm.is(controller);
 }
 
 bool autowalk_key_confirm_ready(void* player)
@@ -229,21 +260,8 @@ bool confirm_autowalk_interaction(void* map, void* controller, void* player, int
 {
     if (!player || !faces(player, direction) || g_confirm) return false;
     if (game::in(game::kFF5)) {
-        const bool key = autowalk_uses_key_confirm(controller);
-        if (!key && !(g_touch_action && candidate && kTouchConfirm.is(controller))) return false;
-        ConfirmScope confirm{key ? controller : nullptr, map, expected, identity, candidate};
-        if (key) {
-            // FFV FieldInputKey.Action is Confirm. OnKeyDown owns the current
-            // tile/front lookup, native event acceptance and target notification.
-            ref::call<void>(mKeyDown, controller, int32_t{0});
-        } else {
-            auto* action = il2cpp::method_pointer(g_touch_action);
-            if (!action) return false;
-            timing::Scope measured("Field.AutoInteractTap", timing::Kind::Native);
-            try { reinterpret_cast<TakeAction>(action)(controller, candidate, g_touch_action); }
-            catch (...) { ref::call_failed_note("Field.AutoInteractTap"); }
-        }
-        return confirm.dispatched;
+        return autowalk_uses_key_confirm(controller) ? confirm_key_contact(controller, map, expected, identity) :
+            confirm_touch_contact(controller, map, expected, identity, candidate);
     }
     const auto action = mTakeAction.ptr();
     if (!candidate || !action) return false;

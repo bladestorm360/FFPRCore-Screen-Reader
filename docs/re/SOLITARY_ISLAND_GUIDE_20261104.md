@@ -34,8 +34,8 @@ While the fastest-fish step is active on the beach, it uses the normal native
 interaction observer. The build-matched FFVI field Player update calls
 FieldController.UpdateObserver and InteractiveTargetObserver.SearchInteractiveArea.
 With Autowalk enabled, the guide retakes ownership when normal field control
-returns on the beach or in Cid's cottage. It arms the exact contact before
-asking for the final leg. The input callback reads one bounded actor position
+returns on the beach or in Cid's cottage. Publishing the final Autowalk leg
+arms that exact contact. The input callback reads one bounded actor position
 per settled frame. A valid planned step can still advance during an
 unavailable live position, subject to the normal native movement validator.
 At a stale approach the guide requests a fresh route from the settled
@@ -45,18 +45,36 @@ contact leg replaces its pending route with a fresh request.
 
 As soon as the fish is adjacent, the walker faces it through native input.
 The observer verifies the candidate, action availability and live tile on the
-next owner frame. If the fish leaves range, the chase continues. The same
-one-shot native field interaction opens Cid's conversation for feeding or a
-reroll. Both contacts work with Auto-interact off. The guide leaves dialogue
-input with the player. Ctrl+G, map departure and battle entry retire an
-outstanding contact. With Autowalk off, the guide supplies directions and the
-player handles movement and facing.
+next owner frame. The native controller must queue an event for the exact
+actor before the guide releases the walk. If the fish leaves range or the
+game declines Confirm, the chase continues. The same one-shot field Confirm
+opens Cid's conversation for feeding or a reroll. Both contacts work with
+Auto-interact off. The guide leaves dialogue input with the player. Turning
+Autowalk off, stopping the guide, leaving the map and entering battle retire
+an outstanding contact. With manual directions or audio navigation, the
+player handles movement and interaction.
 
 The December 30 player log reached the fish and spoke “Arrived” before the
 guide armed the beach contact. Later attempts kept planning from the same
 tile with no intervening movement. The ready handoff now arms the contact
 on each destination floor. The replay also covers a missing live position
 while a valid route edge exists and rejection of a cancelled planner result.
+
+The next December 30 log showed the beach handoff and two calls to the
+player action routine for actor 16, without a catch. The installed FFVI
+GameAssembly, SHA-256
+`0029a22ed933aa3b6ea3b1290060502267f514d61ba6e6619308d844557f2ffd`,
+shows that field Confirm looks up a candidate and requests its event task
+before playing the player action. The field key controller's Confirm entry
+is at RVA `0x5F4F60`. The guide constrains the key controller's lookup to
+the observed actor. The touch-route controller uses its interactive-entity
+action at RVA `0x5FCE40`. Both paths use the queued task returned by the
+entity event request at `0x2F5330` as their receipt. After a refusal the
+next attempt is spaced by at least
+60 milliseconds. Native catch flag 301 still determines progression to
+Cid. The offline trace is in the external `ff6-navigation-native-20261214`
+research folder. Replay coverage includes the rejected action, a settled
+native Confirm, both manual contacts, and preserving Cid's dialogue.
 
 The December 29 route replay passed 36 assertions, including a reroll with
 only slower fish and a fastest-fish catch while the player holds an ordinary

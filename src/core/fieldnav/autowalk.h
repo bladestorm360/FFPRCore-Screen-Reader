@@ -14,6 +14,7 @@ bool active();
 /// A published route is driving the current field leg.
 bool travelling();
 bool following_guide();
+bool following_guide_contact(int map, int entity_id);
 /// All input devices use this start/stop contract. A second request stops the walk.
 bool stop_requested();
 void request(field::baked_nav::MapGoal goal, field::TargetKind kind, std::wstring name,

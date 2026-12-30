@@ -43,6 +43,9 @@ uint64_t attempt = 0;
 uint64_t contact_generation = 0;
 int contact_map = 0, contact_actor = -1;
 bool contact_posted = false;
+constexpr double kContactRetrySeconds = .06;
+double contact_retry_at = 0;
+bool contact_rejection_logged = false;
 
 bool contact_context_ready(int map)
 {
@@ -65,7 +68,8 @@ bool contact_available(int actor)
 
 void observe_contact(void* observer)
 {
-    if (!contact_armed() || contact_posted || !ffpr::system::is_field_navigation_ready()) return;
+    if (contact_posted || !autowalk::following_guide_contact(contact_map, contact_actor) ||
+        !ffpr::system::is_field_navigation_ready() || frame::now() < contact_retry_at) return;
     hooks::guarded("CidFishing.ObserveContact", [&] {
         if (!field::observed_guide_npc(observer, contact_actor)) return;
         contact_posted = true;
@@ -74,19 +78,26 @@ void observe_contact(void* observer)
         frame::next_frame([generation, identity] {
             if (!contact_armed() || generation != contact_generation) return;
             const int map = contact_map, actor = contact_actor;
-            if (!contact_context_ready(map) || !contact_available(actor)) {
+            if (!autowalk::following_guide_contact(map, actor) || !contact_context_ready(map) || !contact_available(actor)) {
                 contact_posted = false;
                 return;
             }
-            // Recheck native range and facing. TakeAction opens the field
-            // interaction once and sends no key to a dialogue or choice.
-            const bool sent = field::confirm_guide_npc(reinterpret_cast<const void*>(identity), actor, [] {
-                if (autowalk::following_guide()) autowalk::cancel();
-            });
-            if (sent) LOGF("[CidFishing] dispatched field contact map %d actor %d", map, actor);
+            // Confirm in the field controller and keep chasing if the game
+            // declines. A queued event does not press Confirm in dialogue.
+            const bool accepted = field::confirm_guide_npc(reinterpret_cast<const void*>(identity), actor);
             if (generation != contact_generation) return;
-            if (sent) cancel_contact();
-            else contact_posted = false;
+            if (accepted) {
+                LOGF("[CidFishing] accepted field contact map %d actor %d", map, actor);
+                if (autowalk::following_guide_contact(map, actor)) autowalk::cancel();
+                cancel_contact();
+            } else {
+                if (!contact_rejection_logged) {
+                    LOGF("[CidFishing] field contact map %d actor %d not accepted; continuing", map, actor);
+                    contact_rejection_logged = true;
+                }
+                contact_retry_at = frame::now() + kContactRetrySeconds;
+                contact_posted = false;
+            }
         }, "FF6.CidFishing.Confirm");
     });
 }
@@ -176,6 +187,8 @@ void cancel_contact()
     contact_map = 0;
     contact_actor = -1;
     contact_posted = false;
+    contact_retry_at = 0;
+    contact_rejection_logged = false;
     autowalk::set_guide_interaction_observer(nullptr);
 }
 }
