@@ -39,6 +39,7 @@ bool autowalk=false;
 bool walk_active=false;
 int walk_stops=0;
 int puzzle_requests=0, walk_requests=0;
+int exdeath_direction_requests=0;
 bool ff6_guide_available=false;
 bool timed_chest=false;
 bool cave_route_active=false;
@@ -107,6 +108,7 @@ bool defined(const char* name) { return fixture::ff6_guide_available && std::str
 bool run(const char* name) {
     if (std::strcmp(name,"Mod.RestartEntityBeacon")==0) ++fixture::beacon_requests;
     if (std::strcmp(name,"GameModule.PuzzleGuide")==0) ++fixture::puzzle_requests;
+    if (std::strcmp(name,"GameModule.ExdeathChestDirections")==0) ++fixture::exdeath_direction_requests;
     if (fixture::ff6_guide_available && std::string_view(name).starts_with("GameModule.Storyline"))
         fixture::guide_request=name;
     return true;
@@ -646,19 +648,28 @@ int main() {
     fixture::entity->cell_x=3;
     fixture::entity->cell_y=5;
     fixture::player_cell={2,5,10};
+    const auto puzzle_requests=fixture::puzzle_requests;
+    const auto walk_requests=fixture::walk_requests;
+    const auto timed_directions=fixture::exdeath_direction_requests;
     field::navigate_to_entity();fixture::finish();
-    expect(fixture::route && fixture::puzzle_requests==0,"ordinary directions still route to the moving center");
+    expect(!fixture::route&&fixture::exdeath_direction_requests==timed_directions+1&&
+           fixture::puzzle_requests==puzzle_requests&&fixture::walk_requests==walk_requests,
+           "manual chest directions request the timing-aware approach to the moving center");
     fixture::route={};
     fixture::player_cell={2,6,10};
     field::navigate_to_entity();fixture::finish();
-    expect(!fixture::route && fixture::puzzle_requests==1,"ordinary chest directions arm the timing guide from the center");
+    expect(!fixture::route&&fixture::exdeath_direction_requests==timed_directions+2&&fixture::puzzle_requests==puzzle_requests,
+           "manual chest directions request the timing-aware crossing from the center");
     fixture::autowalk=true;
     fixture::player_cell={2,6,14};
     field::navigate_to_entity();fixture::finish();
-    expect(fixture::walk_requests==0 && fixture::puzzle_requests==2,"Autowalk gives a chest's approach and timed step to the guide");
+    expect(fixture::walk_requests==walk_requests&&fixture::puzzle_requests==puzzle_requests+1&&
+           fixture::exdeath_direction_requests==timed_directions+2,
+           "Autowalk gives a chest's approach and timed step to the walking guide");
     fixture::entity->opened=true;
     field::navigate_to_entity();fixture::finish();
-    expect(fixture::walk_requests==1 && fixture::puzzle_requests==2,"an opened chest keeps its normal directions path");
+    expect(fixture::walk_requests==walk_requests+1&&fixture::puzzle_requests==puzzle_requests+1,
+           "an opened chest uses ordinary Autowalk");
     fixture::game_id = game::Id::FF6;
     fixture::map_id = 67;
     fixture::completed_story_flags = {0,14,15,16,17,18,19,20,21,22,23,24,26,40,41,101};

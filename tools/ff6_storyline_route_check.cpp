@@ -257,7 +257,8 @@ std::optional<Arrival> replay(const Ff6Receipts& receipts, Arrival origin, const
             // Native takeoff uses the actual ship pose for an owned Blackjack.
             // The first guest departure instead has its own scripted arrival.
             const auto expected = origin.owns_blackjack ? origin.parked_blackjack : std::optional<Cell>(Cell{1,22,93});
-            if (transfer->arrival != expected || !final.manual_after || final.action_after.empty()) return {};
+            if (transfer->arrival != expected || !final.manual_after || !final.native_interaction_prompt ||
+                !final.action_after.empty()) return {};
             if (origin.owns_blackjack && (!leg.pending.valid || leg.pending.goal.map_id != 162 ||
                 leg.pending.goal.entity_id != 19 || leg.pending.goal.entry_point != 1)) return {};
             origin.vehicle = 4;

@@ -628,7 +628,10 @@ int main(){
         Snapshot s;s.locale=L"en";s.map=90;s.flags.scenario.fill(0);s.flags.treasure.fill(0);s.flags.global.fill(0);s.flags.area.fill(0);s.flags.local.fill(0);
         auto p=plan(s);expect(p.targets.size()==1&&p.targets[0].goal.entity_id==9,"letters start with the actual wounded soldier");s.flags.scenario[502]=1;
         for(const auto row:{std::array{503,504,505,8},std::array{506,507,508,7},std::array{509,510,511,6},std::array{512,513,514,5},std::array{515,516,-1,4}}) {
-            p=plan(s);expect(p.targets.size()==1&&p.targets[0].goal.map_id==90&&p.targets[0].goal.entity_id==row[3]&&p.puzzle_types==2,"each native letter is its exact current animated target");
+            p=plan(s);
+            expect(p.targets.size()==1&&p.targets[0].goal.map_id==90&&p.targets[0].goal.entity_id==row[3]&&
+                   p.targets[0].instruction.empty()&&p.puzzle_types==1,
+                   "navigation reaches each current animated letter and leaves its interaction prompt to the game");
             s.flags.scenario[size_t(row[0])]=1;p=plan(s);expect(p.targets.size()==1&&p.targets[0].goal.map_id==88&&p.targets[0].instruction==L"Choose Send it.","read receipt leads to the actual postman/Send it payment");
             const auto unchanged=plan(s);expect(unchanged.targets.size()==1&&unchanged.targets[0].goal.entity_id==10,"refusal or failed payment cannot advance without a native paid receipt");
             s.flags.scenario[size_t(row[1])]=1;

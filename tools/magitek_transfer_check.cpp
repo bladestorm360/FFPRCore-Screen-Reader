@@ -248,8 +248,8 @@ int main(){using namespace magitek;int failures=0,cases=0,arcs=0,approaches=0;st
   BrowsePlanned result;
   std::thread worker([&]{result=plan_browse_snapshot(snapshot);});
   worker.join();
-  expect(result.route.reason.find(L"Wait for the crane to reach your side")!=std::wstring::npos,
-         "the chest browse row gives the same crane boarding instructions at any sampled pose",396,crane_x);
+  expect(!result.route.direct&&!result.route.via_map_id&&result.route.reason==L"Passage required",
+         "the chest browse row reports a passage while explicit directions retain the crane procedure",396,crane_x);
   expect(follow_factory_pickup(396,{1,4,25},research_goal,{},crane_x),
          "the reported route reaches the Research Facility chest at any sampled pose",396,crane_x);
  }
@@ -267,8 +267,9 @@ int main(){using namespace magitek;int failures=0,cases=0,arcs=0,approaches=0;st
   snapshot.goal=goal;snapshot.kind=TargetKind::Interact;
   BrowsePlanned browse;
   std::thread worker([&]{browse=plan_browse_snapshot(snapshot);});worker.join();
-  expect(browse.route.via_map_id==398||browse.route.reason.find(L"Activate the conveyor")!=std::wstring::npos,
-         "a remaining crystal is reachable from the Hook's B1 landing",398,id);
+  expect(browse.goal.map_id==398&&browse.goal.entity_id==id&&!browse.route.direct&&
+         browse.route.reason.find(L"Activate the conveyor")==std::wstring::npos,
+         "browsing keeps the crystal’s real floor and leaves the conveyor action to navigation",398,id);
   expect(follow_factory_pickup(397,{1,17,28},goal,receipts),
          "Autowalk returns to the selected crystal from the Hook's exact landing",398,id);
   expect(follow_factory_pickup(398,{1,13,10},goal,receipts),

@@ -16,6 +16,7 @@ int failures=0,profiles=0,catapult_profiles=0,stone_profiles=0,book_profiles=0;
 std::string read(const char* p){std::ifstream f(p,std::ios::binary);return {std::istreambuf_iterator<char>(f),{}};}
 void check(bool value,const char* why){if(!value){++failures;if(failures<25)std::printf("FAIL Library resource %s\n",why);}}
 std::wstring lookup(std::wstring_view key){
+ if(key.empty())return {};
  for(const auto* file:{&catalog,&common})if(const auto* row=file->get(std::wstring(key)))if(const auto* value=row->get(locale))return value->s;
  ++failures;return L"[missing translation]";
 }
@@ -57,7 +58,12 @@ int main(){
     if(state==4)s.values[0]=s.values[1]=s.values[2]=1;
     if(state==5)s.hidden[0]=true;if(state==6)s.map=159;if(state==7)s.values[0]=1;
     const auto advice=ff5::book::plan(s,puzzles);++book_profiles;check(advice.supported&&!advice.unknown&&!advice.targets.empty(),"Surgate every decision branch has localized advice");
-    for(const auto& target:advice.targets)check(!target.instruction.empty()&&target.instruction!=L"[missing translation]"&&target.goal.avoid_other_events,"Surgate actual shelf/reset/return/librarian instruction is localized");
+    for(const auto& target:advice.targets){
+     const bool librarian=target.goal.map_id==160&&target.goal.entity_id==20&&target.kind==field::TargetKind::Interact;
+     check(target.goal.avoid_other_events&&
+           (librarian?target.instruction.empty():!target.instruction.empty()&&target.instruction!=L"[missing translation]"),
+           "Surgate localizes navigation instructions and leaves the librarian prompt to the game");
+    }
    }
    for(int state=0;state<9;++state){ff5::stone::Snapshot s;s.map=state<7?371:372;s.locale=locale;s.values.fill(0);s.stairs_hidden=state==8;
     if(state==1||state==4){s.values[2]=s.values[5]=1;}
@@ -65,7 +71,13 @@ int main(){
     if(state==3||state==4||state==5||state==6){s.values[6]=1;}
     if(state==5){s.values[2]=s.values[3]=1;}if(state==6)s.map=370;
     const auto advice=ff5::stone::plan(s,puzzles);++stone_profiles;check(advice.supported&&!advice.unknown&&!advice.targets.empty(),"Ghido every decision branch has localized advice");
-    for(const auto& t:advice.targets)check(!t.instruction.empty()&&t.instruction!=L"[missing translation]"&&t.goal.avoid_other_events,"Ghido bounded safe target has a complete catalog instruction");
+    for(const auto& target:advice.targets){
+     const bool switch_contact=target.goal.entity_id==15&&target.kind==field::TargetKind::Interact&&
+                               (target.goal.map_id==370||target.goal.map_id==372);
+     check(target.goal.avoid_other_events&&
+           (switch_contact?target.instruction.empty():!target.instruction.empty()&&target.instruction!=L"[missing translation]"),
+           "Ghido localizes distinct actions and leaves ordinary switch prompts to the game");
+    }
    }
    for(size_t stage=0;stage<5;++stage){ff5::catapult::Snapshot s;s.map=293;s.locale=locale;s.values.fill(0);s.hidden.fill(false);
     for(size_t i=0;i<stage;++i)s.values[i]=1;const auto result=ff5::catapult::plan(s,puzzles);++catapult_profiles;
@@ -73,9 +85,10 @@ int main(){
     if(!result.targets.empty()){
      const auto& target=result.targets.front();check(target.goal.entity_id==ff5::catapult::controls(293)[stage].id&&target.goal.avoid_other_events,"Catapult native stage selects exact safe control");
      const auto& key=puzzles.get(L"catapult_guide")->get(L"steps")->arr[stage].get(L"text")->s;
-     check(target.instruction==catalog.get(key)->get(language)->s&&!target.instruction.empty(),"Catapult instruction resolves the actual game-language catalog");
+     check(stage<4?target.instruction.empty():target.instruction==catalog.get(key)->get(language)->s&&!target.instruction.empty(),
+           "Catapult leaves ordinary contact prompts to the game and localizes the final instruction");
      const auto& entry=result.targets.back();const auto& entry_key=puzzles.get(L"catapult_guide")->get(L"entry_step")->get(L"text")->s;
-     check(entry.goal.entity_id==17&&entry.kind==field::TargetKind::Spot&&entry.instruction==catalog.get(entry_key)->get(language)->s,"Catapult native entry/No instruction is localized in every language");
+     check(entry.goal.entity_id==17&&entry.kind==field::TargetKind::Spot&&entry.instruction==catalog.get(entry_key)->get(language)->s,"Catapult's native room entry instruction is localized in every language");
     }
    }
    const auto mid=field::translate_entity_name_snapshot(L"ミド");

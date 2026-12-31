@@ -91,10 +91,10 @@ void fall_pocket_routes() {
             !p.active->key_approach || !p.pending.valid || p.pending.goal.map_id != goal.map_id ||
             p.pending.goal.cell != goal.cell || p.pending.goal.entity_id != goal.entity_id ||
             p.path.walk_phases.empty() || r.browse.route.direct ||
-            r.browse.route.reason.find(L"Cross this trigger") == std::wstring::npos) return false;
+            r.browse.route.via_map_id || !r.browse.route.reason.empty()) return false;
         const auto& end = p.path.walk_phases.back();
         return !end.cells.empty() && end.cells.back() == cell && end.manual_after &&
-            end.field_action_script == script;
+            end.field_action_script == script && end.action_after == L"Cross this spot.";
     };
     for (const auto* goal : {&south, &remote, static_cast<const MapGoal*>(&story)}) {
         f.scenario[400] = 0;
@@ -190,7 +190,8 @@ void sixth_floor_chest_routes() {
                 } else if (!end.field_action_script.empty()) {
                     if (!end.arrival_interaction || !end.arrival_interaction->continue_route ||
                         !end.manual_after || p.pending.goal.entity_id != selected.entity_id ||
-                        r.browse.route.reason.find(L"Operate the switch.") == std::wstring::npos) break;
+                        !end.native_interaction_prompt || !end.action_after.empty() ||
+                        !r.browse.route.reason.empty()) break;
                     at = end.cells.back();
                     const int actor = end.arrival_interaction->entity_id;
                     if (f.current_map_id == 421 && actor == 10 &&
