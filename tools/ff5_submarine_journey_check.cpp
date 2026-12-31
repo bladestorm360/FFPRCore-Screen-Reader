@@ -335,8 +335,9 @@ int main(int argc,char** argv)
         auto listed=snapshot(moore,118);
         listed.goal=exit_at(12,{1,76,110});listed.kind=TargetKind::Transition;
         const auto browsing=plan_browse_snapshot(listed);
-        check(browsing.route.via_map_id==18&&browsing.route.reason.find(L"dive here")!=std::wstring::npos,
-              "browsing the selected Surgate entrance names the first real vehicle action");
+        check(!browsing.route.direct&&browsing.route.via_map_id==18&&
+              browsing.route.reason.find(L"dive here")==std::wstring::npos,
+              "the Surgate listing names the seabed while explicit navigation supplies the dive");
         auto interior=snapshot(moore,118);
         interior.goal.map_id=618;interior.goal.cell={1,7,10};interior.goal.entity_id=63;
         interior.goal.examine=true;interior.goal.storyline=true;interior.kind=TargetKind::Interact;
