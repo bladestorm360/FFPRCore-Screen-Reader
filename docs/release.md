@@ -1,5 +1,44 @@
 # Release procedure
 
+## V1.2.1, December 30
+
+V1.2.1 covers the Steam versions of all six games. Players can use Windows
+setup to install or update their selected games, or use the complete manual
+installation ZIP. The package includes the pinned runtime libraries,
+navigation data, notices, and both readme formats.
+
+[V1.2.1 was published as Latest](https://github.com/bladestorm360/FFPRCore-Screen-Reader/releases/tag/v1.2.1)
+at 2026-12-31T02:07:07Z. Release 504792959 and the annotated
+`v1.2.1` tag resolve to source `dcfabab171abd96e1edbb1bbb7ed9114960973aa`.
+The authenticated draft and anonymous public downloads matched both scanned
+archives. The public asset check also verified all nine earlier releases and
+their assets.
+
+| Installation option | Asset ID | Bytes | SHA-256 |
+| --- | ---: | ---: | --- |
+| Windows setup ZIP | 975365708 | 26,931 | `08ff8d79638a3779affb64e4dcc4181eb703f2bf43b1ca8ad874567ab03b39c1` |
+| Manual installation ZIP | 975365712 | 11,890,397 | `0328949e904fe04ab968c563a13be5f8af4c9f8efd30940c0104d91646155de9` |
+
+All 304 canonical targets compiled under the two-slot, 2 GB and 25 percent
+CPU contract, with one worker per job. The clean configuration checked 649
+source, project and resource paths. The canonical suite and all 14
+supplemental checks passed in the portable snapshot. The final supplemental
+fixture change verified the Surgate destination listing without changing any
+canonical suite input. The FFVI Storyline replay passed 485 checks and 597
+production legs with zero worker-native calls. The focused FFVI raft cues
+passed source and timing checks. Their gameplay confirmation remains open.
+
+The 32,893,952-byte DLL has SHA-256 `ac855af6a1c215ccf30ed0cd350207f6e26795bc361e1bb0772b1bb49076179d`.
+The isolated smoke host resolved all 47 exports, and the bundle verified 28
+files and 79 embedded resources. Defender 1.469.44.0
+reported no threats and all hashes matched across the 32 files consisting of
+both ZIPs and their contents. The exact installer fixture passed 34 assertions,
+including fresh install, upgrade from V1.2 and rollback. An anonymous test
+against public Latest passed all 29 assertions. All installer tests used
+disposable game layouts without launching a game.
+
+Evidence is in `build_check/v121_20261230`.
+
 ## V1.2, December 11
 
 The owner confirmed completing FFI through FFV with the mod. Missing animation narration

@@ -1,5 +1,12 @@
 # Native FFPR durable memory
 
+**V1.2.1 public release, December 30.** The Windows setup and manual
+installation ZIP are both available for all six Steam games. The 304-target
+compile, isolated full suite, archive checks, and exact fresh-install,
+upgrade and rollback fixtures passed. Both public downloads matched the
+scanned artifacts and the anonymous Latest setup test passed.
+[Release record](docs/release.md#v121-december-30).
+
 **December 30 Solitary Island completion and departures.** Native recovery
 or death ends Shift+G at field handback. Storyline and Pathfinder keep the
 raft route. The two embarkations and shared sea crossing use 20 native

@@ -1,5 +1,20 @@
 # Build and distribution security
 
+## December 30 V1.2.1 public release
+
+The audited ZIPs include the complete manual installation and the separately
+packaged Windows setup. The smoke host loaded DLL image `6B356A18/028E0000`
+and resolved all 47 exports. Package checks verified 79 embedded resources,
+all 28 manual archive files, version metadata, readmes, CRCs, and the checksum
+manifest. The installer verified 34 fresh-install, V1.2 upgrade and rollback
+assertions. The public Latest test passed 29 installer assertions.
+
+Defender 1.469.44.0 reported no threats and unchanged hashes in
+both archives and their contents, 32 files in total. The exclusion query
+returned access denied and no local signing certificate was available. The
+authenticated draft and public downloads matched the exact scanned hashes.
+[Release record](release.md#v121-december-30).
+
 ## December 30 FFVI fishing completion and raft departures
 
 The focused build verified 79 embedded resources. The Solitary Island
